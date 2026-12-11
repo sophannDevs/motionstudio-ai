@@ -736,7 +736,7 @@ The text comes from the fixture (`design/assets/mock-data/Main.json`, `SUBS`); t
 
 - **Derived, not saved:** the line's status (no take, generated, approved, or changed when `text` differs from the approved take's `textSnapshot`) and its order (by `plannedStart`).
 - **Changes from MD §4:** `takes` move to their own map, `start` becomes `plannedStart` (the timeline position belongs to the audio clip), and `lang` is added.
-- The global lip-sync offset and smoothing (IS:400) are defined in [LIP_SYNC_ENGINE.md](../04-engines/LIP_SYNC_ENGINE.md).
+- The global lip-sync offset and smoothing (IS:400) are defined in [CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md), with the 9-to-7 mouth-shape mapping ([TECH_STACK.md](TECH_STACK.md) §6.5).
 
 ### 7.17 Audio clip
 
@@ -1115,3 +1115,4 @@ The seed loader (ARC-33) converts the design fixture into a version 1 project. I
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E: 24 entities, time base, coordinates, state ownership, validation, folder layout, versioning, missing media |
+| 2026-12-11 | Stage E: the lip-sync link now points to CHARACTER_ENGINE (no LIP_SYNC_ENGINE document is planned) |

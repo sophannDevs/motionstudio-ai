@@ -8,7 +8,7 @@ A record of notable changes to the MotionStudio AI repository, grouped by phase.
 
 ## Unreleased: Phase 5, complete project documentation
 
-Branch `docs/product-specification`, created from `chore/ai-dev-environment` at `2f67690`. Committed in owner-approved checkpoints; not pushed.
+Branch `docs/product-specification`, created from `chore/ai-dev-environment` at `2f67690`. Committed in owner-approved checkpoints. Pushed, and fast-forwarded into `main` at `abbcf1d` with the owner's approval on 2026-12-11.
 
 - **Checkpoint 1 (Stages B and C):**
   - the product documents in `docs/01-product/`;
@@ -17,6 +17,8 @@ Branch `docs/product-specification`, created from `chore/ai-dev-environment` at 
   - 26 placeholder pages for documents written in later stages;
   - the index update;
   - `design/docs/DESIGN_DECISIONS.md` (DD-01 to DD-13).
+- **Work in progress, commit `abbcf1d` ("from company"):** TECH_STACK (Stage D), ARCHITECTURE and PROJECT_SCHEMA (Stage E) written; the briefs for Prompts 6 to 9 added at the repository root (7 files changed, 9,509 insertions, 15 deletions). It left six broken links.
+- **Stage E, completed:** IPC_SPEC, API_SPEC and the new DATABASE_SCHEMA; the six broken links fixed; INDEX statuses updated.
 
 - **Added: the product and specification documents.** Product, design, architecture, engines, development planning, quality, security, licensing and operations. The full list is in [INDEX.md](../INDEX.md) and [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md).
 - **Owner decisions (2026-12-11):**
@@ -31,7 +33,7 @@ Branch `docs/product-specification`, created from `chore/ai-dev-environment` at 
 
 ## Phase 4: AI development environment
 
-Commit `2f67690` on `chore/ai-dev-environment`, 2026-12-11: 27 files changed, 2,318 insertions, 10 deletions. Not pushed.
+Commit `2f67690` on `chore/ai-dev-environment`, 2026-12-11: 27 files changed, 2,318 insertions, 10 deletions. Pushed as part of `docs/product-specification` and `main`; the `chore/ai-dev-environment` branch itself is not on GitHub.
 
 - **Added:**
   - project instructions (`CLAUDE.md`);
@@ -75,3 +77,4 @@ Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 
 |---|---|
 | 2026-12-11 | Created in Phase 5 from the Git history |
 | 2026-12-11 | Phase 5 entry updated for checkpoint 1 |
+| 2026-12-11 | Push status corrected; the `abbcf1d` work and Stage E added |

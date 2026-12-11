@@ -291,7 +291,7 @@ The AI Director asks a local LLM for a command plan.
 |---|---|---|---|
 | Q-01 | stdio or loopback HTTP for sidecars | stdio (proposed, DEC-020) or FastAPI on loopback | TE-06 |
 | Q-02 | Framing | Newline-delimited JSON (proposed) or `Content-Length` headers | TE-06 |
-| Q-03 | How the Python runtime ships | One embedded runtime for all sidecars, or one per family | Owner, with [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) (Stage H) |
+| Q-03 | How the Python runtime ships | One embedded runtime for all sidecars, or one per family | Owner, after TE-06; [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §7 recommends one per family, because VoxCPM2 needs an older Python |
 | Q-04 | Ollama: private instance or the user's | PQ-17 | Owner |
 
 ## 9. Sources
@@ -310,3 +310,4 @@ The AI Director asks a local LLM for a command plan.
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E: main-process services (API-01 to API-12), the sidecar contract over JSON-RPC 2.0 with line framing, lifecycle, methods, error codes and result verification, the CLI tools, Ollama, versioning and tests |
 | 2026-12-11 | Stage F: "(Stage F)" markers removed now that the engine documents are written |
+| 2026-12-11 | Stage H: Q-03 points to DEPLOYMENT §7 and its recommendation |

@@ -20,7 +20,8 @@ Branch `docs/product-specification`, created from `chore/ai-dev-environment` at 
 - **Work in progress, commit `abbcf1d` ("from company"):** TECH_STACK (Stage D), ARCHITECTURE and PROJECT_SCHEMA (Stage E) written; the briefs for Prompts 6 to 9 added at the repository root (7 files changed, 9,509 insertions, 15 deletions). It left six broken links.
 - **Stage E, completed (commit `e94aea1`):** IPC_SPEC, API_SPEC and the new DATABASE_SCHEMA; the six broken links fixed; INDEX statuses updated.
 - **Stage F (commit `2e80cbc`):** the eight engine documents in `docs/04-engines/` (animation, timeline, character, asset, audio, export, AI, model management); export-preset storage settled in EXPORT_ENGINE §1, with notes in IPC_SPEC and DATABASE_SCHEMA.
-- **Stage G:** POC_PLAN (scope of TE-01 to TE-14, the Phase 7 brief's experiments mapped, order, numbers to agree), ROADMAP (phases 5 to 10, MS-01 to MS-13 with exit criteria), TASKS (DEV-001 to DEV-150 with a computed critical path) and DEPENDENCIES (nothing approved); INITIAL_TECHNICAL_RISKS §7 adds TR-20 to TR-23, TE-11 to TE-14 and blockers B-05 and B-06.
+- **Stage G (commit `2ecdcce`):** POC_PLAN (scope of TE-01 to TE-14, the Phase 7 brief's experiments mapped, order, numbers to agree), ROADMAP (phases 5 to 10, MS-01 to MS-13 with exit criteria), TASKS (DEV-001 to DEV-150 with a computed critical path) and DEPENDENCIES (nothing approved); INITIAL_TECHNICAL_RISKS §7 adds TR-20 to TR-23, TE-11 to TE-14 and blockers B-05 and B-06.
+- **Stage H:** TEST_PLAN (TC-001 to TC-010), ACCEPTANCE_CRITERIA (52 requirement criteria and 65 features, by script), PERFORMANCE (PERF-01 to PERF-16, no new numbers), SECURITY (SR-01 to SR-39, proposed CSP and fuses), LICENSES (LIC-01 to LIC-16), TRACEABILITY_MATRIX (by script) and DEPLOYMENT; Stage H markers resolved in IPC_SPEC, API_SPEC, MODEL_MANAGEMENT, ANIMATION_ENGINE and POC_PLAN.
 
 - **Added: the product and specification documents.** Product, design, architecture, engines, development planning, quality, security, licensing and operations. The full list is in [INDEX.md](../INDEX.md) and [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md).
 - **Owner decisions (2026-12-11):**
@@ -82,3 +83,4 @@ Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 
 | 2026-12-11 | Push status corrected; the `abbcf1d` work and Stage E added |
 | 2026-12-11 | Stage F added |
 | 2026-12-11 | Stage G added; commit IDs for Stages E and F |
+| 2026-12-11 | Stage H added; commit ID for Stage G |

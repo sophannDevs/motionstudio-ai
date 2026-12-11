@@ -192,7 +192,7 @@ Given a range [t0, t1) on a layer:
 | Textures | Loaded once per asset; released when no layer uses the asset; a memory cap evicts least-recently-used textures |
 | Preview quality | ½ and ¼ render to a smaller target and scale up (TIME-06) |
 | Proxies | Downscaled copies of large images for preview (ANIM-07, Should) |
-| Main-thread budget | REQ-07 AC1 requires under 50 ms per scrubbed frame; the per-tier targets are in [PERFORMANCE.md](../06-quality/PERFORMANCE.md) (Stage H) and are measured in TE-03 and TE-12 |
+| Main-thread budget | REQ-07 AC1 requires under 50 ms per scrubbed frame; the per-tier targets are in [PERFORMANCE.md](../06-quality/PERFORMANCE.md) (PERF-01 to PERF-04) and are measured in TE-03 and TE-12 |
 
 ## 10. Determinism
 
@@ -230,3 +230,4 @@ Given a range [t0, t1) on a layer:
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: coordinate spaces, transform order, parenting and camera (§3), key evaluation and bezier solving, the evaluator and display list, the StageRenderer interface, text, preset baking, performance, determinism, tests |
+| 2026-12-11 | Stage H: the frame budget points to PERF-01 to PERF-04 |

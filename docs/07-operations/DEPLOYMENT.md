@@ -1,11 +1,104 @@
 # Deployment
 
-Packaging, installation, folders, updates and signing for Windows.
+How MotionStudio AI is packaged, installed, updated, signed and removed on Windows, where it keeps its files, and how its optional AI runtimes and models arrive.
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage H.
-- **Responsible role:** System Architect · **Approver:** project owner
+- **Status:** PROPOSED. Written in Phase 5, Stage H. Nothing has been packaged or installed.
+- **Responsible role:** System Architect · **Approver:** project owner · **Date:** 2026-12-11
+- **Readers:** the owner, who makes the open decisions in §11; whoever builds the installer and runs the install tests.
+- **Related:** [RELEASE_PROCESS.md](RELEASE_PROCESS.md) · [TECH_STACK.md](../03-architecture/TECH_STACK.md) §3, §6 · [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §3 · [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) · [SECURITY.md](../06-quality/SECURITY.md) §14 · PRD NFR-01, NFR-12
 
-Nothing on this page is a decision or a result yet.
+## 1. Scope
+
+- **Platform:** Windows 11 x64 (NFR-01). macOS and Linux are not in the MVP ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §2); this document does not plan them.
+- **What ships in the installer:** the Electron app, the LGPL FFmpeg build, the bundled fonts, and the third-party notices.
+- **What does not ship in the installer:** AI runtimes (Python sidecars, Ollama) and models. They are optional, downloaded only when the user asks, from the in-app catalogue (§7).
+- **Verification status:** the facts about Electron paths come from Electron's documentation (E-07, §12). Every packaging and updater behaviour in this document is **NV**: the electron-builder documentation pages could not be read on 2026-12-11 (one returned an empty page, one was not found). They are confirmed in TE-08 and by the install tests (§10) before anything is relied on.
+
+## 2. Packaging
+
+- **Candidate tool:** electron-builder 26 with the NSIS target (DEC-028, planned; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §3). Electron Forge is the alternative.
+- **Unpacked executables:** processes cannot be spawned from inside an ASAR archive ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §3), so `ffmpeg.exe`, `ffprobe.exe` and any other bundled executable are packaged outside it ([API_SPEC.md](../03-architecture/API_SPEC.md) §2).
+- **Fuses** are set at package time before signing ([SECURITY.md](../06-quality/SECURITY.md) §14).
+- **Size:** the LGPL FFmpeg zip is 79.0 MiB and the bundled fonts about 6.2 MB (computed from TECH_STACK §7 and §8); the installer's total size is measured in TE-08.
+
+## 3. Installation
+
+- **Proposed:** a per-user installation that needs no administrator rights, with a Start-menu shortcut and the option to choose the folder. The installer options that do this, and their defaults, are NV (TE-08).
+- **File association:** none in the MVP. Projects are opened from the app (Recent projects, Open).
+- **First run:** the app creates its app-data folder (§4) and shows first-run setup if SYS-09 ships; otherwise Home.
+- **One instance:** a second launch focuses the running app. Electron's `second-instance` event is emitted in the first instance when a second one starts and requests the single-instance lock (E-07); the exact behaviour is confirmed in TE-08.
+
+## 4. Folders
+
+| Folder | Location (Windows) | Contents | Survives update | Survives uninstall |
+|---|---|---|---|---|
+| Install folder | Chosen at install (§3) | The app, FFmpeg, fonts, notices | Replaced | Removed |
+| App data | Electron's `userData`: by default the `appData` folder (`%APPDATA%`) plus the app's name (E-07) | Settings, recent projects, export history and presets, task history, recovery snapshots, hardware profile, staging; layout in [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §3 | Yes | Yes, unless the user removes it (NFR-12) |
+| Logs | Electron's default logs folder, which on Windows is inside `userData` (E-07) | Rotating app logs and per-job logs ([ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §10) | Yes | As app data |
+| Models and runtimes | `models/` inside app data, as DATABASE_SCHEMA §3 lays out (but see Q-01) | Installed models, their registry, AI runtimes | Yes | Yes, unless the user removes them (NFR-12) |
+| Projects | Wherever the user chooses; a default projects folder is a setting | Each project's folder ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §10), including its recovery data | Not touched | Not touched |
+
+**Large files in `userData`.** Electron's documentation says of `userData`: "it is not recommended to write large files here because some environments may backup this directory to cloud storage" (E-07). Models are several gigabytes each ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §6). This conflicts with DATABASE_SCHEMA §3, which places `models/` and `staging/` (export and sidecar output before verification) inside app data. The proposal is a separate models folder, outside the roaming profile, that the user can move in Settings; the owner decides (Q-01). DATABASE_SCHEMA is not changed until then.
+
+## 5. Updates
+
+- **No automatic update check in the MVP.** The user starts a check from Help or Settings ([ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §3; NFR-07). Nothing contacts the network at startup.
+- **Channel (PQ-04):** in-app update, or manual download only for the first release. **Recommendation:** manual download for the first public release, with an in-app "check for updates" that opens the release page; in-app installation once signing is in place (§6) and the updater's signature checks are verified (SR-39).
+- **What an update keeps:** app data, models and projects (§4). Settings and stores migrate by their `schemaVersion` ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §7).
+- **Rollback:** reinstalling the previous version. A project saved in a newer format is refused by the older app, and the pre-migration backup remains ([RELEASE_PROCESS.md](RELEASE_PROCESS.md) §4).
+- **Where releases are published** is PQ-06 ([RELEASE_PROCESS.md](RELEASE_PROCESS.md) §5).
+
+## 6. Code signing
+
+- **The owner decides the route and cost (PQ-05).** [TECH_STACK.md](../03-architecture/TECH_STACK.md) §3 records the options: Azure Artifact Signing (about USD 9.99 a month, with eligibility limits for individuals), OV or EV certificates (both need a hardware token), or Store-distributed MSIX, which Microsoft re-signs. No route gives immediate SmartScreen trust.
+- **Before the first public build** the route is decided; internal alpha builds may be unsigned and are labelled so.
+- **Signing comes after fuses** are flipped ([SECURITY.md](../06-quality/SECURITY.md) §14).
+
+## 7. Optional runtimes and models
+
+- **Install on demand:** runtimes and models are installed from the in-app catalogue when the user turns on a feature that needs them, with a size, licence and hardware check first ([MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) §2 to §5). Editing and export work with none installed (NFR-11).
+- **Ollama distribution (PQ-17):** bundle a private instance, install it on demand, or detect the user's own. **Recommendation** ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §13): a private instance on its own port and models folder, installed on demand. The Ollama installer is 2.03 GB and its zip 1.74 GB (TECH_STACK §6.2).
+- **The Python runtime (API_SPEC Q-03):** one embedded runtime for all sidecars, or one per family. The versions already split: the sidecars target Python 3.13 or 3.14, but VoxCPM2 needs a version below 3.13 ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.1, §6.4). **Recommendation:** one runtime per sidecar family, so a family can pin its own version; TE-06 measures the size and start-up cost.
+- **Piper** runs as a separate program with its source offer and notices; whether that keeps the app outside the GPL is PQ-18 ([LICENSES.md](../06-quality/LICENSES.md)).
+
+## 8. Uninstall
+
+- The uninstaller removes the install folder.
+- **It keeps app data, models and projects** unless the user chooses to remove them (NFR-12). Whether the installer asks, and its default, is NV (TE-08); the proposal is a checkbox, unticked by default, to remove app data and models too.
+- **Settings › Privacy** can remove all local AI data from inside the app before uninstalling ([MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) §6).
+
+## 9. Platforms and hardware
+
+- **Windows 11 x64** only (NFR-01). Electron 45 supports Windows 10 and later on x64 and arm64 ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §3), but Windows 10 and arm64 are not tested or supported in the MVP.
+- **Both hardware tiers** run every Must feature ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1). AI features depend on the hardware check per model.
+
+## 10. Install tests
+
+Part of the test plan ([TEST_PLAN.md](../06-quality/TEST_PLAN.md), TC-004) and the release checklist ([RELEASE_PROCESS.md](RELEASE_PROCESS.md) §3 item 7). On a clean Windows 11 machine or virtual machine:
+1. Install without administrator rights; the app starts and creates its app data.
+2. Install a model; create a project.
+3. Install the next version over it: settings, recent projects, the model and the project are intact.
+4. Uninstall with the default options: the install folder is gone; app data, the model and the project remain.
+5. Uninstall with removal chosen: app data and models are gone; the project remains.
+6. Check the signature of the installer and the app (once signing exists).
+
+## 11. Open questions
+
+| ID | Question | Recommendation | Owner |
+|---|---|---|---|
+| Q-01 | Models and staging inside `userData` (DATABASE_SCHEMA §3), or separate folders? Both hold large files: models of several gigabytes, and export output before it is verified | A separate, movable folder outside the roaming profile for models, and staging on the same drive as the destination, because Electron advises against large files in `userData` (E-07) | Owner |
+| Q-02 | One Python runtime for all sidecars, or one per family (API_SPEC Q-03)? | One per family | Owner, after TE-06 |
+| PQ-04 | Update channel | Manual download for the first release (§5) | Owner |
+| PQ-05 | Code-signing route | Decide before the first public build (§6) | Owner |
+| PQ-17 | How Ollama is distributed | A private instance, installed on demand (§7) | Owner |
+
+## 12. Sources
+
+| ID | Source | Accessed | Used for |
+|---|---|---|---|
+| E-07 | https://www.electronjs.org/docs/latest/api/app | 2026-12-11 | `appData` is `%APPDATA%` on Windows; `userData` is `appData` plus the app's name; the advice against large files in `userData`; the default logs folder inside `userData` on Windows; the `second-instance` event. Same source ID as in [SECURITY.md](../06-quality/SECURITY.md) §16 |
+
+The electron-builder pages for NSIS and auto-update could not be read on 2026-12-11; nothing in this document relies on them.
 
 ---
 
@@ -14,3 +107,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage H: packaging, installation, folders (§4), updates (§5), signing, optional runtimes, uninstall, install tests and open questions; the conflict between models in `userData` and Electron's advice raised as Q-01 |

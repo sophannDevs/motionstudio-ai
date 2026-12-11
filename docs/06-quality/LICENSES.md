@@ -1,11 +1,73 @@
 # Licences
 
-Licences of planned components, models, fonts and codecs, with open legal questions.
+The licence obligations (LIC-xx) that come with the planned components, fonts, codecs and models, and the legal questions still open. Versions and approval status are in [DEPENDENCIES.md](../05-development/DEPENDENCIES.md); the research and its sources are in [TECH_STACK.md](../03-architecture/TECH_STACK.md). **This document is not legal advice.** Where it says "legal review", a qualified person must decide before release.
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage H.
-- **Responsible role:** Technical Researcher · **Approver:** project owner
+- **Status:** PROPOSED. Written in Phase 5, Stage H. Nothing has been shipped.
+- **Responsible role:** Technical Researcher · **Approver:** project owner · **Date:** 2026-12-11
+- **Readers:** the owner, who decides the distribution model and commissions legal review; whoever prepares a release.
+- **Related:** [DEPENDENCIES.md](../05-development/DEPENDENCIES.md) · [TECH_STACK.md](../03-architecture/TECH_STACK.md) §2, §6 to §8, §12 · [RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §3 · [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) · PRD NFR-13
 
-Nothing on this page is a decision or a result yet.
+## 1. Rules
+
+- **Nothing non-commercial ships** (NFR-13). The excluded models, voices and encoders, with reasons, are in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §12.
+- **Code and model weights are checked separately.** A permissive code licence says nothing about the weights it loads (CODING_STANDARDS §13).
+- **Every licence is re-read at its source** before the item is approved; TECH_STACK's research was done through a summarising fetch tool (TECH_STACK §1).
+- **Status words:** VERIFIED (read at the source), NV (not verified), and **Legal review** (a question for a qualified person).
+
+## 2. The project's own licence
+
+| ID | Item | Facts | Status |
+|---|---|---|---|
+| LIC-01 | MotionStudio AI's own licence | The repository is public (B-04), but it contains no licence file, and the README names no licence (checked 2026-12-11). Without a licence, others are not granted rights to reuse the code. The choice depends on the distribution model: free, paid or open source (PQ-03) | Owner decision (PQ-03) |
+
+## 3. Obligations by component
+
+| ID | Components | Obligation | Status |
+|---|---|---|---|
+| LIC-02 | Permissive npm packages: Electron, React, Vite, electron-vite, electron-builder, Tailwind CSS, Zustand, Immer, zod, React Router, PixiJS, Vitest (MIT); lucide-react (ISC); TypeScript, Playwright (Apache-2.0) | Keep each package's copyright and licence notice in the third-party notices; for Apache-2.0 packages, also any NOTICE file. Only packages that ship in the app need notices; build and test tools do not ship. Electron embeds Chromium and Node.js, whose own third-party licences may form the largest notice set; what the Electron package ships for this is NV and checked in TE-08 | Licences as recorded in TECH_STACK §2; re-read on approval |
+| LIC-03 | Fonts: Inter, Noto Sans Khmer, Noto Sans KR (SIL OFL 1.1) | Ship the copyright and licence text with the fonts. A font may be bundled with commercial software but not sold on its own. **Subsetting counts as modifying** and must be recorded here if done (DESIGN_SYSTEM). Inter and Noto Sans Khmer VERIFIED; the Noto Sans KR licence page was not read (NV) | NV for Noto Sans KR |
+| LIC-04 | FFmpeg, LGPL shared build | Dynamic linking; ship the exact source and the configure line; notices in the About box and the EULA; no reverse-engineering ban in the EULA (FFmpeg's legal page, as recorded in TECH_STACK §7). No GPL or non-free parts: no libx264, libx265 or libfdk_aac. BtbN's "lgpl" build is configured with `--enable-version3`, so it is **LGPL v3**, and it compiles in OpenH264 | Legal review of the v3 obligations (PQ-16) |
+| LIC-05 | Codec patents: H.264, AAC, HEVC | H.264 pool: the first 100,000 units a year free, then USD 0.20 per unit. AAC pool: fees on encoders and decoders, no free tier stated. HEVC: two pools; not in the MVP. OpenH264's Cisco patent licence covers only Cisco's own separately downloaded binary, so it is unusable in the app until reviewed (TECH_STACK §7; MR-12) | Legal review before release (PQ-16) |
+| LIC-06 | Python runtime (PSF-2.0) and the sidecar packager | Keep the PSF licence with the runtime. Packager options: PyInstaller (GPL-2.0-or-later, with an exception that allows distributing built programs), python-build-standalone (MPL-2.0), uv (MIT or Apache-2.0) (TECH_STACK §6.1) | Chosen in TE-06; re-read on approval |
+| LIC-07 | Piper (GPL-3.0-or-later, embeds espeak-ng) | Piper runs as a separate program with its source offer and notices. **Whether a separate process keeps the app outside the GPL is a legal question.** Piper grants no licence for voices; each voice is checked on its own | Legal review before shipping Piper (PQ-18); evaluation only until then |
+| LIC-08 | Ollama, llama.cpp, ONNX Runtime, FastAPI, Rhubarb Lip Sync (MIT) | Keep their notices. Rhubarb ships with bundled third-party notices, which go into the app's notices too | Re-read on approval |
+
+## 4. Model weights
+
+Each model in the catalogue carries its licence and a link, shown on its entry (MODEL-02 criterion 1; [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) §2). A model whose licence is not verified is not added to the catalogue.
+
+| ID | Model | Licence (TECH_STACK) | Open point | Status |
+|---|---|---|---|---|
+| LIC-09 | Qwen3.5 (0.8B to 9B) | Apache-2.0 | Qwen2.5-3B is non-commercial and excluded | Re-read on approval |
+| LIC-10 | Gemma 4 E4B, Phi-4-mini (TE-04 comparisons) | Apache-2.0; MIT | Only if chosen | Re-read if chosen |
+| LIC-11 | VoxCPM2 | Code and weights Apache-2.0 | Its usage terms forbid impersonation and ask that AI content be labelled; their legal force is NV. Labelling is planned anyway ([AI_ENGINE.md](../04-engines/AI_ENGINE.md) §10) | Legal review of the usage terms |
+| LIC-12 | Piper voices | Per voice | Only commercially cleared English voices (for example `ljspeech`, `libritts`, CC0 voices); `lessac`, `ryan`, `hfc_*` and `kss` are excluded | Each voice re-read on approval |
+| LIC-13 | MeloTTS Korean | MIT code | The Korean model's training-data licence is NV | NV |
+| LIC-14 | Background removal: U²-Net, IS-Net, BiRefNet | U²-Net code Apache-2.0; BiRefNet MIT | **U²-Net weights licence NV**; BRIA RMBG-1.4 and 2.0 are non-commercial and excluded, which also excludes rembg's default model | NV; checked before TE-06 |
+
+## 5. What users make
+
+| ID | Item | Facts | Status |
+|---|---|---|---|
+| LIC-15 | Exported video using the bundled fonts | The OFL does not cover documents and images made with the fonts; video is not mentioned, so treating video like images is an inference (TECH_STACK §8) | Legal review |
+| LIC-16 | AI-generated assets and voice | Generated takes and images are stored in the project and labelled as AI-generated ([AI_ENGINE.md](../04-engines/AI_ENGINE.md) §10). Who owns them, and what the models' terms allow, depends on each model (§4) | Legal review with LIC-11 |
+
+## 6. At release
+
+The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §3 item 6) requires:
+1. **Third-party notices** generated from the shipped packages, reviewed, and shown in the app (About) and installed with it.
+2. **The FFmpeg build** matches LIC-04: its configure line shows no GPL or non-free parts, and its source is available as required.
+3. **No OpenH264 in the shipped build** unless the legal review (PQ-16) clears it. BtbN's LGPL build compiles OpenH264 in, so the build used in TE-07 may not be the build that ships.
+4. **Every catalogue model's licence** matches §4, and nothing excluded in TECH_STACK §12 is reachable.
+5. **The open legal reviews** (PQ-16, PQ-18, LIC-11, LIC-15) are closed, or the affected item is left out of the release.
+
+## 7. Open questions
+
+| ID | Question | Recommendation | Owner |
+|---|---|---|---|
+| PQ-03 | Distribution model: free, paid or open source? It decides LIC-01 and affects LIC-05 | Decide before the first public build | Owner |
+| PQ-16 | Codec licensing and the LGPL v3 FFmpeg build | Legal review before release | Owner |
+| PQ-18 | Piper's GPL licence as a separate program | Legal review before shipping Piper | Owner |
 
 ---
 
@@ -14,3 +76,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage H: LIC-01 to LIC-16 by obligation, release checks and open questions; the missing project licence recorded as LIC-01 |

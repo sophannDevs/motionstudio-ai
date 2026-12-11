@@ -11,7 +11,7 @@ How the technical proof of concept (Phase 7) runs: experiments TE-01 to TE-14, w
 
 - **Nothing runs without approval.** Each experiment needs the owner's approval of its dependencies (B-01) and, where named, of model and runtime downloads (B-02). The lists to approve are in [DEPENDENCIES.md](DEPENDENCIES.md).
 - **Thresholds come first.** Every pass criterion is agreed and written down before the experiment runs, and is never relaxed afterwards to turn a failure into a pass. Where a criterion still says "agreed" or "set by the owner", the number is filled in under §7 before the run.
-- **Only existing numbers are used here.** This plan invents no performance target. The numbers it quotes come from the requirements and the scope: under 50 ms per scrubbed frame (REQ-07 AC3), sound and picture within ±1 frame (AUDIO-01, EXPORT-01), at least 95 % valid plans and at least 80 % acceptable masks (MVP_SCOPE §5), and estimates within ±20 % (REQ-11 AC4). Per-tier targets go in [PERFORMANCE.md](../06-quality/PERFORMANCE.md) (Stage H) and are set from the results (PQ-15).
+- **Only existing numbers are used here.** This plan invents no performance target. The numbers it quotes come from the requirements and the scope: under 50 ms per scrubbed frame (REQ-07 AC3), sound and picture within ±1 frame (AUDIO-01, EXPORT-01), at least 95 % valid plans and at least 80 % acceptable masks (MVP_SCOPE §5), and estimates within ±20 % (REQ-11 AC4). Per-tier targets are the PERF-xx rows in [PERFORMANCE.md](../06-quality/PERFORMANCE.md), set from the results (PQ-15).
 - **Experiment code is not production code.** It lives on proof-of-concept branches (§8) and is rewritten, not merged, when production starts.
 - **Failures are results.** A failed gate removes a Should feature or picks a fallback; it is recorded, not hidden ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §2.1).
 
@@ -299,3 +299,4 @@ These numbers are open. Each is filled in, with the owner's approval and a date,
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage G: rules, prerequisites, the scope of TE-01 to TE-14 gathered from the Phase 5 documents, the mapping of the Phase 7 brief's experiments A to Q, order, demonstration, numbers to agree, branches and evidence |
+| 2026-12-11 | Stage H: the performance-target reference points to the PERF-xx rows |

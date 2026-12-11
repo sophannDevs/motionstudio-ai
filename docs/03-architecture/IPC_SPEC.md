@@ -317,7 +317,7 @@ The renderers load project images and audio through a read-only custom scheme. T
 - **Handler:** `protocol.handle('ms-media', …)`, the current API; the older `register*Protocol` functions are deprecated since Electron 25 (E-05).
 - **URL form:** `ms-media://<session>/asset/<assetId>` and `ms-media://<session>/cache/<assetId>/<kind>` (thumbnails, peaks). The `session` is a random ID per open project, so a URL stops working when the project closes. **URLs name asset IDs, never paths,** so the handler resolves them through the asset table and cannot be steered outside the project folder; linked assets resolve to their recorded path.
 - **Rules:** GET only; byte-range requests for audio; the content type comes from the probed asset, not the extension; requests from frames other than the app's windows are refused (`request` carries the initiator's origin, E-05).
-- **The renderer's CSP** allows `img-src` and `media-src` for `ms-media:` and nothing remote (Electron checklist item 7, E-02). The full CSP is in [SECURITY.md](../06-quality/SECURITY.md) (Stage H).
+- **The renderer's CSP** allows `img-src` and `media-src` for `ms-media:` and nothing remote (Electron checklist item 7, E-02). The full proposed CSP is in [SECURITY.md](../06-quality/SECURITY.md) §3.
 
 ## 12. Versioning
 
@@ -344,7 +344,7 @@ These tests are the evidence for AA-09 (TE-08). None exists yet.
 
 | ID | Question | Options | Decided by |
 |---|---|---|---|
-| Q-01 | Which D3 calls need main's native confirmation, and which rely on an allowlist alone | Confirm all D3 (proposed); or allowlist `shell:openExternal` and confirm the rest | Owner, with the security review (Stage H) |
+| Q-01 | Which D3 calls need main's native confirmation, and which rely on an allowlist alone | Confirm all D3 (proposed); or allowlist `shell:openExternal` and confirm the rest | Owner; [SECURITY.md](../06-quality/SECURITY.md) SR-15 requires main's confirmation for D3, and SR-06 limits `shell.openExternal` to an allow-list |
 | Q-02 | When is a removed asset's file deleted | At save (proposed); at an explicit "Remove unused media"; never automatically | Owner |
 | Q-03 | Whole-document saves versus patches | Whole document (proposed), patches as a fallback | TE-02 |
 | Q-04 | Frame transport for export | `MessagePort` (proposed) or WebCodecs in the export window | TE-11 |
@@ -371,3 +371,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E: naming rule, call pipeline, danger levels D0–D3, file grants, 61 channels and 7 events under 60 IDs (IPC-01 to IPC-98; counted from the tables with grep), export frame port, media scheme, errors, limits, tests |
 | 2026-12-11 | Stage F: export-preset storage settled (§7.5, Q-05) |
+| 2026-12-11 | Stage H: the CSP reference points to SECURITY §3; Q-01 notes SR-06 and SR-15 |

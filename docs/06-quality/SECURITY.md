@@ -1,11 +1,211 @@
 # Security
 
-Security requirements (SR-xx) for the application.
+The security requirements (SR-xx) for the MotionStudio AI application: the Electron baseline, the content security policy, untrusted input, child processes, AI output, network and privacy, and the checks a release must pass. The security of the AI development setup (agents, permissions, credentials) is a separate document, [AI_DEVELOPMENT_SECURITY.md](AI_DEVELOPMENT_SECURITY.md).
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage H.
-- **Responsible role:** Security Reviewer · **Approver:** project owner
+- **Status:** PROPOSED. Written in Phase 5, Stage H. No requirement here has been implemented or tested.
+- **Responsible role:** Security Reviewer · **Approver:** project owner · **Date:** 2026-12-11
+- **Readers:** developers building the app, reviewers, and whoever runs TE-08 and the release checks.
+- **Related:** [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §7.2 (trust boundaries) · [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) · [API_SPEC.md](../03-architecture/API_SPEC.md) §3 · [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6 · [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) · [CODING_STANDARDS.md](../05-development/CODING_STANDARDS.md) §5, §10 · PRD NFR-07, NFR-10
 
-Nothing on this page is a decision or a result yet.
+## 1. Scope and threat model
+
+**What is protected:** the user's projects and media, the machine itself (no code runs that the user did not install), the user's privacy (nothing leaves the machine unless the user starts it), and the integrity of downloaded models and updates.
+
+**Where the threats come from**, following the trust boundaries in [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §7.2:
+- **Untrusted files:** project files from someone else, imported media, subtitle files and downloaded models can be malformed or hostile.
+- **AI output:** a local model's plan is untrusted text; it can contain wrong IDs, out-of-range values or injected instructions.
+- **The renderer:** if a bug or hostile content ever runs script in a renderer, the main process must still refuse anything outside the typed IPC surface.
+- **Child processes:** sidecars, FFmpeg, Rhubarb and Ollama can crash, hang, print unexpected output or write unexpected files.
+- **The network:** model and update downloads cross the internet; a local runtime listens on a loopback port.
+
+**Out of scope for the MVP:** cloud AI and API keys (Deferred, MODEL-05), multi-user machines with hostile local users, and protecting projects against someone with access to the user's account.
+
+**Requirement IDs:** SR-01 onward. Each requirement names its source and the test or experiment that checks it (§13). "NV" marks a claim not yet verified.
+
+## 2. Electron baseline
+
+These follow the Electron security checklist (20 items, E-02). They apply to every window: the editor and the hidden export window.
+
+| ID | Requirement | Checklist item | Checked by |
+|---|---|---|---|
+| SR-01 | `contextIsolation: true`, `sandbox: true` and `nodeIntegration: false` in every window. They are Electron's defaults since versions 12, 20 and 5; the app sets them explicitly anyway | 2, 3, 4 | TE-08; a startup assertion |
+| SR-02 | `webSecurity` stays on; `allowRunningInsecureContent`, `experimentalFeatures` and `enableBlinkFeatures` are never set | 6, 8, 9, 10 | Code review; TE-08 |
+| SR-03 | No `<webview>` tag. If one is ever needed, `will-attach-webview` strips its options | 11, 12 | Code review |
+| SR-04 | Navigation is blocked: `will-navigate` is cancelled for any URL that is not the app's own page | 13 | TE-08 |
+| SR-05 | New windows are denied: `setWindowOpenHandler` returns `{ action: 'deny' }`. External links go through SR-06 | 14 | TE-08 |
+| SR-06 | `shell.openExternal` is called only from main, only for `https:` URLs on an allow-list (help pages, licence pages, model sources), never with text from a project, a model or the renderer | 15 | Unit test of the allow-list |
+| SR-07 | A permission request handler on every session denies by default. Electron approves all permission requests by default (E-02 item 5); the app allows only what it uses, if anything (for example audio output device selection, NV, [AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §6) | 5 | TE-08 |
+| SR-08 | The app's pages load from a custom app protocol, not `file://` (item 18). That allows a CSP header (§3) and lets the `grantFileProtocolExtraPrivileges` fuse be turned off (§14). Project media uses the separate `ms-media:` scheme ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §11) | 18 | TE-08 |
+| SR-09 | The preload exposes one typed API object and nothing else: no generic `invoke`, no `ipcRenderer`, no `fs`, `child_process` or `shell` ([CODING_STANDARDS.md](../05-development/CODING_STANDARDS.md) §5) | 20 | Code review; IPC_SPEC §13 tests |
+| SR-10 | Electron stays on a supported major version. Electron supports the latest three majors on an 8-week cadence ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §3); upgrades go one major at a time | 16 | Release check (§14) |
+| SR-11 | Fuses are set as in §14 before signing | 19 | Release check (§14) |
+
+Item 1 (secure content over HTTPS) is covered by SR-33, and item 17 (sender validation) by SR-12.
+
+## 3. Content security policy
+
+| ID | Requirement |
+|---|---|
+| SR-12 | Every IPC handler validates the sender: the frame's origin must be the app's own (E-02 item 17), and the export window may call only its own channels ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §4, §7) |
+| SR-13 | Every page is served with a restrictive CSP as an HTTP header from the app protocol. Electron prefers the header and notes it cannot be used for `file://` pages (E-02 item 7) |
+
+**Proposed policy** (to be confirmed in TE-08):
+
+```text
+default-src 'none';
+script-src 'self';
+style-src 'self';
+img-src 'self' ms-media: blob:;
+media-src ms-media: blob:;
+font-src 'self';
+connect-src 'self';
+worker-src 'self' blob:;
+base-uri 'none';
+form-action 'none';
+frame-ancestors 'none'
+```
+
+- **No remote sources** of any kind; fonts are bundled ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §8).
+- **`ms-media:`** is allowed only for images and media, as IPC_SPEC §11 requires; `bypassCSP` is not set for it.
+- **NV:**
+  - whether PixiJS 8 and the WebGL path run without `'unsafe-eval'` (TE-03, TE-08);
+  - whether Tailwind's generated styles need `'unsafe-inline'` for styles (TE-08);
+  - whether `blob:` is needed for workers and for the export frame path (TE-08, TE-11).
+
+  Any relaxation is recorded here with its reason; `'unsafe-eval'` for scripts is not accepted without the owner's approval.
+
+## 4. IPC
+
+The IPC rules are specified in [IPC_SPEC.md](../03-architecture/IPC_SPEC.md); these requirements make them mandatory.
+
+| ID | Requirement | Detail |
+|---|---|---|
+| SR-14 | Every payload is parsed with its channel's schema in strict mode; unknown fields and the keys `__proto__`, `constructor` and `prototype` are refused | IPC_SPEC §4 |
+| SR-15 | Every channel has a danger level; D2 and D3 calls need the policy check, and D3 calls a confirmation shown by main, not the renderer | IPC_SPEC §5 |
+| SR-16 | The renderer never sends raw file paths. Files are named by grant tokens from OS dialogs, by asset IDs, or by project-relative paths that main resolves inside the project folder | IPC_SPEC §6 |
+| SR-17 | Size and rate limits apply per channel and per window | IPC_SPEC §10 |
+| SR-18 | No new channel without an IPC_SPEC entry and a schema ([CODING_STANDARDS.md](../05-development/CODING_STANDARDS.md) §14) | Code review |
+
+## 5. Untrusted input and paths
+
+| ID | Requirement | Detail |
+|---|---|---|
+| SR-19 | **Project files** are size-checked before parsing, parsed in a worker, and validated against the schema in strict mode. A file from a newer schema version is refused and never saved over | [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §9, §11 |
+| SR-20 | **Imported media** is probed by ffprobe in a separate process; its JSON output is validated before use. The content type comes from the probe, not the extension. Size and dimension caps apply. A file that cannot be probed is refused with its name | [API_SPEC.md](../03-architecture/API_SPEC.md) §4; [ASSET_ENGINE.md](../04-engines/ASSET_ENGINE.md) §2, §3 |
+| SR-21 | **Paths** come only from OS dialogs (as grants) or from validated project-relative paths, never from renderer strings. Project-relative paths with `..`, a drive letter, an absolute path or an alternate data stream name are refused | IPC_SPEC §6, §13 |
+| SR-22 | **Links out of the project folder:** junctions and symbolic links inside a project or granted folder that point outside it are refused. How to detect them reliably on Windows is NV | TE-08 |
+| SR-23 | **Stored names:** files written into a project are named by asset ID plus extension, which avoids clashes and Windows reserved names. Export file names replace the characters `\ / : * ? " < > \|` and refuse reserved names | PROJECT_SCHEMA §10; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §6 |
+| SR-24 | **Subtitle files** (Could) are parsed as plain text with size limits, and never rendered as HTML | — |
+| SR-25 | **Stores in app data** that fail validation are set aside, not trusted or deleted | [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §6 |
+
+## 6. Child processes
+
+| ID | Requirement | Detail |
+|---|---|---|
+| SR-26 | Only the process supervisor spawns processes, and only bundled or catalogue-installed executables at known paths, with arguments as arrays and no shell. Executables ship outside the ASAR archive | [API_SPEC.md](../03-architecture/API_SPEC.md) §2 |
+| SR-27 | Sidecars write only to a staging folder. Results are verified (schema, checksum, type, no extra files, no path escape) before they are moved into the project | API_SPEC §3 |
+| SR-28 | A crashed, hung or cancelled process is ended with its whole process tree; no orphans remain. How to do this on Windows is NV | TE-06 |
+| SR-29 | Protocol output is read only from the sidecar's protocol channel; anything else is treated as log text, rate-limited and redacted | API_SPEC §3 |
+
+## 7. AI output
+
+| ID | Requirement | Detail |
+|---|---|---|
+| SR-30 | A plan from the AI Director is data, never code. It is validated against the command schema and the current project revision, and applied only as ordinary commands after the user's Apply | [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6 |
+| SR-31 | No AI output can run a shell command, open a URL, read or write a file outside the project, or change settings. Names and text from a plan are displayed as text only | NFR-10; AI_ENGINE §11 (hostile output) |
+
+## 8. Network and privacy
+
+| ID | Requirement | Detail |
+|---|---|---|
+| SR-32 | **Local only by default:** no AI inference or data upload over the network, and no telemetry or crash reporting. Network access happens only when the user starts a model download or an update check | NFR-07; PQ-10; REQ-08 AC1 |
+| SR-33 | Downloads use HTTPS from sources in the app's catalogue, and each file is verified against a checksum recorded in the app before it is installed | [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) §4 |
+| SR-34 | Local runtimes listen on the loopback address only. If Ollama is used, its cloud features are disabled (`OLLAMA_NO_CLOUD=1`, [TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.2). A loopback HTTP sidecar, if chosen over stdio, needs a token and Origin checks (TR-07) | API_SPEC §3, §5 |
+| SR-35 | Logs and diagnostics bundles never contain project content, prompts, dialogue text, credentials, user names or host names; paths are reduced to their role | [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §10 |
+
+## 9. Secrets
+
+| ID | Requirement |
+|---|---|
+| SR-36 | The MVP stores no API keys or other secrets. If cloud providers are added later (MODEL-05), keys go in the operating system's credential store (REQ-08), never in settings, projects, logs or test fixtures |
+
+## 10. Data on disk
+
+- **Writes are atomic** and keep a backup ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §4); this is a reliability rule (NFR-05) that also stops a crash from leaving a half-written file.
+- **No encryption at rest** is planned: projects are the user's own files in folders they choose. This is a stated limitation, not an oversight.
+- **Deleting AI data:** Settings › Privacy removes every model and the registry ([MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) §6).
+
+## 11. Dependencies and supply chain
+
+| ID | Requirement |
+|---|---|
+| SR-37 | Every dependency is approved by the owner, pinned exactly, and recorded with its licence ([DEPENDENCIES.md](../05-development/DEPENDENCIES.md)); the lockfile is committed |
+| SR-38 | A dependency audit runs before each release, and known vulnerabilities in shipped packages are fixed or recorded as known issues with a reason. The audit tool is chosen with the tooling dependencies (not researched) |
+
+## 12. Updates
+
+| ID | Requirement |
+|---|---|
+| SR-39 | Update checks are started by the user ([DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §5). An update is installed only if its signature and checksum are valid. Whether the chosen updater verifies the Windows code signature is NV and is checked before updates ship |
+
+## 13. Testing
+
+| Requirements | How they are checked |
+|---|---|
+| SR-01 to SR-11 | TE-08 builds the scaffold and verifies each setting; an automated startup check fails the build if a window's preferences differ |
+| SR-12 to SR-18 | The IPC_SPEC §13 test suite |
+| SR-19 to SR-25 | Hostile-input tests: renamed, truncated, huge-dimension and corrupt files ([ASSET_ENGINE.md](../04-engines/ASSET_ENGINE.md) §9); path escapes; junctions (TE-08) |
+| SR-26 to SR-29 | The API_SPEC §7 contract tests (TE-06) |
+| SR-30, SR-31 | Hostile-plan tests ([AI_ENGINE.md](../04-engines/AI_ENGINE.md) §11) |
+| SR-32 to SR-35 | Network monitoring during the end-to-end scenario (TC-005 in [TEST_PLAN.md](TEST_PLAN.md)); log redaction tests |
+| SR-36 to SR-39 | Release checks (§14) |
+
+A security review by the Security Reviewer agent is part of each milestone that adds an IPC channel, a child process, a download or a file format.
+
+## 14. Release items
+
+The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §3 item 5) requires every item below.
+
+1. **Settings:** the startup check for SR-01 to SR-08 passes on the release build.
+2. **Fuses**, flipped at package time before code signing (E-06). Proposed values:
+
+   | Fuse | Default (E-06) | Proposed | Reason |
+   |---|---|---|---|
+   | `runAsNode` | Enabled | Disabled | The app does not use `ELECTRON_RUN_AS_NODE`. Disabling it makes `child_process.fork` throw; the architecture spawns executables instead of forking (API_SPEC §2), to be confirmed in TE-08 |
+   | `nodeOptions` | Enabled | Disabled | The app does not need `NODE_OPTIONS` |
+   | `nodeCliInspect` | Enabled | Disabled in release builds | Blocks `--inspect`. Playwright's Electron launch may need it (TECH_STACK §9), so end-to-end tests run against a test build with it enabled, and the release build is smoke-tested separately. TE-08 confirms |
+   | `embeddedAsarIntegrityValidation` | Disabled | Enabled | Validates `app.asar` on load, on macOS and Windows (E-06). Whether the packaging tool supports it is NV (TE-08) |
+   | `onlyLoadAppFromAsar` | Disabled | Enabled | Used with the integrity fuse |
+   | `grantFileProtocolExtraPrivileges` | Enabled | Disabled | The app serves no pages from `file://` (SR-08) |
+   | `cookieEncryption` | Disabled | Enabled | The app uses no cookies, so the one-way change has no known downside; confirmed in TE-08 |
+   | `loadBrowserProcessSpecificV8Snapshot` | Disabled | Default | Not used |
+   | `wasmTrapHandlers` | Enabled | Default | No reason to change |
+
+3. **Dependency audit** (SR-38) passes, or every finding is recorded.
+4. **Code signature:** the installer and the app are signed; the route is PQ-05 ([DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §6).
+5. **Network:** no outbound request in "Local only" mode during the end-to-end scenario (SR-32).
+6. **Electron version** is a supported major (SR-10).
+
+## 15. Open questions
+
+| ID | Question | Recommendation | Owner |
+|---|---|---|---|
+| Q-01 | Run end-to-end tests against a build with `nodeCliInspect` enabled, and smoke-test the release build separately? | Yes, if TE-08 confirms Playwright needs it | Owner, after TE-08 |
+| Q-02 | Is any relaxation of the CSP acceptable (`'unsafe-inline'` styles, `blob:`)? | Only what TE-08 shows is needed, each with its reason | Owner |
+| Q-03 | Does the app need any Chromium permission at all (SR-07)? | None in the MVP, unless output-device selection needs one | Developer, in TE-08 |
+| Q-04 | SR-08 (the app's pages served from a custom app protocol) is a new architectural proposal; ARCHITECTURE and IPC_SPEC cover only `ms-media:` | Log it as a PROPOSED decision in Stage J and add it to ARCHITECTURE | Owner |
+
+## 16. Sources
+
+All accessed 2026-12-11. E-02 is the same page as E-02 in [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §15; E-06 and E-07 are new.
+
+| ID | Source | Used for |
+|---|---|---|
+| E-02 | https://www.electronjs.org/docs/latest/tutorial/security | The 20-item checklist; CSP delivery by header, and not for `file://`; permission requests approved by default |
+| E-06 | https://www.electronjs.org/docs/latest/tutorial/fuses | The nine fuses and their defaults; flipping them with `@electron/fuses` at package time before signing |
+| E-07 | https://www.electronjs.org/docs/latest/api/app | `appData`, `userData`, `logs` paths ([DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §4) |
+
+Both Electron pages link to the v45.7.0 sources, the version in TECH_STACK. They were read through a fetch tool; the facts above are from the pages' own text.
 
 ---
 
@@ -14,3 +214,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage H: threat model, SR-01 to SR-39, the proposed CSP, release items with proposed fuse values, and sources E-02, E-06, E-07 |

@@ -54,14 +54,14 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Proposed |
 | [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Proposed |
 | [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Proposed |
-| [06-quality/TEST_PLAN.md](06-quality/TEST_PLAN.md) | Test plan | 5 · Documentation | Planned (placeholder) |
-| [06-quality/ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md) | Acceptance criteria and their tests | 5 · Documentation | Planned (placeholder) |
-| [06-quality/PERFORMANCE.md](06-quality/PERFORMANCE.md) | Performance targets per hardware tier | 5 · Documentation | Planned (placeholder) |
-| [06-quality/SECURITY.md](06-quality/SECURITY.md) | Application security requirements | 5 · Documentation | Planned (placeholder) |
-| [06-quality/LICENSES.md](06-quality/LICENSES.md) | Licences of components, models, fonts and codecs | 5 · Documentation | Planned (placeholder) |
-| [06-quality/TRACEABILITY_MATRIX.md](06-quality/TRACEABILITY_MATRIX.md) | Requirements to tests | 5 · Documentation | Planned (placeholder) |
+| [06-quality/TEST_PLAN.md](06-quality/TEST_PLAN.md) | Test plan | 5 · Documentation | Proposed |
+| [06-quality/ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md) | Acceptance criteria and their tests | 5 · Documentation | Proposed |
+| [06-quality/PERFORMANCE.md](06-quality/PERFORMANCE.md) | Performance targets per hardware tier | 5 · Documentation | Proposed |
+| [06-quality/SECURITY.md](06-quality/SECURITY.md) | Application security requirements | 5 · Documentation | Proposed |
+| [06-quality/LICENSES.md](06-quality/LICENSES.md) | Licences of components, models, fonts and codecs | 5 · Documentation | Proposed |
+| [06-quality/TRACEABILITY_MATRIX.md](06-quality/TRACEABILITY_MATRIX.md) | Requirements to tests | 5 · Documentation | Proposed |
 | [07-operations/RELEASE_PROCESS.md](07-operations/RELEASE_PROCESS.md) | Versioning, release stages and checklist | 5 · Documentation | Proposed |
-| [07-operations/DEPLOYMENT.md](07-operations/DEPLOYMENT.md) | Packaging, installation and updates | 5 · Documentation | Planned (placeholder) |
+| [07-operations/DEPLOYMENT.md](07-operations/DEPLOYMENT.md) | Packaging, installation and updates | 5 · Documentation | Proposed |
 | [07-operations/TROUBLESHOOTING.md](07-operations/TROUBLESHOOTING.md) | Planned diagnostics and symptoms | 5 · Documentation | Draft (planned behaviour) |
 | [07-operations/USER_GUIDE.md](07-operations/USER_GUIDE.md) | User guide outline; nothing is available yet | 5 · Documentation | Outline |
 | [08-decisions/CHANGELOG.md](08-decisions/CHANGELOG.md) | Changes by phase | 5 · Documentation | Draft |
@@ -144,8 +144,9 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | IPC-xx | IPC channel or event | IPC_SPEC |
 | API-xx | Main-process service, sidecar method or tool contract | API_SPEC |
 | MS-xx, DEV-xxx | Milestone, development task | ROADMAP, TASKS |
-| TC-xxx, PERF-xx | Test case, performance test | TEST_PLAN, PERFORMANCE (planned) |
-| SR-xx, LIC-xx, KI-xx | Application security requirement, licence item, known issue | SECURITY, LICENSES, KNOWN_ISSUES (planned) |
+| TC-xxx, PERF-xx, WL-xx | Test case, performance test, performance workload | TEST_PLAN, PERFORMANCE |
+| SR-xx, LIC-xx | Application security requirement, licence obligation | SECURITY, LICENSES |
+| KI-xx | Known issue | KNOWN_ISSUES (planned) |
 
 ---
 
@@ -159,3 +160,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-11 | Phase 5, Stage E: DATABASE_SCHEMA added; TECH_STACK, ARCHITECTURE, PROJECT_SCHEMA, API_SPEC and IPC_SPEC marked Proposed; IPC-xx and API-xx prefixes |
 | 2026-12-11 | Phase 5, Stage F: the eight engine documents marked Proposed |
 | 2026-12-11 | Phase 5, Stage G: POC_PLAN, ROADMAP, TASKS and DEPENDENCIES marked Proposed; INITIAL_TECHNICAL_RISKS gains §7; MS-xx and DEV-xxx no longer planned; the AA-xx prefix (in use since Stage E) registered |
+| 2026-12-11 | Phase 5, Stage H: TEST_PLAN, ACCEPTANCE_CRITERIA, PERFORMANCE, SECURITY, LICENSES, TRACEABILITY_MATRIX and DEPLOYMENT marked Proposed; TC-xxx, PERF-xx, SR-xx and LIC-xx no longer planned; WL-xx added; KI-xx split out, still planned |

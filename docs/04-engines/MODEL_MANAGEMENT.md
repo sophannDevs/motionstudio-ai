@@ -59,7 +59,7 @@ interface CatalogueEntry {
 - **Only models whose licence allows commercial use are in the catalogue.** Entries with `commercialUse: false` fail the build's catalogue check.
 - Models already found to be non-commercial and therefore excluded: BRIA RMBG-1.4 and 2.0, Qwen2.5-3B, MMS-TTS ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.2–§6.4).
 - Models with an open licence question stay out until it is answered: Piper's GPL engine (PQ-18), U²-Net's weights licence (NV), MeloTTS's Korean training data (NV) ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.3, §6.4).
-- The licence, with a link, is shown on every entry (MODEL-02 criterion 1) and recorded in [LICENSES.md](../06-quality/LICENSES.md) (Stage H).
+- The licence, with a link, is shown on every entry (MODEL-02 criterion 1) and recorded in [LICENSES.md](../06-quality/LICENSES.md) §4.
 
 ## 3. Compatibility (MODEL-02)
 
@@ -140,3 +140,4 @@ Each entry is compared with the hardware profile ([DATABASE_SCHEMA.md](../03-arc
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: a catalogue built into the app, the licence gate, compatibility badges, verified and resumable downloads, installation, test, removal, updates, hardware detection, tests, open questions |
+| 2026-12-11 | Stage H: the licence record points to LICENSES §4 |

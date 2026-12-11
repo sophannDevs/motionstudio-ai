@@ -19,6 +19,7 @@ Branch `docs/product-specification`, created from `chore/ai-dev-environment` at 
   - `design/docs/DESIGN_DECISIONS.md` (DD-01 to DD-13).
 - **Work in progress, commit `abbcf1d` ("from company"):** TECH_STACK (Stage D), ARCHITECTURE and PROJECT_SCHEMA (Stage E) written; the briefs for Prompts 6 to 9 added at the repository root (7 files changed, 9,509 insertions, 15 deletions). It left six broken links.
 - **Stage E, completed:** IPC_SPEC, API_SPEC and the new DATABASE_SCHEMA; the six broken links fixed; INDEX statuses updated.
+- **Stage F:** the eight engine documents in `docs/04-engines/` (animation, timeline, character, asset, audio, export, AI, model management); export-preset storage settled in EXPORT_ENGINE §1, with notes in IPC_SPEC and DATABASE_SCHEMA.
 
 - **Added: the product and specification documents.** Product, design, architecture, engines, development planning, quality, security, licensing and operations. The full list is in [INDEX.md](../INDEX.md) and [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md).
 - **Owner decisions (2026-12-11):**
@@ -78,3 +79,4 @@ Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 
 | 2026-12-11 | Created in Phase 5 from the Git history |
 | 2026-12-11 | Phase 5 entry updated for checkpoint 1 |
 | 2026-12-11 | Push status corrected; the `abbcf1d` work and Stage E added |
+| 2026-12-11 | Stage F added |

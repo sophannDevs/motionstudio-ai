@@ -348,7 +348,7 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 | Q-01 | Maximum interface text size after DD-07 removes the 15 px ceiling | 18, 20 or 24 px | Design decision (`design/docs/`) |
 | Q-02 | Autosave interval: default and range | 120 s default, 30–600 s (proposed); the prototype's default | Owner, with PROJ-04's "at most one interval" criterion |
 | Q-03 | Retention limits (50 recent, 500 exports, 200 tasks, 30-day snapshots, 7-day set-aside files) | Accept or change | Owner |
-| Q-04 | Where export presets live | App data (proposed, PS §7.21) or per project | Owner (also IPC_SPEC Q-05) |
+| Q-04 | Where export presets live | Settled in Stage F: user presets here (§5.4), copies in the project ([EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §1) | Owner approval of the engine documents |
 
 ---
 
@@ -357,3 +357,4 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 5, Stage E: app data layout, the atomic-write protocol and save order (§4), eight stores, corruption handling, migration, the case against a database in the MVP, privacy |
+| 2026-12-11 | Stage F: export-preset storage settled (Q-04) |

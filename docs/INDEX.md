@@ -41,14 +41,14 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [03-architecture/DATABASE_SCHEMA.md](03-architecture/DATABASE_SCHEMA.md) | App data stores (no database in the MVP) and the atomic-write protocol | 5 · Documentation | Proposed |
 | [03-architecture/API_SPEC.md](03-architecture/API_SPEC.md) | Internal APIs and the sidecar contract | 5 · Documentation | Proposed |
 | [03-architecture/IPC_SPEC.md](03-architecture/IPC_SPEC.md) | Renderer-to-main IPC channels | 5 · Documentation | Proposed |
-| [04-engines/ANIMATION_ENGINE.md](04-engines/ANIMATION_ENGINE.md) | Animation engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/TIMELINE_ENGINE.md](04-engines/TIMELINE_ENGINE.md) | Timeline engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/CHARACTER_ENGINE.md](04-engines/CHARACTER_ENGINE.md) | Character engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/ASSET_ENGINE.md](04-engines/ASSET_ENGINE.md) | Asset engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/AUDIO_ENGINE.md](04-engines/AUDIO_ENGINE.md) | Audio engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/EXPORT_ENGINE.md](04-engines/EXPORT_ENGINE.md) | Export engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/AI_ENGINE.md](04-engines/AI_ENGINE.md) | AI engine | 5 · Documentation | Planned (placeholder) |
-| [04-engines/MODEL_MANAGEMENT.md](04-engines/MODEL_MANAGEMENT.md) | Model management | 5 · Documentation | Planned (placeholder) |
+| [04-engines/ANIMATION_ENGINE.md](04-engines/ANIMATION_ENGINE.md) | Animation engine | 5 · Documentation | Proposed |
+| [04-engines/TIMELINE_ENGINE.md](04-engines/TIMELINE_ENGINE.md) | Timeline engine | 5 · Documentation | Proposed |
+| [04-engines/CHARACTER_ENGINE.md](04-engines/CHARACTER_ENGINE.md) | Character engine | 5 · Documentation | Proposed |
+| [04-engines/ASSET_ENGINE.md](04-engines/ASSET_ENGINE.md) | Asset engine | 5 · Documentation | Proposed |
+| [04-engines/AUDIO_ENGINE.md](04-engines/AUDIO_ENGINE.md) | Audio engine | 5 · Documentation | Proposed |
+| [04-engines/EXPORT_ENGINE.md](04-engines/EXPORT_ENGINE.md) | Export engine | 5 · Documentation | Proposed |
+| [04-engines/AI_ENGINE.md](04-engines/AI_ENGINE.md) | AI engine | 5 · Documentation | Proposed |
+| [04-engines/MODEL_MANAGEMENT.md](04-engines/MODEL_MANAGEMENT.md) | Model management | 5 · Documentation | Proposed |
 | [05-development/CODING_STANDARDS.md](05-development/CODING_STANDARDS.md) | Coding standards for the production code | 5 · Documentation | Proposed |
 | [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Planned (placeholder) |
 | [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Planned (placeholder) |
@@ -156,3 +156,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-11 | Phase 4: added the five `05-development` documents and AI_DEVELOPMENT_SECURITY; new folders 05 and 06; the AI configuration table; the SEC-xx prefix; decision log now DEC-001 to DEC-012 |
 | 2026-12-11 | Phase 5: product, design, architecture, engine, development, quality and operations documents added (26 as placeholders until written); new folders 01, 04 and 07; new ID prefixes; DESIGN_DECISIONS in the design package table |
 | 2026-12-11 | Phase 5, Stage E: DATABASE_SCHEMA added; TECH_STACK, ARCHITECTURE, PROJECT_SCHEMA, API_SPEC and IPC_SPEC marked Proposed; IPC-xx and API-xx prefixes |
+| 2026-12-11 | Phase 5, Stage F: the eight engine documents marked Proposed |

@@ -184,7 +184,7 @@ The task list reaches the renderer through the `tasks:snapshot` event (IPC-81); 
 
 - `export:start` sends the document as it is at that moment. Main freezes it for the export window, so later edits do not change a running export (C-07).
 - The export window has **only** IPC-01, IPC-44, IPC-45 and IPC-60, plus the frame port (§8.2). Every other channel refuses its sender in step 1.
-- Where export presets are stored (app data or the project) follows PS §7.21: presets are app-level, the range and output are per export.
+- Export presets: built-in presets ship with the app, the user's own presets are in app data (DB §5.4), and a project keeps copies of the presets it uses ([EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §1). The range and output are per export.
 
 ### 7.6 Dialogs (grant producers)
 
@@ -348,7 +348,7 @@ These tests are the evidence for AA-09 (TE-08). None exists yet.
 | Q-02 | When is a removed asset's file deleted | At save (proposed); at an explicit "Remove unused media"; never automatically | Owner |
 | Q-03 | Whole-document saves versus patches | Whole document (proposed), patches as a fallback | TE-02 |
 | Q-04 | Frame transport for export | `MessagePort` (proposed) or WebCodecs in the export window | TE-11 |
-| Q-05 | Where export presets live | App data (proposed, PS §7.21) or per project | Owner |
+| Q-05 | Where export presets live | Settled in Stage F: app built-ins, user presets in app data, copies in the project ([EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §1) | Owner approval of the engine documents |
 
 ## 15. Sources
 
@@ -370,3 +370,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E: naming rule, call pipeline, danger levels D0–D3, file grants, 61 channels and 7 events under 60 IDs (IPC-01 to IPC-98; counted from the tables with grep), export frame port, media scheme, errors, limits, tests |
+| 2026-12-11 | Stage F: export-preset storage settled (§7.5, Q-05) |

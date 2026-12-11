@@ -98,11 +98,11 @@ interface SidecarClient {
 | API-07 | `SettingsService` | ARC-25 | `get`, `set`, `reset`, `onChange` | `settings.json`, DATABASE_SCHEMA §5.1 |
 | API-08 | `AppIndex` | ARC-31 | `recent.*`, `exportHistory.*` | DATABASE_SCHEMA §5.2, §5.3 |
 | API-09 | `HardwareService` | ARC-21 | `profile`, `refresh` | DATABASE_SCHEMA §5.7 |
-| API-10 | `ModelManager` (Should) | ARC-18 | `catalogue`, `download`, `install`, `remove`, `test`, `verify` | Signed catalogue, resumable verified download; the layout is in [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) (Stage F) |
-| API-11 | `AiDirector` (Should) | ARC-20 | `plan(prompt, scope, context, revision)` | §5; the command-plan schema is in [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6 (Stage F) |
+| API-10 | `ModelManager` (Should) | ARC-18 | `catalogue`, `download`, `install`, `remove`, `test`, `verify` | Signed catalogue, resumable verified download; the layout is in [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) |
+| API-11 | `AiDirector` (Should) | ARC-20 | `plan(prompt, scope, context, revision)` | §5; the command-plan schema is in [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6 |
 | API-12 | `VoiceService`, `LipSyncService`, `CutoutService` (Should) | ARC-22, ARC-23, ARC-24 | `generate` per line, take or asset | Voice and cutout through sidecars (§3); lip sync through Rhubarb (§4.3) |
 
-The renderer-side interfaces (the evaluator and `StageRenderer`) are documented with their engines in [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) (Stage F).
+The renderer-side interfaces (the evaluator and `StageRenderer`) are documented with their engines in [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md).
 
 ## 3. The sidecar contract
 
@@ -202,7 +202,7 @@ interface OutputFile { role: string; file: string; sha256: string; bytes: number
 | `voice.synthesize` | voice | `{ text, lang: 'en' \| 'km' \| 'ko', voiceId, speed, pitch, lexicon?: { from, to }[] }` | One WAV take (`role: 'take'`) |
 | `vision.removeBackground` | vision | `{ modelId, maxSide: number }` | One PNG with alpha (`role: 'cutout'`), optionally a mask PNG (`role: 'mask'`) |
 
-The text, the voice and the languages per tier follow [TECH_STACK.md](TECH_STACK.md) §6.4 and PQ-13; Khmer and Korean are gated by TE-05. The voice used per line is decided in [AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) (Stage F).
+The text, the voice and the languages per tier follow [TECH_STACK.md](TECH_STACK.md) §6.4 and PQ-13; Khmer and Korean are gated by TE-05. The voice used per line is decided in [AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md).
 
 ### 3.6 Error codes
 
@@ -309,3 +309,4 @@ The AI Director asks a local LLM for a command plan.
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E: main-process services (API-01 to API-12), the sidecar contract over JSON-RPC 2.0 with line framing, lifecycle, methods, error codes and result verification, the CLI tools, Ollama, versioning and tests |
+| 2026-12-11 | Stage F: "(Stage F)" markers removed now that the engine documents are written |

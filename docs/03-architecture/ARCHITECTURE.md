@@ -315,7 +315,7 @@ sequenceDiagram
   R->>M: export.start(spec, range)
   M->>M: pre-flight check; output grant; queue task
   M->>X: frozen document snapshot
-  M->>M: offline audio mix (same mix graph)
+  X->>X: offline audio mix (same mix graph, AUDIO_ENGINE §5)
   loop each frame n
     X->>X: evaluate at tick n x T / fps; render; read pixels
     X->>M: frame over MessagePort
@@ -465,3 +465,4 @@ The proof of concept (Phase 7) must confirm or replace each of these. None has b
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E, from the system-architect analysis |
+| 2026-12-11 | Stage F: diagram 9 moves the offline audio mix from main to the export renderer, which has Web Audio ([AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §5) |

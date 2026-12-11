@@ -1,11 +1,146 @@
-# Character engine
+# Character engine (proposed)
 
-Static and cut-out characters: parts, pivots, parenting and part swaps.
+The proposed rules for characters in the MVP:
+- the three kinds, Static, Cut-out and Voice only (§2);
+- how a cut-out rig is evaluated: parts, pivots, parenting, draw order and rotation limits (§3);
+- swap sets for expressions, mouths and poses (§4);
+- lip sync from a voice take, including the 9-to-7 mouth-shape mapping, offset and smoothing (§5);
+- background removal and the mask editor (§6), readiness (§7) and adding a character to a scene (§8).
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage F.
-- **Responsible role:** System Architect · **Approver:** project owner
+Everything here is **PROPOSED**. Cut-out replaces Rigged in the MVP (DD-01); skeletal rigs, IK and auto-rig are Deferred (CHAR-08; owner decision 3).
 
-Nothing on this page is a decision or a result yet.
+- **Status:** PROPOSED · **Responsible role:** System Architect · **Approver:** project owner · **Date:** 2026-12-11
+- **Related:** [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.5–§7.7, §7.16 · [ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §3 · [AUDIO_ENGINE.md](AUDIO_ENGINE.md) · [API_SPEC.md](../03-architecture/API_SPEC.md) §3, §4.3
+- **Sources:** the design's Character Studio and lip-sync editor, `design/docs/INTERACTION_SPEC.md:235-302` and `:395-405` (cited as IS); features CHAR-01 to CHAR-08, LIP-01 and LIP-02 in [FEATURES.md](../01-product/FEATURES.md); the Rhubarb Lip Sync README (RL-01, §10). Nothing here has been implemented or tested. **[A]** marks an assumption.
+
+## 1. Scope and readers
+
+For the developers of the character module (ARC-12), the lip-sync service (ARC-23) and Character Studio, and for the tester of CHAR and LIP criteria.
+
+## 2. Character kinds
+
+| Kind (shown as) | Made of | Animated by | Lip sync |
+|---|---|---|---|
+| `static` (Static) | One image asset | The layer's transform keys | No |
+| `cutout` (Cut-out, DD-01) | Part images in a hierarchy (§3) and swap sets (§4) | Layer keys, part keys **[A]**, swap keys | Yes, through its mouth swap set |
+| `voiceOnly` (Voice only) | Nothing visible: a narrator | — | No; it can speak (VOICE-01) |
+
+- **Sprite poses** (CHAR-04, Should) are a `pose` swap set on a cut-out character with one part, so they need no separate kind (PROJECT_SCHEMA §7.5).
+- **Converting** Static to Cut-out makes the image the root part; it is one command with undo. The prototype's "Make rigged" ran a simulated auto-rig with no undo (IS:250); auto-rig is Deferred.
+- **Users supply the part images** (PQ-07). Automatic rigs from a single image are not assumed possible ([PRODUCT_VISION.md](../01-product/PRODUCT_VISION.md) §9).
+
+## 3. Cut-out rig evaluation
+
+A rig is a tree of parts with a separate draw order (PROJECT_SCHEMA §7.6).
+
+**Part transform.** For a part with pivot (px, py) in its image, rest pose (x, y, rotation, scaleX, scaleY) relative to its parent, and animated offsets (§3.1):
+
+```text
+local(part) = T(x, y) · R(rotation) · S(scaleX, scaleY) · T(−px, −py)
+world(part) = world(parent) · local(part)        // the root's parent is the character layer
+```
+
+This is the layer rule of [ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §3.2 with the pivot in image pixels instead of a fractional anchor. Rotating a parent rotates its children about the parent's pivot, at any frame (CHAR-02 criterion 2).
+
+### 3.1 Animating parts
+
+The schema keys properties per layer (`Layer.anim`, PROJECT_SCHEMA §7.11), not per part. To animate an arm, the proposal extends the property path with the part: `part.<partId>.rotation`, `part.<partId>.x` and so on, evaluated like any other key track ([ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §4) and added to the part's rest pose.
+
+This is a **schema addition**: `PropPath` in PROJECT_SCHEMA §7.8 lists only layer properties and `swap.*`. It needs the owner's approval and a PROJECT_SCHEMA change before implementation (Q-01 in §9).
+
+### 3.2 Bounds, draw order, limits
+
+- **Draw order** is `rig.drawOrder`, back to front, independent of the hierarchy: an arm can hang from the torso and be drawn behind it.
+- **Bounds:** the character layer's content box ([ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §3.2) is the union of the parts' boxes at rest, computed once per rig change. The anchor is relative to that box.
+- **Rotation limits** (CHAR-02 criterion 3) restrict **editing**: a canvas drag or a typed value outside [min, max] is clamped with a message. Keys already stored are evaluated as stored, so the evaluator stays simple and an imported key is never silently changed **[A]**.
+- **Re-parenting** is an undoable command and is refused if it would create a cycle (INTERACTION_SPEC §4; the prototype had no undo, IS:276).
+
+## 4. Swap sets
+
+A swap set is a list of images for one slot: `expression`, `mouth`, `pose` or `custom` (PROJECT_SCHEMA §7.6).
+
+- A part that shows a swap set draws the **variant chosen by the key track `swap.<swapSetId>`**, a discrete property: hold keys only, so the image changes at exactly that frame (CHAR-03 criterion 1).
+- Without keys, the set's `defaultVariantId` is shown.
+- A variant's `offset` shifts it inside the part, so mouths of different sizes stay in place.
+- **Expressions:** the design's 8 (`neutral … wink`; PROJECT_SCHEMA §7.6). Intensity sliders belonged to the face rig, which is Deferred.
+- **Mouths:** the design's 7 shapes, `rest, AI, E, O, U, MBP, FV` (MD:147). A missing image for a shape falls back to `rest` at evaluation, and readiness warns (§7). The prototype had no runtime fallback (IS:283).
+- **Preview and export** draw the same variant at the same frame (CHAR-03 criterion 2), because both use the one evaluator.
+
+## 5. Lip sync (LIP-01, LIP-02; Should)
+
+### 5.1 Generating cues
+
+1. The user runs Auto lip sync on an approved take. The lip-sync service runs Rhubarb on the take's WAV through the process supervisor ([API_SPEC.md](../03-architecture/API_SPEC.md) §4.3). Rhubarb accepts WAV and Ogg Vorbis input (RL-01).
+2. **Recogniser:** `pocketSphinx` for English lines, `phonetic` for Khmer and Korean. Rhubarb's PocketSphinx recogniser is English only, and its phonetic recogniser is language-independent but "less precise" (RL-01; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.5).
+3. **Dialogue text** is passed with Rhubarb's dialog-file option, which makes recognition favour the words in the file (RL-01). The text is written to the job's staging folder and deleted afterwards.
+4. Output in Rhubarb's JSON format (RL-01); main validates it before use. The exact JSON fields are fixed in TE-13.
+5. The cues are mapped (§5.2), smoothed (§5.3), saved on the take as `mouthCues` (PROJECT_SCHEMA §7.16), and written as hold keys on the speaking layer's `swap.<mouthSetId>` track over the clip's span. The document changes in this step are one command.
+
+### 5.2 The 9-to-7 mapping
+
+Rhubarb produces six basic shapes, A to F, and three extended shapes, G, H and X; all three extended shapes are on by default (RL-01). The design has 7 mouth images. Proposed mapping, using Rhubarb's own descriptions:
+
+| Rhubarb | Rhubarb's description (RL-01, paraphrased) | Design shape |
+|---|---|---|
+| X | Idle, rest position for pauses | `rest` |
+| A | Closed mouth for P, B, M | `MBP` |
+| B | Slightly open, clenched teeth; most consonants and EE | `E` |
+| C | Open mouth; EH and AE | `E` |
+| D | Wide open; AA as in "father" | `AI` |
+| E | Slightly rounded; AO and ER | `O` |
+| F | Puckered lips; UW, OW, W | `U` |
+| G | Upper teeth on lower lip; F and V | `FV` |
+| H | Long L sounds, tongue behind the upper teeth | `AI` |
+
+- C and H are the judgement calls. TE-13 compares this mapping with hand-labelled cues and may move them (LIP-01 criterion 2; RA-16).
+- The mapping is a table in `src/shared`, so a character can override it later (Could).
+
+### 5.3 Offset, smoothing and edits
+
+- **Global offset:** ±200 ms, applied when cues are written as keys (IS:400). Stored per take **[A]**; the schema's take has no field for it yet, so it is added with Q-01's schema change.
+- **Smoothing** 0–100 (IS:400): cues shorter than a threshold that grows with the setting are merged into their longer neighbour, never below one frame **[A]**.
+- **Blink** every 2–8 s (IS:400) needs an eyes swap set and is Could.
+- **Editing** (LIP-02): mouth keys are ordinary hold keys, so they move, change and delete with undo, and show on the timeline. Edited cues are marked `mouthCuesEdited` and are **kept** until a new take replaces them; the prototype discarded edits silently (IS:401). A new take asks before it replaces edited cues.
+
+## 6. Background removal and the mask editor (CHAR-05; Should)
+
+- **The job:** a `vision.removeBackground` task through the vision sidecar ([API_SPEC.md](../03-architecture/API_SPEC.md) §3.5), with progress, cancel and the real error (CHAR-05 criteria 2 and 3). The model follows the tier: an ONNX model on the CPU on the minimum tier, BiRefNet on CUDA on the recommended tier ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §10). Non-commercial models (BRIA RMBG) are never offered (§6.3 there).
+- **Non-destructive:** the original image asset is kept. The result is a **mask** (a greyscale PNG at the image size) plus a rendered transparent PNG, saved as new assets with `origin: generated` and an AI record. Re-running or editing the mask regenerates the PNG; the original is never overwritten ([ASSET_ENGINE.md](ASSET_ENGINE.md) §5).
+- **The mask editor:** Erase and Restore brushes on the raster mask, sizes 4–80 px (IS:263), edge refine, feather and threshold (IS:266). Strokes are applied to the mask; the prototype's 24-stroke limit (IS:264) goes away.
+- **Undo inside the editor** is local while it is open (a stroke stack). **Apply & save** commits the new mask and PNG to the project as one command in the project history (REQ-01) **[A]**. Leaving with unsaved strokes triggers the leave guard (INTERACTION_SPEC §12).
+- **Low quality:** the sidecar reports a confidence; below a threshold set in TE-06 the user is asked before saving (IS:269).
+
+## 7. Readiness (CHAR-06)
+
+Readiness is derived, never saved (PROJECT_SCHEMA §8). The design's checklist (IS:289-295) is redefined for the MVP kinds:
+
+| Step | Static | Cut-out | Blocking when | Warning when |
+|---|---|---|---|---|
+| Image or parts | ✓ | ✓ | No image (static); no parts, or a part with no image and no swap set (cut-out) | Any part image is a placeholder |
+| Background removed | Optional | Optional | Never | An image is not transparent **[A]** |
+| Pivots and parenting | — | ✓ | Never | Every part still has its pivot at 0, 0 |
+| Expressions | — | Optional | Never | An expression set exists with fewer than 8 variants |
+| Voice and mouths | Optional | Optional | Never | A voice is set but the mouth set has fewer than 7 shapes |
+
+"Add to scene" is allowed when nothing blocks, and explains any blocker (CHAR-06 criterion 2). The prototype did not gate it at all (IS:297).
+
+## 8. Adding a character to a scene (CHAR-07)
+
+One command creates a `character` layer above the selected layer, a clip covering the scene at the playhead (not a fixed scene, INTERACTION_SPEC §12), and places the anchor at the stage centre. It appears on the canvas and the timeline (CHAR-07 criterion 1).
+
+## 9. Open questions
+
+| ID | Question | Options | Decided by |
+|---|---|---|---|
+| Q-01 | Part keys (§3.1) and the per-take lip-sync offset (§5.3) need schema fields | Add `part.<id>.<prop>` paths and `Take.lipSync`; or animate parts only through swap sets in the MVP | Owner; then a PROJECT_SCHEMA change |
+| Q-02 | Mapping of Rhubarb C and H | As proposed, or change after TE-13 | TE-13 |
+| Q-03 | Where the cutout editor's history lives | Local stack, one project command on Apply (proposed); or every stroke in the project history | Owner |
+
+## 10. Sources
+
+| ID | Source | Accessed | Used for |
+|---|---|---|---|
+| RL-01 | Rhubarb Lip Sync README, https://github.com/DanielSWolf/rhubarb-lip-sync | 2026-12-11 | Mouth shapes A–H and X and which are extended; recognisers; dialog file; JSON and other output formats; WAV and Ogg input. Release 1.14.0 and its licence are recorded in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.5 |
 
 ---
 
@@ -14,3 +149,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage F: character kinds, cut-out rig evaluation (§3), swap sets, lip sync with the 9-to-7 mapping, offset and smoothing, non-destructive background removal and mask editor, readiness for the MVP kinds, adding to a scene, open questions |

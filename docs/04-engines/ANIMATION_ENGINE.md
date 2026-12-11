@@ -1,11 +1,226 @@
-# Animation engine
+# Animation engine (proposed)
 
-Scene graph, keyframe evaluation, coordinate system and determinism.
+The proposed rules for turning a project into a picture at any moment:
+- the coordinate system and transform order, including parenting and the camera (§3);
+- how keyframes are evaluated (§4);
+- the evaluator, `evaluate(document, tick, context)`, and the display list it returns (§5);
+- the `StageRenderer` interface that draws it (§6), and text (§7);
+- motion presets (§8), performance (§9) and determinism (§10).
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage F.
-- **Responsible role:** System Architect · **Approver:** project owner
+Everything here is **PROPOSED**. The evaluator and renderer split is ARC-10 and ARC-13 in [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md); the renderer is chosen by TE-03 (DEC-008).
 
-Nothing on this page is a decision or a result yet.
+- **Status:** PROPOSED · **Responsible role:** System Architect · **Approver:** project owner · **Date:** 2026-12-11
+- **Related:** [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §4, §5, §7.8–§7.14 · [INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §2, §5 · [TIMELINE_ENGINE.md](TIMELINE_ENGINE.md) · [CHARACTER_ENGINE.md](CHARACTER_ENGINE.md) · [EXPORT_ENGINE.md](EXPORT_ENGINE.md)
+- **Sources:** the design's evaluation rules, `design/docs/INTERACTION_SPEC.md:158-196` (cited as IS); the features ANIM-01 to ANIM-07 and CAM-01 to CAM-03 in [FEATURES.md](../01-product/FEATURES.md); PixiJS facts in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §4. Nothing here has been implemented or tested. **[A]** marks an assumption.
+
+## 1. Scope and readers
+
+For the developers of `src/shared` (the evaluator) and the stage renderer, and for the tester who checks preview and export parity.
+
+| In scope | Elsewhere |
+|---|---|
+| Transforms, key evaluation, the display list, drawing, text, presets | Data shapes: [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) |
+| | Clip editing, snapping, playback: [TIMELINE_ENGINE.md](TIMELINE_ENGINE.md) |
+| | Character parts and swaps: [CHARACTER_ENGINE.md](CHARACTER_ENGINE.md) |
+| | Frame capture and encoding: [EXPORT_ENGINE.md](EXPORT_ENGINE.md) |
+
+## 2. Principles
+
+1. **One pure evaluator** in `src/shared` serves the canvas, Preview, thumbnails and export (ARCHITECTURE §2). Its output depends only on the document, the tick and the context.
+2. **No playback history.** Seeking to a frame gives the same result as playing up to it (REQ-07 AC3; ANIM-03 criterion 3).
+3. **Evaluation and drawing are separate.** The evaluator returns plain data; only the renderer touches the GPU. The renderer can be swapped (TE-03) without changing evaluation.
+4. **Document values are never changed by viewing.** Preview quality, zoom and guides change drawing only ([INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §2).
+
+## 3. Coordinate system and transforms
+
+### 3.1 Spaces
+
+| Space | Origin and axes | Unit |
+|---|---|---|
+| **Stage** (world) | Top-left of the canvas; x to the right, y downwards | Project pixels, from `settings.width` × `settings.height` |
+| **Layer local** | The layer's anchor point; axes rotated and scaled with the layer | Pixels of the layer's content (image pixels, text pixels) |
+| **View** | Top-left of the output frame | Output pixels: the project size for export, scaled for preview quality |
+
+- Rotation is in degrees, **clockwise** on screen (y points down). Scale is a factor; opacity 0–1 (PROJECT_SCHEMA §5).
+- `anchorX`, `anchorY` are fractions of the layer's own content bounds: 0.5, 0.5 is the centre.
+
+### 3.2 A layer's local transform
+
+For a layer with evaluated properties x, y, rotation r, scaleX sx, scaleY sy, anchor (ax, ay) and content size (w, h):
+
+```text
+local = T(x, y) · R(r) · S(sx, sy) · T(−ax·w, −ay·h)
+```
+
+Read right to left: move the anchor to the origin, scale, rotate about the anchor, then place the anchor at (x, y). So x, y is where the **anchor** sits on the stage, and rotation and scale happen about the anchor. Transforms are 2 × 3 affine matrices.
+
+- **Content size:** an image layer uses the asset's pixel size; a text layer its measured text box (§7); a character layer its rig's bounds at rest ([CHARACTER_ENGINE.md](CHARACTER_ENGINE.md) §3); a group has no content and its anchor is its own origin (w = h = 0).
+- The prototype has no anchor field; it positions characters by their feet (IS:191: "95 % of its height for characters"). The seed loader (ARC-33) sets anchors so that converted layers keep their place **[A]**.
+
+### 3.3 Parenting
+
+- **Groups:** a child's world transform is `world(parent) · local(child)`. A group's opacity multiplies into its children's.
+- **Character parts:** the same rule inside a rig ([CHARACTER_ENGINE.md](CHARACTER_ENGINE.md) §3), under the character layer's world transform.
+- Parenting decides how things move; **draw order** decides what is in front. For layers, draw order is the layer tree (DEC-015): `order.visualRoot` top to bottom, children inside their group. The renderer draws back to front.
+
+### 3.4 The camera
+
+The camera layer (PROJECT_SCHEMA §7.14) does not draw. It defines which part of the stage the view shows:
+
+```text
+view = T(W/2, H/2) · S(zoom) · R(−rotation) · T(−cx, −cy)
+screen(p) = S(q) · view · world(p)
+```
+
+- (cx, cy) is the stage point at the centre of the view, `zoom` the magnification, `rotation` the roll (±15°, CAM-01). W, H is the project size; q is the preview quality factor (1, ½ or ¼).
+- With the default camera (cx, cy at the canvas centre, zoom 1, rotation 0), `view` is the identity, so the export frame is the stage.
+- **The stage view** (CAM-02) draws the same scene with an editor-only transform and shows the camera frame as an outline. The **camera view** shows exactly the exported framing.
+- **Pan units:** the prototype pans with `px`, `py` from −30 to 30 (IS:167). How those map to cx, cy is undefined in the design (PROJECT_SCHEMA §14); the seed loader leaves the camera centred until the design decides.
+
+## 4. Keyframe evaluation
+
+For one property at tick t, with its keys sorted by time (PROJECT_SCHEMA §7.11):
+
+| Case | Value |
+|---|---|
+| No keys | The layer's `base` value, or the property default: 1 for `scaleX`, `scaleY`, `opacity` and `zoom`; 0.5 for anchors; 0 otherwise |
+| t before the first key | The first key's value |
+| t after the last key | The last key's value |
+| t exactly on a key | That key's value |
+| Between keys a and b | `a.value + (b.value − a.value) · ease_a(u)`, with u = (t − a.t) / (b.t − a.t). **The left key's ease shapes the segment** (IS:172) |
+| `a.ease` is `hold`, or the property is discrete (`swap.*`) | `a.value` until b |
+
+These are the prototype's rules (IS:171-172) and REQ-07's clamping (ANIM-03 criterion 2).
+
+**Eases.** Each named ease is a cubic bezier from (0, 0) to (1, 1): in = (0.42, 0, 1, 1), out = (0, 0, 0.58, 1), inOut = (0.42, 0, 0.58, 1) (PROJECT_SCHEMA §7.11); linear is the identity. Custom curves keep x1, x2 in 0–1 and allow y from −0.5 to 1.5 (IS:188), so values can overshoot.
+
+**Solving a bezier.** Given u, find the curve parameter s with x(s) = u, then return y(s):
+- Newton's method from s = u, for at most 8 steps, stopping when |x(s) − u| < 1e-7; then bisection on [0, 1] for at most 30 steps if Newton did not converge **[A]**.
+- The iteration limits are fixed, so the result is the same in every window and on every machine running the same JavaScript engine (§10).
+
+**Rotation** is interpolated as a plain number: going from 350° to 10° turns −340°, not +20°, as in the prototype. A "shortest path" option would be a PROPOSED ADDITION.
+
+**Integer time, real values.** Ticks are integers (PROJECT_SCHEMA §4); u is computed in floating point from them. Frame n is evaluated at tick `n × 705,600,000 / fps`, which is exact for every supported rate.
+
+## 5. The evaluator
+
+```ts
+function evaluate(doc: ProjectFile, tick: Ticks, ctx: EvalContext): DisplayList;
+
+interface EvalContext {
+  purpose: 'editor' | 'preview' | 'export' | 'thumbnail';
+  textMetrics: TextMetrics;       // ARC-32, injected (§7)
+  missing: ReadonlySet<ID>;       // assets that are missing (PROJECT_SCHEMA §12): drawn as placeholders
+}
+
+interface DisplayList {
+  tick: Ticks;
+  size: { width: number; height: number };   // the project size
+  background: string;             // #RRGGBB
+  view: Matrix2x3;                // §3.4
+  items: DisplayItem[];           // back to front
+}
+
+interface DisplayItem {
+  layerId: ID;
+  partId?: ID;                    // character parts
+  world: Matrix2x3;               // §3.3
+  opacity: number;                // multiplied through groups
+  blendMode: 'normal' | 'multiply' | 'screen' | 'overlay';
+  content:
+    | { kind: 'image'; assetId: ID; width: number; height: number }
+    | { kind: 'text'; text: TextContent; box: { width: number; height: number } }
+    | { kind: 'placeholder'; assetId: ID; width: number; height: number; label: string };
+}
+```
+
+**Which layers are drawn at tick t:**
+1. The layer and every group above it are `visible`.
+2. One of the layer's clips covers t: `start ≤ t < start + duration`. A clip's `assetId`, if set, replaces the layer's asset for that span (PROJECT_SCHEMA §7.10). The camera has no clips and is always active.
+3. Its evaluated opacity is above 0.
+
+Rule 2 makes clips decide when a layer appears, as on the prototype's timeline. It is stated here for the first time, so it is a PROPOSED rule to confirm in TE-01 against the prototype's behaviour **[A]**.
+
+- **Locked layers** are drawn normally; lock affects editing only.
+- **Missing media** draws as a labelled placeholder of the asset's recorded size; export is blocked until it is fixed (PROJECT_SCHEMA §12; [EXPORT_ENGINE.md](EXPORT_ENGINE.md) §2).
+- **Effects and transitions** (FX-01, FX-02) are Could. When they arrive, they add fields to `DisplayItem`; nothing else changes.
+- **Guides, selection and handles** are not in the display list. The editor draws them in a separate overlay, so they can never reach an export frame.
+
+## 6. The stage renderer
+
+```ts
+interface StageRenderer {
+  init(target: HTMLCanvasElement | OffscreenCanvas, opts: { width: number; height: number; quality: 1 | 0.5 | 0.25 }): Promise<void>;
+  render(list: DisplayList): void;                 // draws one frame
+  readPixels(): Promise<Uint8Array>;               // RGBA, top-down; export only
+  resize(opts: { width: number; height: number; quality: 1 | 0.5 | 0.25 }): void;
+  textures: TextureCache;                          // keyed by assetId; §9
+  onContextLost(handler: () => void): Unsubscribe;
+  dispose(): void;
+}
+```
+
+- **Candidate:** PixiJS 8 on WebGL, with a Canvas 2D baseline for comparison (TE-03, DEC-008). PixiJS documents automatic WebGL context restore ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §4); the renderer reloads textures after a loss (ARCHITECTURE §9).
+- **One implementation for preview and export.** The export window runs the same renderer at quality 1 (DEC-021; AA-13, TE-14).
+- **Images** are loaded through the media scheme by asset ID ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §11), decoded once, and cached as textures.
+- **Colour:** sRGB in and out, with premultiplied alpha inside the renderer **[A]**. Whether the encoder path keeps colours identical (range and matrix) is checked in TE-11.
+
+## 7. Text
+
+- **Fonts:** the three bundled families, Inter, Noto Sans Khmer and Noto Sans KR (SYS-06; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §8). Nothing is fetched from the network.
+- **Shaping:** PixiJS rasterises text through the browser's Canvas 2D API, so Chromium's shaping applies. `BitmapText` cannot shape complex scripts and is not used ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §4). Whether Khmer clusters render correctly this way is NV; TE-03 checks it with a reference image and a native reader (ANIM-05).
+- **Fonts must be loaded before a frame is drawn.** The renderer waits for the font faces before the first text render and before each export **[A]**; otherwise a fallback font would be captured.
+- **Measuring:** the text box comes from one text-metrics module (ARC-32), injected through `EvalContext`, so the evaluator stays pure and the same box is used in preview and export (SYS-06 criterion 3).
+- **Caching:** a text item is rasterised once per (content, font, size, colour, quality) and reused.
+
+## 8. Motion presets
+
+Applying a preset **bakes editable keys** (ANIM-04; DQ-21 recommendation; PROJECT_SCHEMA §7.12). The preset stays only as a label (`Clip.presetId`).
+
+Given a range [t0, t1) on a layer:
+1. **Map time:** each preset key at u (0–1) lands at `round(t0 + u × (t1 − t0))`, snapped to the frame grid when snapping is on.
+2. **Values:** `absolute` presets use the key's value; `relative` presets add it to the property's evaluated value at t0 (for scale, multiply).
+3. **Parameters:** `speed` shortens the span, so keys end at `t0 + (t1 − t0) / speed`; `loops` repeats the key set end to end inside the range; `direction` mirrors the sign of x or y offsets. Their exact effect is documented per preset in the library (ANIM-04 criterion 2).
+4. **Conflicts:** existing keys inside the range on the same properties are replaced; keys outside it are kept. The review text says so before Apply ([INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §11's rule applies to presets too).
+5. **One command,** named after the preset (TIME-05).
+
+## 9. Performance
+
+| Measure | How |
+|---|---|
+| Re-evaluate only what changed | The evaluator caches per-layer results by (layer revision, tick). Scrubbing re-evaluates only animated layers **[A]** |
+| Textures | Loaded once per asset; released when no layer uses the asset; a memory cap evicts least-recently-used textures |
+| Preview quality | ½ and ¼ render to a smaller target and scale up (TIME-06) |
+| Proxies | Downscaled copies of large images for preview (ANIM-07, Should) |
+| Main-thread budget | REQ-07 AC1 requires under 50 ms per scrubbed frame; the per-tier targets are in [PERFORMANCE.md](../06-quality/PERFORMANCE.md) (Stage H) and are measured in TE-03 and TE-12 |
+
+## 10. Determinism
+
+- The evaluator reads **no clock, no random source and no global state.** Camera shake (CAM-03, Could) uses a seeded generator stored in the document.
+- The same evaluator code runs in the editor and export renderers. Both run the same JavaScript engine in the same build, so floating-point results agree **[A]**; TE-14 compares frames from both.
+- Iteration counts are fixed (§4), map iteration follows the order lists, never object key order, and no result depends on the timing of asset loads: a missing texture draws its placeholder, and export waits for every texture first ([EXPORT_ENGINE.md](EXPORT_ENGINE.md) §3).
+- CODING_STANDARDS rule 4 ("deterministic by construction") is enforced by a lint rule banning `Date`, `performance` and `Math.random` in `src/shared/evaluator` **[A]**.
+
+## 11. Tests
+
+| Test | Proves | Experiment |
+|---|---|---|
+| Evaluation table | Every case in §4, for every ease, including overshoot and hold | TE-01 |
+| Seek equals play | Evaluating frame n directly equals stepping from 0 to n | TE-01 |
+| Transform golden values | §3.2–§3.4 for anchors, nested groups, rotation and camera zoom, against hand-computed matrices | TE-01 |
+| Preset baking | Keys, values and replaced ranges for each MVP preset | TE-01 |
+| Preview equals export | The same tick gives the same pixels in the editor renderer and the export renderer | TE-14 |
+| Khmer and Korean text | Reference images and a native-reader review | TE-03 |
+| Scrub latency | Per-tier targets on both tiers | TE-03, TE-12 |
+
+## 12. Open questions
+
+| Question | Options | Decided by |
+|---|---|---|
+| Clips decide when a layer is visible (§5, rule 2) | Confirm, or draw layers whenever visible | TE-01 against the prototype; owner |
+| Camera pan units (§3.4) | Map the prototype's −30 to 30 to pixels, or redefine | Design decision (PROJECT_SCHEMA §14) |
+| Rotation interpolation | Plain numbers (prototype) or shortest path | Owner; default keeps the prototype |
+| Renderer | PixiJS on WebGL or Canvas 2D | TE-03 (DEC-008) |
 
 ---
 
@@ -14,3 +229,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage F: coordinate spaces, transform order, parenting and camera (§3), key evaluation and bezier solving, the evaluator and display list, the StageRenderer interface, text, preset baking, performance, determinism, tests |

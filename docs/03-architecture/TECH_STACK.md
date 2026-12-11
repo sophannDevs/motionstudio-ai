@@ -5,7 +5,7 @@ The candidate technology for each layer of MotionStudio AI, with:
 - the experiment that must validate each candidate;
 - the candidates that were rejected and why.
 
-Every entry is a **candidate**: decisions DEC-001 to DEC-012 are PROPOSED, and nothing here is final until its experiment passes and the owner approves ([DECISION_LOG.md](../08-decisions/DECISION_LOG.md)).
+Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and nothing here is final until its experiment passes and the owner approves ([DECISION_LOG.md](../08-decisions/DECISION_LOG.md)).
 
 - **Status:** PROPOSED · **Responsible role:** System Architect with the Technical Researcher · **Approver:** project owner · **Date:** 2026-12-11
 - **Related:**
@@ -32,22 +32,22 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-012 are PROPOSED, and n
 |---|---|---|---|---|---|---|
 | Desktop shell | Electron (T-01) | 45.7.0 (Chromium 156, Node 24.23.0) | MIT | Must | DEC-001 | TE-08 |
 | Build | Vite with electron-vite (T-15) | Vite 8.4.2; electron-vite 6.0.0 | MIT | Must | DEC-001 | TE-08 |
-| Packaging | electron-builder with NSIS (T-16) | 26.18.0 | MIT | Must | DEC-028 (new) | TE-08 |
+| Packaging | electron-builder with NSIS (T-16) | 26.18.0 | MIT | Must | DEC-028 | TE-08 |
 | UI | React (T-02) | 19.3.1 | MIT | Must | DEC-001 | TE-01 |
 | Language | TypeScript (T-03), **pinned to 6.0.x** | 6.0.3 (7.0.2 is the npm `latest`) | Apache-2.0 | Must | DEC-001 | TE-01 |
 | Styling | Tailwind CSS (T-17) | 4.3.5 | MIT | Must | DEC-001 | TE-01 |
 | Icons | lucide-react (T-21) | 1.90.0 | ISC | Must | DEC-001 | TE-01 |
 | State | Zustand (T-05) with Immer patches (T-18) | 5.1.0; 11.2.14 | MIT | Must | DEC-002, DEC-003 | TE-02 |
-| Schemas | zod (T-19) | 4.6.7 | MIT | Must | DEC-014 (new) | TE-02 |
+| Schemas | zod (T-19) | 4.6.7 | MIT | Must | DEC-014 | TE-02 |
 | Routing | React Router (T-20), hash or memory history | 8.5.4 | MIT | Must | DEC-001 | TE-01 |
 | Stage renderer | PixiJS (T-04), WebGL | 8.23.0 | MIT | Must | DEC-008 | TE-03 |
-| App index | JSON files; SQLite deferred (T-06) | — | — | Must | DEC-018 (new) | TE-10 |
-| Encoding | FFmpeg (T-12), LGPL shared build | 9.1 | LGPL (see §7) | Must | DEC-029 (new) | TE-07 |
+| App index | JSON files; SQLite deferred (T-06) | — | — | Must | DEC-018 | TE-10 |
+| Encoding | FFmpeg (T-12), LGPL shared build | 9.1 | LGPL (see §7) | Must | DEC-029 | TE-07 |
 | Fonts | Inter, Noto Sans Khmer, Noto Sans KR (T-27) | @fontsource 5.3.x | OFL 1.1 | Must | — | TE-03 |
 | Unit tests | Vitest (T-13) | 5.1.2 | MIT | Must | DEC-004 | TE-01 |
 | End-to-end tests | Playwright (T-14), Electron support experimental | 1.66.0 | Apache-2.0 | Must | DEC-004 | TE-08 |
 | AI sidecars | Python 3.13 or 3.14 (T-07) | 3.15.3 is current | PSF-2.0 | Should | DEC-009 | TE-06 |
-| Sidecar transport | JSON-RPC 2.0 over stdio (preferred) or FastAPI on loopback (T-08) | FastAPI 0.167.0 | MIT | Should | DEC-020 (new) | TE-06 |
+| Sidecar transport | JSON-RPC 2.0 over stdio (preferred) or FastAPI on loopback (T-08) | FastAPI 0.167.0 | MIT | Should | DEC-020 | TE-06 |
 | Inference | ONNX Runtime (T-22) | 1.32.0 | MIT | Should | DEC-009 | TE-06 |
 | LLM runtime | Ollama (T-09); llama.cpp as the alternative (T-23) | 0.40.21; b13171 | MIT; MIT | Should | DEC-009 | TE-04 |
 | LLM | Qwen3.5 4B (T-10); 2B and 9B as variants | Feb 2026 release | Apache-2.0 | Should | DEC-009 | TE-04 |
@@ -290,3 +290,4 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-012 are PROPOSED, and n
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage D, from four research runs |
+| 2026-12-11 | Phase 5, Stage J: "(new)" markers removed from §2, because DEC-014, DEC-018, DEC-020, DEC-028 and DEC-029 now exist; the decision range updated |

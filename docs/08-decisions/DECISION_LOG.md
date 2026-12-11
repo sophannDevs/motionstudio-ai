@@ -30,6 +30,24 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-010](#dec-010--ai-development-environment) | AI development environment | PROPOSED | Approved for setup (2026-12-11) | Phase 4 validation; owner review |
 | [DEC-011](#dec-011--mcp-connector-policy) | MCP connector policy | PROPOSED | Approved for setup (2026-12-11) | Phase 4 validation; owner review |
 | [DEC-012](#dec-012--ai-development-permissions-and-security) | AI development permissions and security | PROPOSED | Approved for setup (2026-12-11) | Phase 4 validation; owner review |
+| [DEC-013](#dec-013--integer-time-base-ticks) | Integer time base (ticks) | PROPOSED | Not yet reviewed | TE-01 |
+| [DEC-014](#dec-014--project-document-as-keyed-maps-with-order-lists) | Project document as keyed maps with order lists | PROPOSED | Not yet reviewed | TE-02 |
+| [DEC-015](#dec-015--one-ordering-model-the-layer-tree) | One ordering model: the layer tree | PROPOSED | Not yet reviewed; DQ-16 open | DQ-16; REQ-03 tests |
+| [DEC-016](#dec-016--project-pixels-as-the-coordinate-unit) | Project pixels as the coordinate unit | PROPOSED | Not yet reviewed | Evaluator unit tests |
+| [DEC-017](#dec-017--atomic-saves-autosave-snapshots-and-recovery) | Atomic saves, autosave snapshots and recovery | PROPOSED | Not yet reviewed | TE-10 |
+| [DEC-018](#dec-018--app-data-in-json-files-with-no-database-in-the-mvp) | App data in JSON files, with no database in the MVP | PROPOSED | Not yet reviewed | TE-10 |
+| [DEC-019](#dec-019--typed-ipc-with-one-validation-pipeline-and-file-grants) | Typed IPC with one validation pipeline and file grants | PROPOSED | Not yet reviewed | TE-08 |
+| [DEC-020](#dec-020--sidecar-protocol-json-rpc-20-over-stdio) | Sidecar protocol: JSON-RPC 2.0 over stdio | PROPOSED | Not yet reviewed | TE-06 |
+| [DEC-021](#dec-021--one-evaluator-and-renderer-for-preview-and-export-through-a-hidden-export-window) | One evaluator and renderer for preview and export | PROPOSED | Not yet reviewed | TE-11, TE-14 |
+| [DEC-022](#dec-022--the-audio-output-clock-drives-playback) | The audio output clock drives playback | PROPOSED | Not yet reviewed | TE-11 |
+| [DEC-023](#dec-023--one-settings-service-in-the-main-process) | One settings service in the main process | PROPOSED | Not yet reviewed; DD-10, DD-11 and DD-13 fix some of its values | REQ-04 and REQ-10 tests |
+| [DEC-024](#dec-024--job-scheduling-by-resource-class-and-memory) | Job scheduling by resource class and memory | PROPOSED | Resource classes decided (DD-05, 2026-12-11) | TE-04, TE-12 |
+| [DEC-025](#dec-025--local-only-ai-in-the-mvp) | Local-only AI in the MVP | PROPOSED | Scope of "Local only" accepted (PQ-10, 2026-12-11) | Network-monitoring test |
+| [DEC-026](#dec-026--cut-out-characters-as-the-mvp-character-model) | Cut-out characters as the MVP character model | PROPOSED | Decided as design decision DD-01 (2026-12-11) | REQ-07 tests with a fixture pack |
+| [DEC-027](#dec-027--a-provenance-record-for-ai-output) | A provenance record for AI output | PROPOSED | Not yet reviewed | Owner decision on prompts |
+| [DEC-028](#dec-028--packaging-with-electron-builder-and-nsis) | Packaging with electron-builder and NSIS | PROPOSED | Not yet reviewed | TE-08 |
+| [DEC-029](#dec-029--lgpl-ffmpeg-build) | LGPL FFmpeg build | PROPOSED | Not yet reviewed | TE-07, TE-12; legal review |
+| [DEC-030](#dec-030--app-pages-served-from-a-custom-app-protocol) | App pages served from a custom app protocol | PROPOSED | Not yet reviewed | TE-08 |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -42,6 +60,16 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 "Approved for setup" means the owner approved the Phase 4 plan, so the configuration could be created and validated. Acceptance still follows the owner's review of the Phase 4 report.
 
 **Follow-up for Phase 5.** DEC-008 and DEC-009 have no Consequences section. The system-architect agent found this during its validation run; the template expects one.
+
+**Phase 5 notes (Stage J, 2026-12-11).**
+- **New entries.** DEC-013 to DEC-030 were added, all PROPOSED.
+  - DEC-013 to DEC-029 record the proposals that the Phase 5 documents already cited by number.
+  - DEC-030 records SECURITY SR-08 (SECURITY Q-04).
+  - Each entry summarizes its source document and links to it; the detail stays in that document.
+- **Notes on existing entries.**
+  - DEC-001, DEC-002 and DEC-004 have dated notes.
+  - DEC-008 and DEC-009 have dated notes that close the follow-up above.
+- **"Owner's position"** is filled in only where an owner decision exists: a DD-xx in `design/docs/DESIGN_DECISIONS.md`, or a PQ-xx accepted in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §7. An owner decision on the design does not make the engineering entry ACCEPTED.
 
 ---
 
@@ -87,6 +115,11 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - All 16 artboards load Google Fonts, which confirms the need to bundle fonts.
 - The packaging choice must also cover the Python sidecars (TE-06).
 - Validation is now experiment TE-08.
+
+**Phase 5 notes (2026-12-11).** Status unchanged.
+- **Candidate versions** are in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §2 (Electron 45.7.0, electron-vite 6.0.0, React 19.3.1, TypeScript pinned to 6.0.x, Tailwind 4.3.5). Nothing is installed ([DEPENDENCIES.md](../05-development/DEPENDENCIES.md)).
+- **Open question "packaging tool":** now proposed as electron-builder with NSIS (DEC-028). The single-package-or-workspaces question is still open.
+- **The security baseline is detailed** as SR-01 to SR-39 in [SECURITY.md](../06-quality/SECURITY.md), with the proposed CSP (§3) and fuse settings (§14). Serving the CSP as a header needs the app's pages on a custom protocol, proposed as DEC-030.
 
 ---
 
@@ -135,6 +168,12 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - **Task statuses.** The status set needs a decision (DQ-03). Export spells `canceled`; REQ-01 spells `cancelled`.
 - **Settings service.** None exists, and one is required (CMP-69).
 - **Validation.** Now experiment TE-02, extended to measure latency while seven job kinds push progress.
+
+**Phase 5 notes (2026-12-11).** Status unchanged. Later work changed parts of this proposal:
+- **Data model.** This entry holds the document "in the §4 shape" and lists normalized `byId` maps as an alternative. [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §2 now proposes keyed maps with order lists (DEC-014), and integer ticks for time (DEC-013). If DEC-014 is accepted, it supersedes the data-model part of this entry.
+- **Owner decisions** (`design/docs/DESIGN_DECISIONS.md`): six task statuses (DD-04, answering DQ-03); undo depth 100 by default, 50–500 in Settings (DD-13, answering DQ-04); job limits per resource class instead of 2 GPU slots (DD-05; scheduling in DEC-024).
+- **Task queue.** It lives in the main process, and the renderer keeps a read-only mirror ([ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §6, C-06).
+- **Settings service:** proposed as DEC-023.
 
 ---
 
@@ -214,6 +253,11 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - **Visual baseline.** 74 of 77 fresh renders are byte-identical to `design/screenshots/` and the other 3 differ by under 0.1 %. The screenshots are therefore a stable baseline for automated comparison.
 - **Playwright.** Its Electron support is marked experimental, so it is classified REQUIRES TECHNICAL VALIDATION (T-14). Validation is now experiment TE-08.
 - **A lesson for test design.** Three assessment scenarios first recorded PASS without testing their full claim, and were corrected. Acceptance tests should assert every part of the criterion they name.
+
+**Phase 5 notes (2026-12-11).** Status unchanged.
+- **The traceability location is settled:** [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md), generated by a script.
+- **Test layers, test IDs (TC-xxx) and the criterion naming rule** are in [TEST_PLAN.md](../06-quality/TEST_PLAN.md); each criterion's MVP status is in [ACCEPTANCE_CRITERIA.md](../06-quality/ACCEPTANCE_CRITERIA.md).
+- **Validation items 1 to 3 are still open.** No continuous-integration provider is chosen (TEST_PLAN §1).
 
 ---
 
@@ -381,6 +425,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Validation required before acceptance.** TE-03 results; owner approval.
 
+**Phase 5 notes (2026-12-11).** Status unchanged. This note adds the missing Consequences section (Phase 4 follow-up).
+- **Consequences.**
+  - The engine documents put the renderer behind one interface (ARC-13; [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) §6). If TE-03 rejects PixiJS, the rework is limited to that module.
+  - Export uses the same renderer (DEC-021), so this choice also decides the exported frames.
+  - On the minimum tier the renderer shares the integrated GPU with export and AI (TR-21).
+- **Candidate:** PixiJS 8.23.0 ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §2). Khmer text quality and the scrub targets on both tiers are AA-04 (TE-03, TE-12).
+
 ---
 
 ## DEC-009 · AI runtime integration boundary
@@ -404,6 +455,15 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - *One Python server hosting every model*: one deployment, but one crash stops everything, and memory is harder to control.
 
 **Validation required before acceptance.** TE-04, TE-05 and TE-06; owner approval of the dependencies and model downloads they need.
+
+**Phase 5 notes (2026-12-11).** Status unchanged. This note adds the missing Consequences section (Phase 4 follow-up) and links the later proposals.
+- **Consequences.**
+  - One process per runtime family means a crash fails only that family's tasks, and the editor keeps working ([ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §2, principle 6). It costs more memory than one shared server.
+  - The process supervisor (ARC-19) and the sidecar protocol are new code to build and test.
+  - No cloud call exists in the MVP (DEC-025), so the paid-call confirmation (REQ-08 AC5) is outside the MVP ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §3).
+- **Transport:** stdio is preferred (DEC-020).
+- **Admission:** by resource class and memory, as the owner decided in DD-05 (DEC-024).
+- **Still open:** how the Python runtime ships ([API_SPEC.md](../03-architecture/API_SPEC.md) Q-03); whether the app runs its own Ollama (PQ-17).
 
 ---
 
@@ -528,6 +588,561 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 ---
 
+## DEC-013 · Integer time base (ticks)
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-07, REQ-11, C-01, AA-01, TE-01; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §4
+
+**Context.**
+- The design's data model stores times as seconds (`design/docs/MOCK_DATA_SPEC.md:128`), while the interaction spec's production note asks for integer frames (`design/docs/INTERACTION_SPEC.md:152`). This is conflict C-01 in [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §11.
+- Keys, clips, audio and export frames must land exactly on frames and samples at 24, 25, 30, 50 and 60 fps, and at 44,100 and 48,000 Hz.
+
+**Proposal.**
+- **The tick is the unit.** Every saved time is an integer number of ticks, and one tick is 1/705,600,000 of a second (PROJECT_SCHEMA §4).
+- **Why that number.** 705,600,000 divides exactly by every design frame rate and both sample rates, so every frame and every sample starts on a whole tick. The conversion table in PROJECT_SCHEMA §4 was computed by script.
+- **Range.** JSON numbers stay exact up to 2⁵³ ticks, about 147 days of project time.
+- **Frames are an editing rule, not a storage rule.**
+  - Snapping to the frame grid happens when editing.
+  - Changing the frame rate keeps all times; a separate "Conform to frame grid" command rounds them, as one undo step.
+- **Conversion to timecode or frames** happens only at the interface edge.
+
+**Alternatives considered.**
+- *Floating-point seconds* (the design's model): drift under repeated edits, and equal times can compare unequal.
+- *Integer frames*: the close second. They lose precision when the frame rate changes and cannot place audio exactly (44,100 Hz at 24 fps is 1,837.5 samples per frame).
+
+**Consequences.**
+- Every module converts at its edge, so the time helpers in `src/shared` (ARC-03) become a dependency of almost everything.
+- The seed loader multiplies the fixture's seconds by 705,600,000 (PROJECT_SCHEMA §13).
+- Raw tick values are hard to read in a saved file.
+
+**Validation required before acceptance.**
+1. TE-01 (AA-01): exactness across rates and repeated edits, compared with integer frames.
+2. The owner chooses between ticks and frames (PROJECT_SCHEMA §14).
+
+---
+
+## DEC-014 · Project document as keyed maps with order lists
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-01, REQ-10, DEC-002, C-02, C-11, AA-02, TE-02; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §2, §3
+
+**Context.**
+- DEC-002 proposes holding the document in the shape of `design/docs/MOCK_DATA_SPEC.md` §4, which uses arrays. It lists normalized `byId` maps as an alternative that scales better but differs from the §4 file format.
+- The schema written in Stage E chose the maps (conflict C-02).
+
+**Proposal.**
+- **Collections are maps.** Each collection is a `Record<ID, T>`, and each map key equals its entity's `id` (PROJECT_SCHEMA §2, principle 2; §3.1).
+- **Order is separate.** Where order matters, a separate list of IDs holds it.
+- **IDs are unique per collection,** which keeps the fixture's shared IDs valid (C-11).
+- **Validation enforces consistency.** Every ID appears exactly once in its order list (PROJECT_SCHEMA §9).
+- **Schemas are written in zod,** with the TypeScript types inferred from them (ARC-03; zod 4.6.7 is the candidate, [TECH_STACK.md](../03-architecture/TECH_STACK.md) §2).
+
+**Alternatives considered.**
+- *The §4 arrays* (DEC-002's proposal): the same shape as the design file and the fixture, at the scaling cost DEC-002 records.
+
+**Consequences.**
+- The saved format departs from the design's §4, so the seed loader converts the fixture (PROJECT_SCHEMA §13).
+- Maps and order lists must stay consistent; validation and tests enforce it.
+- If accepted, this entry supersedes the data-model part of DEC-002.
+
+**Validation required before acceptance.**
+1. TE-02 (AA-02) measures both shapes on the demo project and on one 10× larger.
+2. The owner decides (PROJECT_SCHEMA §14).
+
+---
+
+## DEC-015 · One ordering model: the layer tree
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-03, C-03, DQ-16; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.8, §7.9; [TIMELINE_ENGINE.md](../04-engines/TIMELINE_ENGINE.md) §2
+
+**Context.**
+- REQ-03 shares visibility and lock between a layer and its track (`design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md:84`).
+- The prototype keeps separate layer and track orders, and lets clips sit on other layers' tracks (`design/docs/INTERACTION_SPEC.md:95`, `:145`, `:229`). This is conflict C-03.
+
+**Proposal.**
+- **The layer tree is the only z-order:** `order.visualRoot` from top to bottom, with children inside their group. A group stores `children` instead of each layer storing `parentId`.
+- **Track rows are derived.** The timeline shows one row per layer, and the rows are not saved. A row's visibility and lock are its layer's.
+- **Clips live on their own layer.**
+
+**Alternatives considered.**
+- *Two orders kept in step* (the prototype's model): layer order and track order can disagree, which REQ-03 rules out.
+
+**Consequences.**
+- The prototype's clips on other layers' tracks cannot be represented, and the seed loader needs a rule for them (PROJECT_SCHEMA §13).
+- Where a new track goes, and what lock blocks, are still design question DQ-16 ([TIMELINE_ENGINE.md](../04-engines/TIMELINE_ENGINE.md) §8).
+
+**Validation required before acceptance.**
+1. The owner answers DQ-16, recorded in `design/docs/`.
+2. The REQ-03 acceptance tests pass ([TEST_PLAN.md](../06-quality/TEST_PLAN.md)).
+
+---
+
+## DEC-016 · Project pixels as the coordinate unit
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-07, REQ-11; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §5; [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) §3
+
+**Context.** The prototype stores positions as a percentage of the stage's width and height (`design/docs/INTERACTION_SPEC.md:162`). That unit differs between the two axes, so an object moved diagonally travels a different distance in each axis.
+
+**Proposal.**
+
+| Property | Unit |
+|---|---|
+| Position | Project pixels, with the origin at the top left and y growing downwards |
+| Rotation | Degrees, clockwise |
+| Scale | A factor, where 1 is 100 % |
+| Opacity | 0 to 1 |
+| Anchor | A fraction of the layer's own bounds |
+
+- Changing the canvas size keeps pixel positions. A separate "Rescale content" command scales them, as one undo step.
+- The full transform rules are in ANIMATION_ENGINE §3.
+
+**Alternatives considered.**
+- *The prototype's stage percentages*: they distort movement, because the two axes have different units.
+
+**Consequences.**
+- The seed loader converts positions: Alex at 11 %, 31 % becomes 211.2, 334.8 px on a 1920 × 1080 canvas (computed, PROJECT_SCHEMA §5).
+- The camera's pan units are still undefined (PROJECT_SCHEMA §14; ANIMATION_ENGINE §12).
+
+**Validation required before acceptance.**
+1. No experiment in [POC_PLAN.md](../05-development/POC_PLAN.md) is assigned to this choice. It is checked by the evaluator's unit tests (ANIMATION_ENGINE §11).
+2. The owner approves.
+
+---
+
+## DEC-017 · Atomic saves, autosave snapshots and recovery
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-10, C-13, TR-23, AA-07, TE-10; [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §4, §5.6; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §10; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §9
+
+**Context.**
+- REQ-10 requires that no work is lost silently.
+- The prototype has no persistence service ([PROTOTYPE_ASSESSMENT.md](../02-design/PROTOTYPE_ASSESSMENT.md)).
+
+**Proposal.**
+- **One atomic write function.** Every file goes through `writeFileAtomic` in the main process (DATABASE_SCHEMA §4.1):
+  1. write a temporary file in the same folder;
+  2. flush it to disk;
+  3. move the current file to `.bak`;
+  4. rename the new file into place.
+
+  On any error, the temporary file is removed and the current file is left as it was.
+- **Write order.** New media is written before the document that refers to it (DATABASE_SCHEMA §4.2).
+- **Autosave.** A recovery snapshot is written to app data at each autosave interval, if the document has changed. It is deleted after a successful save.
+- **Recovery.** On relaunch, or after a renderer crash or reload, the app offers to restore a snapshot that is newer than the saved file (C-13; ARCHITECTURE §9).
+- **One writer per file,** and a lock file in each project folder (DATABASE_SCHEMA §4.3).
+
+**Alternatives considered.**
+- *Recovery snapshots in the project folder*: recovery would fail when the project's disk is full or read-only (PROJECT_SCHEMA §10).
+- *Writing over the file in place*: a crash could leave half a file. The atomic protocol leaves either the old file or the new one.
+
+**Consequences.**
+- At most one autosave interval of work can be lost (TR-23).
+- Recovery snapshots put project content in app data ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §9).
+- The autosave default and range are still open (DATABASE_SCHEMA Q-02).
+
+**Validation required before acceptance.**
+1. TE-10 (AA-07): atomic rename on NTFS, including with antivirus scanning. It needs a Windows machine (B-05).
+2. The owner decides the recovery location (PROJECT_SCHEMA §14) and the autosave interval.
+
+---
+
+## DEC-018 · App data in JSON files, with no database in the MVP
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-10, T-06, TE-10; [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §2, §5, §8; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §5
+
+**Context.**
+- The app keeps several small stores: settings, recent projects, export history, export presets, task history, the hardware profile and the model registry.
+- The SQLite options carry costs. `better-sqlite3` is a native module that must match the Electron version, and `node:sqlite` was a release candidate on 2026-12-11 (TECH_STACK §5).
+
+**Proposal.**
+- **Format.** Each store is a small versioned JSON file with a common envelope, validated with zod and written atomically (DEC-017).
+- **Ownership.** Each store has one owning service in the main process.
+- **Damaged files.** A file that fails to load is set aside, and the store is rebuilt from defaults (DATABASE_SCHEMA §6).
+- **Size.** Retention limits keep the files small (DATABASE_SCHEMA Q-03).
+
+**Alternatives considered.**
+- *SQLite through `better-sqlite3`*: a native module to rebuild for each Electron version.
+- *SQLite through `node:sqlite`*: not yet stable.
+
+**Consequences.**
+- There is no native module to build.
+- Search across projects is not possible. DATABASE_SCHEMA §8 says when to reconsider.
+
+**Validation required before acceptance.**
+1. TE-10 measures how fast the stores load at their retention limits.
+2. The owner approves the retention limits.
+
+---
+
+## DEC-019 · Typed IPC with one validation pipeline and file grants
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-01, REQ-08, REQ-10, DEC-001, AA-09, TE-08; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md); [SECURITY.md](../06-quality/SECURITY.md) §4
+
+**Context.**
+- The renderers are sandboxed, and the main process is the only authority for files, processes and the network ([ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §2).
+- A compromised renderer can call any function the preload exposes.
+
+**Proposal.**
+- **No generic channel.** The preload exposes one frozen object, `msApi`, with one named function per channel, using `invoke` and `handle` (IPC_SPEC §2).
+- **One pipeline for every call** (IPC_SPEC §4):
+  1. check the sender;
+  2. validate the input strictly with zod;
+  3. apply the danger policy;
+  4. run the handler;
+  5. validate the response.
+- **Danger levels.** There are four, D0 to D3. Main draws its own confirmation for D3 calls; a renderer cannot confirm for the user (IPC_SPEC §5).
+- **File grants, never raw paths.** The renderer holds grant tokens, project-relative paths or IDs (IPC_SPEC §6).
+- **Errors are result values** (IPC_SPEC §9).
+- **Each window has its own channel list** (IPC_SPEC §4).
+- **A contract version is checked at startup** (IPC_SPEC §12).
+
+**Alternatives considered.**
+- *Exposing `ipcRenderer` generically*: Electron advises against it (IPC_SPEC E-01).
+- *Confirmations drawn by the renderer*: they prove nothing if the renderer is compromised.
+
+**Consequences.**
+- Each new feature adds a channel, a schema, a danger level and tests (IPC_SPEC §13).
+- D3 actions take one more click (IPC_SPEC Q-01).
+
+**Validation required before acceptance.**
+1. TE-08 (AA-09) runs the IPC_SPEC §13 tests.
+2. Whether links and junctions inside a project folder can escape it is not verified (NV), and is part of TE-08.
+3. The owner decides IPC_SPEC Q-01.
+
+---
+
+## DEC-020 · Sidecar protocol: JSON-RPC 2.0 over stdio
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-08, REQ-09, DEC-009, TR-07, AA-08, TE-06; [API_SPEC.md](../03-architecture/API_SPEC.md) §3; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.1
+
+**Context.** DEC-009 left the transport to TE-06: HTTP on the loopback address with a session token, or JSON-RPC over stdio.
+
+**Proposal.**
+- **Messages.** JSON-RPC 2.0, one message per line, at most 1 MB per line. Batches are not used.
+- **Standard output belongs to the protocol.** The sidecar redirects Python's `sys.stdout` to standard error, and standard error is the log stream.
+- **Lifecycle:** `ready`, `hello`, `job.start`, progress and result notifications, `health.ping` and `shutdown`. The timings are in API_SPEC §3.4.
+- **Large data goes through files** in a staging folder. Main verifies them before moving them into the project (API_SPEC §3.7).
+- **One job at a time per sidecar** in the MVP.
+
+**Alternatives considered.**
+- *FastAPI on loopback*: needs a token and Origin checks, and opens a port that other local processes can probe (TR-07).
+- *`Content-Length` framing*: the fallback, if line framing breaks.
+
+**Consequences.**
+- No network port is opened.
+- Any library that prints to standard output could corrupt the protocol unless the redirect holds; TE-06 tests this.
+
+**Validation required before acceptance.**
+1. TE-06 (AA-08) tests both transports, including corrupted standard output and a second process probing the port.
+2. The owner approves after TE-06.
+
+---
+
+## DEC-021 · One evaluator and renderer for preview and export, through a hidden export window
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-07, REQ-11, DEC-008, C-07, TR-20, AA-05, AA-13, TE-11, TE-14; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §4, §8.3; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §3; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §8.2
+
+**Context.**
+- REQ-07 AC2 requires the exported frames to match the preview.
+- The main process has no GPU renderer and no Web Audio.
+
+**Proposal.**
+- **One evaluator.** A pure function, `evaluate(document, tick, context)`, lives in `src/shared` and serves both the preview and export.
+- **One hidden window per export.** It is sandboxed, receives a frozen copy of the document, and has only the export channels.
+- **Assets before frames.** The window loads every texture and font the range needs before the first frame.
+- **Frames.** For each frame, the window evaluates the tick, renders at full quality, reads the RGBA pixels and sends them to main over a `MessagePort`, with back-pressure. Main writes them to FFmpeg.
+- **Audio.** The window also renders the offline audio mix (DEC-022).
+
+**Alternatives considered.**
+- *WebCodecs encoding inside the export window*: compared in TE-11.
+- *A separate export renderer*: it would break "preview equals export" ([ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §1).
+
+**Consequences.**
+- **Data volume.** A 60 s 1080p export at 30 fps moves about 14.9 GB of RGBA (computed). This is the main export risk (TR-20).
+- **A second renderer window.** It only reads, which answers DEC-002's concern about several windows (C-07).
+- **GPU sharing.** On the minimum tier, the export window shares the GPU with the preview and AI (TR-21).
+
+**Validation required before acceptance.**
+1. TE-11 (AA-05) measures throughput. Whether the frames can move without a copy is not verified.
+2. TE-14 (AA-13) compares preview and export frames.
+3. The owner approves.
+
+---
+
+## DEC-022 · The audio output clock drives playback
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-02, REQ-07, REQ-11, AA-06, TE-11; [AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §4, §5; [TIMELINE_ENGINE.md](../04-engines/TIMELINE_ENGINE.md) §7
+
+**Context.**
+- Sound and picture must stay within one frame of each other (AUDIO-01).
+- The export mix must equal the preview mix (REQ-07 AC2).
+
+**Proposal.**
+- **The audio clock leads.** Each display frame, the transport works out the tick being heard from `getOutputTimestamp()`, and the picture draws that tick (AUDIO_ENGINE §4).
+- **Fallback timing.** If that call is unreliable, the transport uses `currentTime − outputLatency`.
+- **No audio.** With no audio, or every track muted, a monotonic timer drives playback **[A]**.
+- **Export audio.** It is mixed offline with an `OfflineAudioContext`, built by the same mix-graph function as the preview (AUDIO_ENGINE §5).
+- **Tests.** The clock is injected, so tests can drive it.
+
+**Alternatives considered.**
+- *A timer as master, with audio started beside it*: simpler, but the two clocks drift apart and the audio would need correcting **[A]**.
+
+**Consequences.**
+- The picture may skip frames to stay in sync.
+- Playback pauses when the system suspends the audio context.
+- A 10-minute stereo mix at 48 kHz is 230,400,000 bytes of samples (computed), so long exports may need the mix rendered in chunks.
+
+**Validation required before acceptance.**
+1. TE-11 measures the real sound-to-picture offset on both tiers.
+2. TE-11 compares the offline mix with the live mix (AA-06).
+
+---
+
+## DEC-023 · One settings service in the main process
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-01, REQ-04, REQ-10, CMP-69, PA-01, DD-10, DD-11, DD-13; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) ARC-25; [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §5.1; [API_SPEC.md](../03-architecture/API_SPEC.md) API-07
+
+**Context.**
+- In the prototype, the Settings screen saves values but nothing reads them (CMP-69).
+- The undo depth disagreed between screens (PA-01; settled by DD-13).
+- Without a settings service, 3 of the 14 cross-screen flows cannot work ([SHARED_STATE_ASSESSMENT.md](../03-architecture/SHARED_STATE_ASSESSMENT.md)).
+
+**Proposal.**
+- **One owner.** ARC-25 owns `settings.json` in app data, with the schema in DATABASE_SCHEMA §5.1.
+- **The renderer keeps a mirror.** It writes through `settings:set`, a rate-limited D1 channel ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8), and receives change events.
+- **Writes are coalesced,** to at most one every 500 ms **[A]**.
+- **Unsupported values are left out of the schema:**
+  - Light and System themes (DD-10);
+  - the interface language (DD-11);
+  - analytics;
+  - cloud providers.
+- **Shortcut bindings are part of the settings** (ARC-26).
+
+**Alternatives considered.**
+- *Per-screen local storage* (the prototype): no other screen reads it, and the production screen specification rules it out ([SCREEN_SPECIFICATIONS.md](../02-design/SCREEN_SPECIFICATIONS.md)).
+- *Settings inside the project file*: settings belong to the user, not to one project.
+
+**Consequences.**
+- There is one more mirrored store, and every settings change crosses IPC.
+- Per-screen view preferences stay in the renderer's local storage ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §8).
+
+**Validation required before acceptance.**
+1. No experiment in [POC_PLAN.md](../05-development/POC_PLAN.md) is assigned. The REQ-04 and REQ-10 acceptance tests cover it.
+2. The owner approves the open defaults (DATABASE_SCHEMA Q-01, Q-02).
+
+---
+
+## DEC-024 · Job scheduling by resource class and memory
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-01, REQ-08, REQ-11, DD-04, DD-05, PQ-12, C-05, TR-04, TR-21, AA-12, TE-04, TE-12; [API_SPEC.md](../03-architecture/API_SPEC.md) §2.1; [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §5.7
+
+**Context.**
+- REQ-01 sets a limit of 2 GPU slots.
+- The assessment found that video memory (VRAM) is the likely limit (TR-04).
+- The minimum tier has no discrete GPU, so a GPU slot count means little there (C-05).
+- The owner decided limits per resource class (DD-05, answering PQ-12).
+
+**Proposal.**
+- **Each task declares its class and memory.** The class is `gpu`, `cpuHeavy` or `light`, and the task gives a memory estimate.
+- **Admission.** A task starts when its class has a free slot and its memory estimate fits. Otherwise it stays queued (API_SPEC §2.1).
+- **Limits come from the hardware.** They are sized from the detected hardware profile (ARC-21), and the user can override them.
+- **Exports run one at a time** by default.
+- **Six task statuses** (DD-04).
+
+**Alternatives considered.**
+- *One global limit of 2 GPU slots* (REQ-01 AC3): it means little without a discrete GPU, and DD-05 replaces it.
+
+**Consequences.**
+- Scheduling depends on reliable hardware detection (AA-12).
+- The numbers for each class are not set yet; they come from TE-04 and TE-12 ([PERFORMANCE.md](../06-quality/PERFORMANCE.md)).
+- Whether exports take a GPU slot is still design question DQ-22.
+
+**Validation required before acceptance.**
+1. TE-04 and TE-12 test detection and admission on both tiers. This needs machines for both tiers (B-05, B-06).
+2. The owner approves the limits.
+
+---
+
+## DEC-025 · Local-only AI in the MVP
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-08, REQ-09, FR-19, NFR-07, PQ-10, PQ-13, C-14, PQ-17; [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §9; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §3
+
+**Context.**
+- REQ-08 asks for local-first AI.
+- The owner accepted PQ-10, which defines what "Local only" covers ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §7).
+
+**Proposal.**
+- **No AI over the network.** No AI inference and no data upload go over the network.
+- **Downloads only on request.** Model downloads and update checks happen only when the user starts them.
+- **Loopback is allowed.** Traffic to local runtimes on the loopback address is allowed. Ollama is reached on 127.0.0.1 only and runs with its cloud features disabled.
+- **Voice engines are local only** ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.15).
+- **No telemetry** (NFR-07).
+- **Paid cloud models are Deferred** (MODEL-05). The credential store and paid-call gate (ARC-30) are reserved interfaces only.
+
+**Alternatives considered.**
+- *Optional cloud providers in the MVP*: they need credentials and the paid-call gate.
+- *A cloud voice for Khmer on the minimum tier*: not in the MVP (PQ-13).
+
+**Consequences.**
+- AI quality depends on the user's hardware.
+- Khmer voice needs the recommended tier (PQ-13).
+- REQ-08 AC5 is outside the MVP ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §3).
+
+**Validation required before acceptance.**
+1. A network-monitoring test during the MVP scenario (MODEL-04 criterion 1; AI_ENGINE §9).
+2. The owner decides PQ-17: whether the app runs its own Ollama.
+
+---
+
+## DEC-026 · Cut-out characters as the MVP character model
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-07, REQ-09, DD-01, PQ-07, PQ-11, C-08, MR-10, TR-22; [CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §2–§4; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.5, §7.6
+
+**Context.**
+- The owner decided that the design's "Rigged" character type is "Cut-out" in the MVP (DD-01, answering PQ-11).
+- Users supply the part images (PQ-07).
+- This entry records the engineering model behind those decisions.
+
+**Proposal.**
+- **Three character kinds:** `static`, `cutout` and `voiceOnly` (CHARACTER_ENGINE §2).
+- **A cut-out character is made of part images** in a hierarchy, with pivots, parenting, rotation limits and swap sets. The mouth swap set drives lip sync.
+- **Sprite poses are a `pose` swap set,** not a separate kind.
+- **Converting Static to Cut-out** is one command with undo.
+- **Bones are Deferred** (PROJECT_SCHEMA §7.7).
+
+**Alternatives considered.**
+- *Skeletal rigs with IK and auto-rig* (the design's "Rigged"): deferred by DD-01.
+- *Automatic rigs from a single image*: not assumed possible ([PRODUCT_VISION.md](../01-product/PRODUCT_VISION.md) §9).
+
+**Consequences.**
+- The demo characters have no part images, so a fixture pack is needed before the cut-out pipeline can be shown or tested (MR-10, C-08, TR-22).
+- The readiness checklist (CHAR-06) has no requirement behind it ([TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md) Q-01).
+
+**Validation required before acceptance.**
+1. No experiment in [POC_PLAN.md](../05-development/POC_PLAN.md) is assigned to this choice.
+2. The REQ-07 character criteria are tested once the fixture pack exists.
+3. The owner approves the engineering model.
+
+---
+
+## DEC-027 · A provenance record for AI output
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-08, REQ-09; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.23; [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §10
+
+**Context.** The design asks the interface to mark AI-generated content (`design/docs/MOCK_DATA_SPEC.md:7`). Keeping engine and model versions with the work also lets a result be explained later.
+
+**Proposal.**
+- **Each piece of AI output has a record** saved in the project. The record holds:
+  - the kind, engine, model and model version;
+  - the parameters;
+  - the inputs and outputs;
+  - the task and the time.
+- **The prompt** is kept only for AI plans. It stays in the user's project and never goes into logs.
+- **The record outlives its output.** When an output is deleted, its record stays and marks it deleted.
+
+**Alternatives considered.**
+- *No record*: AI output cannot be marked or explained.
+- *Keeping only a hash of the prompt*: an open owner question (PROJECT_SCHEMA §14).
+
+**Consequences.**
+- Projects can contain prompts. That is the user's own data, but it matters if projects are shared.
+- The schema grows with each new kind of AI output.
+
+**Validation required before acceptance.**
+1. The owner decides whether prompts are kept.
+2. No experiment is assigned. The AI feature tests check that records are written.
+
+---
+
+## DEC-028 · Packaging with electron-builder and NSIS
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** DEC-001, T-16, PQ-05, TE-08; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §3; [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §2, §5
+
+**Context.** DEC-001 left the packaging tool open. The app must bundle FFmpeg and, later, Python sidecars.
+
+**Proposal.**
+- **electron-builder 26.x with the NSIS installer target,** staying on 26.x until version 27 is stable.
+- **Executables stay outside the archive.** FFmpeg, the sidecars and any native modules are unpacked from the app archive, because Electron cannot start processes from inside it (TECH_STACK §3).
+- **Updates are checked only when the user asks** (DEPLOYMENT §5).
+
+**Alternatives considered.**
+- *Electron Forge 8*: Squirrel.Windows, WiX MSI or experimental MSIX. The status of its Vite plugin conflicts between its release notes and its documentation. It is the fallback.
+- *An MSI installer*: `electron-updater` does not support it.
+
+**Consequences.**
+- The code-signing route is still an owner decision (PQ-05). No route gives immediate SmartScreen trust.
+- Updates through `electron-updater` work only with the NSIS target.
+
+**Validation required before acceptance.**
+1. The Windows packaging part of TE-08. It needs a Windows machine (B-05).
+2. The owner approves.
+
+---
+
+## DEC-029 · LGPL FFmpeg build
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-11, T-12, MR-12, PQ-16, AA-11, TE-07, TE-12; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §7; [LICENSES.md](../06-quality/LICENSES.md) §3; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §4
+
+**Context.**
+- FFmpeg is LGPL 2.1 or later by default, but libx264, libx265 and several filters are GPL.
+- libfdk_aac makes a build impossible to redistribute.
+- The LGPL's obligations are listed on FFmpeg's legal page (TECH_STACK §7).
+
+**Proposal.**
+- **Bundle an LGPL shared build** of FFmpeg, with no x264, x265 or fdk-aac.
+- **Call `ffmpeg.exe` directly** through the process supervisor, with arguments as an array.
+- **H.264 uses hardware encoders:** NVENC, Quick Sync or AMF. Windows Media Foundation is the software fallback.
+- **Audio uses FFmpeg's native AAC encoder.**
+- **The LGPL obligations are tracked** in [LICENSES.md](../06-quality/LICENSES.md).
+
+**Alternatives considered.**
+- *A GPL build with x264*: a better software encoder, but GPL terms. It is used only as a reference in TE-07.
+- *`ffmpeg-static`*: it ships GPL binaries.
+- *`ffmpeg.wasm`*: slow, and limited to 2 GB.
+- *BtbN's prebuilt "lgpl" build*: it is LGPL v3 and includes OpenH264, so it needs legal review first.
+
+**Consequences.**
+- No software H.264 encoder is free of licence questions (MR-12). The minimum tier relies on Quick Sync.
+- Codec licensing needs legal review before release (PQ-16).
+
+**Validation required before acceptance.**
+1. TE-07 and TE-12 (AA-11): every Must preset encodes on both tiers.
+2. A legal review.
+3. The owner approves.
+
+---
+
+## DEC-030 · App pages served from a custom app protocol
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** DEC-001, DEC-019, SR-08, SR-13, AA-09, TE-08; [SECURITY.md](../06-quality/SECURITY.md) §2, §3, §14; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §11
+
+**Context.**
+- Electron's security checklist recommends serving local pages from a custom protocol instead of `file://` (item 18).
+- A CSP header cannot be applied to `file://` pages (item 7).
+- [SECURITY.md](../06-quality/SECURITY.md) SR-08 and SR-13 depend on this. Until now, ARCHITECTURE and IPC_SPEC covered only the media scheme `ms-media:` (SECURITY Q-04).
+
+**Proposal.**
+- **A privileged app scheme for pages.** It is registered before the app's `ready` event and handled with `protocol.handle`.
+- **It serves only the packaged renderer files,** read-only, with the CSP as an HTTP header (SR-13).
+- **It stays separate from `ms-media:`,** which serves project media (IPC_SPEC §11).
+- **The `grantFileProtocolExtraPrivileges` fuse is turned off** in release builds (SECURITY §14).
+- **The scheme name and its privileges** are chosen in TE-08.
+
+**Alternatives considered.**
+- *`file://` pages*, Electron's default with `loadFile`: no CSP header, and they need the file-protocol privileges the fuse would remove.
+- *A CSP in a `<meta>` tag only*: weaker than the header Electron prefers (SR-13).
+
+**Consequences.**
+- There is one more protocol handler to secure and test.
+- Routing must work under the scheme. The candidate router uses hash or memory history ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §2).
+
+**Validation required before acceptance.**
+1. TE-08 (AA-09) checks four things:
+   - the pages load from the scheme with the CSP header;
+   - `file://` is refused;
+   - the fuse is off in the release build;
+   - the app still works with the fuse off.
+2. The owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -536,3 +1151,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-11 | DEC-004 and DEC-006 updated for the GitHub remote and the `design-v2-baseline` tag; statuses unchanged |
 | 2026-12-11 | Prototype assessment: dated notes appended to DEC-001 to DEC-006 (original text unchanged; DEC-005 correction recorded as a note); DEC-007 to DEC-009 added. All decisions remain PROPOSED |
 | 2026-12-11 | Phase 4 (AI development environment): DEC-010 to DEC-012 added, PROPOSED and approved for setup; dated note on DEC-006 (repository public, B-04 closed, line-ending policy added); follow-up recorded for DEC-008 and DEC-009 (no Consequences section) |
+| 2026-12-11 | Phase 5, Stage J: DEC-013 to DEC-030 added, all PROPOSED; dated notes on DEC-001, DEC-002, DEC-004, DEC-008 and DEC-009 (the last two close the Consequences follow-up); original text unchanged |

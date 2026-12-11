@@ -8,7 +8,7 @@ The proposed contract between the sandboxed renderers and the main process. It d
 - the media scheme and the export window's frame port;
 - errors, limits, versioning and the tests that prove the rules.
 
-Everything here is **PROPOSED** (DEC-019, planned for the decision log in Stage J). It becomes final after TE-08 and the owner's approval.
+Everything here is **PROPOSED** (DEC-019). It becomes final after TE-08 and the owner's approval.
 
 - **Status:** PROPOSED · **Responsible role:** System Architect · **Approver:** project owner · **Date:** 2026-12-11
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) §7 · [API_SPEC.md](API_SPEC.md) · [PROJECT_SCHEMA.md](PROJECT_SCHEMA.md) · [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [CODING_STANDARDS.md](../05-development/CODING_STANDARDS.md) · [SECURITY.md](../06-quality/SECURITY.md)
@@ -372,3 +372,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-11 | Written in Phase 5, Stage E: naming rule, call pipeline, danger levels D0–D3, file grants, 61 channels and 7 events under 60 IDs (IPC-01 to IPC-98; counted from the tables with grep), export frame port, media scheme, errors, limits, tests |
 | 2026-12-11 | Stage F: export-preset storage settled (§7.5, Q-05) |
 | 2026-12-11 | Stage H: the CSP reference points to SECURITY §3; Q-01 notes SR-06 and SR-15 |
+| 2026-12-11 | Stage J: DEC-019 now exists in the decision log |

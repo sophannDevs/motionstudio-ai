@@ -193,7 +193,7 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 | Q-01 | Run end-to-end tests against a build with `nodeCliInspect` enabled, and smoke-test the release build separately? | Yes, if TE-08 confirms Playwright needs it | Owner, after TE-08 |
 | Q-02 | Is any relaxation of the CSP acceptable (`'unsafe-inline'` styles, `blob:`)? | Only what TE-08 shows is needed, each with its reason | Owner |
 | Q-03 | Does the app need any Chromium permission at all (SR-07)? | None in the MVP, unless output-device selection needs one | Developer, in TE-08 |
-| Q-04 | SR-08 (the app's pages served from a custom app protocol) is a new architectural proposal; ARCHITECTURE and IPC_SPEC cover only `ms-media:` | Log it as a PROPOSED decision in Stage J and add it to ARCHITECTURE | Owner |
+| Q-04 | SR-08 (the app's pages served from a custom app protocol) is a new architectural proposal; ARCHITECTURE and IPC_SPEC cover only `ms-media:` | Done in Stage J: logged as DEC-030 (PROPOSED) and added to ARCHITECTURE ARC-01. The owner approves DEC-030 | Owner |
 
 ## 16. Sources
 
@@ -215,3 +215,4 @@ Both Electron pages link to the v45.7.0 sources, the version in TECH_STACK. They
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: threat model, SR-01 to SR-39, the proposed CSP, release items with proposed fuse values, and sources E-02, E-06, E-07 |
+| 2026-12-11 | Stage J: Q-04 answered by DEC-030 |

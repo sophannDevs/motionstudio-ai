@@ -24,7 +24,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/CONTEXT_MANAGEMENT.md](05-development/CONTEXT_MANAGEMENT.md) | Authoritative sources and context retrieval rules | 4 · AI environment | For owner review |
 | [05-development/DEVELOPMENT_ENVIRONMENT.md](05-development/DEVELOPMENT_ENVIRONMENT.md) | Tools, versions, Claude Code capabilities, configuration, limitations | 4 · AI environment | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
-| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-012, all PROPOSED | 2–4, ongoing | For owner review |
+| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-030, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
 | [01-product/PRD.md](01-product/PRD.md) | Personas, requirement-to-tier mapping, FR and NFR items, requirement conflicts (RA) | 5 · Documentation | Draft |
 | [01-product/FEATURES.md](01-product/FEATURES.md) | 87 features with tiers, screen features and acceptance criteria | 5 · Documentation | Draft |
@@ -65,8 +65,8 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [07-operations/TROUBLESHOOTING.md](07-operations/TROUBLESHOOTING.md) | Planned diagnostics and symptoms | 5 · Documentation | Draft (planned behaviour) |
 | [07-operations/USER_GUIDE.md](07-operations/USER_GUIDE.md) | User guide outline; nothing is available yet | 5 · Documentation | Outline |
 | [08-decisions/CHANGELOG.md](08-decisions/CHANGELOG.md) | Changes by phase | 5 · Documentation | Draft |
-| [08-decisions/KNOWN_ISSUES.md](08-decisions/KNOWN_ISSUES.md) | Known issues | 5 · Documentation | Planned (placeholder) |
-| [DOCUMENTATION_READINESS_REPORT.md](DOCUMENTATION_READINESS_REPORT.md) | Phase 5 readiness report | 5 · Documentation | Planned (placeholder) |
+| [08-decisions/KNOWN_ISSUES.md](08-decisions/KNOWN_ISSUES.md) | Known issues KI-01 to KI-16 (documentation and planning; no code exists) | 5 · Documentation | Draft |
+| [DOCUMENTATION_READINESS_REPORT.md](DOCUMENTATION_READINESS_REPORT.md) | **Start here for Phase 6.** Phase 5 readiness: verdict, checklist with evidence, open items | 5 · Documentation | For owner review |
 
 ### Folders
 
@@ -146,7 +146,7 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | MS-xx, DEV-xxx | Milestone, development task | ROADMAP, TASKS |
 | TC-xxx, PERF-xx, WL-xx | Test case, performance test, performance workload | TEST_PLAN, PERFORMANCE |
 | SR-xx, LIC-xx | Application security requirement, licence obligation | SECURITY, LICENSES |
-| KI-xx | Known issue | KNOWN_ISSUES (planned) |
+| KI-xx | Known issue | KNOWN_ISSUES |
 
 ---
 
@@ -161,3 +161,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-11 | Phase 5, Stage F: the eight engine documents marked Proposed |
 | 2026-12-11 | Phase 5, Stage G: POC_PLAN, ROADMAP, TASKS and DEPENDENCIES marked Proposed; INITIAL_TECHNICAL_RISKS gains §7; MS-xx and DEV-xxx no longer planned; the AA-xx prefix (in use since Stage E) registered |
 | 2026-12-11 | Phase 5, Stage H: TEST_PLAN, ACCEPTANCE_CRITERIA, PERFORMANCE, SECURITY, LICENSES, TRACEABILITY_MATRIX and DEPLOYMENT marked Proposed; TC-xxx, PERF-xx, SR-xx and LIC-xx no longer planned; WL-xx added; KI-xx split out, still planned |
+| 2026-12-11 | Phase 5, Stage J: KNOWN_ISSUES and DOCUMENTATION_READINESS_REPORT written; decision log now DEC-001 to DEC-030; KI-xx no longer planned |

@@ -81,7 +81,7 @@ The repository is public, so test data contains no personal data, and every file
 ## 8. Defects
 
 - A failing criterion is a defect against its REQ or feature ID.
-- Defects that ship are recorded as known issues (KI-xx) in KNOWN_ISSUES.md (Phase 5, Stage J), with their impact and workaround.
+- Defects that ship are recorded as known issues (KI-xx) in [KNOWN_ISSUES.md](../08-decisions/KNOWN_ISSUES.md), with their impact and workaround.
 - A defect never closes by changing a criterion; a criterion changes only with the owner's approval in the document that owns it.
 
 ## 9. Open questions
@@ -100,3 +100,4 @@ The repository is public, so test data contains no personal data, and every file
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: principles, test levels, environments, test data, TC-001 to TC-010, entry and exit, evidence, defects and open questions |
+| 2026-12-11 | Stage J: KNOWN_ISSUES linked |

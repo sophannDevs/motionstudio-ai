@@ -21,7 +21,8 @@ Branch `docs/product-specification`, created from `chore/ai-dev-environment` at 
 - **Stage E, completed (commit `e94aea1`):** IPC_SPEC, API_SPEC and the new DATABASE_SCHEMA; the six broken links fixed; INDEX statuses updated.
 - **Stage F (commit `2e80cbc`):** the eight engine documents in `docs/04-engines/` (animation, timeline, character, asset, audio, export, AI, model management); export-preset storage settled in EXPORT_ENGINE §1, with notes in IPC_SPEC and DATABASE_SCHEMA.
 - **Stage G (commit `2ecdcce`):** POC_PLAN (scope of TE-01 to TE-14, the Phase 7 brief's experiments mapped, order, numbers to agree), ROADMAP (phases 5 to 10, MS-01 to MS-13 with exit criteria), TASKS (DEV-001 to DEV-150 with a computed critical path) and DEPENDENCIES (nothing approved); INITIAL_TECHNICAL_RISKS §7 adds TR-20 to TR-23, TE-11 to TE-14 and blockers B-05 and B-06.
-- **Stage H:** TEST_PLAN (TC-001 to TC-010), ACCEPTANCE_CRITERIA (52 requirement criteria and 65 features, by script), PERFORMANCE (PERF-01 to PERF-16, no new numbers), SECURITY (SR-01 to SR-39, proposed CSP and fuses), LICENSES (LIC-01 to LIC-16), TRACEABILITY_MATRIX (by script) and DEPLOYMENT; Stage H markers resolved in IPC_SPEC, API_SPEC, MODEL_MANAGEMENT, ANIMATION_ENGINE and POC_PLAN.
+- **Stage H (commit `541536e`):** TEST_PLAN (TC-001 to TC-010), ACCEPTANCE_CRITERIA (52 requirement criteria and 65 features, by script), PERFORMANCE (PERF-01 to PERF-16, no new numbers), SECURITY (SR-01 to SR-39, proposed CSP and fuses), LICENSES (LIC-01 to LIC-16), TRACEABILITY_MATRIX (by script) and DEPLOYMENT; Stage H markers resolved in IPC_SPEC, API_SPEC, MODEL_MANAGEMENT, ANIMATION_ENGINE and POC_PLAN.
+- **Stage J:** DEC-013 to DEC-030 added to the decision log (PROPOSED), with dated notes on DEC-001, DEC-002, DEC-004, DEC-008 and DEC-009; KNOWN_ISSUES (KI-01 to KI-16) and DOCUMENTATION_READINESS_REPORT (verdict: ready for Phase 6, with conditions) written; ARCHITECTURE §12 corrected and DEC-030 added to ARC-01; the "planned" decision markers removed from IPC_SPEC, AUDIO_ENGINE, POC_PLAN, TECH_STACK, DEPLOYMENT and INITIAL_TECHNICAL_RISKS; SECURITY Q-04 answered; the TRACEABILITY_MATRIX Decisions column regenerated; decision-log line citations in ARCHITECTURE and PROJECT_SCHEMA updated.
 
 - **Added: the product and specification documents.** Product, design, architecture, engines, development planning, quality, security, licensing and operations. The full list is in [INDEX.md](../INDEX.md) and [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md).
 - **Owner decisions (2026-12-11):**
@@ -32,7 +33,7 @@ Branch `docs/product-specification`, created from `chore/ai-dev-environment` at 
 
   Recorded in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md).
 - **Owner decisions at checkpoint 1 (2026-12-11):** ten design questions and six product questions, as recommended (DD-01 to DD-13; MVP_SCOPE §7).
-- **Decision log (planned for Stage J):** new PROPOSED entries from DEC-013 onward; existing entries get dated notes only.
+- **Decision log (Stage J):** new PROPOSED entries DEC-013 to DEC-030; existing entries got dated notes only.
 
 ## Phase 4: AI development environment
 
@@ -84,3 +85,4 @@ Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 
 | 2026-12-11 | Stage F added |
 | 2026-12-11 | Stage G added; commit IDs for Stages E and F |
 | 2026-12-11 | Stage H added; commit ID for Stage G |
+| 2026-12-11 | Stage J added; commit ID for Stage H |

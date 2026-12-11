@@ -140,7 +140,7 @@ The diagram shows the main modules only. The full list:
 
 | ID | Module | Process | Responsibility | Requirement | Tier |
 |---|---|---|---|---|---|
-| ARC-01 | App shell and windows | main | Lifecycle, single instance, editor and export windows, CSP, blocked navigation, menu, file-open arguments | REQ-05, REQ-12 | Must |
+| ARC-01 | App shell and windows | main | Lifecycle, single instance, editor and export windows, CSP, blocked navigation, menu, file-open arguments; the app's pages served from a custom app protocol, separate from the media scheme (DEC-030) | REQ-05, REQ-12 | Must |
 | ARC-02 | Preload bridge | preload | Typed `msApi` namespaces; subscribe and unsubscribe | All | Must |
 | ARC-03 | Shared contracts | shared | zod schemas (project, IPC, sidecar protocol, AI command plan), migrations, time, unit and ID helpers | REQ-01, REQ-10 | Must |
 | ARC-04 | Project store | renderer | The document, typed selectors and actions, a revision counter | REQ-01 | Must |
@@ -399,12 +399,12 @@ The architect found these conflicts between the sources. Line numbers refer to `
 | ID | Conflict | Evidence | Proposed handling | Status |
 |---|---|---|---|---|
 | C-01 | Time in seconds versus integer frames | `MOCK_DATA_SPEC.md:128` vs `INTERACTION_SPEC.md:152` | Integer ticks (DEC-013) | Open: owner, TE-01 |
-| C-02 | The §4 arrays versus keyed maps | `docs/08-decisions/DECISION_LOG.md:118` | Keyed maps plus order lists (DEC-014) | Open: owner, TE-02 |
+| C-02 | The §4 arrays versus keyed maps | `docs/08-decisions/DECISION_LOG.md:151` | Keyed maps plus order lists (DEC-014) | Open: owner, TE-02 |
 | C-03 | REQ-03 shares visibility and lock between layer and track; the prototype gives them separate meanings and lets clips sit on other layers' tracks | `PRODUCTION_HANDOFF_REQUIREMENTS.md:84` vs `INTERACTION_SPEC.md:95`, `:145`, `:229` | One ordering model (DEC-015); DQ-16 | Open: DQ-16 |
 | C-04 | The MVP leaves out some requirement criteria | REQ-07, REQ-08, REQ-09, REQ-11 | Recorded per criterion in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §3 | Resolved |
 | C-05 | No target for the minimum hardware; "2 GPU slots" means nothing without a discrete GPU | `PRODUCTION_HANDOFF_REQUIREMENTS.md:178`, `:43` | Per-tier targets (PQ-15); limits per resource class (DD-05) | Partly resolved |
 | C-06 | REQ-01 puts the task queue in the project store; DEC-002 puts it in main | `PRODUCTION_HANDOFF_REQUIREMENTS.md:41`; `docs/03-architecture/SHARED_STATE_ASSESSMENT.md:51` | Main owns it; the renderer keeps a read-only mirror (§6) | Proposed |
-| C-07 | The export window is a second renderer, and DEC-002 warns about several windows | `docs/08-decisions/DECISION_LOG.md:120` | It reads a frozen snapshot only and never writes | Proposed |
+| C-07 | The export window is a second renderer, and DEC-002 warns about several windows | `docs/08-decisions/DECISION_LOG.md:153` | It reads a frozen snapshot only and never writes | Proposed |
 | C-08 | Character types and demo art | `MOCK_DATA_SPEC.md:145`; `INTERACTION_SPEC.md:250-256` | Cut-out model (DD-01, DEC-026); a fixture pack (MR-10) | Resolved by DD-01; fixture open |
 | C-09 | Subtitle model: separate cues per language versus one cue with text per language | `MOCK_DATA_SPEC.md:140` vs `INTERACTION_SPEC.md:424` | Shared timing with text per language | Open (Could feature) |
 | C-10 | Redundant facts (scene start and duration, project duration, line start versus its clip) | `MOCK_DATA_SPEC.md:137`, `:143`, `:159` | Store one, derive the other ([PROJECT_SCHEMA.md](PROJECT_SCHEMA.md)) | Proposed |
@@ -415,14 +415,33 @@ The architect found these conflicts between the sources. Line numbers refer to `
 
 ## 12. Decisions
 
-| Decision | Title | Status |
+The decisions this architecture depends on. All are in [DECISION_LOG.md](../08-decisions/DECISION_LOG.md), and all are PROPOSED; the titles are the log's. Process and tooling decisions (DEC-004 to DEC-007, DEC-010 to DEC-012) are not repeated here.
+
+| Decision | Title | Note |
 |---|---|---|
-| DEC-001 | Electron baseline and repository layout | PROPOSED; dated note in Stage J |
-| DEC-002, DEC-003 | Shared store; task service in main | PROPOSED |
-| DEC-008 | Stage renderer (PixiJS candidate) | PROPOSED; consequences note added in Stage J |
-| DEC-009 | Local AI through sidecars and Ollama | PROPOSED; consequences note added in Stage J |
-| DEC-013 to DEC-027 | Time base, document structure, ordering, coordinates, persistence, app index, IPC, sidecar protocol, evaluator and export window, audio clock, settings service, scheduler, local-only build, cut-out characters, AI provenance | New, PROPOSED ([DECISION_LOG.md](../08-decisions/DECISION_LOG.md)) |
-| DEC-028, DEC-029 | Packaging with electron-builder; LGPL FFmpeg build | New, PROPOSED ([TECH_STACK.md](TECH_STACK.md)) |
+| DEC-001 | Electron application setup | Dated note added in Stage J |
+| DEC-002 | Shared application state (store and task service) | Dated note added in Stage J: keyed maps (DEC-014), DD-04, DD-05, DD-13 |
+| DEC-003 | Development-only State Lab | — |
+| DEC-008 | Stage renderer chosen by experiment | Consequences added as a dated note in Stage J |
+| DEC-009 | AI runtime integration boundary | Consequences added as a dated note in Stage J |
+| DEC-013 | Integer time base (ticks) | Added in Stage J |
+| DEC-014 | Project document as keyed maps with order lists | Added in Stage J |
+| DEC-015 | One ordering model: the layer tree | Added in Stage J |
+| DEC-016 | Project pixels as the coordinate unit | Added in Stage J |
+| DEC-017 | Atomic saves, autosave snapshots and recovery | Added in Stage J |
+| DEC-018 | App data in JSON files, with no database in the MVP | Added in Stage J |
+| DEC-019 | Typed IPC with one validation pipeline and file grants | Added in Stage J |
+| DEC-020 | Sidecar protocol: JSON-RPC 2.0 over stdio | Added in Stage J |
+| DEC-021 | One evaluator and renderer for preview and export, through a hidden export window | Added in Stage J |
+| DEC-022 | The audio output clock drives playback | Added in Stage J |
+| DEC-023 | One settings service in the main process | Added in Stage J |
+| DEC-024 | Job scheduling by resource class and memory | Added in Stage J |
+| DEC-025 | Local-only AI in the MVP | Added in Stage J |
+| DEC-026 | Cut-out characters as the MVP character model | Added in Stage J |
+| DEC-027 | A provenance record for AI output | Added in Stage J |
+| DEC-028 | Packaging with electron-builder and NSIS | Added in Stage J; from [TECH_STACK.md](TECH_STACK.md) §3 |
+| DEC-029 | LGPL FFmpeg build | Added in Stage J; from [TECH_STACK.md](TECH_STACK.md) §7 |
+| DEC-030 | App pages served from a custom app protocol | Added in Stage J; from [SECURITY.md](../06-quality/SECURITY.md) SR-08 (ARC-01) |
 
 ## 13. Risks and experiments
 
@@ -466,3 +485,4 @@ The proof of concept (Phase 7) must confirm or replace each of these. None has b
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E, from the system-architect analysis |
 | 2026-12-11 | Stage F: diagram 9 moves the offline audio mix from main to the export renderer, which has Web Audio ([AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §5) |
+| 2026-12-11 | Stage J: §12 lists the architecture decisions with the log's titles (the DEC-002 and DEC-003 row was wrong); DEC-030 added to ARC-01; the decision-log line citations in C-02 and C-07 updated to `:151` and `:153` |

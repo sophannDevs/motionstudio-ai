@@ -11,7 +11,7 @@ How each requirement (REQ-01 to REQ-12) connects to features, user stories, scre
 
 - **Features** per requirement come from the REQ column of FEATURES; screens and milestones from its Screens and MS columns.
 - **Stories** come from the Features column of USER_STORIES, linked through their features.
-- **Decisions** come from the "Related" line of each entry in the decision log. Only DEC-001 to DEC-012 exist; DEC-013 onward are planned for Stage J and are not listed. DEC-004 (acceptance testing) names all requirements.
+- **Decisions** come from the "Related" line of each entry in the decision log. All entries are included, DEC-001 to DEC-030; a range such as "REQ-01 to REQ-03" counts every requirement in it. DEC-004 (acceptance testing) names all requirements. Entries whose Related line names no requirement (for example DEC-028 and DEC-030) appear in no row.
 - **Tests** are found by criterion ID ([TEST_PLAN.md](TEST_PLAN.md) §1); the status of each criterion is in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 - **Counts** in §4 come from the same script.
 
@@ -19,17 +19,17 @@ How each requirement (REQ-01 to REQ-12) connects to features, user stories, scre
 
 | Requirement | Features (Must and Should) | Features (Could and Deferred) | Stories | Screens | Decisions | Milestones |
 |---|---|---|---|---|---|---|
-| REQ-01 | ASSET-03, CHAR-01, CHAR-07, TIME-05, STORY-01, VOICE-01, VOICE-04, EXPORT-04, TASK-01, TASK-02, TASK-03 | TIME-07, STORY-02, SUB-01 | US-07, US-08, US-22, US-23, US-26, US-27, US-34, US-35 | SCR-03, SCR-04, SCR-06, SCR-07, SCR-08, SCR-09, SCR-10, SCR-11, SCR-12 | DEC-002, DEC-003, DEC-004, DEC-005, DEC-009 | MS-01, MS-02, MS-03, MS-05, MS-06, MS-07, MS-10, MS-12 |
-| REQ-02 | TIME-04, EXPORT-03 | — | US-21 | SCR-08, SCR-10, SCR-11 | DEC-004 | MS-05, MS-07 |
-| REQ-03 | ANIM-01, TIME-01 | — | US-13 | SCR-08 | DEC-004 | MS-04, MS-05 |
-| REQ-04 | TIME-03, SYS-03, SYS-05, SYS-07 | — | US-20, US-39, US-42, US-47 | SCR-08, SCR-10, SCR-13 | DEC-004 | MS-01, MS-02, MS-05 |
+| REQ-01 | ASSET-03, CHAR-01, CHAR-07, TIME-05, STORY-01, VOICE-01, VOICE-04, EXPORT-04, TASK-01, TASK-02, TASK-03 | TIME-07, STORY-02, SUB-01 | US-07, US-08, US-22, US-23, US-26, US-27, US-34, US-35 | SCR-03, SCR-04, SCR-06, SCR-07, SCR-08, SCR-09, SCR-10, SCR-11, SCR-12 | DEC-002, DEC-003, DEC-004, DEC-005, DEC-009, DEC-014, DEC-019, DEC-023, DEC-024 | MS-01, MS-02, MS-03, MS-05, MS-06, MS-07, MS-10, MS-12 |
+| REQ-02 | TIME-04, EXPORT-03 | — | US-21 | SCR-08, SCR-10, SCR-11 | DEC-004, DEC-022 | MS-05, MS-07 |
+| REQ-03 | ANIM-01, TIME-01 | — | US-13 | SCR-08 | DEC-004, DEC-015 | MS-04, MS-05 |
+| REQ-04 | TIME-03, SYS-03, SYS-05, SYS-07 | — | US-20, US-39, US-42, US-47 | SCR-08, SCR-10, SCR-13 | DEC-004, DEC-023 | MS-01, MS-02, MS-05 |
 | REQ-05 | TASK-03, SYS-02, SYS-08 | — | US-34, US-38, US-41 | SCR-08, SCR-11, SCR-12, SCR-15 | DEC-004 | MS-02, MS-07 |
 | REQ-06 | PROJ-02, SYS-04 | — | US-04, US-40 | SCR-01 | DEC-002, DEC-004 | MS-02, MS-03 |
-| REQ-07 | ASSET-02, CHAR-01, CHAR-02, CHAR-03, CHAR-04, ANIM-01, ANIM-02, ANIM-03, ANIM-07, CAM-01, CAM-02, TIME-02, TIME-03, TIME-06, AUDIO-01, AUDIO-02 | CHAR-08, CAM-03 | US-06, US-08, US-09, US-10, US-13, US-14, US-15, US-18, US-19, US-20, US-21, US-24, US-46 | SCR-03, SCR-04, SCR-08, SCR-09, SCR-10, SCR-12 | DEC-002, DEC-004, DEC-008 | MS-01, MS-03, MS-04, MS-05, MS-06, MS-12, MS-13 |
-| REQ-08 | CHAR-05, AI-01, AI-02, MODEL-01, MODEL-02, MODEL-03, MODEL-04, SYS-09 | CHAR-08, AI-03, AI-04, SUB-04, MODEL-05 | US-11, US-30, US-31, US-36, US-37, US-43 | SCR-01, SCR-02, SCR-03, SCR-04, SCR-05, SCR-06, SCR-08, SCR-09, SCR-12, SCR-13 | DEC-004, DEC-009 | MS-01, MS-08, MS-09, MS-13 |
-| REQ-09 | CHAR-03, VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05, VOICE-06, LIP-01, LIP-02 | VOICE-07, VOICE-08 | US-10, US-26, US-27, US-28, US-29 | SCR-04, SCR-07, SCR-08 | DEC-004, DEC-009 | MS-06, MS-10, MS-12, MS-13 |
-| REQ-10 | PROJ-01, PROJ-02, PROJ-03, PROJ-04, PROJ-05, ASSET-01, ASSET-02, ASSET-03, SYS-05 | — | US-01, US-02, US-03, US-04, US-05, US-06, US-07, US-42 | SCR-01, SCR-03, SCR-08, SCR-09, SCR-13 | DEC-002, DEC-004 | MS-01, MS-02, MS-03 |
-| REQ-11 | ANIM-07, CAM-02, EXPORT-01, EXPORT-02, EXPORT-04, EXPORT-05 | SUB-02, SUB-03, EXPORT-06 | US-18, US-20, US-32, US-33, US-34 | SCR-08, SCR-09, SCR-10, SCR-11 | DEC-004, DEC-008 | MS-01, MS-04, MS-07, MS-12 |
+| REQ-07 | ASSET-02, CHAR-01, CHAR-02, CHAR-03, CHAR-04, ANIM-01, ANIM-02, ANIM-03, ANIM-07, CAM-01, CAM-02, TIME-02, TIME-03, TIME-06, AUDIO-01, AUDIO-02 | CHAR-08, CAM-03 | US-06, US-08, US-09, US-10, US-13, US-14, US-15, US-18, US-19, US-20, US-21, US-24, US-46 | SCR-03, SCR-04, SCR-08, SCR-09, SCR-10, SCR-12 | DEC-002, DEC-004, DEC-008, DEC-013, DEC-016, DEC-021, DEC-022, DEC-026 | MS-01, MS-03, MS-04, MS-05, MS-06, MS-12, MS-13 |
+| REQ-08 | CHAR-05, AI-01, AI-02, MODEL-01, MODEL-02, MODEL-03, MODEL-04, SYS-09 | CHAR-08, AI-03, AI-04, SUB-04, MODEL-05 | US-11, US-30, US-31, US-36, US-37, US-43 | SCR-01, SCR-02, SCR-03, SCR-04, SCR-05, SCR-06, SCR-08, SCR-09, SCR-12, SCR-13 | DEC-004, DEC-009, DEC-019, DEC-020, DEC-024, DEC-025, DEC-027 | MS-01, MS-08, MS-09, MS-13 |
+| REQ-09 | CHAR-03, VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05, VOICE-06, LIP-01, LIP-02 | VOICE-07, VOICE-08 | US-10, US-26, US-27, US-28, US-29 | SCR-04, SCR-07, SCR-08 | DEC-004, DEC-009, DEC-020, DEC-025, DEC-026, DEC-027 | MS-06, MS-10, MS-12, MS-13 |
+| REQ-10 | PROJ-01, PROJ-02, PROJ-03, PROJ-04, PROJ-05, ASSET-01, ASSET-02, ASSET-03, SYS-05 | — | US-01, US-02, US-03, US-04, US-05, US-06, US-07, US-42 | SCR-01, SCR-03, SCR-08, SCR-09, SCR-13 | DEC-002, DEC-004, DEC-014, DEC-017, DEC-018, DEC-019, DEC-023 | MS-01, MS-02, MS-03 |
+| REQ-11 | ANIM-07, CAM-02, EXPORT-01, EXPORT-02, EXPORT-04, EXPORT-05 | SUB-02, SUB-03, EXPORT-06 | US-18, US-20, US-32, US-33, US-34 | SCR-08, SCR-09, SCR-10, SCR-11 | DEC-004, DEC-008, DEC-013, DEC-016, DEC-021, DEC-022, DEC-024, DEC-029 | MS-01, MS-04, MS-07, MS-12 |
 | REQ-12 | SYS-01, SYS-06 | — | US-17, US-44 | SCR-08, SCR-09, SCR-11 | DEC-001, DEC-004 | MS-02, MS-04 |
 
 **Experiments by requirement** (from [POC_PLAN.md](../05-development/POC_PLAN.md) §4, by the questions each experiment answers):
@@ -141,3 +141,4 @@ All computed by the script on 2026-12-11.
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: requirement and feature matrices generated by script, experiments by requirement, and the reverse checks |
+| 2026-12-11 | Stage J: the Decisions column regenerated by the same method with DEC-013 to DEC-030; the rows for DEC-001 to DEC-012 were reproduced unchanged first |

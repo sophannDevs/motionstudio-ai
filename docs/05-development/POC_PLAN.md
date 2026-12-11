@@ -71,18 +71,18 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
 - **Goal:** the editor's logic works as typed modules, and the time base is chosen.
 - **Questions:**
   - The ported keyframe evaluation, easing, history and split logic passes the 19 prototype scenarios as unit tests ([TECHNOLOGY_COMPATIBILITY.md](../03-architecture/TECHNOLOGY_COMPATIBILITY.md)).
-  - Integer ticks against frames as the time base (AA-01, PROJECT_SCHEMA C-01, DEC-013 planned).
+  - Integer ticks against frames as the time base (AA-01, PROJECT_SCHEMA C-01, DEC-013).
   - The rule that clips decide when a layer is drawn, compared with the prototype's behaviour ([ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md)).
   - Cut-out part evaluation: pivots, parenting and part swaps ([CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §3), once the owner settles the part-animation schema (DEV-006).
 - **Pass:** all 19 scenarios pass; the time base keeps every supported frame rate and sample rate exact; effort recorded.
-- **Feeds:** DEC-004, DEC-007, DEC-013 (planned); REQ-07.
+- **Feeds:** DEC-004, DEC-007, DEC-013; REQ-07.
 
 ### 4.2 TE-02 State store and undo
 
 - **Goal:** the store, schemas and patch-based undo hold up at scale.
 - **Questions:**
   - Edit and undo latency at 10× the demo project while seven job kinds report progress (AA-02).
-  - Keyed maps against the §4 arrays, both measured (PROJECT_SCHEMA C-02, DEC-014 planned).
+  - Keyed maps against the §4 arrays, both measured (PROJECT_SCHEMA C-02, DEC-014).
   - The fixture generated from the demo data validates against the schemas (DEC-005).
   - Whole-document saves stay fast at 10× scale; patches are the fallback ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §14 Q-03).
   - Parsing and validating in a worker keep the main process responsive (AA-03, with TE-10).
@@ -90,7 +90,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
   - Undo cases from the engines: delete then undo restores an asset and every use; applying an AI plan is one undo step; approving a voice take creates its clip ([ASSET_ENGINE.md](../04-engines/ASSET_ENGINE.md) §9, [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §11, [AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §9).
   - Memory used by decoded audio on the minimum tier; streaming long files is the fallback ([AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md)).
 - **Pass:** latency within the agreed target (§7); task views identical across screens (REQ-01 AC3).
-- **Feeds:** DEC-002, DEC-005, DEC-014 (planned).
+- **Feeds:** DEC-002, DEC-005, DEC-014.
 
 ### 4.3 TE-03 Stage renderer
 
@@ -134,7 +134,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
 
 - **Goal:** prove the sidecar contract and package one real sidecar.
 - **Questions:**
-  - JSON-RPC over stdio against FastAPI on loopback, including corrupted stdout and a second process (AA-08; [API_SPEC.md](../03-architecture/API_SPEC.md) §8 Q-01, DEC-020 planned).
+  - JSON-RPC over stdio against FastAPI on loopback, including corrupted stdout and a second process (AA-08; [API_SPEC.md](../03-architecture/API_SPEC.md) §8 Q-01, DEC-020).
   - Line framing against `Content-Length` headers (API_SPEC Q-02).
   - The timings in API_SPEC §3: time to ready, health pings, hang detection, cancel grace, restart backoff, idle shutdown, one job per sidecar.
   - Ending the whole process tree on Windows, with no orphans.
@@ -146,19 +146,19 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
   - How runtimes are installed: on first use or in the installer (MODEL_MANAGEMENT Q-04, PQ-17).
   - Voice batches stop cleanly, with TE-05 ([AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §9).
 - **Pass:** the CHAR-05 gate in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §5, and every contract test in API_SPEC §7.
-- **Feeds:** DEC-009, DEC-020 (planned); the CHAR-05 gate.
+- **Feeds:** DEC-009, DEC-020; the CHAR-05 gate.
 
 ### 4.7 TE-07 FFmpeg encoding
 
 - **Goal:** every Must preset encodes with a licence-compatible encoder on both tiers.
 - **Questions:**
-  - The export presets with an LGPL build (BtbN lgpl-shared, or a self-built LGPL 2.1), compared with a GPL build for reference only ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §7, DEC-029 planned).
+  - The export presets with an LGPL build (BtbN lgpl-shared, or a self-built LGPL 2.1), compared with a GPL build for reference only ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §7, DEC-029).
   - NVENC, Quick Sync and Media Foundation (`h264_mf`); `auto` picks hardware and falls back; `software` completes on the minimum tier (AA-11; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §8).
   - Quality levels mapped to per-encoder settings; the exact arguments per preset ([API_SPEC.md](../03-architecture/API_SPEC.md) §4).
   - Cancel leaves no partial file; a forced encoder failure shows its error and Retry.
   - Subtitle burn-in through the app's renderer against FFmpeg, for Khmer (Could; recorded only).
 - **Pass:** each Must preset produces its documented size, frame rate and codecs (EXPORT-02 criterion 1); wall-clock export time recorded per tier, from which the scenario's threshold is set.
-- **Feeds:** DEC-029 (planned); PQ-16 (legal review stays open).
+- **Feeds:** DEC-029; PQ-16 (legal review stays open).
 
 ### 4.8 TE-08 Electron baseline and security
 
@@ -173,7 +173,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
   - The pre-flight blockers stop both export paths ([EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §8).
   - Usability checks proposed by the specs: snap distance ([TIMELINE_ENGINE.md](../04-engines/TIMELINE_ENGINE.md) §8) and letter shortcuts matching the physical key on Khmer and Korean layouts ([INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §9).
 - **Pass:** secure defaults verified; every IPC_SPEC §13 test written and passing; the screenshot comparison runs on Windows.
-- **Feeds:** DEC-001, DEC-004, DEC-019 and DEC-028 (planned).
+- **Feeds:** DEC-001, DEC-004, DEC-019 and DEC-028.
 
 ### 4.9 TE-09 Hands-on canvas walkthrough
 
@@ -193,7 +193,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
   - Hashing cost at open, and the size-plus-date fallback.
   - A project folder moved to another drive or machine opens without missing media (REQ-10 AC3), and relinking works.
 - **Pass:** recovery after a forced kill restores the state of the last autosave; no corrupt file after injected faults; the format matrix and caps recorded.
-- **Feeds:** DEC-002, DEC-017 and DEC-018 (planned); T-06.
+- **Feeds:** DEC-002, DEC-017 and DEC-018; T-06.
 
 ### 4.11 TE-11 Export transport, audio sync and colour
 
@@ -205,7 +205,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
   - The offline mix in the export window equals the live mix within a tolerance (AA-06; AUDIO_ENGINE §5); the mix rules with synthetic inputs.
   - Colour range and matrix are kept through encoding ([ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md)).
 - **Pass:** sound and picture within ±1 frame in playback and in the MP4 (AUDIO-01, EXPORT-01 criterion 1); offline equals live within the agreed tolerance; throughput recorded on both tiers.
-- **Feeds:** DEC-021 and DEC-022 (planned); PERFORMANCE.md.
+- **Feeds:** DEC-021 and DEC-022; PERFORMANCE.md.
 
 ### 4.12 TE-12 Minimum-hardware baseline
 
@@ -217,7 +217,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
   - Software encoding on the minimum tier, with TE-07.
   - Memory for the offline mix of a long range; chunked rendering is the fallback.
 - **Pass:** detection matches the operating system's tools on both tiers (MODEL-01 to MODEL-03 gate); the other values are recorded and proposed as targets.
-- **Feeds:** PERFORMANCE.md; DEC-024 (planned).
+- **Feeds:** PERFORMANCE.md; DEC-024.
 
 ### 4.13 TE-13 Lip sync
 
@@ -234,7 +234,7 @@ Each experiment lists the questions the Phase 5 documents send to it. A question
 - **Goal:** the export shows exactly what the preview shows.
 - **Questions:** the same ticks rendered by the editor's renderer and by the export window at quality 1, compared pixel by pixel (AA-13; [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) §11).
 - **Pass:** frames equal apart from codec tolerance (REQ-07 AC2; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §8).
-- **Feeds:** DEC-021 (planned).
+- **Feeds:** DEC-021.
 
 ## 5. Order
 
@@ -300,3 +300,4 @@ These numbers are open. Each is filled in, with the owner's approval and a date,
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage G: rules, prerequisites, the scope of TE-01 to TE-14 gathered from the Phase 5 documents, the mapping of the Phase 7 brief's experiments A to Q, order, demonstration, numbers to agree, branches and evidence |
 | 2026-12-11 | Stage H: the performance-target reference points to the PERF-xx rows |
+| 2026-12-11 | Stage J: "planned" markers removed from the decision references, because DEC-013 to DEC-030 now exist |

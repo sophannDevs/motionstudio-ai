@@ -1,11 +1,58 @@
 # Known issues
 
-Known issues and limitations (KI-xx).
+Known issues and limitations (KI-xx). **No application code exists yet, so no software defect can be recorded here.**
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage J.
-- **Responsible role:** Project lead · **Approver:** project owner
+For now this page lists the issues in the documentation and the planning, as of the end of Phase 5:
+- what is missing, inconsistent or undecided;
+- what limits how far the documents can be relied on.
 
-Nothing on this page is a decision or a result yet.
+Each item says where it is tracked, and links there instead of copying the detail.
+
+- **Status:** DRAFT. Written in Phase 5, Stage J.
+- **Responsible role:** Project lead · **Approver:** project owner · **Date:** 2026-12-11
+- **Readers:** the owner, deciding what to settle before the next phase, and anyone relying on a Phase 5 document.
+- **Related:** [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md) · [DECISION_LOG.md](DECISION_LOG.md) · [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md) · [TEST_PLAN.md](../06-quality/TEST_PLAN.md) §8
+
+## 1. How this page is used
+
+- **IDs are never reused.** A resolved issue keeps its row, with the resolution and the date.
+- **Once code exists,** defects that ship are added here with their impact and workaround ([TEST_PLAN.md](../06-quality/TEST_PLAN.md)). The release notes link to this page ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)).
+- **Risks and open questions stay where they are tracked:** the risk register, the decision log, and each document's open-questions table. This page lists only the items with a known, present effect on the documents or on the next phase.
+
+## 2. Open issues
+
+| ID | Issue | Effect | Handling now | Tracked in | Next step |
+|---|---|---|---|---|---|
+| KI-01 | **Nothing is implemented or tested.** Every architecture, engine and quality document is PROPOSED, and every decision (DEC-001 to DEC-030) is PROPOSED. | No claim about behaviour or performance is evidence yet. The Stage J working tree contains 76 **[A]** assumption markers and 71 NV or NOT VERIFIED markers across 26 documents (counted by script, §4) | Read every specification as a proposal | [POC_PLAN.md](../05-development/POC_PLAN.md); [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §14 (AA-01 to AA-13) | Phase 7 experiments |
+| KI-02 | **No machines are confirmed for the experiments:** neither a Windows minimum-tier machine (B-05) nor a recommended-tier NVIDIA machine (B-06). This Phase 5 session ran on macOS | The Windows-specific experiments cannot run: TE-07, TE-10, TE-12, part of TE-08, and the GPU paths of TE-04 to TE-07 | None | [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md) §7.4; POC_PLAN Q-01 | Owner names both machines |
+| KI-03 | **No dependency or model download is approved** (B-01, B-02) | Every experiment except TE-09 is blocked | Nothing is installed or downloaded | [DEPENDENCIES.md](../05-development/DEPENDENCIES.md); INITIAL_TECHNICAL_RISKS §5 | Owner approves per experiment |
+| KI-04 | **The canonical cast and speaker colours are undecided** (DQ-01, DQ-02). B-03 is only partly resolved: DQ-03 and DQ-04 were answered by DD-04 and DD-13 | The seed fixture and REQ-12 AC4 cannot be finished | DEC-005 keeps its proposed sources | [ACCEPTANCE_CRITERIA.md](../06-quality/ACCEPTANCE_CRITERIA.md) Q-02; `design/docs/DESIGN_DECISIONS.md` | Owner decision, recorded in `design/docs/` |
+| KI-05 | **The demo characters have no part images,** and no fixture pack exists (MR-10, TR-22) | The cut-out pipeline (DEC-026) and the end-to-end scenario cannot be shown or tested on demo data | None | POC_PLAN Q-04; [TASKS.md](../05-development/TASKS.md) | Owner chooses to create or license a pack |
+| KI-06 | **The time base and document structure are undecided** (C-01, C-02; DEC-013, DEC-014) | If the owner chooses frames or the §4 arrays, [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) and every document that uses ticks or keyed maps changes | Ticks and keyed maps are used throughout as the proposal | [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §11 | TE-01, TE-02, then the owner |
+| KI-07 | **Design questions are still open.** 13 are listed as open in `design/docs/DESIGN_DECISIONS.md`, and DQ-10 and DQ-12 are settled elsewhere ([DESIGN_GAP_ANALYSIS.md](../02-design/DESIGN_GAP_ANALYSIS.md) §7). The count is by script: 25 questions, of which 10 are answered by DD-xx | Behaviour in those areas is unspecified. DQ-16 blocks DEC-015; DQ-05 and DQ-24 affect REQ-06 AC2 and REQ-12 AC3 | Each document gives a recommendation | DESIGN_DECISIONS ("Still open") | Owner decisions, recorded in `design/docs/` |
+| KI-08 | **Licensing is unresolved for shipping.** No software H.264 encoder is free of licence questions (MR-12). The prebuilt LGPL FFmpeg is LGPL v3 with OpenH264, and Piper is GPL | The minimum tier relies on Quick Sync for export, and EXPORT-01 criterion 2 may need the owner's attention | DEC-029 proposes hardware encoders, with Media Foundation as the fallback | [LICENSES.md](../06-quality/LICENSES.md) §7 (PQ-16, PQ-18); [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §4 | TE-07; legal review before release |
+| KI-09 | **The project has no licence or distribution model** (PQ-03) | LIC-01 cannot be met, and the repository is public without a licence | Recorded as an owner question | LICENSES §2, §7 | Owner decision before the first public build |
+| KI-10 | **Scope records disagree in two places.** Hardware detection (MODEL-01) is Must in MODEL_MANAGEMENT §8 but Should in FEATURES and MVP_SCOPE. Four partial or reworded criteria are missing from MVP_SCOPE §3 | Acceptance status of those criteria and features is uncertain | ACCEPTANCE_CRITERIA marks them Open or In part | ACCEPTANCE_CRITERIA Q-04, Q-05 | Owner decision, then MVP_SCOPE updated |
+| KI-11 | **CHAR-06 (readiness checklist) has neither a requirement nor a functional requirement** | It appears in no requirement row of the traceability matrix | Listed as a gap | [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md) Q-01 | Owner decision |
+| KI-12 | **Large files may land in the roaming profile.** The proposed app data layout keeps models and export staging inside `userData`. Both hold large files, against Electron's advice | Profile size and roaming | A separate folder is recommended | [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) Q-01 | Owner decision |
+| KI-13 | **The Prompt 5 brief is not in the repository,** and no document records a Stage I | Completeness against the brief cannot be checked here. The readiness report checks against the Prompt 6 checklist instead | Stated in the readiness report | [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md) §1 | Owner confirms against the brief |
+| KI-14 | **`CLAUDE.md` is out of date.** It still names Phase 5 as next, decisions DEC-001 to DEC-012, and experiments TE-01 to TE-10 | Sessions load outdated stage and ID ranges | Not changed: `CLAUDE.md` changes need the owner's approval (`.claude/rules/ai-config.md`) | Readiness report §5 | Owner approves the proposed edit |
+| KI-15 | **A validation record cites stale lines.** It cites `DECISION_LOG.md:365` and `:383` for DEC-009's status and validation ([AGENT_REGISTRY.md](../05-development/AGENT_REGISTRY.md) §6). Neither the current file nor the Phase 4 commit `2f67690` has DEC-009's lines at those numbers | A reader following the citation lands on other text | Find DEC-009 by its heading | This page | Leave the historical record as written; cite by heading in future records |
+| KI-16 | **The traceability matrix has no committed generator.** The matrix says to regenerate it by script rather than edit it by hand, but no script is in `tools/`. Stage J updated its Decisions column with a reconstructed method, after checking that the method reproduced the existing rows | Nobody else can regenerate the matrix exactly | The method is described in [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md) §1 | This page | Commit a generator under `tools/docs/` (a candidate for Phase 6) |
+
+## 3. Resolved
+
+| ID | Issue | Resolution | Date |
+|---|---|---|---|
+| — | None yet | — | — |
+
+## 4. How the counts were made
+
+- **Markers (KI-01).** A Python script counted, in every `docs/**/*.md` file of the Stage J working tree except this page and the readiness report (both quote the markers):
+  - occurrences of `**[A]**`;
+  - occurrences of `NOT VERIFIED`;
+  - occurrences of `NV` as a whole word, not followed by a hyphen, which excludes the NV-xx IDs.
+- **Design questions (KI-07).** The DQ IDs in [DESIGN_GAP_ANALYSIS.md](../02-design/DESIGN_GAP_ANALYSIS.md) §7 were compared with the last ("Answers") column of the DD-xx rows in `design/docs/DESIGN_DECISIONS.md`: 25 questions, 10 answered, 15 not answered. Of those 15, the file's "Still open" list names 13; DQ-10 and DQ-12 are settled in DESIGN_GAP_ANALYSIS §7.
 
 ---
 
@@ -14,3 +61,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage J: KI-01 to KI-16, documentation and planning issues only (no code exists) |

@@ -16,7 +16,7 @@ How MotionStudio AI is packaged, installed, updated, signed and removed on Windo
 
 ## 2. Packaging
 
-- **Candidate tool:** electron-builder 26 with the NSIS target (DEC-028, planned; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §3). Electron Forge is the alternative.
+- **Candidate tool:** electron-builder 26 with the NSIS target (DEC-028, PROPOSED; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §3). Electron Forge is the alternative.
 - **Unpacked executables:** processes cannot be spawned from inside an ASAR archive ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §3), so `ffmpeg.exe`, `ffprobe.exe` and any other bundled executable are packaged outside it ([API_SPEC.md](../03-architecture/API_SPEC.md) §2).
 - **Fuses** are set at package time before signing ([SECURITY.md](../06-quality/SECURITY.md) §14).
 - **Size:** the LGPL FFmpeg zip is 79.0 MiB and the bundled fonts about 6.2 MB (computed from TECH_STACK §7 and §8); the installer's total size is measured in TE-08.
@@ -108,3 +108,4 @@ The electron-builder pages for NSIS and auto-update could not be read on 2026-12
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: packaging, installation, folders (§4), updates (§5), signing, optional runtimes, uninstall, install tests and open questions; the conflict between models in `userData` and Electron's advice raised as Q-01 |
+| 2026-12-11 | Stage J: DEC-028 now exists in the decision log |

@@ -7,7 +7,7 @@ The proposed rules for sound in MotionStudio AI:
 - the output device (§6);
 - voice generation per dialogue line, and takes (§7).
 
-Everything here is **PROPOSED**. The module is ARC-15; voice is ARC-22. The audio clock as master is DEC-022 (planned for the decision log in Stage J), and the offline mix equalling the live mix is assumption AA-06, tested in TE-11.
+Everything here is **PROPOSED**. The module is ARC-15; voice is ARC-22. The audio clock as master is DEC-022 (PROPOSED), and the offline mix equalling the live mix is assumption AA-06, tested in TE-11.
 
 - **Status:** PROPOSED · **Responsible role:** System Architect · **Approver:** project owner · **Date:** 2026-12-11
 - **Related:** [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.9, §7.15–§7.17 · [TIMELINE_ENGINE.md](TIMELINE_ENGINE.md) §7 · [EXPORT_ENGINE.md](EXPORT_ENGINE.md) · [CHARACTER_ENGINE.md](CHARACTER_ENGINE.md) §5 · [API_SPEC.md](../03-architecture/API_SPEC.md) §3.5
@@ -162,3 +162,4 @@ All accessed 2026-12-11. The MDN browser-compatibility tables did not load, so n
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: decoding, one mix graph for live and offline, the audio clock and picture sync (§4), the offline export mix, the output device, voice generation per line and per tier, takes, meters, tests |
+| 2026-12-11 | Stage J: DEC-022 now exists in the decision log |

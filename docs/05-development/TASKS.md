@@ -28,7 +28,7 @@ The task inventory (DEV-xxx) from the end of Phase 5 to the MVP: preparation for
 | DEV-006 | Owner inputs the experiments need | 7 (prep) | CHAR-02 part-animation schema; PQ-08 preset list; DQ-01 and DQ-02 (the rest of B-03) | — | Each is decided and recorded where it belongs | Owner | Not started |
 | DEV-007 | Prepare the TE-04 prompt set and the TE-06 image set | 7 (prep) | TE-04, TE-06 | — | The fixed prompt set for TE-04 and the 20-image character set for TE-06 exist | M | Not started |
 | DEV-009 | Hand-label mouth cues for the fixture dialogue | 7 (prep) | TE-13 | DEV-002 | Reference cues exist for both fixture WAV lines | S | Not started |
-| DEV-008 | Finish Phase 5 (Stages H and J) | 5 | Quality documents; decision log entries DEC-013 onward | — | The Phase 5 documents are complete and the readiness report is approved | M | Not started |
+| DEV-008 | Finish Phase 5 (Stages H and J) | 5 | Quality documents; decision log entries DEC-013 onward | — | The Phase 5 documents are complete and the readiness report is approved | M | In progress: Stages H and J written; waiting for the owner's approval of the readiness report |
 
 ## 3. Proof of concept (Phase 7)
 
@@ -128,3 +128,4 @@ In words: the owner's approvals and machines come first; in Phase 7 the voice, e
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage G: preparation tasks (including the fixture pack, MR-10), one task per experiment, Phase 8, MS-01 and MS-02 in detail, later milestones, and the critical path computed by script |
+| 2026-12-11 | Stage J: DEV-008 status updated |

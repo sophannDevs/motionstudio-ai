@@ -121,7 +121,7 @@ Same columns as §3. "Informs" names assumptions (AA-xx, [ARCHITECTURE.md](ARCHI
 
 | ID | Experiment | Risks | Informs | Needs approval for | Success looks like |
 |---|---|---|---|---|---|
-| TE-11 | **Export transport, audio sync and colour:** frames from a hidden export window over a `MessagePort` to FFmpeg, compared with WebCodecs; the offline audio mix compared with the live mix; playback sync; colour range and matrix | TR-20, TR-03 | AA-05, AA-06; DEC-021, DEC-022 (planned) | Node packages; an FFmpeg build (B-02) | Throughput and back-pressure measured on both tiers; offline mix equals live mix within a tolerance; sound and picture within ±1 frame; colours unchanged |
+| TE-11 | **Export transport, audio sync and colour:** frames from a hidden export window over a `MessagePort` to FFmpeg, compared with WebCodecs; the offline audio mix compared with the live mix; playback sync; colour range and matrix | TR-20, TR-03 | AA-05, AA-06; DEC-021, DEC-022 | Node packages; an FFmpeg build (B-02) | Throughput and back-pressure measured on both tiers; offline mix equals live mix within a tolerance; sound and picture within ±1 frame; colours unchanged |
 | TE-12 | **Minimum-hardware baseline:** scrub, playback and export on the minimum laptop while other jobs run; hardware detection compared with the operating system's own tools | TR-21, TR-04 | AA-04, AA-11, AA-12; PQ-15 | Node packages; an FFmpeg build; a Windows minimum-tier machine (B-05) | Measured values that the owner turns into minimum-tier targets (PQ-15); detection matches the operating system's tools |
 | TE-13 | **Lip sync:** Rhubarb on the fixture dialogue, mapped to the 7 mouth shapes, compared with hand-labelled cues | — (new gate, MR-05) | LIP-01, LIP-02 gate | Downloading Rhubarb (B-02) | Cues within ±1 frame of the reference for the agreed share (MVP_SCOPE §5) |
 | TE-14 | **Preview and export parity:** the same ticks rendered by the preview and by the export window, compared pixel by pixel | TR-03 | AA-13; REQ-07 AC2 | Node packages | Frames equal apart from codec tolerance |
@@ -148,3 +148,4 @@ Same columns as §3. "Informs" names assumptions (AA-xx, [ARCHITECTURE.md](ARCHI
 | 2026-12-11 | Created during the prototype assessment |
 | 2026-12-11 | §6 added in Phase 4: B-04 resolved as public; TR-15 realized with low exposure; TR-19 mitigated |
 | 2026-12-11 | §7 added in Phase 5, Stage G: risks TR-20 to TR-23, experiments TE-11 to TE-14, blockers B-05 and B-06, and notes on TE-04, B-03 and the scope of the original experiments |
+| 2026-12-11 | Phase 5, Stage J: the "planned" marker on DEC-021 and DEC-022 removed; the entries now exist |

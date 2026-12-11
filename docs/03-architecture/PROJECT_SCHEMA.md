@@ -27,7 +27,7 @@ Everything here is **PROPOSED**. It changes the design's data model in `design/d
 ## 2. Principles
 
 1. **One source of truth per fact.** A value that can be computed from saved data is computed, never saved (C-10). §8 lists the derived values.
-2. **Keyed maps plus order lists** (DEC-014). Each collection is a `Record<ID, T>`; where order matters, a separate list of IDs holds it. This departs from MD §4, which uses arrays, and from DEC-002, which preferred the §4 arrays (`docs/08-decisions/DECISION_LOG.md:118`). The owner decides, with TE-02 measuring both.
+2. **Keyed maps plus order lists** (DEC-014). Each collection is a `Record<ID, T>`; where order matters, a separate list of IDs holds it. This departs from MD §4, which uses arrays, and from DEC-002, which preferred the §4 arrays (`docs/08-decisions/DECISION_LOG.md:151`). The owner decides, with TE-02 measuring both.
 3. **One ordering model** (DEC-015). The layer tree is the only z-order; the timeline's visual track rows are derived from it (REQ-03).
 4. **Integer time** (DEC-013, §4) and **project pixels** (DEC-016, §5).
 5. **Paths are relative to the project folder**, except for linked media (§12).
@@ -1116,3 +1116,4 @@ The seed loader (ARC-33) converts the design fixture into a version 1 project. I
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage E: 24 entities, time base, coordinates, state ownership, validation, folder layout, versioning, missing media |
 | 2026-12-11 | Stage E: the lip-sync link now points to CHARACTER_ENGINE (no LIP_SYNC_ENGINE document is planned) |
+| 2026-12-11 | Stage J: the decision-log line citation in §2 updated to `:151` (the log grew above it) |

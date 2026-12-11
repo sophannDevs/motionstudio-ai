@@ -5,10 +5,10 @@ Local-first desktop app for AI-assisted 2D animation, built from the approved v2
 ## Current stage
 
 Documentation and preparation. **No application code exists yet.**
-- Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4).
-- Next: Phase 5, complete project documentation. Then the technical proof of concept (experiments TE-01 to TE-10), architecture finalization and production development.
+- Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4), complete project documentation (Phase 5; see `docs/DOCUMENTATION_READINESS_REPORT.md`).
+- Next: Phase 6, agent harness engineering. Then the technical proof of concept (experiments TE-01 to TE-14), architecture finalization and production development.
 - Production work, when the owner starts it: one requirement (REQ-xx) at a time, meeting its acceptance criteria. Suggested order: REQ-01 → REQ-10 → REQ-07 → REQ-12/06/05/04 → REQ-03 → REQ-11 → REQ-02 → REQ-08 → REQ-09.
-- Candidate stack, **not final** (decisions DEC-001 to DEC-012 are PROPOSED): Electron, React, TypeScript, Tailwind, Lucide icons; local AI through Ollama and Python sidecars; FFmpeg.
+- Candidate stack, **not final** (decisions DEC-001 to DEC-030 are PROPOSED): Electron, React, TypeScript, Tailwind, Lucide icons; local AI through Ollama and Python sidecars; FFmpeg.
 
 ## Sources of truth
 

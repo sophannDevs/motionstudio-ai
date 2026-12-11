@@ -107,7 +107,7 @@ The product questions are tracked in [MVP_SCOPE.md](01-product/MVP_SCOPE.md) §7
 
 ## 5. Proposed change outside `docs/` (needs approval)
 
-`CLAUDE.md` changes need the owner's approval (`.claude/rules/ai-config.md`), so Stage J did not change it. The proposed edit to its "Current stage" section:
+**Applied on 2026-12-11 with the owner's approval** (condition 4 in §1 is met). `CLAUDE.md` changes need the owner's approval (`.claude/rules/ai-config.md`), so Stage J first proposed it. The edit to its "Current stage" section:
 
 | Now | Proposed |
 |---|---|
@@ -147,3 +147,4 @@ The line count stays under the rule's limit of about 100.
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage J: verdict, the Prompt 6 checklist with evidence, open items by phase, open-question counts, the proposed `CLAUDE.md` edit, and the stage record |
+| 2026-12-11 | §5: the `CLAUDE.md` edit applied with the owner's approval |

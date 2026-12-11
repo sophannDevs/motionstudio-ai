@@ -36,7 +36,6 @@ Each item says where it is tracked, and links there instead of copying the detai
 | KI-11 | **CHAR-06 (readiness checklist) has neither a requirement nor a functional requirement** | It appears in no requirement row of the traceability matrix | Listed as a gap | [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md) Q-01 | Owner decision |
 | KI-12 | **Large files may land in the roaming profile.** The proposed app data layout keeps models and export staging inside `userData`. Both hold large files, against Electron's advice | Profile size and roaming | A separate folder is recommended | [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) Q-01 | Owner decision |
 | KI-13 | **The Prompt 5 brief is not in the repository,** and no document records a Stage I | Completeness against the brief cannot be checked here. The readiness report checks against the Prompt 6 checklist instead | Stated in the readiness report | [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md) §1 | Owner confirms against the brief |
-| KI-14 | **`CLAUDE.md` is out of date.** It still names Phase 5 as next, decisions DEC-001 to DEC-012, and experiments TE-01 to TE-10 | Sessions load outdated stage and ID ranges | Not changed: `CLAUDE.md` changes need the owner's approval (`.claude/rules/ai-config.md`) | Readiness report §5 | Owner approves the proposed edit |
 | KI-15 | **A validation record cites stale lines.** It cites `DECISION_LOG.md:365` and `:383` for DEC-009's status and validation ([AGENT_REGISTRY.md](../05-development/AGENT_REGISTRY.md) §6). Neither the current file nor the Phase 4 commit `2f67690` has DEC-009's lines at those numbers | A reader following the citation lands on other text | Find DEC-009 by its heading | This page | Leave the historical record as written; cite by heading in future records |
 | KI-16 | **The traceability matrix has no committed generator.** The matrix says to regenerate it by script rather than edit it by hand, but no script is in `tools/`. Stage J updated its Decisions column with a reconstructed method, after checking that the method reproduced the existing rows | Nobody else can regenerate the matrix exactly | The method is described in [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md) §1 | This page | Commit a generator under `tools/docs/` (a candidate for Phase 6) |
 
@@ -44,7 +43,7 @@ Each item says where it is tracked, and links there instead of copying the detai
 
 | ID | Issue | Resolution | Date |
 |---|---|---|---|
-| — | None yet | — | — |
+| KI-14 | `CLAUDE.md` was out of date (Phase 5 as next, DEC-001 to DEC-012, TE-01 to TE-10) | The owner approved the edit proposed in the readiness report §5; `CLAUDE.md` now names Phase 6 as next, DEC-001 to DEC-030 and TE-01 to TE-14 | 2026-12-11 |
 
 ## 4. How the counts were made
 
@@ -62,3 +61,4 @@ Each item says where it is tracked, and links there instead of copying the detai
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage J: KI-01 to KI-16, documentation and planning issues only (no code exists) |
+| 2026-12-11 | KI-14 resolved: the owner approved the `CLAUDE.md` update |

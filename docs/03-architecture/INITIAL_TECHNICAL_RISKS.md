@@ -100,6 +100,45 @@ Each experiment needs approval before it runs, because each one installs depende
   - `git ls-files --eol` confirms that no stored file changes. The prototype keeps `-text` through `design/.gitattributes`.
 - **B-01 and B-02: unchanged.** Phase 4 installed no dependency and downloaded no model. The one connector added, Context7, is a hosted service with nothing installed locally (DEC-011).
 
+## 7. Phase 5 additions (Stage G, 2026-12-11)
+
+The rows in §1 to §5 keep their original text. This section adds the risks, experiments and blockers that the Phase 5 architecture and scope work found. With it, the register holds **23 risks** (TR-01 to TR-23), **14 experiments** (TE-01 to TE-14) and **6 blockers** (B-01 to B-06). How each experiment runs, and everything the other documents expect it to settle, is in [POC_PLAN.md](../05-development/POC_PLAN.md).
+
+### 7.1 New risks
+
+TR-20 to TR-23 are the four risks named in [ARCHITECTURE.md](ARCHITECTURE.md) §13, in that order.
+
+| ID | Risk | Severity | Likelihood | Impact | Evidence | Mitigation | Experiment | Status |
+|---|---|---|---|---|---|---|---|---|
+| TR-20 | **Export frame transport is too slow.** Frames go from a hidden export window over a `MessagePort` to FFmpeg | High | Possible | Export (Must) is slow or stalls on the minimum tier | A 1080p RGBA frame is 8,294,400 bytes; a 60 s export at 30 fps moves about 14.9 GB (`docs/03-architecture/ARCHITECTURE.md:329`, computed); AA-05 | Back-pressure with a bounded number of frames in flight; WebCodecs measured as the alternative path | TE-11 | Open |
+| TR-21 | **The minimum tier's integrated GPU is shared** by preview, export and AI | High | Likely | Preview stutters during an export or an AI task; jobs starve each other | Minimum tier: Intel integrated graphics, no NVIDIA GPU ([TECH_STACK.md](TECH_STACK.md) §1); DD-05 | Job limits per resource class (DD-05); AI on the CPU on the minimum tier ([TECH_STACK.md](TECH_STACK.md) §10); one export at a time | TE-12 | Open |
+| TR-22 | **The demo characters have no part images,** so the cut-out pipeline has nothing real to work on | Medium | Certain | The end-to-end scenario and the character experiments cannot run on demo data | The demo art is CSS-drawn (`design/docs/DESIGN_OVERVIEW.md:82`); MR-01, MR-10 | A purpose-made or licensed fixture pack before the proof of concept ([TASKS.md](../05-development/TASKS.md) DEV-002); users supply part PNGs (PQ-07) | — | Mitigation proposed |
+| TR-23 | **A renderer crash loses work,** up to one autosave interval | Medium | Possible | Users lose recent edits | The recovery table gives the loss as one autosave interval (`docs/03-architecture/ARCHITECTURE.md:349`) | Autosave and recovery snapshots (PROJ-04); the main process reloads the window and offers recovery | TE-10 | Mitigation proposed |
+
+### 7.2 New experiments
+
+Same columns as §3. "Informs" names assumptions (AA-xx, [ARCHITECTURE.md](ARCHITECTURE.md) §14) where the decision is still to be logged.
+
+| ID | Experiment | Risks | Informs | Needs approval for | Success looks like |
+|---|---|---|---|---|---|
+| TE-11 | **Export transport, audio sync and colour:** frames from a hidden export window over a `MessagePort` to FFmpeg, compared with WebCodecs; the offline audio mix compared with the live mix; playback sync; colour range and matrix | TR-20, TR-03 | AA-05, AA-06; DEC-021, DEC-022 (planned) | Node packages; an FFmpeg build (B-02) | Throughput and back-pressure measured on both tiers; offline mix equals live mix within a tolerance; sound and picture within ±1 frame; colours unchanged |
+| TE-12 | **Minimum-hardware baseline:** scrub, playback and export on the minimum laptop while other jobs run; hardware detection compared with the operating system's own tools | TR-21, TR-04 | AA-04, AA-11, AA-12; PQ-15 | Node packages; an FFmpeg build; a Windows minimum-tier machine (B-05) | Measured values that the owner turns into minimum-tier targets (PQ-15); detection matches the operating system's tools |
+| TE-13 | **Lip sync:** Rhubarb on the fixture dialogue, mapped to the 7 mouth shapes, compared with hand-labelled cues | — (new gate, MR-05) | LIP-01, LIP-02 gate | Downloading Rhubarb (B-02) | Cues within ±1 frame of the reference for the agreed share (MVP_SCOPE §5) |
+| TE-14 | **Preview and export parity:** the same ticks rendered by the preview and by the export window, compared pixel by pixel | TR-03 | AA-13; REQ-07 AC2 | Node packages | Frames equal apart from codec tolerance |
+
+### 7.3 Notes on the original experiments
+
+- **TE-04:** the model named in §3 (Qwen2.5 7B) is no longer the candidate. [TECH_STACK.md](TECH_STACK.md) §6.2 proposes Qwen3.5 4B, compared with other models, and the experiment now also runs on the CPU of the minimum tier (MVP_SCOPE MR-05).
+- **B-03: partly resolved.** DQ-03 and DQ-04 were decided as DD-04 and DD-13 (`design/docs/DESIGN_DECISIONS.md`). DQ-01 and DQ-02 (cast and speaker colours) are still open, and the seed fixture still waits for them.
+- **All experiments:** the Phase 5 documents assign more questions to TE-01 to TE-10 than the one-line rows in §3 name. [POC_PLAN.md](../05-development/POC_PLAN.md) §4 lists the full scope of each.
+
+### 7.4 New blockers
+
+| ID | Blocker | Blocks | Resolved by |
+|---|---|---|---|
+| B-05 | No Windows minimum-tier machine (Intel Core i7-1355U class, integrated graphics, 16 GB RAM) is confirmed for the experiments. This Phase 5 session ran on macOS; the machine used for earlier work is not recorded | TE-07, TE-10 (NTFS rename), TE-12, the Windows packaging part of TE-08, and every minimum-tier measurement | Owner confirms a machine and its exact specification |
+| B-06 | No recommended-tier machine (NVIDIA, 8 GB VRAM) is confirmed | Every recommended-tier measurement, the GPU paths of TE-04 to TE-07, and the end-to-end scenario, which runs on both tiers | Owner confirms a machine, or decides how the recommended tier is validated |
+
 ---
 
 ## Change history
@@ -108,3 +147,4 @@ Each experiment needs approval before it runs, because each one installs depende
 |---|---|
 | 2026-12-11 | Created during the prototype assessment |
 | 2026-12-11 | §6 added in Phase 4: B-04 resolved as public; TR-15 realized with low exposure; TR-19 mitigated |
+| 2026-12-11 | §7 added in Phase 5, Stage G: risks TR-20 to TR-23, experiments TE-11 to TE-14, blockers B-05 and B-06, and notes on TE-04, B-03 and the scope of the original experiments |

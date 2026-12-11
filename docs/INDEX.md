@@ -17,7 +17,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [02-design/PROTOTYPE_VERIFICATION_REPORT.md](02-design/PROTOTYPE_VERIFICATION_REPORT.md) | What was run, the results, confirmed defects, what was not verified | 3 · Assessment | For owner review |
 | [03-architecture/SHARED_STATE_ASSESSMENT.md](03-architecture/SHARED_STATE_ASSESSMENT.md) | State today, drift, cross-screen flows, background work, undo | 3 · Assessment | For owner review |
 | [03-architecture/TECHNOLOGY_COMPATIBILITY.md](03-architecture/TECHNOLOGY_COMPATIBILITY.md) | 14 candidate technologies classified | 3 · Assessment | For owner review |
-| [03-architecture/INITIAL_TECHNICAL_RISKS.md](03-architecture/INITIAL_TECHNICAL_RISKS.md) | Risk register, experiments, blockers | 3 · Assessment | For owner review |
+| [03-architecture/INITIAL_TECHNICAL_RISKS.md](03-architecture/INITIAL_TECHNICAL_RISKS.md) | Risk register, experiments, blockers | 3 · Assessment; §7 added in 5 | For owner review |
 | [05-development/AI_DEVELOPMENT_WORKFLOW.md](05-development/AI_DEVELOPMENT_WORKFLOW.md) | **Start here for AI-assisted work.** Roles, agent collaboration, workflows, rules, Git workflow, cost | 4 · AI environment | For owner review |
 | [05-development/AGENT_REGISTRY.md](05-development/AGENT_REGISTRY.md) | Six active agents, the future-agent roadmap, validation record | 4 · AI environment | For owner review |
 | [05-development/MCP_CONFIGURATION.md](05-development/MCP_CONFIGURATION.md) | Configured, deferred and rejected MCP connectors, with verified facts | 4 · AI environment | For owner review |
@@ -50,10 +50,10 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [04-engines/AI_ENGINE.md](04-engines/AI_ENGINE.md) | AI engine | 5 · Documentation | Proposed |
 | [04-engines/MODEL_MANAGEMENT.md](04-engines/MODEL_MANAGEMENT.md) | Model management | 5 · Documentation | Proposed |
 | [05-development/CODING_STANDARDS.md](05-development/CODING_STANDARDS.md) | Coding standards for the production code | 5 · Documentation | Proposed |
-| [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Planned (placeholder) |
-| [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Planned (placeholder) |
-| [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Planned (placeholder) |
-| [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Planned (placeholder) |
+| [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Proposed |
+| [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Proposed |
+| [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Proposed |
+| [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Proposed |
 | [06-quality/TEST_PLAN.md](06-quality/TEST_PLAN.md) | Test plan | 5 · Documentation | Planned (placeholder) |
 | [06-quality/ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md) | Acceptance criteria and their tests | 5 · Documentation | Planned (placeholder) |
 | [06-quality/PERFORMANCE.md](06-quality/PERFORMANCE.md) | Performance targets per hardware tier | 5 · Documentation | Planned (placeholder) |
@@ -140,9 +140,10 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | UF-xx | Production user flow | USER_FLOWS (`docs/01-product/`) |
 | MR-xx, PQ-xx | MVP scope risk, product question for the owner | MVP_SCOPE §6, §7 (PQ-01 to PQ-06 in PRODUCT_VISION and RELEASE_PROCESS) |
 | ARC-xx | Architecture module | ARCHITECTURE |
+| AA-xx | Architecture assumption to validate in Phase 7 | ARCHITECTURE §14 |
 | IPC-xx | IPC channel or event | IPC_SPEC |
 | API-xx | Main-process service, sidecar method or tool contract | API_SPEC |
-| MS-xx, DEV-xxx | Milestone, development task | ROADMAP, TASKS (planned) |
+| MS-xx, DEV-xxx | Milestone, development task | ROADMAP, TASKS |
 | TC-xxx, PERF-xx | Test case, performance test | TEST_PLAN, PERFORMANCE (planned) |
 | SR-xx, LIC-xx, KI-xx | Application security requirement, licence item, known issue | SECURITY, LICENSES, KNOWN_ISSUES (planned) |
 
@@ -157,3 +158,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-11 | Phase 5: product, design, architecture, engine, development, quality and operations documents added (26 as placeholders until written); new folders 01, 04 and 07; new ID prefixes; DESIGN_DECISIONS in the design package table |
 | 2026-12-11 | Phase 5, Stage E: DATABASE_SCHEMA added; TECH_STACK, ARCHITECTURE, PROJECT_SCHEMA, API_SPEC and IPC_SPEC marked Proposed; IPC-xx and API-xx prefixes |
 | 2026-12-11 | Phase 5, Stage F: the eight engine documents marked Proposed |
+| 2026-12-11 | Phase 5, Stage G: POC_PLAN, ROADMAP, TASKS and DEPENDENCIES marked Proposed; INITIAL_TECHNICAL_RISKS gains §7; MS-xx and DEV-xxx no longer planned; the AA-xx prefix (in use since Stage E) registered |

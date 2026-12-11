@@ -1,11 +1,80 @@
 # Dependencies
 
-Planned dependencies with versions, licences and the approval each needs.
+The packages, runtimes, binaries and models the proof of concept and the MVP would use, with the experiment that needs each and the approval it is waiting for. **Nothing here is approved or installed.**
 
-- **Status:** PLANNED. This page holds the document's place so that links resolve; its content is written in Phase 5, Stage G.
-- **Responsible role:** System Architect · **Approver:** project owner
+- **Status:** PROPOSED. Written in Phase 5, Stage G.
+- **Responsible role:** System Architect · **Approver:** project owner · **Date:** 2026-12-11
+- **Readers:** the owner, who approves installs and downloads per experiment.
+- **Related:** [TECH_STACK.md](../03-architecture/TECH_STACK.md) (research, sources and reasons) · [POC_PLAN.md](POC_PLAN.md) · [CODING_STANDARDS.md](CODING_STANDARDS.md) §13 · [LICENSES.md](../06-quality/LICENSES.md) · [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md) §5 (B-01, B-02)
 
-Nothing on this page is a decision or a result yet.
+## 1. How to use this list
+
+- **Approval is per experiment.** The owner approves the rows an experiment needs before it runs (B-01 for packages, B-02 for models, runtimes and binaries). The approval date and the exact pinned version are then filled in, and the row's status becomes Approved.
+- **Versions are candidates.** They are the latest published versions on 2026-12-11, taken from [TECH_STACK.md](../03-architecture/TECH_STACK.md) §2 and §6, which cites the sources. They are pinned exactly when approved, and the lockfile is committed (CODING_STANDARDS §13). "Not researched" means TECH_STACK gives no version; nothing was filled in from memory.
+- **Licences** are as TECH_STACK records them. Model weights are checked separately from code, and anything marked NV or as a legal question is re-read at the source before approval ([LICENSES.md](../06-quality/LICENSES.md)).
+- **"Needed by" follows [POC_PLAN.md](POC_PLAN.md) §4,** so it lists every experiment whose questions need the item. It differs from TECH_STACK §2's "Validated by" column in one place: Tailwind CSS, lucide-react and React Router are assigned to TE-08 here, because the TE-01 logic port has no user interface, while TE-08 builds and compares a screen.
+- **Production use** needs a second approval when production starts: approving a package for an experiment does not approve it for the app.
+- **Excluded technologies** (GSAP, non-commercial models and voices, GPL encoders, unmaintained FFmpeg wrappers) are listed with reasons in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §12 and must not be installed.
+
+## 2. Node packages (B-01)
+
+| Package | T-ID | Purpose | Candidate version | Licence | Needed by | Status | Approved | Pinned |
+|---|---|---|---|---|---|---|---|---|
+| Electron | T-01 | Desktop shell; also the runtime for checks that must run in its Chromium | 45.7.0 | MIT | TE-02, TE-03, TE-08, TE-10, TE-11, TE-12, TE-14 | Not approved | — | — |
+| Vite | T-15 | Build tool | 8.4.2 | MIT | TE-08 | Not approved | — | — |
+| electron-vite | T-15 | Electron build integration | 6.0.0 | MIT | TE-08 | Not approved | — | — |
+| electron-builder | T-16 | Windows packaging (NSIS) | 26.18.0 | MIT | TE-08 | Not approved | — | — |
+| React | T-02 | User interface | 19.3.1 | MIT | TE-01, TE-08 | Not approved | — | — |
+| TypeScript | T-03 | Language, pinned to 6.0.x | 6.0.3 | Apache-2.0 | TE-01 and every code experiment | Not approved | — | — |
+| Tailwind CSS | T-17 | Styling | 4.3.5 | MIT | TE-08 | Not approved | — | — |
+| lucide-react | T-21 | Icons | 1.90.0 | ISC | TE-08 | Not approved | — | — |
+| React Router | T-20 | Routing (hash or memory history) | 8.5.4 | MIT | TE-08 | Not approved | — | — |
+| Zustand | T-05 | Store | 5.1.0 | MIT | TE-02 | Not approved | — | — |
+| Immer | T-18 | Patches for undo | 11.2.14 | MIT | TE-02 | Not approved | — | — |
+| zod | T-19 | Schemas and validation | 4.6.7 | MIT | TE-02, TE-04, TE-08 | Not approved | — | — |
+| PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Not approved | — | — |
+| @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.x | OFL 1.1 | TE-03 | Not approved | — | — |
+| Vitest | T-13 | Unit and logic tests | 5.1.2 | MIT | TE-01, TE-02 and others | Not approved | — | — |
+| Playwright | T-14 | End-to-end tests (Electron support experimental) | 1.66.0 | Apache-2.0 | TE-08 | Not approved | — | — |
+| A linter (for example typescript-eslint) and a formatter | — | Code style ([CODING_STANDARDS.md](CODING_STANDARDS.md)) | Not researched | Not researched | TE-08 | Not approved; to be researched | — | — |
+
+**Alternatives kept for comparison, not installed unless an experiment needs them:** Electron Forge instead of electron-builder, and TanStack Router instead of React Router ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §11).
+
+## 3. Python packages (B-01; Should features)
+
+| Package | T-ID | Purpose | Candidate version | Licence | Needed by | Status | Approved | Pinned |
+|---|---|---|---|---|---|---|---|---|
+| FastAPI | T-08 | Loopback HTTP transport, compared with stdio | 0.167.0 | MIT | TE-06 | Not approved | — | — |
+| ONNX Runtime (CPU; CUDA on the recommended tier) | T-22 | Inference for background removal | 1.32.0 | MIT | TE-06 | Not approved | — | — |
+| voxcpm | T-11 | VoxCPM2 voice engine | 2.0.3 | Apache-2.0 | TE-05 | Not approved | — | — |
+| piper-tts | T-25 | English voice on the minimum tier | 1.9.0 | **GPL-3.0-or-later**; evaluation only until PQ-18 is answered | TE-05 | Not approved | — | — |
+| A packager (PyInstaller, python-build-standalone or uv) | — | Shipping a sidecar | Not researched | PyInstaller GPL-2.0-or-later with an exception; python-build-standalone MPL-2.0; uv MIT or Apache-2.0 | TE-06 | Not approved; chosen in TE-06 | — | — |
+
+## 4. Runtimes, binaries and models (B-02)
+
+Downloads, some of them large. Sizes are as TECH_STACK records them.
+
+| Item | T-ID | Purpose | Candidate version | Licence | Size noted | Needed by | Status |
+|---|---|---|---|---|---|---|---|
+| Python | T-07 | Sidecar runtime | 3.13 or 3.14 (3.15.3 is current); VoxCPM2 needs a version below 3.13 | PSF-2.0 | Embeddable package 13.1 MB | TE-05, TE-06 | Not approved |
+| FFmpeg, LGPL shared build | T-12 | Encoding and probing | 9.1 (BtbN lgpl-shared, which is LGPL v3; or a self-built LGPL 2.1) | LGPL; v3 obligations need legal review (PQ-16) | Zip 79.0 MiB | TE-07, TE-10, TE-11, TE-12 | Not approved |
+| FFmpeg, GPL build | T-12 | Reference comparison in TE-07 only; never shipped | 9.1 | GPL | Not recorded | TE-07 | Not approved |
+| Ollama | T-09 | Local LLM runtime | 0.40.21 | MIT | Installer 2.03 GB; zip 1.74 GB | TE-04 | Not approved; distribution is PQ-17 |
+| llama.cpp | T-23 | Alternative LLM runtime | b13171 | MIT | Not recorded | TE-04 (if Ollama fails) | Not approved |
+| Qwen3.5 4B (2B and 9B variants) | T-10 | AI Director model | Feb 2026 release | Apache-2.0 | 4B about 3.3–4.0 GB; 9B about 6.6–7.6 GB | TE-04 | Not approved |
+| Gemma 4 E4B; Phi-4-mini | — | Models compared with Qwen3.5 in TE-04 | Not researched | Apache-2.0; MIT | Not recorded | TE-04 | Not approved |
+| U²-Net (u2netp), IS-Net, BiRefNet (and lite) | T-24 | Background removal | — | Code Apache-2.0 or MIT; **weights partly NV** | U²-Net 176 MB; u2netp 4.7 MB | TE-06 | Not approved; weights licences checked first |
+| VoxCPM2 weights | T-11 | Voice, recommended tier | 2B parameters | Apache-2.0 | About 4.96 GB | TE-05 | Not approved |
+| Piper voices (commercially cleared English only) | T-25 | Voice, minimum tier | Not chosen | Per voice; `lessac`, `ryan`, `hfc_*` and `kss` are excluded | Not recorded | TE-05 | Not approved |
+| MeloTTS Korean | — | Korean voice candidate, minimum tier | Not researched | MIT; training-data licence NV | Not recorded | TE-05 | Not approved |
+| Rhubarb Lip Sync | T-26 | Lip-sync cues | 1.14.0 | MIT, with bundled notices | Windows zip 87.4 MB | TE-13 | Not approved |
+| OpenVINO execution provider | — | Intel GPU inference, experiment only | Not researched | Not researched | 75.8 MB | TE-06 (optional) | Not approved |
+
+## 5. Tools that are not installed
+
+These need no install, or are already decided elsewhere:
+- **Context7** is a hosted MCP service used for library documentation (DEC-011); nothing is installed locally.
+- **The repository's own scripts** (`tools/docs/check_docs.py`, `design/tools/verify/verify_package.py`) use only the Python standard library.
 
 ---
 
@@ -14,3 +83,4 @@ Nothing on this page is a decision or a result yet.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
+| 2026-12-11 | Written in Phase 5, Stage G: Node and Python packages, runtimes, binaries and models, each with its candidate version from TECH_STACK, licence, the experiment that needs it, and approval status |

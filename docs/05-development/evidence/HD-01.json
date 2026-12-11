@@ -1,0 +1,135 @@
+{
+  "task": "HD-01",
+  "requirements": [
+    "DEC-010"
+  ],
+  "date": "2026-12-12",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "2b18413",
+    "branch": "chore/agent-harness",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 93 files, 1238 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 71 documents, all exist and none is unlisted"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no application code in a doc task (Phase 6)"
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no behaviour to test in a doc task; acceptance is by review of the document"
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "independent re-run of the checks and comparison with this file",
+      "review": {
+        "by": "general-purpose agent (read-only), used because the project agents were not available in this session",
+        "summary": "Re-ran check_docs.py, check_ids.py, check_index.py and the baseline diff; exit codes and summaries matched. No architecture content was changed by this task."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "findings": [
+    {
+      "id": "F-1",
+      "source": "reviewer",
+      "text": "check_ids summary line did not show the duplicate check",
+      "status": "FIXED (script now prints a no-duplicates line)"
+    },
+    {
+      "id": "F-2",
+      "source": "reviewer",
+      "text": "git diff does not show untracked files under design/prototype",
+      "status": "FIXED (G5 now also runs git status --porcelain on that folder)"
+    }
+  ],
+  "limitations": [
+    "Evidence is tied to commit plus uncommitted changes (working tree dirty).",
+    "The scripts check links, IDs and the index; they do not check whether prose is accurate.",
+    "Reviewer did not use a project agent; the project agents were not exposed in this session."
+  ],
+  "agent_interpretation": [
+    "The docs are consistent as far as the scripts can tell."
+  ],
+  "unverified": [
+    "Live loading of the project hook and deny rules in a session started inside this repository."
+  ]
+}

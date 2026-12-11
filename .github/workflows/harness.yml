@@ -1,0 +1,25 @@
+# Lightweight checks on pull requests. Free runner, no installs, no secrets, no publishing.
+name: harness-checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Docs check
+        run: python3 tools/docs/check_docs.py
+      - name: ID and index checks
+        run: |
+          python3 scripts/harness/check_ids.py
+          python3 scripts/harness/check_index.py
+      - name: Design package check
+        run: python3 design/tools/verify/verify_package.py --no-write
+      - name: Harness tests
+        run: python3 -m unittest discover -s tests/harness -v

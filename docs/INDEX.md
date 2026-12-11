@@ -23,6 +23,18 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/MCP_CONFIGURATION.md](05-development/MCP_CONFIGURATION.md) | Configured, deferred and rejected MCP connectors, with verified facts | 4 · AI environment | For owner review |
 | [05-development/CONTEXT_MANAGEMENT.md](05-development/CONTEXT_MANAGEMENT.md) | Authoritative sources and context retrieval rules | 4 · AI environment | For owner review |
 | [05-development/DEVELOPMENT_ENVIRONMENT.md](05-development/DEVELOPMENT_ENVIRONMENT.md) | Tools, versions, Claude Code capabilities, configuration, limitations | 4 · AI environment | For owner review |
+| [05-development/harness/HARNESS_ARCHITECTURE.md](05-development/harness/HARNESS_ARCHITECTURE.md) | Development harness: components, what is enforced and what is advisory, verified capabilities | 6 · Harness | For owner review |
+| [05-development/harness/TASK_LIFECYCLE.md](05-development/harness/TASK_LIFECYCLE.md) | Eleven task statuses, transitions, completion rules | 6 · Harness | For owner review |
+| [05-development/harness/AGENT_ROUTING.md](05-development/harness/AGENT_ROUTING.md) | Which agent for which task, reviewers, disagreements | 6 · Harness | For owner review |
+| [05-development/harness/EXECUTION_WORKFLOW.md](05-development/harness/EXECUTION_WORKFLOW.md) | The standard workflow and variations by task type | 6 · Harness | For owner review |
+| [05-development/harness/CONTEXT_POLICY.md](05-development/harness/CONTEXT_POLICY.md) | Context loading, source-of-truth order, session continuity | 6 · Harness | For owner review |
+| [05-development/harness/QUALITY_GATES.md](05-development/harness/QUALITY_GATES.md) | Gates G1 to G7, statuses, what is active now | 6 · Harness | For owner review |
+| [05-development/harness/EVIDENCE_POLICY.md](05-development/harness/EVIDENCE_POLICY.md) | Evidence format, storage and privacy | 6 · Harness | For owner review |
+| [05-development/harness/APPROVAL_POLICY.md](05-development/harness/APPROVAL_POLICY.md) | What needs the owner's approval and how it is enforced | 6 · Harness | For owner review |
+| [05-development/harness/FAILURE_RECOVERY.md](05-development/harness/FAILURE_RECOVERY.md) | Retry limits and recovery by failure type | 6 · Harness | For owner review |
+| [05-development/harness/HARNESS_EVALUATION.md](05-development/harness/HARNESS_EVALUATION.md) | Scenarios, pass criteria and results | 6 · Harness | For owner review |
+| [05-development/harness/HARNESS_RUNBOOK.md](05-development/harness/HARNESS_RUNBOOK.md) | **Start here for the harness.** Daily use and the live checklist | 6 · Harness | For owner review |
+| [HARNESS_READINESS_REPORT.md](HARNESS_READINESS_REPORT.md) | Phase 6 readiness report | 6 · Harness | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
 | [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-030, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
@@ -48,6 +60,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [04-engines/AUDIO_ENGINE.md](04-engines/AUDIO_ENGINE.md) | Audio engine | 5 · Documentation | Proposed |
 | [04-engines/EXPORT_ENGINE.md](04-engines/EXPORT_ENGINE.md) | Export engine | 5 · Documentation | Proposed |
 | [04-engines/AI_ENGINE.md](04-engines/AI_ENGINE.md) | AI engine | 5 · Documentation | Proposed |
+| [04-engines/AI_DIRECTOR_HARNESS.md](04-engines/AI_DIRECTOR_HARNESS.md) | Preliminary AI Director harness controls (Harness B) | 6 · Harness | Proposed |
 | [04-engines/MODEL_MANAGEMENT.md](04-engines/MODEL_MANAGEMENT.md) | Model management | 5 · Documentation | Proposed |
 | [05-development/CODING_STANDARDS.md](05-development/CODING_STANDARDS.md) | Coding standards for the production code | 5 · Documentation | Proposed |
 | [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Proposed |
@@ -90,11 +103,16 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 |---|---|---|
 | [CLAUDE.md](../CLAUDE.md) | Project instructions loaded by every Claude Code session | AI_DEVELOPMENT_WORKFLOW |
 | `.claude/agents/` | Six advisory agent definitions | AGENT_REGISTRY |
-| `.claude/skills/` | `team-review`, `tech-research`, `doc-update` | AI_DEVELOPMENT_WORKFLOW §6 |
+| `.claude/skills/` | `team-review`, `tech-research`, `doc-update`, `task-plan`, `task-complete`, `session-handoff`, `docs-consistency` | AI_DEVELOPMENT_WORKFLOW §6 |
 | `.claude/rules/` | Path-scoped rules: design baseline, documentation, AI configuration | AI_DEVELOPMENT_WORKFLOW §6.3 |
-| `.claude/settings.json` | Shared permission rules | AI_DEVELOPMENT_SECURITY §3 |
+| `.claude/settings.json` | Shared permission rules and the shell guard hook | AI_DEVELOPMENT_SECURITY §3 |
 | `.mcp.json` | Project MCP servers (Context7) | MCP_CONFIGURATION |
 | `tools/docs/check_docs.py` | Docs check: links, anchors, private paths, email addresses, secret-like strings | DEVELOPMENT_ENVIRONMENT §6 |
+| `scripts/harness/` | Validation scripts, the shell guard hook (`hooks/guard-bash.js`) | HARNESS_RUNBOOK §2 |
+| `tests/harness/` | Unit tests for the scripts and the hook | HARNESS_EVALUATION |
+| `templates/` | Task, experiment, plan, review, test, completion, handoff and blocker templates | TASK_LIFECYCLE §4 |
+| `docs/05-development/tasks/`, `evidence/` | Active task records and handoffs; evidence JSON (not listed in this index) | EVIDENCE_POLICY |
+| `.github/workflows/harness.yml` | Optional pull-request checks (not yet run) | HARNESS_RUNBOOK §7 |
 
 **Path choice for the assessment.** The owner asked for the assessment in `docs/03-assessment`. The Phase 3 brief named `docs/02-design/` and `docs/03-architecture/` for the individual documents, and in this numbering `03` means architecture. The documents follow the brief. If you prefer one assessment folder, `git mv` can move them, and the relative links between them would need updating.
 
@@ -147,6 +165,8 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | TC-xxx, PERF-xx, WL-xx | Test case, performance test, performance workload | TEST_PLAN, PERFORMANCE |
 | SR-xx, LIC-xx | Application security requirement, licence obligation | SECURITY, LICENSES |
 | KI-xx | Known issue | KNOWN_ISSUES |
+| HD-xx | Harness demonstration task (not in TASKS) | `docs/05-development/tasks/` |
+| G1 to G7 | Quality gate | QUALITY_GATES |
 
 ---
 
@@ -162,3 +182,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-11 | Phase 5, Stage G: POC_PLAN, ROADMAP, TASKS and DEPENDENCIES marked Proposed; INITIAL_TECHNICAL_RISKS gains §7; MS-xx and DEV-xxx no longer planned; the AA-xx prefix (in use since Stage E) registered |
 | 2026-12-11 | Phase 5, Stage H: TEST_PLAN, ACCEPTANCE_CRITERIA, PERFORMANCE, SECURITY, LICENSES, TRACEABILITY_MATRIX and DEPLOYMENT marked Proposed; TC-xxx, PERF-xx, SR-xx and LIC-xx no longer planned; WL-xx added; KI-xx split out, still planned |
 | 2026-12-11 | Phase 5, Stage J: KNOWN_ISSUES and DOCUMENTATION_READINESS_REPORT written; decision log now DEC-001 to DEC-030; KI-xx no longer planned |
+| 2026-12-12 | Phase 6: eleven harness documents, AI_DIRECTOR_HARNESS and HARNESS_READINESS_REPORT added; harness configuration rows; HD-xx and G1 to G7 prefixes; decision log now DEC-001 to DEC-031 |

@@ -1141,6 +1141,39 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
    - the app still works with the fuse off.
 2. The owner approves.
 
+## DEC-031 · A lightweight, repository-based development harness
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-006, DEC-010, DEC-011, DEC-012, KI-17, KI-18; [HARNESS_ARCHITECTURE.md](../05-development/harness/HARNESS_ARCHITECTURE.md), [TASK_LIFECYCLE.md](../05-development/harness/TASK_LIFECYCLE.md), [QUALITY_GATES.md](../05-development/harness/QUALITY_GATES.md)
+
+**Context.**
+- Phase 6 asks for a controlled workflow for Claude Code and the advisory agents: task tracking, quality gates, evidence, session recovery and approvals.
+- No application code exists, so code gates (type check, build, app tests) cannot run yet.
+
+**Proposal.**
+- **Native first:** Claude Code rules, skills, permission rules and one `PreToolUse` hook, plus standard-library Python scripts in `scripts/harness/` with `unittest` tests in `tests/harness/`. No orchestration framework and no new agents.
+- **Task records** in `docs/05-development/tasks/` carry an eleven-status lifecycle and reuse the DEV IDs; [TASKS.md](../05-development/TASKS.md) keeps its four statuses and stays the only inventory. `HD-nn` IDs are for harness demonstrations only.
+- **Seven gates** (G1 to G7). A task is complete only when every mandatory gate is PASS (or NOT_APPLICABLE with a reason), the evidence file backs it, and the owner approves. An unexecuted check is never PASS.
+- **Four new skills:** `task-plan`, `task-complete`, `session-handoff`, `docs-consistency`. Other workflows stay deferred (AI_DEVELOPMENT_WORKFLOW §6.2).
+- **Scripts support both machines:** `python` and `python3` allow rules; the hook is written in Node.
+- **One optional GitHub Actions workflow** runs the checks on pull requests; it has not run.
+
+**Alternatives considered.**
+- *An agent framework (LangGraph, CrewAI, AutoGen):* more moving parts than the problem needs; no demonstrated requirement.
+- *Extending TASKS.md to eleven statuses:* a large table would carry per-task detail it was not built for.
+- *Instructions only:* cheap, but nothing would stop a false "done".
+
+**Consequences.**
+- Part of the harness is ADVISORY by nature (agent choice, context loading). The scripts check records and evidence afterwards, not the model's behaviour.
+- A task record is one more file per active task.
+- Live loading of the hook, the deny rules, the skills and the agents is not yet confirmed (KI-17).
+
+**Validation required before acceptance.**
+1. The live checklist in [HARNESS_RUNBOOK.md](../05-development/harness/HARNESS_RUNBOOK.md) §6 passes in a session started inside the repository.
+2. The harness tests pass on the Windows machine (KI-18).
+3. The owner approves.
+
+---
+
 ---
 
 ## Change history
@@ -1152,3 +1185,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-11 | Prototype assessment: dated notes appended to DEC-001 to DEC-006 (original text unchanged; DEC-005 correction recorded as a note); DEC-007 to DEC-009 added. All decisions remain PROPOSED |
 | 2026-12-11 | Phase 4 (AI development environment): DEC-010 to DEC-012 added, PROPOSED and approved for setup; dated note on DEC-006 (repository public, B-04 closed, line-ending policy added); follow-up recorded for DEC-008 and DEC-009 (no Consequences section) |
 | 2026-12-11 | Phase 5, Stage J: DEC-013 to DEC-030 added, all PROPOSED; dated notes on DEC-001, DEC-002, DEC-004, DEC-008 and DEC-009 (the last two close the Consequences follow-up); original text unchanged |
+| 2026-12-12 | Phase 6 (agent harness): DEC-031 added, PROPOSED; original text of earlier entries unchanged |

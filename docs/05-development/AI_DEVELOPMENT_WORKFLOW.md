@@ -168,7 +168,9 @@ This builds on DEC-006.
 
 **Claude Code usage**, the development cost: the owner's Claude subscription or API usage, spent while building the app.
 - **Delegate only when it pays.** An agent costs a fresh context. Use one for broad reading (its context stays separate) or a distinct responsibility, not for lookups the orchestrator can do in a few calls.
-- **Pick the model by need.** Sonnet for analysis, research, review and QA; the session's model (Opus) for architecture and security.
+- **Pick the model by need.** The session default is `opusplan` at medium effort: Opus in plan mode for architecture, security and design decisions; Sonnet for implementation, analysis, research, review and QA. Switch to `/model opus` only when Sonnet fails twice on the same clear prompt.
+- **Keep sessions short.** One task per session. Before the context passes about 70%, write a short handoff to a file and `/clear`; long sessions re-read their whole context on every turn.
+- **Keep output short.** Show changed code as edits or diffs, not whole files, and trim command output (`tail`, `grep`).
 - **Limit parallel agents.** At most four per review; parallel only when independent.
 - **Avoid repeated work.**
   - Check the recorded research before researching again.
@@ -190,3 +192,6 @@ This builds on DEC-006.
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 4 |
+| 2026-12-11 | §9: Sonnet as the default session model, Opus by need through `opusplan`; added short-session and short-output guidance |
+| 2026-12-11 | §9: default session model changed from Sonnet to `opusplan` |
+| 2026-12-11 | `team-review` briefs now set a 400-word report limit |

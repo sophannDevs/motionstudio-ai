@@ -53,6 +53,7 @@ Each prompt contains:
 - the exact files and sections to read, never "the whole repository";
 - the earlier findings it must take into account;
 - a reminder to use the output format in its definition;
+- a limit of 400 words for the report;
 - the line "Report only; do not edit files."
 
 ## 5. Consolidate

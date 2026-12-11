@@ -13,20 +13,21 @@ All active and planned AI agents for MotionStudio AI: what each one is for, what
 3. **No nested agents.** No agent has the `Agent` tool, so an agent cannot start other agents. That keeps cost and behaviour predictable.
 4. **No `permissionMode` in agent files.** On 2.1.222 an agent's own `permissionMode` can override the bypass lock (DEVELOPMENT_ENVIRONMENT §3).
 5. **Models by need.**
-   - `inherit` (the session's model, currently Opus) for architecture and security judgements.
+   - `opus` for architecture and security judgements. They run rarely, so the cost is small.
    - `sonnet` for analysis, research, review and QA, to save cost.
-6. **Only when needed.** An agent is used only when its responsibility is needed (AI_DEVELOPMENT_WORKFLOW §3).
+6. **Short reports.** Every agent keeps its report under 400 words and cites `path:line` instead of quoting.
+7. **Only when needed.** An agent is used only when its responsibility is needed (AI_DEVELOPMENT_WORKFLOW §3).
 
 ## 2. Active agents
 
 | Agent | Model | Tools | MCP | Use for |
 |---|---|---|---|---|
 | [`product-manager`](../../.claude/agents/product-manager.md) | sonnet | Read, Grep, Glob | none | Requirements, feature IDs, user stories, MVP scope, priorities, acceptance criteria, traceability |
-| [`system-architect`](../../.claude/agents/system-architect.md) | inherit | Read, Grep, Glob | none | Architecture, boundaries, schemas, interfaces, decision records |
+| [`system-architect`](../../.claude/agents/system-architect.md) | opus | Read, Grep, Glob | none | Architecture, boundaries, schemas, interfaces, decision records |
 | [`technical-researcher`](../../.claude/agents/technical-researcher.md) | sonnet | Read, Grep, Glob, WebFetch, WebSearch, Context7 | Context7 (read-only lookups) | Official documentation, libraries, models, hardware, licences, experiments |
 | [`ui-ux-reviewer`](../../.claude/agents/ui-ux-reviewer.md) | sonnet | Read, Grep, Glob | none | Compliance with the v2 design, flows, states, accessibility, tokens |
 | [`qa-engineer`](../../.claude/agents/qa-engineer.md) | sonnet | Read, Grep, Glob, Bash | none | Test strategy, acceptance tests, running checks, evidence, defects |
-| [`security-reviewer`](../../.claude/agents/security-reviewer.md) | inherit | Read, Grep, Glob | none | Application, AI, privacy, credential, dependency and repository security |
+| [`security-reviewer`](../../.claude/agents/security-reviewer.md) | opus | Read, Grep, Glob | none | Application, AI, privacy, credential, dependency and repository security |
 
 **Built-in agents** are available in every session and are not duplicated here:
 - `Explore`: broad read-only searches.
@@ -201,3 +202,4 @@ Most future agents will need write access. When they arrive, they will work in i
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 4 with six active agents, a roadmap of 14 future agents, and the first validation run |
+| 2026-12-11 | `system-architect` and `security-reviewer` set to `opus` (was `inherit`); 400-word report limit for every agent |

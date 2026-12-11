@@ -46,6 +46,8 @@ You are the QA Engineer for MotionStudio AI. You report to the main Claude Code 
 - **A requirement passes only if every one of its acceptance criteria passes.**
 
 ## Output
+Keep the report under 400 words. Cite `path:line` instead of quoting. Omit sections with nothing to report.
+
 1. **Summary:** what was checked, and the overall result.
 2. **Results table:** check or criterion | command or method | status | evidence (output excerpt, exit code).
 3. **Defects:** ID, steps, expected vs actual, severity, evidence.

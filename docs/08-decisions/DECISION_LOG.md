@@ -171,7 +171,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 **Validation required before acceptance (technical proof of concept).**
 1. Playwright drives the Electron app on Windows.
 2. The timer-driven services run deterministically under test.
-3. A continuous-integration provider is chosen (none yet; there is no remote).
+3. A continuous-integration provider is chosen (none yet; the remote is on GitHub).
 
 ---
 
@@ -225,15 +225,15 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Status:** PROPOSED (agreed in principle, 2026-12-11) · **Date:** 2026-12-11 · **Related:** INIT-08, INIT-10
 
-**Context.** The repository has a single commit, `41a3bfb` (the design baseline), on `main`, with no remote and no tags. The owner wants feature branches and small, incremental commits.
+**Context.** `main` holds a single commit, `41a3bfb` (the design baseline), tagged `design-v2-baseline` (local only so far). A GitHub remote, `origin`, now exists and `main` has been pushed to it; its visibility is not yet confirmed. The owner wants feature branches and small, incremental commits.
 
 **Proposal.**
-- **`main`** always passes the checks. The baseline is `41a3bfb`; optionally, add an annotated tag `design-v2-baseline` on it.
+- **`main`** always passes the checks. The baseline is `41a3bfb`, tagged `design-v2-baseline` (annotated).
 - **Short-lived branches** from `main`: `docs/<topic>`, `chore/<topic>`, `feat/req-XX-<topic>`, `fix/<topic>`, and `poc/<topic>` for throwaway proofs of concept.
 - **One requirement per feature branch.** Commit after each step, and each commit leaves the checks passing.
 - **Commit messages:** an imperative summary line; the body cites requirement and finding IDs (REQ-xx, X07, INIT-05…). Commits made with an AI assistant carry a co-author trailer.
 - **Merging into `main`** happens only after the checks pass and the owner approves. Merge style (squash or merge commit) to be decided.
-- During this stage, nothing is committed without the owner's approval, and nothing is pushed until a remote is approved.
+- During this stage, nothing is committed or pushed without the owner's approval.
 - **Line endings.** Add a root `.gitattributes` (e.g. `* text=auto eol=lf`) before scaffolding. Rules in `design/.gitattributes` take precedence for paths under `design/`, so the prototype stays protected. All non-prototype text files in `design/` are already stored with LF, so no renormalization is expected; confirm this when the file is added.
 - **Root `.gitignore`** before anything is installed: `node_modules/`, build output, `.env*`, coverage, OS files.
 
@@ -244,7 +244,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 **Consequences.** Every change is reviewed on a branch first, which adds a little overhead but keeps `main` always verified.
 
 **Validation required before acceptance (owner review).**
-1. Remote host and visibility (private).
+1. The GitHub repository is confirmed private.
 2. Review or pull-request process.
 3. Merge style.
 4. Tagging convention.
@@ -256,3 +256,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | Date | Change |
 |---|---|
 | 2026-12-11 | Log created with DEC-001 to DEC-006, all PROPOSED |
+| 2026-12-11 | DEC-004 and DEC-006 updated for the GitHub remote and the `design-v2-baseline` tag; statuses unchanged |

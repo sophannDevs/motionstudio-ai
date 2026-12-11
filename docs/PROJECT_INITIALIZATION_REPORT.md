@@ -12,7 +12,7 @@
 
 | Area | Status | Detail |
 |---|---|---|
-| Repository initialized | ✅ | Git repository on `main` with one commit; the working tree was clean before this stage |
+| Repository initialized | ✅ | Git repository on `main` with one commit; the working tree was clean before this stage. A GitHub remote was added after the inspection (§4) |
 | Design baseline preserved | ✅ | All 17 prototype files match the published v2 hashes, both in the working tree **and in the baseline commit** |
 | Package verification | ✅ | `verify_package.py --no-write`: 13 of 13 checks pass |
 | Design handoff complete | ✅ | 16 screens, 189 findings, 12 requirements, 77 screenshots, tokens, icons, demo data, tools |
@@ -42,7 +42,7 @@ The current structure suits the next stages; nothing was reorganized. 351 files 
 motionstudio-ai/
 ├─ CLAUDE.md                 project instructions for Claude Code
 ├─ README.md                 repository overview: preview and verify commands
-├─ docs/                     NEW in this stage: engineering documentation (untracked until approved)
+├─ docs/                     NEW in this stage: engineering documentation (branch docs/project-initialization)
 │  ├─ PROJECT_INITIALIZATION_REPORT.md
 │  └─ 08-decisions/DECISION_LOG.md
 └─ design/                   v2 design handoff package (349 tracked files)
@@ -63,15 +63,15 @@ motionstudio-ai/
 | Item | Value |
 |---|---|
 | Repository | Initialized at the repository root |
-| Current branch | `main` (the only branch) |
-| Commits | 1: `41a3bfb` (2026-12-11), the root commit, holding all 351 files |
-| Tags | none |
-| Remotes | none: the repository exists only on this machine |
-| Working tree | clean before this stage; now has 2 new untracked files (this report and the decision log) |
+| Branches | `main` (the only branch at inspection); `docs/project-initialization` created afterwards for these documents |
+| Commits | At inspection, 1: `41a3bfb` (2026-12-11), the root commit, holding all 351 files. These documents were committed afterwards on `docs/project-initialization` |
+| Tags | none at inspection; `design-v2-baseline` (annotated, on `41a3bfb`) added afterwards with the owner's approval, local only |
+| Remotes | None at inspection. Afterwards a GitHub remote, `origin`, was added and the owner pushed `main` (`41a3bfb`) to it. The documentation branch and the tag have not been pushed. Whether the repository is private has not been checked (INIT-10) |
+| Working tree | clean before this stage |
 | Author identity | configured |
 | Line endings | `core.autocrlf=true` on this machine. `design/.gitattributes` sets `-text` on `prototype/project/**` and `live-v2-sha256.txt`, so the prototype's mixed CRLF/LF bytes are stored and checked out unchanged (confirmed with `git ls-files --eol`). Every other text file in `design/` is stored with LF; the PNGs are binary. There is no root `.gitattributes` or `.gitignore`. |
 
-**Baseline commit.** A baseline commit already exists. `41a3bfb` is the root commit and holds the complete handoff package, and its 17 prototype blobs match the published v2 hashes. No new baseline commit is needed. Optional, for approval: an annotated tag `design-v2-baseline` on `41a3bfb`, so the baseline stays easy to find as history grows.
+**Baseline commit.** A baseline commit already exists. `41a3bfb` is the root commit and holds the complete handoff package, and its 17 prototype blobs match the published v2 hashes. No new baseline commit was needed. With the owner's approval it is tagged `design-v2-baseline` (annotated), so the baseline stays easy to find as history grows.
 
 ## 5. Project instructions
 
@@ -212,7 +212,7 @@ Verification result (`python design/tools/verify/verify_package.py --no-write`, 
 | `design/assets/tokens/design-tokens.json` | Matched the file-name pattern "tokens"; it holds design tokens (colours) | none |
 | `sk-test-000…` in `design/tools/verify/session-scripts/xm-tools/sem.js:56` | Dummy value that an archived test typed into the prototype's API-key field | none; not a real key |
 | API-key field in the prototype (Models › Processing & cloud) | UI only: the key stays in screen state and is never stored (PROTOTYPE_LIMITATIONS §1) | The production app must keep keys in the OS credential store (REQ-08) |
-| `design/docs/reference/FIX_BRIEF_AND_CANONICAL_DATA.md`, lines 7–10 and 61 | Absolute paths to a temporary working folder on the design machine, including a local Windows user-folder name. Archived "as used"; the verify script allows this file | None now. Review before sharing the repository outside the team |
+| `design/docs/reference/FIX_BRIEF_AND_CANONICAL_DATA.md`, lines 7–10 and 61 | Absolute paths to a temporary working folder on the design machine, including a local Windows user-folder name. Archived "as used"; the verify script allows this file | Already on the GitHub remote (`main`). Keep the repository private; review before sharing it outside the team (INIT-10) |
 | claude.ai artifact link in the handoff documents | Link to the published prototype; needs sign-in | none; not a secret |
 | `my-gateway.example`, `127.0.0.1`, `localhost` | Placeholder and local addresses | none |
 
@@ -233,7 +233,7 @@ These items are either not in the audit or are gaps that matter before implement
 | INIT-07 | The prototype loads its fonts from Google Fonts (17 references). A local-first app must bundle them. | `fonts.googleapis.com` in `prototype/project/*` | Font loading must be planned (H15) | Architecture |
 | INIT-08 | There is no root `.gitignore` and no line-ending policy for new files, while `core.autocrlf=true` is set on this machine. | §4 | Noise or accidental commits once tooling is installed | Before scaffolding |
 | INIT-09 | CLAUDE.md says to record decisions in `design/docs/`, but engineering documents now live in root `docs/`. | CLAUDE.md | Decisions could be split inconsistently | Project owner |
-| INIT-10 | No remote is configured, so the repository exists as a single local copy. | `git remote -v` | Risk of data loss | Project owner |
+| INIT-10 | At inspection there was no remote. Afterwards a GitHub remote (`origin`) was added and `main` was pushed, so the baseline now has an off-machine copy. Whether the repository is private has not been checked. | `git remote -v`; remote-tracking refs | If public, the archived local paths (§9) and the prototype link would be exposed | Project owner: confirm private |
 
 INIT-06 values (skin / shirt):
 
@@ -262,7 +262,7 @@ The Storyboard values may only be thumbnail tints. The assessment should confirm
 - Test infrastructure and continuous integration.
 - Licence or ownership statement.
 - Contribution and branching guide (proposed in DEC-006).
-- A remote repository (INIT-10).
+- Confirmation that the GitHub repository is private (INIT-10).
 - A development policy for credentials and paid AI services (none are configured, by instruction).
 
 **C. Specification gaps to close before REQ-01:** INIT-01, INIT-03, INIT-04, INIT-05, and the canonical colours in INIT-06.
@@ -275,7 +275,7 @@ The Storyboard values may only be thumbnail tints. The assessment should confirm
 |---|---|---|---|
 | R-01 | Hands-on acceptance of the published canvas is pending. "Fixed" in the audit means automatically checked, not accepted. | The assessment may reopen findings | Include a hands-on walkthrough in the assessment; get the product owner's sign-off |
 | R-02 | The local preview uses an unofficial runtime (`dc-lite.js`), and the screenshots are its renders. | Small differences from the approved canvas (focus timing, attribute edge cases) | Spot-check against the published canvas (needs sign-in) |
-| R-03 | No remote; the repository is a single local copy. | Data loss | Approve a private remote; nothing is pushed until then |
+| R-03 | The GitHub remote's visibility is unconfirmed, and the documentation branch and the baseline tag exist only on this machine. | Exposure if public; loss of unpushed work | Confirm the repository is private; push the branch and tag once approved |
 | R-04 | The demo data has drifted between copies (X07, H01, H10, H14, INIT-06). | A wrong canonical choice spreads into the fixtures | Drift matrix in the assessment; owner sign-off (DEC-005) |
 | R-05 | REQ-01's acceptance criteria name screens that do not exist yet. | REQ-01 cannot be fully closed early | State Lab with screen-level re-verification (DEC-003) |
 | R-06 | The real engines (REQ-07, 08, 09, 11) are large and depend on hardware; the reference machine is an RTX 4060 Laptop with 8 GB VRAM. | Schedule and feasibility | Technical proof of concept before the architecture is finalized |
@@ -287,8 +287,8 @@ The Storyboard values may only be thumbnail tints. The assessment should confirm
 ## 13. Recommended next steps
 
 1. Review this report and the [decision log](08-decisions/DECISION_LOG.md).
-2. Approve or change a commit of the two new documents on a branch (proposed name: `docs/project-initialization`). Optionally, approve the `design-v2-baseline` tag on `41a3bfb`.
-3. Decide on a private remote for backup. Nothing is pushed until then.
+2. ~~Commit the two new documents on a branch and tag the baseline.~~ Done: branch `docs/project-initialization`, tag `design-v2-baseline` on `41a3bfb`.
+3. Confirm that the GitHub repository is private, then decide when to push the documentation branch and the tag (and how it reaches `main`: DEC-006).
 4. Run the full prototype assessment:
    - a hands-on walkthrough of all 16 screens in the local preview (and the published canvas, if possible), compared with the screenshots;
    - a drift matrix for the demo data, which validates DEC-005;
@@ -312,3 +312,10 @@ The Storyboard values may only be thumbnail tints. The assessment should confirm
 | Browser available for recapturing screenshots | ✅ Chrome and Edge |
 | Published canvas access | ⚠ needs sign-in; the product owner must open it manually |
 | Product owner's hands-on review | ⏳ pending |
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-11 | Report created from the read-only inspection |
+| 2026-12-11 | Updated after the inspection: documentation branch and `design-v2-baseline` tag created with the owner's approval; GitHub remote `origin` added and `main` pushed by the owner (§4, §9, INIT-10, R-03, §11, §13) |

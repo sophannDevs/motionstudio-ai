@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Audio & Subtitles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Khmer:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;family=Space+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select,textarea{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0;flex:none}.ib:hover{background:#2A303B;color:#F1F3F5}.ib:disabled{opacity:.35;cursor:not-allowed;background:transparent;color:#A0A7B4}
+.btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed;background:#252A34;color:#E6E9EE}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}.pri:disabled{background:#6C5CE7;color:#fff}
+.inp{height:28px;width:100%;min-width:0;padding:0 8px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}.inp:disabled{opacity:.5}.inp::placeholder{color:#8B93A1}
+.inp[aria-invalid=true]{border-color:#EF5350;background:#21151A}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,a:focus-visible,.chip:focus-visible,.ms:focus-visible,.trk:focus-visible,.nb:focus-visible,.clip:focus-visible,.trim:focus-visible,.kf:focus-visible,.ruler:focus-visible,[role=tab]:focus-visible,input[type=range]:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.lbl{font-size:11.5px;color:#8B93A1}.card{border:1px solid #262B35;border-radius:10px;background:#1D2129}
+.chip{height:24px;padding:0 9px;border:1px solid #303641;border-radius:12px;background:transparent;color:#A0A7B4;font-size:11.5px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.chip:hover{color:#F1F3F5}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:#2E2A55;color:#E0DCFF;border-color:#6C5CE7}
+.trk{height:30px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #303641;border-radius:8px;background:transparent;color:#C5CAD3;font-size:12px;cursor:pointer;white-space:nowrap}.trk:hover{background:#1D2129}
+.trk[aria-pressed=true]{background:#2E2A55;border-color:#6C5CE7;color:#F1F3F5}.trk small{font-size:11px;color:#8B93A1}.trk[aria-pressed=true] small{color:#C9C2FF}
+.ms{width:26px;height:26px;border-radius:4px;border:1px solid #363C48;background:#2A303B;color:#C5CAD3;font-size:11px;font-weight:700;cursor:pointer;padding:0;flex:none}.ms:hover{color:#fff}
+.ms.m[aria-pressed=true]{background:#F5A524;border-color:#F5A524;color:#111318}.ms.s[aria-pressed=true]{background:#36CFC0;border-color:#36CFC0;color:#111318}
+.nb{height:26px;min-width:26px;border:0;background:none;cursor:pointer;font-weight:600;text-align:left;padding:0 2px;display:inline-flex;align-items:center;gap:3px;border-radius:4px}
+.clip{position:absolute;top:4px;bottom:4px;padding:0;border-radius:4px;border:1px solid;overflow:hidden;cursor:grab;text-align:left;color:#F1F3F5}.clip:active{cursor:grabbing}
+.trim{position:absolute;top:4px;bottom:4px;width:12px;margin-left:-6px;border:0;padding:0 4px;background:transparent;cursor:ew-resize;z-index:3}.trim span{display:block;width:4px;height:100%;border-radius:2px;background:#F1F3F5;opacity:.85}
+.kf{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:0;padding:0;background:transparent;cursor:move;z-index:4;display:flex;align-items:center;justify-content:center}.kf span{width:9px;height:9px;background:#F5A524;transform:rotate(45deg);border:1px solid #111318}.kf[aria-current=true] span{background:#FFFFFF;width:11px;height:11px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input[type=range]{accent-color:#7C6CF2}
+.fader{writing-mode:vertical-lr;direction:rtl;width:22px;height:130px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8%)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-24%)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes typeOn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.a-fade{animation:fadeUp .7s ease-out both}.a-slide{animation:slideIn .6s cubic-bezier(.2,.8,.2,1) both}.a-pop{animation:pop .45s ease-out both}.a-type{animation:typeOn 1.2s steps(16) both}
+@media (prefers-reduced-motion:reduce){.a-fade,.a-slide,.a-pop,.a-type{animation:none}}
+</style>
+</helmet>
+<div tabindex="-1" onKeyDown="{{onKey}}" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif;outline:none">
+<header style="display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #262B35;background:#14161C;flex-wrap:wrap;flex:none">
+<a href="Home.dc.html" title="MotionStudio AI · Home" style="display:flex;align-items:center;gap:8px;color:#F1F3F5;padding:10px 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b>Audio &amp; Text</b></a>
+<span title="Current project · changes are saved locally" style="display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid #303641;border-radius:14px;background:#1D2129;font-size:12px;white-space:nowrap"><span style="font-weight:600">How Apache Kafka Works</span><span style="display:inline-flex;align-items:center;gap:3px;color:#8B93A1;font-size:11px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;color:#5BD38A"><path d="M5 12l5 5L20 7"></path></svg>Saved locally</span></span>
+<nav role="tablist" aria-label="Audio and text tools" onKeyDown="{{tabKey}}" style="display:flex;gap:2px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button role="tab" id="{{t.id}}" aria-selected="{{t.on}}" aria-controls="{{t.panel}}" tabIndex="{{t.ti}}" ref="{{t.setEl}}" onClick="{{t.pick}}" style="height:46px;padding:0 12px;border:0;background:transparent;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.line}};cursor:pointer;font-weight:500">{{t.n}}</button></sc-for></nav>
+<div style="flex:1"></div>
+<div style="display:flex;align-items:center;gap:6px"><button class="btn" onClick="{{play}}" title="Play or pause (Space)" style="width:84px;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{playIc}}"></path></svg>{{playLabel}}</button><span style="font-variant-numeric:tabular-nums;font-weight:600"><span class="sr">Playhead at </span>{{tc}}</span><span class="lbl">/ 01:00</span></div>
+<span title="AI transcription and translation, beat detection, sound previews and noise reduction are simulated in this prototype" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524">Simulated</span>
+<a href="Main.dc.html" class="btn">Back to editor</a>
+</header>
+<div style="flex:none"><dc-import name="WorkflowBar" step="7" hint-size="100%,40px"></dc-import></div>
+
+<sc-if value="{{tAudio}}">
+<div role="tabpanel" id="p-audio" aria-labelledby="tab-audio" style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div role="toolbar" aria-label="Clip tools" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid #262B35;background:#171A21;flex:none">
+<sc-for list="{{tools}}" as="tl" hint-placeholder-count="6"><button class="btn" onClick="{{tl.act}}" disabled="{{tl.dis}}" title="{{tl.tip}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{tl.ic}}"></path></svg>{{tl.n}}</button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:6px;padding:5px 14px;border-bottom:1px solid #262B35;background:#15171D;flex:none;font-size:11.5px;color:{{toolNote.c}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px"><path d="{{toolNote.ic}}"></path></svg><span>{{toolNote.m}}</span></div>
+<div style="flex:1;min-height:0;overflow:auto;user-select:none">
+<div style="min-width:900px;position:relative">
+<div style="display:flex;height:24px;border-bottom:1px solid #262B35;position:sticky;top:0;z-index:7;background:#14171D">
+<div class="lbl" style="width:192px;flex:none;border-right:1px solid #303641;display:flex;align-items:center;padding:0 8px">{{trackSummary}}</div>
+<div class="ruler" role="slider" tabindex="0" aria-label="Playhead position" aria-valuemin="0" aria-valuemax="60" aria-valuenow="{{tNow}}" aria-valuetext="{{tc}}" title="Click or drag to move the playhead · ←/→ step 0.1 s, Shift 1 s" onMouseDown="{{scrub}}" onKeyDown="{{rulerKey}}" ref="{{setRuler}}" style="flex:1;position:relative;cursor:ew-resize">
+<sc-for list="{{ticks}}" as="k" hint-placeholder-count="12"><span style="position:absolute;left:{{k.p}}%;top:0;bottom:0;border-left:1px solid #3A4150;font-size:10px;color:#8B93A1;padding-left:3px;pointer-events:none">{{k.l}}</span></sc-for>
+<sc-for list="{{beatMarks}}" as="b" hint-placeholder-count="0"><span aria-hidden="true" style="position:absolute;left:{{b.p}}%;bottom:0;width:8px;height:8px;margin-left:-4px;background:#36CFC0;clip-path:polygon(50% 100%,0 0,100% 0);pointer-events:none"></span></sc-for>
+</div>
+</div>
+<sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
+<div style="display:flex;height:{{tr.h}}px;border-bottom:1px solid #22262E">
+<div style="width:192px;flex:none;padding:5px 8px;background:#1D2129;border-right:1px solid #303641;display:flex;flex-direction:column;justify-content:center;gap:4px">
+<div style="display:flex;align-items:center;gap:5px"><span style="width:4px;height:16px;border-radius:2px;background:{{tr.c}};flex:none"></span><b style="flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{tr.n}}">{{tr.n}}</b><button class="ms m" aria-pressed="{{tr.mute}}" onClick="{{tr.tgMute}}" aria-label="Mute {{tr.n}}" title="{{tr.mTip}}">M</button><button class="ms s" aria-pressed="{{tr.solo}}" onClick="{{tr.tgSolo}}" aria-label="Solo {{tr.n}}" title="{{tr.sTip}}">S</button></div>
+<div style="display:flex;align-items:center;gap:6px"><input type="range" min="-30" max="6" value="{{tr.vol}}" onChange="{{tr.setVol}}" aria-label="{{tr.n}} volume" aria-valuetext="{{tr.volL}}" style="flex:1;min-width:0"><span class="lbl" style="width:44px;text-align:right;font-variant-numeric:tabular-nums">{{tr.volL}}</span></div>
+</div>
+<div onDragOver="{{tr.dragOver}}" onDrop="{{tr.drop}}" style="flex:1;position:relative;overflow:hidden;background:{{tr.laneBg}}">
+<sc-for list="{{tr.ducks}}" as="dk" hint-placeholder-count="0"><span title="Auto-duck: music dips under voice" style="position:absolute;left:{{dk.l}}%;width:{{dk.w}}%;top:0;bottom:0;background:rgba(245,165,36,.08);border-left:1px dotted rgba(245,165,36,.35)"></span></sc-for>
+<sc-for list="{{tr.clips}}" as="c" hint-placeholder-count="3"><button class="clip" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" title="{{c.tip}}" onClick="{{c.sel}}" onMouseDown="{{c.down}}" onKeyDown="{{c.key}}" style="left:{{c.l}}%;width:{{c.w}}%;border-color:{{c.bd}};background:{{c.bg}}">
+<span style="position:absolute;left:4px;top:1px;right:4px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1">{{c.label}}</span>
+<span style="position:absolute;left:2px;right:2px;top:14px;bottom:2px;display:flex;align-items:center;gap:1px;opacity:{{tr.op}}"><sc-for list="{{c.wave}}" as="w" hint-placeholder-count="20"><span style="flex:1;height:{{w}}%;background:{{tr.c}};border-radius:1px"></span></sc-for></span>
+<sc-if value="{{c.hasFade}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="{{c.fadeShade}}" fill="rgba(10,12,16,.55)"></path><path d="{{c.fadeLine}}" fill="none" stroke="#F1F3F5" stroke-width="1.2" vector-effect="non-scaling-stroke"></path></svg></sc-if>
+</button></sc-for>
+<sc-if value="{{tr.trim}}"><button class="trim" style="left:{{tr.trim.l}}%" aria-label="Trim start of {{tr.trim.n}}" title="Drag, or use ←/→, to trim the start" onMouseDown="{{tr.trim.downL}}" onKeyDown="{{tr.trim.keyL}}"><span></span></button><button class="trim" style="left:{{tr.trim.r}}%" aria-label="Trim end of {{tr.trim.n}}" title="Drag, or use ←/→, to trim the end" onMouseDown="{{tr.trim.downR}}" onKeyDown="{{tr.trim.keyR}}"><span></span></button></sc-if>
+<sc-if value="{{tr.env}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2"><path d="{{tr.env}}" fill="none" stroke="#F5A524" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg></sc-if>
+<sc-for list="{{tr.kfs}}" as="k" hint-placeholder-count="0"><button class="kf" aria-current="{{k.cur}}" aria-label="{{k.aria}}" title="Volume keyframe · drag, or ↑/↓ level, ←/→ move, Delete removes" onMouseDown="{{k.down}}" onKeyDown="{{k.key}}" onFocus="{{k.focus}}" style="left:{{k.l}}%;top:{{k.y}}%"><span></span></button></sc-for>
+<sc-if value="{{tr.state}}"><span style="position:absolute;right:6px;top:4px;z-index:5;font-size:10.5px;padding:1px 7px;border-radius:8px;background:#252A34;color:#C5CAD3;display:inline-flex;gap:4px;align-items:center;pointer-events:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:11px;height:11px"><path d="{{tr.stateIc}}"></path></svg>{{tr.state}}</span></sc-if>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{hasBeats}}"><div aria-hidden="true" style="position:absolute;top:24px;bottom:0;left:192px;right:0;pointer-events:none;z-index:2"><sc-for list="{{beatMarks}}" as="b" hint-placeholder-count="0"><span style="position:absolute;left:{{b.p}}%;top:0;bottom:0;border-left:1px dashed rgba(54,207,192,.4)"></span></sc-for></div></sc-if>
+<div aria-hidden="true" style="position:absolute;top:0;bottom:0;left:calc(192px + (100% - 192px) * {{ph}});width:1px;background:#EF5DA8;pointer-events:none;z-index:8"></div>
+</div>
+</div>
+<div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-top:1px solid #262B35;background:#171A21">
+<div style="display:flex;align-items:center;gap:10px"><b style="font-size:12px">Mixer</b><span class="lbl">Target −14 LUFS-I · peaks under −1.0 dBTP (YouTube)</span></div>
+<div style="display:flex;gap:12px;overflow-x:auto;align-items:flex-end">
+<sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;flex:none">
+<div style="display:flex;gap:6px;align-items:flex-end;height:130px"><input class="fader" type="range" min="-30" max="6" value="{{tr.vol}}" onChange="{{tr.setVol}}" aria-label="{{tr.n}} fader" aria-valuetext="{{tr.volL}}"><div aria-hidden="true" style="width:10px;height:130px;border-radius:3px;background:#14171D;display:flex;flex-direction:column-reverse;overflow:hidden"><span style="height:{{tr.lv}}%;background:linear-gradient(to top,#3FB97A 0 65%,#F5A524 65% 85%,#EF5350 85%)"></span></div></div>
+<span style="font-size:11px;font-variant-numeric:tabular-nums">{{tr.volL}}</span><input type="range" min="-100" max="100" value="{{tr.pan}}" onChange="{{tr.setPan}}" aria-label="{{tr.n}} pan" aria-valuetext="{{tr.panLabel}}" style="width:70px"><span class="lbl">Pan {{tr.panLabel}}</span><b title="{{tr.n}}" style="font-size:11.5px;color:{{tr.c}};max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{tr.short}}</b></div></sc-for>
+<div style="display:flex;gap:12px;align-items:flex-end;border-left:1px solid #303641;padding-left:12px;flex:none">
+<div aria-hidden="true" style="display:flex;gap:3px;height:130px;align-items:flex-end"><span style="width:10px;height:{{master.m1}}%;background:{{master.mc}};border-radius:2px"></span><span style="width:10px;height:{{master.m2}}%;background:{{master.mc}};border-radius:2px"></span></div>
+<div style="display:flex;flex-direction:column;gap:3px;min-width:180px">
+<b style="font-size:11.5px">Master</b>
+<span style="font-size:18px;font-weight:600;font-variant-numeric:tabular-nums">{{master.lufs}} <span class="lbl">LUFS-I</span></span>
+<span style="font-size:12px;font-variant-numeric:tabular-nums">{{master.tp}} dBTP <span class="lbl">true peak</span></span>
+<span style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:{{master.stC}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px"><path d="{{master.stIc}}"></path></svg>{{master.st}}</span>
+<sc-if value="{{master.tpWarn}}"><span style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:#FF9EA2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px"><path d="{{master.tpIc}}"></path></svg>{{master.tpWarn}}</span></sc-if>
+<span class="lbl">Computed from the mix · follows faders, mute and solo</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside aria-label="Clip settings and audio library" style="width:300px;flex:none;min-height:0;overflow:auto;border-left:1px solid #262B35;background:#1D2129;padding:14px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{clip}}" hint-placeholder-val="{{ true }}">
+<div><b>Clip · {{clip.n}}</b><div class="lbl">{{clip.info}}</div></div>
+<sc-if value="{{clip.warn}}"><div style="display:flex;gap:6px;align-items:flex-start;font-size:11.5px;color:#F5B84A"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;margin-top:2px"><path d="{{clip.warnIc}}"></path></svg><span>{{clip.warn}}</span></div></sc-if>
+<div style="display:grid;grid-template-columns:84px 1fr 46px;gap:8px;align-items:center">
+<label class="lbl" for="a-fi">Fade in</label><input id="a-fi" type="range" min="0" max="{{clip.fiMax}}" step="0.1" value="{{clip.fi}}" onChange="{{clip.setFi}}"><span style="font-variant-numeric:tabular-nums">{{clip.fiL}}</span>
+<label class="lbl" for="a-fo">Fade out</label><input id="a-fo" type="range" min="0" max="{{clip.foMax}}" step="0.1" value="{{clip.fo}}" onChange="{{clip.setFo}}"><span style="font-variant-numeric:tabular-nums">{{clip.foL}}</span>
+<label class="lbl" for="a-sp">Speed</label><input id="a-sp" type="range" min="0.5" max="2" step="0.05" value="{{clip.sp}}" onChange="{{clip.setSp}}"><span style="font-variant-numeric:tabular-nums">{{clip.spL}}</span>
+</div>
+<span class="lbl">{{clip.note}}</span>
+<div role="group" aria-label="Clip effects" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{clip.fx}}" as="f" hint-placeholder-count="3"><button class="chip" aria-pressed="{{f.on}}" title="{{f.tip}}" onClick="{{f.tg}}">{{f.m}} {{f.n}}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{noClip}}"><span class="lbl">Select a clip on the timeline to edit its fades, speed and effects.</span></sc-if>
+<section class="card" aria-labelledby="lib-h" style="padding:10px;background:#171A21;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:6px"><b id="lib-h" style="flex:1;font-size:12px">Audio library</b><button class="btn" onClick="{{lib.pick}}" title="Import an audio file from your computer" style="height:26px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{lib.upIc}}"></path></svg>Import</button><input type="file" accept="audio/*" tabindex="-1" aria-hidden="true" ref="{{lib.setFile}}" onChange="{{lib.onFile}}" style="display:none"></div>
+<input class="inp" type="search" placeholder="Search sounds" aria-label="Search the audio library" value="{{lib.q}}" onChange="{{lib.setQ}}">
+<div role="group" aria-label="Sound category" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{lib.cats}}" as="ct" hint-placeholder-count="5"><button class="chip" aria-pressed="{{ct.on}}" onClick="{{ct.pick}}">{{ct.n}}</button></sc-for></div>
+<div role="list" aria-label="Sounds">
+<sc-for list="{{lib.items}}" as="a" hint-placeholder-count="6"><div role="listitem" draggable="true" onDragStart="{{a.drag}}" title="Drag onto a track, or use Add" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #262B35;cursor:grab">
+<button class="ib" aria-pressed="{{a.playing}}" onClick="{{a.play}}" aria-label="{{a.pl}}" title="{{a.pl}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.ic}}"></path></svg></button>
+<span style="flex:1;min-width:0;font-size:12px"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{a.n}}</span><span class="lbl" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{a.m}}</span><sc-if value="{{a.playing}}"><span style="display:block;font-size:11px;color:#9D91F7">{{a.pm}}</span><span aria-hidden="true" style="display:block;height:2px;background:#303641;border-radius:1px;margin-top:2px"><span style="display:block;height:2px;width:{{a.prog}}%;background:#9D91F7;border-radius:1px"></span></span></sc-if></span>
+<button class="btn" onClick="{{a.add}}" title="{{a.addTip}}" aria-label="Add {{a.n}} at the playhead" style="height:26px">Add</button></div></sc-for>
+</div>
+<sc-if value="{{lib.empty}}"><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:6px 0;border-top:1px solid #262B35"><span class="lbl">{{lib.emptyMsg}}</span><button class="btn" onClick="{{lib.clearQ}}" style="height:24px">Clear search</button></div></sc-if>
+<span class="lbl">Stock previews are silent (simulated); imported files play for real. Add places the sound at the playhead on a free music or effects track.</span>
+</section>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{tSubs}}" hint-placeholder-val="{{ true }}">
+<div role="tabpanel" id="p-subs" aria-labelledby="tab-subs" style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px 8px">
+<button class="btn pri" onClick="{{autoSubs}}" disabled="{{autoRun}}" title="Transcribe the voiceover into the English source track (Whisper small, simulated)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.spark}}"></path></svg>{{autoLabel}}</button>
+<button class="btn" onClick="{{addCue}}" title="{{addCueTip}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.plus}}"></path></svg>Add cue</button>
+<button class="btn" onClick="{{pickSrt}}" title="Import an .srt or .vtt file into the active language track"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.upload}}"></path></svg>Import SRT / VTT</button><input type="file" accept=".srt,.vtt,text/vtt" tabindex="-1" aria-hidden="true" ref="{{setSrtEl}}" onChange="{{importSrt}}" style="display:none">
+<button class="btn" onClick="{{exportSrt}}" title="Download {{expSrt}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.download}}"></path></svg>Export SRT</button>
+<button class="btn" onClick="{{exportVtt}}" title="Download {{expVtt}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.download}}"></path></svg>Export VTT</button>
+<span class="lbl">{{expNames}}</span>
+<div style="flex:1"></div>
+<button class="chip" aria-pressed="{{follow}}" onClick="{{tgFollow}}" title="Scroll the table to the cue under the playhead">Follow playhead</button>
+</div>
+<div role="group" aria-label="Language tracks" style="flex:none;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 14px 10px;border-bottom:1px solid #262B35">
+<span class="lbl" style="margin-right:2px">Language tracks</span>
+<sc-for list="{{ltracks}}" as="L" hint-placeholder-count="3"><button class="trk" aria-pressed="{{L.on}}" onClick="{{L.pick}}" title="{{L.tip}}"><b>{{L.code}}</b><span lang="{{L.lang}}">{{L.nat}}</span><small>{{L.meta}}</small><sc-if value="{{L.warn}}" hint-placeholder-val="{{ true }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;color:#F5B84A"><path d="{{ic.warn}}"></path></svg></sc-if></button></sc-for>
+<sc-for list="{{addTracks}}" as="L" hint-placeholder-count="0"><button class="chip" onClick="{{L.add}}" style="border-style:dashed;height:30px;border-radius:8px">+ {{L.n}} track</button></sc-for>
+<button class="btn" onClick="{{openTr}}" title="Translate one track into another with a local model (simulated)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.lang}}"></path></svg>Translate…</button>
+<sc-if value="{{canRemove}}"><button class="ib" onClick="{{removeTrack}}" aria-label="Remove the {{actName}} track" title="Remove the {{actName}} track (you can undo)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.trash}}"></path></svg></button></sc-if>
+</div>
+<div style="flex:none;padding:8px 14px 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:#C5CAD3">{{editNote}}</span></div>
+<div role="table" aria-label="{{tableLabel}}" style="flex:1;min-height:0;display:flex;flex-direction:column;margin:0 14px;border:1px solid #262B35;border-radius:10px;background:#1D2129;overflow:hidden">
+<div role="rowgroup" style="flex:none"><div role="row" style="display:grid;grid-template-columns:44px 90px 90px 100px minmax(0,1fr) 52px 112px;gap:8px;padding:8px 12px;color:#8B93A1;font-size:11.5px;border-bottom:1px solid #262B35"><span role="columnheader">#</span><span role="columnheader">Start</span><span role="columnheader">End</span><span role="columnheader">Speaker</span><span role="columnheader">{{textHead}}</span><span role="columnheader" title="Reading speed in characters per second">CPS</span><span role="columnheader">Actions</span></div></div>
+<div role="rowgroup" ref="{{setTbl}}" style="flex:1;min-height:0;overflow:auto;position:relative">
+<sc-for list="{{cues}}" as="c" hint-placeholder-count="11"><div role="row" ref="{{c.setEl}}" aria-current="{{c.cur}}" style="display:grid;grid-template-columns:44px 90px 90px 100px minmax(0,1fr) 52px 112px;gap:4px 8px;align-items:start;padding:6px 12px;border-bottom:1px solid #22262E;background:{{c.bg}}">
+<span role="cell"><button class="nb" onClick="{{c.go}}" aria-label="Move the playhead to cue {{c.no}}" title="Jump to {{c.a}}" style="color:{{c.nc}}"><sc-if value="{{c.isCur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:10px;height:10px"><path d="{{ic.play}}"></path></svg></sc-if>{{c.no}}</button></span>
+<span role="cell"><input class="inp" aria-label="Cue {{c.no}} start" aria-invalid="{{c.aBad}}" aria-describedby="{{c.desc}}" value="{{c.a}}" onChange="{{c.setA}}" onBlur="{{c.blurA}}" style="font-variant-numeric:tabular-nums;height:26px"></span>
+<span role="cell"><input class="inp" aria-label="Cue {{c.no}} end" aria-invalid="{{c.bBad}}" aria-describedby="{{c.desc}}" value="{{c.b}}" onChange="{{c.setB}}" onBlur="{{c.blurB}}" style="font-variant-numeric:tabular-nums;height:26px"></span>
+<span role="cell"><select class="inp" aria-label="Cue {{c.no}} speaker" value="{{c.who}}" onChange="{{c.setWho}}" style="height:26px;padding:0 4px;font-weight:600;font-size:12px;color:{{c.sc}}"><option>Alex</option><option>Mia</option><option>Teacher Kim</option><option>Sophea</option><option>Narrator</option><option value="—">—</option></select></span>
+<span role="cell" style="display:flex;flex-direction:column;gap:3px;min-width:0">
+<input class="inp" ref="{{c.setTxt}}" lang="{{actCode}}" aria-label="Cue {{c.no}} text, {{actName}}" placeholder="{{c.ph}}" value="{{c.t}}" onChange="{{c.setT}}" style="height:26px;font-family:{{fontFam}}">
+<sc-if value="{{c.showSrc}}"><span class="lbl" style="display:flex;gap:6px;align-items:baseline;min-width:0"><b style="flex:none;font-size:10.5px">{{srcCode}}</b><span lang="{{srcLang}}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:{{fontFam}}">{{c.src}}</span></span></sc-if>
+<sc-if value="{{c.flag}}"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid #5A4520;background:#211C12;color:#F5B84A"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:11px;height:11px"><path d="{{ic.warn}}"></path></svg>{{c.flag}}</span><button class="btn" onClick="{{c.translate}}" title="Translate this cue from {{srcName}} (Qwen2.5 7B, simulated)" style="height:24px;font-size:11.5px">Translate</button></span></sc-if>
+</span>
+<span role="cell" title="{{c.cpsTip}}" style="height:26px;display:flex;align-items:center;gap:3px;font-size:11.5px;font-variant-numeric:tabular-nums;color:{{c.cpsC}}"><sc-if value="{{c.cpsWarn}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="{{ic.warn}}"></path></svg></sc-if>{{c.cps}}</span>
+<span role="cell" style="display:flex;gap:2px">
+<button class="ib" onClick="{{c.ins}}" aria-label="Insert a cue after cue {{c.no}}" title="Insert a cue after this one"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.plus}}"></path></svg></button>
+<button class="ib" onClick="{{c.split}}" aria-label="Split cue {{c.no}}" title="{{c.splitTip}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.scissors}}"></path></svg></button>
+<button class="ib" onClick="{{c.merge}}" disabled="{{c.noMerge}}" aria-label="Merge cue {{c.no}} with the next cue" title="Merge with the next cue"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.merge}}"></path></svg></button>
+<button class="ib" onClick="{{c.del}}" aria-label="Delete cue {{c.no}}" title="Delete this cue (you can undo)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.trash}}"></path></svg></button>
+</span>
+<sc-if value="{{c.hasMsgs}}"><div role="cell" id="{{c.msgId}}" style="grid-column:1 / -1;display:flex;flex-direction:column;gap:2px;padding-left:52px"><sc-for list="{{c.msgs}}" as="m" hint-placeholder-count="1"><span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:{{m.c}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="{{m.ic}}"></path></svg>{{m.t}}</span></sc-for></div></sc-if>
+</div></sc-for>
+<sc-if value="{{noCues}}"><div style="padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><b>No subtitle cues yet</b><span class="lbl">Auto-generate them from the voiceover, import an SRT or VTT file, or add a cue at the playhead.</span></div></sc-if>
+</div>
+</div>
+<div style="flex:none;padding:8px 14px 4px">
+<div onMouseDown="{{bandScrub}}" ref="{{setBand}}" title="Click or drag to move the playhead" style="height:30px;border-radius:6px;border:1px solid #262B35;position:relative;overflow:hidden;background:#14171D;cursor:ew-resize;user-select:none">
+<sc-for list="{{cues}}" as="c" hint-placeholder-count="11"><span title="{{c.bandTip}}" style="position:absolute;left:{{c.l}}%;width:{{c.w}}%;top:3px;bottom:3px;border:1px solid {{c.bandBd}};border-radius:3px;background:{{c.band}};font-size:10px;color:#F1F3F5;overflow:hidden;white-space:nowrap;padding:0 3px;line-height:22px;pointer-events:none">{{c.no}}</span></sc-for>
+<span aria-hidden="true" style="position:absolute;top:0;bottom:0;left:{{phPct}}%;width:2px;background:#EF5DA8;pointer-events:none"></span>
+</div>
+</div>
+<div style="flex:none;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:4px 14px 10px;font-size:11.5px">
+<span class="lbl">{{sum.cues}}</span>
+<span style="display:inline-flex;align-items:center;gap:4px;color:{{sum.errC}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="{{sum.errIc}}"></path></svg>{{sum.err}}</span>
+<span style="display:inline-flex;align-items:center;gap:4px;color:{{sum.warnC}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="{{sum.warnIc}}"></path></svg>{{sum.warn}}</span>
+<sc-if value="{{sum.miss}}"><span style="display:inline-flex;align-items:center;gap:4px;color:#F5B84A"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="{{ic.warn}}"></path></svg>{{sum.miss}}</span></sc-if>
+</div>
+</div>
+<aside aria-label="Subtitle preview and text styles" style="width:380px;flex:none;min-height:0;overflow:auto;border-left:1px solid #262B35;background:#1D2129;padding:14px;display:flex;flex-direction:column;gap:10px">
+<figure style="margin:0;display:flex;flex-direction:column;gap:6px">
+<div style="position:relative;aspect-ratio:16/9;border-radius:6px;background:#D9DEE7;overflow:hidden;container-type:inline-size">
+<span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:#B08A68"></span><span style="position:absolute;left:34%;top:14%;width:38%;height:46%;border-radius:4px;background:#FBFCFE;border:1px solid #C9D1DE"></span><span style="position:absolute;left:14%;bottom:10%;width:8%;height:52%;border-radius:8px 8px 2px 2px;background:#4F7BD8"></span><span style="position:absolute;right:13%;bottom:10%;width:8%;height:48%;border-radius:8px 8px 2px 2px;background:#2FB5A6"></span>
+<sc-if value="{{pv.safe}}"><span aria-hidden="true" style="position:absolute;inset:3.5%;border:1px dashed rgba(108,92,231,.85);pointer-events:none"></span><span aria-hidden="true" style="position:absolute;inset:5%;border:1px dashed rgba(47,181,166,.9);pointer-events:none"></span></sc-if>
+<sc-if value="{{tt.title.on}}"><div class="a-fade" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8cqw;background:rgba(17,19,24,.55);color:#fff;text-align:center"><b style="font-size:5cqw;letter-spacing:-.02em">{{tt.title.txt}}</b><span style="font-size:2cqw;color:#D6DAE2">A 60-second explainer</span></div></sc-if>
+<sc-if value="{{tt.lower.on}}"><div class="a-slide" style="position:absolute;left:5%;bottom:14%;display:flex;flex-direction:column;align-items:flex-start"><b style="background:#6C5CE7;color:#fff;font-size:2.8cqw;padding:.6cqw 1.6cqw;border-radius:.6cqw .6cqw .6cqw 0">{{tt.lower.txt}}</b><span style="background:#F1F3F5;color:#1D2129;font-size:1.8cqw;padding:.4cqw 1.6cqw;border-radius:0 0 .6cqw .6cqw">Kafka engineer</span></div></sc-if>
+<sc-if value="{{tt.chapter.on}}"><div style="position:absolute;left:5%;top:7%;padding:.6cqw 1.4cqw;border-left:.6cqw solid #36CFC0;background:rgba(17,19,24,.85);color:#fff"><b class="a-type" style="display:block;font-size:3cqw;white-space:nowrap">{{tt.chapter.txt}}</b></div></sc-if>
+<sc-if value="{{tt.bubble.on}}"><div class="a-pop" style="position:absolute;left:{{tt.bubble.x}}%;top:6%;width:30%;aspect-ratio:200/110;transform-origin:{{tt.bubble.origin}}"><svg viewBox="0 0 200 110" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="{{tt.bubble.path}}" fill="#FFFFFF" stroke="#1D2129" stroke-width="3" stroke-linejoin="round"></path></svg><span style="position:absolute;left:6%;right:6%;top:6%;height:58%;display:flex;align-items:center;justify-content:center;text-align:center;color:#1D2129;font-weight:700;font-size:2.6cqw;line-height:1.15">{{tt.bubble.txt}}</span></div></sc-if>
+<sc-if value="{{tt.callout.on}}"><div class="a-pop" style="position:absolute;left:66%;top:5%;display:flex;flex-direction:column;align-items:flex-start;transform-origin:left bottom"><b style="background:#EF5DA8;color:#fff;font-size:2.2cqw;padding:.4cqw 1.2cqw;border-radius:2cqw">{{tt.callout.txt}}</b><svg viewBox="0 0 40 30" aria-hidden="true" style="width:6cqw;height:4.5cqw;margin-left:1cqw"><path d="M36 2L6 26M6 26l2-9M6 26l9-2" fill="none" stroke="#EF5DA8" stroke-width="3" stroke-linecap="round"></path></svg></div></sc-if>
+<sc-if value="{{tt.kinetic.on}}"><div style="position:absolute;left:0;right:0;top:38%;display:flex;justify-content:center;gap:1.2cqw;flex-wrap:wrap"><sc-for list="{{tt.kinetic.words}}" as="kw" hint-placeholder-count="3"><b class="a-pop" style="animation-delay:{{kw.d}}s;font-size:4cqw;color:#fff;background:#111318;padding:.3cqw 1cqw;border-radius:.6cqw">{{kw.t}}</b></sc-for></div></sc-if>
+<sc-if value="{{pv.has}}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:6%;right:6%;top:{{pv.top}};bottom:{{pv.bottom}};display:flex;flex-direction:column;align-items:{{pv.items}};gap:1.2cqw;opacity:{{pv.op}}">
+<span lang="{{pv.lang}}" style="position:relative;display:inline-block;max-width:100%;font-family:{{fontFam}};font-size:{{pv.size}}cqw;font-weight:{{pv.weight}};line-height:{{pv.lh}};letter-spacing:{{pv.ls}}em;color:{{pv.color}};background:{{pv.bgc}};padding:.4cqw 1.2cqw;border-radius:{{pv.radius}};text-align:{{pv.align}};-webkit-text-stroke:{{pv.stroke}};text-shadow:{{pv.shadow}}"><sc-for list="{{pv.words}}" as="w" hint-placeholder-count="6"><span style="color:{{w.c}};opacity:{{w.o}}">{{w.t}}</span></sc-for><sc-if value="{{pv.tail}}"><span aria-hidden="true" style="position:absolute;left:{{pv.tl}};right:{{pv.tr}};top:{{pv.tt}};bottom:{{pv.tb}};width:0;height:0;border-left:.9cqw solid transparent;border-right:.9cqw solid transparent;border-top:{{pv.tbt}};border-bottom:{{pv.tbb}}"></span></sc-if></span>
+<sc-if value="{{pv.dual}}"><span lang="{{pv.dualLang}}" style="display:inline-block;max-width:100%;font-family:{{fontFam}};font-size:{{pv.dualSize}}cqw;font-weight:500;line-height:{{pv.lh}};color:#E6E9EE;background:{{pv.dualBg}};padding:.3cqw 1cqw;border-radius:.5cqw;text-align:{{pv.align}};text-shadow:{{pv.shadow}}">{{pv.dualText}}</span></sc-if>
+</div></sc-if>
+</div>
+<figcaption class="lbl" style="display:flex;justify-content:space-between;gap:8px"><span>{{pv.cap}}</span><sc-if value="{{pv.safe}}"><span>Safe areas: action 93% · title 90%</span></sc-if></figcaption>
+</figure>
+<div role="group" aria-label="Panel" style="display:flex;gap:4px;padding:3px;border:1px solid #303641;border-radius:8px;background:#171A21">
+<sc-for list="{{panels}}" as="pn" hint-placeholder-count="2"><button class="chip" aria-pressed="{{pn.on}}" onClick="{{pn.pick}}" style="flex:1;justify-content:center;height:28px;border-radius:6px;border-color:transparent">{{pn.n}}</button></sc-for>
+</div>
+<sc-if value="{{pStyle}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Subtitle style presets" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{tpls}}" as="tp" hint-placeholder-count="4"><button class="chip" aria-pressed="{{tp.on}}" onClick="{{tp.pick}}">{{tp.n}}</button></sc-for></div>
+<div style="display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center">
+<label class="lbl" for="s-font">Font</label><select id="s-font" class="inp" value="{{st.font}}" onChange="{{st.setFont}}" style="grid-column:span 2"><option>Inter</option><option>Space Grotesk</option><option>Noto Sans Khmer</option><option>Noto Sans KR</option></select>
+<span class="lbl" style="grid-column:2 / span 2;display:flex;gap:5px;align-items:flex-start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;margin-top:2px"><path d="{{ic.info}}"></path></svg><span>{{st.fontNote}}</span></span>
+<label class="lbl" for="s-size">Size</label><input id="s-size" type="range" min="1.6" max="4" step="0.1" value="{{st.size}}" onChange="{{st.setSize}}"><span>{{st.sizePx}}</span>
+<label class="lbl" for="s-w">Weight</label><input id="s-w" type="range" min="400" max="800" step="100" value="{{st.weight}}" onChange="{{st.setWeight}}"><span>{{st.weight}}</span>
+<label class="lbl" for="s-lh">Line spacing</label><input id="s-lh" type="range" min="1" max="1.8" step="0.05" value="{{st.lh}}" onChange="{{st.setLh}}"><span>{{st.lh}}</span>
+<label class="lbl" for="s-ls">Letter spacing</label><input id="s-ls" type="range" min="-0.05" max="0.2" step="0.01" value="{{st.lsVal}}" disabled="{{st.lsDis}}" onChange="{{st.setLs}}"><span>{{st.lsL}}</span>
+<sc-if value="{{st.lsDis}}"><span class="lbl" style="grid-column:2 / span 2">{{st.lsNote}}</span></sc-if>
+<span class="lbl">Color</span><div style="display:flex;gap:5px;grid-column:span 2"><sc-for list="{{st.colors}}" as="c" hint-placeholder-count="5"><button aria-pressed="{{c.on}}" onClick="{{c.pick}}" aria-label="Text color {{c.n}}" title="{{c.n}}" style="width:24px;height:24px;border-radius:4px;background:{{c.c}};border:2px solid {{c.ring}};cursor:pointer;padding:0"></button></sc-for></div>
+<span class="lbl">Align</span><div role="group" aria-label="Text alignment" style="display:flex;gap:4px;grid-column:span 2"><sc-for list="{{st.aligns}}" as="a" hint-placeholder-count="3"><button class="chip" aria-pressed="{{a.on}}" onClick="{{a.pick}}">{{a.n}}</button></sc-for></div>
+<span class="lbl">Style</span><div role="group" aria-label="Text effects" style="display:flex;gap:4px;flex-wrap:wrap;grid-column:span 2"><sc-for list="{{st.toggles}}" as="x" hint-placeholder-count="3"><button class="chip" aria-pressed="{{x.on}}" onClick="{{x.tg}}">{{x.m}} {{x.n}}</button></sc-for></div>
+<label class="lbl" for="s-anim">Animation</label><select id="s-anim" class="inp" value="{{st.anim}}" onChange="{{st.setAnim}}" style="grid-column:span 2"><option>Word highlight (karaoke)</option><option>Fade in</option><option>Pop per word</option><option>Typewriter</option><option>None</option></select>
+<sc-if value="{{st.segNote}}" hint-placeholder-val="{{ true }}"><span class="lbl" style="grid-column:2 / span 2">{{st.segNote}}</span></sc-if>
+<span class="lbl">Position</span><div role="group" aria-label="Subtitle position" style="display:flex;gap:4px;grid-column:span 2"><sc-for list="{{st.poses}}" as="p" hint-placeholder-count="2"><button class="chip" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.n}}</button></sc-for></div>
+<label class="lbl" for="s-mg">Margin</label><input id="s-mg" type="range" min="2" max="20" step="1" value="{{st.margin}}" onChange="{{st.setMargin}}"><span>{{st.marginL}}</span>
+<sc-if value="{{st.marginWarn}}"><span style="grid-column:2 / span 2;display:flex;gap:5px;align-items:center;font-size:11.5px;color:#F5B84A"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="{{ic.warn}}"></path></svg>{{st.marginWarn}}</span></sc-if>
+</div>
+<label style="display:flex;gap:8px;align-items:center;font-size:12px;color:#C5CAD3;cursor:pointer"><input type="checkbox" checked="{{st.safe}}" onChange="{{st.tgSafe}}" style="accent-color:#7C6CF2">Show safe areas in the preview</label>
+<label style="display:flex;gap:8px;align-items:center;font-size:12px;color:#C5CAD3;cursor:pointer"><input type="checkbox" checked="{{st.dual}}" onChange="{{st.tgDual}}" disabled="{{st.dualDis}}" style="accent-color:#7C6CF2">{{st.dualLabel}}</label>
+</sc-if>
+<sc-if value="{{pTitles}}">
+<span class="lbl">Templates for titles and on-screen text. Preview shows one on the frame; Add sends it to the editor’s Text track.</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#171A21;border-color:{{tt.title.bd}}"><div aria-hidden="true" style="position:relative;aspect-ratio:16/9;border-radius:4px;background:#5B6070;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="width:62%;height:9px;border-radius:2px;background:#fff"></span><span style="width:36%;height:5px;border-radius:2px;background:#C5CAD3"></span></div><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:12px;flex:1">Title card</b><span class="lbl">Fade up</span></div><div style="display:flex;gap:4px"><button class="chip" aria-pressed="{{tt.title.on}}" onClick="{{tt.title.pick}}">Preview</button><button class="btn" onClick="{{tt.title.add}}" aria-label="Add Title card to the editor" style="height:24px;flex:1;justify-content:center;padding:0 6px">Add to editor</button></div></div>
+<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#171A21;border-color:{{tt.lower.bd}}"><div aria-hidden="true" style="position:relative;aspect-ratio:16/9;border-radius:4px;background:#D9DEE7;overflow:hidden"><span style="position:absolute;left:6%;bottom:30%;width:44%;height:16%;border-radius:2px;background:#6C5CE7"></span><span style="position:absolute;left:6%;bottom:18%;width:34%;height:11%;background:#fff"></span></div><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:12px;flex:1">Lower third</b><span class="lbl">Slide in</span></div><div style="display:flex;gap:4px"><button class="chip" aria-pressed="{{tt.lower.on}}" onClick="{{tt.lower.pick}}">Preview</button><button class="btn" onClick="{{tt.lower.add}}" aria-label="Add Lower third to the editor" style="height:24px;flex:1;justify-content:center;padding:0 6px">Add to editor</button></div></div>
+<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#171A21;border-color:{{tt.chapter.bd}}"><div aria-hidden="true" style="position:relative;aspect-ratio:16/9;border-radius:4px;background:#D9DEE7;overflow:hidden"><span style="position:absolute;left:6%;top:10%;width:52%;height:18%;background:#1D2129;border-left:4px solid #36CFC0"></span></div><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:12px;flex:1">Chapter title</b><span class="lbl">Typewriter</span></div><div style="display:flex;gap:4px"><button class="chip" aria-pressed="{{tt.chapter.on}}" onClick="{{tt.chapter.pick}}">Preview</button><button class="btn" onClick="{{tt.chapter.add}}" aria-label="Add Chapter title to the editor" style="height:24px;flex:1;justify-content:center;padding:0 6px">Add to editor</button></div></div>
+<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#171A21;border-color:{{tt.bubble.bd}}"><div aria-hidden="true" style="position:relative;aspect-ratio:16/9;border-radius:4px;background:#D9DEE7;overflow:hidden"><svg viewBox="0 0 200 110" style="position:absolute;left:14%;top:12%;width:64%"><path d="M18 4H182Q196 4 196 18V62Q196 76 182 76H80L34 106L52 76H18Q4 76 4 62V18Q4 4 18 4Z" fill="#fff" stroke="#1D2129" stroke-width="5" stroke-linejoin="round"></path></svg></div><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:12px;flex:1">Speech bubble</b><span class="lbl">Pop</span></div><div style="display:flex;gap:4px"><button class="chip" aria-pressed="{{tt.bubble.on}}" onClick="{{tt.bubble.pick}}">Preview</button><button class="btn" onClick="{{tt.bubble.add}}" aria-label="Add Speech bubble to the editor" style="height:24px;flex:1;justify-content:center;padding:0 6px">Add to editor</button></div></div>
+<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#171A21;border-color:{{tt.callout.bd}}"><div aria-hidden="true" style="position:relative;aspect-ratio:16/9;border-radius:4px;background:#D9DEE7;overflow:hidden"><span style="position:absolute;left:30%;top:22%;width:40%;height:50%;border-radius:2px;background:#FBFCFE;border:1px solid #C9D1DE"></span><span style="position:absolute;left:56%;top:10%;width:34%;height:16%;border-radius:8px;background:#EF5DA8"></span></div><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:12px;flex:1">Callout</b><span class="lbl">Pop</span></div><div style="display:flex;gap:4px"><button class="chip" aria-pressed="{{tt.callout.on}}" onClick="{{tt.callout.pick}}">Preview</button><button class="btn" onClick="{{tt.callout.add}}" aria-label="Add Callout to the editor" style="height:24px;flex:1;justify-content:center;padding:0 6px">Add to editor</button></div></div>
+<div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#171A21;border-color:{{tt.kinetic.bd}}"><div aria-hidden="true" style="position:relative;aspect-ratio:16/9;border-radius:4px;background:#D9DEE7;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px"><span style="width:22%;height:16%;border-radius:2px;background:#111318"></span><span style="width:18%;height:16%;border-radius:2px;background:#111318"></span><span style="width:26%;height:16%;border-radius:2px;background:#111318"></span></div><div style="display:flex;align-items:baseline;gap:6px"><b style="font-size:12px;flex:1">Kinetic words</b><span class="lbl">Word by word</span></div><div style="display:flex;gap:4px"><button class="chip" aria-pressed="{{tt.kinetic.on}}" onClick="{{tt.kinetic.pick}}">Preview</button><button class="btn" onClick="{{tt.kinetic.add}}" aria-label="Add Kinetic words to the editor" style="height:24px;flex:1;justify-content:center;padding:0 6px">Add to editor</button></div></div>
+</div>
+<sc-if value="{{tt.sel}}"><div class="card" style="padding:10px;display:flex;flex-direction:column;gap:8px;background:#171A21">
+<label class="lbl" for="tt-text">{{tt.sel.n}} · text</label><input id="tt-text" class="inp" value="{{tt.sel.txt}}" onChange="{{tt.sel.setTxt}}">
+<sc-if value="{{tt.sel.isBubble}}"><div role="group" aria-label="Bubble tail points to" style="display:flex;gap:4px;align-items:center"><span class="lbl" style="margin-right:4px">Tail points to</span><sc-for list="{{tt.tails}}" as="tl" hint-placeholder-count="2"><button class="chip" aria-pressed="{{tl.on}}" onClick="{{tl.pick}}">{{tl.n}}</button></sc-for></div></sc-if>
+<span class="lbl">{{tt.sel.note}}</span>
+</div></sc-if>
+<sc-if value="{{tt.hasAdded}}"><div class="card" style="padding:10px;display:flex;flex-direction:column;gap:6px;background:#171A21"><b style="font-size:12px">Sent to the editor’s Text track (simulated)</b><sc-for list="{{tt.added}}" as="ad" hint-placeholder-count="1"><span class="lbl">{{ad.m}}</span></sc-for><a href="Main.dc.html" class="btn" style="align-self:flex-start">Open the editor</a></div></sc-if>
+</sc-if>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{dAuto}}"><div onClick="{{closeDlg}}" onKeyDown="{{dlgKey}}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);display:flex;align-items:center;justify-content:center;z-index:60">
+<div role="dialog" aria-modal="true" aria-labelledby="dlg-auto-t" aria-describedby="dlg-auto-d" onClick="{{stop}}" style="width:460px;max-width:calc(100vw - 32px);border-radius:12px;border:1px solid #303641;background:#1D2129;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+<div style="padding:16px 18px"><h2 id="dlg-auto-t" style="margin:0 0 6px;font-size:15px">{{dAuto.title}}</h2><p id="dlg-auto-d" style="margin:0;color:#C5CAD3;font-size:12.5px">{{dAuto.body}}</p></div>
+<div style="padding:12px 18px;border-top:1px solid #262B35;display:flex;justify-content:flex-end;gap:8px"><button class="btn" ref="{{dlgFirst}}" onClick="{{closeDlg}}">Cancel</button><button class="btn pri" onClick="{{runAuto}}">Replace cues</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{dImp}}"><div onClick="{{closeDlg}}" onKeyDown="{{dlgKey}}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);display:flex;align-items:center;justify-content:center;z-index:60">
+<div role="dialog" aria-modal="true" aria-labelledby="dlg-imp-t" aria-describedby="dlg-imp-d" onClick="{{stop}}" style="width:460px;max-width:calc(100vw - 32px);border-radius:12px;border:1px solid #303641;background:#1D2129;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+<div style="padding:16px 18px"><h2 id="dlg-imp-t" style="margin:0 0 6px;font-size:15px">{{dImp.title}}</h2><p id="dlg-imp-d" style="margin:0;color:#C5CAD3;font-size:12.5px">{{dImp.body}}</p></div>
+<div style="padding:12px 18px;border-top:1px solid #262B35;display:flex;justify-content:flex-end;gap:8px"><button class="btn" ref="{{dlgFirst}}" onClick="{{closeDlg}}">Cancel</button><button class="btn pri" onClick="{{confirmImport}}">Replace cues</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{dTr}}"><div onClick="{{closeDlg}}" onKeyDown="{{dlgKey}}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);display:flex;align-items:center;justify-content:center;z-index:60">
+<div role="dialog" aria-modal="true" aria-labelledby="dlg-tr-t" onClick="{{stop}}" style="width:500px;max-width:calc(100vw - 32px);border-radius:12px;border:1px solid #303641;background:#1D2129;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div><h2 id="dlg-tr-t" style="margin:0 0 4px;font-size:15px">Translate subtitles</h2><span class="lbl">Cue times and speakers are shared; only the target track’s text changes.</span></div>
+<div style="display:flex;flex-direction:column;gap:5px"><span class="lbl" id="tr-from">From</span><div role="radiogroup" aria-labelledby="tr-from" style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{dTr.from}}" as="o" hint-placeholder-count="2"><button class="chip" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height:28px">{{o.n}}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><span class="lbl" id="tr-to">Into</span><div role="radiogroup" aria-labelledby="tr-to" style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{dTr.to}}" as="o" hint-placeholder-count="2"><button class="chip" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height:28px">{{o.n}}<span style="opacity:.8">· {{o.meta}}</span></button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><span class="lbl" id="tr-scope">Which cues</span><div role="radiogroup" aria-labelledby="tr-scope" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><sc-for list="{{dTr.scopes}}" as="o" hint-placeholder-count="2"><button class="chip" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height:28px">{{o.n}}</button></sc-for></div></div>
+<div style="display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#C5CAD3;padding:8px 10px;border:1px solid #303641;border-radius:8px;background:#171A21"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px;color:#F5A524"><path d="{{ic.info}}"></path></svg><span>Model: Qwen2.5 7B · local via Ollama. Simulated here: the prototype uses stored sample translations, so cues whose text you rewrote stay “Not translated”.</span></div>
+</div>
+<div style="padding:12px 18px;border-top:1px solid #262B35;display:flex;justify-content:flex-end;gap:8px"><button class="btn" ref="{{dlgFirst}}" onClick="{{closeDlg}}">Cancel</button><button class="btn pri" onClick="{{dTr.run}}" disabled="{{dTr.dis}}">{{dTr.btn}}</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:70;max-width:min(680px,calc(100vw - 40px))"><span>{{toast.m}}</span><sc-if value="{{toast.undo}}"><button onClick="{{undo}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer;padding:4px 2px">Undo</button></sc-if><sc-if value="{{toast.link}}"><a href="Main.dc.html" style="color:#5B4BD6;font-weight:700;white-space:nowrap">Open editor</a></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const SUBS=[[0,4,'Alex',"Hi! Today we're learning how Apache Kafka works."],[4,8,'Mia','What exactly is Apache Kafka?'],[8,12,'Alex',"It's a distributed event streaming platform."],[12,18,'Alex','Imagine dozens of apps sending data at once.'],[18,24,'Mia','That sounds like a lot of traffic to manage.'],[24,30,'Alex','Producers write events into topics.'],[30,36,'Alex','Brokers store them in ordered partitions.'],[36,43,'Alex','Consumers read messages at their own pace.'],[43,50,'Mia','So nothing is lost if a consumer is slow?'],[50,55,'Alex','Exactly — Kafka keeps a durable log.'],[55,60,'Mia','Producers, topics, consumers. Got it!']];
+const KM=['សួស្តី! ថ្ងៃនេះយើងរៀនពីរបៀបដែល Apache Kafka ដំណើរការ។','តើ Apache Kafka ជាអ្វី?','វាជាវេទិកាចាក់ផ្សាយព្រឹត្តិការណ៍ដែលចែកចាយ។','ស្រមៃមើលកម្មវិធីរាប់សិបផ្ញើទិន្នន័យក្នុងពេលតែមួយ។','ស្តាប់ទៅដូចជាចរាចរណ៍ច្រើនណាស់។','Producer សរសេរព្រឹត្តិការណ៍ចូលក្នុង topic។','Broker រក្សាទុកពួកវាក្នុង partition តាមលំដាប់។','Consumer អានសារតាមល្បឿនរបស់ខ្លួន។','ដូច្នេះគ្មានអ្វីបាត់ទេ ប្រសិនបើ consumer យឺត?','ត្រឹមត្រូវ — Kafka រក្សា log ជាប់លាប់។','Producer, topic, consumer។ យល់ហើយ!'];
+const KO=['안녕하세요! 오늘은 Apache Kafka의 작동 방식을 배워요.','Apache Kafka가 정확히 뭐예요?','분산 이벤트 스트리밍 플랫폼이에요.','수십 개의 앱이 동시에 데이터를 보낸다고 상상해 보세요.','관리할 트래픽이 정말 많겠네요.','프로듀서는 이벤트를 토픽에 기록해요.','브로커는 순서가 있는 파티션에 저장해요.','컨슈머는 자기 속도로 메시지를 읽어요.','그럼 컨슈머가 느려도 잃어버리는 게 없나요?','맞아요 — Kafka는 내구성 있는 로그를 유지해요.','프로듀서, 토픽, 컨슈머. 알겠어요!'];
+const DICT=SUBS.map((s,i)=>({en:s[3],km:KM[i],ko:KO[i]}));
+const LG={en:{n:'English',nat:'English',cps:17,cpl:42,font:''},km:{n:'Khmer',nat:'ខ្មែរ',cps:15,cpl:38,font:'Noto Sans Khmer'},ko:{n:'Korean',nat:'한국어',cps:12,cpl:16,font:'Noto Sans KR'}};
+const LORD=['en','km','ko'];
+const WHO_C={Alex:'#9DB8FF',Mia:'#7FE3D8','Teacher Kim':'#F5B84A',Sophea:'#F0A6CA',Narrator:'#C5CAD3'};
+const IC={play:'M7 4v16l13-8z',pause:'M7 5h3v14H7zM14 5h3v14h-3z',stop:'M6 6h12v12H6z',scissors:'M6 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12',trimS:'M4 12h12M12 8l4 4-4 4M20 4v16',trimE:'M20 12H8M12 8l-4 4 4 4M4 4v16',diamond:'M12 3l7 9-7 9-7-9z',sync:'M21 12a9 9 0 01-15.5 6.2M3 12a9 9 0 0115.5-6.2M21 4v5h-5M3 20v-5h5',beat:'M3 12h4l3-8 4 16 3-8h4',info:'M12 22a10 10 0 100-20 10 10 0 000 20zM12 16v-4M12 8h.01',warn:'M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01',err:'M12 22a10 10 0 100-20 10 10 0 000 20zM15 9l-6 6M9 9l6 6',ok:'M22 11.1V12a10 10 0 11-5.9-9.1M22 4L12 14l-3-3',plus:'M12 5v14M5 12h14',upload:'M12 15V3M7 8l5-5 5 5M5 21h14',download:'M12 3v12M7 10l5 5 5-5M5 21h14',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',merge:'M4 12h16M8 4l4 4 4-4M8 20l4-4 4 4',lang:'M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6',spark:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z',volX:'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',solo:'M3 18v-6a9 9 0 0118 0v6M21 19a2 2 0 01-2 2h-1v-6h3zM3 19a2 2 0 002 2h1v-6H3z',hand:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'};
+const BASE={voice:-16,music:-18,sfx:-15};
+const KIND_C={voice:'#3FB97A',music:'#5AA9E6',sfx:'#E3934B'};
+const FXDEF=[{k:'nr',n:'Noise reduction',kinds:['voice','music','sfx'],tip:'Reduces background hiss (simulated)'},{k:'norm',n:'Normalize −14 LUFS',kinds:['voice','music','sfx'],tip:'Brings this clip to −14 LUFS; the master readout updates'},{k:'duck',n:'Auto-duck under voice',kinds:['music','sfx'],tip:'Lowers this clip while a voice clip plays'},{k:'sil',n:'Remove silences',kinds:['voice'],tip:'Cuts pauses longer than 0.4 s and shortens the clip (simulated detection)'}];
+const LIB0=[['Lo-fi tech bed','Music',60],['Upbeat corporate','Music',134],['Calm piano loop','Music',45],['Whoosh','SFX',1],['Pop','SFX',0.8],['Ding','SFX',0.8],['Keyboard typing','SFX',4],['Office room tone','Ambience',30],['Server room hum','Ambience',20]];
+const TT=[['title','Title card','How Apache Kafka Works'],['lower','Lower third','Alex'],['chapter','Chapter title','02 · The problem'],['bubble','Speech bubble','Got it!'],['callout','Callout','Broker'],['kinetic','Kinetic words','Produce · Store · Consume']];
+let NID=0;const nid=p=>p+(++NID);
+const pad=(n,w)=>String(n).padStart(w||2,'0');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,fl1=v=>Math.floor(v*10+1e-6)/10;
+const msOf=t=>Math.max(0,Math.round((+t||0)*1000));
+const fmtS=t=>{const x=msOf(t);return pad(Math.floor(x/3600000))+':'+pad(Math.floor(x/60000)%60)+':'+pad(Math.floor(x/1000)%60)+','+pad(x%1000,3);};
+const fmtV=t=>fmtS(t).replace(',','.');
+const fmtT=t=>{const x=msOf(t);return pad(Math.floor(x/60000))+':'+pad(Math.floor(x/1000)%60)+'.'+pad(x%1000,3);};
+const fmtTc=t=>fmtT(t).slice(0,8);
+const fmtDur=d=>d<10?d.toFixed(1)+' s':Math.floor(d/60)+':'+pad(Math.round(d%60));
+const sgn=v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(1);
+const dbL=v=>(v<0?'−':v>0?'+':'')+Math.abs(v)+' dB';
+const parseT=v=>{const x=String(v==null?'':v).trim();let m=x.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.](\d{1,3}))?$/);if(m){if(+m[3]>59||(m[1]!=null&&+m[2]>59))return null;return (+(m[1]||0))*3600+(+m[2])*60+(+m[3])+(m[4]?+('0.'+m[4]):0);}m=x.match(/^(\d+(?:\.\d+)?)\s*s?$/);return m?+m[1]:null;};
+const SEG={};const hasSeg=typeof Intl!=='undefined'&&!!Intl.Segmenter;
+const seg=(lang,g)=>{const k=g+lang;if(!SEG[k])SEG[k]=new Intl.Segmenter(lang,{granularity:g});return SEG[k];};
+const segW=(txt,lang)=>{const s=String(txt||'');if(hasSeg){try{return Array.from(seg(lang,'word').segment(s),x=>({t:x.segment,w:!!x.isWordLike}));}catch(e){}}return s.split(/(\s+)/).filter(Boolean).map(x=>({t:x,w:/\S/.test(x)}));};
+const glen=(txt,lang)=>{const s=String(txt||'').trim();if(!s)return 0;if(hasSeg){try{let n=0;for(const _ of seg(lang,'grapheme').segment(s))n++;return n;}catch(e){}}return Array.from(s).length;};
+const mt=(txt,from,to)=>{const x=String(txt||'').trim();const row=DICT.find(r=>r[from]===x);return row?row[to]:null;};
+const splitText=(txt,lang,r)=>{const s=String(txt||'').trim();if(!s)return ['',''];const toks=segW(s,lang);const target=r*s.length;let acc=0,best=-1,bd=1e9;for(let i=0;i<toks.length-1;i++){acc+=toks[i].t.length;const d=Math.abs(acc-target);if(d<bd){bd=d;best=i;}}if(best<0)return [s,''];return [toks.slice(0,best+1).map(x=>x.t).join('').trim(),toks.slice(best+1).map(x=>x.t).join('').trim()];};
+const parseSubs=txt=>{const out=[];String(txt||'').replace(/\r/g,'').split(/\n{2,}/).forEach(b=>{const m=b.match(/((?:\d+:)?\d{1,2}:\d{1,2}[,.]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{1,2}[,.]\d{1,3})[^\n]*\n([\s\S]+)/);if(!m)return;const a=parseT(m[1]),z=parseT(m[2]);if(a==null||z==null)return;let body=m[3].trim();let who='—';const v=body.match(/^<v(?:\.[^ >]*)?\s+([^>]+)>/);if(v)who=v[1].trim();body=body.replace(/<[^>]+>/g,'').replace(/\n+/g,' ').trim();if(body)out.push({start:a,end:z,who,text:body});});return out;};
+const validate=(cues,drafts)=>cues.map((c,i)=>{const e={a:null,b:null};const da=drafts[c.id+'a'],db=drafts[c.id+'b'];
+if(da!=null&&parseT(da)==null)e.a='Start “'+da+'” isn’t a time. Use mm:ss.mmm, e.g. 00:04.500.';
+if(db!=null&&parseT(db)==null)e.b='End “'+db+'” isn’t a time. Use mm:ss.mmm, e.g. 00:08.000.';
+if(!e.a&&c.start>=60)e.a='Starts after the video ends (01:00.000).';
+if(!e.b&&c.end<=c.start)e.b='End must be after the start ('+fmtT(c.start)+').';
+if(!e.b&&c.end>60.0005)e.b='Ends after the video (01:00.000).';
+const p=cues[i-1];if(!e.a&&p&&c.start<p.end-0.0005)e.a='Overlaps cue '+pad(i)+', which ends at '+fmtT(p.end)+'.';
+return e;});
+const countEdits=cues=>{let n=Math.abs(cues.length-SUBS.length);cues.forEach((c,i)=>{const x=SUBS[i];if(x&&(Math.abs(c.start-x[0])>0.0005||Math.abs(c.end-x[1])>0.0005||(c.text.en||'')!==x[3]||c.who!==x[2]))n++;});return n;};
+const mkCues=()=>SUBS.map((s,i)=>({id:nid('q'),start:s[0],end:s[1],who:s[2],text:{en:s[3],km:KM[i],ko:i<8?KO[i]:''},tf:{km:s[3],ko:i<8?s[3]:''}}));
+const mkClip=(s,d,n,kind,o)=>Object.assign({id:nid('c'),s,d,src:d,off:0,n,fi:0,fo:0,sp:1,silCut:0,fx:{nr:kind==='voice',norm:kind!=='sfx',duck:kind==='music',sil:false}},o||{});
+const mkTracks=()=>{const vo=w=>SUBS.filter(s=>s[2]===w).map((s,i)=>mkClip(r2(s[0]+.15),r2(s[1]-s[0]-.5),w+' '+pad(i+1),'voice'));
+return [{id:'tvo',n:'Voiceover · Alex',kind:'voice',c:'#3FB97A',vol:0,pan:0,mute:false,solo:false,clips:vo('Alex')},{id:'tvm',n:'Voiceover · Mia',kind:'voice',c:'#5FD39A',vol:-1,pan:10,mute:false,solo:false,clips:vo('Mia')},{id:'tmu',n:'Music',kind:'music',c:'#5AA9E6',vol:-14,pan:0,mute:false,solo:false,clips:[mkClip(0,60,'Lo-fi tech bed','music',{fi:2,fo:3})]},{id:'tsf',n:'Sound effects',kind:'sfx',c:'#E3934B',vol:-6,pan:-20,mute:false,solo:false,clips:[[12,1,'Whoosh'],[24.2,.8,'Pop'],[36,.8,'Ding'],[50,1,'Whoosh']].map(x=>mkClip(x[0],x[1],x[2],'sfx'))}];};
+const mkKfs=()=>[[0,-3],[12,-3],[12.5,-8],[36,-8],[36.5,-3],[60,-3]].map(x=>({id:nid('k'),t:x[0],g:x[1]}));
+const clen=c=>Math.max(0.2,c.d/c.sp);
+const isOff=(tr,tracks)=>tr.mute||(tracks.some(x=>x.solo)&&!tr.solo);
+const envAt=(kfs,t)=>{if(!kfs.length)return 0;const k=kfs.slice().sort((a,b)=>a.t-b.t);if(t<=k[0].t)return k[0].g;for(let i=1;i<k.length;i++)if(t<=k[i].t){const a=k[i-1],b=k[i];return b.t===a.t?b.g:a.g+(b.g-a.g)*(t-a.t)/(b.t-a.t);}return k[k.length-1].g;};
+const envAvg=(kfs,s,e)=>{let n=0,acc=0;for(let x=s;x<e;x+=0.5){acc+=Math.pow(10,envAt(kfs,x)/10);n++;}return n?10*Math.log10(acc/n):0;};
+const gy=g=>15+clamp(-g,0,24)/24*70;
+const rawLoud=(tracks,kfs)=>{let E=0;tracks.forEach(tr=>{if(isOff(tr,tracks))return;tr.clips.forEach(c=>{const len=Math.min(clen(c),Math.max(0,60-c.s));if(len<=0)return;let L=(c.fx.norm?-14:BASE[tr.kind])+tr.vol;if(tr.id==='tmu')L+=envAvg(kfs,c.s,c.s+len);if(c.fx.duck&&tr.kind!=='voice')L-=2;const fade=Math.min(.9,(c.fi+c.fo)/2/len);E+=len*(1-fade)/60*Math.pow(10,L/10);});});return E>0?10*Math.log10(E):null;};
+const CREST={voice:13,music:11,sfx:15};
+const rawPeak=(tracks,kfs)=>{let P=null;const gmax=kfs.length?Math.max.apply(null,kfs.map(k=>k.g)):0;tracks.forEach(tr=>{if(isOff(tr,tracks))return;tr.clips.forEach(c=>{if(c.s>=60)return;const p=(c.fx.norm?-14:BASE[tr.kind])+tr.vol+CREST[tr.kind]+(tr.id==='tmu'?gmax:0);if(P==null||p>P)P=p;});});return P;};
+const CAL=-14-rawLoud(mkTracks(),mkKfs());const CALP=-1-rawPeak(mkTracks(),mkKfs());
+const bubblePath=side=>side==='left'?'M18 4H182Q196 4 196 18V62Q196 76 182 76H80L34 106L52 76H18Q4 76 4 62V18Q4 4 18 4Z':'M18 4H182Q196 4 196 18V62Q196 76 182 76H150L166 106L122 76H18Q4 76 4 62V18Q4 4 18 4Z';
+class Component extends DCLogic {
+constructor(p){super(p);const tracks=mkTracks();
+this.state={tab:'subs',t:31.2,playing:false,
+tracks,sel:tracks[2].clips[0].id,kfs:mkKfs(),selKf:null,beats:null,beatRun:false,
+lib:LIB0.map(x=>({id:nid('l'),n:x[0],cat:x[1],dur:x[2]})),libQ:'',libCat:'All',prev:null,prevT:0,
+cues:mkCues(),langs:['en','km','ko'],act:'en',src:'en',drafts:{},follow:true,
+dlg:null,trf:{from:'en',to:'ko',scope:'missing'},trRun:false,auto:'idle',
+st:{font:'Inter',size:2.4,weight:600,lh:1.3,ls:0,color:'#FFFFFF',align:'center',outline:false,shadow:true,bg:true,bubble:false,anim:'Word highlight (karaoke)',pos:'bottom',margin:6,safe:false,dual:false},tpl:'Clean',
+panel:'style',ttSel:null,ttText:TT.reduce((o,x)=>{o[x[0]]=x[2];return o;},{}),ttTail:'right',added:[],toast:null};
+this.rowEls={};this.txtEls={};this.tabEls={};this.urls={};
+this.onMove=this.onMove.bind(this);this.onUp=this.onUp.bind(this);}
+componentDidMount(){this.iv=setInterval(()=>this.tick(),100);}
+componentWillUnmount(){clearInterval(this.iv);clearTimeout(this.tt);clearTimeout(this.autoT);clearTimeout(this.trT);clearTimeout(this.beatT);this.onUp();this.stopAudio();}
+componentDidUpdate(){const s=this.state;if(s.tab==='subs'&&s.follow&&this.curId&&this.curId!==this.lastCur)this.scrollRow(this.curId);this.lastCur=this.curId;if(this.focusId){const el=this.txtEls[this.focusId];this.focusId=null;if(el&&el.focus)try{el.focus();}catch(e){}}}
+tick(){const s=this.state;const p={};if(s.playing){let t=r2(s.t+.1);if(t>=60)t=0;p.t=t;}if(s.prev){const it=s.lib.find(x=>x.id===s.prev);const lim=it?Math.min(it.dur,8):0;const v=r1(s.prevT+.1);if(!it||v>=lim){p.prev=null;p.prevT=0;this.stopAudio();}else p.prevT=v;}if(Object.keys(p).length)this.setState(p);}
+scrollRow(id){const el=this.rowEls[id],sc=this.tblEl;if(!el||!sc)return;const top=el.offsetTop,bot=top+el.offsetHeight;if(top<sc.scrollTop||bot>sc.scrollTop+sc.clientHeight)sc.scrollTop=Math.max(0,top-Math.round(sc.clientHeight/3));}
+toast(m,undo,link){clearTimeout(this.tt);this.undoSnap=undo||null;this.setState({toast:{m,undo:!!undo,link:!!link}});this.tt=setTimeout(()=>{this.undoSnap=null;this.setState({toast:null});},undo||link?6500:3500);}
+doUndo(){const u=this.undoSnap;if(!u)return;this.undoSnap=null;clearTimeout(this.tt);this.setState(Object.assign({},u,{toast:null}));this.toast('Undone');}
+snapSubs(){const s=this.state;return {cues:s.cues,langs:s.langs,src:s.src,act:s.act,drafts:s.drafts};}
+snapAudio(){const s=this.state;return {tracks:s.tracks,kfs:s.kfs,sel:s.sel,selKf:s.selKf};}
+/* ---------- audio ---------- */
+findClip(id,st){const s=st||this.state;for(const tr of s.tracks){const c=tr.clips.find(x=>x.id===id);if(c)return {tr,c};}return null;}
+updClip(id,fn){this.setState({tracks:this.state.tracks.map(tr=>tr.clips.some(c=>c.id===id)?Object.assign({},tr,{clips:tr.clips.map(c=>c.id===id?fn(Object.assign({},c,{fx:Object.assign({},c.fx)})):c)}):tr)});}
+TK(id,p){this.setState({tracks:this.state.tracks.map(x=>x.id===id?Object.assign({},x,p):x)});}
+clampFades(c){const len=clen(c);let fi=Math.max(0,c.fi),fo=Math.max(0,c.fo);if(fi+fo>len){const k=len/(fi+fo);fi=fl1(fi*k);fo=fl1(fo*k);}c.fi=fi;c.fo=fo;return c;}
+inside(c,t){return t>c.s+0.05&&t<c.s+clen(c)-0.05;}
+splitSel(){const s=this.state;const f=this.findClip(s.sel);if(!f)return;const {tr,c}=f;const t=s.t;if(!this.inside(c,t)){this.toast('Move the playhead inside “'+c.n+'” to split it');return;}
+const snap=this.snapAudio();const dl=r3((t-c.s)*c.sp);const base=c.n.replace(/ \(\d+\)$/,'');const cnt=tr.clips.filter(x=>x.n.replace(/ \(\d+\)$/,'')===base).length;
+const a=this.clampFades(Object.assign({},c,{fx:Object.assign({},c.fx),d:dl,fo:0,silCut:0}));
+const b=this.clampFades(Object.assign({},c,{fx:Object.assign({},c.fx),id:nid('c'),s:r3(t),d:r3(c.d-dl),off:r3(c.off+dl),fi:0,silCut:0,n:base+' ('+(cnt+1)+')'}));
+this.setState({tracks:s.tracks.map(x=>x.id===tr.id?Object.assign({},x,{clips:x.clips.reduce((o,q)=>o.concat(q.id===c.id?[a,b]:[q]),[])}):x),sel:a.id,selKf:null});
+this.toast('Split “'+c.n+'” at '+fmtTc(t)+' into two clips',snap);}
+trimTo(side){const s=this.state;const f=this.findClip(s.sel);if(!f)return;const c=f.c,t=s.t;if(!this.inside(c,t)){this.toast('Move the playhead inside “'+c.n+'” to trim it');return;}const snap=this.snapAudio();const dt=t-c.s;
+if(side==='start')this.updClip(c.id,x=>this.clampFades(Object.assign(x,{s:r3(t),off:r3(x.off+dt*x.sp),d:r3(x.d-dt*x.sp)})));else this.updClip(c.id,x=>this.clampFades(Object.assign(x,{d:r3(dt*x.sp)})));
+this.toast('Trimmed the '+side+' of “'+c.n+'” to '+fmtTc(t),snap);}
+trimBy(id,side,dt,orig){const o=orig||(this.findClip(id)||{}).c;if(!o)return;this.updClip(id,x=>{if(side==='L'){const lo=Math.max(-o.off/o.sp,-o.s),hi=(o.d-0.2*o.sp)/o.sp;const d=clamp(dt,lo,hi);return this.clampFades(Object.assign(x,{s:r3(o.s+d),off:r3(o.off+d*o.sp),d:r3(o.d-d*o.sp)}));}return this.clampFades(Object.assign(x,{d:r3(clamp(o.d+dt*o.sp,0.2*o.sp,o.src-o.off))}));});}
+trimKey(c,side,e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();this.trimBy(c.id,side,(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:0.1));}
+clipKey(c,e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const d=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:0.1);this.updClip(c.id,x=>Object.assign(x,{s:r2(clamp(x.s+d,0,59.8))}));}
+setFade(id,k,v){this.updClip(id,x=>{const other=k==='fi'?x.fo:x.fi;x[k]=clamp(+v||0,0,Math.min(5,fl1(clen(x)-other)));return x;});}
+setSpeed(id,v){this.updClip(id,x=>this.clampFades(Object.assign(x,{sp:clamp(+v||1,0.5,2)})));}
+tgFx(id,k){const f=this.findClip(id);if(!f)return;const c=f.c;const on=!c.fx[k];
+if(k==='sil'){if(on){const cut=r1(clamp(c.d*0.12,0.1,1.2));this.updClip(id,x=>{x.fx.sil=true;x.silCut=cut;x.d=r3(x.d-cut);x.src=r3(x.src-cut);return this.clampFades(x);});this.toast('Removed 2 pauses over 0.4 s from “'+c.n+'” · clip '+cut.toFixed(1)+' s shorter (simulated detection)');}
+else{const cut=c.silCut||0;this.updClip(id,x=>{x.fx.sil=false;x.d=r3(x.d+cut);x.src=r3(x.src+cut);x.silCut=0;return x;});this.toast(cut?'Pauses restored in “'+c.n+'”':'Silence removal turned off');}return;}
+this.updClip(id,x=>{x.fx[k]=on;return x;});if(k==='nr')this.toast('Noise reduction '+(on?'on':'off')+' for “'+c.n+'” (simulated)');}
+addKf(){const s=this.state;if(!s.tracks.some(x=>x.id==='tmu')){this.toast('There is no music track to add a keyframe to');return;}const t=r2(s.t);const near=s.kfs.find(k=>Math.abs(k.t-t)<0.15);if(near){this.setState({selKf:near.id});this.toast('A keyframe already exists at '+fmtTc(near.t)+' — select it and use ↑/↓ to change its level');return;}
+const snap=this.snapAudio();const k={id:nid('k'),t,g:r1(envAt(s.kfs,t))};this.setState({kfs:s.kfs.concat([k]).sort((a,b)=>a.t-b.t),selKf:k.id});this.toast('Volume keyframe added at '+fmtTc(t)+' on Music · drag it or use ↑/↓ to change the level',snap);}
+setKf(id,p){this.setState({kfs:this.state.kfs.map(k=>k.id===id?Object.assign({},k,p):k).sort((a,b)=>a.t-b.t)});}
+kfKey(k,e){const ks=this.state.kfs;const i=ks.findIndex(x=>x.id===k.id);const lo=i>0?ks[i-1].t+0.05:0,hi=i>=0&&i<ks.length-1?ks[i+1].t-0.05:60;const step=e.shiftKey?3:1;
+if(e.key==='ArrowUp'){e.preventDefault();this.setKf(k.id,{g:Math.min(0,k.g+step)});}else if(e.key==='ArrowDown'){e.preventDefault();this.setKf(k.id,{g:Math.max(-24,k.g-step)});}
+else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();this.setKf(k.id,{t:r2(clamp(k.t+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:0.1),lo,hi))});}
+else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();const snap=this.snapAudio();this.setState({kfs:ks.filter(x=>x.id!==k.id),selKf:null});this.toast('Keyframe at '+fmtTc(k.t)+' deleted',snap);}}
+detectBeats(){const s=this.state;if(s.beatRun)return;if(s.beats){this.setState({beats:null});this.toast('Beat markers cleared');return;}this.setState({beatRun:true});clearTimeout(this.beatT);this.beatT=setTimeout(()=>{const step=240/118;const b=[];for(let x=0.25;x<60;x+=step)b.push(r2(x));this.setState({beats:b,beatRun:false});this.toast('118 BPM · '+b.length+' bar markers added from “Lo-fi tech bed” (simulated analysis)');},900);}
+libAdd(it,at,prefId){const s=this.state;at=r2(at);if(at>59.5){this.toast('Move the playhead before 00:59.5 to add a sound');return;}
+const kind=it.cat==='Music'||(it.cat==='Imported'&&it.dur>10)?'music':'sfx';const len=r3(Math.min(it.dur,60-at));
+const free=tr=>tr.kind===kind&&!tr.clips.some(c=>at<c.s+clen(c)-0.01&&at+len>c.s+0.01);
+let tracks=s.tracks.slice();let tr=(prefId&&tracks.find(x=>x.id===prefId&&free(x)))||tracks.find(free);
+if(!tr){const same=tracks.filter(x=>x.kind===kind).length;tr={id:nid('t'),n:(kind==='music'?'Music ':'Sound effects ')+(same+1),kind,c:KIND_C[kind],vol:kind==='music'?-14:-6,pan:0,mute:false,solo:false,clips:[]};tracks.push(tr);}
+const fade=kind==='music'&&len>4?1:0;const c=mkClip(at,len,it.n,kind,{src:it.dur,fi:fade,fo:fade});const snap=this.snapAudio();const tid=tr.id;
+tracks=tracks.map(x=>x.id===tid?Object.assign({},x,{clips:x.clips.concat([c]).sort((a,b)=>a.s-b.s)}):x);
+this.setState({tracks,sel:c.id,selKf:null});this.toast('Added “'+it.n+'” to '+tr.n+' at '+fmtTc(at),snap);}
+libPrev(it){const s=this.state;this.stopAudio();if(s.prev===it.id){this.setState({prev:null,prevT:0});return;}const url=this.urls[it.id];if(url&&typeof Audio!=='undefined'){try{this.au=new Audio(url);const pr=this.au.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}this.setState({prev:it.id,prevT:0});}
+stopAudio(){if(this.au){try{this.au.pause();}catch(e){}this.au=null;}}
+libImport(e){const inp=e&&e.target;const f=inp&&inp.files&&inp.files[0];if(!f)return;const id=nid('l');let url=null;try{url=URL.createObjectURL(f);}catch(x){}if(url)this.urls[id]=url;
+const it={id,n:String(f.name).replace(/\.[^.]+$/,'')||f.name,file:f.name,cat:'Imported',dur:5};this.setState({lib:[it].concat(this.state.lib),libCat:'All',libQ:''});try{inp.value='';}catch(x){}
+if(url&&typeof Audio!=='undefined'){try{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0)this.setState({lib:this.state.lib.map(x=>x.id===id?Object.assign({},x,{dur:r1(a.duration)}):x)});};a.src=url;}catch(x){}}
+this.toast('Imported “'+f.name+'” into the library · preview it or Add it at the playhead');}
+startDrag(e,kind,data){if(!e||e.button)return;const el=(data&&data.el)||this.ruler;const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():{left:0,width:800};this.drag={kind,data:data||{},x0:e.clientX,y0:e.clientY,r,moved:false,snap:this.snapAudio()};if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('mousemove',this.onMove);window.addEventListener('mouseup',this.onUp);}}
+onMove(e){const d=this.drag;if(!d)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0;if(!d.moved&&d.kind!=='scrub'&&Math.abs(dx)<3&&Math.abs(dy)<3)return;d.moved=true;const W=d.r.width||800;const dt=dx/W*60;
+if(d.kind==='scrub')this.setState({t:r2(clamp((e.clientX-d.r.left)/W*60,0,60))});
+else if(d.kind==='move'){const o=d.data.o;this.updClip(o.id,x=>Object.assign(x,{s:r2(clamp(o.s+dt,0,59.8))}));}
+else if(d.kind==='trimL'||d.kind==='trimR')this.trimBy(d.data.o.id,d.kind==='trimL'?'L':'R',dt,d.data.o);
+else if(d.kind==='kf'){const o=d.data.o;const ks=this.state.kfs;const i=ks.findIndex(k=>k.id===o.id);const lo=i>0?ks[i-1].t+0.05:0,hi=i>=0&&i<ks.length-1?ks[i+1].t-0.05:60;this.setKf(o.id,{t:r2(clamp(o.t+dt,lo,hi)),g:r1(clamp(o.g-dy/74*100/70*24,-24,0))});}}
+onUp(){if(typeof window!=='undefined'&&window.removeEventListener){window.removeEventListener('mousemove',this.onMove);window.removeEventListener('mouseup',this.onUp);}const d=this.drag;this.drag=null;if(d&&d.moved&&d.kind!=='scrub')this.toast(d.kind==='move'?'Clip moved':d.kind==='kf'?'Keyframe moved':'Clip trimmed',d.snap);}
+seekAt(e,el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;if(!r||!r.width)return;this.setState({t:r2(clamp((e.clientX-r.left)/r.width*60,0,60))});}
+/* ---------- subtitles ---------- */
+cueMap(fn){this.setState({cues:this.state.cues.map(fn)});}
+setTime(id,k,v){const drafts=Object.assign({},this.state.drafts,{[id+k]:v});const x=parseT(v);if(x==null){this.setState({drafts});return;}this.setState({drafts,cues:this.state.cues.map(q=>q.id===id?Object.assign({},q,{[k==='a'?'start':'end']:r3(x)}):q)});}
+blurTime(id,k){const d=Object.assign({},this.state.drafts);const raw=d[id+k];if(raw==null)return;if(parseT(raw)==null)return;delete d[id+k];this.setState({drafts:d,cues:this.state.cues.slice().sort((a,b)=>a.start-b.start||a.end-b.end)});}
+setText(id,v){const L=this.state.act,SRC=this.state.src;this.cueMap(q=>{if(q.id!==id)return q;const n=Object.assign({},q,{text:Object.assign({},q.text,{[L]:v}),tf:Object.assign({},q.tf)});if(L!==SRC)n.tf[L]=q.text[SRC]||'';return n;});}
+newCue(start,end,who){return {id:nid('q'),start:r3(start),end:r3(end),who:who||'—',text:{en:'',km:'',ko:''},tf:{}};}
+addCueObj(q,at,overlap){const s=this.state;const snap=this.snapSubs();const cues=s.cues.slice();cues.splice(at,0,q);this.focusId=q.id;this.setState({cues,t:r2(q.start+0.01)});this.toast('Cue '+pad(at+1)+' added at '+fmtT(q.start)+(overlap?' · it overlaps the next cue, adjust its times':' · type its text'),snap);}
+insertAfter(id){const s=this.state;const i=s.cues.findIndex(c=>c.id===id);if(i<0)return;const c=s.cues[i],nx=s.cues[i+1];const st=c.end;if(st>59.5){this.toast('No room after '+fmtT(c.end)+' · the video ends at 01:00');return;}let en=Math.min(60,st+2);if(nx)en=Math.min(en,nx.start);let over=false;if(en-st<0.5){en=Math.min(60,st+1.5);over=!!nx&&en>nx.start;}this.addCueObj(this.newCue(st,en,c.who),i+1,over);}
+addAtPlayhead(){const s=this.state;const t=s.t;const inI=s.cues.findIndex(c=>t>=c.start&&t<c.end);if(inI>=0){this.insertAfter(s.cues[inI].id);return;}if(t>59.5){this.toast('Move the playhead before 00:59.5 to add a cue');return;}const at=s.cues.findIndex(c=>c.start>t);const nx=at>=0?s.cues[at]:null;let en=Math.min(60,t+2);if(nx)en=Math.min(en,nx.start);if(en-t<0.5)en=Math.min(60,t+1.5);this.addCueObj(this.newCue(t,en,'—'),at<0?s.cues.length:at,!!nx&&en>nx.start);}
+splitCue(id){const s=this.state;const i=s.cues.findIndex(c=>c.id===id);if(i<0)return;const c=s.cues[i];if(c.end-c.start<0.4){this.toast('Cue '+pad(i+1)+' is too short to split');return;}const t=s.t;const at=r3(t>c.start+0.2&&t<c.end-0.2?t:(c.start+c.end)/2);const r=(at-c.start)/(c.end-c.start);const A={},B={};LORD.forEach(k=>{const p=splitText(c.text[k]||'',k,r);A[k]=p[0];B[k]=p[1];});
+const tfA={},tfB={};LORD.forEach(k=>{if(k!==s.src&&c.tf[k]){tfA[k]=c.tf[k]===c.text[s.src]?A[s.src]:'~';tfB[k]=c.tf[k]===c.text[s.src]?B[s.src]:'~';}});
+const snap=this.snapSubs();const a=Object.assign({},c,{end:at,text:A,tf:tfA});const b={id:nid('q'),start:at,end:c.end,who:c.who,text:B,tf:tfB};const cues=s.cues.slice();cues.splice(i,1,a,b);this.setState({cues});this.toast('Split cue '+pad(i+1)+' at '+fmtT(at),snap);}
+mergeCue(id){const s=this.state;const i=s.cues.findIndex(c=>c.id===id);const c=s.cues[i],n=s.cues[i+1];if(!c||!n)return;const text={},tf={};LORD.forEach(k=>{text[k]=[c.text[k],n.text[k]].map(x=>(x||'').trim()).filter(Boolean).join(' ');});LORD.forEach(k=>{if(k!==s.src&&text[k])tf[k]=(c.text[k]&&n.text[k]&&c.tf[k]===c.text[s.src]&&n.tf[k]===n.text[s.src])?text[s.src]:'~';});
+const snap=this.snapSubs();const m=Object.assign({},c,{end:Math.max(c.end,n.end),text,tf});const cues=s.cues.slice();cues.splice(i,2,m);this.setState({cues});this.toast('Merged cues '+pad(i+1)+' and '+pad(i+2),snap);}
+delCue(id){const s=this.state;const i=s.cues.findIndex(c=>c.id===id);if(i<0)return;const snap=this.snapSubs();this.setState({cues:s.cues.filter(c=>c.id!==id)});this.toast('Deleted cue '+pad(i+1),snap);}
+trCue(id){const s=this.state;const c=s.cues.find(x=>x.id===id);if(!c)return;const L=s.act,SRC=s.src;const r=mt(c.text[SRC],SRC,L);if(!r){this.toast('No sample translation for this rewritten text · type the '+LG[L].n+' yourself (the app would ask Qwen2.5 7B)');return;}const snap=this.snapSubs();this.cueMap(q=>q.id===id?Object.assign({},q,{text:Object.assign({},q.text,{[L]:r}),tf:Object.assign({},q.tf,{[L]:q.text[SRC]})}):q);this.toast('Cue translated into '+LG[L].n+' with Qwen2.5 7B (simulated)',snap);}
+trTargets(from,to,scope){const s=this.state;return s.cues.filter(c=>{const srcT=(c.text[from]||'').trim();if(!srcT)return false;if(scope==='all'||!s.langs.includes(to))return true;const cur=(c.text[to]||'').trim();return !cur||(c.tf[to]&&c.tf[to]!==(c.text[s.src]||''));}).length;}
+openTr(to){const s=this.state;const from=s.langs.includes(s.src)?s.src:s.langs[0];let tgt=to;if(!tgt||tgt===from){tgt=LORD.find(x=>x!==from&&(!s.langs.includes(x)||this.trTargets(from,x,'missing')>0))||LORD.find(x=>x!==from);}this.setState({dlg:{kind:'tr'},trf:{from,to:tgt,scope:s.langs.includes(tgt)?'missing':'all'}});}
+runTr(){const s=this.state;if(s.trRun)return;const {from,to,scope}=s.trf;const snap=this.snapSubs();this.setState({trRun:true});clearTimeout(this.trT);this.trT=setTimeout(()=>{const st=this.state;const exists=st.langs.includes(to);let ok=0,unk=0;
+const cues=st.cues.map(c=>{const srcT=(c.text[from]||'').trim();if(!srcT)return c;const cur=(c.text[to]||'').trim();const stale=cur&&c.tf[to]&&c.tf[to]!==(c.text[st.src]||'');if(exists&&scope==='missing'&&cur&&!stale)return c;const r=mt(srcT,from,to);if(!r){unk++;return exists?c:Object.assign({},c,{text:Object.assign({},c.text,{[to]:''})});}ok++;return Object.assign({},c,{text:Object.assign({},c.text,{[to]:r}),tf:Object.assign({},c.tf,{[to]:c.text[st.src]||''})});});
+const langs=LORD.filter(x=>st.langs.includes(x)||x===to);this.setState({cues,langs,act:to,trRun:false,dlg:null});
+this.toast((exists?'':'New '+LG[to].n+' track · ')+ok+' cue'+(ok===1?'':'s')+' translated with Qwen2.5 7B (simulated)'+(unk?' · '+unk+' rewritten cue'+(unk===1?'':'s')+' left “Not translated”':''),snap);},1200);}
+removeTrack(){const s=this.state;const L=s.act;if(L===s.src)return;const snap=this.snapSubs();this.setState({langs:s.langs.filter(x=>x!==L),act:s.src,cues:s.cues.map(c=>Object.assign({},c,{text:Object.assign({},c.text,{[L]:''}),tf:Object.assign({},c.tf,{[L]:''})}))});this.toast(LG[L].n+' track removed',snap);}
+openAuto(){const s=this.state;if(s.auto==='run')return;if(!s.cues.length){this.runAuto();return;}this.setState({dlg:{kind:'auto'}});}
+runAuto(){const snap=this.snapSubs();this.setState({dlg:null,auto:'run'});clearTimeout(this.autoT);this.autoT=setTimeout(()=>{const st=this.state;const cues=SUBS.map(x=>{const old=st.cues.find(c=>Math.abs(c.start-x[0])<0.05&&Math.abs(c.end-x[1])<0.05&&(c.text.en||'').trim()===x[3]);const text={en:x[3],km:'',ko:''},tf={};if(old)LORD.forEach(k=>{if(k!=='en'){text[k]=old.text[k]||'';tf[k]=old.tf[k]?x[3]:'';}});return {id:nid('q'),start:x[0],end:x[1],who:x[2],text,tf};});
+const langs=st.langs.includes('en')?st.langs:LORD.filter(x=>x==='en'||st.langs.includes(x));this.setState({cues,auto:'idle',src:'en',langs,drafts:{}});this.toast(cues.length+' cues transcribed from the voiceover with Whisper small (simulated)',snap);},1300);}
+importSrt(e){const inp=e&&e.target;const f=inp&&inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const out=parseSubs(r.result);try{inp.value='';}catch(x){}if(!out.length){this.toast('No cues found in '+f.name+' · expected SRT or WebVTT timings like 00:00:01,000 --> 00:00:03,000');return;}
+const s=this.state;const same=out.length===s.cues.length&&out.every((o,i)=>Math.abs(o.start-s.cues[i].start)<0.3&&Math.abs(o.end-s.cues[i].end)<0.3);
+if(same){const L=s.act,SRC=s.src;const snap=this.snapSubs();this.setState({cues:s.cues.map((c,i)=>{const n=Object.assign({},c,{text:Object.assign({},c.text,{[L]:out[i].text}),tf:Object.assign({},c.tf)});if(L!==SRC)n.tf[L]=c.text[SRC]||'';return n;})});this.toast('Imported '+out.length+' cues from '+f.name+' into the '+LG[L].n+' track',snap);}
+else this.setState({dlg:{kind:'imp',name:f.name,list:out}});};r.readAsText(f);}
+confirmImport(){const s=this.state;const d=s.dlg;if(!d||!d.list)return;const L=s.act;const snap=this.snapSubs();const cues=d.list.map(o=>{const q=this.newCue(o.start,o.end,o.who);q.text[L]=o.text;return q;});this.setState({cues,src:L,dlg:null,drafts:{}});this.toast('Replaced the cues with '+cues.length+' from '+d.name+(L!==s.src?' · '+LG[L].n+' is now the source track':''),snap);}
+exportSub(kind){const s=this.state;const L=s.act;if(!s.cues.length){this.toast('There are no cues to export');return;}const V=validate(s.cues,s.drafts);const bad=V.findIndex(e=>e.a||e.b);if(bad>=0){this.toast('Fix the time in cue '+pad(bad+1)+' before exporting');this.scrollRow(s.cues[bad].id);return;}
+const rows=s.cues.filter(c=>(c.text[L]||'').trim());const skipped=s.cues.length-rows.length;if(!rows.length){this.toast('The '+LG[L].n+' track is empty · translate it first');return;}
+const body=rows.map((c,i)=>(i+1)+'\n'+(kind==='srt'?fmtS(c.start)+' --> '+fmtS(c.end):fmtV(c.start)+' --> '+fmtV(c.end))+'\n'+(kind==='vtt'&&c.who&&c.who!=='—'?'<v '+c.who+'>':'')+c.text[L].trim()).join('\n\n')+'\n';
+const name='kafka.'+L+'.'+kind;const text=kind==='vtt'?'WEBVTT\nKind: subtitles\nLanguage: '+L+'\n\n'+body:'\ufeff'+body;
+this.download(name,text,kind==='vtt'?'text/vtt':'application/x-subrip');this.toast('Downloaded '+name+' · '+rows.length+' cues'+(skipped?' ('+skipped+' not translated, left out)':''));}
+download(name,text,type){try{const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;if(document.body&&document.body.appendChild)document.body.appendChild(a);a.click();if(a.remove)a.remove();setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(e){}},4000);}catch(e){}}
+ST(p){this.setState({st:Object.assign({},this.state.st,p),tpl:'Custom'});}
+/* ---------- render ---------- */
+renderVals(){const s=this.state;const t=s.t;
+const TABS=[['audio','Audio editor'],['subs','Text & subtitles']];
+const tabs=TABS.map(([id,n])=>({id:'tab-'+id,panel:'p-'+id,n,on:s.tab===id,ti:s.tab===id?0:-1,fg:s.tab===id?'#F1F3F5':'#8B93A1',line:s.tab===id?'#7C6CF2':'transparent',pick:()=>this.setState({tab:id}),setEl:el=>{if(el)this.tabEls[id]=el;}}));
+const tabKey=e=>{const ids=TABS.map(x=>x[0]);const i=ids.indexOf(s.tab);let j=-1;if(e.key==='ArrowRight')j=(i+1)%ids.length;else if(e.key==='ArrowLeft')j=(i-1+ids.length)%ids.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=ids.length-1;if(j<0)return;e.preventDefault();this.setState({tab:ids[j]});const el=this.tabEls[ids[j]];if(el&&el.focus)try{el.focus();}catch(x){}};
+const onKey=e=>{const tg=e.target||{};const tag=String(tg.tagName||'').toUpperCase();if(e.key==='Escape'&&this.state.dlg){this.setState({dlg:null});return;}if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||tg.isContentEditable)return;if(e.ctrlKey||e.metaKey||e.altKey||this.state.dlg)return;
+if(e.key===' '&&tag!=='BUTTON'&&tag!=='A'){e.preventDefault();this.setState({playing:!this.state.playing});}else if((e.key==='s'||e.key==='S')&&this.state.tab==='audio')this.splitSel();else if((e.key==='k'||e.key==='K')&&this.state.tab==='audio')this.addKf();};
+const dlgO=s.dlg;
+const common={tabs,tabKey,onKey,tAudio:s.tab==='audio',tSubs:s.tab==='subs',tc:fmtTc(t),tNow:r1(t),play:()=>this.setState({playing:!s.playing}),playIc:s.playing?IC.pause:IC.play,playLabel:s.playing?'Pause':'Play',ic:IC,
+toast:s.toast,undo:()=>this.doUndo(),stop:e=>{if(e&&e.stopPropagation)e.stopPropagation();},closeDlg:()=>this.setState({dlg:null}),dlgKey:e=>{if(e.key==='Escape'){if(e.stopPropagation)e.stopPropagation();this.setState({dlg:null});}},
+dlgFirst:el=>{if(el&&this.focusedDlg!==dlgO){this.focusedDlg=dlgO;try{el.focus();}catch(x){}}}};
+return Object.assign(common,this.audioVals(s),this.subsVals(s));}
+audioVals(s){const t=s.t;const anySolo=s.tracks.some(x=>x.solo);
+let f=this.findClip(s.sel,s);if(!f){for(const tr of s.tracks)if(tr.clips.length){f={tr,c:tr.clips[0]};break;}}
+const selId=f?f.c.id:null;const sortedK=s.kfs.slice().sort((a,b)=>a.t-b.t);
+const voiceRegs=[];s.tracks.forEach(tr=>{if(tr.kind==='voice'&&!isOff(tr,s.tracks))tr.clips.forEach(c=>voiceRegs.push({l:c.s/60*100,w:Math.min(clen(c),60-c.s)/60*100}));});
+const voiceNow=voiceRegs.some(v=>t>=v.l*0.6&&t<(v.l+v.w)*0.6);
+const tracks=s.tracks.map(tr=>{const off=isOff(tr,s.tracks);const isMu=tr.id==='tmu';const act=tr.clips.find(c=>t>=c.s&&t<c.s+clen(c));
+const lvRaw=act&&s.playing&&!off?((act.fx.norm?-14:BASE[tr.kind])+tr.vol+40)/40*100*(.75+.25*Math.abs(Math.sin(t*9+tr.vol)))*(tr.kind!=='voice'&&act.fx.duck&&voiceNow?.6:1):2;
+const duck=tr.kind!=='voice'&&tr.clips.some(c=>c.fx.duck);
+const clips=tr.clips.map(c=>{const len=clen(c);const l=c.s/60*100;const w=Math.max(0.3,Math.min(len/60*100,100-l));const on=c.id===selId;const n=Math.max(6,Math.min(180,Math.round(len*3)));const fiP=Math.min(100,c.fi/len*100),foP=Math.min(100,c.fo/len*100);
+const badges=[c.sp!==1?c.sp+'×':'',c.fx.sil?'pauses cut':''].filter(Boolean).join(' · ');
+let shade='',line='';if(c.fi>0){shade+='M0 0L'+fiP+' 0L0 100Z';line+='M0 100L'+fiP+' 0';}if(c.fo>0){shade+='M'+(100-foP)+' 0L100 0L100 100Z';line+='M'+(100-foP)+' 0L100 100';}
+return {on,l,w,label:c.n+(badges?' · '+badges:''),bd:on?'#F1F3F5':tr.c+'99',bg:on?tr.c+'55':tr.c+'26',hasFade:c.fi>0||c.fo>0,fadeShade:shade||'M0 0',fadeLine:line||'M0 0',
+wave:Array.from({length:n},(_,k)=>Math.round(15+Math.abs(Math.sin(k*1.3+c.off*3+c.src)*Math.cos(k*.29+c.src))*80)),
+aria:c.n+', '+tr.n+', '+fmtTc(c.s)+' to '+fmtTc(c.s+len),tip:c.n+' · '+fmtTc(c.s)+'–'+fmtTc(c.s+len)+' · drag to move, ←/→ to nudge',
+sel:()=>this.setState({sel:c.id,selKf:null}),down:e=>{if(e&&e.button)return;this.setState({sel:c.id,selKf:null});this.startDrag(e,'move',{o:c});},key:e=>this.clipKey(c,e)};});
+const sc=tr.clips.find(c=>c.id===selId);let trim=null;if(sc){const len=clen(sc);const l=sc.s/60*100;trim={n:sc.n,l,r:Math.min(100,l+len/60*100),downL:e=>this.startDrag(e,'trimL',{o:sc}),downR:e=>this.startDrag(e,'trimR',{o:sc}),keyL:e=>this.trimKey(sc,'L',e),keyR:e=>this.trimKey(sc,'R',e)};}
+const env=isMu&&sortedK.length?'M0 '+gy(sortedK[0].g)+sortedK.map(k=>' L'+r2(k.t/60*100)+' '+r2(gy(k.g))).join('')+' L100 '+gy(sortedK[sortedK.length-1].g):null;
+const state=tr.mute?'Muted':anySolo&&!tr.solo?'Silent · another track is soloed':tr.solo?'Solo':null;
+return {n:tr.n,short:tr.n.replace('Voiceover · ','VO · '),c:tr.c,vol:tr.vol,volL:dbL(tr.vol),pan:tr.pan,panLabel:tr.pan===0?'C':tr.pan<0?'L'+(-tr.pan):'R'+tr.pan,h:isMu?74:64,op:off?.3:1,laneBg:off?'#15171C':'transparent',lv:Math.round(clamp(lvRaw,2,100)),
+mute:tr.mute,solo:tr.solo,mTip:(tr.mute?'Unmute ':'Mute ')+tr.n,sTip:tr.solo?'Stop soloing '+tr.n:'Solo '+tr.n+' (hear only soloed tracks)',state,stateIc:tr.mute||(anySolo&&!tr.solo)?IC.volX:IC.solo,
+tgMute:()=>this.TK(tr.id,{mute:!tr.mute}),tgSolo:()=>this.TK(tr.id,{solo:!tr.solo}),setVol:e=>this.TK(tr.id,{vol:+e.target.value||0}),setPan:e=>this.TK(tr.id,{pan:+e.target.value||0}),
+clips,trim,env,ducks:duck?voiceRegs:[],
+kfs:isMu?sortedK.map(k=>({l:k.t/60*100,y:gy(k.g),cur:s.selKf===k.id?'true':null,aria:'Music volume keyframe at '+fmtTc(k.t)+', '+dbL(k.g),down:e=>{if(e&&e.button)return;this.setState({selKf:k.id});this.startDrag(e,'kf',{o:k});},key:e=>this.kfKey(k,e),focus:()=>{if(this.state.selKf!==k.id)this.setState({selKf:k.id});}})):[],
+dragOver:e=>{if(this.dragLib&&e&&e.preventDefault){e.preventDefault();try{e.dataTransfer.dropEffect='copy';}catch(x){}}},
+drop:e=>{const it=this.state.lib.find(x=>x.id===this.dragLib);this.dragLib=null;if(!it)return;if(e.preventDefault)e.preventDefault();const r=this.ruler&&this.ruler.getBoundingClientRect?this.ruler.getBoundingClientRect():null;const at=r&&r.width?clamp((e.clientX-r.left)/r.width*60,0,60):this.state.t;this.libAdd(it,at,tr.id);}};});
+// tools
+let inside=false,why='Select a clip to split or trim it';if(f){inside=this.inside(f.c,t);if(!inside)why='Playhead '+fmtTc(t)+' is outside “'+f.c.n+'” ('+fmtTc(f.c.s)+'–'+fmtTc(f.c.s+clen(f.c))+')';}
+const tools=[{n:'Split at playhead',ic:IC.scissors,act:()=>this.splitSel(),dis:!inside,tip:inside?'Split “'+f.c.n+'” at '+fmtTc(t)+' (S)':why},
+{n:'Trim start to playhead',ic:IC.trimS,act:()=>this.trimTo('start'),dis:!inside,tip:inside?'Cut the part of “'+f.c.n+'” before the playhead':why},
+{n:'Trim end to playhead',ic:IC.trimE,act:()=>this.trimTo('end'),dis:!inside,tip:inside?'Cut the part of “'+f.c.n+'” after the playhead':why},
+{n:'Add volume keyframe',ic:IC.diamond,act:()=>this.addKf(),dis:false,tip:'Add a key on the Music volume envelope at the playhead (K)'},
+{n:'Sync audio to video',ic:IC.sync,act:()=>this.toast('Voice clips already line up with the video within 40 ms · nothing changed (simulated check)'),dis:false,tip:'Check voice clips against the video by waveform (simulated)'},
+{n:s.beats?'Clear beat markers':s.beatRun?'Detecting beats…':'Detect beats',ic:IC.beat,act:()=>this.detectBeats(),dis:s.beatRun,tip:s.beats?'Remove the beat markers':'Find the beat of “Lo-fi tech bed” and mark every bar (simulated analysis)'}];
+const sk=s.kfs.find(k=>k.id===s.selKf);
+const toolNote=!f?{m:why,c:'#8B93A1',ic:IC.info}:sk?{m:'Keyframe at '+fmtTc(sk.t)+' · '+dbL(sk.g)+' · drag it, or ↑/↓ level, ←/→ move, Delete removes',c:'#C5CAD3',ic:IC.diamond}:!inside?{m:why+' · move the playhead into the clip to split or trim',c:'#C5CAD3',ic:IC.info}:{m:'Selected “'+f.c.n+'” · drag the white edges to trim, drag the clip or use ←/→ to move it'+(s.beats?' · 118 BPM, '+s.beats.length+' bar markers':''),c:'#8B93A1',ic:IC.hand};
+// clip inspector
+let clip=null;if(f){const c=f.c,tr=f.tr,len=clen(c);const fiMax=Math.max(0,Math.min(5,fl1(len-c.fo))),foMax=Math.max(0,Math.min(5,fl1(len-c.fi)));
+clip={n:c.n,info:tr.n+' · '+len.toFixed(1)+' s · '+fmtTc(c.s)+'–'+fmtTc(c.s+len),fi:c.fi,fo:c.fo,sp:c.sp,fiMax,foMax,fiL:c.fi.toFixed(1)+' s',foL:c.fo.toFixed(1)+' s',spL:c.sp+'×',
+note:'Fades are limited to this clip ('+len.toFixed(1)+' s) and drawn on it. '+(tr.kind==='voice'?'Speed changes the clip length and keeps the pitch.':'Speed changes the clip length on the timeline.'),
+warn:c.s+len>60.01?'Ends at '+fmtTc(c.s+len)+', after the video ends (01:00) · the rest is cut on export.':null,warnIc:IC.warn,
+setFi:e=>this.setFade(c.id,'fi',e.target.value),setFo:e=>this.setFade(c.id,'fo',e.target.value),setSp:e=>this.setSpeed(c.id,e.target.value),
+fx:FXDEF.filter(d=>d.kinds.includes(tr.kind)).map(d=>({n:d.n,on:!!c.fx[d.k],m:c.fx[d.k]?'✓':'○',tip:d.tip,tg:()=>this.tgFx(c.id,d.k)}))};}
+// library
+const q=s.libQ.trim().toLowerCase();const items=s.lib.filter(it=>(s.libCat==='All'||it.cat===s.libCat)&&(!q||it.n.toLowerCase().includes(q)));
+const used={};s.tracks.forEach(tr=>tr.clips.forEach(c=>{used[c.n]=1;}));
+const lib={q:s.libQ,upIc:IC.upload,setQ:e=>this.setState({libQ:e.target.value}),clearQ:()=>this.setState({libQ:'',libCat:'All'}),
+cats:['All','Music','SFX','Ambience','Imported'].map(n=>({n,on:s.libCat===n,pick:()=>this.setState({libCat:n})})),
+items:items.map(it=>{const playing=s.prev===it.id;const lim=Math.min(it.dur,8);return {n:it.n,m:it.cat+' · '+fmtDur(it.dur)+(used[it.n]?' · in use':'')+(it.file?' · '+it.file:''),playing,ic:playing?IC.stop:IC.play,pl:(playing?'Stop preview of ':'Preview ')+it.n,
+pm:(this.urls[it.id]?'Playing your file · ':'Previewing (silent, simulated) · ')+fmtTc(s.prevT).slice(3)+' / '+fmtTc(lim).slice(3),prog:Math.round(clamp(s.prevT/Math.max(0.1,lim)*100,0,100)),
+play:()=>this.libPrev(it),add:()=>this.libAdd(it,this.state.t),addTip:'Add at the playhead ('+fmtTc(s.t)+')',drag:e=>{this.dragLib=it.id;try{e.dataTransfer.setData('text/plain',it.n);e.dataTransfer.effectAllowed='copy';}catch(x){}}};}),
+empty:!items.length,emptyMsg:'No sounds match'+(q?' “'+s.libQ.trim()+'”':'')+(s.libCat!=='All'?' in '+s.libCat:''),
+pick:()=>{if(this.libFile&&this.libFile.click)this.libFile.click();},setFile:el=>{if(el)this.libFile=el;},onFile:e=>this.libImport(e)};
+// master
+const Lr=rawLoud(s.tracks,s.kfs);const lufs=Lr==null?null:r1(Lr+CAL);const Pr=rawPeak(s.tracks,s.kfs);const tp=lufs==null||Pr==null?null:r1(Pr+CALP);
+const base=lufs==null?0:clamp((lufs+40)/40*100,0,100);
+const master={lufs:lufs==null?'−∞':sgn(lufs),tp:tp==null?'−∞':sgn(tp),m1:s.playing&&lufs!=null?Math.round(base*(.85+.15*Math.abs(Math.sin(t*7)))):Math.round(Math.max(3,base*.25)),m2:s.playing&&lufs!=null?Math.round(base*(.85+.15*Math.abs(Math.cos(t*6)))):Math.round(Math.max(3,base*.25)),mc:s.playing?'#3FB97A':'#3A4150',
+st:lufs==null?'No signal · every track is muted':Math.abs(lufs+14)<=1?'On target (−14 LUFS)':lufs>-14?(lufs+14).toFixed(1)+' LU louder than the −14 target':(-14-lufs).toFixed(1)+' LU quieter than the −14 target',
+stC:lufs==null?'#8B93A1':Math.abs(lufs+14)<=1?'#7EE2A8':'#F5B84A',stIc:lufs==null?IC.info:Math.abs(lufs+14)<=1?IC.ok:IC.warn,tpWarn:tp!=null&&tp>-0.95?'Peaks over −1 dBTP may clip after upload':null,tpIc:IC.err};
+return {tracks,tools,toolNote,clip,noClip:!clip,lib,master,trackSummary:s.tracks.length+' tracks',
+ticks:[0,5,10,15,20,25,30,35,40,45,50,55].map(x=>({p:x/60*100,l:'00:'+pad(x)})),beatMarks:(s.beats||[]).map(b=>({p:b/60*100})),hasBeats:!!s.beats,ph:t/60,
+setRuler:el=>{if(el)this.ruler=el;},scrub:e=>{if(e&&e.button)return;this.seekAt(e,this.ruler);this.startDrag(e,'scrub',{el:this.ruler});},
+rulerKey:e=>{const k=e.key;let v=null;const st=e.shiftKey?1:0.1;if(k==='ArrowLeft')v=this.state.t-st;else if(k==='ArrowRight')v=this.state.t+st;else if(k==='PageDown')v=this.state.t-5;else if(k==='PageUp')v=this.state.t+5;else if(k==='Home')v=0;else if(k==='End')v=60;if(v==null)return;e.preventDefault();this.setState({t:r2(clamp(v,0,60))});}};}
+subsVals(s){const t=s.t;const L=s.act,SRC=s.src,lg=LG[L];const S=s.st;
+const V=validate(s.cues,s.drafts);const cur=s.cues.findIndex(c=>t>=c.start&&t<c.end);this.curId=cur>=0?s.cues[cur].id:null;
+let nErr=0,nWarn=0,nMiss=0;
+const cues=s.cues.map((c,i)=>{const e=V[i];const txt=c.text[L]||'';const srcTxt=c.text[SRC]||'';const missing=L!==SRC&&!txt.trim();const empty=L===SRC&&!txt.trim();const stale=L!==SRC&&!!txt.trim()&&!!c.tf[L]&&c.tf[L]!==srcTxt;
+const dur=c.end-c.start;const g=glen(txt,L);const cpsV=dur>0&&g?g/dur:0;const cpsWarn=cpsV>lg.cps;const tooLong=g>lg.cpl*2;
+const msgs=[];if(e.a)msgs.push({t:e.a,c:'#FF9EA2',ic:IC.err});if(e.b)msgs.push({t:e.b,c:'#FF9EA2',ic:IC.err});
+if(cpsWarn)msgs.push({t:'Reading speed '+cpsV.toFixed(1)+' characters/s is over '+lg.cps+' for '+lg.n+' · lengthen the cue or shorten the text.',c:'#F5B84A',ic:IC.warn});
+if(tooLong)msgs.push({t:g+' characters won’t fit on 2 lines of '+lg.cpl+' · split the cue.',c:'#F5B84A',ic:IC.warn});
+if(e.a||e.b)nErr++;if(cpsWarn||tooLong)nWarn++;if(missing)nMiss++;
+const da=s.drafts[c.id+'a'],db=s.drafts[c.id+'b'];const isCur=i===cur;const no=pad(i+1);
+return {no,a:da!=null?da:fmtT(c.start),b:db!=null?db:fmtT(c.end),aBad:!!e.a,bBad:!!e.b,desc:msgs.length?'cm-'+c.id:null,msgId:'cm-'+c.id,who:c.who,sc:WHO_C[c.who]||'#C5CAD3',
+t:txt,ph:missing?'Not translated · type the '+lg.n+' text or use Translate':empty?'Empty cue · type the text':'',showSrc:L!==SRC,src:srcTxt||'(empty)',
+flag:missing?'Not translated':stale?'May be out of date · the '+LG[SRC].n+' text changed':null,
+cps:cpsV?cpsV.toFixed(1):'—',cpsWarn,cpsC:cpsWarn?'#F5B84A':'#8B93A1',cpsTip:'Reading speed '+(cpsV?cpsV.toFixed(1):'0')+' characters per second (guideline for '+lg.n+': up to '+lg.cps+')',
+msgs,hasMsgs:msgs.length>0,isCur,cur:isCur?'true':null,bg:isCur?'#24213F':'transparent',nc:isCur?'#C9C2FF':'#8B93A1',
+l:clamp(c.start/60*100,0,100),w:clamp((c.end-c.start)/60*100,0.4,100),band:e.a||e.b?'#5A2326':isCur?'#7A6A20':'#3F3A1E',bandBd:e.a||e.b?'#EF5350':'#8A7D3A',bandTip:'Cue '+no+' · '+fmtT(c.start)+'–'+fmtT(c.end)+(e.a||e.b?' · time error':''),
+noMerge:i>=s.cues.length-1,splitTip:t>c.start+0.2&&t<c.end-0.2?'Split this cue at the playhead ('+fmtT(t)+')':'Split this cue in the middle',
+go:()=>this.setState({t:r2(c.start+0.01)}),setA:ev=>this.setTime(c.id,'a',ev.target.value),setB:ev=>this.setTime(c.id,'b',ev.target.value),blurA:()=>this.blurTime(c.id,'a'),blurB:()=>this.blurTime(c.id,'b'),
+setT:ev=>this.setText(c.id,ev.target.value),setWho:ev=>{const v=ev.target.value;this.cueMap(q=>q.id===c.id?Object.assign({},q,{who:v}):q);},
+translate:()=>this.trCue(c.id),ins:()=>this.insertAfter(c.id),split:()=>this.splitCue(c.id),merge:()=>this.mergeCue(c.id),del:()=>this.delCue(c.id),
+setEl:el=>{if(el)this.rowEls[c.id]=el;},setTxt:el=>{if(el)this.txtEls[c.id]=el;}};});
+const ltracks=s.langs.map(code=>{const g=LG[code];const done=s.cues.filter(c=>(c.text[code]||'').trim()).length;const n=s.cues.length;const miss=code!==SRC?n-done:0;
+return {code:code.toUpperCase(),lang:code,nat:g.nat,on:L===code,warn:miss>0,meta:(code===SRC?'Source · ':'')+done+'/'+n+(miss?' · '+miss+' not translated':''),tip:(L===code?'Editing the ':'Edit the ')+g.n+' track',pick:()=>this.setState({act:code})};});
+const addTracks=LORD.filter(x=>!s.langs.includes(x)).map(code=>({n:LG[code].n,add:()=>this.openTr(code)}));
+// preview
+const cc=cur>=0?s.cues[cur]:null;const txt=cc?(cc.text[L]||'').trim():'';const prog=cc?clamp((t-cc.start)/Math.max(0.01,cc.end-cc.start),0,1):0;
+const toks=txt?segW(txt,L):[];const N=toks.filter(x=>x.w).length||1;const hl=S.color==='#F5D547'?'#FFFFFF':'#F5D547';const color=S.bubble?'#1D2129':S.color;const totalC=txt.length||1;let wi=-1,acc=0;
+const words=toks.map(x=>{if(x.w)wi++;const k=Math.max(0,wi);const sf=acc/totalC;acc+=x.t.length;let c=color,o=1;if(S.anim.startsWith('Word')&&k/N<=prog)c=S.bubble?'#6C5CE7':hl;if(S.anim==='Pop per word'&&k/N>prog)o=0;if(S.anim==='Typewriter'&&sf>prog)o=0;return {t:x.t,c,o};});
+const partner=L===SRC?s.langs.find(x=>x!==L):SRC;const dualTxt=cc&&partner?(cc.text[partner]||'').trim():'';
+const side=cc&&cc.who==='Alex'?'left':cc&&cc.who==='Mia'?'right':'center';const bottom=S.pos==='bottom';const bfill=S.bubble?'#FFFFFF':'transparent';
+const pv={has:!!txt,lang:L,words,top:bottom?'auto':S.margin+'%',bottom:bottom?S.margin+'%':'auto',items:S.align==='left'?'flex-start':S.align==='right'?'flex-end':'center',
+op:S.anim==='Fade in'&&cc?r2(clamp((t-cc.start)/0.4,0,1)):1,size:S.size,weight:S.weight,lh:S.lh,ls:L==='en'?S.ls:0,color,align:S.align,
+bgc:S.bubble?'#FFFFFF':S.bg?'rgba(0,0,0,.72)':'transparent',radius:S.bubble?'2cqw':'.5cqw',stroke:S.outline?'1px #111318':'0',shadow:S.shadow&&!S.bubble?'0 2px 4px rgba(0,0,0,.6)':'none',
+tail:S.bubble&&!!txt,tl:side==='left'?'16%':side==='center'?'calc(50% - .9cqw)':'auto',tr:side==='right'?'16%':'auto',tt:bottom?'-1cqw':'auto',tb:bottom?'auto':'-1cqw',tbt:bottom?'0 solid transparent':'1cqw solid '+bfill,tbb:bottom?'1cqw solid '+bfill:'0 solid transparent',
+dual:S.dual&&!!dualTxt&&!!txt,dualText:dualTxt,dualLang:partner||'en',dualSize:r2(S.size*0.78),dualBg:S.bg||S.bubble?'rgba(0,0,0,.6)':'transparent',safe:S.safe,
+cap:cc?(txt?'Cue '+pad(cur+1)+' · '+lg.n+(S.dual&&dualTxt?' + '+LG[partner].n:'')+' · '+(S.anim.startsWith('Word')?'word highlight':S.anim.toLowerCase()):'Cue '+pad(cur+1)+' has no '+lg.n+' text yet'):'No cue at '+fmtTc(t)};
+// style panel
+const fontFam="'"+S.font+"','Noto Sans Khmer','Noto Sans KR',Inter,sans-serif";
+const fontNote=L==='en'?'Rendering with '+S.font+'.':S.font===lg.font?'Rendering with '+lg.font+'.':lg.n+' letters use '+lg.font+' ('+S.font+' has no '+lg.n+' glyphs); Latin words use '+S.font+'.';
+const COLORS=[['#FFFFFF','White'],['#F5D547','Yellow'],['#9DB8FF','Blue'],['#7FE3D8','Teal'],['#1D2129','Ink']];
+const st={font:S.font,fontNote,size:S.size,sizePx:Math.round(S.size*19.2)+'px',weight:S.weight,lh:S.lh,lsVal:L==='en'?S.ls:0,lsL:L==='en'?String(S.ls):'off',lsDis:L!=='en',lsNote:'Letter spacing is off for '+lg.n+': it pulls apart '+(L==='km'?'stacked Khmer consonant clusters':'Hangul syllable blocks')+'.',anim:S.anim,margin:S.margin,marginL:S.margin+'%',safe:S.safe,dual:S.dual,dualDis:!partner,
+dualLabel:partner?'Dual subtitles · show '+LG[partner].n+' under '+lg.n:'Dual subtitles · add a second language track first',marginWarn:S.margin<5?'Outside the title-safe area (5% margin)':null,
+segNote:S.anim.startsWith('Word')||S.anim==='Pop per word'?(hasSeg?(L==='km'?'Khmer has no spaces between words; Intl.Segmenter finds them':'Words are found with Intl.Segmenter ('+lg.n+')')+(txt?' · '+toks.filter(x=>x.w).length+' words in this cue':'')+'.':'Intl.Segmenter isn’t available here, so words split on spaces.'):null,
+setFont:e=>this.ST({font:e.target.value}),setSize:e=>this.ST({size:+e.target.value}),setWeight:e=>this.ST({weight:+e.target.value}),setLh:e=>this.ST({lh:+e.target.value}),setLs:e=>this.ST({ls:+e.target.value}),setAnim:e=>this.ST({anim:e.target.value}),setMargin:e=>this.ST({margin:+e.target.value}),
+tgSafe:()=>this.setState({st:Object.assign({},S,{safe:!S.safe})}),tgDual:()=>this.setState({st:Object.assign({},S,{dual:!S.dual})}),
+colors:COLORS.map(([c,n])=>({c,n,on:S.color===c,ring:S.color===c?'#9D91F7':'#303641',pick:()=>this.ST({color:c})})),
+aligns:['left','center','right'].map(n=>({n:n[0].toUpperCase()+n.slice(1),on:S.align===n,pick:()=>this.ST({align:n})})),
+poses:[['bottom','Bottom'],['top','Top']].map(([k,n])=>({n,on:S.pos===k,pick:()=>this.ST({pos:k})})),
+toggles:[['outline','Outline'],['shadow','Shadow'],['bg','Background']].map(([k,n])=>({n,on:!!S[k],m:S[k]?'✓':'○',tg:()=>this.ST({[k]:!S[k]})}))};
+const TPL={Clean:{color:'#FFFFFF',bg:true,shadow:true,outline:false,weight:600,size:2.4,bubble:false},Bold:{color:'#F5D547',bg:false,shadow:true,outline:true,weight:800,size:3,bubble:false},Minimal:{color:'#FFFFFF',bg:false,shadow:true,outline:false,weight:500,size:2.2,bubble:false},'Speech bubble':{color:'#1D2129',bg:true,shadow:false,outline:false,weight:600,size:2.2,bubble:true}};
+const tpls=Object.keys(TPL).map(n=>({n,on:s.tpl===n,pick:()=>this.setState({st:Object.assign({},S,TPL[n]),tpl:n})}));
+// titles & text
+const tt={};TT.forEach(([id,n])=>{tt[id]={on:s.panel==='titles'&&s.ttSel===id,txt:s.ttText[id],bd:s.ttSel===id?'#6C5CE7':'#262B35',pick:()=>this.setState({ttSel:s.ttSel===id?null:id}),
+add:()=>{const m=n+' “'+s.ttText[id]+'” at '+fmtTc(this.state.t);this.setState({added:[{m}].concat(this.state.added).slice(0,5)});this.toast('Added '+n+' to the Text track at '+fmtTc(this.state.t)+' (simulated) · position it in the editor',null,true);}};});
+tt.bubble.x=s.ttTail==='left'?16:54;tt.bubble.path=bubblePath(s.ttTail);tt.bubble.origin=s.ttTail==='left'?'20% 100%':'80% 100%';
+tt.kinetic.words=String(s.ttText.kinetic||'').split(/\s*·\s*|\s+/).filter(Boolean).slice(0,6).map((w,i)=>({t:w,d:r2(i*0.35)}));
+const selT=TT.find(x=>x[0]===s.ttSel);
+tt.sel=selT?{n:selT[1],txt:s.ttText[selT[0]],isBubble:selT[0]==='bubble',setTxt:e=>this.setState({ttText:Object.assign({},this.state.ttText,{[selT[0]]:e.target.value})}),note:selT[0]==='bubble'?'The tail points at the speaker; in the editor it follows the character.':'Shown on the preview frame. Add sends it to the Text track with its animation.'}:null;
+tt.tails=[['left','Alex (left)'],['right','Mia (right)']].map(([k,n])=>({n,on:s.ttTail===k,pick:()=>this.setState({ttTail:k})}));
+tt.added=s.added;tt.hasAdded=s.added.length>0;
+const editsN=countEdits(s.cues);const nC=s.cues.length;
+const dAuto=dk(s,'auto')?{title:'Replace '+nC+' cue'+(nC===1?'':'s')+(editsN?', including your edits?':'?'),body:'Whisper small transcribes the voiceover again into the English source track (simulated). '+(editsN?editsN+' edited or added cue'+(editsN===1?' is':'s are')+' replaced. ':'')+'Khmer and Korean text is kept on cues whose English doesn’t change. You can undo this.'}:null;
+const dImp=dk(s,'imp')?{title:'Replace '+nC+' cue'+(nC===1?'':'s')+' with '+s.dlg.list.length+' from '+s.dlg.name+'?',body:'The file’s times don’t match the current cues, so it replaces them. Its text goes into the '+lg.n+' track'+(L!==SRC?', which becomes the source':'')+'; the other language tracks show “Not translated” until you translate them. You can undo this.'}:null;
+let dTr=null;if(dk(s,'tr')){const tf=s.trf;const n=this.trTargets(tf.from,tf.to,tf.scope);const exists=s.langs.includes(tf.to);const missN=exists?this.trTargets(tf.from,tf.to,'missing'):nC;
+dTr={from:s.langs.filter(x=>s.cues.some(c=>(c.text[x]||'').trim())).map(code=>({n:LG[code].n+' ('+code.toUpperCase()+')',on:tf.from===code,pick:()=>this.setState({trf:Object.assign({},tf,{from:code,to:tf.to===code?LORD.find(x=>x!==code):tf.to})})})),
+to:LORD.filter(x=>x!==tf.from).map(code=>{const ex=s.langs.includes(code);const m=ex?this.trTargets(tf.from,code,'missing'):0;return {n:LG[code].n+' ('+code.toUpperCase()+')',meta:ex?(m?m+' to translate':'complete'):'new track',on:tf.to===code,pick:()=>this.setState({trf:Object.assign({},tf,{to:code,scope:ex?tf.scope:'all'})})};}),
+scopes:(exists?[['missing','Only cues that are not translated or out of date ('+missN+')']]:[]).concat([['all','All '+nC+' cues'+(exists?' · replaces the existing '+LG[tf.to].n+' text':'')]]).map(([k,txt2])=>({n:txt2,on:tf.scope===k||(!exists&&k==='all'),pick:()=>this.setState({trf:Object.assign({},tf,{scope:k})})})),
+run:()=>this.runTr(),dis:s.trRun||n===0,btn:s.trRun?'Translating…':n?'Translate '+n+' cue'+(n===1?'':'s'):'Nothing to translate'};}
+const nE=V.filter(e=>e.a||e.b).length;
+return {cues,noCues:!s.cues.length,ltracks,addTracks,canRemove:L!==SRC,actName:lg.n,actCode:L,srcCode:SRC.toUpperCase(),srcLang:SRC,srcName:LG[SRC].n,fontFam,pv,st,tpls,tt,
+panels:[['style','Subtitle style'],['titles','Titles & text']].map(([k,n])=>({n,on:s.panel===k,pick:()=>this.setState({panel:k})})),pStyle:s.panel==='style',pTitles:s.panel==='titles',
+textHead:'Text · '+lg.n+(L===SRC?' (source)':''),tableLabel:'Subtitle cues, '+lg.n+' track',
+editNote:L===SRC?'Editing the '+lg.n+' source track. Times and speakers are shared by all language tracks.':'Editing the '+lg.n+' track only · the '+LG[SRC].n+' source line is shown under each cue for reference.',
+sum:{cues:nC+' cue'+(nC===1?'':'s')+' · '+lg.n,err:nE?nE+' timing error'+(nE===1?'':'s'):'No timing errors',errC:nE?'#FF9EA2':'#7EE2A8',errIc:nE?IC.err:IC.ok,warn:nWarn?nWarn+' reading-speed or length warning'+(nWarn===1?'':'s'):'Reading speed OK',warnC:nWarn?'#F5B84A':'#7EE2A8',warnIc:nWarn?IC.warn:IC.ok,miss:nMiss?nMiss+' not translated':null},
+follow:s.follow,tgFollow:()=>{const v=!this.state.follow;this.lastCur=null;this.setState({follow:v});},
+autoRun:s.auto==='run',autoLabel:s.auto==='run'?'Transcribing with Whisper…':'Auto-generate subtitles',autoSubs:()=>this.openAuto(),runAuto:()=>this.runAuto(),
+addCue:()=>this.addAtPlayhead(),addCueTip:'Add a cue at the playhead ('+fmtTc(t)+')',
+pickSrt:()=>{if(this.srtEl&&this.srtEl.click)this.srtEl.click();},setSrtEl:el=>{if(el)this.srtEl=el;},importSrt:e=>this.importSrt(e),confirmImport:()=>this.confirmImport(),
+exportSrt:()=>this.exportSub('srt'),exportVtt:()=>this.exportSub('vtt'),expSrt:'kafka.'+L+'.srt',expVtt:'kafka.'+L+'.vtt',expNames:'→ kafka.'+L+'.srt / .vtt',
+openTr:()=>this.openTr(),removeTrack:()=>this.removeTrack(),dAuto,dImp,dTr,
+setTbl:el=>{if(el)this.tblEl=el;},setBand:el=>{if(el)this.band=el;},bandScrub:e=>{if(e&&e.button)return;this.seekAt(e,this.band);this.startDrag(e,'scrub',{el:this.band});},phPct:t/60*100};}
+}
+function dk(s,kind){return !!(s.dlg&&s.dlg.kind===kind);}
+</script>
+</body>
+</html>

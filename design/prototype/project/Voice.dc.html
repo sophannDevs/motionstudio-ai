@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Voice Studio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;family=Noto+Sans+KR:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select,textarea{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0;flex:none}.ib:hover{background:#2A303B;color:#F1F3F5}.ib:disabled{opacity:.35;cursor:not-allowed;background:transparent;color:#A0A7B4}
+.btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}
+.inp{height:28px;width:100%;min-width:0;padding:0 8px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}.inp:disabled{opacity:.5}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,a:focus-visible,.chip:focus-visible,.opt:focus-visible,.mk:focus-visible,[role=tab]:focus-visible,[role=slider]:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.lbl{font-size:11.5px;color:#8B93A1}.card{border:1px solid #262B35;border-radius:10px;background:#1D2129}
+.chip{height:24px;padding:0 9px;border:1px solid #303641;border-radius:12px;background:transparent;color:#A0A7B4;font-size:11.5px;cursor:pointer;white-space:nowrap}.chip:disabled{cursor:not-allowed}
+.opt{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:#F1F3F5;text-align:left;cursor:pointer;font-size:12.5px}.opt:hover,.opt:focus-visible{background:#2A303B}.opt:disabled{cursor:not-allowed}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;max-height:340px;overflow:auto;padding:4px;border:1px solid #363C48;border-radius:8px;background:#1D2129;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lane{display:flex;border-bottom:1px solid #262B35}.ll{width:110px;flex:none;padding:0 10px;display:flex;align-items:center;font-size:11.5px;color:#8B93A1}.lt{flex:1;position:relative;min-width:0}
+.mk{position:absolute;top:6px;bottom:6px;border-radius:4px;color:#F1F3F5;font-size:10.5px;font-weight:600;cursor:grab;padding:0;overflow:hidden;white-space:nowrap}
+.warnbox{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #6B4E16;border-radius:8px;background:#221B0E;font-size:12px;color:#F5B84A}
+input[type=range]{accent-color:#7C6CF2;width:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" tabindex="-1" onKeyDown="{{onKey}}" onMouseMove="{{onMove}}" onMouseUp="{{onUp}}" onMouseLeave="{{onUp}}" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif;outline:none">
+<header style="flex:none;height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #262B35;background:#14161C">
+<a href="Home.dc.html" title="Home (projects)" aria-label="MotionStudio AI home — Voice Studio" style="display:flex;align-items:center;gap:8px;color:#F1F3F5;white-space:nowrap"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b>Voice Studio</b></a>
+<span title="Project · 16:9 · 1920×1080 · 30 fps · 01:00" style="display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px;border:1px solid #303641;border-radius:13px;font-size:12px;color:#C5CAD3;white-space:nowrap">How Apache Kafka Works<span style="display:inline-flex;align-items:center;gap:4px;color:#7EE2A8"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Saved locally</span></span>
+<div role="tablist" aria-label="Voice Studio sections" onKeyDown="{{tabKey}}" style="display:flex;gap:2px;height:100%">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button role="tab" id="{{t.id}}" ref="{{t.ref}}" aria-selected="{{t.on}}" tabindex="{{t.ti}}" onClick="{{t.pick}}" style="height:100%;padding:0 12px;border:0;background:transparent;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.line}};cursor:pointer;font-weight:500;white-space:nowrap">{{t.n}}</button></sc-for>
+</div>
+<div style="flex:1"></div>
+<span title="{{engTitle}}" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid {{engBd}};color:{{engFg}};white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:{{engFg}}"></span>{{engBadge}}</span>
+<span title="Voice generation, cloning, lip-sync analysis and playback are simulated in this prototype" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524;white-space:nowrap">Simulated</span>
+</header>
+<dc-import name="WorkflowBar" step="6" hint-size="100%,40px"></dc-import>
+
+<sc-if value="{{tConv}}" hint-placeholder-val="{{ true }}">
+<section role="tabpanel" aria-labelledby="tab-conv" style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="flex:none;padding:12px 18px;border-bottom:1px solid #262B35;background:#14161C;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<div style="flex:1;min-width:260px"><b style="font-size:15px">Dialogue · How Apache Kafka Works</b><div class="lbl">{{conv.info}}</div></div>
+<button class="btn" onClick="{{conv.genMissing}}" disabled="{{conv.noTodo}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg>Generate missing / changed ({{conv.nTodo}})</button>
+<sc-if value="{{conv.bulkRun}}"><button class="btn" onClick="{{conv.stopBulk}}"><span aria-hidden="true" style="width:11px;height:11px;border:2px solid #C9C2FF;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span>Stop · {{conv.bulkLabel}}</button></sc-if>
+<button class="btn" onClick="{{conv.approveAll}}" disabled="{{conv.noApprove}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Approve all ({{conv.nApprove}})</button>
+<button class="btn" onClick="{{conv.sync}}" title="Fit every line inside its scene: re-space start times and speed up lines that don't fit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"></path></svg>Sync to scene timing</button>
+<sc-if value="{{conv.canSend}}"><a class="btn pri" href="Main.dc.html" aria-describedby="send-note">Send {{conv.n}} clips to timeline<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></sc-if>
+<sc-if value="{{conv.cantSend}}"><button class="btn pri" disabled="{{ true }}" aria-describedby="send-note">Send {{conv.n}} clips to timeline</button></sc-if>
+</div>
+<div id="send-note" style="font-size:11.5px;color:{{conv.sendFg}};display:flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="{{conv.sendIc}}"></path></svg>{{conv.sendNote}}</div>
+</div>
+<sc-if value="{{conv.syncRes}}"><div role="status" style="flex:none;margin:10px 18px 0;padding:10px 12px;border:1px solid #2C6E68;border-radius:8px;background:#122421">
+<div style="display:flex;align-items:center;gap:8px"><svg class="i" viewBox="0 0 24 24" style="color:#5BD38A" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><b style="flex:1;font-size:12.5px">{{conv.syncRes.title}}</b><button class="btn" onClick="{{conv.undoSync}}">Undo sync</button><button class="ib" onClick="{{conv.closeSync}}" aria-label="Dismiss sync summary" title="Dismiss"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:2px 18px;margin-top:6px"><sc-for list="{{conv.syncRes.rows}}" as="r" hint-placeholder-count="4"><span style="font-size:12px;color:#C5CAD3">{{r.t}}</span></sc-for></div>
+</div></sc-if>
+<div style="flex:1;min-height:0;overflow:auto;padding:4px 18px 24px">
+<div role="list" aria-label="Dialogue lines grouped by scene" style="max-width:1360px;margin:0 auto">
+<sc-for list="{{conv.scenes}}" as="sc" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:0 2px;flex-wrap:wrap"><b style="font-size:12.5px">Scene {{sc.n}} · {{sc.name}}</b><span class="lbl">{{sc.range}} · {{sc.info}}</span><sc-if value="{{sc.warn}}"><span style="font-size:11.5px;color:#F5B84A;display:inline-flex;align-items:center;gap:4px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path></svg>{{sc.warn}}</span></sc-if><sc-if value="{{sc.empty}}"><button class="btn" onClick="{{sc.add}}" style="height:24px">+ Add a line to Scene {{sc.n}}</button></sc-if></div>
+<sc-for list="{{sc.lines}}" as="l" hint-placeholder-count="2">
+<div class="card" role="listitem" aria-label="Line {{l.no}}, {{l.who}}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:6px;border-color:{{l.bd}}">
+<span style="display:flex;gap:2px;flex:none"><button class="ib" ref="{{l.setUp}}" onClick="{{l.up}}" disabled="{{l.noUp}}" aria-label="Move line {{l.no}} up" title="{{l.upTitle}}"><svg class="i" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"></path></svg></button><button class="ib" ref="{{l.setDown}}" onClick="{{l.down}}" disabled="{{l.noDown}}" aria-label="Move line {{l.no}} down" title="{{l.downTitle}}"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></span>
+<span style="width:22px;flex:none;color:#8B93A1;font-variant-numeric:tabular-nums">{{l.no}}</span>
+<select class="inp" aria-label="Speaker for line {{l.no}}" title="{{l.voiceTitle}}" value="{{l.who}}" onChange="{{l.setWho}}" disabled="{{l.busy}}" style="width:112px;flex:none;color:{{l.c}};font-weight:600"><option>Alex</option><option>Mia</option><option>Narrator</option><option>Teacher Kim</option><option>Robo Guide</option><option>Sophea</option></select>
+<div style="flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px">
+<input class="inp" ref="{{l.setRef}}" aria-label="Line {{l.no}} text" placeholder="Type the new line…" value="{{l.t}}" onChange="{{l.setT}}" disabled="{{l.busy}}">
+<sc-if value="{{l.warn}}"><span style="font-size:11px;color:#F5B84A;display:flex;align-items:center;gap:4px"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path></svg>{{l.warn}}</span></sc-if>
+<sc-if value="{{l.block}}"><span style="font-size:11px;color:#FF9EA2;display:flex;align-items:center;gap:4px"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9l-6 6M9 9l6 6"></path></svg>{{l.block}}</span></sc-if>
+</div>
+<select class="inp" aria-label="Emotion for line {{l.no}}" value="{{l.emo}}" onChange="{{l.setEmo}}" disabled="{{l.busy}}" style="width:100px;flex:none"><option>Neutral</option><option>Friendly</option><option>Excited</option><option>Curious</option><option>Calm</option><option>Serious</option><option>Sad</option><option>Surprised</option></select>
+<span title="{{l.timeTitle}}" style="width:124px;flex:none;font-size:11.5px;color:#C5CAD3;font-variant-numeric:tabular-nums">{{l.time}}</span>
+<span style="width:132px;flex:none;display:flex;align-items:center;gap:5px;font-size:11.5px;color:{{l.sc}}"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="{{l.sIc}}"></path></svg>{{l.status}}</span>
+<span style="display:flex;gap:1px;flex:none">
+<button class="ib" onClick="{{l.play}}" disabled="{{l.noAudio}}" aria-label="{{l.playAria}}" title="{{l.playAria}}"><svg class="i" viewBox="0 0 24 24"><path d="{{l.playIc}}"></path></svg></button>
+<button class="ib" onClick="{{l.regen}}" disabled="{{l.noRegen}}" aria-label="{{l.regenAria}}" title="{{l.regenAria}}"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg></button>
+<button class="ib" onClick="{{l.approve}}" disabled="{{l.noApprove}}" aria-pressed="{{l.ok}}" aria-label="Approve line {{l.no}}" title="{{l.okTitle}}" style="color:{{l.okFg}}"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg></button>
+<button class="ib" onClick="{{l.edit}}" aria-label="Fine-tune line {{l.no}} in Generate" title="Fine-tune in Generate (profile, speed, takes)"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg></button>
+<button class="ib" onClick="{{l.lip}}" disabled="{{l.noLip}}" aria-label="Lip sync line {{l.no}}" title="{{l.lipTitle}}"><svg class="i" viewBox="0 0 24 24"><path d="M8 14s1.5 2 4 2 4-2 4-2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9 9h.01M15 9h.01"></path></svg></button>
+<button class="ib" onClick="{{l.ins}}" aria-label="Insert a line after line {{l.no}}" title="Insert a line below"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button class="ib" onClick="{{l.del}}" aria-label="Delete line {{l.no}}" title="Delete line (undo available)"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button>
+</span>
+</div>
+</sc-for>
+</sc-for>
+</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{tGen}}">
+<div role="tabpanel" aria-labelledby="tab-gen" style="flex:1;min-height:0;display:flex">
+<section aria-label="Voice settings" style="flex:1 1 50%;min-width:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;border-right:1px solid #262B35">
+<div class="card" style="padding:10px 12px;background:#171A21">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:12.5px;flex:1">Target</b>
+<div role="radiogroup" aria-label="What this take is for" style="display:flex;gap:4px"><button class="chip" role="radio" aria-checked="{{gt.isLine}}" onClick="{{gt.toLine}}" disabled="{{gt.lock}}" style="background:{{gt.lnBg}};color:{{gt.lnFg}};border-color:{{gt.lnBd}}">Conversation line</button><button class="chip" role="radio" aria-checked="{{gt.isScene}}" onClick="{{gt.toScene}}" disabled="{{gt.lock}}" style="background:{{gt.scBg}};color:{{gt.scFg}};border-color:{{gt.scBd}}">New clip in a scene</button></div></div>
+<sc-if value="{{gt.isLine}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;margin-top:8px">
+<button class="inp" id="v-target" aria-haspopup="listbox" aria-expanded="{{gt.open}}" aria-label="Target line: {{gt.aria}}" onClick="{{gt.openPick}}" disabled="{{gt.lock}}" style="display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;height:32px"><span style="color:{{gt.c}};font-weight:600;white-space:nowrap">Line {{gt.no}} · {{gt.who}}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C5CAD3">{{gt.text}}</span><span class="lbl" style="white-space:nowrap">{{gt.where}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button>
+<sc-if value="{{gt.open}}"><div class="pop" role="listbox" aria-label="Conversation lines" ref="{{setPop}}" onKeyDown="{{popKey}}">
+<sc-for list="{{gt.opts}}" as="o" hint-placeholder-count="11"><button class="opt" role="option" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="background:{{o.bg}}"><span class="lbl" style="width:20px">{{o.no}}</span><span style="width:84px;flex:none;color:{{o.c}};font-weight:600">{{o.who}}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{o.t}}</span><span class="lbl" style="white-space:nowrap">{{o.where}}</span><span style="width:118px;flex:none;font-size:11px;color:{{o.sc}};text-align:right">{{o.status}}</span></button></sc-for>
+</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{gt.isScene}}">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;margin-top:8px">
+<div><label class="lbl" for="v-scene">Scene</label><select id="v-scene" class="inp" value="{{gt.scene}}" onChange="{{gt.setScene}}" disabled="{{gt.lock}}"><option value="1">1 · Introduction (0–12 s)</option><option value="2">2 · The problem (12–24 s)</option><option value="3">3 · Kafka architecture (24–36 s)</option><option value="4">4 · Message flow (36–50 s)</option><option value="5">5 · Summary (50–60 s)</option></select></div>
+<div><label class="lbl" for="v-start">Start time (s)</label><input id="v-start" class="inp" type="number" step="0.1" min="{{gt.min}}" max="{{gt.max}}" value="{{gt.start}}" onChange="{{gt.setStart}}" aria-invalid="{{gt.badStart}}" aria-describedby="v-start-hint" disabled="{{gt.lock}}"></div>
+</div>
+<sc-if value="{{gt.startErr}}"><div style="color:#FF9EA2;font-size:11.5px;margin-top:4px">{{gt.startErr}}</div></sc-if>
+</sc-if>
+<div id="v-start-hint" class="lbl" style="margin-top:6px">{{gt.hint}}</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div><label class="lbl" for="v-char">Character</label><select id="v-char" class="inp" value="{{g.char}}" onChange="{{g.setChar}}"><option>Alex</option><option>Mia</option><option>Teacher Kim</option><option>Robo Guide</option><option>Sophea</option><option>Narrator</option></select></div>
+<div style="position:relative"><span class="lbl" id="v-prof-l">Voice profile</span>
+<button class="inp" id="v-prof" aria-haspopup="listbox" aria-expanded="{{gp.open}}" aria-labelledby="v-prof-l v-prof" onClick="{{gp.openPick}}" style="display:flex;align-items:center;gap:7px;text-align:left;cursor:pointer"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;flex:none;background:{{gp.c}}"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{gp.n}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button>
+<sc-if value="{{gp.open}}"><div class="pop" role="listbox" aria-label="Voice profiles" ref="{{setPop}}" onKeyDown="{{popKey}}" style="min-width:300px">
+<sc-for list="{{gp.opts}}" as="o" hint-placeholder-count="7"><button class="opt" role="option" aria-selected="{{o.on}}" disabled="{{o.dis}}" onClick="{{o.pick}}" style="background:{{o.bg}}"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;flex:none;background:{{o.c}};opacity:{{o.op}}"></span><span style="flex:1;min-width:0"><span style="display:block;color:{{o.fg}}">{{o.n}}</span><span class="lbl">{{o.sub}}</span></span><sc-if value="{{o.flag}}"><span style="font-size:11px;color:#F5B84A;white-space:nowrap">{{o.flag}}</span></sc-if></button></sc-for>
+<div style="border-top:1px solid #303641;margin:4px 0"></div>
+<button class="opt" data-opt="1" onClick="{{gp.newClone}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span style="flex:1">New from reference…</span><span class="lbl">clone with consent</span></button>
+</div></sc-if>
+</div>
+<div><label class="lbl" for="v-eng">Voice engine</label><select id="v-eng" class="inp" value="{{g.engine}}" onChange="{{g.setEngine}}"><option value="VoxCPM2">VoxCPM2 (local)</option><option value="Piper">Piper (local, fast)</option><option value="Cloud" disabled="{{ true }}">Studio Pro · cloud (not configured)</option></select><a href="Models.dc.html" style="font-size:11px">Configure in AI Models</a></div>
+<div><label class="lbl" for="v-lang">Language</label><select id="v-lang" class="inp" value="{{g.lang}}" onChange="{{g.setLang}}"><option value="English">English</option><option value="Khmer">Khmer · ខ្មែរ</option><option value="Korean">Korean · 한국어</option></select></div>
+</div>
+<sc-if value="{{g.langWarn}}"><div class="warnbox" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path></svg><span style="flex:1">{{g.langWarn}}</span><span style="display:flex;gap:4px;flex-wrap:wrap"><sc-if value="{{g.fixA}}"><button class="btn" onClick="{{g.fixA.act}}" style="height:24px">{{g.fixA.n}}</button></sc-if><sc-if value="{{g.fixB}}"><button class="btn" onClick="{{g.fixB.act}}" style="height:24px">{{g.fixB.n}}</button></sc-if></span></div></sc-if>
+<sc-if value="{{g.scriptWarn}}"><div class="warnbox" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01"></path></svg><span style="flex:1">{{g.scriptWarn}}</span></div></sc-if>
+<div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><label class="lbl" for="v-text">Dialogue</label><span style="display:flex;gap:4px"><button class="chip" onClick="{{g.pause}}" title="Insert a 0.5 s pause at the cursor">+ Pause 0.5 s</button><button class="chip" onClick="{{g.emph}}" title="Wrap the selected words (or the word at the cursor) in emphasis">Emphasis</button></span></div>
+<textarea id="v-text" ref="{{setTa}}" class="inp" lang="{{g.langCode}}" value="{{g.text}}" onChange="{{g.setText}}" aria-describedby="v-text-info" style="height:84px;padding:8px;line-height:1.5;resize:vertical;font-family:{{g.font}}"></textarea>
+<div id="v-text-info" class="lbl">{{g.chars}} characters · est. {{g.est}} s at {{g.speed}}× · [pause 0.5s] inserts a pause, *word* adds emphasis</div></div>
+<div><label class="lbl" for="v-style">Voice style description</label><input id="v-style" class="inp" value="{{g.style}}" onChange="{{g.setStyle}}" disabled="{{g.piper}}"><sc-if value="{{g.piper}}"><div class="lbl">Not supported by Piper — kept for VoxCPM2.</div></sc-if></div>
+<div><span class="lbl" id="v-emo-l">Emotion</span><div role="group" aria-labelledby="v-emo-l" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><sc-for list="{{g.emos}}" as="e" hint-placeholder-count="8"><button class="chip" onClick="{{e.pick}}" disabled="{{e.dis}}" aria-pressed="{{e.on}}" style="background:{{e.bg}};color:{{e.fg}};border-color:{{e.bd}};opacity:{{e.op}}">{{e.n}}</button></sc-for></div>
+<sc-if value="{{g.piperNote}}"><div style="font-size:11.5px;color:#F5B84A;margin-top:4px;display:flex;gap:5px;align-items:center"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01"></path></svg>{{g.piperNote}}</div></sc-if></div>
+<div style="display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center">
+<label class="lbl" for="v-spd">Speaking speed</label><input id="v-spd" type="range" min="0.6" max="1.5" step="0.05" value="{{g.speed}}" onChange="{{g.setSpeed}}"><span>{{g.speed}}×</span>
+<label class="lbl" for="v-pitch">Pitch</label><input id="v-pitch" type="range" min="-6" max="6" value="{{g.pitch}}" onChange="{{g.setPitch}}" disabled="{{g.piper}}"><span>{{g.pitchLabel}}</span>
+<label class="lbl" for="v-gap">Sentence pause</label><input id="v-gap" type="range" min="0" max="1.5" step="0.1" value="{{g.gap}}" onChange="{{g.setGap}}"><span>{{g.gap}} s</span>
+</div>
+
+<div class="card" style="padding:10px 12px;background:#171A21">
+<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:12.5px">Pronunciation lexicon</b><span class="lbl">{{lex.info}}</span></div>
+<div role="table" aria-label="Pronunciation lexicon" style="margin-top:6px;font-size:12px">
+<div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 92px 108px 28px;gap:6px;padding:2px 0;color:#8B93A1;font-size:11px"><span role="columnheader">Word</span><span role="columnheader">Say it as</span><span role="columnheader">Language</span><span role="columnheader">Scope</span><span role="columnheader"><span class="sr">Remove</span></span></div>
+<sc-for list="{{lex.rows}}" as="r" hint-placeholder-count="3"><div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 92px 108px 28px;gap:6px;align-items:center;padding:2px 0;border-top:1px solid #262B35"><span role="cell" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="font-weight:600">{{r.w}}</b><span class="lbl">{{r.hits}}</span></span><span role="cell" style="color:#C5CAD3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.p}}</span><span role="cell" style="color:#C5CAD3">{{r.lang}}</span><span role="cell" style="color:#C5CAD3">{{r.scope}}</span><span role="cell"><button class="ib" onClick="{{r.del}}" aria-label="Remove pronunciation for {{r.w}}" title="Remove (undo available)"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></div></sc-for>
+<div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 92px 108px 28px;gap:6px;align-items:center;padding-top:6px;border-top:1px solid #262B35">
+<span role="cell"><input class="inp" aria-label="New word" placeholder="Word" value="{{lex.dw}}" onChange="{{lex.setW}}" onKeyDown="{{lex.enter}}"></span>
+<span role="cell"><input class="inp" aria-label="Say it as (phonetic spelling)" placeholder="e.g. KAHF-kah" value="{{lex.dp}}" onChange="{{lex.setP}}" onKeyDown="{{lex.enter}}"></span>
+<span role="cell"><select class="inp" aria-label="Language of the new word" value="{{lex.dl}}" onChange="{{lex.setL}}"><option value="English">English</option><option value="Khmer">Khmer</option><option value="Korean">Korean</option></select></span>
+<span role="cell"><select class="inp" aria-label="Scope of the new word" value="{{lex.ds}}" onChange="{{lex.setS}}"><option>This project</option><option>All projects</option><option>This line</option></select></span>
+<span role="cell"><button class="ib" onClick="{{lex.add}}" aria-label="Add pronunciation" title="Add (Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button></span>
+</div>
+<sc-if value="{{lex.err}}"><div style="color:#FF9EA2;font-size:11.5px;margin-top:4px">{{lex.err}}</div></sc-if>
+</div>
+</div>
+
+<div class="card" style="padding:10px 12px;background:#171A21;display:flex;align-items:center;gap:10px">
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:#B9B0FA"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"></path></svg>
+<div style="flex:1"><b style="font-size:12.5px">Voice cloning</b><div class="lbl">Create a profile from a reference recording of 10 s or more. Needs the speaker's documented consent; you can revoke it later in the Voice Library.</div></div>
+<button class="btn" onClick="{{openCloneGen}}">Clone a voice…</button></div>
+<div class="lbl">{{g.modelNote}}</div>
+</section>
+
+<section aria-label="Output and takes" style="flex:1 1 50%;min-width:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div class="card" style="padding:14px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b style="flex:1">{{out.title}}</b><span class="lbl">{{out.info}}</span></div>
+<sc-if value="{{out.stale}}"><div class="warnbox" role="status" style="margin-bottom:8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg><span><b>Settings changed since this take</b> ({{out.staleWhat}}). Take {{out.n}} stays in use until a new take finishes.</span></div></sc-if>
+<div ref="{{setWave}}" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{out.posPct}}" aria-valuetext="{{out.pos}}" onMouseDown="{{out.seekDown}}" onKeyDown="{{out.seekKey}}" style="position:relative;height:110px;border-radius:6px;background:#14171D;display:flex;align-items:center;gap:1px;padding:0 8px;cursor:pointer;user-select:none">
+<sc-for list="{{out.wave}}" as="w" hint-placeholder-count="60"><span style="flex:1;height:{{w.h}}%;border-radius:1px;background:{{w.c}}"></span></sc-for>
+<sc-if value="{{out.busy}}"><div style="position:absolute;inset:0;background:rgba(20,23,29,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:6px"><span aria-hidden="true" style="width:20px;height:20px;border:2px solid #3FB97A;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span><b>Generating take {{out.nextN}} with {{out.eng}}… {{out.prog}}% (simulated)</b><span class="lbl" style="color:#C5CAD3">{{out.keepNote}}</span></div></sc-if>
+<sc-if value="{{out.empty}}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8B93A1">{{out.emptyText}}</div></sc-if>
+</div>
+<div class="lbl" style="display:flex;justify-content:space-between;margin-top:4px"><span>{{out.pos}}</span><span>Click or drag the waveform to seek · ← → keys</span></div>
+<sc-if value="{{out.cmp}}"><div style="margin-top:10px;padding:10px;border:1px solid #3A3270;border-radius:8px;background:#1A1830">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;font-size:12.5px">Comparing with take {{out.cmp.n}}</b><span class="lbl">{{out.cmp.meta}}</span><button class="btn" onClick="{{out.cmp.play}}" style="height:24px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{out.cmp.playIc}}"></path></svg>{{out.cmp.playLabel}}</button><button class="btn" onClick="{{out.cmp.use}}" disabled="{{out.cmp.noUse}}" style="height:24px">Use take {{out.cmp.n}}</button><button class="ib" onClick="{{out.cmp.close}}" aria-label="Close comparison" title="Close comparison"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div aria-hidden="true" style="display:flex;align-items:center;gap:1px;height:40px;margin-top:6px"><sc-for list="{{out.cmp.wave}}" as="w" hint-placeholder-count="40"><span style="flex:1;height:{{w.h}}%;border-radius:1px;background:{{w.c}}"></span></sc-for></div>
+<ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:#C5CAD3"><sc-for list="{{out.cmp.diffs}}" as="d" hint-placeholder-count="2"><li>{{d.t}}</li></sc-for></ul>
+</div></sc-if>
+<div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap">
+<sc-if value="{{out.idle}}" hint-placeholder-val="{{ true }}"><button class="btn pri" onClick="{{g.generate}}" disabled="{{g.blocked}}">{{out.genLabel}}</button></sc-if>
+<sc-if value="{{out.busy}}"><button class="btn" onClick="{{g.stop}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg>Stop generation</button></sc-if>
+<button class="btn" onClick="{{out.play}}" disabled="{{out.noAudio}}" aria-pressed="{{out.playing}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{out.playIc}}"></path></svg>{{out.playLabel}}</button>
+<div style="flex:1"></div>
+<button class="btn" onClick="{{out.add}}" disabled="{{out.noAdd}}">{{out.addLabel}}</button>
+<button class="btn" onClick="{{out.dl}}" disabled="{{out.noDl}}">Download WAV</button>
+</div>
+<sc-if value="{{g.blockReason}}"><div role="status" style="margin-top:8px;color:#F5B84A;font-size:12px;display:flex;gap:6px;align-items:flex-start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path></svg><span>{{g.blockReason}} <sc-if value="{{g.blockLink}}"><a href="Models.dc.html">Configure in AI Models</a></sc-if></span></div></sc-if>
+<div class="lbl" style="margin-top:6px">{{out.addNote}}</div>
+</div>
+<div class="card" style="padding:14px">
+<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Take history</b><span class="lbl">{{takesInfo}}</span><button class="chip" onClick="{{tgTakeAll}}" aria-pressed="{{takeAll}}" style="background:{{takeAllBg}}">All lines</button></div>
+<sc-for list="{{takes}}" as="k" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #262B35;margin-top:6px">
+<span aria-hidden="true" style="width:24px;height:24px;flex:none;border-radius:50%;background:{{k.c}};color:#111318;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{k.i}}</span>
+<div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{k.t}}</div><div class="lbl">{{k.meta}}</div></div>
+<sc-if value="{{k.cur}}"><span style="font-size:11px;color:#7EE2A8;white-space:nowrap">✓ In use</span></sc-if>
+<button class="btn" onClick="{{k.use}}" disabled="{{k.noUse}}" aria-label="Use take {{k.n}} of {{k.lbl}}" style="height:26px">Use</button>
+<button class="btn" onClick="{{k.cmp}}" disabled="{{k.noCmp}}" aria-pressed="{{k.cmpOn}}" aria-label="Compare take {{k.n}} of {{k.lbl}} with the take in use" title="{{k.cmpTitle}}" style="height:26px">Compare</button>
+</div></sc-for>
+<sc-if value="{{noTakes}}"><div class="lbl" style="padding-top:8px">No takes for this target yet.</div></sc-if>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{tLib}}">
+<section role="tabpanel" aria-labelledby="tab-lib" style="flex:1;min-height:0;overflow:auto;padding:16px 18px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"><b style="font-size:15px;flex:1">Voice Library</b>
+<div role="group" aria-label="Filter by language" style="display:flex;gap:4px"><sc-for list="{{libChips}}" as="c" hint-placeholder-count="4"><button class="chip" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="background:{{c.bg}};color:{{c.fg}};border-color:{{c.bd}}">{{c.n}}</button></sc-for></div>
+<button class="btn pri" onClick="{{openCloneLib}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New from reference…</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-content:start">
+<sc-for list="{{lib}}" as="v" hint-placeholder-count="7"><div class="card" role="group" aria-label="{{v.n}}" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:50%;background:{{v.c}};opacity:{{v.op}};display:flex;align-items:center;justify-content:center;font-weight:700;color:#111318">{{v.i}}</span><div style="flex:1;min-width:0"><b>{{v.n}}</b> <span class="lbl" lang="{{v.natLang}}">{{v.nat}}</span><div class="lbl">{{v.assigned}}</div></div><span style="font-size:10.5px;padding:1px 7px;border-radius:10px;border:1px solid {{v.lc}};color:{{v.lc}};white-space:nowrap">{{v.where}}</span></div>
+<sc-if value="{{v.editing}}"><div style="display:flex;flex-direction:column;gap:6px">
+<label class="lbl" for="{{v.nameId}}">Name</label><input id="{{v.nameId}}" class="inp" value="{{v.dn}}" onChange="{{v.setDn}}">
+<label class="lbl" for="{{v.descId}}">Description</label><textarea id="{{v.descId}}" class="inp" value="{{v.dd}}" onChange="{{v.setDd}}" style="height:54px;padding:6px 8px;resize:vertical"></textarea>
+<sc-if value="{{v.editErr}}"><span style="color:#FF9EA2;font-size:11.5px">{{v.editErr}}</span></sc-if>
+<div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" onClick="{{v.cancelEdit}}">Cancel</button><button class="btn pri" onClick="{{v.saveEdit}}">Save</button></div></div></sc-if>
+<sc-if value="{{v.viewing}}" hint-placeholder-val="{{ true }}"><span style="color:#C9CED6;font-size:12px">{{v.d}}</span></sc-if>
+<div aria-hidden="true" style="display:flex;gap:1px;align-items:center;height:28px"><sc-for list="{{v.wave}}" as="w" hint-placeholder-count="44"><span style="flex:1;height:{{w.h}}%;border-radius:1px;background:{{w.c}}"></span></sc-for></div>
+<div style="display:flex;align-items:center;gap:6px"><button class="btn" onClick="{{v.play}}" disabled="{{v.noPlay}}" aria-pressed="{{v.playing}}" aria-label="{{v.playAria}}" title="{{v.playTitle}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{v.playIc}}"></path></svg>{{v.playLabel}}</button><span class="lbl" style="flex:1;text-align:right">{{v.langs}} · {{v.model}}</span></div>
+<div style="font-size:11.5px;color:{{v.cfg}};display:flex;gap:6px;align-items:center;min-height:24px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="{{v.cic}}"></path></svg><span style="flex:1">{{v.consent}}</span><sc-if value="{{v.canRevoke}}"><button class="btn" onClick="{{v.revoke}}" style="height:24px">Revoke consent</button></sc-if></div>
+<sc-if value="{{v.cloud}}"><a href="Models.dc.html" class="btn" style="justify-content:center">Configure in AI Models</a></sc-if>
+<div style="display:flex;gap:6px;align-items:center;border-top:1px solid #262B35;padding-top:8px">
+<select class="inp" aria-label="Assign {{v.n}} to a character" value="" onChange="{{v.assign}}" disabled="{{v.noUse}}" style="flex:1"><option value="">Assign to character…</option><option>Alex</option><option>Mia</option><option>Teacher Kim</option><option>Robo Guide</option><option>Sophea</option><option>Narrator</option></select>
+</div>
+<div style="display:flex;gap:4px;align-items:center">
+<button class="btn" onClick="{{v.use}}" disabled="{{v.noUse}}" title="{{v.useTitle}}">Use in Generate</button>
+<div style="flex:1"></div>
+<button class="ib" onClick="{{v.edit}}" aria-label="Edit {{v.n}}" title="Edit name and description"><svg class="i" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path></svg></button>
+<button class="ib" onClick="{{v.dup}}" disabled="{{v.noDup}}" aria-label="Duplicate {{v.n}}" title="Duplicate"><svg class="i" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"></path></svg></button>
+<button class="ib" onClick="{{v.del}}" aria-label="Delete {{v.n}}" title="Delete (undo available)"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button>
+</div>
+</div></sc-for>
+</div>
+<sc-if value="{{libEmpty}}"><div class="card" style="padding:24px;text-align:center;color:#C5CAD3">No voice profiles for this language. <button class="btn" onClick="{{libShowAll}}">Show all</button></div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{tLip}}">
+<div role="tabpanel" aria-labelledby="tab-lip" style="flex:1;min-height:0;display:flex">
+<sc-if value="{{lip.none}}"><div style="flex:1;display:flex;align-items:center;justify-content:center;color:#C5CAD3">No line has audio for a character yet — generate a line in Conversation first.</div></sc-if>
+<sc-if value="{{lip.has}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Lip sync editor" style="flex:1;min-width:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:6px;position:relative;flex-wrap:wrap">
+<span class="lbl" id="lp-clip-l">Clip</span>
+<div style="position:relative;flex:1;min-width:280px;max-width:640px">
+<button class="inp" id="lp-clip" aria-haspopup="listbox" aria-expanded="{{lip.pickOpen}}" aria-labelledby="lp-clip-l lp-clip" onClick="{{lip.openPick}}" style="display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;height:32px"><span style="white-space:nowrap;font-weight:600;color:{{lip.c}}">Line {{lip.no}} · {{lip.who}}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C5CAD3">{{lip.text}}</span><span class="lbl" style="white-space:nowrap">{{lip.durLabel}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button>
+<sc-if value="{{lip.pickOpen}}"><div class="pop" role="listbox" aria-label="Voiceover clips" ref="{{setPop}}" onKeyDown="{{popKey}}">
+<sc-for list="{{lip.opts}}" as="o" hint-placeholder-count="11"><button class="opt" role="option" aria-selected="{{o.on}}" disabled="{{o.dis}}" onClick="{{o.pick}}" style="background:{{o.bg}}"><span class="lbl" style="width:20px">{{o.no}}</span><span style="width:84px;flex:none;color:{{o.c}};font-weight:600;opacity:{{o.op}}">{{o.who}}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:{{o.fg}}">{{o.t}}</span><span style="width:128px;flex:none;text-align:right;font-size:11px;color:{{o.sc}}">{{o.status}}</span></button></sc-for>
+</div></sc-if>
+</div>
+<button class="ib" onClick="{{lip.prevClip}}" disabled="{{lip.noPrevClip}}" aria-label="Previous clip" title="Previous clip"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button class="ib" onClick="{{lip.nextClip}}" disabled="{{lip.noNextClip}}" aria-label="Next clip" title="Next clip"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+<span style="font-size:11.5px;color:{{lip.apFg}};display:inline-flex;align-items:center;gap:4px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="{{lip.apIc}}"></path></svg>{{lip.apState}}</span>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:stretch">
+<div class="card" style="width:220px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px">
+<svg viewBox="0 0 60 64" width="170" height="181" role="img" aria-label="{{lip.faceAria}}"><path d="M6 64q2-10 24-10t24 10z" fill="{{lip.f.shirt}}"></path><path d="{{lip.f.back}}" fill="{{lip.f.hair}}"></path><circle cx="30" cy="30" r="24" fill="{{lip.f.sk}}"></circle><path d="{{lip.f.hairD}}" fill="{{lip.f.hair}}"></path><circle cx="14.5" cy="37" r="3.4" fill="#E8826F" opacity="{{lip.f.cheek}}"></circle><circle cx="45.5" cy="37" r="3.4" fill="#E8826F" opacity="{{lip.f.cheek}}"></circle><g opacity="{{lip.f.gl}}"><rect x="14" y="24" width="13" height="10" rx="3" fill="none" stroke="#1D2129" stroke-width="1.2"></rect><rect x="33" y="24" width="13" height="10" rx="3" fill="none" stroke="#1D2129" stroke-width="1.2"></rect></g><ellipse cx="{{lip.f.ex1}}" cy="29" rx="2.2" ry="{{lip.f.ry1}}" fill="#1D2129"></ellipse><ellipse cx="{{lip.f.ex2}}" cy="29" rx="2.2" ry="{{lip.f.ry2}}" fill="#1D2129"></ellipse><path d="{{lip.f.brow}}" stroke="{{lip.f.hair}}" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path d="{{lip.f.mouth}}" fill="{{lip.f.mfill}}" stroke="#7A3434" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><path d="{{lip.f.teeth}}" fill="#fff"></path><path d="{{lip.f.smile}}" stroke="#7A3434" stroke-width="1.3" fill="none" stroke-linecap="round"></path></svg>
+<b>Mouth: {{lip.cur}} · {{lip.ex}}</b><span class="lbl">{{lip.tc}}</span>
+<div style="display:flex;gap:4px"><button class="btn" onClick="{{lip.prev}}" aria-label="Previous frame" title="Previous frame"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><button class="btn pri" onClick="{{lip.play}}" aria-pressed="{{lip.playing}}" style="min-width:64px;justify-content:center">{{lip.playLabel}}</button><button class="btn" onClick="{{lip.next}}" aria-label="Next frame" title="Next frame"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+</div>
+<div class="card" style="flex:1;min-width:300px;padding:12px">
+<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap"><b>Transcript · line {{lip.no}} · {{lip.who}}</b><span class="lbl">Words highlight at the playhead</span></div>
+<div style="font-size:16px;line-height:1.8"><sc-for list="{{lip.words}}" as="w" hint-placeholder-count="6"><span style="padding:1px 3px;border-radius:3px;background:{{w.bg}};color:{{w.fg}}">{{w.t}}</span> </sc-for></div>
+<div style="margin-top:10px"><span class="lbl">{{lip.exLabel}}</span><div role="group" aria-label="Expression" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><sc-for list="{{lip.exprs}}" as="e" hint-placeholder-count="8"><button class="chip" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="background:{{e.bg}};color:{{e.fg}};border-color:{{e.bd}}">{{e.n}}</button></sc-for><sc-if value="{{lip.kselOn}}"><button class="chip" onClick="{{lip.delKey}}" disabled="{{lip.noDelKey}}" style="color:#FF9EA2;border-color:#6B2C2E">Delete key</button></sc-if></div></div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="lbl">Blinking</span><button class="chip" onClick="{{lip.tgBlink}}" aria-pressed="{{lip.blink}}" style="background:{{lip.blinkBg}}">{{lip.blinkLabel}}</button><label class="lbl" for="lp-blink">every</label><input id="lp-blink" type="range" min="2" max="8" step="0.5" value="{{lip.blinkEvery}}" onChange="{{lip.setBlink}}" disabled="{{lip.noBlink}}" style="width:120px"><span class="lbl">{{lip.blinkEvery}} s</span></div>
+</div>
+</div>
+<div class="card" style="padding:0;overflow-x:auto">
+<div style="position:relative;min-width:720px;user-select:none">
+<div class="lane" style="height:24px"><span class="ll">Time</span><div class="lt" ref="{{setTrack}}" onMouseDown="{{lip.scrub}}" style="cursor:ew-resize" title="Click or drag to move the playhead"><sc-for list="{{lip.ticks}}" as="tk" hint-placeholder-count="9"><span style="position:absolute;left:{{tk.p}}%;top:0;bottom:0;border-left:1px solid #3A4150;font-size:10px;color:#8B93A1;padding-left:3px;white-space:nowrap">{{tk.l}}</span></sc-for></div></div>
+<div class="lane" style="height:56px"><span class="ll">Voiceover</span><div class="lt" aria-hidden="true" style="display:flex;align-items:center;gap:1px"><sc-for list="{{lip.wave}}" as="w" hint-placeholder-count="80"><span style="flex:1;height:{{w.h}}%;background:{{w.c}};border-radius:1px"></span></sc-for></div></div>
+<div class="lane" style="height:30px"><span class="ll">Words</span><div class="lt"><sc-for list="{{lip.wordMarks}}" as="p" hint-placeholder-count="6"><span style="position:absolute;left:{{p.l}}%;width:{{p.w}}%;top:5px;bottom:5px;border-left:1px solid #4A5160;font-size:10.5px;padding-left:3px;color:#C5CAD3;overflow:hidden;white-space:nowrap">{{p.t}}</span></sc-for></div></div>
+<div class="lane" style="height:32px"><span class="ll">Phonemes</span><div class="lt"><sc-for list="{{lip.phon}}" as="p" hint-placeholder-count="10"><span style="position:absolute;left:{{p.l}}%;width:{{p.w}}%;top:6px;bottom:6px;border-radius:3px;background:#252A34;border:1px solid #363C48;font-size:10px;display:flex;align-items:center;justify-content:center;color:#C9CED6;overflow:hidden">{{p.t}}</span></sc-for></div></div>
+<div class="lane" style="height:46px"><span class="ll">Mouth shapes</span><div class="lt"><sc-for list="{{lip.marks}}" as="m" hint-placeholder-count="12"><button class="mk" onMouseDown="{{m.down}}" onClick="{{m.pick}}" onKeyDown="{{m.key}}" aria-label="{{m.aria}}" aria-pressed="{{m.on}}" title="{{m.title}}" style="left:{{m.l}}%;width:{{m.w}}%;visibility:{{m.vis}};border:1px solid {{m.bd}};background:{{m.bg}}">{{m.s}}<span onMouseDown="{{m.downL}}" aria-hidden="true" style="position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;background:{{m.hbg}}"></span><span onMouseDown="{{m.downR}}" aria-hidden="true" style="position:absolute;right:0;top:0;bottom:0;width:6px;cursor:ew-resize;background:{{m.hbg}}"></span></button></sc-for></div></div>
+<div class="lane" style="height:38px;border-bottom:0"><span class="ll">Expression</span><div class="lt"><sc-for list="{{lip.exSegs}}" as="x" hint-placeholder-count="3"><span style="position:absolute;left:{{x.l}}%;width:{{x.w}}%;top:8px;bottom:8px;border-radius:3px;background:{{x.bg}};font-size:10.5px;color:#C5CAD3;padding-left:12px;overflow:hidden;white-space:nowrap;display:flex;align-items:center">{{x.e}}</span></sc-for><sc-for list="{{lip.keys}}" as="k" hint-placeholder-count="3"><button class="mk" onMouseDown="{{k.down}}" onClick="{{k.pick}}" onKeyDown="{{k.key}}" aria-label="{{k.aria}}" aria-pressed="{{k.on}}" title="{{k.aria}} — drag or ← → to move, Delete to remove" style="left:{{k.l}}%;top:12px;bottom:auto;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);border:1px solid {{k.bd}};background:{{k.bg}};border-radius:2px"></button></sc-for></div></div>
+<div aria-hidden="true" style="position:absolute;top:0;bottom:0;left:110px;right:0;pointer-events:none"><div style="position:absolute;top:0;bottom:0;left:{{lip.phPct}}%;width:2px;margin-left:-1px;background:#EF5DA8"></div></div>
+</div>
+</div>
+<div class="lbl">Select a mouth marker, then ← → nudges it by one frame, Shift + ← → changes its length, 1–7 sets the shape. Drag a marker to move it or drag its edges to resize; neighbours give way, markers never overlap.</div>
+</section>
+<aside aria-label="Mouth shapes and sync" style="flex:none;width:300px;border-left:1px solid #262B35;background:#1D2129;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px">
+<b>Mouth shapes</b><span class="lbl">Selected marker: {{lip.selLabel}}</span>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+<sc-for list="{{lip.shapes}}" as="sh" hint-placeholder-count="7"><button onClick="{{sh.pick}}" disabled="{{lip.noSel}}" aria-pressed="{{sh.on}}" aria-label="Set selected marker to {{sh.n}} (key {{sh.k}})" title="{{sh.n}} · key {{sh.k}}" class="chip" style="height:auto;padding:6px 2px;border-radius:6px;border-color:{{sh.bd}};background:{{sh.bg}};color:#F1F3F5;display:flex;flex-direction:column;align-items:center;gap:2px"><svg viewBox="16 34 28 18" width="44" height="28" aria-hidden="true"><path d="{{sh.d}}" fill="{{sh.f}}" stroke="#E6B48F" stroke-width="1.4"></path></svg><span style="font-size:10.5px">{{sh.n}}</span></button></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;margin-top:6px">
+<label class="lbl" for="l-off">Global offset</label><input id="l-off" type="range" min="-200" max="200" step="10" value="{{lip.off}}" onChange="{{lip.setOff}}"><span style="font-variant-numeric:tabular-nums">{{lip.offLabel}}</span>
+<label class="lbl" for="l-sm">Smoothing</label><input id="l-sm" type="range" min="0" max="100" step="5" value="{{lip.smooth}}" onChange="{{lip.setSmooth}}"><span>{{lip.smooth}}</span>
+</div>
+<span class="lbl">{{lip.offInfo}}</span><span class="lbl">{{lip.smInfo}}</span>
+<button class="btn" onClick="{{lip.auto}}" disabled="{{lip.autoRun}}" style="justify-content:center">{{lip.autoLabel}}</button>
+<button class="btn pri" onClick="{{lip.apply}}" disabled="{{lip.noApply}}" style="justify-content:center">{{lip.applyLabel}}</button>
+<span class="lbl">{{lip.applyNote}}</span>
+<span class="lbl">Automatic sync is simulated here; the app uses Rhubarb Lip Sync locally on the voiceover audio.</span>
+</aside>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{popOpen}}"><div onClick="{{closePop}}" aria-hidden="true" style="position:fixed;inset:0;z-index:20"></div></sc-if>
+
+<sc-if value="{{cl}}"><div style="position:fixed;inset:0;z-index:90;background:rgba(8,9,12,.72);display:flex;align-items:center;justify-content:center;padding:20px">
+<div role="dialog" aria-modal="true" aria-labelledby="cl-title" aria-describedby="cl-desc" ref="{{setDlg}}" onKeyDown="{{cl.key}}" style="width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;border:1px solid #303641;border-radius:12px;background:#1D2129;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+<div style="flex:none;display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid #262B35"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;margin-top:2px;color:#B9B0FA"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg><div style="flex:1"><b id="cl-title" style="font-size:15px">Clone a voice</b><div id="cl-desc" class="lbl">Creates a VoxCPM2 voice profile from a reference recording. Only clone a voice with the speaker's documented consent.</div></div><button class="ib" onClick="{{cl.close}}" aria-label="Close dialog" title="Close (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px">
+<div><b style="font-size:12.5px">1 · Reference recording</b><div class="lbl">At least 10 s of clean speech, one speaker, no music.</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" ref="{{setFirst}}" onClick="{{cl.upload}}" disabled="{{cl.rec}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"></path></svg>Upload recording…</button><sc-if value="{{cl.notRec}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{cl.startRec}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg>Record</button></sc-if><sc-if value="{{cl.rec}}"><button class="btn" onClick="{{cl.stopRec}}" style="border-color:#EF5350;color:#FF9EA2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg>Stop recording · {{cl.recT}}</button></sc-if>
+<input type="file" accept="audio/*" ref="{{setRefFile}}" onChange="{{cl.pickRef}}" tabindex="-1" aria-hidden="true" style="display:none"></div>
+<sc-if value="{{cl.rec}}"><div style="margin-top:6px;padding:8px 10px;border-radius:6px;background:#14171D;font-size:12.5px;color:#C5CAD3">Read aloud: “{{cl.script}}”</div></sc-if>
+<div aria-live="polite" style="margin-top:6px;font-size:12px;color:{{cl.refFg}};display:flex;gap:6px;align-items:center"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px" aria-hidden="true"><path d="{{cl.refIc}}"></path></svg>{{cl.refText}}</div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px">
+<div><label for="cl-name" style="font-size:12.5px;font-weight:600">2 · Speaker name</label><input id="cl-name" class="inp" autocomplete="off" value="{{cl.name}}" onChange="{{cl.setName}}"></div>
+<div><label class="lbl" for="cl-lang">Language</label><select id="cl-lang" class="inp" value="{{cl.lang}}" onChange="{{cl.setLang}}"><option value="English">English</option><option value="Khmer">Khmer</option><option value="Korean">Korean</option></select></div>
+</div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend style="font-size:12.5px;font-weight:600;padding:0;margin-bottom:6px">3 · Consent statements</legend>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#C5CAD3;cursor:pointer"><input type="checkbox" checked="{{cl.a1}}" onChange="{{cl.tg1}}" style="accent-color:#7C6CF2;margin-top:3px;width:15px;height:15px;flex:none">I am this person, or I have their written consent to clone their voice.</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#C5CAD3;cursor:pointer"><input type="checkbox" checked="{{cl.a2}}" onChange="{{cl.tg2}}" style="accent-color:#7C6CF2;margin-top:3px;width:15px;height:15px;flex:none">The consent covers this use: voiceovers for “How Apache Kafka Works” and the videos exported from it.</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#C5CAD3;cursor:pointer"><input type="checkbox" checked="{{cl.a3}}" onChange="{{cl.tg3}}" style="accent-color:#7C6CF2;margin-top:3px;width:15px;height:15px;flex:none">I won't use this voice to impersonate anyone else or to mislead listeners.</label>
+</fieldset>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px;align-items:end">
+<div><span id="cl-doc-l" style="font-size:12.5px;font-weight:600">4 · Consent document</span><div style="display:flex;align-items:center;gap:8px;margin-top:2px"><button class="btn" onClick="{{cl.attach}}" aria-labelledby="cl-doc-l cl-doc-btn" id="cl-doc-btn" aria-describedby="cl-doc-name"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"></path></svg>Attach document…</button><span id="cl-doc-name" style="font-size:12px;color:{{cl.docFg}};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{cl.doc}}</span></div>
+<input type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" ref="{{setDocFile}}" onChange="{{cl.pickDoc}}" tabindex="-1" aria-hidden="true" style="display:none"></div>
+<div><label class="lbl" for="cl-date">Consent date</label><input id="cl-date" type="date" class="inp" max="{{cl.max}}" value="{{cl.date}}" onChange="{{cl.setDate}}" style="color-scheme:dark"></div>
+</div>
+<div class="lbl" style="display:flex;gap:6px;align-items:flex-start"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px;margin-top:2px" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01"></path></svg>The consent record is stored with the profile (“Consent on file”). Revoking it in the Voice Library disables the voice for every line.</div>
+</div>
+<div style="flex:none;display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid #262B35"><span aria-live="polite" style="flex:1;font-size:12px;color:{{cl.needFg}}">{{cl.need}}</span><button class="btn" onClick="{{cl.close}}">Cancel</button><button class="btn pri" onClick="{{cl.create}}" disabled="{{cl.invalid}}">Create cloned voice</button></div>
+</div>
+</div></sc-if>
+
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(760px,92vw);padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:95">{{toast.m}}<sc-if value="{{toast.act}}"><button onClick="{{toast.act}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer;padding:0;white-space:nowrap">{{toast.an}}</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const TODAY='2026-12-11';
+const SC=[null,{n:1,name:'Introduction',a:0,b:12},{n:2,name:'The problem',a:12,b:24},{n:3,name:'Kafka architecture',a:24,b:36},{n:4,name:'Message flow',a:36,b:50},{n:5,name:'Summary',a:50,b:60}];
+const CAST={Alex:{c:'#9DB8FF',skin:'#E6B48F',shirt:'#4F7BD8',hair:'#2A2320',glasses:1},Mia:{c:'#7FE3D8',skin:'#F0C3A0',shirt:'#2FB5A6',hair:'#4A2E22',long:1},'Teacher Kim':{c:'#F0A08A',skin:'#E8BE98',shirt:'#8A6FD1',hair:'#1E1A18',glasses:1},'Robo Guide':{c:'#C5CAD3',skin:'#B8C2CF',shirt:'#5D6B7E',hair:'#7C8798'},Sophea:{c:'#F2C48D',skin:'#D9A27E',shirt:'#D9734E',hair:'#1E1A18',long:1},Narrator:{c:'#C5CAD3',voiceOnly:1}};
+const CAST_NAMES=['Alex','Mia','Teacher Kim','Robo Guide','Sophea','Narrator'];
+const VOICE0={Alex:'alex',Mia:'mia','Teacher Kim':'jiwoo','Robo Guide':'narr',Sophea:'sophea',Narrator:'narr'};
+const PROF0=[['alex','Alex · warm EN','','English','Warm, clear male developer voice. Friendly, mid pace.','VoxCPM2','#9DB8FF'],['mia','Mia · bright EN','','English','Bright, curious young female voice.','VoxCPM2','#7FE3D8'],['narr','Narrator · calm EN','','English','Calm documentary narrator.','VoxCPM2','#C5CAD3'],['sophea','Sophea · Khmer','សុភា','Khmer','Gentle storyteller voice for Khmer narration.','VoxCPM2','#F2C48D'],['jiwoo','Jiwoo · Korean','지우','Korean','Clear teacher voice for language lessons.','VoxCPM2','#F0A08A'],['piper','Piper · fast EN','','English','Fast, lightweight voice for drafts. Speed only — no emotion or pitch control.','Piper','#B9B0FA'],['studio','Studio Pro','','English,Khmer,Korean','Premium multilingual cloud voice. Paid per request; needs an API key.','Cloud','#F5B84A']].map(([id,n,nat,langs,d,eng,c])=>({id,n,nat,langs:langs.split(','),d,eng,c,cloud:eng==='Cloud',cloned:false}));
+const EMOS=['Neutral','Friendly','Excited','Curious','Calm','Serious','Sad','Surprised'];
+const EXPR=['Neutral','Happy','Sad','Surprised','Angry','Thinking','Serious','Wink'];
+const EMO2EXPR={Neutral:'Neutral',Friendly:'Happy',Excited:'Surprised',Curious:'Thinking',Calm:'Neutral',Serious:'Serious',Sad:'Sad',Surprised:'Surprised'};
+const SH=[['Closed','Closed/Rest','Rest','M24 41h12','none'],['A/I','A/I','A/I','M23 40q7-3 14 0q-2 9-7 9t-7-9z','#5A2222'],['E','E','E','M22 40q8-2 16 0q-3 5-8 5t-8-5z','#5A2222'],['O','O','O','M26 41a4 5 0 1 0 8 0a4 5 0 1 0-8 0z','#5A2222'],['U','U','U','M27 41a3 3.4 0 1 0 6 0a3 3.4 0 1 0-6 0z','#5A2222'],['M/B/P','M/B/P','MBP','M23 41q7 1.6 14 0q-7 2.4-14 0z','#7A3434'],['F/V','F/V','F/V','M23 40q7-1.5 14 0q-2 4-7 4t-7-4z','#5A2222']];
+const SHM={};SH.forEach(x=>{SHM[x[0]]=x;});
+const LANGS=['English','Khmer','Korean'];
+const LANGCODE={English:'en',Khmer:'km',Korean:'ko'};
+const STYLE0='Warm, clear developer explaining to a beginner; smiling voice';
+const TABS=[['conv','Conversation'],['gen','Generate'],['lib','Voice Library'],['lip','Lip Sync']];
+const IC={check:'M20 6 9 17l-5-5',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',play:'M7 4v16l13-8z',stop:'M6 6h12v12H6z',alert:'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',alertc:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4M12 16h.01',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',loader:'M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8',wave:'M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2',xc:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9l-6 6M9 9l6 6',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',mic:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',send:'M5 12h14M13 6l6 6-6 6'};
+const LINES0=[['Alex',"Hi! Today we're learning how Apache Kafka works.",1,0.5,'Friendly','ok'],['Mia','What exactly is Apache Kafka?',1,3.8,'Curious','ok'],['Alex',"It's a distributed event streaming platform.",1,7.6,'Friendly','ok'],['Alex','Imagine dozens of apps sending data at once.',2,12.6,'Excited','ok'],['Mia','That sounds like a lot of traffic to manage.',2,21.4,'Surprised','ok'],['Alex','Producers write events into topics.',3,24.6,'Friendly','gen'],['Alex','Brokers store them in ordered partitions.',3,28.4,'Friendly','gen'],['Alex','Consumers read messages at their own pace.',4,37.0,'Calm','ok'],['Mia','So nothing is lost if a consumer is slow?',4,41.5,'Curious','run'],['Alex','Exactly — Kafka keeps a durable log.',5,50.5,'Calm','changed'],['Mia','Producers, topics, consumers. Got it!',5,54.0,'Excited','missing']];
+const MINL=0.04,FR=1/30;
+const r1=x=>Math.round(x*10)/10,r2=x=>Math.round(x*100)/100,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pad2=n=>String(n).padStart(2,'0');
+const fmtT=s=>{const m=Math.floor(s/60);const ss=s-m*60;return pad2(m)+':'+(ss<10?'0':'')+ss.toFixed(1);};
+const scriptOf=t=>{t=String(t||'');if(/[ក-៿]/.test(t))return 'Khmer';if(/[가-힯ᄀ-ᇿ]/.test(t))return 'Korean';if(/[A-Za-z]/.test(t))return 'English';return '';};
+function est(text,speed,gap){let pause=0;const c=String(text||'').replace(/\[pause\s*([\d.]+)\s*s?\]/gi,(m,x)=>{pause+=parseFloat(x)||0;return ' ';}).replace(/\*/g,'');
+const coeng=(c.match(/្/g)||[]).length;const km=Math.max(0,(c.match(/[ក-ឳ]/g)||[]).length-coeng);const ko=(c.match(/[가-힯]/g)||[]).length;
+const lat=c.replace(/[ក-៿가-힯]/g,' ').split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w)).length;
+const sent=Math.max(0,(c.match(/[.!?។]+/g)||[]).length-1);
+if(!km&&!ko&&!lat)return 0;
+return r1((km/4.6+ko/6.2+lat/2.5)/(speed||1)+pause+sent*(gap==null?.4:gap)+.2);}
+const wave=(n,seed,on)=>Array.from({length:n},(_,k)=>({h:Math.round(14+Math.abs(Math.sin(k*1.1+seed)*Math.cos(k*.27+seed*2))*82),c:on(k/n)}));
+function vis(w){const s=String(w).toLowerCase().replace(/[^a-z]/g,'');const o=[];for(let k=0;k<s.length;k++){const ch=s[k];let v=null;if('mbp'.indexOf(ch)>=0)v='M/B/P';else if('fv'.indexOf(ch)>=0)v='F/V';else if(ch==='o')v='O';else if('uw'.indexOf(ch)>=0)v='U';else if(ch==='e')v='E';else if('aiy'.indexOf(ch)>=0)v='A/I';if(v&&o[o.length-1]!==v)o.push(v);}if(!o.length)o.push('E');return o.slice(0,4);}
+function genClip(text,dur){const toks=String(text||'').replace(/\[pause[^\]]*\]/gi,' ').replace(/\*/g,'').split(/\s+/).filter(t=>/[A-Za-z0-9ក-៿가-힯]/.test(t));
+const lead=.12,tail=.2;const avail=Math.max(.3,dur-lead-tail);const P=/[.,!?;:។]$/;const wt=toks.map(t=>Math.max(2,t.replace(/[^A-Za-z0-9ក-៿가-힯]/g,'').length)+(P.test(t)?3:0));const tot=wt.reduce((a,b)=>a+b,0)||1;
+let t=lead;const words=[],raw=[['Closed',0,lead]],phon=[];
+toks.forEach((tk,i)=>{const span=avail*wt[i]/tot;const pun=P.test(tk);const sp=pun?span*.72:span;words.push([tk,t,t+sp]);const v=vis(tk);const st=sp/v.length;const up=tk.toUpperCase().replace(/[^A-Z]/g,'');const per=Math.max(1,Math.ceil(up.length/v.length));
+v.forEach((x,j)=>{raw.push([x,t+j*st,t+(j+1)*st]);const ch=up.slice(j*per,(j+1)*per);if(ch)phon.push([ch,t+j*st,t+(j+1)*st]);});if(pun)raw.push(['Closed',t+sp,t+span]);t+=span;});
+raw.push(['Closed',t,dur]);const out=[];raw.forEach(m=>{const a=r2(m[1]),b=r2(m[2]);if(b-a<.01)return;const L=out[out.length-1];if(L&&L[0]===m[0]){L[2]=b;return;}if(L)L[2]=a;out.push([m[0],a,b]);});
+if(out.length)out[out.length-1][2]=r2(dur);
+return {marks:out,words:words.map(w=>[w[0],r2(w[1]),r2(w[2])]),phon:phon.map(p=>[p[0],r2(p[1]),r2(p[2])])};}
+function smoothM(ms,sm){const min=sm/100*.12;const o=[];ms.forEach(m=>{if(min>0&&m[2]-m[1]<min&&o.length){o[o.length-1][2]=m[2];return;}o.push(m.slice());});
+if(min>0&&o.length>1&&o[0][2]-o[0][1]<min){o[1][1]=o[0][1];o.shift();}
+const q=[];o.forEach(m=>{const L=q[q.length-1];if(L&&L[0]===m[0]&&Math.abs(L[2]-m[1])<.005)L[2]=m[2];else q.push(m);});return q;}
+function opMove(ms,i,dt,dur){const m=ms.map(x=>x.slice());const M=m[i];if(!M)return m;const len=M[2]-M[1];const P=m[i-1],N=m[i+1];const lo=P?P[1]+MINL:0;const hi=Math.max(lo,(N?N[2]-MINL:dur)-len);const tp=P&&P[2]>=M[1]-.005,tn=N&&N[1]<=M[2]+.005;const a=r2(clamp(M[1]+dt,lo,hi));M[1]=a;M[2]=r2(a+len);if(P&&(tp||P[2]>M[1]))P[2]=M[1];if(N&&(tn||N[1]<M[2]))N[1]=M[2];return m;}
+function opEdge(ms,i,dt,dur,side){const m=ms.map(x=>x.slice());const M=m[i];if(!M)return m;const P=m[i-1],N=m[i+1];
+if(side==='r'){const tn=N&&N[1]<=M[2]+.005;M[2]=r2(clamp(M[2]+dt,M[1]+MINL,N?N[2]-MINL:dur));if(N&&(tn||N[1]<M[2]))N[1]=M[2];}
+else{const tp=P&&P[2]>=M[1]-.005;M[1]=r2(clamp(M[1]+dt,P?P[1]+MINL:0,M[2]-MINL));if(P&&(tp||P[2]>M[1]))P[2]=M[1];}return m;}
+function defKeys(emo,dur){const b=EMO2EXPR[emo]||'Neutral';return [{id:1,t:0,e:b},{id:2,t:r2(dur*.55),e:b==='Neutral'?'Happy':'Neutral'},{id:3,t:r2(dur*.85),e:b}];}
+function face(who,shape,expr,blink){const C=CAST[who]||CAST.Alex;const happy=expr==='Happy';
+const ry=blink?.3:expr==='Surprised'?3.3:happy?1.9:2.6;const dx=expr==='Thinking'?1.3:0;
+const brow={Neutral:'M14 21h12M34 21h12',Happy:'M14 20.5q6-2.5 12 0M34 20.5q6-2.5 12 0',Sad:'M14 22l12-3M34 19l12 3',Surprised:'M14 18.5q6-4 12 0M34 18.5q6-4 12 0',Angry:'M14 19l12 3.5M34 22.5l12-3.5',Thinking:'M14 21.5h12M34 19q6-3.5 12 0',Serious:'M14 21.5l12 1M34 22.5l12-1',Wink:'M14 20.5q6-2 12 0M34 22q6 1 12 0'}[expr]||'M14 21h12M34 21h12';
+const S=SHM[shape]||SHM.Closed;let mouth=S[3],mfill=S[4];
+if(shape==='Closed'){mouth={Happy:'M23 39.5q7 6.5 14 0',Sad:'M24 44q6-4.5 12 0',Surprised:'M27.5 41.5a2.5 2.8 0 1 0 5 0a2.5 2.8 0 1 0-5 0z',Angry:'M24 42.5q6-2.2 12 0',Thinking:'M25 41.5q5 1.2 10-1.2',Serious:'M24.5 41.5h11',Wink:'M24 40.5q6 3 12-.5'}[expr]||mouth;mfill=expr==='Surprised'?'#5A2222':'none';}
+return {sk:C.skin||'#E6B48F',hair:C.hair||'#2A2320',shirt:C.shirt||'#4F7BD8',gl:C.glasses?1:0,back:C.long?'M6 30q0-25 24-25t24 25v20h-9V30H15v20H6z':'',hairD:C.long?'M7 28q1-22 23-22t23 21q-9-11-23-10-13 1-23 11z':'M6 27q0-21 24-21t24 19q-10-9-24-9-14 0-24 11z',
+ex1:20.5+dx,ex2:39.5+dx,ry1:ry,ry2:expr==='Wink'?.3:ry,brow,mouth,mfill,teeth:shape==='F/V'?'M25 40h10v1.6H25z':'',smile:happy&&shape!=='Closed'?'M22.4 39.8q-1.6-.3-2.3-2M37.6 39.8q1.6-.3 2.3-2':'',cheek:happy?.35:0};}
+
+class Component extends DCLogic {
+constructor(p){super(p);
+this.kid=100;this.nid=100;this.pid=0;this.lexId=10;this.keyId=10;this.tabEls={};this.lineEls={};this.upEls={};this.downEls={};this.doneN=0;
+const lines=LINES0.map((x,i)=>{const [who,t,scene,start,emo,st]=x;const nT=st==='missing'?0:(i===5?2:1);return {id:i+1,who,t,scene,start,emo,st,prog:st==='run'?64:0,prevSt:st==='run'?'changed':null,take:nT,nTakes:nT,speed:1,prof:null,dur:est(i===9?'Kafka keeps a durable log.':t,1,.4)};});
+const takes=[];
+lines.forEach(l=>{if(!l.nTakes)return;takes.push(this.mkTake(l,1,{text:l.id===10?'Kafka keeps a durable log.':l.t,emo:l.id===6?'Calm':l.emo,when:'Yesterday 16:40'},VOICE0));});
+const k2=this.mkTake(lines[5],2,{when:'Today 09:12'},VOICE0);takes.unshift(k2);
+this.state={tab:'conv',profiles:PROF0.map(x=>Object.assign({},x)),voiceOf:Object.assign({},VOICE0),lines,takes,
+g:Object.assign(this.formFrom(lines[5],k2,VOICE0),{target:{kind:'line',id:6},lastLine:6,scene:3,start:30,curTake:null,cmp:null,run:false,prog:0,ph:0,phB:0,playing:null,emoKeep:null}),
+takeAll:false,lex:[{id:1,w:'Kafka',p:'KAHF-kah',lang:'English',scope:'This project'},{id:2,w:'Mia',p:'MEE-ah',lang:'English',scope:'This project'},{id:3,w:'Sophea',p:'soh-PEE-ah',lang:'English',scope:'All projects'}],lexDraft:{w:'',p:'',lang:'English',scope:'This project'},lexErr:'',
+pop:null,syncRes:null,libFilter:'All',libEdit:null,libDraft:null,libErr:'',libPlay:null,libP:0,playLine:null,
+lip:{clipId:6,t:.8,playing:false,sel:2,ksel:null,data:{},off:0,smooth:20,auto:'done',autoP:0,blink:true,blinkEvery:4,applied:{}},
+clone:null,drag:null,toast:null};}
+componentDidMount(){this.ensureTicker();}
+componentWillUnmount(){[this.cv,this.iv,this.pa,this.lv,this.pv,this.av,this.rv].forEach(x=>clearInterval(x));clearTimeout(this.tt);clearTimeout(this.lp);}
+// ---------- helpers
+mkTake(l,n,o,vo){o=o||{};const text=o.text!=null?o.text:l.t;const sp=l.speed||1;const pid=l.prof||(vo||this.state.voiceOf)[l.who]||'';return {id:'k'+(++this.kid),lineId:l.id,scene:l.scene,start:l.start,n,who:l.who,prof:pid,text,emo:o.emo||l.emo,speed:sp,pitch:0,gap:.4,lang:scriptOf(text)||'English',style:STYLE0,dur:est(text,sp,.4),when:o.when||this.clock()};}
+formFrom(l,k,vo){return k?{char:k.who,prof:k.prof,lang:k.lang,text:l?l.t:k.text,style:k.style,emo:l?l.emo:k.emo,speed:k.speed,pitch:k.pitch,gap:k.gap}:{char:l.who,prof:l.prof||vo[l.who]||'alex',lang:scriptOf(l.t)||'English',text:l.t,style:STYLE0,emo:l.emo,speed:l.speed||1,pitch:0,gap:.4};}
+clock(){const d=new Date();return 'Today '+pad2(d.getHours())+':'+pad2(d.getMinutes());}
+toast(m,an,act,ms){clearTimeout(this.tt);this.setState({toast:{m,an:an||'',act:act||null}});this.tt=setTimeout(()=>this.setState({toast:null}),ms||(act?7000:4000));}
+G(p){this.setState(s=>({g:Object.assign({},s.g,typeof p==='function'?p(s.g,s):p)}));}
+LP(p){this.setState(s=>({lip:Object.assign({},s.lip,typeof p==='function'?p(s.lip,s):p)}));}
+C(p){this.setState(s=>s.clone?{clone:Object.assign({},s.clone,typeof p==='function'?p(s.clone):p)}:{});}
+prof(id,s){s=s||this.state;return s.profiles.find(x=>x.id===id)||null;}
+noOf(id,s){s=s||this.state;const i=s.lines.findIndex(l=>l.id===id);return i<0?'??':pad2(i+1);}
+lineProf(l,s){return this.prof(l.prof||s.voiceOf[l.who],s);}
+pReason(p){if(!p)return 'its voice profile was deleted';if(p.cloud)return 'Studio Pro (cloud) is not configured';if(p.cloned&&p.revoked)return p.n+' is disabled — consent revoked '+p.revoked;if(p.cloned&&!p.consentDate)return p.n+' has no consent on file';return '';}
+lineBlock(l,s){const vid=l.prof||s.voiceOf[l.who];if(!vid)return 'No voice assigned to '+l.who+' — assign one in the Voice Library';const p=this.prof(vid,s);const r=this.pReason(p);if(r)return "Can't generate: "+r;const lang=scriptOf(l.t)||'English';if(p.langs.indexOf(lang)<0)return "Can't generate: "+p.n+" doesn't speak "+lang;if(!String(l.t).trim())return 'Type the line to generate it';return '';}
+restat(l,takes,vo){if(l.st==='run'||l.st==='queue')return l;if(!l.nTakes){l.st='missing';l.dur=est(l.t,l.speed||1,.4);return l;}const k=takes.find(x=>x.lineId===l.id&&x.n===l.take);const pid=l.prof||vo[l.who];const same=k&&k.text===l.t&&k.emo===l.emo&&k.who===l.who&&k.prof===pid;if(!same)l.st='changed';else if(l.st==='changed')l.st='gen';return l;}
+editLine(id,patch){this.setState(s=>({lines:s.lines.map(l=>l.id===id?this.restat(Object.assign({},l,patch),s.takes,s.voiceOf):l)}));}
+ensureTicker(){if(!this.cv)this.cv=setInterval(()=>this.tick(),200);}
+tick(){const s=this.state;let nRun=s.lines.filter(l=>l.st==='run').length;const takes=s.takes.slice();const fin=[];
+const lines=s.lines.map(l=>{if(l.st==='queue'&&nRun<2){nRun++;return Object.assign({},l,{st:'run',prog:0});}if(l.st!=='run')return l;const pg=l.prog+4;if(pg<100)return Object.assign({},l,{prog:pg});const n=(l.nTakes||0)+1;const k=this.mkTake(l,n,{},s.voiceOf);takes.unshift(k);fin.push(l);return Object.assign({},l,{st:'gen',prog:0,take:n,nTakes:n,dur:k.dur,prevSt:null});});
+const left=lines.some(l=>l.st==='run'||l.st==='queue');if(!left){clearInterval(this.cv);this.cv=null;}
+this.setState({lines,takes});this.doneN+=fin.length;
+if(fin.length&&!left){if(this.doneN===1){const l=fin[0];this.toast('Take '+((l.nTakes||0)+1)+' ready for line '+this.noOf(l.id)+' · '+l.who+' — review and approve (simulated)');}else this.toast(this.doneN+' lines generated — review and approve them (simulated)');this.doneN=0;}}
+// ---------- conversation actions
+queueLines(ids){if(!ids.length)return;this.setState(s=>({lines:s.lines.map(l=>ids.indexOf(l.id)>=0?Object.assign({},l,{st:'queue',prevSt:l.st,prog:0}):l)}));this.ensureTicker();}
+genMissing(){const s=this.state;const ids=s.lines.filter(l=>(l.st==='missing'||l.st==='changed')&&!this.lineBlock(l,s)).map(l=>l.id);if(!ids.length)return;this.queueLines(ids);this.toast('Generating '+ids.length+(ids.length===1?' line':' lines')+' · 2 at a time on the GPU (simulated)');}
+stopBulk(){const s=this.state;const n=s.lines.filter(l=>l.st==='run'||l.st==='queue').length;this.setState({lines:s.lines.map(l=>(l.st==='run'||l.st==='queue')?Object.assign({},l,{st:l.prevSt||(l.nTakes?'changed':'missing'),prog:0}):l)});clearInterval(this.cv);this.cv=null;this.doneN=0;this.toast('Stopped '+n+(n===1?' line':' lines')+' — earlier takes are kept');}
+approveAll(){const s=this.state;const ids=s.lines.filter(l=>l.st==='gen').map(l=>l.id);if(!ids.length)return;const prev=s.lines;this.setState({lines:s.lines.map(l=>ids.indexOf(l.id)>=0?Object.assign({},l,{st:'ok'}):l)});this.toast('Approved '+ids.length+(ids.length===1?' line':' lines'),'Undo',()=>this.setState({lines:prev,toast:null}));}
+sync(){const s=this.state;const before=s.lines;const out=before.map(l=>Object.assign({},l));const notes=[];
+SC.slice(1).forEach(sc=>{const ls=out.filter(l=>l.scene===sc.n);if(!ls.length)return;const len=sc.b-sc.a,padE=.4,minGap=.3;const sum=ls.reduce((a,l)=>a+l.dur,0);const avail=len-2*padE-minGap*(ls.length-1);
+if(sum>avail){const f=Math.min(1.25,sum/avail);ls.forEach(l=>{l.dur=r1(l.dur/f);l.speed=r2((l.speed||1)*f);});const sum2=ls.reduce((a,l)=>a+l.dur,0);if(sum2>avail+.05)notes.push('Scene '+sc.n+' is still '+r1(sum2-avail)+' s too long at 1.25× — shorten or move a line');}
+const sum3=ls.reduce((a,l)=>a+l.dur,0);const gap=clamp((len-sum3)/(ls.length+1),minGap,2);let t=sc.a+Math.max(padE,Math.min(gap,(len-sum3-gap*(ls.length-1))/2));ls.forEach(l=>{l.start=r1(t);t=l.start+l.dur+gap;});});
+const rows=[];before.forEach((o,i)=>{const n=out[i];const parts=[];if(Math.abs(n.start-o.start)>=.05)parts.push('start '+fmtT(o.start)+' → '+fmtT(n.start));if(Math.abs(n.dur-o.dur)>=.05)parts.push('length '+o.dur.toFixed(1)+' → '+n.dur.toFixed(1)+' s ('+(n.speed||1).toFixed(2)+'× speed)');if(parts.length)rows.push({t:'Line '+pad2(i+1)+' · '+o.who+': '+parts.join(', ')});});
+notes.forEach(t=>rows.push({t}));
+this.setState({lines:out,syncRes:{title:rows.length?'Synced to 5 scenes · '+(rows.length-notes.length)+(rows.length-notes.length===1?' line':' lines')+' changed':'Already in sync — nothing changed',rows,prev:before}});}
+moveLine(id,dir){const s=this.state;const a=s.lines.slice();const i=a.findIndex(l=>l.id===id);if(i<0)return;const L=a[i];const N=a[i+dir];
+if(N&&N.scene===L.scene){if(dir<0){const gap=Math.max(.3,L.start-(N.start+N.dur));const nl=Object.assign({},L,{start:N.start});const nn=Object.assign({},N,{start:r1(N.start+L.dur+gap)});a[i-1]=nl;a[i]=nn;}else{const gap=Math.max(.3,N.start-(L.start+L.dur));const nn=Object.assign({},N,{start:L.start});const nl=Object.assign({},L,{start:r1(L.start+N.dur+gap)});a[i]=nn;a[i+1]=nl;}}
+else{const ns=L.scene+dir;if(ns<1||ns>5)return;const inS=a.filter(l=>l.scene===ns);let start;if(dir<0){const last=inS[inS.length-1];start=last?r1(last.start+last.dur+.3):SC[ns].a+.5;}else start=SC[ns].a+.4;a[i]=Object.assign({},L,{scene:ns,start});this.toast('Line '+pad2(i+1)+' moved to Scene '+ns+' · '+SC[ns].name+' — Sync to scene timing re-spaces it');}
+this.setState({lines:a});setTimeout(()=>{const el=(dir<0?this.upEls:this.downEls)[id];if(el&&el.focus)el.focus();},0);}
+insertAfter(id){const s=this.state;const i=s.lines.findIndex(l=>l.id===id);if(i<0)return;const L=s.lines[i];const nl={id:++this.nid,who:L.who==='Alex'?'Mia':'Alex',t:'',scene:L.scene,start:r1(L.start+L.dur+.3),dur:1.5,emo:'Neutral',st:'missing',prog:0,take:0,nTakes:0,speed:1,prof:null};const prev=s.lines;const a=s.lines.slice();a.splice(i+1,0,nl);this.setState({lines:a});this.toast('Inserted line '+pad2(i+2)+' in Scene '+L.scene,'Undo',()=>this.setState({lines:prev,toast:null}));setTimeout(()=>{const el=this.lineEls[nl.id];if(el&&el.focus)el.focus();},0);}
+addToScene(n){const s=this.state;let idx=0;s.lines.forEach((l,i)=>{if(l.scene<n)idx=i+1;});const nl={id:++this.nid,who:'Alex',t:'',scene:n,start:SC[n].a+.5,dur:1.5,emo:'Neutral',st:'missing',prog:0,take:0,nTakes:0,speed:1,prof:null};const a=s.lines.slice();a.splice(idx,0,nl);this.setState({lines:a});setTimeout(()=>{const el=this.lineEls[nl.id];if(el&&el.focus)el.focus();},0);}
+deleteLine(id){const s=this.state;const i=s.lines.findIndex(l=>l.id===id);if(i<0)return;const L=s.lines[i];const prev={lines:s.lines,g:s.g};const lines=s.lines.filter(l=>l.id!==id);const patch={lines};if(s.g.target.kind==='line'&&s.g.target.id===id&&lines.length){const nb=lines[Math.min(i,lines.length-1)];patch.g=Object.assign({},s.g,{target:{kind:'line',id:nb.id},lastLine:nb.id});}this.setState(patch);this.toast('Deleted line '+pad2(i+1)+' · '+L.who,'Undo',()=>this.setState({lines:prev.lines,g:prev.g,toast:null}));}
+playLine(l){clearTimeout(this.lp);if(this.state.playLine===l.id){this.setState({playLine:null});return;}this.setState({playLine:l.id});this.lp=setTimeout(()=>this.setState({playLine:null}),Math.max(.5,l.dur)*1000);}
+// ---------- generate actions
+setTab(id){clearInterval(this.lv);clearInterval(this.pv);clearInterval(this.pa);this.setState(s=>({tab:id,pop:null,libPlay:null,lip:Object.assign({},s.lip,{playing:false}),g:Object.assign({},s.g,{playing:null})}));}
+openPop(id,e){const s=this.state;if(s.pop===id){this.closePop();return;}this.popTrig=e&&e.currentTarget;this.setState({pop:id});setTimeout(()=>{const el=this.popEl;if(!el||!el.querySelector)return;const o=el.querySelector('[aria-selected="true"]:not([disabled])')||el.querySelector('[role="option"]:not([disabled])');if(o&&o.focus)o.focus();},0);}
+closePop(refocus){this.setState({pop:null});const t=this.popTrig;if(refocus!==false&&t&&t.focus)setTimeout(()=>t.focus(),0);}
+popKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation&&e.stopPropagation();this.closePop();return;}if(e.key==='Tab'){this.closePop(false);return;}const el=this.popEl;if(!el||!el.querySelectorAll)return;const os=Array.prototype.slice.call(el.querySelectorAll('[role="option"]:not([disabled]),[data-opt]'));if(!os.length)return;const i=os.indexOf(document.activeElement);let j=null;if(e.key==='ArrowDown')j=(i+1)%os.length;else if(e.key==='ArrowUp')j=i<=0?os.length-1:i-1;else if(e.key==='Home')j=0;else if(e.key==='End')j=os.length-1;if(j!==null){e.preventDefault();os[j].focus();}}
+formDirty(s){const g=s.g;const k=this.curTake(s);if(k)return this.diffTake(g,k).length>0;return !!g.text.trim();}
+curTake(s){const g=s.g;if(g.target.kind==='line'){const L=s.lines.find(l=>l.id===g.target.id);return L?s.takes.find(k=>k.lineId===L.id&&k.n===L.take)||null:null;}return s.takes.find(k=>k.id===g.curTake)||null;}
+diffTake(g,k){return [['char','who','speaker'],['text','text','text'],['prof','prof','voice profile'],['lang','lang','language'],['emo','emo','emotion'],['speed','speed','speed'],['pitch','pitch','pitch'],['gap','gap','sentence pause'],['style','style','style']].filter(([a,b])=>String(g[a])!==String(k[b])).map(x=>x[2]);}
+pickTarget(id,quiet){const s=this.state;if(s.g.run)return;const l=s.lines.find(x=>x.id===id);if(!l)return;const k=s.takes.find(x=>x.lineId===l.id&&x.n===l.take)||null;const prevG=s.g;const dirty=this.formDirty(s)&&!(s.g.target.kind==='line'&&s.g.target.id===id);
+const ng=Object.assign({},s.g,this.formFrom(l,k,s.voiceOf),{target:{kind:'line',id},lastLine:id,scene:l.scene,start:l.start,curTake:null,cmp:null,ph:0,playing:null});const P=this.prof(ng.prof,s);if(P&&P.eng==='Piper'){ng.emoKeep=ng.emo!=='Neutral'?ng.emo:null;ng.emo='Neutral';}
+this.setState({g:ng,pop:null});if(this.popTrig&&this.popTrig.focus&&s.pop)setTimeout(()=>this.popTrig.focus(),0);
+if(dirty&&!quiet)this.toast('Loaded line '+this.noOf(id)+' · '+l.who+' — your unsaved settings were set aside','Undo',()=>this.setState({g:prevG,toast:null}));}
+setTargetKind(kind){const s=this.state;const g=s.g;if(g.run)return;if(kind==='line'){if(g.target.kind==='line')return;const id=s.lines.some(l=>l.id===g.lastLine)?g.lastLine:(s.lines[0]&&s.lines[0].id);if(id)this.pickTarget(id,true);return;}if(g.target.kind==='scene')return;const L=s.lines.find(l=>l.id===g.target.id);const sc=L?L.scene:3;this.G({target:{kind:'scene'},scene:sc,start:r1(Math.min(SC[sc].b-.5,L?L.start+L.dur+.5:SC[sc].a+.5)),curTake:null,cmp:null,ph:0});}
+startErr(g){const sc=SC[g.scene];if(!sc)return 'Pick a scene.';const v=+g.start;if(!isFinite(v))return 'Enter a start time in seconds.';if(v<sc.a||v>sc.b-.5)return 'Start time must be inside Scene '+sc.n+' ('+sc.a+'–'+(sc.b-.5)+' s).';return '';}
+pickProf(id,close){const s=this.state;const p=this.prof(id,s);if(!p||p.cloud)return;const was=this.prof(s.g.prof,s);const toP=p.eng==='Piper',fromP=was&&was.eng==='Piper';const patch={prof:id};if(toP&&!fromP){patch.emoKeep=s.g.emo!=='Neutral'?s.g.emo:null;patch.emo='Neutral';}if(!toP&&fromP){if(s.g.emoKeep)patch.emo=s.g.emoKeep;patch.emoKeep=null;}this.G(patch);if(close!==false&&s.pop){this.closePop();}}
+setEngine(v){const s=this.state,g=s.g;if(v==='Piper'){this.pickProf('piper',false);this.toast('Piper selected — emotion set to Neutral (not supported by Piper)');return;}if(v==='VoxCPM2'){const ok=p=>p&&!p.cloud&&p.eng==='VoxCPM2'&&!this.pReason(p);let p=this.prof(s.voiceOf[g.char],s);if(!ok(p)||p.langs.indexOf(g.lang)<0)p=s.profiles.find(x=>ok(x)&&x.langs.indexOf(g.lang)>=0)||this.prof('alex',s);if(p)this.pickProf(p.id,false);return;}if(v==='Cloud')this.toast('Studio Pro is not configured — set it up in AI Models first');}
+insertTok(kind){const s=this.state;const ta=this.ta;const text=s.g.text;let a=text.length,b=text.length;if(ta&&typeof ta.selectionStart==='number'&&typeof ta.selectionEnd==='number'){a=Math.min(ta.selectionStart,text.length);b=Math.min(ta.selectionEnd,text.length);}let nt,c1,c2;
+if(kind==='pause'){const pre=text.slice(0,a),post=text.slice(b);const ins=(pre&&!/\s$/.test(pre)?' ':'')+'[pause 0.5s]'+(post&&!/^\s/.test(post)?' ':'');nt=pre+ins+post;c1=c2=pre.length+ins.length;}
+else{while(b>a&&/\s/.test(text[a]))a++;while(b>a&&/\s/.test(text[b-1]))b--;if(b===a){const L=text.slice(0,a).match(/[^\s*]*$/)[0].length,R=text.slice(a).match(/^[^\s*]*/)[0].length;a-=L;b+=R;}if(b>a){const sel=text.slice(a,b);nt=text.slice(0,a)+'*'+sel+'*'+text.slice(b);c1=a+1;c2=b+1;}else{nt=text.slice(0,a)+'**'+text.slice(a);c1=c2=a+1;}}
+this.G({text:nt});setTimeout(()=>{if(ta&&ta.focus){ta.focus();if(ta.setSelectionRange)ta.setSelectionRange(c1,c2);}},0);}
+genBlock(s,P,L){const g=s.g;if(g.target.kind==='line'&&!L)return {r:'The target line was deleted — pick another target.'};if(L&&(L.st==='run'||L.st==='queue'))return {r:'Line '+this.noOf(L.id,s)+' is generating in the Conversation queue — wait for it to finish.'};if(!P)return {r:'The selected voice profile was deleted — pick another profile.'};if(P.cloud)return {r:'Studio Pro is a paid cloud voice and is not configured yet.',link:true};if(P.cloned&&(P.revoked||!P.consentDate))return {r:P.n+' has no consent on file'+(P.revoked?' (revoked '+P.revoked+')':'')+'. Generate, Regenerate and Add to timeline are disabled for this voice — pick another profile or clone again with new consent.',consent:true};if(P.langs.indexOf(g.lang)<0)return {r:P.n+" can't speak "+g.lang+' — pick a '+g.lang+' voice or switch the language.'};if(!g.text.trim())return {r:'Type the dialogue to generate.'};if(g.target.kind==='scene'){const e=this.startErr(g);if(e)return {r:e};}return null;}
+generate(){const s=this.state,g=s.g;const P=this.prof(g.prof,s);const L=g.target.kind==='line'?s.lines.find(l=>l.id===g.target.id):null;if(g.run||this.genBlock(s,P,L))return;clearInterval(this.iv);clearInterval(this.pa);this.G({run:true,prog:0,playing:null});this.iv=setInterval(()=>{const p=this.state.g.prog+5;if(p<100){this.G({prog:p});return;}clearInterval(this.iv);this.finishGen();},90);}
+finishGen(){const s=this.state,g=s.g;const L=g.target.kind==='line'?s.lines.find(l=>l.id===g.target.id):null;if(g.target.kind==='line'&&!L){this.G({run:false,prog:0});return;}const P=this.prof(g.prof,s);const n=L?(L.nTakes||0)+1:s.takes.filter(k=>!k.lineId).length+1;
+const k={id:'k'+(++this.kid),lineId:L?L.id:null,scene:L?L.scene:g.scene,start:L?L.start:+g.start,n,who:g.char,prof:g.prof,text:g.text,emo:g.emo,speed:g.speed,pitch:g.pitch,gap:g.gap,lang:g.lang,style:g.style,dur:est(g.text,g.speed,g.gap),when:this.clock()};
+const lines=L?s.lines.map(l=>l.id===L.id?Object.assign({},l,{t:g.text,who:g.char,emo:g.emo,speed:g.speed,dur:k.dur,st:'gen',take:n,nTakes:n,prof:g.prof!==s.voiceOf[g.char]?g.prof:null}):l):s.lines;
+this.setState({takes:[k].concat(s.takes),lines,g:Object.assign({},g,{run:false,prog:0,curTake:L?null:k.id,cmp:null,ph:0})});
+this.toast('Take '+n+' ready for '+(L?'line '+this.noOf(L.id,s)+' · '+g.char:'a new '+g.char+' clip in Scene '+g.scene)+' (simulated)');}
+stopGen(){clearInterval(this.iv);const k=this.curTake(this.state);this.G({run:false,prog:0});this.toast(k?'Generation stopped — take '+k.n+' is kept':'Generation stopped — no take was saved');}
+playA(dur,which){clearInterval(this.pa);const g=this.state.g;const key=which==='B'?'phB':'ph';if(g.playing===which){this.G({playing:null});return;}const st=g[key]>=1?0:g[key];this.G({playing:which,[key]:st});const step=.05/Math.max(.5,dur);this.pa=setInterval(()=>{const v=this.state.g[key]+step;if(v>=1){clearInterval(this.pa);this.G({[key]:1,playing:null});}else this.G({[key]:v});},50);}
+gSeek(e){const el=this.wv;if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width)return;this.G({ph:clamp((e.clientX-r.left-8)/Math.max(1,r.width-16),0,1)});}
+useTake(k){const s=this.state;if(s.g.run)return;if(k.lineId){const L=s.lines.find(l=>l.id===k.lineId);if(!L)return;const prev={lines:s.lines,g:s.g};const lines=s.lines.map(l=>l.id===L.id?Object.assign({},l,{take:k.n,t:k.text,emo:k.emo,who:k.who,dur:k.dur,speed:k.speed,st:'gen',prof:k.prof!==s.voiceOf[k.who]?k.prof:null}):l);const ng=Object.assign({},s.g,{char:k.who,prof:k.prof,lang:k.lang,text:k.text,style:k.style,emo:k.emo,speed:k.speed,pitch:k.pitch,gap:k.gap,target:{kind:'line',id:L.id},lastLine:L.id,curTake:null,cmp:null,ph:0,playing:null});this.setState({lines,g:ng});this.toast('Line '+this.noOf(L.id,s)+' · '+k.who+' now uses take '+k.n,'Undo',()=>this.setState({lines:prev.lines,g:prev.g,toast:null}));}
+else this.G({char:k.who,prof:k.prof,lang:k.lang,text:k.text,style:k.style,emo:k.emo,speed:k.speed,pitch:k.pitch,gap:k.gap,target:{kind:'scene'},scene:k.scene,start:k.start,curTake:k.id,cmp:null,ph:0,playing:null});}
+addTake(){const s=this.state,g=s.g;const k=this.curTake(s);if(!k||g.run)return;
+if(g.target.kind==='line'){const L=s.lines.find(l=>l.id===g.target.id);if(!L)return;const prev=s.lines;this.setState({lines:s.lines.map(l=>l.id===L.id?Object.assign({},l,{st:'ok'}):l)});this.toast('Line '+this.noOf(L.id,s)+' · '+L.who+' approved with take '+k.n+' — goes to the Voiceover track at '+fmtT(L.start)+' when you send clips to the timeline','Undo',()=>this.setState({lines:prev,toast:null}));return;}
+const nl={id:++this.nid,who:k.who,t:k.text,scene:k.scene,start:r1(k.start),dur:k.dur,emo:k.emo,st:'ok',prog:0,take:1,nTakes:1,speed:k.speed,prof:k.prof!==s.voiceOf[k.who]?k.prof:null};let idx=0;s.lines.forEach((l,i)=>{if(l.scene<nl.scene||(l.scene===nl.scene&&l.start<=nl.start))idx=i+1;});const lines=s.lines.slice();lines.splice(idx,0,nl);
+const takes=s.takes.map(x=>x.id===k.id?Object.assign({},x,{lineId:nl.id,n:1}):x);const prev={lines:s.lines,takes:s.takes,g:s.g};
+this.setState({lines,takes,g:Object.assign({},g,{target:{kind:'line',id:nl.id},lastLine:nl.id,curTake:null})});this.toast('Added as line '+pad2(idx+1)+' · '+k.who+' in Scene '+k.scene+' at '+fmtT(nl.start)+' — see Conversation','Undo',()=>this.setState({lines:prev.lines,takes:prev.takes,g:prev.g,toast:null}));}
+// ---------- clone dialog
+openClone(from){this.cloneOpener=(typeof document!=='undefined'&&document.activeElement)||null;clearInterval(this.rv);this.setState({pop:null,clone:{from,name:'',lang:'English',ref:null,rec:false,recT:0,a1:false,a2:false,a3:false,doc:'',date:TODAY}});setTimeout(()=>{if(this.firstEl&&this.firstEl.focus)this.firstEl.focus();},0);}
+closeClone(){clearInterval(this.rv);this.setState({clone:null});const o=this.cloneOpener;if(o&&o.focus)setTimeout(()=>o.focus(),0);}
+pickRef(e){const f=e&&e.target&&(e.target.files||[])[0];if(!f)return;const name=f.name||'reference audio';this.C({ref:{name,dur:null}});let done=false;const fin=ref=>{if(done)return;done=true;this.C({ref});};const approx=()=>fin(f.size?{name,dur:r1(f.size/96000),approx:true}:{name,err:"couldn't read the length of this file"});
+try{if(typeof Audio!=='undefined'&&typeof URL!=='undefined'&&URL.createObjectURL){const u=URL.createObjectURL(f);const au=new Audio();au.preload='metadata';au.onloadedmetadata=()=>{const d=au.duration;URL.revokeObjectURL&&URL.revokeObjectURL(u);if(isFinite(d)&&d>0)fin({name,dur:r1(d)});else approx();};au.onerror=()=>{URL.revokeObjectURL&&URL.revokeObjectURL(u);fin({name,err:'not a readable audio file'});};au.src=u;setTimeout(approx,2000);}else approx();}catch(err){approx();}
+try{e.target.value='';}catch(err){}}
+startRec(){clearInterval(this.rv);this.C({rec:true,recT:0,ref:null});this.rv=setInterval(()=>{const c=this.state.clone;if(!c||!c.rec){clearInterval(this.rv);return;}const t=r1(c.recT+.1);if(t>=60){this.stopRec();return;}this.C({recT:t});},100);}
+stopRec(){clearInterval(this.rv);const c=this.state.clone;if(!c)return;this.C({rec:false,ref:{name:'Microphone take '+TODAY+'.wav',dur:r1(c.recT)}});}
+cloneNeeds(c){const need=[];if(!c.ref||c.ref.err||c.rec)need.push('a reference recording');else if(c.ref.dur==null)need.push('the reference length check');else if(c.ref.dur<10)need.push('a longer reference (at least 10 s)');if(!String(c.name).trim())need.push("the speaker's name");const na=[c.a1,c.a2,c.a3].filter(x=>!x).length;if(na)need.push(na===3?'the three consent statements':na+' more consent statement'+(na>1?'s':''));if(!c.doc)need.push('the consent document');if(!c.date)need.push('the consent date');else if(c.date>TODAY)need.push('a consent date that is not in the future');return need;}
+createClone(){const s=this.state,c=s.clone;if(!c||this.cloneNeeds(c).length)return;const name=String(c.name).trim();const id='cl'+(++this.pid);const p={id,n:'Cloned · '+name,nat:'',langs:[c.lang],d:'Cloned from '+c.ref.name+' ('+c.ref.dur.toFixed(1)+' s reference).',eng:'VoxCPM2',c:'#E7A6D6',cloud:false,cloned:true,consentDate:c.date,consentDoc:c.doc,revoked:null};
+const st={profiles:s.profiles.concat(p),clone:null};if(c.from==='gen'){const was=this.prof(s.g.prof,s);const patch={prof:id,lang:c.lang};if(was&&was.eng==='Piper'){if(s.g.emoKeep)patch.emo=s.g.emoKeep;patch.emoKeep=null;}st.g=Object.assign({},s.g,patch);}
+clearInterval(this.rv);this.setState(st);this.toast('Created '+p.n+' · consent on file ('+c.date+')'+(c.from==='gen'?' · selected in Generate':' · see Voice Library')+' (simulated)');const o=this.cloneOpener;if(o&&o.focus)setTimeout(()=>o.focus(),0);}
+dlgKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation&&e.stopPropagation();this.closeClone();return;}if(e.key!=='Tab')return;const el=this.dlg;if(!el||!el.querySelectorAll)return;const f=Array.prototype.slice.call(el.querySelectorAll('button:not([disabled]),input:not([disabled]):not([tabindex="-1"]),select:not([disabled]),textarea,a[href]'));if(!f.length)return;const first=f[0],last=f[f.length-1];const act=document.activeElement;if(e.shiftKey&&act===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&act===last){e.preventDefault();first.focus();}}
+// ---------- lip sync
+selAfter(ms,i){const m=ms[i];if(!m)return null;const mid=(m[1]+m[2])/2;const q=smoothM(ms,this.state.lip.smooth);const j=q.findIndex(x=>mid>=x[1]&&mid<=x[2]);return j<0?null:j;}
+lipSet(ctx,marks,keys){this.LP(L=>({data:Object.assign({},L.data,{[ctx.id]:{sig:ctx.sig,marks,keys}})}));}
+lipCanUse(l){return l&&l.nTakes>0&&l.take>0&&CAST[l.who]&&!CAST[l.who].voiceOnly;}
+setClip(id){clearInterval(this.lv);clearInterval(this.av);const s=this.state;this.setState({pop:null,lip:Object.assign({},s.lip,{clipId:id,t:0,sel:null,ksel:null,playing:false,auto:'done',autoP:0})});if(this.popTrig&&this.popTrig.focus&&s.pop)setTimeout(()=>this.popTrig.focus(),0);}
+startMark(e,op,i,ctx){if(e&&e.button)return;this.dragMoved=false;this.lipSet(ctx,ctx.sm,ctx.keys);this.setState(s=>({drag:{mode:'mark',op,i,sx:e.clientX,base:ctx.sm,ctx},lip:Object.assign({},s.lip,{sel:i,ksel:null})}));}
+markKey(e,i,ctx){const k=e.key;let ms=null;if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const d=(k==='ArrowLeft'?-1:1)*FR;ms=e.shiftKey?opEdge(ctx.sm,i,d,ctx.dur,'r'):opMove(ctx.sm,i,d,ctx.dur);}else if(/^[1-7]$/.test(k)){e.preventDefault();ms=ctx.sm.map(x=>x.slice());ms[i][0]=SH[+k-1][0];}if(ms){this.lipSet(ctx,ms,ctx.keys);this.LP({sel:this.selAfter(ms,i),ksel:null});}}
+keyMove(ctx,id,t){const ks=ctx.keys.map(k=>Object.assign({},k)).sort((a,b)=>a.t-b.t);const i=ks.findIndex(k=>k.id===id);if(i<0)return;const lo=i>0?ks[i-1].t+.05:0,hi=i<ks.length-1?ks[i+1].t-.05:ctx.dur;ks[i].t=r2(clamp(t,lo,Math.max(lo,hi)));this.lipSet(ctx,ctx.sm,ks);}
+scrubTo(e){const el=this.trk;if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width)return;const d=this.lipDur||1;this.LP({t:clamp((e.clientX-r.left)/r.width*d,0,d)});}
+vLip(s){const L=s.lip;const ls=s.lines;let line=ls.find(l=>l.id===L.clipId);if(!this.lipCanUse(line))line=ls.find(l=>this.lipCanUse(l))||null;
+if(!line)return {none:true,has:false};
+const idx=ls.indexOf(line);const no=pad2(idx+1);const take=s.takes.find(k=>k.lineId===line.id&&k.n===line.take);const text=take?take.text:line.t;const dur=Math.max(.6,line.dur);this.lipDur=dur;
+const sig=text+'|'+dur;const D=L.data[line.id];const gen=genClip(text,dur);const fresh=D&&D.sig===sig;const base=fresh&&D.marks?D.marks:gen.marks;const keys=fresh&&D.keys?D.keys:defKeys(line.emo,dur);
+const sm=smoothM(base,L.smooth);const off=L.off/1000;const dm=sm.map(m=>[m[0],clamp(r2(m[1]+off),0,dur),clamp(r2(m[2]+off),0,dur)]);const ctx={id:line.id,sig,sm,keys,dur,gen};
+const t=Math.min(L.t,dur);const cur=dm.find(m=>t>=m[1]&&t<m[2]);const shape=cur?cur[0]:'Closed';const ks=keys.slice().sort((a,b)=>a.t-b.t);let ex=ks.length?ks[0].e:'Neutral';ks.forEach(k=>{if(k.t<=t+1e-6)ex=k.e;});
+const blink=L.blink&&(t%L.blinkEvery)<.12;const f=face(line.who,shape,ex,blink);const sel=L.sel!=null&&L.sel<dm.length?L.sel:null;const selM=sel!=null?dm[sel]:null;const kSel=ks.find(k=>k.id===L.ksel)||null;
+const step=dur<=3?.25:dur<=6?.5:1;const ticks=[];for(let x=0;x<dur-.001;x=r2(x+step))ticks.push({p:x/dur*100,l:x.toFixed(step<.5?2:1)+' s'});
+const sv=v=>({bg:v?'#2E2A55':'transparent',fg:v?'#E0DCFF':'#A0A7B4',bd:v?'#6C5CE7':'#303641'});
+const asig=JSON.stringify([sm,ks,L.off,L.smooth]);const applied=L.applied[line.id];const appliedNow=applied===asig;
+const usable=ls.filter(l=>this.lipCanUse(l));const ui=usable.indexOf(line);const merged=base.length-sm.length;
+const C=CAST[line.who]||{};
+return {none:false,has:true,no,who:line.who,c:C.c||'#C5CAD3',text,durLabel:dur.toFixed(1)+' s · take '+line.take+' · '+fmtT(line.start),
+pickOpen:s.pop==='clip',openPick:e=>this.openPop('clip',e),
+opts:ls.map((l,i)=>{const ok=this.lipCanUse(l);const why=!CAST[l.who]||CAST[l.who].voiceOnly?'Voice only — no face':l.nTakes?'':'No audio yet';const ap=L.applied[l.id];return {no:pad2(i+1),who:l.who,c:(CAST[l.who]||{}).c||'#C5CAD3',t:l.t||'(empty line)',dis:!ok,op:ok?1:.6,fg:ok?'#F1F3F5':'#8B93A1',on:l.id===line.id,bg:l.id===line.id?'#24213F':'transparent',status:why||(ap?'✓ Lip sync applied':'Not applied'),sc:why?'#8B93A1':ap?'#7EE2A8':'#8B93A1',pick:()=>{if(ok)this.setClip(l.id);}};}),
+prevClip:()=>{if(ui>0)this.setClip(usable[ui-1].id);},nextClip:()=>{if(ui<usable.length-1)this.setClip(usable[ui+1].id);},noPrevClip:ui<=0,noNextClip:ui>=usable.length-1,
+apState:appliedNow?'Applied to '+line.who:applied?'Edited since applied':'Not applied yet',apFg:appliedNow?'#7EE2A8':applied?'#F5B84A':'#8B93A1',apIc:appliedNow?IC.check:applied?IC.alert:IC.info,
+f,faceAria:line.who+' face preview: mouth '+SHM[shape][1]+', expression '+ex,cur:SHM[shape][1],ex,tc:t.toFixed(2)+' s / '+dur.toFixed(2)+' s',playLabel:L.playing?'Pause':'Play',playing:L.playing,
+play:()=>{clearInterval(this.lv);if(L.playing){this.LP({playing:false});return;}this.LP({playing:true,t:L.t>=dur?0:L.t});this.lv=setInterval(()=>{let nt=this.state.lip.t+.04;if(nt>=dur){clearInterval(this.lv);this.LP({t:dur,playing:false});}else this.LP({t:nt});},40);},
+prev:()=>this.LP({t:Math.max(0,t-FR)}),next:()=>this.LP({t:Math.min(dur,t+FR)}),
+words:gen.words.map(([w,a,b])=>({t:w,bg:t>=a&&t<b?'#6C5CE7':'transparent',fg:t>=b?'#F1F3F5':t>=a?'#fff':'#8B93A1'})),
+wordMarks:gen.words.map(([w,a,b])=>({t:w,l:a/dur*100,w:(b-a)/dur*100})),
+exLabel:kSel?'Expression key at '+kSel.t.toFixed(2)+' s — pick to change it':'Expression at the playhead ('+t.toFixed(2)+' s) — picking one adds or updates a key here',
+exprs:EXPR.map(n=>Object.assign({n,on:ex===n,pick:()=>{const kk=ks.map(k=>Object.assign({},k));let tg=kk.find(k=>k.id===L.ksel)||kk.find(k=>Math.abs(k.t-t)<.05);if(tg)tg.e=n;else{tg={id:++this.keyId,t:r2(t),e:n};kk.push(tg);}kk.sort((a,b)=>a.t-b.t);this.lipSet(ctx,sm,kk);this.LP({ksel:tg.id,sel:null});}},sv(ex===n))),
+kselOn:!!kSel,noDelKey:ks.length<=1,delKey:()=>{if(!kSel||ks.length<=1)return;this.lipSet(ctx,sm,ks.filter(k=>k.id!==kSel.id));this.LP({ksel:null});},
+tgBlink:()=>this.LP({blink:!L.blink}),blink:L.blink,blinkBg:L.blink?'#2E2A55':'transparent',blinkLabel:L.blink?'✓ Auto':'Off',blinkEvery:L.blinkEvery,noBlink:!L.blink,setBlink:e=>{const v=+e.target.value;if(isFinite(v)&&v>=2&&v<=8)this.LP({blinkEvery:v});},
+ticks,wave:wave(140,line.id*1.7,x=>x*dur<t?'#3FB97A':'#3A5246'),phon:gen.phon.map(([p,a,b])=>({t:p,l:a/dur*100,w:(b-a)/dur*100})),
+marks:dm.map((m,i)=>{const on=i===sel;const S=SHM[m[0]];return {s:S[2],l:m[1]/dur*100,w:(m[2]-m[1])/dur*100,vis:m[2]-m[1]>.001?'visible':'hidden',on,bg:on?'#6C5CE7':m[0]==='Closed'?'#2A2F3A':'#3A3270',bd:on?'#C9C2FF':'#4A3FA6',hbg:on?'rgba(255,255,255,.35)':'transparent',
+aria:'Mouth shape '+S[1]+', '+m[1].toFixed(2)+' to '+m[2].toFixed(2)+' seconds',title:S[1]+' · '+m[1].toFixed(2)+'–'+m[2].toFixed(2)+' s — drag to move, drag the edges to resize, ← → to nudge',
+pick:()=>{if(this.dragMoved){this.dragMoved=false;return;}this.LP({sel:i,ksel:null,t:clamp(m[1]+.005,0,dur)});},down:e=>this.startMark(e,'move',i,ctx),downL:e=>{e.stopPropagation&&e.stopPropagation();this.startMark(e,'l',i,ctx);},downR:e=>{e.stopPropagation&&e.stopPropagation();this.startMark(e,'r',i,ctx);},key:e=>this.markKey(e,i,ctx)};}),
+exSegs:ks.map((k,i)=>{const nx=ks[i+1];const b=nx?nx.t:dur;return {e:k.e,l:k.t/dur*100,w:Math.max(0,b-k.t)/dur*100,bg:k.e==='Neutral'?'#232833':'#2B2645'};}),
+keys:ks.map(k=>{const on=L.ksel===k.id;return {l:k.t/dur*100,on,bg:on?'#B9B0FA':'#6C5CE7',bd:on?'#fff':'#9D91F7',aria:'Expression key '+k.e+' at '+k.t.toFixed(2)+' s',pick:()=>this.LP({ksel:k.id,sel:null,t:k.t}),
+down:e=>{if(e&&e.button)return;this.lipSet(ctx,sm,ks);this.setState(st=>({drag:{mode:'key',id:k.id,sx:e.clientX,t0:k.t,ctx:Object.assign({},ctx,{keys:ks})},lip:Object.assign({},st.lip,{ksel:k.id,sel:null})}));},
+key:e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();this.keyMove(Object.assign({},ctx,{keys:ks}),k.id,k.t+(e.key==='ArrowLeft'?-FR:FR));this.LP({ksel:k.id});}else if((e.key==='Delete'||e.key==='Backspace')&&ks.length>1){e.preventDefault();this.lipSet(ctx,sm,ks.filter(x=>x.id!==k.id));this.LP({ksel:null});}}};}),
+phPct:Math.min(1,t/dur)*100,selLabel:selM?SHM[selM[0]][1]+' at '+selM[1].toFixed(2)+' s':'none — click a marker',noSel:sel==null,
+shapes:SH.map((x,i)=>{const on=!!selM&&selM[0]===x[0];return {n:x[1],k:i+1,d:x[3],f:x[4],on,bd:on?'#6C5CE7':'#303641',bg:on?'#24213F':'#171A21',pick:()=>{if(sel==null)return;const ms=sm.map(y=>y.slice());ms[sel][0]=x[0];this.lipSet(ctx,ms,ks);this.LP({sel:this.selAfter(ms,sel)});}};}),
+off:L.off,offLabel:(L.off>0?'+':'')+L.off+' ms',smooth:L.smooth,setOff:e=>{const v=+e.target.value;if(isFinite(v))this.LP({off:clamp(v,-200,200)});},setSmooth:e=>{const v=+e.target.value;if(isFinite(v))this.LP({smooth:clamp(v,0,100),sel:null});},
+offInfo:L.off?'All '+dm.length+' markers shifted '+(L.off>0?'later':'earlier')+' by '+Math.abs(L.off)+' ms (clipped at the clip edges).':'Offset 0 ms — markers sit where the analysis placed them.',
+smInfo:merged?'Smoothing merged '+merged+' short cue'+(merged>1?'s':'')+' ('+base.length+' → '+sm.length+'). Editing a marker keeps the merged result.':'Smoothing '+L.smooth+' — no cue is short enough to merge.',
+autoRun:L.auto==='run',autoLabel:L.auto==='run'?'Analyzing audio… '+L.autoP+'%':'Auto-sync from audio (Rhubarb)',
+auto:()=>{if(this.state.lip.auto==='run')return;const prev=L.data[line.id];clearInterval(this.av);this.LP({auto:'run',autoP:0});this.av=setInterval(()=>{const p=this.state.lip.autoP+10;if(p<100){this.LP({autoP:p});return;}clearInterval(this.av);this.LP(L2=>({auto:'done',autoP:0,sel:null,data:Object.assign({},L2.data,{[line.id]:{sig,marks:gen.marks,keys}})}));this.toast(gen.marks.length+' mouth cues regenerated from line '+no+' audio (simulated)','Undo',()=>{this.LP(L3=>({data:Object.assign({},L3.data,{[line.id]:prev})}));this.setState({toast:null});});},120);},
+noApply:appliedNow,applyLabel:appliedNow?'✓ Applied to '+line.who+' · line '+no:(applied?'Re-apply to ':'Apply to ')+line.who+' · line '+no,
+applyNote:appliedNow?'The character uses these '+sm.length+' mouth cues and '+ks.length+' expression keys for line '+no+'.':'Applies '+sm.length+' mouth cues and '+ks.length+' expression keys to '+line.who+"'s line "+no+' clip.',
+apply:()=>{this.LP(L2=>({applied:Object.assign({},L2.applied,{[line.id]:asig})}));this.toast('Lip sync applied to '+line.who+' · line '+no+' — '+sm.length+' mouth cues, '+ks.length+' expression keys (simulated)');},
+scrub:e=>{this.setState({drag:{mode:'scrub'}});this.scrubTo(e);}};}
+// ---------- render
+renderVals(){const s=this.state;const g=s.g;const sv=v=>({bg:v?'#2E2A55':'transparent',fg:v?'#E0DCFF':'#A0A7B4',bd:v?'#6C5CE7':'#303641'});
+const tabs=TABS.map(([id,n])=>{const on=s.tab===id;return {id:'tab-'+id,n,on,ti:on?0:-1,fg:on?'#F1F3F5':'#8B93A1',line:on?'#7C6CF2':'transparent',pick:()=>this.setTab(id),ref:el=>{this.tabEls[id]=el;}};});
+const tabKey=e=>{const ids=TABS.map(x=>x[0]);let i=ids.indexOf(s.tab);if(e.key==='ArrowRight')i=(i+1)%ids.length;else if(e.key==='ArrowLeft')i=(i+ids.length-1)%ids.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=ids.length-1;else return;e.preventDefault();this.setTab(ids[i]);setTimeout(()=>{const el=this.tabEls[ids[i]];if(el&&el.focus)el.focus();},0);};
+const P=this.prof(g.prof,s);const eng=P?(P.cloud?'Cloud':P.eng):'VoxCPM2';const piper=eng==='Piper';
+// ----- conversation
+const ls=s.lines;const isBusy=l=>l.st==='run'||l.st==='queue';const todoAll=ls.filter(l=>l.st==='missing'||l.st==='changed');const todo=todoAll.filter(l=>!this.lineBlock(l,s));const busy=ls.filter(isBusy);const toApprove=ls.filter(l=>l.st==='gen');
+const ST={missing:['Not generated','#F5B84A',IC.alertc],changed:['Changed · regenerate','#F5B84A',IC.refresh],queue:['Queued · GPU busy','#C5CAD3',IC.clock],run:['Generating','#C9C2FF',IC.loader],gen:['Generated · review','#B9B0FA',IC.wave],ok:['Approved','#7EE2A8',IC.check]};
+const rows=ls.map((l,i)=>{const no=pad2(i+1);const sc=SC[l.scene];const prev=ls[i-1];let warn='';const end=l.start+l.dur;
+if(l.start<sc.a-.01||l.start>=sc.b)warn='Starts outside Scene '+sc.n+' ('+fmtT(sc.a)+'–'+fmtT(sc.b)+')';else if(end>sc.b+.01)warn='Runs '+r1(end-sc.b)+' s past the end of Scene '+sc.n;else if(prev&&prev.scene===l.scene&&l.start<prev.start+prev.dur-.01)warn='Overlaps line '+pad2(i);
+const blockR=(l.st==='missing'||l.st==='changed')?this.lineBlock(l,s):'';let st=ST[l.st]||ST.missing;let stT=st[0];if(l.st==='run')stT='Generating '+l.prog+'%';if(blockR&&l.nTakes===0&&!String(l.t).trim()){stT='Not generated';}else if(blockR)st=['','#FF9EA2',IC.xc],stT='Voice unavailable';
+const has=l.nTakes>0&&l.take>0;const playing=s.playLine===l.id;const busyL=isBusy(l);const P2=this.lineProf(l,s);const isTarget=g.target.kind==='line'&&g.target.id===l.id;
+return {id:l.id,no,scene:l.scene,who:l.who,t:l.t,emo:l.emo,c:(CAST[l.who]||{}).c||'#C5CAD3',busy:busyL,voiceTitle:'Voice: '+(P2?P2.n:'none assigned'),
+time:'S'+l.scene+' · '+fmtT(l.start)+' · '+l.dur.toFixed(1)+' s'+((l.speed||1)!==1?' · '+(l.speed).toFixed(2)+'×':''),timeTitle:'Starts at '+fmtT(l.start)+' in Scene '+sc.n+' ('+sc.name+'), '+l.dur.toFixed(1)+' s long'+(has?'':' (estimated)'),
+warn,block:blockR,status:stT,sc:st[1],sIc:st[2],bd:playing?'#3FB97A':isTarget?'#4A3FA6':'#262B35',
+noUp:i===0&&l.scene===1,noDown:i===ls.length-1&&l.scene===5,upTitle:prev&&prev.scene===l.scene?'Move up':'Move into Scene '+(l.scene-1),downTitle:ls[i+1]&&ls[i+1].scene===l.scene?'Move down':'Move into Scene '+(l.scene+1),
+up:()=>this.moveLine(l.id,-1),down:()=>this.moveLine(l.id,1),setUp:el=>{this.upEls[l.id]=el;},setDown:el=>{this.downEls[l.id]=el;},setRef:el=>{this.lineEls[l.id]=el;},
+setWho:e=>{const v=e.target.value;if(CAST[v])this.editLine(l.id,{who:v,prof:null});},setT:e=>this.editLine(l.id,{t:e.target.value}),setEmo:e=>{const v=e.target.value;if(EMOS.indexOf(v)>=0)this.editLine(l.id,{emo:v});},
+noAudio:!has||busyL,playAria:(playing?'Stop line ':'Play line ')+no+(has?' (take '+l.take+')':''),playIc:playing?IC.stop:IC.play,play:()=>this.playLine(l),
+noRegen:busyL||!!this.lineBlock(l,s),regenAria:(has?'Regenerate line ':'Generate line ')+no,regen:()=>{if(!busyL&&!this.lineBlock(l,s))this.queueLines([l.id]);},
+ok:l.st==='ok',noApprove:!(l.st==='gen'||l.st==='ok'),okFg:l.st==='ok'?'#7EE2A8':'#A0A7B4',okTitle:l.st==='ok'?'Approved — click to unapprove':l.st==='gen'?'Approve this take':'Generate the line before approving',approve:()=>{if(l.st==='gen'||l.st==='ok')this.setState(st2=>({lines:st2.lines.map(x=>x.id===l.id?Object.assign({},x,{st:x.st==='ok'?'gen':'ok'}):x)}));},
+edit:()=>{this.pickTarget(l.id);this.setTab('gen');},noLip:!this.lipCanUse(l),lipTitle:this.lipCanUse(l)?'Open line '+no+' in Lip Sync':CAST[l.who]&&!CAST[l.who].voiceOnly?'Generate the line first':'Narrator is voice only — no face to lip-sync',lip:()=>{if(this.lipCanUse(l)){this.setClip(l.id);this.setTab('lip');}},
+ins:()=>this.insertAfter(l.id),del:()=>this.deleteLine(l.id),dur:l.dur};});
+const scenes=SC.slice(1).map(sc=>{const L=rows.filter(r=>r.scene===sc.n);const sp=r1(L.reduce((a,r)=>a+r.dur,0));const nw=L.filter(r=>r.warn).length;return {n:sc.n,name:sc.name,range:fmtT(sc.a)+'–'+fmtT(sc.b),info:L.length?L.length+(L.length===1?' line · ':' lines · ')+sp+' s of speech':'No dialogue',warn:nw?(nw===1?'1 timing issue':nw+' timing issues')+' — Sync to scene timing fixes it':'',empty:!L.length,add:()=>this.addToScene(sc.n),lines:L};});
+const nIssues=rows.filter(r=>r.warn).length;const canSend=!todoAll.length&&!busy.length&&ls.length>0;const blockedTodo=todoAll.length-todo.length;
+let sendNote;if(canSend)sendNote='Places '+ls.length+' clips on the editor\'s Voiceover track at each line\'s start time (Alex and Mia lanes), then opens Edit timeline.'+(toApprove.length?' '+toApprove.length+' not yet approved will arrive as drafts.':' All lines approved.');
+else{const parts=[];if(todo.length)parts.push(todo.length+(todo.length===1?' line needs':' lines need')+' generating');if(busy.length)parts.push(busy.length+' still generating');if(blockedTodo)parts.push(blockedTodo+(blockedTodo===1?' line has':' lines have')+' no usable voice');if(!ls.length)parts.push('there are no lines');sendNote='Send becomes available when every line has audio: '+parts.join(', ')+'.';}
+const cnt={};ls.forEach(l=>{cnt[l.who]=(cnt[l.who]||0)+1;});
+const conv={scenes,n:ls.length,info:ls.length+' lines · '+Object.keys(cnt).map(k=>k+' '+cnt[k]).join(' · ')+' · '+r1(ls.reduce((a,l)=>a+l.dur,0))+' s of speech · '+ls.filter(l=>l.st==='ok').length+' approved'+(nIssues?' · '+nIssues+' timing issue'+(nIssues>1?'s':''):''),
+nTodo:todo.length,noTodo:!todo.length,genMissing:()=>this.genMissing(),bulkRun:!!busy.length,bulkLabel:busy.length+' left',stopBulk:()=>this.stopBulk(),nApprove:toApprove.length,noApprove:!toApprove.length,approveAll:()=>this.approveAll(),sync:()=>this.sync(),
+canSend,cantSend:!canSend,sendNote,sendFg:canSend?'#C5CAD3':'#F5B84A',sendIc:canSend?IC.info:IC.alert,
+syncRes:s.syncRes?{title:s.syncRes.title,rows:s.syncRes.rows}:null,undoSync:()=>{const r=this.state.syncRes;if(r)this.setState({lines:r.prev,syncRes:null});},closeSync:()=>this.setState({syncRes:null})};
+// ----- generate
+const isLine=g.target.kind==='line';const tL=isLine?ls.find(l=>l.id===g.target.id)||null:null;const tNo=tL?pad2(ls.indexOf(tL)+1):'??';const curTake=this.curTake(s);const cmpTake=g.cmp?s.takes.find(k=>k.id===g.cmp)||null:null;
+const block=this.genBlock(s,P,tL);const takeP=curTake?this.prof(curTake.prof,s):null;const consentBlock=!!(block&&block.consent)||!!(takeP&&takeP.cloned&&takeP.revoked);
+const lnS=sv(isLine),scS=sv(!isLine);const se=isLine?'':this.startErr(g);
+const gt={isLine,isScene:!isLine,lock:g.run,toLine:()=>this.setTargetKind('line'),toScene:()=>this.setTargetKind('scene'),lnBg:lnS.bg,lnFg:lnS.fg,lnBd:lnS.bd,scBg:scS.bg,scFg:scS.fg,scBd:scS.bd,
+open:s.pop==='target',openPick:e=>this.openPop('target',e),no:tNo,who:tL?tL.who:'—',c:tL?(CAST[tL.who]||{}).c||'#C5CAD3':'#C5CAD3',text:tL?(tL.t||'(empty line)'):'Line deleted — pick another',where:tL?'S'+tL.scene+' · '+fmtT(tL.start):'',aria:tL?'line '+tNo+', '+tL.who+', '+tL.t:'none',
+opts:ls.map((l,i)=>{const st=ST[l.st]||ST.missing;return {no:pad2(i+1),who:l.who,c:(CAST[l.who]||{}).c||'#C5CAD3',t:l.t||'(empty line)',where:'S'+l.scene+' · '+fmtT(l.start),status:l.st==='run'?'Generating '+l.prog+'%':st[0],sc:st[1],on:isLine&&g.target.id===l.id,bg:isLine&&g.target.id===l.id?'#24213F':'transparent',pick:()=>this.pickTarget(l.id)};}),
+scene:g.scene,start:g.start,min:SC[g.scene]?SC[g.scene].a:0,max:SC[g.scene]?SC[g.scene].b-.5:60,startErr:se,badStart:!!se,
+setScene:e=>{const v=parseInt(e.target.value,10);if(v>=1&&v<=5)this.G({scene:v,start:SC[v].a+.5,curTake:null,cmp:null});},setStart:e=>this.G({start:e.target.value===''?'':+e.target.value}),
+hint:isLine?(tL?'New takes replace line '+tNo+' in Conversation and keep its timing (Scene '+tL.scene+' · starts '+fmtT(tL.start)+').':''):'Add to timeline inserts a new line in Scene '+g.scene+' at '+(isFinite(+g.start)&&g.start!==''?fmtT(+g.start):'—')+' and shows it in Conversation.'};
+const okLang=p=>p.langs.indexOf(g.lang)>=0;const usableP=p=>!p.cloud&&!this.pReason(p);
+const popts=s.profiles.map(p=>{const why=p.cloud?'Not configured':p.cloned&&p.revoked?'Consent revoked':!okLang(p)?'No '+g.lang:'';return {n:p.n+(p.nat?' · '+p.nat:''),c:p.c,op:why?.5:1,sub:p.langs.join(', ')+' · '+(p.cloud?'Cloud · paid':p.eng+' · local')+(p.cloned?' · cloned':''),flag:why,dis:!!why,on:p.id===g.prof,fg:why?'#8B93A1':'#F1F3F5',bg:p.id===g.prof?'#24213F':'transparent',pick:()=>this.pickProf(p.id),rank:why?1:0};}).sort((a,b)=>a.rank-b.rank);
+const gp={n:P?P.n:'(deleted profile)',c:P?P.c:'#8B93A1',open:s.pop==='prof',openPick:e=>this.openPop('prof',e),opts:popts,newClone:()=>this.openClone('gen')};
+let langWarn='',fixA=null,fixB=null;if(P&&!P.cloud&&!okLang(P)){langWarn=P.n+" can't speak "+g.lang+'. Your text was kept as written.';const alt=s.profiles.find(p=>usableP(p)&&okLang(p));if(alt)fixA={n:'Use '+alt.n,act:()=>this.pickProf(alt.id,false)};fixB={n:'Switch language to '+P.langs[0],act:()=>this.G({lang:P.langs[0]})};}
+const scr=scriptOf(g.text);const scriptWarn=scr&&scr!==g.lang?'The dialogue is written in '+scr+' but the language is '+g.lang+'. Nothing was overwritten — translate the text yourself, or switch the language back to '+scr+'.':'';
+const emos=EMOS.map(n=>{const dis=piper&&n!=='Neutral';return Object.assign({n,dis,on:g.emo===n,op:dis?.45:1,pick:()=>this.G({emo:n})},sv(g.emo===n));});
+const estS=est(g.text,g.speed,g.gap);
+const gv={char:g.char,engine:eng,lang:g.lang,langCode:LANGCODE[g.lang]||'en',text:g.text,style:g.style,speed:g.speed,pitch:g.pitch,gap:g.gap,piper,pitchLabel:piper?'n/a':(g.pitch>0?'+':'')+g.pitch+' st',emos,chars:g.text.length,est:estS,
+font:g.lang==='Khmer'?"'Noto Sans Khmer',Inter,sans-serif":g.lang==='Korean'?"'Noto Sans KR',Inter,sans-serif":'Inter,sans-serif',langWarn,fixA,fixB,scriptWarn,
+piperNote:piper?'Emotion is Neutral — not supported by Piper.'+(g.emoKeep?' Your '+g.emoKeep+' setting comes back when you switch to VoxCPM2.':''):'',
+modelNote:piper?'Piper (local, CPU): fast drafts. Speed and pauses only — emotion, pitch and style prompts are not supported.':'VoxCPM2 (local, GPU): emotion, speed, style prompts and reference cloning. Pitch is approximate.',
+blocked:!!block,blockReason:block?block.r:'',blockLink:!!(block&&block.link),
+setChar:e=>{const c=e.target.value;if(!CAST[c])return;const vid=this.state.voiceOf[c];this.G({char:c});if(vid&&this.prof(vid))this.pickProf(vid,false);},
+setEngine:e=>this.setEngine(e.target.value),setLang:e=>{const v=e.target.value;if(LANGS.indexOf(v)>=0)this.G({lang:v});},
+setText:e=>this.G({text:e.target.value}),setStyle:e=>this.G({style:e.target.value}),
+setSpeed:e=>{const v=+e.target.value;if(isFinite(v))this.G({speed:clamp(v,.6,1.5)});},setPitch:e=>{const v=+e.target.value;if(isFinite(v))this.G({pitch:clamp(v,-6,6)});},setGap:e=>{const v=+e.target.value;if(isFinite(v))this.G({gap:clamp(v,0,1.5)});},
+pause:()=>this.insertTok('pause'),emph:()=>this.insertTok('emph'),generate:()=>this.generate(),stop:()=>this.stopGen()};
+const hasTake=!!curTake;const stale=hasTake?this.diffTake(g,curTake):[];const nextN=isLine?(tL?(tL.nTakes||0)+1:1):s.takes.filter(k=>!k.lineId).length+1;const seed=curTake?parseInt(curTake.id.slice(1),10)||1:1;
+const tDur=curTake?curTake.dur:0;const approvedNow=isLine&&tL&&tL.st==='ok';
+const out={title:isLine?'Line '+tNo+' · '+(tL?tL.who:'—')+(hasTake?' · take '+curTake.n:''):'New clip · Scene '+g.scene+' · '+g.char+(hasTake?' · take '+curTake.n:''),
+info:hasTake?curTake.dur.toFixed(1)+' s · 48 kHz · mono · '+curTake.emo+' · '+((this.prof(curTake.prof,s)||{}).n||'deleted profile'):'No take yet',
+stale:stale.length>0&&!g.run,staleWhat:stale.join(', '),n:hasTake?curTake.n:0,
+wave:wave(120,seed,x=>hasTake?(x<g.ph?'#3FB97A':'#4A5A50'):'#2A2F3A'),busy:g.run,idle:!g.run,prog:g.prog,nextN,eng:eng==='Cloud'?'Studio Pro':eng,keepNote:hasTake?'Take '+curTake.n+' stays in use until this take finishes':'The take appears here when it finishes',
+empty:!hasTake&&!g.run,emptyText:isLine?'No take yet for line '+tNo+' — press Generate voice':'No take yet for this new clip — press Generate voice',
+genLabel:hasTake?'Regenerate · new take '+nextN:'Generate voice',
+pos:hasTake?(g.ph*tDur).toFixed(1)+' s / '+tDur.toFixed(1)+' s':'0.0 s',posPct:Math.round(g.ph*100),
+seekDown:e=>{if(!hasTake||g.run)return;this.setState({drag:{mode:'gseek'}});this.gSeek(e);},
+seekKey:e=>{if(!hasTake)return;let d=0;if(e.key==='ArrowRight')d=.05;else if(e.key==='ArrowLeft')d=-.05;else if(e.key==='Home'){e.preventDefault();this.G({ph:0});return;}else if(e.key==='End'){e.preventDefault();this.G({ph:1});return;}else if(e.key===' '||e.key==='Enter'){e.preventDefault();this.playA(tDur,'A');return;}else return;e.preventDefault();this.G({ph:clamp(g.ph+d,0,1)});},
+noAudio:!hasTake||g.run,playing:g.playing==='A',playIc:g.playing==='A'?IC.stop:IC.play,playLabel:g.playing==='A'?'Stop':'Play take'+(hasTake?' '+curTake.n:''),play:()=>this.playA(tDur,'A'),
+addLabel:approvedNow?'✓ Added to timeline':'Add to timeline',noAdd:!hasTake||g.run||consentBlock||!!approvedNow,add:()=>this.addTake(),noDl:!hasTake||g.run||consentBlock,
+dl:()=>{if(curTake)this.toast('Saved '+(curTake.lineId?'line'+this.noOf(curTake.lineId,s):'scene'+curTake.scene+'_clip')+'_'+String(curTake.who).toLowerCase().replace(/\s+/g,'')+'_take'+curTake.n+'.wav (simulated)');},
+addNote:isLine?(tL?(approvedNow?'Approved: line '+tNo+' goes to the Voiceover track at '+fmtT(tL.start)+' when you use Send clips to timeline in Conversation.':'Add to timeline approves this take for line '+tNo+' (Voiceover track at '+fmtT(tL.start)+'); Send clips to timeline in Conversation places it in the editor.'):''):'Add to timeline inserts this take as a new line in Scene '+g.scene+'; it reaches the editor with Send clips to timeline.',
+cmp:cmpTake&&curTake?{n:cmpTake.n,meta:cmpTake.emo+' · '+cmpTake.speed+'× · '+cmpTake.dur.toFixed(1)+' s · '+cmpTake.when,wave:wave(80,parseInt(cmpTake.id.slice(1),10)||2,x=>g.playing==='B'&&x<g.phB?'#B9B0FA':'#4A4566'),
+diffs:(()=>{const d=[];if(cmpTake.text!==curTake.text)d.push({t:'Text: “'+cmpTake.text+'” (in use: “'+curTake.text+'”)'});[['emo','Emotion'],['speed','Speed'],['pitch','Pitch'],['gap','Sentence pause'],['lang','Language']].forEach(([k,n])=>{if(String(cmpTake[k])!==String(curTake[k]))d.push({t:n+': '+cmpTake[k]+' (in use: '+curTake[k]+')'});});if(cmpTake.prof!==curTake.prof)d.push({t:'Voice: '+((this.prof(cmpTake.prof,s)||{}).n||'deleted')+' (in use: '+((this.prof(curTake.prof,s)||{}).n||'deleted')+')'});d.push({t:'Length: '+cmpTake.dur.toFixed(1)+' s (in use: '+curTake.dur.toFixed(1)+' s)'});return d;})(),
+playIc:g.playing==='B'?IC.stop:IC.play,playLabel:g.playing==='B'?'Stop':'Play take '+cmpTake.n,play:()=>this.playA(cmpTake.dur,'B'),use:()=>this.useTake(cmpTake),noUse:g.run,close:()=>this.G({cmp:null,playing:g.playing==='B'?null:g.playing})}:null};
+const tList=s.takes.filter(k=>s.takeAll||(isLine?k.lineId===g.target.id:(!k.lineId&&k.scene===g.scene)));
+const takes=tList.map(k=>{const L=k.lineId?ls.find(l=>l.id===k.lineId):null;const lno=L?pad2(ls.indexOf(L)+1):'';const isCur=!!curTake&&curTake.id===k.id;const same=!!curTake&&curTake.lineId===k.lineId&&(k.lineId||curTake.scene===k.scene);const lbl=L?'line '+lno:k.lineId?'a deleted line':'Scene '+k.scene+' clip';
+return {i:String(k.who||'?')[0],c:(CAST[k.who]||{}).c||'#C5CAD3',t:k.text,n:k.n,lbl,meta:(L?'Line '+lno:k.lineId?'Deleted line':'Scene '+k.scene+' clip')+' · take '+k.n+' · '+k.emo+' · '+k.dur.toFixed(1)+' s · '+k.when,cur:isCur,noUse:isCur||g.run||(k.lineId&&!L),use:()=>this.useTake(k),
+cmpOn:g.cmp===k.id,noCmp:isCur||!same,cmpTitle:isCur?'This take is in use':!same?'Compare works between takes of the same target':'Compare with the take in use',cmp:()=>this.G({cmp:g.cmp===k.id?null:k.id})};});
+// ----- lexicon
+const lexHits=w=>{if(!w)return 0;return g.text.toLowerCase().split(String(w).toLowerCase()).length-1;};const used=s.lex.filter(r=>lexHits(r.w)>0).length;const D=s.lexDraft;
+const addLex=()=>{const st=this.state;const d=st.lexDraft;const w=String(d.w).trim(),p=String(d.p).trim();if(!w||!p){this.setState({lexErr:'Enter the word and how to say it.'});return;}const ex=st.lex.find(r=>r.w.toLowerCase()===w.toLowerCase()&&r.lang===d.lang);if(ex){this.setState({lex:st.lex.map(r=>r===ex?Object.assign({},r,{p,scope:d.scope}):r),lexDraft:Object.assign({},d,{w:'',p:''}),lexErr:''});this.toast('Updated pronunciation for '+w);}else{this.setState({lex:st.lex.concat({id:++this.lexId,w,p,lang:d.lang,scope:d.scope}),lexDraft:Object.assign({},d,{w:'',p:''}),lexErr:''});this.toast('Added '+w+' → '+p);}};
+const lex={info:s.lex.length+' rules · '+used+' used in this text',rows:s.lex.map(r=>{const h=lexHits(r.w);return {w:r.w,p:r.p,lang:r.lang,scope:r.scope,hits:h?' · '+h+'× in text':'',del:()=>{const prev=this.state.lex;this.setState({lex:prev.filter(x=>x.id!==r.id)});this.toast('Removed '+r.w,'Undo',()=>this.setState({lex:prev,toast:null}));}};}),
+dw:D.w,dp:D.p,dl:D.lang,ds:D.scope,err:s.lexErr,setW:e=>{const v=e.target.value;this.setState(st=>({lexDraft:Object.assign({},st.lexDraft,{w:v}),lexErr:''}));},setP:e=>{const v=e.target.value;this.setState(st=>({lexDraft:Object.assign({},st.lexDraft,{p:v}),lexErr:''}));},
+setL:e=>{const v=e.target.value;if(LANGS.indexOf(v)>=0)this.setState(st=>({lexDraft:Object.assign({},st.lexDraft,{lang:v})}));},setS:e=>{const v=e.target.value;if(['This project','All projects','This line'].indexOf(v)>=0)this.setState(st=>({lexDraft:Object.assign({},st.lexDraft,{scope:v})}));},
+enter:e=>{if(e.key==='Enter'){e.preventDefault();addLex();}},add:addLex};
+// ----- library
+const fl=s.libFilter;const list=s.profiles.filter(p=>fl==='All'||p.langs.indexOf(fl)>=0);
+const lib=list.map((p,idx)=>{const who=CAST_NAMES.filter(c=>s.voiceOf[c]===p.id);const editing=s.libEdit===p.id;const playing=s.libPlay===p.id;const off=p.cloud||(p.cloned&&p.revoked);
+const cons=p.cloud?['Not configured · needs an API key and a spending limit','#F5B84A',IC.alert]:p.cloned?(p.revoked?['Consent revoked ('+p.revoked+') · voice disabled','#FF9EA2',IC.xc]:['Consent on file ('+p.consentDate+') · '+p.consentDoc,'#7EE2A8',IC.shield]):['Built-in voice · no reference audio used','#8B93A1',IC.info];
+return {n:p.n,nat:p.nat,natLang:p.langs[0]==='Khmer'?'km':p.langs[0]==='Korean'?'ko':'en',c:p.c,op:off?.5:1,i:(who[0]||p.n)[0],assigned:who.length?'Assigned to '+who.join(', '):'Not assigned to a character',where:p.cloud?'Cloud · paid':'Local',lc:p.cloud?'#F5B84A':'#36CFC0',d:p.d,
+langs:p.langs.join(', '),model:p.cloud?'Studio Pro API':p.eng+(p.cloned?' · cloned':' · built-in'),consent:cons[0],cfg:cons[1],cic:cons[2],canRevoke:!!(p.cloned&&!p.revoked),cloud:p.cloud,
+editing,viewing:!editing,nameId:'lib-n-'+p.id,descId:'lib-d-'+p.id,dn:editing&&s.libDraft?s.libDraft.n:'',dd:editing&&s.libDraft?s.libDraft.d:'',editErr:editing?s.libErr:'',
+setDn:e=>{const v=e.target.value;this.setState(st=>({libDraft:Object.assign({},st.libDraft,{n:v}),libErr:''}));},setDd:e=>{const v=e.target.value;this.setState(st=>({libDraft:Object.assign({},st.libDraft,{d:v})}));},
+cancelEdit:()=>this.setState({libEdit:null,libDraft:null,libErr:''}),saveEdit:()=>{const d=this.state.libDraft;if(!d)return;let n=String(d.n).trim();if(!n){this.setState({libErr:'The name can’t be empty.'});return;}if(p.cloned&&n.indexOf('Cloned · ')!==0)n='Cloned · '+n;this.setState(st=>({profiles:st.profiles.map(x=>x.id===p.id?Object.assign({},x,{n,d:String(d.d).trim()||x.d}):x),libEdit:null,libDraft:null,libErr:''}));this.toast('Saved '+n);},
+wave:wave(44,idx*3+p.id.length,x=>playing&&x<s.libP?'#3FB97A':'#3A4150'),playing,noPlay:off,playIc:playing?IC.stop:IC.play,playLabel:playing?'Stop':'Preview',playAria:(playing?'Stop preview of ':'Preview ')+p.n,playTitle:p.cloud?'Configure Studio Pro in AI Models to preview it':p.revoked?'Disabled — consent revoked':'Plays a 3 s sample (simulated) and stops on its own',
+play:()=>{clearInterval(this.pv);if(this.state.libPlay===p.id){this.setState({libPlay:null});return;}this.setState({libPlay:p.id,libP:0});this.pv=setInterval(()=>{const v=this.state.libP+.033;if(v>=1){clearInterval(this.pv);this.setState({libPlay:null,libP:0});}else this.setState({libP:v});},100);},
+noUse:off,useTitle:off?(p.cloud?'Not configured':'Consent revoked'):'Select this profile in Generate',
+use:()=>{if(off)return;const st=this.state;const patch={};if(p.langs.indexOf(st.g.lang)<0)patch.lang=p.langs[0];this.G(patch);this.pickProf(p.id,false);this.setTab('gen');this.toast('Using '+p.n+' in Generate');},
+assign:e=>{const c=e.target.value;if(!CAST[c]||off)return;const st=this.state;const prev={voiceOf:st.voiceOf,lines:st.lines};const vo=Object.assign({},st.voiceOf,{[c]:p.id});const lines=st.lines.map(l=>l.who===c&&!l.prof?this.restat(Object.assign({},l),st.takes,vo):l);const nCh=lines.filter((l,i)=>l.st==='changed'&&st.lines[i].st!=='changed').length;this.setState({voiceOf:vo,lines});this.toast(c+' now uses '+p.n+(nCh?' · '+nCh+' of '+c+"'s line"+(nCh>1?'s':'')+' marked Changed':''),'Undo',()=>this.setState({voiceOf:prev.voiceOf,lines:prev.lines,toast:null}));},
+edit:()=>this.setState({libEdit:p.id,libDraft:{n:p.n,d:p.d},libErr:''}),noDup:p.cloud,
+dup:()=>{if(p.cloud)return;const st=this.state;const np=Object.assign({},p,{id:'cp'+(++this.pid),n:p.n+' copy'});const i=st.profiles.findIndex(x=>x.id===p.id);const a=st.profiles.slice();a.splice(i+1,0,np);this.setState({profiles:a});this.toast('Duplicated as '+np.n,'Undo',()=>this.setState({profiles:st.profiles,toast:null}));},
+del:()=>{const st=this.state;const prev={profiles:st.profiles,voiceOf:st.voiceOf};const vo=Object.assign({},st.voiceOf);const un=[];Object.keys(vo).forEach(c=>{if(vo[c]===p.id){vo[c]=null;un.push(c);}});clearInterval(this.pv);this.setState({profiles:st.profiles.filter(x=>x.id!==p.id),voiceOf:vo,libPlay:null,libEdit:null});this.toast('Deleted '+p.n+(un.length?' · '+un.join(', ')+(un.length>1?' have':' has')+' no voice now':''),'Undo',()=>this.setState({profiles:prev.profiles,voiceOf:prev.voiceOf,toast:null}));},
+revoke:()=>{const st=this.state;const prev=st.profiles;this.setState({profiles:st.profiles.map(x=>x.id===p.id?Object.assign({},x,{revoked:TODAY}):x),libPlay:null});this.toast('Consent revoked — '+p.n+' is disabled and can’t generate','Undo',()=>this.setState({profiles:prev,toast:null}));}};});
+const libChips=['All','English','Khmer','Korean'].map(n=>Object.assign({n,on:fl===n,pick:()=>this.setState({libFilter:n})},sv(fl===n)));
+// ----- clone dialog
+const c=s.clone;let cl=null;if(c){const need=this.cloneNeeds(c);const ref=c.ref;let refText,refFg,refIc;
+if(c.rec){refText='Recording… '+c.recT.toFixed(1)+' s (simulated — no microphone is used in this prototype)';refFg='#FF9EA2';refIc=IC.mic;}else if(!ref){refText='No reference yet — upload a WAV or MP3, or record at least 10 s of clean speech.';refFg='#8B93A1';refIc=IC.alertc;}else if(ref.err){refText=ref.name+' — '+ref.err;refFg='#FF9EA2';refIc=IC.xc;}else if(ref.dur==null){refText=ref.name+' — checking length…';refFg='#C5CAD3';refIc=IC.clock;}else if(ref.dur<10){refText=ref.name+' · '+(ref.approx?'≈':'')+ref.dur.toFixed(1)+' s — too short, needs at least 10 s';refFg='#FF9EA2';refIc=IC.xc;}else{refText=ref.name+' · '+(ref.approx?'≈':'')+ref.dur.toFixed(1)+' s · long enough';refFg='#7EE2A8';refIc=IC.check;}
+cl={name:c.name,lang:c.lang,a1:c.a1,a2:c.a2,a3:c.a3,doc:c.doc||'No document attached',docFg:c.doc?'#C5CAD3':'#8B93A1',date:c.date,max:TODAY,rec:c.rec,notRec:!c.rec,recT:c.recT.toFixed(1)+' s',script:'I, '+(String(c.name).trim()||'[your name]')+', agree that my voice is cloned for the project How Apache Kafka Works.',refText,refFg,refIc,
+need:need.length?'Still needed: '+need.join(', ')+'.':'Ready — creates “Cloned · '+String(c.name).trim()+'” with consent on file ('+c.date+').',needFg:need.length?'#F5B84A':'#7EE2A8',invalid:need.length>0,
+close:()=>this.closeClone(),upload:()=>{if(this.refFile&&this.refFile.click)this.refFile.click();},pickRef:e=>this.pickRef(e),startRec:()=>this.startRec(),stopRec:()=>this.stopRec(),
+setName:e=>this.C({name:e.target.value}),setLang:e=>{const v=e.target.value;if(LANGS.indexOf(v)>=0)this.C({lang:v});},tg1:()=>this.C(x=>({a1:!x.a1})),tg2:()=>this.C(x=>({a2:!x.a2})),tg3:()=>this.C(x=>({a3:!x.a3})),
+attach:()=>{if(this.docFile&&this.docFile.click)this.docFile.click();},pickDoc:e=>{const f=e&&e.target&&(e.target.files||[])[0];if(f)this.C({doc:f.name||'consent document'});try{e.target.value='';}catch(err){}},setDate:e=>this.C({date:e.target.value}),create:()=>this.createClone(),key:e=>this.dlgKey(e)};}
+const lip=s.tab==='lip'?this.vLip(s):{none:false,has:false};
+return {tabs,tabKey,tConv:s.tab==='conv',tGen:s.tab==='gen',tLib:s.tab==='lib',tLip:s.tab==='lip',
+engBadge:eng==='Piper'?'Piper · local':eng==='Cloud'?'Studio Pro · cloud':'VoxCPM2 · local',engFg:eng==='Piper'?'#B9B0FA':eng==='Cloud'?'#F5B84A':'#36CFC0',engBd:eng==='Piper'?'#4A3FA6':eng==='Cloud'?'#6B4E16':'#2C6E68',engTitle:'Voice engine for Generate: '+(P?P.n:'no profile')+' runs on '+(eng==='Cloud'?'Studio Pro cloud':eng+' on this PC'),
+conv,g:gv,gt,gp,out,takes,noTakes:!takes.length,takesInfo:takes.length+(takes.length===1?' take':' takes')+(s.takeAll?' · all lines':' · this target'),takeAll:s.takeAll,takeAllBg:s.takeAll?'#2E2A55':'transparent',tgTakeAll:()=>this.setState({takeAll:!s.takeAll}),
+lex,lib,libChips,libEmpty:!lib.length,libShowAll:()=>this.setState({libFilter:'All'}),openCloneGen:()=>this.openClone('gen'),openCloneLib:()=>this.openClone('lib'),
+lip,cl,toast:s.toast,popOpen:!!s.pop,closePop:()=>this.closePop(),popKey:e=>this.popKey(e),
+setRoot:el=>{this.root=el;},setTa:el=>{this.ta=el;},setWave:el=>{this.wv=el;},setTrack:el=>{this.trk=el;},setPop:el=>{this.popEl=el;},setDlg:el=>{this.dlg=el;},setRefFile:el=>{this.refFile=el;},setDocFile:el=>{this.docFile=el;},setFirst:el=>{this.firstEl=el;},
+onKey:e=>{if(e.key!=='Escape')return;if(this.state.clone){this.closeClone();return;}if(this.state.pop){this.closePop();}},
+onMove:e=>{const d=this.state.drag;if(!d)return;if(d.mode==='scrub')this.scrubTo(e);else if(d.mode==='gseek')this.gSeek(e);else if((d.mode==='mark'||d.mode==='key')&&this.trk&&this.trk.getBoundingClientRect){const w=this.trk.getBoundingClientRect().width||1;const dt=(e.clientX-d.sx)/w*d.ctx.dur;if(d.mode==='mark'){this.dragMoved=true;const ms=d.op==='move'?opMove(d.base,d.i,dt,d.ctx.dur):opEdge(d.base,d.i,dt,d.ctx.dur,d.op);this.lipSet(d.ctx,ms,d.ctx.keys);}else this.keyMove(d.ctx,d.id,d.t0+dt);}},
+onUp:()=>{if(this.state.drag)this.setState({drag:null});}};}
+}
+</script>
+</body>
+</html>

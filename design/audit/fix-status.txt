@@ -1,0 +1,199 @@
+S02 | P | AI Studio part done: workflow bar and "Prepare in Character Studio" per character.
+S06 | F | Script, Prompt and Topic modes; example prompts, attachments; stats computed live from the text.
+S07 | F | Inline prompt editor on each scene card regenerates only that scene.
+S08 | F | Library picker plus keyboard-reachable upload showing the real file name.
+S09 | F | Voice rows built from speakers actually used, Narrator included.
+S10 | F | "Leave AI Studio?" confirm on links after step 1; honest Task Center copy.
+S24 | F | 1.8 s staged progress with skeleton scene cards.
+S25 | F | Review rows expand to edit text, action, camera and background; JSON reflects edits.
+S26 | F | Language and pronunciation rows bound, editable and removable with undo.
+S27 | F | Steps unlock in order; pre-generation check with "Generate anyway".
+S28 | F | Failure + Retry path, Pause→Resume, Cancel with confirm.
+S29 | F | Compact 150 px scene cards sharing Storyboard's data; "Open full storyboard".
+S44 | F | "Take N" badge instead of growing text; Regenerate all spins every card.
+X02 | P | AI Studio side done (workflow bar).
+X04 | F | Rig status per character with link to Character Studio.
+X31 | F | Canonical voice profile names; clone link to Voice Studio.
+S01 | F | Validated Create → "Project created" summary, honest demo note, workflow bar, Next: Import assets.
+S03 | F | Template cards inside Home's New Project dialog; sidebar Templates opens it.
+S12 | F | Open Project shows an honest demo note with "Open in editor".
+S13 | F | Keyboard-reachable .msproj picker with file name and validation.
+S14 | F | My Projects is a real view; Help opens an in-place drawer.
+S15 | F | "Opens demo data" badges on non-demo projects.
+S16 | F | Inline rename in list rows (Enter saves, Esc cancels).
+S17 | F | Menu arrow keys, Esc, and F2 / Ctrl+D / Del / Ctrl+E handled.
+S18 | F | Tutorials relabelled "Jump into a workspace" with demo note.
+S19 | F | Dialogs focus, trap, close on Esc/backdrop; inline validation.
+S20 | F | Theme applies live; Khmer/Korean step titles preview.
+S21 | F | Browse shows "Folder picker opens in the desktop app (simulated)".
+S22 | F | Hybrid/Cloud add a "Connect a provider" step with Configure later.
+S23 | F | Scrolling wizard body with sticky footer at 1280×720.
+S39 | F | Undo toast lasts 10 s, matching the dialog.
+S40 | F | Honest search placeholder and cause-specific empty state.
+S41 | F | One template card picker using Library's names.
+S42 | F | Readable aspect labels; Custom preview follows entered size.
+S43 | F | "7 of 12 local models installed · 1 update" with matching paths.
+S50 | F | Incompatible model disabled with reason; progress; next-step links.
+X05 | F | Demo-data badges and menu notes for Open and Export.
+X22 | F | Simulated download progress with "View in AI Models".
+X01 | P | Export/Models: badges and in-screen tab switches make the right tab obvious; route params noted for build.
+X03 | F | Threshold removed; "Every paid request · always on" in Models.
+X07 | P | Export Manager and Task center seeded from one shared task list.
+X08 | F | GIF error "Palette generation ran out of memory"; Retry / Retry at 480p.
+X09 | F | Live range validation, clamp to 01:00, both buttons blocked while invalid.
+X10 | F | Quality sets bitrate; rate control under Advanced; estimates react.
+X11 | F | GPU limit counts GPU tasks only: "2 of 2 in use".
+X12 | F | "No cloud usage yet" until an approved paid request.
+X13 | F | Cloud cards show "Ready · paid" after a successful key test.
+X14 | F | Acceleration row CUDA · DirectML · CPU; free/total figures.
+X27 | P | Export as a page section over an inert backdrop; Models paid dialog focus, Esc, trap.
+X28 | P | Task center names Robo Guide and links to Character Studio.
+X29 | F | Summary aside scrolls separately; size and time always in the footer.
+X33 | F | "Export started" when a job runs immediately.
+X34 | F | Per-job folders; no repeated suffix.
+X35 | F | History rows match Home's projects.
+X36 | F | Consistent recommended bitrate; inapplicable options disabled with reason.
+X37 | F | Dimmed static editor sketch behind the Export dialog.
+X38 | F | Contextual empty states with working "Show all".
+X39 | F | Cloud routes show "paused" in Local only and restore in Hybrid.
+X40 | F | Labelled drive scale; free space and VRAM update consistently.
+X41 | F | Task grid compacts to 4 columns below 1366 px.
+X06 | P | Settings master list and DS palette docs updated; Main implementation pending.
+X15 | F | "Local only / Hybrid / Cloud only" in Welcome, Models and Settings.
+X16 | F | One set of D:\MotionStudio paths across Welcome, Home, Settings, Models and Export.
+X17 | F | Delete confirmation says 7.6 GB.
+X18 | F | Search covers theme, shortcuts, help articles, version and licences.
+X19 | F | Default workspace, AI provider, background-removal model, CPU limit; Clear cache in Storage.
+X20 | F | Inline help article drawer with "Open screen" link.
+X21 | F | Preferences persist per screen (Welcome, Home, Settings); copy says so honestly.
+X24 | P | One toast pattern documented in the design system; applied on fixed screens.
+X25 | F | line/subtle, accent/ui, text/secondary, text/tertiary tokens with contrast badges.
+X26 | F | Button sizes sm 26 / md 28 / lg 32 documented and used.
+X32 | F | "MotionStudio AI 0.9.0 · prototype" in Settings (Main pending).
+X42 | F | "Applies after restart (simulated)"; density changes row heights.
+X43 | F | Reset section resets theme with undo; "Send report (simulated)".
+X44 | F | Tab leaves shortcut capture.
+X45 | F | One-row header at 1280 px; Light palette documented.
+X46 | F | Global listener replaced by a root key handler.
+S02 | F | Hand-offs connected: Library/AI Studio → Character Studio, Storyboard → Voice and AI Studio; workflow bar on every step.
+S03 | F | Templates picked inside Home's New Project dialog; Library tabs prominent with counts.
+S04 | F | Template starts a project in Home; custom templates really saved (with undo).
+S05 | F | Real delete with undo, duplicate, inline rename, typed Replace.
+S11 | F | Fixed 100vh shells with independently scrolling panes on Home, Library and Storyboard.
+S30 | F | Editable speaker and line rows, add/delete lines, cast toggles, object list.
+S31 | F | Merge limited to adjacent scenes with a stated reason; undoable.
+S32 | F | Logo → Home; honest "Open editor" wording with scene start time.
+S33 | F | Per-preset motion settings drive the preview; honest apply target; custom path marked simulated.
+S34 | F | Distinct animated A→B transition thumbnails; "Add to selected clip in editor".
+S35 | F | Office-scene drawings for backgrounds/effects; cast-coloured characters; font samples.
+S36 | F | Imports filed by type, unsupported skipped, "Not used yet".
+S37 | F | Clickable folders with counts, Move to folder, bulk action bar.
+S38 | F | Consistent header on fixed screens: logo → Home, project chip, Simulated pill, 28 px buttons.
+S45 | F | 50-step undo incl. field edits; Shift range, Ctrl+A, Esc.
+S46 | F | Status legend, tooltips, Simulated pill, visible root focus.
+S47 | F | Real counts, true template ratios, tab-specific empty states.
+S48 | F | Cards animate only on hover/selection/focus; reduced motion respected.
+S49 | F | Named favourite toggles with aria-pressed; arrow-key tabs.
+X02 | F | Workflow bar Back/Next everywhere; Storyboard has "Back to AI Studio"; AI Studio warns before leaving.
+C03 | F | Per-cue, per-language text; renders with any cue count; imports go to the active track.
+C04 | F | Edits change only the active language track; stale translations flagged.
+C16 | F | Fades, speed and effects stored per clip and drawn on the clip.
+C17 | F | Real split, trim, keyframes, beat markers and library adds; tools disabled with reason.
+C18 | F | Confirm + undo before regenerating; insert/split/merge/delete rows; inline time validation.
+C35 | F | Master readout computed from the mix (−14.0 LUFS-I / −1.0 dBTP).
+C36 | F | EN/KM/KO language tracks and a Translate… dialog (simulated Qwen, labelled).
+C37 | F | Titles & text panel with 6 templates incl. a real speech bubble.
+C38 | F | Intl.Segmenter word highlighting; no letter spacing for Khmer/Korean; actual font shown.
+C39 | F | Searchable audio library with import, preview and add at playhead.
+C43 | F | Mute/Solo with aria-pressed, tooltips, 26 px targets and text badges.
+C44 | F | Exports named kafka.<iso>.srt/.vtt with edited text.
+C45 | F | Reading-speed and line-length warnings, position, safe area, follow playhead.
+C11 | F | Clone-a-voice dialog with sample, attestations, consent document and date; Revoke in the library.
+C12 | F | Target picker; truthful toasts; growing take history with Use/Compare.
+C13 | F | Bulk bar (generate missing, approve all, send to timeline); insert/delete lines; real retime.
+C14 | F | Lip Sync clip picker covers every line.
+C15 | F | Language change never overwrites text; mismatched profiles flagged.
+C28 | F | "Settings changed since this take" banner; previous take kept.
+C29 | F | Pronunciation lexicon; tokens insert at the cursor.
+C30 | F | Piper forces Neutral with a note; cloud disabled with Configure link; badge follows engine.
+C31 | F | Library actions: use, assign, edit, duplicate, delete with undo; preview auto-stops.
+C32 | F | Ruler and lanes share one scale.
+C33 | F | Working offset and smoothing; no overlaps; edge handles; Auto-sync disabled while running.
+C34 | F | Expression lane with keys; Happy curves the mouth.
+C48 | F | Larger targets, drag seek, arrow-key tabs, Khmer duration by syllables (Voice and Audio).
+C01 | F | Five distinct character records; tabs adapt to Static, Sprite and Rigged.
+C02 | F | New-character dialog (upload or library pick, name, type, scope); duplicate and delete with undo.
+C05 | F | Voice tab shows the profile and consent; Lip Sync tab shows the 7 mouth shapes.
+C06 | F | Character Studio opens on Overview; Voice on Conversation; Audio on Subtitles; links reworded honestly.
+C07 | F | Brushes paint a visible mask; real undo/redo; pan.
+C08 | F | Save/Export only on a finished cutout; low quality confirms; checklist updates.
+C09 | F | Add, delete and re-parent bones; children follow a dragged joint.
+C10 | F | Computed Ready status, "Add to current scene", Next: Animation prompt.
+C19 | F | Body parts tab: layer order, visibility, pivots.
+C20 | F | Edge settings change the preview and flag "Re-run".
+C21 | F | Clipped zoom viewport with Fit and pan.
+C22 | F | Detection draws a box or landmarks with Use/Dismiss.
+C23 | F | Uninstalled models disabled with "Install in AI Models"; contextual failure text.
+C24 | F | Rig canvas scales to the window with zoom and Fit.
+C25 | F | Expression preview on the character with intensity; shared 8-expression set.
+C26 | F | Silhouette motion previews, Add, compatibility badge.
+C27 | F | One canonical cast and voice list in Characters, Voice, AI Studio and Storyboard.
+C40 | F | Simulated pill and "(simulated)" toasts in Characters and Audio.
+C41 | F | Focusable file pickers; arrow-key joints, markers, clips and split handle.
+C42 | F | Project chip, saved state and workflow bar on Characters, Voice and Audio.
+C46 | F | One pixel scale; rotation-limit arcs; Auto/Manual works.
+C47 | F | Demo states in a labelled "Prototype states" strip.
+X28 | F | Robo Guide shows "Auto-rig failed" in Characters and the Task center, linked both ways.
+E01 | F | Every plan applies as one named undoable step or is shown "Preview only".
+E02 | F | Draggable (and keyboard) splitter between assets and layers; collapsible layers.
+E03 | F | Per-property keyframes evaluated at the playhead; selectable keys; graph and path follow keys.
+E04 | F | Same evaluation paused and playing, incl. camera pan; Camera/Stage view toggle.
+E05 | F | Every layer honours its clips and track visibility.
+E06 | F | Space always plays unless typing.
+E07 | F | One shortcut registry from Settings; browser-reserved combos remapped (Shift+R, Shift+L, Alt+0).
+E08 | F | Undo entries only on real changes, named, slider drags merged.
+E09 | F | Absolute scale %, applied on Enter/blur.
+E10 | F | Delete scoped to key, clip or layer; explicit undoable "Delete layer + N clips".
+E11 | F | AI Director drawer with pinned composer and auto-scroll.
+E12 | F | Real name matching, Missing asset / Not supported cards, scope respected.
+E13 | F | Complete presets in viewport fractions; timeline 18–45%.
+E14 | F | Collapsed 30 px timeline strip.
+E15 | F | Text edited per clip; weight bound; font loaded.
+E16 | F | Added layers keep their look; backgrounds replace; full-frame effects.
+E17 | F | Overwrite/Insert, vertical drag, multi-select, real preset lengths.
+E18 | P | In/out range drives loop and AI scope; can't reach Export (no shared state).
+E19 | P | Track hide/lock apply to layers; layer and track order still separate.
+E20 | F | Real groups with controls; undoable ungroup.
+E21 | F | Unwired options say "(simulated)"; working ones render.
+E22 | F | Effects and graph editor only for visual layers.
+E23 | F | Working asset filters, drawn thumbnails, inline preview.
+E24 | F | Import kind from file type, real length; wrong-track drops rejected.
+E25 | F | Asset actions open screens or act; real file picker.
+E26 | F | Success/info/warning/error toasts; role=alert for errors.
+E27 | F | One lock check for every edit path.
+E28 | F | Unsaved → Saving… → Saved · time.
+E29 | F | HH:MM:SS:FF on both sides.
+E30 | F | Reachable edges, 200/400% zoom, Hand tool pan, edge snapping.
+E31 | F | Menus clamp/flip; canvas and empty-lane menus.
+E32 | F | Short tabs; collapse in the tab header.
+E33 | F | AI Director in its own drawer; plan-specific thumbnails.
+E34 | F | Plans supersede; busy guard; undoable Clear; error + Retry.
+E35 | F | "Project layers" plus current scene.
+E36 | F | Independent collapse; complete reset; F returns to previous workspace.
+E37 | F | Keyboard and ARIA for clips, objects, tree and menus; focus traps; ≥11 px text.
+E38 | F | No min-height; fits 1280×720.
+E39 | F | Real Fit; view follows playhead.
+E40 | F | Cut/Copy/Paste/Select all; Design system under Help › Prototype.
+E41 | F | requestAnimationFrame playback stepped by quality.
+E42 | F | Drop highlights and insertion markers.
+E43 | F | Shared task list with completion toasts.
+E44 | F | Consolidated keyframe controls and quality.
+E45 | P | Font fallbacks and names unified; J/K/L shuttle not added (K/L in use).
+X06 | F | One shortcut list: Settings master, Main registry, Ctrl+K palette in Main.
+X07 | F | Main, Task center and Export Manager share one task list.
+X32 | F | "MotionStudio AI 0.9.0 · prototype" everywhere.
+X23 | F | Same header pattern on every screen: logo → Home, project chip, Simulated pill.
+X27 | F | Dialogs on Models, Home, Main and Export focus, trap and close on Esc.
+X30 | F | Fixed 100vh shells with independently scrolling panes on every screen.
+X24 | P | One toast pattern documented; Main has variants, other screens use the action/undo pattern.
+X01 | P | Useful default tabs and honest link labels; route parameters noted for implementation.

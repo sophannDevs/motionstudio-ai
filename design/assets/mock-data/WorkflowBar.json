@@ -1,0 +1,58 @@
+{
+  "WF": [
+    [
+      "Create",
+      "Create project",
+      "Home.dc.html",
+      "Name, format and storage"
+    ],
+    [
+      "Import",
+      "Import assets",
+      "Library.dc.html",
+      "Images, audio and characters"
+    ],
+    [
+      "Characters",
+      "Prepare characters",
+      "Characters.dc.html",
+      "Cut out, rig and voice the cast"
+    ],
+    [
+      "Prompt",
+      "Animation prompt",
+      "AIStudio.dc.html",
+      "Script or prompt to a scene plan"
+    ],
+    [
+      "Storyboard",
+      "Storyboard",
+      "Storyboard.dc.html",
+      "Review and reorder scenes"
+    ],
+    [
+      "Voices",
+      "Voiceovers",
+      "Voice.dc.html",
+      "Generate and approve dialogue"
+    ],
+    [
+      "Timeline",
+      "Edit timeline",
+      "Main.dc.html",
+      "Layers, keyframes and timing"
+    ],
+    [
+      "Preview",
+      "Preview",
+      "Preview.dc.html",
+      "Watch, check and note fixes"
+    ],
+    [
+      "Export",
+      "Export",
+      "Export.dc.html",
+      "Render the final video"
+    ]
+  ]
+}

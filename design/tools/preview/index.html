@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI v2 · local preview</title>
+<style>
+body{margin:0;background:#111318;color:#F1F3F5;font:14px/1.5 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 24px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:26px 0 8px;color:#C5CAD3}
+p{color:#A0A7B4;margin:0 0 10px}
+ol,ul{margin:0;padding-left:20px}li{margin:4px 0}
+a{color:#B9B0FA}a:focus-visible{outline:2px solid #9D91F7;outline-offset:2px}
+code{font:12.5px Consolas,monospace;color:#E6E9EE;background:#1D2129;padding:1px 5px;border-radius:4px}
+.note{padding:10px 14px;border:1px solid #6B4E16;border-radius:8px;background:#211C12;color:#F5D28A}
+</style>
+</head>
+<body>
+<main>
+<h1>MotionStudio AI v2 · local preview</h1>
+<p class="note">This preview uses <code>tools/preview/dc-lite.js</code>, an unofficial minimal runtime written for the handoff. The approved prototype runs in the Claude Design canvas; behaviour here can differ in edge cases. Fonts load from Google Fonts when online.</p>
+<h2>Guided workflow (9 steps)</h2>
+<ol>
+<li><a href="viewer.html?board=Home">Home</a> — Create project (New project dialog)</li>
+<li><a href="viewer.html?board=Library">Library</a> — Import assets</li>
+<li><a href="viewer.html?board=Characters">Characters</a> — Prepare characters</li>
+<li><a href="viewer.html?board=AIStudio">AIStudio</a> — Animation prompt (also covers storyboard and voices inside its wizard)</li>
+<li><a href="viewer.html?board=Storyboard">Storyboard</a> — Generate / review storyboard</li>
+<li><a href="viewer.html?board=Voice">Voice</a> — Generate voiceovers</li>
+<li><a href="viewer.html?board=Main">Main</a> — Edit layers and timeline</li>
+<li><a href="viewer.html?board=Preview">Preview</a> — Preview and review</li>
+<li><a href="viewer.html?board=Export">Export</a> — Export</li>
+</ol>
+<h2>Other screens</h2>
+<ul>
+<li><a href="viewer.html?board=Welcome">Welcome</a> — first-run onboarding</li>
+<li><a href="viewer.html?board=AudioText">AudioText</a> — audio mixer, subtitles, titles &amp; text</li>
+<li><a href="viewer.html?board=Models">Models</a> — local AI model manager, processing &amp; cloud, task center</li>
+<li><a href="viewer.html?board=Settings">Settings</a> — settings, shortcuts, help</li>
+<li><a href="viewer.html?board=DesignSystem">DesignSystem</a> — in-app design reference</li>
+</ul>
+<h2>Handoff boards</h2>
+<ul>
+<li><a href="viewer.html?board=Audit">Audit</a> — 189 audit findings and fix status</li>
+<li><a href="viewer.html?board=WorkflowBar">WorkflowBar</a> — shared component on its own</li>
+</ul>
+<h2>URL options</h2>
+<p><code>viewer.html?board=Main</code> · <code>&amp;state={"json":"merged into initial state"}</code> · <code>&amp;act=handlerName,list.0.pick</code> (calls handlers returned by <code>renderVals()</code> after mount) · <code>&amp;props={"step":5}</code> (props for the mounted board) · <code>&amp;shot=1</code> (hides the preview badge).</p>
+</main>
+</body>
+</html>

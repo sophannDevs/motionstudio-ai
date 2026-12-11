@@ -1,0 +1,278 @@
+{
+  "S0": [
+    {
+      "id": "s1",
+      "title": "Introduction",
+      "dur": 12,
+      "desc": "Alex greets viewers in the office while Mia listens.",
+      "bg": "Modern office",
+      "chars": [
+        "Alex",
+        "Mia"
+      ],
+      "objs": [
+        "Desk",
+        "Laptop",
+        "Whiteboard"
+      ],
+      "cam": "Wide shot",
+      "tr": "Fade",
+      "prompt": "Friendly opening in a bright modern office. Alex waves and introduces Apache Kafka; Mia listens at the desk.",
+      "lines": [
+        [
+          "Alex",
+          "Hi! Today we're learning how Apache Kafka works."
+        ],
+        [
+          "Mia",
+          "What exactly is Apache Kafka?"
+        ],
+        [
+          "Alex",
+          "It's a distributed event streaming platform."
+        ]
+      ],
+      "st": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "ax": 14,
+      "board": 0
+    },
+    {
+      "id": "s2",
+      "title": "The problem",
+      "dur": 12,
+      "desc": "Six app icons fire data at one server until it overloads.",
+      "bg": "Modern office",
+      "chars": [
+        "Alex",
+        "Mia"
+      ],
+      "objs": [
+        "App icons ×6",
+        "Server rack"
+      ],
+      "cam": "Slow push-in",
+      "tr": "Cut",
+      "prompt": "Show many applications sending data at once; a single server shakes and turns orange.",
+      "lines": [
+        [
+          "Alex",
+          "Imagine dozens of apps sending data at once."
+        ],
+        [
+          "Mia",
+          "That sounds like a lot of traffic to manage."
+        ]
+      ],
+      "st": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "ax": 14,
+      "board": 0.8,
+      "boardC": "#F5A524"
+    },
+    {
+      "id": "s3",
+      "title": "Kafka architecture",
+      "dur": 12,
+      "desc": "Alex walks to the board; producers, topic partitions and consumers build in.",
+      "bg": "Office · board wall",
+      "chars": [
+        "Alex",
+        "Mia"
+      ],
+      "objs": [
+        "Whiteboard",
+        "Kafka topic diagram",
+        "Producer / Consumer icons"
+      ],
+      "cam": "Pan to board",
+      "tr": "Dissolve",
+      "prompt": "Alex walks to the board. Animate producers, a topic with three partitions on a broker, and two consumers appearing in order.",
+      "lines": [
+        [
+          "Alex",
+          "Producers write events into topics."
+        ],
+        [
+          "Alex",
+          "Brokers store them in ordered partitions."
+        ]
+      ],
+      "st": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "ax": 24,
+      "board": 1
+    },
+    {
+      "id": "s4",
+      "title": "Message flow",
+      "dur": 14,
+      "desc": "Colored message dots travel through partitions to two consumers.",
+      "bg": "Office · board wall",
+      "chars": [
+        "Alex",
+        "Mia"
+      ],
+      "objs": [
+        "Kafka topic diagram",
+        "Message dots"
+      ],
+      "cam": "Close-up · board",
+      "tr": "Zoom",
+      "prompt": "Close-up on the diagram. Messages move from producers into partitions and out to consumers at different speeds.",
+      "lines": [
+        [
+          "Alex",
+          "Consumers read messages at their own pace."
+        ],
+        [
+          "Mia",
+          "So nothing is lost if a consumer is slow?"
+        ]
+      ],
+      "st": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "ax": 24,
+      "board": 1,
+      "dots": 1
+    },
+    {
+      "id": "s5",
+      "title": "Summary",
+      "dur": 10,
+      "desc": "Recap card with three ideas; Alex waves goodbye.",
+      "bg": "Office · evening",
+      "chars": [
+        "Alex",
+        "Mia"
+      ],
+      "objs": [
+        "Recap card",
+        "Desk"
+      ],
+      "cam": "Pull back",
+      "tr": "Fade",
+      "prompt": "Evening light. A recap card lists producers, topics, consumers. Alex waves; Mia smiles.",
+      "lines": [
+        [
+          "Alex",
+          "Exactly — Kafka keeps a durable log."
+        ],
+        [
+          "Mia",
+          "Producers, topics, consumers. Got it!"
+        ]
+      ],
+      "st": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "ax": 14,
+      "board": 0.9,
+      "boardC": "#36CFC0",
+      "night": 1
+    }
+  ],
+  "ST": [
+    "Dialogue",
+    "Animation",
+    "Voiceover",
+    "Generated"
+  ],
+  "TIP": [
+    [
+      "No dialogue yet",
+      "Not animated yet",
+      "No voiceover yet",
+      "Not generated yet"
+    ],
+    [
+      "Dialogue written",
+      "Animation ready",
+      "Voiceover generated",
+      "Scene generated"
+    ],
+    [
+      "Dialogue needs review",
+      "Animation needs review",
+      "Voiceover out of date: regenerate it in Voice Studio",
+      "Changed since generation: regenerate the scene"
+    ]
+  ],
+  "CAST": [
+    [
+      "Alex",
+      "#4F7BD8",
+      "#E6B48F",
+      "50%",
+      52
+    ],
+    [
+      "Mia",
+      "#2FB5A6",
+      "#F0C3A0",
+      "50%",
+      48
+    ],
+    [
+      "Teacher Kim",
+      "#E3934B",
+      "#D9A27E",
+      "50%",
+      50
+    ],
+    [
+      "Robo Guide",
+      "#9AA3B2",
+      "#C5CAD3",
+      "3px",
+      46
+    ],
+    [
+      "Sophea",
+      "#EF5DA8",
+      "#C98F6B",
+      "50%",
+      46
+    ]
+  ],
+  "POS": {
+    "Teacher Kim": 38,
+    "Robo Guide": 52,
+    "Sophea": 66,
+    "Mia": 80
+  },
+  "LBL": {
+    "Sophea": "Sophea (សុភា)"
+  },
+  "WHO_C": {
+    "Alex": "#9DB8FF",
+    "Mia": "#7FE3D8",
+    "Teacher Kim": "#F5B84A",
+    "Robo Guide": "#B9B0FA",
+    "Sophea": "#7EE2A8",
+    "Narrator": "#C5CAD3"
+  },
+  "NOTE": {
+    "Teacher Kim": "Teacher Kim is a static image (not rigged): only move, scale and fade will work.",
+    "Robo Guide": "Robo Guide’s auto-rig failed (needs review): fix the rig before animating."
+  }
+}

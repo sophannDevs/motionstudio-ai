@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Export</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0}.ib:hover{background:#2A303B;color:#F1F3F5}
+.btn{height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12.5px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}
+.dan{background:#4A1F24;border-color:#7A2E35;color:#FFD9DB}.dan:hover{background:#5C252B}
+.inp{height:30px;width:100%;min-width:0;padding:0 9px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}
+.inp[aria-invalid=true]{border-color:#EF5350}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,.chip:focus-visible,.lk:focus-visible,.tg:focus-visible,a:focus-visible,[role=tab]:focus-visible,button:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.lbl{font-size:11.5px;color:#8B93A1}.sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8B93A1}
+.chip{height:28px;padding:0 10px;border:1px solid #303641;border-radius:6px;background:transparent;color:#A0A7B4;font-size:12px;cursor:pointer;white-space:nowrap}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.lk{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 2px;border:0;background:none;color:#B9B0FA;cursor:pointer;font-size:12px;border-radius:4px}.lk:hover{color:#D9D4FF}
+.tg{width:34px;height:20px;border-radius:10px;border:0;padding:2px;cursor:pointer;display:inline-flex;flex:none}
+.tg span{width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg:disabled{opacity:.4;cursor:not-allowed}
+.tb{min-width:18px;height:18px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.ed{display:block;height:8px;border-radius:4px;background:#2A303B}
+input[type=range]{accent-color:#7C6CF2}
+@keyframes stripe{to{background-position:28px 0}}
+</style>
+</helmet>
+<div style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif">
+<header style="flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;min-height:48px;border-bottom:1px solid #262B35;background:#14161C">
+<a href="Home.dc.html" aria-label="MotionStudio AI · Home" title="Home" style="display:flex;align-items:center;padding:10px 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg></a>
+<b style="font-size:14px">Export</b>
+<span title="Current project · 16:9 · 1920×1080 · 30 fps · 01:00" style="display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid #303641;border-radius:14px;background:#1D2129;font-size:12px;white-space:nowrap;min-width:0"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis">How Apache Kafka Works</b><span style="display:inline-flex;align-items:center;gap:3px;color:#8B93A1"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;color:#5BD38A"><path d="M5 12l5 5L20 7"></path></svg>Saved locally</span></span>
+<nav role="tablist" aria-label="Export views" onKeyDown="{{tabKey}}" style="display:flex;gap:2px;margin-left:6px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button role="tab" id="{{t.id}}" aria-selected="{{t.on}}" tabindex="{{t.ti}}" ref="{{t.ref}}" onClick="{{t.pick}}" style="height:47px;padding:0 12px;border:0;background:transparent;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.line}};cursor:pointer;font-weight:500;display:flex;align-items:center;gap:6px">{{t.n}}<sc-if value="{{t.badge}}"><span class="tb" style="background:#3A3270;color:#D9D4FF">{{t.badge}}</span></sc-if><sc-if value="{{t.fail}}"><span class="tb" style="background:#3A1A1E;color:#FF9EA2"><svg class="i" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg>{{t.fail}}</span></sc-if></button></sc-for></nav>
+<div style="flex:1"></div>
+<span title="Rendering, encoding speeds, file sizes and folders are simulated in this prototype" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524;white-space:nowrap">Simulated</span>
+<a href="Preview.dc.html" class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg>Back to preview</a>
+<a href="Main.dc.html" class="btn">Open editor</a>
+</header>
+<dc-import name="WorkflowBar" step="9" hint-size="100%,40px"></dc-import>
+
+<sc-if value="{{tDialog}}" hint-placeholder-val="{{ true }}">
+<div role="tabpanel" aria-labelledby="tab-dialog" style="flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:16px 20px">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#111318">
+<div style="position:absolute;left:0;right:0;top:0;height:36px;background:#171A21;border-bottom:1px solid #262B35;display:flex;align-items:center;gap:10px;padding:0 14px"><span class="ed" style="width:54px"></span><span class="ed" style="width:40px"></span><span class="ed" style="width:48px"></span><span class="ed" style="width:36px"></span><span style="flex:1"></span><span class="ed" style="width:70px;height:16px;border-radius:5px;background:#3A3270"></span></div>
+<div style="position:absolute;left:0;top:36px;bottom:34%;width:200px;background:#171A21;border-right:1px solid #262B35;padding:14px 12px;display:flex;flex-direction:column;gap:10px"><span class="ed" style="width:60%"></span><span class="ed" style="width:85%"></span><span class="ed" style="width:72%"></span><span class="ed" style="width:80%"></span><span class="ed" style="width:55%"></span><span class="ed" style="width:76%"></span></div>
+<div style="position:absolute;right:0;top:36px;bottom:34%;width:240px;background:#171A21;border-left:1px solid #262B35;padding:14px 12px;display:flex;flex-direction:column;gap:10px"><span class="ed" style="width:40%"></span><span class="ed" style="width:90%;height:22px;border-radius:5px"></span><span class="ed" style="width:90%;height:22px;border-radius:5px"></span><span class="ed" style="width:35%"></span><span class="ed" style="width:90%;height:22px;border-radius:5px"></span></div>
+<div style="position:absolute;left:200px;right:240px;top:36px;bottom:34%;display:flex;align-items:center;justify-content:center;padding:18px"><div style="position:relative;height:100%;max-width:100%;aspect-ratio:16/9;background:#D9DEE7;overflow:hidden"><span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:#B08A68"></span><span style="position:absolute;left:31%;top:12%;width:38%;height:44%;border-radius:3px;background:#FBFCFE"></span><span style="position:absolute;left:13%;bottom:9%;width:9%;height:50%;border-radius:8px 8px 2px 2px;background:#4F7BD8"></span><span style="position:absolute;left:14.2%;bottom:56%;width:6.6%;height:13%;border-radius:50%;background:#E6B48F"></span><span style="position:absolute;right:13%;bottom:9%;width:9%;height:46%;border-radius:8px 8px 2px 2px;background:#2FB5A6"></span><span style="position:absolute;right:14.2%;bottom:52%;width:6.6%;height:13%;border-radius:50%;background:#F0C3A0"></span></div></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:#14171D;border-top:1px solid #262B35;padding:12px 14px 12px 130px;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;gap:3px"><span class="ed" style="height:14px;width:20%;background:#3A3270"></span><span class="ed" style="height:14px;width:20%;background:#3A3270"></span><span class="ed" style="height:14px;width:20%;background:#3A3270"></span><span class="ed" style="height:14px;width:23%;background:#3A3270"></span><span class="ed" style="height:14px;width:17%;background:#3A3270"></span></div>
+<div style="display:flex;gap:3px"><span class="ed" style="height:14px;width:48%;background:#1F3E66"></span><span class="ed" style="height:14px;width:40%;background:#1F3E66"></span></div>
+<div style="display:flex;gap:8px"><span class="ed" style="height:14px;width:9%;background:#1E5A45"></span><span class="ed" style="height:14px;width:7%;background:#1E5A45"></span><span class="ed" style="height:14px;width:11%;background:#1E5A45"></span><span class="ed" style="height:14px;width:8%;background:#1E5A45"></span><span class="ed" style="height:14px;width:10%;background:#1E5A45"></span></div>
+<div style="display:flex"><span class="ed" style="height:14px;width:100%;background:#4A3A1E"></span></div>
+<div style="display:flex;gap:10px"><span class="ed" style="height:10px;width:6%;background:#3A2F15"></span><span class="ed" style="height:10px;width:8%;background:#3A2F15"></span><span class="ed" style="height:10px;width:5%;background:#3A2F15"></span><span class="ed" style="height:10px;width:9%;background:#3A2F15"></span></div>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(5,6,8,.58)"></div>
+
+<section aria-labelledby="exp-title" style="position:relative;width:min(1140px,100%);height:100%;max-height:860px;display:flex;flex-direction:column;border:1px solid #303641;border-radius:12px;background:#171A21;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden">
+<div style="flex:none;display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #262B35">
+<h1 id="exp-title" style="margin:0;font-size:16px;font-weight:600">Export video</h1><span class="lbl">How Apache Kafka Works · 16:9 · 1920×1080 · 30 fps · 01:00</span><div style="flex:1"></div>
+<a href="Main.dc.html" class="ib" aria-label="Close export and return to the editor" title="Close · back to the editor"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+</div>
+<div style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px">
+
+<section aria-labelledby="h-plat" style="display:flex;flex-direction:column;gap:8px"><h2 id="h-plat" class="sec" style="margin:0">Platform preset</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px"><sc-for list="{{plats}}" as="p" hint-placeholder-count="7"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;border:1px solid {{p.bd}};background:{{p.bg}};cursor:pointer;text-align:left;color:#F1F3F5">
+<span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none"><span style="width:{{p.iw}}px;height:{{p.ih}}px;border:1.5px solid {{p.ic}};border-radius:3px"></span></span>
+<span style="min-width:0"><b style="display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.n}}</b><span class="lbl" style="font-size:10.5px">{{p.m}}</span></span></button></sc-for></div>
+</section>
+
+<section style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="exp-name">File name</label><div style="display:flex;align-items:center;gap:6px"><input id="exp-name" class="inp" value="{{name}}" onChange="{{setName}}" aria-invalid="{{nameBad}}" aria-describedby="exp-name-hint"><span class="lbl" style="white-space:nowrap">{{ext}}</span></div><span id="exp-name-hint" class="lbl" style="font-size:11px;color:{{nameHintC}}">{{nameHint}}</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="exp-folder">Save to</label><div style="display:flex;gap:6px"><input id="exp-folder" class="inp" value="{{folder}}" onChange="{{setFolder}}"><button class="btn" onClick="{{browse}}">Browse…</button></div><span class="lbl" style="font-size:11px">Default export folder · 364 GB free on D:</span></div>
+</section>
+
+<section aria-labelledby="h-fmt" style="display:flex;flex-direction:column;gap:8px"><h2 id="h-fmt" class="sec" style="margin:0">Format</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{formats}}" as="f" hint-placeholder-count="7"><button class="chip" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};color:{{f.fg}};border-color:{{f.bd}}">{{f.n}}<span style="opacity:.75;margin-left:4px;font-size:10.5px">{{f.k}}</span></button></sc-for></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lbl" style="width:62px">Codec</span><sc-for list="{{codecs}}" as="c" hint-placeholder-count="2"><button class="chip" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="background:{{c.bg}};color:{{c.fg}};border-color:{{c.bd}}">{{c.n}}</button></sc-for></div>
+</section>
+
+<sc-if value="{{showVideo}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="h-frame" style="display:flex;flex-direction:column;gap:8px"><h2 id="h-frame" class="sec" style="margin:0">Frame</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lbl" style="width:62px">Aspect</span><sc-for list="{{aspects}}" as="a" hint-placeholder-count="6"><button class="chip" onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="background:{{a.bg}};color:{{a.fg}};border-color:{{a.bd}}">{{a.n}}</button></sc-for></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lbl" style="width:62px">Resolution</span><sc-for list="{{resList}}" as="r" hint-placeholder-count="6"><button class="chip" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="background:{{r.bg}};color:{{r.fg}};border-color:{{r.bd}}">{{r.n}}</button></sc-for></div>
+<sc-if value="{{custom}}"><div style="display:flex;gap:8px;align-items:center;padding-left:68px;flex-wrap:wrap"><label class="lbl" for="cw">W</label><input id="cw" class="inp" type="number" min="16" max="7680" step="2" value="{{cw}}" onChange="{{setCw}}" aria-invalid="{{sizeBad}}" style="width:96px"><span class="lbl">×</span><label class="lbl" for="ch">H</label><input id="ch" class="inp" type="number" min="16" max="4320" step="2" value="{{ch}}" onChange="{{setCh}}" aria-invalid="{{sizeBad}}" style="width:96px"><span class="lbl" style="color:{{sizeC}}">{{sizeNote}}</span></div></sc-if>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lbl" style="width:62px">Frame rate</span><sc-for list="{{fpsList}}" as="r" hint-placeholder-count="5"><button class="chip" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="background:{{r.bg}};color:{{r.fg}};border-color:{{r.bd}}">{{r.n}} fps</button></sc-for></div>
+</section>
+</sc-if>
+
+<section aria-labelledby="h-qual" style="display:flex;flex-direction:column;gap:10px"><h2 id="h-qual" class="sec" style="margin:0">Quality &amp; encoding</h2>
+<sc-if value="{{showQual}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lbl" style="width:62px">Quality</span><sc-for list="{{quals}}" as="q" hint-placeholder-count="4"><button class="chip" onClick="{{q.pick}}" aria-pressed="{{q.on}}" style="background:{{q.bg}};color:{{q.fg}};border-color:{{q.bd}}">{{q.n}}</button></sc-for></div>
+<span class="lbl" style="padding-left:68px">{{qualNote}}</span>
+<div style="padding-left:64px"><button class="lk" onClick="{{toggleAdv}}" aria-expanded="{{advOpen}}" aria-controls="adv-enc"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px;transform:rotate({{advRot}}deg);transition:transform .15s"><path d="M9 6l6 6-6 6"></path></svg>Advanced encoding · rate control and bitrate</button></div>
+<sc-if value="{{advOpen}}"><div id="adv-enc" style="margin-left:68px;padding:10px 12px;border:1px solid #262B35;border-radius:8px;background:#1D2129;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" style="width:90px">Rate control</span><div role="group" aria-label="Rate control" style="display:flex;border:1px solid #303641;border-radius:6px;overflow:hidden"><sc-for list="{{rateModes}}" as="m" hint-placeholder-count="2"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height:28px;padding:0 10px;border:0;background:{{m.bg}};color:{{m.fg}};cursor:pointer;font-size:12px">{{m.n}}</button></sc-for></div></div>
+<sc-if value="{{isCbr}}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="lbl" for="exp-br" style="width:90px">Target bitrate</label><input id="exp-br" type="range" min="2" max="80" step="1" value="{{mbps}}" onChange="{{setMbps}}" style="flex:1;min-width:140px"><b style="width:68px;font-variant-numeric:tabular-nums">{{mbps}} Mbps</b><button class="chip" onClick="{{useRec}}" disabled="{{atDefault}}" style="height:24px;font-size:11px">Reset to {{qualName}} · {{defMbps}} Mbps</button></div></sc-if>
+<span class="lbl">{{rateNote}}</span>
+</div></sc-if>
+</div></sc-if>
+<sc-if value="{{codecNote}}"><span class="lbl">{{codecNote}}</span></sc-if>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{toggles}}" as="x" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #262B35;border-radius:8px;background:#1D2129;opacity:{{x.op}}">
+<span style="flex:1;min-width:0"><span id="{{x.id}}" style="display:block;font-size:12.5px">{{x.n}}</span><span class="lbl" style="font-size:11px">{{x.d}}</span></span>
+<button class="tg" role="switch" aria-checked="{{x.on}}" aria-labelledby="{{x.id}}" disabled="{{x.dis}}" onClick="{{x.tg}}" style="background:{{x.tbg}};justify-content:{{x.just}}"><span></span></button></div></sc-for>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lbl" style="width:62px">Subtitles</span><sc-for list="{{subModes}}" as="m" hint-placeholder-count="3"><button class="chip" onClick="{{m.pick}}" aria-pressed="{{m.on}}" disabled="{{m.dis}}" title="{{m.why}}" style="background:{{m.bg}};color:{{m.fg}};border-color:{{m.bd}}">{{m.n}}</button></sc-for></div>
+<sc-if value="{{subNote}}"><span class="lbl" style="padding-left:68px;display:flex;gap:6px;align-items:center"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px;color:#8FB8FF"><path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg>{{subNote}}</span></sc-if>
+</section>
+
+<section aria-labelledby="h-scope" style="display:flex;flex-direction:column;gap:8px"><h2 id="h-scope" class="sec" style="margin:0">What to export</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{scopes}}" as="m" hint-placeholder-count="3"><button class="chip" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="background:{{m.bg}};color:{{m.fg}};border-color:{{m.bd}}">{{m.n}}</button></sc-for></div>
+<sc-if value="{{scopeScene}}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{sceneList}}" as="m" hint-placeholder-count="5"><button class="chip" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="background:{{m.bg}};color:{{m.fg}};border-color:{{m.bd}}">{{m.n}}</button></sc-for></div></sc-if>
+<sc-if value="{{scopeRange}}"><div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="lbl" for="rin">In</label><input id="rin" class="inp" value="{{rin}}" onChange="{{setRin}}" onBlur="{{blurRin}}" aria-invalid="{{rinBad}}" aria-describedby="range-msg" style="width:90px;font-variant-numeric:tabular-nums"><label class="lbl" for="rout">Out</label><input id="rout" class="inp" value="{{rout}}" onChange="{{setRout}}" onBlur="{{blurRout}}" aria-invalid="{{routBad}}" aria-describedby="range-msg" style="width:90px;font-variant-numeric:tabular-nums"><span class="lbl">mm:ss · allowed 00:00–01:00</span></div>
+<div id="range-msg" role="{{rangeRole}}" style="display:flex;gap:6px;align-items:center;font-size:12px;color:{{rangeC}}"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="{{rangeIc}}"></path></svg>{{rangeMsg}}</div>
+</div></sc-if>
+</section>
+</div>
+
+<aside aria-label="Preview and estimates" style="flex:0 0 clamp(320px,34%,420px);min-height:0;overflow:auto;padding:14px 16px;border-left:1px solid #262B35;background:#14171D;display:flex;flex-direction:column;gap:12px">
+<h2 class="sec" style="margin:0">Preview</h2>
+<div style="flex:none;height:clamp(140px,26vh,240px);display:flex;align-items:center;justify-content:center;border-radius:8px;background:repeating-conic-gradient(#1D2129 0 25%,#191C23 0 50%) 0 0/16px 16px;container-type:size">
+<sc-if value="{{showVideo}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;width:min(94cqw, calc(92cqh * {{pvNum}}));aspect-ratio:{{pvAR}};background:{{pvBg}};overflow:hidden;box-shadow:0 0 0 1px #3A4150;container-type:size">
+<sc-for list="{{pv}}" as="p" hint-placeholder-count="1"><div style="position:absolute;left:{{p.l}}%;top:{{p.t}}%;width:{{p.w}}%;height:{{p.h}}%;filter:{{p.f}};container-type:size">
+<span style="position:absolute;inset:0;background:{{p.wall}}"></span>
+<span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:#B08A68"></span>
+<span style="position:absolute;left:31%;top:12%;width:38%;height:44%;border-radius:2cqw;background:#FBFCFE;border:1px solid #C9D1DE"></span>
+<span style="position:absolute;left:35%;top:26%;width:8%;height:12%;border-radius:1cqw;background:#5AA9E6"></span><span style="position:absolute;left:46%;top:24%;width:8%;height:16%;border-radius:1cqw;background:#7C6CF2"></span><span style="position:absolute;left:57%;top:26%;width:8%;height:12%;border-radius:1cqw;background:#36CFC0"></span>
+<span style="position:absolute;left:13%;bottom:9%;width:9%;height:50%;border-radius:4cqw 4cqw 1cqw 1cqw;background:#4F7BD8"></span><span style="position:absolute;left:14.2%;bottom:56%;width:6.6%;height:13%;border-radius:50%;background:#E6B48F"></span>
+<span style="position:absolute;right:13%;bottom:9%;width:9%;height:46%;border-radius:4cqw 4cqw 1cqw 1cqw;background:#2FB5A6"></span><span style="position:absolute;right:14.2%;bottom:52%;width:6.6%;height:13%;border-radius:50%;background:#F0C3A0"></span>
+<sc-if value="{{p.alpha}}"><span style="position:absolute;inset:0;background:repeating-conic-gradient(#3A3F4A 0 25%,#2A2E36 0 50%) 0 0/8% 14.2%;opacity:.95"></span><span style="position:absolute;left:13%;bottom:9%;width:9%;height:50%;border-radius:4cqw 4cqw 1cqw 1cqw;background:#4F7BD8"></span><span style="position:absolute;right:13%;bottom:9%;width:9%;height:46%;border-radius:4cqw 4cqw 1cqw 1cqw;background:#2FB5A6"></span></sc-if>
+</div></sc-for>
+<sc-if value="{{burn}}"><span style="position:absolute;left:8%;right:8%;bottom:6%;text-align:center"><span style="font-size:{{subSize}};font-weight:600;color:#fff;background:rgba(0,0,0,.7);padding:.2em .5em;border-radius:3px">Brokers store them in ordered partitions.</span></span></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{isAudio}}"><div style="width:88%;display:flex;align-items:center;gap:2px;height:120px"><sc-for list="{{audioWave}}" as="w" hint-placeholder-count="20"><span style="flex:1;height:{{w}}%;background:#3FB97A;border-radius:1px"></span></sc-for></div></sc-if>
+</div>
+<sc-if value="{{showReframe}}"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="lbl">Reframe 16:9 →</span><sc-for list="{{fits}}" as="m" hint-placeholder-count="3"><button class="chip" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height:26px;background:{{m.bg}};color:{{m.fg}};border-color:{{m.bd}}">{{m.n}}</button></sc-for></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px" aria-live="polite">
+<sc-for list="{{warnings}}" as="w" hint-placeholder-count="1"><div style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:7px;border:1px solid {{w.bd}};background:{{w.bg}};font-size:12px">
+<svg class="i" viewBox="0 0 24 24" style="color:{{w.c}};margin-top:1px"><path d="{{w.ic}}"></path></svg><span><b style="color:{{w.c}};font-weight:600">{{w.k}}</b> {{w.t}}</span></div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:5px 14px;padding:12px;border:1px solid #262B35;border-radius:8px;background:#1D2129">
+<sc-for list="{{summary}}" as="r" hint-placeholder-count="8"><span class="lbl">{{r.k}}</span><span style="font-weight:500;font-variant-numeric:tabular-nums;text-align:right">{{r.v}}</span></sc-for>
+</div>
+<span class="lbl" style="font-size:11px">Estimates use illustrative hardware data (RTX 4060 Laptop, 32 GB RAM) and are not measured.</span>
+</aside>
+</div>
+<div style="flex:none;display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid #262B35;background:#171A21;flex-wrap:wrap">
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;color:#C5CAD3"><svg class="i" viewBox="0 0 24 24" style="color:#8B93A1"><path d="M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg>{{footEst}}</span>
+<button class="lk" onClick="{{goManager}}"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>{{queueInfo}}</button>
+<div style="flex:1"></div>
+<a href="Main.dc.html" class="btn">Cancel</a>
+<button class="btn" onClick="{{addQueue}}">Add to queue</button>
+<button class="btn pri" onClick="{{exportNow}}"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Export now</button>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{tManager}}">
+<div role="tabpanel" aria-labelledby="tab-manager" style="flex:1;min-height:0;overflow:auto">
+<div style="display:flex;flex-direction:column;gap:14px;padding:18px 22px;max-width:1360px;margin:0 auto">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:18px;font-weight:600">Export Manager</h1><span class="lbl">{{mgrInfo}}</span><div style="flex:1"></div>
+<div role="group" aria-label="Filter exports" style="display:flex;gap:4px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button class="chip" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};color:{{f.fg}};border-color:{{f.bd}}">{{f.n}} · {{f.c}}</button></sc-for></div>
+<button class="btn" onClick="{{clearDone}}">Clear completed</button>
+<button class="btn pri" onClick="{{newExport}}">New export</button>
+</div>
+<div style="display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid #26364F;border-radius:8px;background:#141B26;font-size:12px;flex-wrap:wrap"><svg class="i" viewBox="0 0 24 24" style="color:#8FB8FF"><path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg><span style="flex:1;min-width:260px">Exports run one at a time on the GPU encoder. The GPU limit is <b>2 tasks at once</b>, shared with AI tasks such as voiceovers and background removal — all background tasks are listed in AI Models › Task center.</span><a href="Models.dc.html" class="btn">Open AI Models · Task center tab</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+<sc-for list="{{res}}" as="r" hint-placeholder-count="4"><div style="padding:10px 12px;border:1px solid #262B35;border-radius:8px;background:#1D2129"><div style="display:flex;justify-content:space-between"><span class="lbl">{{r.n}}</span><b style="font-variant-numeric:tabular-nums">{{r.v}}</b></div><div style="height:4px;border-radius:2px;background:#14171D;margin-top:8px;overflow:hidden"><span style="display:block;height:100%;width:{{r.p}}%;background:{{r.c}}"></span></div><span class="lbl" style="font-size:10.5px">{{r.d}}</span></div></sc-for>
+</div>
+<div role="list" aria-label="Exports" style="display:flex;flex-direction:column;border:1px solid #262B35;border-radius:10px;overflow:hidden">
+<sc-if value="{{noJobs}}"><div style="padding:40px;text-align:center;color:#8B93A1">{{emptyMsg}} <button class="btn" onClick="{{showAllJobs}}" style="margin-left:8px">Show all exports</button></div></sc-if>
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="6"><div role="listitem" style="border-bottom:1px solid #22262E;background:{{j.rowBg}}">
+<div style="display:grid;grid-template-columns:104px minmax(240px,2.1fr) minmax(170px,1.4fr) 124px 124px auto;gap:14px;align-items:center;padding:10px 14px">
+<div style="width:104px;height:58px;border-radius:5px;background:#0C0D10;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="width:{{j.tw}}px;height:{{j.th}}px;background:linear-gradient(180deg,{{j.wall}} 0 76%,{{j.floor}} 76%);border-radius:2px;position:relative"><span style="position:absolute;left:18%;bottom:10%;width:12%;height:46%;border-radius:3px 3px 1px 1px;background:{{j.c1}}"></span><span style="position:absolute;right:18%;bottom:10%;width:12%;height:42%;border-radius:3px 3px 1px 1px;background:{{j.c2}}"></span></span></div>
+<div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{j.name}}</b><span style="display:block;font-size:12px;color:#C5CAD3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{j.proj}} · {{j.when}}</span><span title="{{j.path}}" class="lbl" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{j.file}} · {{j.meta}}</span></div>
+<div style="min-width:0"><div style="display:flex;justify-content:space-between;font-size:12px;gap:8px"><span style="color:#C5CAD3">{{j.stage}}</span><b style="font-variant-numeric:tabular-nums">{{j.pct}}</b></div>
+<div role="progressbar" aria-label="{{j.name}} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{j.pv}}" style="height:6px;border-radius:3px;background:#14171D;margin-top:6px;overflow:hidden"><span style="display:block;height:100%;width:{{j.pv}}%;background:{{j.bar}};background-size:28px 100%;animation:{{j.anim}}"></span></div></div>
+<div style="font-size:12px;font-variant-numeric:tabular-nums"><span style="display:block">{{j.speed}}</span><span class="lbl">{{j.eta}}</span></div>
+<div><span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:11.5px;font-weight:600;background:{{j.sBg}};color:{{j.sFg}}"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="{{j.sIc}}"></path></svg>{{j.sN}}</span></div>
+<div style="display:flex;gap:2px;justify-content:flex-end"><sc-for list="{{j.acts}}" as="a" hint-placeholder-count="2"><button class="ib" onClick="{{a.go}}" aria-label="{{a.lab}}" title="{{a.n}}"><svg class="i" viewBox="0 0 24 24"><path d="{{a.ic}}"></path></svg></button></sc-for></div>
+</div>
+<sc-if value="{{j.confirm}}"><div role="alertdialog" aria-label="Confirm cancel" style="display:flex;align-items:center;gap:10px;margin:0 14px 10px 132px;padding:8px 12px;border-radius:8px;border:1px solid #7A2E35;background:#2A1619;font-size:12.5px;flex-wrap:wrap"><svg class="i" viewBox="0 0 24 24" style="color:#FF8A8F"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg><span style="flex:1">Cancel this export? {{j.lost}} rendered frames will be discarded.</span><button class="btn" onClick="{{j.keep}}">Keep exporting</button><button class="btn dan" onClick="{{j.doCancel}}">Cancel export</button></div></sc-if>
+<sc-if value="{{j.err}}"><div style="display:flex;align-items:flex-start;gap:10px;margin:0 14px 10px 132px;padding:8px 12px;border-radius:8px;border:1px solid #5A2A2F;background:#21161A;font-size:12.5px;flex-wrap:wrap"><span style="flex:1;min-width:240px"><b style="color:#FF9EA2">Error:</b> {{j.err}}</span><button class="btn" onClick="{{j.retry}}">Retry</button><sc-if value="{{j.low}}"><button class="btn" onClick="{{j.retryLow}}">Retry at 480p</button></sc-if><button class="btn" onClick="{{j.copy}}">Copy details</button></div></sc-if>
+</div></sc-for>
+</div>
+<span class="lbl" style="font-size:11px">Rendering, speeds, folders and resource figures are simulated for this prototype. In the desktop app, jobs run in a background worker and keep going if you close this window.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:70;max-width:min(720px,92vw)">{{toast.m}}<sc-if value="{{toast.act}}"><button onClick="{{toast.act}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer;padding:0;white-space:nowrap">{{toast.an}}</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const PLAT=[['YouTube','16:9','1080p',30],['YouTube Shorts','9:16','1080p',30],['TikTok','9:16','1080p',30],['Facebook','16:9','1080p',30],['Instagram Reels','9:16','1080p',30],['Instagram Feed','4:5','1080p',30],['Custom']];
+const ASP={'16:9':16/9,'9:16':9/16,'1:1':1,'4:5':.8,'4:3':4/3,'21:9':21/9};
+const RES={'480p':480,'720p':720,'1080p':1080,'1440p':1440,'4K':2160,'Custom':0};
+const CODECS={MP4:['H.264','H.265 / HEVC'],MOV:['ProRes 422','ProRes 4444 (alpha)','H.264'],WebM:['VP9','VP9 + alpha','AV1'],GIF:['GIF · 256 colors'],'PNG sequence':['PNG RGBA'],WAV:['PCM 24-bit','PCM 16-bit'],MP3:['320 kbps','192 kbps']};
+const FKIND={MP4:'video',MOV:'video',WebM:'video',GIF:'image',['PNG sequence']:'frames',WAV:'audio',MP3:'audio'};
+const EXT={MP4:'.mp4',MOV:'.mov',WebM:'.webm',GIF:'.gif','PNG sequence':'_frames\\',WAV:'.wav',MP3:'.mp3'};
+const QUAL={Draft:{f:.5,crf:28,t:.55,d:'fast to render, visible compression'},Standard:{f:.75,crf:23,t:.8,d:'good for drafts and social posts'},High:{f:1,crf:20,t:1,d:'best for publishing'},Maximum:{f:1.6,crf:17,t:1.6,d:'archive master, large files'}};
+const SCENES=[[0,12,'Introduction'],[12,24,'The problem'],[24,36,'Kafka architecture'],[36,50,'Message flow'],[50,60,'Summary']];
+const LEN=60;const EXP_DIR='D:\\MotionStudio\\Exports';
+const even=n=>Math.max(2,Math.round(n/2)*2);
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+const dur2=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60);return m?m+'m '+String(s%60).padStart(2,'0')+'s':s+'s';};
+const psec=v=>{v=String(v==null?'':v).trim();let m=v.match(/^(\d{1,2}):(\d{1,2})$/);if(m)return +m[2]>59?null:(+m[1])*60+(+m[2]);return /^\d{1,3}$/.test(v)?+v:null;};
+const size=mb=>mb>=1000?(mb/1000).toFixed(2)+' GB':mb>=10?Math.round(mb)+' MB':mb.toFixed(1)+' MB';
+const recOf=(w,h,fps)=>Math.round(({480:2.5,720:5,1080:8,1440:16,2160:35}[Math.min(w,h)]||Math.max(2,w*h/259200))*(fps>=50?1.5:1)*10)/10;
+const IC={pause:'M8 5v14M16 5v14',play:'M7 4v16l13-8z',x:'M6 6l12 12M18 6L6 18',retry:'M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5',folder:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',up:'M12 19V5M6 11l6-6 6 6',check:'M5 12l5 5L20 7',warn:'M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',info:'M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z',clock:'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'};
+const KAFKA={proj:'How Apache Kafka Works',wall:'#D9DEE7',floor:'#B08A68',c1:'#4F7BD8',c2:'#2FB5A6'};
+const J0=[
+Object.assign({id:1,name:'Export · YouTube 1080p',file:'How_Apache_Kafka_Works_YouTube.mp4',folder:EXP_DIR,fmt:'MP4 · H.264 (NVENC)',w:1920,h:1080,fps:30,frames:1800,mb:56.4,state:'run',p:.42,when:'Started 1m ago'},KAFKA),
+Object.assign({id:2,name:'Export · TikTok 9:16',file:'How_Apache_Kafka_Works_TikTok.mp4',folder:EXP_DIR,fmt:'MP4 · H.264 (NVENC)',w:1080,h:1920,fps:30,frames:1800,mb:56.4,state:'queued',p:0,when:'Queued · starts after YouTube 1080p'},KAFKA),
+{id:3,name:'Export · Office loop GIF',proj:'Office Conversation',file:'Office_Conversation_loop.gif',folder:EXP_DIR+'\\Office Conversation',fmt:'GIF · 256 colors',w:720,h:1280,fps:15,frames:150,mb:24,state:'failed',p:.76,when:'Today 09:12',wall:'#EADBC8',floor:'#8C6A4F',c1:'#C76AD8',c2:'#4F7BD8',low:true,err:'Palette generation ran out of memory at frame 114 of 150 (720×1280, 256 colors). Retry, or retry at 480p, which needs about half the memory.'},
+{id:4,name:'Export · YouTube 1080p',proj:'Introduction to Artificial Intelligence',file:'Introduction_to_AI_YouTube.mp4',folder:EXP_DIR+'\\Introduction to AI',fmt:'MP4 · H.264',w:1920,h:1080,fps:30,frames:7560,mb:237,state:'done',p:1,when:'Yesterday 18:52',wall:'#1F2A44',floor:'#162036',c1:'#8B7CF6',c2:'#E3934B'},
+{id:5,name:'Export · Facebook 1080p',proj:'រឿងនិទានខ្មែរ · Khmer Animated Story',file:'Khmer_Animated_Story_Facebook.mp4',folder:EXP_DIR+'\\Khmer Animated Story',fmt:'MP4 · H.264',w:1920,h:1080,fps:24,frames:9360,mb:367,state:'done',p:1,when:'Dec 5, 21:10',wall:'#F2C48D',floor:'#7A9A4E',c1:'#B8572E',c2:'#3E8E6A'},
+{id:6,name:'Export · Custom 1080×1080',proj:'Product Introduction Video',file:'Product_Introduction_Video_square.mp4',folder:EXP_DIR+'\\Product Introduction',fmt:'MP4 · H.264',w:1080,h:1080,fps:60,frames:5400,mb:140,state:'done',p:1,when:'Nov 29, 11:05',wall:'#ECE9FF',floor:'#C9C2FF',c1:'#6C5CE7',c2:'#36CFC0'}];
+const RANK={run:0,paused:1,queued:2};
+class Component extends DCLogic {
+constructor(p){super(p);this.tabEls={};this.state={tab:'dialog',plat:'YouTube',name:'How_Apache_Kafka_Works',folder:EXP_DIR,aspect:'16:9',res:'1080p',cw:1920,ch:1080,fps:30,format:'MP4',codec:'H.264',rate:'VBR',mbpsOv:null,quality:'High',adv:false,hw:true,alpha:false,audio:true,meta:true,subs:'Burn in',scope:'all',scene:2,rin:'00:12',rout:'00:36',clampNote:null,fit:'Blur',jobs:J0.map(j=>Object.assign({},j)),filter:'All',confirm:null,toast:null,nid:7};}
+componentDidMount(){this.iv=setInterval(()=>this.tick(),300);}
+componentWillUnmount(){clearInterval(this.iv);clearTimeout(this.tt);}
+tick(){const js=this.state.jobs;if(!js.some(j=>j.state==='run'))return;let done=null;let next=js.map(j=>{if(j.state!=='run')return j;const step=Math.min(.03,1/Math.max(60,j.frames/12));const p=Math.min(1,j.p+step);if(p>=1){done=j;return Object.assign({},j,{p:1,state:'done',when:'Just now'});}return Object.assign({},j,{p});});
+if(done){const q=next.find(j=>j.state==='queued');if(q)next=next.map(j=>j===q?Object.assign({},j,{state:'run',when:'Started just now'}):j);this.setState({jobs:next});const d=done;this.toast('Export complete · '+d.name+' (simulated)','Open folder',()=>this.toast('Opening '+d.folder+' (simulated)'));}else this.setState({jobs:next});}
+toast(m,an,act){clearTimeout(this.tt);this.setState({toast:{m,an,act}});this.tt=setTimeout(()=>this.setState({toast:null}),act?6000:3500);}
+J(id,p){this.setState({jobs:this.state.jobs.map(j=>j.id===id?Object.assign({},j,p):j)});}
+startOrQueue(id,p,label){const run=this.state.jobs.some(x=>x.state==='run'&&x.id!==id);this.J(id,Object.assign({p:0,err:null,state:run?'queued':'run',when:run?label+' · queued':label},p||{}));this.toast(run?'Queued · starts after the current export':'Export started (simulated)');}
+dims(){const s=this.state;if(s.res==='Custom')return [even(Math.min(7680,Math.max(16,s.cw))),even(Math.min(4320,Math.max(16,s.ch)))];const b=RES[s.res],a=ASP[s.aspect];return a>=1?[even(b*a),b]:[b,even(b/a)];}
+range(){const s=this.state;const a=psec(s.rin),b=psec(s.rout);
+if(a==null)return {err:'In point: use mm:ss, for example 00:12.',bad:'in'};
+if(b==null)return {err:'Out point: use mm:ss, for example 00:36.',bad:'out'};
+if(a>LEN)return {err:'In point is past the end of the project (01:00).',bad:'in'};
+if(b>LEN)return {err:'Out point is past the end of the project (01:00).',bad:'out'};
+if(b<=a)return {err:'Out point must be after the in point.',bad:'out'};
+return {err:null,a,b};}
+problems(){const s=this.state;const P=[];if(!s.name.trim())P.push('enter a file name');if(s.scope==='range'){const r=this.range();if(r.err)P.push(r.err.charAt(0).toLowerCase()+r.err.slice(1).replace(/\.$/,''));}if(s.res==='Custom'&&FKIND[s.format]!=='audio'&&(s.cw<16||s.ch<16||s.cw>7680||s.ch>4320))P.push('custom size must be 16×16 to 7680×4320 px');return P;}
+subsOk(kind){return {'Off':null,'Burn in':kind==='audio'?'Audio-only formats have no picture to burn subtitles into.':kind==='frames'?'Burn-in isn’t available for PNG sequences.':null,'Sidecar .srt':kind==='image'?'GIF players can’t load subtitle files.':null};}
+calc(){const s=this.state;const kind=FKIND[s.format];const [w,h]=this.dims();const px=w*h/2073600;
+const r=s.scope==='range'?this.range():null;
+const dur=s.scope==='all'?LEN:s.scope==='scene'?SCENES[s.scene][1]-SCENES[s.scene][0]:(r&&!r.err?r.b-r.a:0);
+const fps=kind==='audio'?0:s.fps;const frames=Math.round(dur*(fps||30));const Q=QUAL[s.quality];
+const rec=recOf(w,h,s.fps);const defMbps=Math.max(2,Math.round(rec*Q.f));const cbr=s.mbpsOv!=null?s.mbpsOv:defMbps;
+const c=s.codec;const prores=c.startsWith('ProRes');let mb,cf=1,br=0;
+if(kind==='audio')mb=s.format==='WAV'?dur*48000*2*(c.includes('24')?3:2)/1e6:(c.startsWith('320')?320:192)*dur/8/1000;
+else if(prores){br=(c.includes('4444')?330:147)*px*(fps/30);mb=br*dur/8;cf=.7;}
+else if(kind==='frames'){mb=2.4*px*frames;cf=.9;}
+else if(kind==='image'){mb=.16*(w*h/409920)*frames;cf=1.2;}
+else{br=s.rate==='VBR'?rec*Q.f*.9:cbr;mb=br*dur/8+(s.audio?.04*dur:0);cf=c.includes('265')?1.5:c==='AV1'?3:c.startsWith('VP9')?1.8:1;}
+const hwOk=/H\.26|AV1/.test(c);const qt=kind==='video'&&!prores?Q.t*(s.rate==='CBR'?.92:1):1;
+const sec=kind==='audio'?dur*.03+1:frames*px*.034*qt*cf*(s.hw&&hwOk?1:2.4)+2;
+return {kind,w,h,dur,fps,frames,mb,sec,hwOk,prores,rec,defMbps,cbr,br,Q,alphaOk:/alpha|4444|PNG/.test(c)};}
+makeJob(k){const s=this.state;const tag=s.plat==='Custom'?(k.kind==='audio'?'Audio':'Custom '+k.w+'×'+k.h):s.plat+' '+(s.aspect==='16:9'?s.res:s.aspect);const slug=s.plat==='Custom'?'':'_'+s.plat.replace(/\s+/g,'');
+return Object.assign({id:s.nid,name:'Export · '+tag+(s.format!=='MP4'?' '+s.format:''),file:s.name.trim()+slug+EXT[s.format],folder:s.folder.trim()||EXP_DIR,fmt:s.format+' · '+s.codec+(k.kind!=='audio'&&s.hw&&k.hwOk?' (NVENC)':''),w:k.kind==='audio'?0:k.w,h:k.kind==='audio'?0:k.h,fps:k.fps,frames:Math.max(30,k.frames),mb:k.mb,p:0},KAFKA);}
+submit(go){const P=this.problems();if(P.length){this.toast('Can’t export yet: '+P[0]+'.');return;}
+const s=this.state;const k=this.calc();const j=this.makeJob(k);const running=s.jobs.find(x=>x.state==='run');let jobs=s.jobs.slice(),msg,pos=0;
+if(!running){j.state='run';j.when='Started just now';jobs.unshift(j);msg='Export started · '+j.name+' (simulated)';}
+else if(go){j.state='queued';j.when='Queued next';const fi=jobs.findIndex(x=>x.state==='queued');if(fi<0)jobs.unshift(j);else jobs.splice(fi,0,j);msg='Queued next · starts when '+running.name+' finishes';}
+else{j.state='queued';j.when='Queued';let li=-1;jobs.forEach((x,i)=>{if(x.state==='queued')li=i;});jobs.splice(li+1,0,j);pos=jobs.filter(x=>x.state==='queued').length;msg='Added to queue · position '+pos+' · starts after '+running.name;}
+this.setState({jobs,nid:s.nid+1,tab:go?'manager':s.tab,filter:go?'All':s.filter});
+this.toast(msg,go?null:'View',go?null:()=>this.setState({tab:'manager',filter:'All',toast:null}));}
+pickTab(id,focus){this.setState({tab:id});if(focus)setTimeout(()=>{const el=this.tabEls[id];if(el&&el.focus)el.focus();},0);}
+renderVals(){const s=this.state;const sv=v=>({on:v,bg:v?'#2E2A55':'transparent',fg:v?'#E0DCFF':'#A0A7B4',bd:v?'#6C5CE7':'#303641'});const k=this.calc();
+const active=s.jobs.filter(j=>j.state==='run'||j.state==='queued'||j.state==='paused').length;const failedN=s.jobs.filter(j=>j.state==='failed').length;
+const tabs=[['dialog','Export',null,null],['manager','Export Manager',active?active+' active':null,failedN?failedN+' failed':null]].map(([id,n,b,f])=>({id:'tab-'+id,n,badge:b,fail:f,on:s.tab===id,ti:s.tab===id?0:-1,ref:el=>{this.tabEls[id]=el;},fg:s.tab===id?'#F1F3F5':'#8B93A1',line:s.tab===id?'#7C6CF2':'transparent',pick:()=>this.pickTab(id)}));
+const tabKey=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();const to=e.key==='Home'?'dialog':e.key==='End'?'manager':s.tab==='dialog'?'manager':'dialog';this.pickTab(to,true);};
+const plats=PLAT.map(p=>{const on=s.plat===p[0];const a=ASP[p[1]||s.aspect];const iw=a>=1?22:Math.round(22*a),ih=a>=1?Math.round(22/a):22;const d=p[1]?(()=>{const b=RES[p[2]];return a>=1?even(b*a)+'×'+b:b+'×'+even(b/a);})():'Your settings';
+return Object.assign({n:p[0],m:p[1]?p[1]+' · '+d:d,iw,ih,ic:on?'#B9B0FA':'#8B93A1',pick:()=>{if(p[1])this.setState({plat:p[0],aspect:p[1],res:p[2],fps:p[3],format:'MP4',codec:'H.264',mbpsOv:null});else this.setState({plat:'Custom'});}},sv(on),{bg:on?'#221F3D':'#1D2129',bd:on?'#6C5CE7':'#262B35'});});
+const cust=()=>({plat:'Custom'});
+const formats=Object.keys(CODECS).map(f=>Object.assign({n:f,k:FKIND[f]==='audio'?'audio':FKIND[f]==='frames'?'frames':'',pick:()=>this.setState(Object.assign({format:f,codec:CODECS[f][0]},cust()))},sv(s.format===f)));
+const codecs=CODECS[s.format].map(c=>Object.assign({n:c,pick:()=>this.setState(Object.assign({codec:c,alpha:/alpha|4444/.test(c)?true:s.alpha},cust()))},sv(s.codec===c)));
+const aspects=Object.keys(ASP).map(a=>Object.assign({n:a,pick:()=>this.setState(Object.assign({aspect:a,res:s.res==='Custom'?'1080p':s.res,mbpsOv:null},cust()))},sv(s.aspect===a&&s.res!=='Custom')));
+const resList=Object.keys(RES).map(r=>Object.assign({n:r==='Custom'?'Custom…':r,pick:()=>{const [w,h]=this.dims();this.setState(Object.assign({res:r,cw:w,ch:h,mbpsOv:null},cust()));}},sv(s.res===r)));
+const fpsList=[24,25,30,50,60].map(f=>Object.assign({n:f,pick:()=>this.setState(Object.assign({fps:f,mbpsOv:null},cust()))},sv(s.fps===f)));
+const quals=Object.keys(QUAL).map(q=>Object.assign({n:q,pick:()=>this.setState({quality:q,mbpsOv:null})},sv(s.quality===q)));
+const rateModes=[['VBR','VBR · quality-based'],['CBR','CBR · constant']].map(([m,n])=>({n,on:s.rate===m,bg:s.rate===m?'#3A3270':'transparent',fg:s.rate===m?'#fff':'#A0A7B4',pick:()=>this.setState({rate:m})}));
+const showQual=k.kind==='video'&&!k.prores;const isCbr=s.rate==='CBR';
+const qualNote=s.quality+' · '+k.Q.d+' · '+(isCbr?(s.mbpsOv!=null?'custom '+k.cbr+' Mbps constant (Advanced)':k.cbr+' Mbps constant'):'CRF '+k.Q.crf+' · ≈ '+(k.rec*k.Q.f*.9).toFixed(1)+' Mbps average')+' · recommended for '+k.w+'×'+k.h+' at '+s.fps+' fps: '+k.rec+' Mbps';
+const rateNote=isCbr?'CBR keeps the bitrate fixed at the target. Use it only when a platform or player requires it; Quality sets the default target.':'VBR keeps quality steady (CRF '+k.Q.crf+', lower is better) and lets the bitrate vary with motion. Best for uploads.';
+const codecNote=k.prores?s.codec+' is a fixed-quality editing codec (≈ '+Math.round(k.br)+' Mbps here), so the quality and bitrate settings don’t apply.':k.kind==='image'?'GIF uses a 256-color palette; quality and bitrate settings don’t apply.':k.kind==='frames'?'PNG is lossless; quality and bitrate settings don’t apply.':null;
+const T=(id,n,d,on,dis,tg)=>({id:'tg-'+id,n,d,on:!!on&&!dis,dis:!!dis,op:1,tbg:on&&!dis?'#6C5CE7':'#3A4150',just:on&&!dis?'flex-end':'flex-start',tg});
+const chapWhy=k.kind==='frames'?'Not available for PNG sequences':k.kind==='image'?'GIF can’t store chapter markers':k.kind==='audio'?'Not available for audio-only formats':null;
+const toggles=[k.kind!=='audio'?T('hw','Hardware acceleration',k.hwOk?'GPU encoder (NVENC, illustrative)':'Not available for '+s.codec+' · software encoding',s.hw,!k.hwOk,()=>this.setState({hw:!s.hw})):null,
+k.kind!=='audio'?T('alpha','Transparent background',k.alphaOk?'Background layer is removed':'Needs ProRes 4444, VP9 + alpha or PNG',s.alpha,!k.alphaOk,()=>this.setState({alpha:!s.alpha})):null,
+k.kind==='video'?T('audio','Include audio','Voiceover, music and SFX · 48 kHz',s.audio,false,()=>this.setState({audio:!s.audio})):null,
+T('meta','Embed chapter markers',chapWhy||'One marker per scene (5)',s.meta,!!chapWhy,()=>this.setState({meta:!s.meta}))].filter(Boolean);
+const SO=this.subsOk(k.kind);const subEff=SO[s.subs]?'Off':s.subs;
+const subModes=Object.keys(SO).map(m=>Object.assign({n:m,dis:!!SO[m],why:SO[m]||'',pick:()=>this.setState({subs:m})},sv(subEff===m)));
+const subWhy=Object.keys(SO).filter(m=>SO[m]).map(m=>SO[m]).join(' ');const subNote=subWhy?subWhy+(SO[s.subs]?' Subtitles are off for this export.':''):null;
+const scopes=[['all','Entire project · 01:00'],['scene','Single scene'],['range','Custom range']].map(([id,n])=>Object.assign({n,pick:()=>this.setState({scope:id})},sv(s.scope===id)));
+const sceneList=SCENES.map((x,i)=>Object.assign({n:(i+1)+' · '+x[2]+' · '+mmss(x[1]-x[0]),pick:()=>this.setState({scene:i})},sv(s.scene===i)));
+const rg=this.range();
+const rangeMsg=rg.err?rg.err:s.clampNote?s.clampNote+' '+mmss(rg.b-rg.a)+' selected.':mmss(rg.b-rg.a)+' selected ('+mmss(rg.a)+'–'+mmss(rg.b)+') · project length 01:00.';
+const rangeC=rg.err?'#FF9EA2':s.clampNote?'#F5B84A':'#8B93A1';
+const blurFix=which=>{const v=psec(s[which]);if(v==null)return;const c=Math.min(LEN,Math.max(0,v));this.setState({[which]:mmss(c),clampNote:v>LEN?(which==='rin'?'In':'Out')+' point was past the project end, so it was set to 01:00.':null});};
+// preview geometry
+const ar=k.w/k.h,R=16/9;const box=(fill)=>{let w=100,h=100;if((ar<R)!==fill){h=ar/R*100;}else{w=R/ar*100;}if(Math.abs(ar-R)<.01){w=100;h=100;}return {l:(100-w)/2,t:(100-h)/2,w,h};};
+const differs=Math.abs(ar-R)>.01;const fit=differs?s.fit:'Fill';const alphaOn=s.alpha&&k.alphaOk;
+const L=(b,f)=>Object.assign({},b,{f,wall:alphaOn?'transparent':'#D9DEE7',alpha:alphaOn});
+const pv=fit==='Fill'?[L(box(true),'none')]:fit==='Fit'?[L(box(false),'none')]:[L(box(true),'blur(6px) brightness(.7)'),L(box(false),'none')];
+const fits=[['Fit','Fit (bars)'],['Fill','Fill (crop)'],['Blur','Blurred fill']].map(([id,n])=>Object.assign({n,pick:()=>this.setState({fit:id})},sv(s.fit===id)));
+const W=[];const warn=t=>W.push({k:'Check:',t,ic:IC.warn,c:'#F5B84A',bd:'#5A4520',bg:'#211C12'}),info=t=>W.push({k:'Note:',t,ic:IC.info,c:'#8FB8FF',bd:'#26364F',bg:'#141B26'}),bad=t=>W.push({k:'Fix:',t,ic:IC.warn,c:'#FF9EA2',bd:'#5A2A2F',bg:'#21161A'});
+const P=this.problems();P.forEach(t=>bad(t.charAt(0).toUpperCase()+t.slice(1)+'.'));
+if(k.kind!=='audio'&&differs)warn('Project is 16:9 but this export is '+(s.res==='Custom'?k.w+'×'+k.h:s.aspect)+'. '+(fit==='Fill'?'Edges will be cropped — check that Alex and Mia stay in frame.':fit==='Fit'?'Black bars will be added.':'The empty area is filled with a blurred copy.'));
+if(s.codec.includes('265'))info('H.265 files are smaller but may not play in some browsers and older devices.');
+if(k.kind==='image')warn('GIF drops audio and uses 256 colors. '+(k.dur>10?'Your selection is '+mmss(k.dur)+' — keep GIFs under 10 s; long GIFs can run out of memory during palette generation.':'Good for short loops.'));
+if(k.kind==='frames')info('Writes '+k.frames+' PNG files into a sub-folder. Audio is exported separately as WAV.');
+if(s.fps!==30&&k.kind!=='audio')info('Project is 30 fps. Exporting at '+s.fps+' fps will '+(s.fps>30?'interpolate in-between frames.':'drop frames.'));
+if(k.w*k.h>=3840*2160&&s.fps>=50)warn('4K at '+s.fps+' fps is heavy on this hardware — consider rendering overnight.');
+if(s.alpha&&!k.alphaOk&&k.kind!=='audio')info('Transparency is off: '+s.codec+' has no alpha channel.');
+if(s.res==='Custom'&&(s.cw%2||s.ch%2))info('Width and height are rounded to even numbers ('+k.w+'×'+k.h+') for encoder compatibility.');
+if(s.plat==='Instagram Feed'&&k.dur>60)info('Instagram Feed videos over 60 s are posted as Reels.');
+if(!W.length)W.push({k:'Ready:',t:'No compatibility issues found for '+s.plat+'.',ic:IC.check,c:'#5BD38A',bd:'#24452F',bg:'#13201A'});
+const rateTxt=k.kind!=='video'?null:k.prores?'≈ '+Math.round(k.br)+' Mbps · fixed':isCbr?k.cbr+' Mbps · CBR':'≈ '+k.br.toFixed(1)+' Mbps avg · VBR CRF '+k.Q.crf;
+const summary=[['Dimensions',k.kind==='audio'?'Audio only':k.w+' × '+k.h+' px'],['Frame rate',k.kind==='audio'?'—':s.fps+' fps'],['Duration',mmss(k.dur)+(k.kind==='audio'?'':' · '+k.frames+' frames')],['Format',s.format+' · '+s.codec],rateTxt?['Bitrate',rateTxt]:null,['Subtitles',subEff],['Estimated size',k.dur?size(k.mb):'—'],['Estimated time',k.dur?'≈ '+dur2(k.sec):'—'],['Free space','364 GB on D:']].filter(Boolean).map(([a,b])=>({k:a,v:b}));
+const queued=s.jobs.filter(j=>j.state==='queued').length,runJ=s.jobs.find(j=>j.state==='run');
+// manager
+const FL={All:()=>true,Active:j=>['run','queued','paused'].includes(j.state),Completed:j=>j.state==='done',Failed:j=>j.state==='failed'||j.state==='canceled'};
+const filters=Object.keys(FL).map(n=>Object.assign({n,c:s.jobs.filter(FL[n]).length,pick:()=>this.setState({filter:n})},sv(s.filter===n)));
+const ST={run:['Exporting','#2E2A55','#D9D4FF',IC.clock],queued:['Queued','#262B35','#C5CAD3',IC.clock],paused:['Paused','#3A2F15','#F5D28A',IC.pause],done:['Completed','#163222','#7EE2A8',IC.check],failed:['Failed','#3A1A1E','#FF9EA2',IC.warn],canceled:['Canceled','#262B35','#A0A7B4',IC.x]};
+const stageOf=j=>j.state==='done'?'Saved · '+size(j.mb):j.state==='queued'?'Waiting for the current export':j.state==='canceled'?'Canceled at '+Math.round(j.p*100)+'%':j.state==='failed'?'Stopped at frame '+Math.round(j.p*j.frames)+' of '+j.frames:!j.w?(j.p<.5?'Mixing tracks':j.p<.9?'Normalizing to −14 LUFS':'Writing file'):j.p<.05?'Preparing scenes':j.p<.8?'Rendering frames · '+Math.round(j.p*j.frames)+' / '+j.frames:j.p<.9?'Encoding video':j.p<.97?'Mixing audio':'Muxing & writing file';
+const view=s.jobs.filter(FL[s.filter]).map((j,i)=>({j,i})).sort((a,b)=>((RANK[a.j.state]!=null?RANK[a.j.state]:3)-(RANK[b.j.state]!=null?RANK[b.j.state]:3))||a.i-b.i).map(x=>x.j);
+const jobs=view.map(j=>{const [sn,sBg,sFg,sIc]=ST[j.state];const a=j.w?j.w/j.h:16/9;const tw=a>=1?92:Math.round(52*a),th=a>=1?Math.round(92/a):52;const fps=j.w?Math.round(36+Math.sin(j.p*20)*6):0;
+const acts=[];const A=(n,ic,go)=>acts.push({n,lab:n+' · '+j.name,ic,go});
+if(j.state==='run'){A('Pause',IC.pause,()=>{const nq=s.jobs.find(x=>x.state==='queued');this.setState({jobs:s.jobs.map(x=>x.id===j.id?Object.assign({},x,{state:'paused',when:'Paused by you'}):x)});this.toast('Paused '+j.name+(nq?' · the next export waits until you resume or start it':''));});A('Cancel',IC.x,()=>this.setState({confirm:j.id}));}
+if(j.state==='paused'){A('Resume',IC.play,()=>this.J(j.id,{state:s.jobs.some(x=>x.state==='run')?'queued':'run',when:'Resumed'}));A('Cancel',IC.x,()=>this.setState({confirm:j.id}));}
+if(j.state==='queued'){A(s.jobs.some(x=>x.state==='run')?'Move to front of queue':'Start now',IC.up,()=>{if(!s.jobs.some(x=>x.state==='run')){this.J(j.id,{state:'run',when:'Started just now'});this.toast('Export started · '+j.name+' (simulated)');return;}const others=s.jobs.filter(x=>x.id!==j.id);this.setState({jobs:[j].concat(others)});this.toast(j.name+' moved to the front of the queue');});A('Remove from queue',IC.x,()=>this.removeJob(j));}
+if(j.state==='done'){A('Play',IC.play,()=>this.toast('Playing '+j.file+' in the system player (simulated)'));A('Open folder',IC.folder,()=>this.toast('Opening '+j.folder+' (simulated)'));A('Remove from list',IC.trash,()=>this.removeJob(j));}
+if(j.state==='failed'||j.state==='canceled'){A('Retry',IC.retry,()=>this.startOrQueue(j.id,null,'Retrying'));A('Remove from list',IC.trash,()=>this.removeJob(j));}
+const lowW=j.w&&j.h?(j.w<j.h?480:Math.round(480*j.w/j.h/2)*2):480,lowH=j.w&&j.h?(j.w<j.h?Math.round(480*j.h/j.w/2)*2:480):480;
+return {name:j.name,file:j.file,proj:j.proj,path:j.folder+'\\'+j.file,when:j.when,meta:j.fmt+(j.w?' · '+j.w+'×'+j.h+' · '+j.fps+' fps':'')+' · '+mmss(j.frames/(j.fps||30)),tw,th,wall:j.wall,floor:j.floor,c1:j.c1,c2:j.c2,stage:stageOf(j),pct:Math.round(j.p*100)+'%',pv:Math.round(j.p*100),
+bar:j.state==='failed'?'#EF5350':j.state==='done'?'#34C759':j.state==='paused'||j.state==='canceled'?'#5A6170':'repeating-linear-gradient(135deg,#7C6CF2 0 7px,#8E80F5 7px 14px)',anim:j.state==='run'?'stripe .6s linear infinite':'none',
+speed:j.state==='run'?(j.w?fps+' fps · '+(fps/30).toFixed(1)+'× realtime':'4.2× realtime'):j.state==='done'?size(j.mb):'—',eta:j.state==='run'?'≈ '+dur2((1-j.p)*j.frames/(j.w?fps:126))+' left':j.state==='queued'?'Est. '+dur2(j.frames/36):j.state==='paused'?'Paused':'',
+sN:sn,sBg,sFg,sIc,acts,rowBg:s.confirm===j.id?'#1E1719':'transparent',confirm:s.confirm===j.id,lost:Math.round(j.p*j.frames),keep:()=>this.setState({confirm:null}),
+doCancel:()=>{this.setState({confirm:null});const nx=s.jobs.map(x=>x.id===j.id?Object.assign({},x,{state:'canceled',when:'Canceled just now'}):x);const qd=nx.find(x=>x.state==='queued');this.setState({jobs:j.state==='run'&&qd?nx.map(x=>x===qd?Object.assign({},x,{state:'run',when:'Started just now'}):x):nx});this.toast('Export canceled','Undo',()=>{this.J(j.id,{state:'paused',when:'Restored · paused'});this.setState({toast:null});});},
+err:j.state==='failed'?j.err:null,low:j.state==='failed'&&!!j.low,retry:()=>this.startOrQueue(j.id,null,'Retrying'),retryLow:()=>this.startOrQueue(j.id,{w:lowW,h:lowH,low:false,mb:j.mb*.45},'Retrying at 480p'),copy:()=>this.toast('Error details copied (simulated)')};});
+const runNow=!!runJ;const res=[['CPU',runNow?'62%':'8%',runNow?62:8,'#5AA9E6','Ryzen 7 7840HS · 16 threads'],['GPU · encoder',runNow?'71%':'3%',runNow?71:3,'#8B7CF6','RTX 4060 Laptop · NVENC'],['Memory','9.2 / 32 GB',29,'#36CFC0','Render cache 2.1 GB'],['Disk write',runNow?'85 MB/s':'0 MB/s',runNow?40:0,'#E3934B','D: · 364 GB free']].map(([n,v,p,c,d])=>({n,v,p,c,d:d+' · illustrative'}));
+const emptyMsg=s.filter==='Active'?'Nothing is exporting or queued.':s.filter==='Completed'?'No completed exports in the list.':s.filter==='Failed'?'No failed or canceled exports.':'No exports yet.';
+const nameBad=!s.name.trim();
+return {tabs,tabKey,tDialog:s.tab==='dialog',tManager:s.tab==='manager',plats,name:s.name,folder:s.folder,ext:EXT[s.format],nameBad,nameHint:nameBad?'Enter a file name.':'Saves as '+(s.name.trim()||'…')+(s.plat==='Custom'?'':'_'+s.plat.replace(/\s+/g,''))+EXT[s.format],nameHintC:nameBad?'#FF9EA2':'#8B93A1',
+setName:e=>this.setState({name:e.target.value.replace(/[\\/:*?"<>|]/g,'_')}),setFolder:e=>this.setState({folder:e.target.value}),browse:()=>this.toast('The folder picker opens in the desktop app (simulated)'),
+formats,codecs,showVideo:k.kind!=='audio',isAudio:k.kind==='audio',aspects,resList,custom:s.res==='Custom',cw:s.cw,ch:s.ch,sizeBad:s.res==='Custom'&&(s.cw<16||s.ch<16||s.cw>7680||s.ch>4320),sizeNote:'px · 16–7680 × 16–4320, even numbers',sizeC:s.res==='Custom'&&(s.cw<16||s.ch<16||s.cw>7680||s.ch>4320)?'#FF9EA2':'#8B93A1',setCw:e=>this.setState({cw:+e.target.value||0,plat:'Custom',mbpsOv:null}),setCh:e=>this.setState({ch:+e.target.value||0,plat:'Custom',mbpsOv:null}),fpsList,
+showQual,quals,qualNote,advOpen:!!s.adv,advRot:s.adv?90:0,toggleAdv:()=>this.setState({adv:!s.adv}),rateModes,isCbr,mbps:k.cbr,setMbps:e=>this.setState({mbpsOv:+e.target.value}),defMbps:k.defMbps,qualName:s.quality,atDefault:s.mbpsOv==null||s.mbpsOv===k.defMbps,useRec:()=>this.setState({mbpsOv:null}),rateNote,codecNote,
+toggles,subModes,subNote,scopes,scopeScene:s.scope==='scene',scopeRange:s.scope==='range',sceneList,rin:s.rin,rout:s.rout,setRin:e=>this.setState({rin:e.target.value,clampNote:null}),setRout:e=>this.setState({rout:e.target.value,clampNote:null}),blurRin:()=>blurFix('rin'),blurRout:()=>blurFix('rout'),
+rinBad:!!rg.err&&rg.bad==='in',routBad:!!rg.err&&rg.bad==='out',rangeMsg,rangeC,rangeRole:rg.err?'alert':'status',rangeIc:rg.err||s.clampNote?IC.warn:IC.clock,
+pvAR:k.w+' / '+k.h,pvNum:ar.toFixed(4),pvBg:alphaOn?'transparent':'#000',pv,burn:subEff==='Burn in'&&k.kind!=='audio',subSize:ar>=1?'3.2cqw':'4.4cqw',showReframe:k.kind!=='audio'&&differs,fits,audioWave:Array.from({length:90},(_,i)=>Math.round(12+Math.abs(Math.sin(i*.7)*Math.cos(i*.13))*80)),
+summary,warnings:W,footEst:k.dur?'≈ '+size(k.mb)+' · ≈ '+dur2(k.sec)+' to render · 364 GB free on D:':'Fix the range to see estimates',
+queueInfo:'Export Manager · '+(runJ?'1 exporting':'nothing exporting')+(queued?' · '+queued+' queued':'')+(failedN?' · '+failedN+' failed':''),goManager:()=>this.setState({tab:'manager'}),
+addQueue:()=>this.submit(false),exportNow:()=>this.submit(true),
+mgrInfo:s.jobs.length+' exports · '+(runJ?'1 exporting':'none exporting')+' · '+queued+' queued · '+failedN+' failed',filters,jobs,noJobs:!jobs.length,emptyMsg,showAllJobs:()=>this.setState({filter:'All'}),res,newExport:()=>this.setState({tab:'dialog'}),
+clearDone:()=>{const prev=s.jobs;const kept=prev.filter(j=>j.state!=='done');if(kept.length===prev.length){this.toast('No completed exports to clear');return;}this.setState({jobs:kept});this.toast('Cleared '+(prev.length-kept.length)+' completed · files stay on disk','Undo',()=>this.setState({jobs:prev,toast:null}));},toast:s.toast};}
+removeJob(j){const prev=this.state.jobs;this.setState({jobs:prev.filter(x=>x.id!==j.id)});this.toast('Removed '+j.name+(j.state==='done'?' from the list · file kept':''),'Undo',()=>this.setState({jobs:prev,toast:null}));}
+}
+</script>
+</body>
+</html>

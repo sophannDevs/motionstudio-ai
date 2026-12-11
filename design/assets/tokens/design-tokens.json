@@ -1,0 +1,259 @@
+{
+  "source": "prototype/project/DesignSystem.dc.html (COLORS, LIGHT, SIZES, TRACKS)",
+  "dark": {
+    "bg/app": {
+      "value": "#111318",
+      "role": "App background",
+      "testedAgainst": "#F1F3F5",
+      "use": "text"
+    },
+    "bg/panel": {
+      "value": "#171A21",
+      "role": "Panels, sidebars",
+      "testedAgainst": "#F1F3F5",
+      "use": "text"
+    },
+    "bg/card": {
+      "value": "#1D2129",
+      "role": "Cards, inspector",
+      "testedAgainst": "#F1F3F5",
+      "use": "text"
+    },
+    "bg/raised": {
+      "value": "#252A34",
+      "role": "Buttons, raised surfaces",
+      "testedAgainst": "#F1F3F5",
+      "use": "text"
+    },
+    "bg/selected": {
+      "value": "#2E2A55",
+      "role": "Selected rows, pressed chips",
+      "testedAgainst": "#E0DCFF",
+      "use": "text"
+    },
+    "line/subtle": {
+      "value": "#262B35",
+      "role": "Panel & card borders, dividers (most used)",
+      "testedAgainst": "#1D2129",
+      "use": "deco"
+    },
+    "line/default": {
+      "value": "#303641",
+      "role": "Input & chip borders",
+      "testedAgainst": "#1D2129",
+      "use": "deco"
+    },
+    "line/strong": {
+      "value": "#363C48",
+      "role": "Button & menu borders",
+      "testedAgainst": "#1D2129",
+      "use": "deco"
+    },
+    "text/primary": {
+      "value": "#F1F3F5",
+      "role": "Body text",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "text/secondary": {
+      "value": "#C5CAD3",
+      "role": "Secondary text, descriptions",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "text/tertiary": {
+      "value": "#A0A7B4",
+      "role": "Icon buttons, inactive tabs & chips, meta",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "text/muted": {
+      "value": "#8B93A1",
+      "role": "Labels, hints (lightest text grey)",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "accent/primary": {
+      "value": "#6C5CE7",
+      "role": "Primary buttons (white text)",
+      "testedAgainst": "#FFFFFF",
+      "use": "text"
+    },
+    "accent/ui": {
+      "value": "#7C6CF2",
+      "role": "Sliders, progress, tab underline, checkboxes (not text)",
+      "testedAgainst": "#1D2129",
+      "use": "ui"
+    },
+    "accent/text": {
+      "value": "#9D91F7",
+      "role": "Links, focus ring, accents on dark",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "accent/teal": {
+      "value": "#36CFC0",
+      "role": "Secondary accent, AI",
+      "testedAgainst": "#1D2129",
+      "use": "ui"
+    },
+    "status/success": {
+      "value": "#34C759",
+      "role": "Done, installed",
+      "testedAgainst": "#1D2129",
+      "use": "ui"
+    },
+    "status/success-text": {
+      "value": "#7EE2A8",
+      "role": "Success text on dark",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "status/warning": {
+      "value": "#F5A524",
+      "role": "Warnings, Simulated pill",
+      "testedAgainst": "#1D2129",
+      "use": "ui"
+    },
+    "status/warning-text": {
+      "value": "#F5B84A",
+      "role": "Warning text on dark",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "status/error": {
+      "value": "#EF5350",
+      "role": "Errors, delete",
+      "testedAgainst": "#1D2129",
+      "use": "ui"
+    },
+    "status/error-text": {
+      "value": "#FF9EA2",
+      "role": "Error text on dark",
+      "testedAgainst": "#1D2129",
+      "use": "text"
+    },
+    "playhead": {
+      "value": "#EF5DA8",
+      "role": "Timeline playhead",
+      "testedAgainst": "#171A21",
+      "use": "ui"
+    }
+  },
+  "light": {
+    "bg/app": {
+      "value": "#F4F5F8",
+      "role": "App background",
+      "testedAgainst": "#15181E",
+      "use": "text"
+    },
+    "bg/panel": {
+      "value": "#FFFFFF",
+      "role": "Panels, header, sidebars",
+      "testedAgainst": "#15181E",
+      "use": "text"
+    },
+    "bg/card": {
+      "value": "#FFFFFF",
+      "role": "Cards (with a line/subtle border)",
+      "testedAgainst": "#15181E",
+      "use": "text"
+    },
+    "bg/raised": {
+      "value": "#EEF0F4",
+      "role": "Buttons, raised surfaces",
+      "testedAgainst": "#15181E",
+      "use": "text"
+    },
+    "bg/hover": {
+      "value": "#E6E9EF",
+      "role": "Hover",
+      "testedAgainst": "#15181E",
+      "use": "text"
+    },
+    "bg/selected": {
+      "value": "#ECE9FF",
+      "role": "Selected rows, pressed chips",
+      "testedAgainst": "#3D2FB8",
+      "use": "text"
+    },
+    "line/subtle": {
+      "value": "#E3E6EC",
+      "role": "Panel & card borders, dividers",
+      "testedAgainst": "#FFFFFF",
+      "use": "deco"
+    },
+    "line/strong": {
+      "value": "#CDD2DB",
+      "role": "Button, input & chip borders",
+      "testedAgainst": "#FFFFFF",
+      "use": "deco"
+    },
+    "text/primary": {
+      "value": "#15181E",
+      "role": "Body text",
+      "testedAgainst": "#F4F5F8",
+      "use": "text"
+    },
+    "text/secondary": {
+      "value": "#4A5262",
+      "role": "Secondary text",
+      "testedAgainst": "#F4F5F8",
+      "use": "text"
+    },
+    "text/muted": {
+      "value": "#5F6776",
+      "role": "Labels, hints",
+      "testedAgainst": "#F4F5F8",
+      "use": "text"
+    },
+    "accent/text": {
+      "value": "#5B4BD6",
+      "role": "Links, focus ring",
+      "testedAgainst": "#F4F5F8",
+      "use": "text"
+    },
+    "status/error-text": {
+      "value": "#C62828",
+      "role": "Error text",
+      "testedAgainst": "#F4F5F8",
+      "use": "text"
+    },
+    "status/warning-text": {
+      "value": "#9A5B00",
+      "role": "Warning text, Simulated pill",
+      "testedAgainst": "#F4F5F8",
+      "use": "text"
+    }
+  },
+  "controlSizes": {
+    "sm": {
+      "spec": "26 px · 12 px text",
+      "use": "Toolbars, table rows, chips, inline row actions, inspector inputs"
+    },
+    "md": {
+      "spec": "28 px · 12.5 px text",
+      "use": "Default: panels, headers, settings rows; inputs match 28"
+    },
+    "lg": {
+      "spec": "32 px · 13 px text",
+      "use": "Dialog and wizard footers, empty-state calls to action"
+    },
+    "icon": {
+      "spec": "28 × 28 · radius 6",
+      "use": "Icon-only buttons, 15 px icon; aria-label + tooltip required"
+    }
+  },
+  "trackColors": {
+    "Background": "#4A7BD0",
+    "Character": "#8B7CF6",
+    "Object": "#2FB5A6",
+    "Effect": "#C76AD8",
+    "Text": "#E07A5F",
+    "Subtitle": "#C9B458",
+    "Voiceover": "#3FB97A",
+    "Music": "#5AA9E6",
+    "Sound effect": "#E3934B",
+    "Camera": "#9AA3B2"
+  }
+}

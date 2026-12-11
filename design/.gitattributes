@@ -1,0 +1,5 @@
+# Keep the approved prototype byte-identical to the published v2 (see prototype/live-v2-sha256.txt):
+# no line-ending conversion for these files on any platform.
+prototype/project/** -text diff
+prototype/live-v2-sha256.txt -text
+*.png binary

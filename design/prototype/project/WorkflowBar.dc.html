@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workflow bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Project workflow" style="display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 14px;background:#15171D;border-bottom:1px solid #262B35;color:#F1F3F5;font:11.5px/1.4 Inter,system-ui,sans-serif;flex-wrap:nowrap;box-sizing:border-box;width:100%">
+<span style="display:flex;align-items:center;gap:6px;color:#A0A7B4;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"></path><circle cx="18" cy="6" r="2"></circle></svg><b style="color:#F1F3F5;font-weight:600">Workflow</b><span>{{step}}/9</span></span>
+<ol style="display:flex;align-items:center;gap:1px;margin:0;padding:0;list-style:none;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="9"><li style="display:flex;align-items:center">
+<a href="{{s.href}}" aria-current="{{s.cur}}" title="{{s.title}}" style="position:relative;display:flex;align-items:center;gap:5px;height:28px;padding:0 8px 0 4px;border-radius:14px;text-decoration:none;white-space:nowrap;background:{{s.bg}};color:{{s.fg}};border:1px solid {{s.bd}}">
+<span style="width:18px;height:18px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;background:{{s.dotBg}};color:{{s.dotFg}}">{{s.mark}}</span><span style="font-weight:{{s.w}}">{{s.n}}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{s.sr}}</span></a>
+<sc-if value="{{s.line}}"><span aria-hidden="true" style="width:8px;height:1px;flex:none;background:#3A4150;margin:0 1px"></span></sc-if>
+</li></sc-for>
+</ol>
+<sc-if value="{{prev}}"><a href="{{prev.href}}" title="Back to {{prev.n}}" aria-label="Back to {{prev.n}}" style="flex:none;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:6px;border:1px solid #363C48;background:#252A34;color:#E6E9EE;text-decoration:none;white-space:nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Back</a></sc-if>
+<sc-if value="{{next}}"><a href="{{next.href}}" title="Next step: {{next.full}}" aria-label="Next step: {{next.full}}" style="flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:6px;background:#6C5CE7;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap">Next: {{next.n}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></sc-if>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"int","default":1,"min":1,"max":9},"showNext":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":40}}'>
+const WF=[['Create','Create project','Home.dc.html','Name, format and storage'],['Import','Import assets','Library.dc.html','Images, audio and characters'],['Characters','Prepare characters','Characters.dc.html','Cut out, rig and voice the cast'],['Prompt','Animation prompt','AIStudio.dc.html','Script or prompt to a scene plan'],['Storyboard','Storyboard','Storyboard.dc.html','Review and reorder scenes'],['Voices','Voiceovers','Voice.dc.html','Generate and approve dialogue'],['Timeline','Edit timeline','Main.dc.html','Layers, keyframes and timing'],['Preview','Preview','Preview.dc.html','Watch, check and note fixes'],['Export','Export','Export.dc.html','Render the final video']];
+class Component extends DCLogic {
+renderVals(){
+const step=Math.max(1,Math.min(9,parseInt(this.props.step,10)||1));
+const showNext=this.props.showNext!==false&&this.props.showNext!=='false';
+const steps=WF.map(([n,full,href,title],i)=>{const k=i+1;const done=k<step,cur=k===step;
+return {n,href,title:'Step '+k+': '+full+' — '+title,cur:cur?'step':null,line:k<9,mark:done?'✓':String(k),sr:(full!==n?' · '+full:'')+(done?' (done)':cur?' (current step)':''),w:cur?600:500,
+bg:cur?'#2E2A55':'transparent',fg:cur?'#F1F3F5':done?'#C5CAD3':'#8B93A1',bd:cur?'#6C5CE7':'transparent',dotBg:cur?'#6C5CE7':done?'#163222':'#252A34',dotFg:cur?'#fff':done?'#7EE2A8':'#A0A7B4'};});
+const nx=WF[step],pv=WF[step-2];
+return {step,steps,next:showNext&&nx?{n:nx[0],full:nx[1],href:nx[2]}:null,prev:pv?{href:pv[2],n:pv[1]}:null};
+}
+}
+</script>
+</body>
+</html>

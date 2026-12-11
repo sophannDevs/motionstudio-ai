@@ -1,0 +1,1171 @@
+{
+  "PX": 20,
+  "J0": {
+    "head": [
+      30,
+      22
+    ],
+    "neck": [
+      30,
+      44
+    ],
+    "chest": [
+      30,
+      56
+    ],
+    "hip": [
+      30,
+      92
+    ],
+    "lSh": [
+      16,
+      54
+    ],
+    "lEl": [
+      12,
+      72
+    ],
+    "lHa": [
+      9,
+      90
+    ],
+    "rSh": [
+      44,
+      54
+    ],
+    "rEl": [
+      50,
+      45
+    ],
+    "rHa": [
+      56,
+      34
+    ],
+    "lHi": [
+      24,
+      95
+    ],
+    "lKn": [
+      24,
+      114
+    ],
+    "lFo": [
+      24,
+      133
+    ],
+    "rHi": [
+      36,
+      95
+    ],
+    "rKn": [
+      36,
+      114
+    ],
+    "rFo": [
+      36,
+      133
+    ]
+  },
+  "KEYS": [
+    "head",
+    "neck",
+    "chest",
+    "hip",
+    "lSh",
+    "lEl",
+    "lHa",
+    "rSh",
+    "rEl",
+    "rHa",
+    "lHi",
+    "lKn",
+    "lFo",
+    "rHi",
+    "rKn",
+    "rFo"
+  ],
+  "JN": {
+    "head": "Head",
+    "neck": "Neck",
+    "chest": "Chest",
+    "hip": "Hip",
+    "lSh": "Left shoulder",
+    "lEl": "Left elbow",
+    "lHa": "Left hand",
+    "rSh": "Right shoulder",
+    "rEl": "Right elbow",
+    "rHa": "Right hand",
+    "lHi": "Left hip",
+    "lKn": "Left knee",
+    "lFo": "Left foot",
+    "rHi": "Right hip",
+    "rKn": "Right knee",
+    "rFo": "Right foot"
+  },
+  "BN": {
+    "chest": "Spine",
+    "neck": "Neck",
+    "head": "Head",
+    "lSh": "L clavicle",
+    "lEl": "L upper arm",
+    "lHa": "L forearm",
+    "rSh": "R clavicle",
+    "rEl": "R upper arm",
+    "rHa": "R forearm",
+    "lHi": "L pelvis",
+    "lKn": "L thigh",
+    "lFo": "L shin",
+    "rHi": "R pelvis",
+    "rKn": "R thigh",
+    "rFo": "R shin"
+  },
+  "PAR": {
+    "chest": "hip",
+    "neck": "chest",
+    "head": "neck",
+    "lSh": "chest",
+    "lEl": "lSh",
+    "lHa": "lEl",
+    "rSh": "chest",
+    "rEl": "rSh",
+    "rHa": "rEl",
+    "lHi": "hip",
+    "lKn": "lHi",
+    "lFo": "lKn",
+    "rHi": "hip",
+    "rKn": "rHi",
+    "rFo": "rKn"
+  },
+  "DOWN": {
+    "lEl": [
+      13,
+      72
+    ],
+    "lHa": [
+      12,
+      90
+    ],
+    "rEl": [
+      47,
+      72
+    ],
+    "rHa": [
+      48,
+      90
+    ]
+  },
+  "POSES": {
+    "idle": {
+      "lEl": [
+        13,
+        72
+      ],
+      "lHa": [
+        12,
+        90
+      ],
+      "rEl": [
+        47,
+        72
+      ],
+      "rHa": [
+        48,
+        90
+      ]
+    },
+    "wave": {},
+    "point": {
+      "rEl": [
+        52,
+        60
+      ],
+      "rHa": [
+        59,
+        62
+      ]
+    },
+    "think": {
+      "rEl": [
+        49,
+        70
+      ],
+      "rHa": [
+        37,
+        47
+      ]
+    },
+    "cheer": {
+      "lEl": [
+        10,
+        45
+      ],
+      "lHa": [
+        4,
+        34
+      ]
+    },
+    "shrug": {
+      "lEl": [
+        8,
+        64
+      ],
+      "lHa": [
+        3,
+        56
+      ],
+      "rEl": [
+        52,
+        64
+      ],
+      "rHa": [
+        57,
+        56
+      ]
+    },
+    "breathe": {
+      "head": [
+        30,
+        20
+      ],
+      "neck": [
+        30,
+        42
+      ],
+      "chest": [
+        30,
+        55
+      ],
+      "lSh": [
+        16,
+        53
+      ],
+      "rSh": [
+        44,
+        53
+      ],
+      "lEl": [
+        13,
+        72
+      ],
+      "lHa": [
+        12,
+        90
+      ],
+      "rEl": [
+        47,
+        72
+      ],
+      "rHa": [
+        48,
+        90
+      ]
+    },
+    "walkA": {
+      "lEl": [
+        9,
+        71
+      ],
+      "lHa": [
+        8,
+        88
+      ],
+      "rEl": [
+        49,
+        72
+      ],
+      "rHa": [
+        52,
+        88
+      ],
+      "lKn": [
+        21,
+        114
+      ],
+      "lFo": [
+        17,
+        132
+      ],
+      "rKn": [
+        39,
+        114
+      ],
+      "rFo": [
+        43,
+        132
+      ]
+    },
+    "walkB": {
+      "lEl": [
+        15,
+        72
+      ],
+      "lHa": [
+        17,
+        89
+      ],
+      "rEl": [
+        45,
+        72
+      ],
+      "rHa": [
+        43,
+        89
+      ],
+      "lKn": [
+        26,
+        114
+      ],
+      "lFo": [
+        29,
+        132
+      ],
+      "rKn": [
+        34,
+        114
+      ],
+      "rFo": [
+        31,
+        132
+      ]
+    },
+    "nod": {
+      "head": [
+        34,
+        23
+      ],
+      "lEl": [
+        13,
+        72
+      ],
+      "lHa": [
+        12,
+        90
+      ],
+      "rEl": [
+        47,
+        72
+      ],
+      "rHa": [
+        48,
+        90
+      ]
+    },
+    "jump": {
+      "lEl": [
+        10,
+        45
+      ],
+      "lHa": [
+        4,
+        34
+      ],
+      "_dy": -10
+    },
+    "sit": {
+      "lKn": [
+        17,
+        110
+      ],
+      "lFo": [
+        19,
+        122
+      ],
+      "rKn": [
+        43,
+        110
+      ],
+      "rFo": [
+        41,
+        122
+      ],
+      "_dy": 12,
+      "lEl": [
+        13,
+        72
+      ],
+      "lHa": [
+        12,
+        90
+      ],
+      "rEl": [
+        47,
+        72
+      ],
+      "rHa": [
+        48,
+        90
+      ]
+    },
+    "slide": {
+      "_dx": -16,
+      "_op": 0.45,
+      "lEl": [
+        13,
+        72
+      ],
+      "lHa": [
+        12,
+        90
+      ],
+      "rEl": [
+        47,
+        72
+      ],
+      "rHa": [
+        48,
+        90
+      ]
+    },
+    "fade": {
+      "_op": 0.25,
+      "lEl": [
+        13,
+        72
+      ],
+      "lHa": [
+        12,
+        90
+      ],
+      "rEl": [
+        47,
+        72
+      ],
+      "rHa": [
+        48,
+        90
+      ]
+    }
+  },
+  "HAIR": {
+    "short": "M17 29q0-15 13-15t13 13q-6-6-14-6-8 0-12 8z",
+    "bob": "M15.5 39Q13 14 30 14T44.5 39H40Q41 28 37 24Q30 27 23 24Q19 28 20 39z",
+    "bun": "M17 29q0-15 13-15t13 13q-6-6-14-6-8 0-12 8zM25.5 13.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z",
+    "long": "M14.5 50Q11.5 14 30 14T45.5 50H40.5Q42 30 38 24Q30 27 22 24Q18 30 19.5 50z",
+    "robot": "M29 17.5V10.5h2v7zM27.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z"
+  },
+  "THAIR": {
+    "short": "M3 18q0-15 17-15t17 15q-7-7-17-7T3 18z",
+    "bob": "M2 27Q1 3 20 3T38 27h-4q0-10-4-14-10 4-20 0-4 4-4 14z",
+    "bun": "M3 18q0-15 17-15t17 15q-7-7-17-7T3 18zM16 4a4 4 0 1 0 8 0a4 4 0 1 0-8 0z",
+    "long": "M2 39Q1 3 20 3T38 39h-4q0-21-4-26-10 4-20 0-4 5-4 26z",
+    "robot": "M19 3V0h2v3z"
+  },
+  "EXPR": [
+    [
+      "Neutral",
+      "Default"
+    ],
+    [
+      "Happy",
+      "Smile · talk"
+    ],
+    [
+      "Sad",
+      "Down"
+    ],
+    [
+      "Surprised",
+      "Shock"
+    ],
+    [
+      "Angry",
+      "Frown"
+    ],
+    [
+      "Thinking",
+      "Hmm…"
+    ],
+    [
+      "Serious",
+      "Focused"
+    ],
+    [
+      "Wink",
+      "Playful"
+    ]
+  ],
+  "FP": {
+    "Neutral": {
+      "c": 1,
+      "o": 0,
+      "rb": 0,
+      "tl": 0,
+      "ey": 1.5,
+      "wk": 0,
+      "rr": 0,
+      "mx": 0
+    },
+    "Happy": {
+      "c": 4.5,
+      "rb": 0.6,
+      "ey": 1.4
+    },
+    "Sad": {
+      "c": -3,
+      "tl": 2,
+      "ey": 1.3
+    },
+    "Surprised": {
+      "c": 0,
+      "o": 1,
+      "rb": 2.2,
+      "ey": 2.2
+    },
+    "Angry": {
+      "c": -2,
+      "tl": -2.2,
+      "ey": 1.4
+    },
+    "Thinking": {
+      "c": 0.4,
+      "rr": 1.8,
+      "mx": 1.5
+    },
+    "Serious": {
+      "c": 0,
+      "tl": -1
+    },
+    "Wink": {
+      "c": 4,
+      "rb": 0.4,
+      "wk": 1
+    }
+  },
+  "PARTS": [
+    [
+      "head",
+      "Head",
+      "neck"
+    ],
+    [
+      "hair",
+      "Hair",
+      "head"
+    ],
+    [
+      "eyes",
+      "Eyes",
+      "head"
+    ],
+    [
+      "brows",
+      "Eyebrows",
+      "head"
+    ],
+    [
+      "mouth",
+      "Mouth",
+      "head"
+    ],
+    [
+      "neck",
+      "Neck",
+      "neck"
+    ],
+    [
+      "torso",
+      "Torso",
+      "hip"
+    ],
+    [
+      "armU",
+      "Upper arms",
+      "lSh"
+    ],
+    [
+      "armF",
+      "Forearms",
+      "lEl"
+    ],
+    [
+      "hands",
+      "Hands",
+      "lHa"
+    ],
+    [
+      "legU",
+      "Upper legs",
+      "lHi"
+    ],
+    [
+      "legL",
+      "Lower legs",
+      "lKn"
+    ],
+    [
+      "feet",
+      "Feet",
+      "lFo"
+    ]
+  ],
+  "ORDER0": [
+    "legU",
+    "legL",
+    "feet",
+    "armU",
+    "armF",
+    "hands",
+    "torso",
+    "neck",
+    "head",
+    "hair",
+    "eyes",
+    "brows",
+    "mouth"
+  ],
+  "ANIMS": [
+    [
+      "Idle breathe",
+      "2.0s loop",
+      "all",
+      "idle",
+      "breathe"
+    ],
+    [
+      "Talk + point",
+      "VO-driven",
+      "rig",
+      "point",
+      "wave"
+    ],
+    [
+      "Walk cycle",
+      "1.2s loop",
+      "rig",
+      "walkA",
+      "walkB"
+    ],
+    [
+      "Wave",
+      "1.6s",
+      "sprite",
+      "wave",
+      "idle"
+    ],
+    [
+      "Point",
+      "0.8s",
+      "sprite",
+      "point",
+      "idle"
+    ],
+    [
+      "Nod",
+      "0.6s",
+      "rig",
+      "nod",
+      "idle"
+    ],
+    [
+      "Listen",
+      "2.4s loop",
+      "sprite",
+      "think",
+      "idle"
+    ],
+    [
+      "Surprised jump",
+      "0.9s",
+      "all",
+      "jump",
+      "idle"
+    ],
+    [
+      "Sit down",
+      "1.0s",
+      "rig",
+      "sit",
+      "idle"
+    ],
+    [
+      "Stand up",
+      "1.0s",
+      "rig",
+      "idle",
+      "sit"
+    ],
+    [
+      "Enter · slide",
+      "0.6s",
+      "all",
+      "slide",
+      "idle"
+    ],
+    [
+      "Exit · fade",
+      "0.5s",
+      "all",
+      "fade",
+      "idle"
+    ]
+  ],
+  "MOUTHS": [
+    [
+      "rest",
+      "Closed / Rest",
+      "pauses, silence",
+      "M14 28h12",
+      "none"
+    ],
+    [
+      "ai",
+      "A / I",
+      "cat, sit",
+      "M13 26q7 8 14 0z",
+      "#7A3434"
+    ],
+    [
+      "e",
+      "E",
+      "bed, yes",
+      "M13 27q7 4 14 0q-7 1.5-14 0z",
+      "#7A3434"
+    ],
+    [
+      "o",
+      "O",
+      "go, no",
+      "M16.5 28.5a3.5 4.2 0 1 0 7 0a3.5 4.2 0 1 0-7 0z",
+      "#7A3434"
+    ],
+    [
+      "u",
+      "U",
+      "you, food",
+      "M17.8 28.5a2.2 2.8 0 1 0 4.4 0a2.2 2.8 0 1 0-4.4 0z",
+      "#7A3434"
+    ],
+    [
+      "mbp",
+      "M / B / P",
+      "mom, bob, pop",
+      "M14 28q6 1.5 12 0",
+      "none"
+    ],
+    [
+      "fv",
+      "F / V",
+      "fan, van",
+      "M14 27.5q6-1.5 12 0v1.3q-6 1.5-12 0z",
+      "#F1F3F5"
+    ]
+  ],
+  "VOICES": [
+    [
+      "Alex · warm EN",
+      "VoxCPM2",
+      "Local · GPU",
+      "English",
+      "Warm, mid pitch",
+      1,
+      "en"
+    ],
+    [
+      "Mia · bright EN",
+      "VoxCPM2",
+      "Local · GPU",
+      "English",
+      "Bright, higher pitch",
+      1,
+      "en"
+    ],
+    [
+      "Narrator · calm EN",
+      "VoxCPM2",
+      "Local · GPU",
+      "English",
+      "Calm, low pitch",
+      1,
+      "en"
+    ],
+    [
+      "Sophea · Khmer",
+      "VoxCPM2",
+      "Local · GPU",
+      "Khmer · ខ្មែរ",
+      "Soft and clear",
+      1,
+      "km"
+    ],
+    [
+      "Jiwoo · Korean",
+      "VoxCPM2",
+      "Local · GPU",
+      "Korean · 한국어",
+      "Friendly, mid pitch",
+      1,
+      "ko"
+    ],
+    [
+      "Piper · fast EN",
+      "Piper",
+      "Local · CPU",
+      "English",
+      "Fast, plain delivery",
+      0,
+      "en"
+    ]
+  ],
+  "SAMPLE": {
+    "en": "Hi! Today we’re learning how Apache Kafka works.",
+    "km": "សួស្តី! ថ្ងៃនេះយើងរៀនពីរបៀបដែល Kafka ដំណើរការ។",
+    "ko": "안녕하세요! 오늘은 카프카가 어떻게 동작하는지 배워요."
+  },
+  "LINES": [
+    [
+      "00:00",
+      "Alex",
+      "Hi! Today we’re learning how Apache Kafka works."
+    ],
+    [
+      "00:04",
+      "Mia",
+      "What exactly is Apache Kafka?"
+    ],
+    [
+      "00:08",
+      "Alex",
+      "It’s a distributed event streaming platform."
+    ],
+    [
+      "00:12",
+      "Alex",
+      "Imagine dozens of apps sending data at once."
+    ],
+    [
+      "00:18",
+      "Mia",
+      "That sounds like a lot of traffic to manage."
+    ],
+    [
+      "00:24",
+      "Alex",
+      "Producers write events into topics."
+    ],
+    [
+      "00:30",
+      "Alex",
+      "Brokers store them in ordered partitions."
+    ],
+    [
+      "00:36",
+      "Alex",
+      "Consumers read messages at their own pace."
+    ],
+    [
+      "00:43",
+      "Mia",
+      "So nothing is lost if a consumer is slow?"
+    ],
+    [
+      "00:50",
+      "Alex",
+      "Exactly — Kafka keeps a durable log."
+    ],
+    [
+      "00:55",
+      "Mia",
+      "Producers, topics, consumers. Got it!"
+    ]
+  ],
+  "LIB": [
+    [
+      "Server rack",
+      "server_rack.png",
+      "1024×1024 · 240 KB",
+      "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23D9DEE7%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2210%22%20width%3D%2240%22%20height%3D%2280%22%20rx%3D%224%22%20fill%3D%22%232B3445%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2218%22%20width%3D%2230%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%234A5566%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2232%22%20width%3D%2230%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%234A5566%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2246%22%20width%3D%2230%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%234A5566%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2260%22%20width%3D%2230%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%234A5566%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2222%22%20r%3D%221.6%22%20fill%3D%22%2336CFC0%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2236%22%20r%3D%221.6%22%20fill%3D%22%2336CFC0%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2250%22%20r%3D%221.6%22%20fill%3D%22%23F5A524%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2264%22%20r%3D%221.6%22%20fill%3D%22%2336CFC0%22%2F%3E%3C%2Fsvg%3E"
+    ],
+    [
+      "Laptop",
+      "laptop.png",
+      "1024×1024 · 180 KB",
+      "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23E4E8EF%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2226%22%20width%3D%2256%22%20height%3D%2236%22%20rx%3D%223%22%20fill%3D%22%232B3445%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2230%22%20width%3D%2248%22%20height%3D%2228%22%20fill%3D%22%235AA9E6%22%2F%3E%3Cpath%20d%3D%22M14%2066h72l-6%208H20z%22%20fill%3D%22%238B93A1%22%2F%3E%3C%2Fsvg%3E"
+    ],
+    [
+      "office_photo.jpg",
+      "office_photo.jpg",
+      "3840×2160 · 4.8 MB",
+      "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23C8D3E0%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2212%22%20width%3D%2234%22%20height%3D%2240%22%20fill%3D%22%23A9D1EE%22%20stroke%3D%22%2339404D%22%20stroke-width%3D%223%22%2F%3E%3Crect%20y%3D%2274%22%20width%3D%22100%22%20height%3D%2226%22%20fill%3D%22%23B08A68%22%2F%3E%3Crect%20x%3D%2256%22%20y%3D%2254%22%20width%3D%2236%22%20height%3D%226%22%20fill%3D%22%236B5240%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%2260%22%20width%3D%224%22%20height%3D%2214%22%20fill%3D%22%236B5240%22%2F%3E%3Crect%20x%3D%2284%22%20y%3D%2260%22%20width%3D%224%22%20height%3D%2214%22%20fill%3D%22%236B5240%22%2F%3E%3C%2Fsvg%3E"
+    ]
+  ],
+  "KIND": {
+    "ok": [
+      "✓",
+      "#7EE2A8",
+      "#262B35"
+    ],
+    "warn": [
+      "!",
+      "#F5B84A",
+      "#5A4520"
+    ],
+    "err": [
+      "×",
+      "#FF9EA2",
+      "#5A2A2E"
+    ],
+    "info": [
+      "…",
+      "#B9B0FA",
+      "#363C48"
+    ],
+    "todo": [
+      "○",
+      "#C5CAD3",
+      "#363C48"
+    ],
+    "na": [
+      "–",
+      "#8B93A1",
+      "#262B35"
+    ]
+  },
+  "TC": {
+    "Static": "#C9CED6",
+    "Sprite": "#F5A524",
+    "Rigged": "#36CFC0"
+  },
+  "EYE": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  "EYE_OFF": "M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  "MSLOT": 24,
+  "MIA_POSES": [
+    {
+      "n": "Idle",
+      "k": "idle",
+      "f": "mia_idle.png",
+      "u": null
+    },
+    {
+      "n": "Wave",
+      "k": "wave",
+      "f": "mia_wave.png",
+      "u": null
+    },
+    {
+      "n": "Point",
+      "k": "point",
+      "f": "mia_point.png",
+      "u": null
+    },
+    {
+      "n": "Thinking",
+      "k": "think",
+      "f": "mia_thinking.png",
+      "u": null
+    },
+    {
+      "n": "Cheer",
+      "k": "cheer",
+      "f": "mia_cheer.png",
+      "u": null
+    },
+    {
+      "n": "Shrug",
+      "k": "shrug",
+      "f": "mia_shrug.png",
+      "u": null
+    }
+  ],
+  "CAST0": [
+    {
+      "id": "alex",
+      "n": "Alex",
+      "type": "Rigged",
+      "desc": "Software developer who explains Kafka",
+      "voice": "Alex · warm EN",
+      "skin": "#E6B48F",
+      "shirt": "#4F7BD8",
+      "pants": "#2B3445",
+      "hair": "#2A2320",
+      "style": "short",
+      "wall": "#C8D3E0",
+      "floor": "#B08A68",
+      "file": "alex_original.png",
+      "dims": "2048×3072 · 4.2 MB",
+      "scope": "Global library",
+      "inScene": "Scenes 1–5",
+      "imgPose": "wave",
+      "imgFace": "Happy",
+      "face": "Happy",
+      "cut": {
+        "st": "done",
+        "saved": true
+      },
+      "rig": "ok",
+      "hairSplit": false,
+      "savedPoses": 6,
+      "anims": [
+        "Idle breathe",
+        "Talk + point",
+        "Wave",
+        "Nod",
+        "Point"
+      ]
+    },
+    {
+      "id": "mia",
+      "n": "Mia",
+      "type": "Sprite",
+      "desc": "Student who asks the questions",
+      "voice": "Mia · bright EN",
+      "skin": "#F0C3A0",
+      "shirt": "#2FB5A6",
+      "pants": "#3A3F58",
+      "hair": "#5A3A22",
+      "style": "bob",
+      "wall": "#D6E2D2",
+      "floor": "#A88B6A",
+      "file": "mia_idle.png",
+      "dims": "1536×2304 · 2.9 MB",
+      "scope": "Global library",
+      "inScene": "Scenes 1–5",
+      "imgPose": "idle",
+      "imgFace": "Happy",
+      "face": "Happy",
+      "cut": {
+        "st": "done",
+        "saved": true
+      },
+      "rig": "none",
+      "poses": [
+        {
+          "n": "Idle",
+          "k": "idle",
+          "f": "mia_idle.png",
+          "u": null
+        },
+        {
+          "n": "Wave",
+          "k": "wave",
+          "f": "mia_wave.png",
+          "u": null
+        },
+        {
+          "n": "Point",
+          "k": "point",
+          "f": "mia_point.png",
+          "u": null
+        },
+        {
+          "n": "Thinking",
+          "k": "think",
+          "f": "mia_thinking.png",
+          "u": null
+        },
+        {
+          "n": "Cheer",
+          "k": "cheer",
+          "f": "mia_cheer.png",
+          "u": null
+        },
+        {
+          "n": "Shrug",
+          "k": "shrug",
+          "f": "mia_shrug.png",
+          "u": null
+        }
+      ],
+      "faces": [
+        "Neutral",
+        "Happy",
+        "Sad",
+        "Surprised",
+        "Thinking"
+      ],
+      "mouthsAll": true,
+      "anims": [
+        "Idle breathe",
+        "Wave",
+        "Listen"
+      ]
+    },
+    {
+      "id": "kim",
+      "n": "Teacher Kim",
+      "type": "Static",
+      "desc": "Korean lesson host",
+      "voice": "Jiwoo · Korean",
+      "skin": "#E2B08E",
+      "shirt": "#E07A5F",
+      "pants": "#3B3440",
+      "hair": "#1E1B1A",
+      "style": "bun",
+      "wall": "#E4DCCB",
+      "floor": "#9C7B5C",
+      "file": "teacher_kim.jpg",
+      "dims": "1600×2400 · 1.8 MB",
+      "scope": "This project",
+      "inScene": null,
+      "imgPose": "idle",
+      "imgFace": "Happy",
+      "face": "Happy",
+      "cut": {
+        "st": "queue"
+      },
+      "rig": "none",
+      "anims": [
+        "Enter · slide"
+      ]
+    },
+    {
+      "id": "robo",
+      "n": "Robo Guide",
+      "type": "Rigged",
+      "desc": "Friendly robot mascot",
+      "voice": "Narrator · calm EN",
+      "skin": "#B9C3D0",
+      "shirt": "#5AA9E6",
+      "pants": "#4A5566",
+      "hair": "#36CFC0",
+      "style": "robot",
+      "wall": "#2E3542",
+      "floor": "#454C59",
+      "file": "robo_guide.png",
+      "dims": "1024×1536 · 1.3 MB",
+      "scope": "Global library",
+      "inScene": null,
+      "imgPose": "wave",
+      "imgFace": "Happy",
+      "face": "Happy",
+      "cut": {
+        "st": "done",
+        "saved": true
+      },
+      "rig": "failed",
+      "anims": []
+    },
+    {
+      "id": "sophea",
+      "n": "Sophea (សុភា)",
+      "type": "Rigged",
+      "desc": "Khmer story narrator",
+      "voice": "Sophea · Khmer",
+      "skin": "#D9A07A",
+      "shirt": "#B8572E",
+      "pants": "#2E2A2A",
+      "hair": "#1B1716",
+      "style": "long",
+      "wall": "#E7D6C3",
+      "floor": "#A07E5E",
+      "file": "sophea_original.png",
+      "dims": "2048×3072 · 3.9 MB",
+      "scope": "Global library",
+      "inScene": null,
+      "imgPose": "wave",
+      "imgFace": "Happy",
+      "face": "Happy",
+      "cut": {
+        "st": "done",
+        "saved": true
+      },
+      "rig": "ok",
+      "hairSplit": true,
+      "savedPoses": 4,
+      "anims": [
+        "Idle breathe",
+        "Talk + point",
+        "Wave"
+      ]
+    }
+  ]
+}

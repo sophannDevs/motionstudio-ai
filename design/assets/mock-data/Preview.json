@@ -1,0 +1,110 @@
+{
+  "SCENES": [
+    [
+      0,
+      12,
+      "Introduction"
+    ],
+    [
+      12,
+      24,
+      "The problem"
+    ],
+    [
+      24,
+      36,
+      "Kafka architecture"
+    ],
+    [
+      36,
+      50,
+      "Message flow"
+    ],
+    [
+      50,
+      60,
+      "Summary"
+    ]
+  ],
+  "SCOL": [
+    "#7C6CF2",
+    "#E3934B",
+    "#36CFC0",
+    "#5AA9E6",
+    "#3FB97A"
+  ],
+  "SUBS": [
+    [
+      0,
+      4,
+      "Alex",
+      "Hi! Today we're learning how Apache Kafka works."
+    ],
+    [
+      4,
+      8,
+      "Mia",
+      "What exactly is Apache Kafka?"
+    ],
+    [
+      8,
+      12,
+      "Alex",
+      "It's a distributed event streaming platform."
+    ],
+    [
+      12,
+      18,
+      "Alex",
+      "Imagine dozens of apps sending data at once."
+    ],
+    [
+      18,
+      24,
+      "Mia",
+      "That sounds like a lot of traffic to manage."
+    ],
+    [
+      24,
+      30,
+      "Alex",
+      "Producers write events into topics."
+    ],
+    [
+      30,
+      36,
+      "Alex",
+      "Brokers store them in ordered partitions."
+    ],
+    [
+      36,
+      43,
+      "Alex",
+      "Consumers read messages at their own pace."
+    ],
+    [
+      43,
+      50,
+      "Mia",
+      "So nothing is lost if a consumer is slow?"
+    ],
+    [
+      50,
+      55,
+      "Alex",
+      "Exactly — Kafka keeps a durable log."
+    ],
+    [
+      55,
+      60,
+      "Mia",
+      "Producers, topics, consumers. Got it!"
+    ]
+  ],
+  "FPS": 30,
+  "IC": {
+    "ok": "M5 12l5 5L20 7",
+    "warn": "M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z",
+    "info": "M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z"
+  }
+}

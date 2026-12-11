@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · local preview</title>
+<style>
+html,body{margin:0;background:#111318}
+#dc-err{position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:10px 14px;border-radius:8px;background:#3A1A1E;color:#FFD3D5;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;display:none}
+#dc-badge{position:fixed;right:10px;bottom:10px;z-index:99998;padding:4px 9px;border-radius:12px;background:rgba(17,19,24,.85);border:1px solid #6B4E16;color:#F5B84A;font:11px Inter,system-ui,sans-serif;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<div id="dc-err" role="alert"></div>
+<div id="dc-badge">Local preview · unofficial runtime</div>
+<script src="dc-lite.js"></script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var board=(q.get('board')||'Home').replace(/\.dc\.html$/,'');
+  var shot=q.get('shot')==='1';
+  if(shot) document.getElementById('dc-badge').style.display='none';
+  var errs=[];
+  function fail(e){var m=(e&&e.stack)||String(e);errs.push(m);console.error('DC-ERROR',m);var b=document.getElementById('dc-err');b.textContent='Runtime error in '+board+':\n'+m;b.style.display='block';document.title='DC-ERROR '+board;}
+  window.addEventListener('error',function(e){fail(e.error||e.message);});
+  window.addEventListener('unhandledrejection',function(e){fail(e.reason);});
+  var opts={onError:fail};
+  if(q.get('state')){try{opts.state=JSON.parse(q.get('state'));}catch(e){fail('bad state JSON: '+e.message);}}
+  if(q.get('act')) opts.act=q.get('act').split(',').filter(Boolean);
+  if(q.get('props')){try{opts.props=JSON.parse(q.get('props'));}catch(e){fail('bad props JSON: '+e.message);}}
+  document.title=board+' · MotionStudio AI (local preview)';
+  DCLite.mount(document.getElementById('dc-root'),board,opts).then(function(){
+    if(!errs.length) document.body.setAttribute('data-dc-ready','1');
+  },fail);
+})();
+</script>
+</body>
+</html>

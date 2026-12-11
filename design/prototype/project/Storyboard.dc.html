@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Storyboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select,textarea{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0}.ib:hover{background:#2A303B;color:#F1F3F5}
+.btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}
+.inp{height:28px;width:100%;min-width:0;padding:0 8px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,a:focus-visible,.chip:focus-visible,.cardsel:focus-visible,.band:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.root:focus-visible{outline:2px solid #9D91F7;outline-offset:-2px}
+.lbl{font-size:11.5px;color:#8B93A1}.st{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:1px 6px;border-radius:4px;background:#252A34;white-space:nowrap;cursor:help}
+.chip{height:24px;padding:0 9px;border:1px solid #303641;border-radius:12px;background:transparent;color:#A0A7B4;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div class="root" tabindex="-1" onKeyDown="{{onKey}}" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,'Noto Sans Khmer',system-ui,sans-serif">
+<header style="flex:none;display:flex;align-items:center;gap:10px;height:47px;padding:0 18px;border-bottom:1px solid #262B35;background:#14161C;min-width:0">
+<a href="Home.dc.html" title="Home (projects)" style="display:flex;align-items:center;gap:8px;color:#F1F3F5;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b>Storyboard</b></a>
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border:1px solid #303641;border-radius:13px;background:#1D2129;font-size:12px;white-space:nowrap;flex:none"><b style="font-weight:600">How Apache Kafka Works</b><span style="display:inline-flex;align-items:center;gap:3px;color:#8B93A1;font-size:11px"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;color:#5BD38A"><path d="M20 6L9 17l-5-5"></path></svg>{{saveLbl}}</span></span>
+<span class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{count}} scenes · {{total}} s · {{lineCount}} lines</span>
+<sc-if value="{{lenWarn}}"><span style="font-size:11.5px;color:#F5B84A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">! {{lenWarn}}</span></sc-if>
+<div style="flex:1"></div>
+<a href="AIStudio.dc.html" class="btn" style="flex:none"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M15 6l-6 6 6 6"></path></svg>Back to AI Studio</a>
+<a href="Voice.dc.html" class="btn" style="flex:none"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"></path></svg>Generate voiceovers</a>
+<a href="Main.dc.html" class="btn" style="flex:none" title="Opens the timeline editor at the project start">Open editor</a>
+<span title="Scene generation, previews and regeneration are simulated in this prototype" style="flex:none;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524;white-space:nowrap">Simulated</span>
+</header>
+<dc-import name="WorkflowBar" step="5" hint-size="100%,40px"></dc-import>
+<div style="flex:1;min-height:0;display:flex">
+<main style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div role="toolbar" aria-label="Scene actions" style="flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 18px;border-bottom:1px solid #262B35;background:#15171D">
+<span class="lbl" aria-live="polite" style="white-space:nowrap">{{selInfo}}</span>
+<sc-if value="{{mergeWhy}}"><span style="font-size:11.5px;color:#F5B84A">{{mergeWhy}}</span></sc-if>
+<div style="flex:1"></div>
+<button class="btn" onClick="{{undo}}" disabled="{{noUndo}}" title="Undo (Ctrl+Z) · {{undoCount}} steps"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Undo</button>
+<button class="btn" onClick="{{dup}}" disabled="{{noSel}}" title="Duplicate (Ctrl+D)"><svg class="i" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM4 16V4a1 1 0 0 1 1-1h11"></path></svg>Duplicate</button>
+<button class="btn" onClick="{{split}}" disabled="{{notOne}}" title="Split the selected scene in two">Split</button>
+<button class="btn" onClick="{{merge}}" disabled="{{noMerge}}" title="{{mergeTitle}}">Merge</button>
+<button class="btn" onClick="{{del}}" disabled="{{noSel}}" title="Delete (Del) · undo available"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15"></path></svg>Delete</button>
+<span style="width:1px;height:18px;background:#303641"></span>
+<div role="group" aria-label="Layout" style="display:flex;border:1px solid #303641;border-radius:6px;overflow:hidden"><button class="ib" onClick="{{gridV}}" aria-label="Grid view" title="Grid view" aria-pressed="{{gOn}}" style="border-radius:0;background:{{gBg}}"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"></path></svg></button><button class="ib" onClick="{{listV}}" aria-label="List view" title="List view" aria-pressed="{{lOn}}" style="border-radius:0;background:{{lBg}}"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></button></div>
+<button class="btn pri" onClick="{{add}}"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add scene</button>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="lbl">Timing</span>
+<div style="flex:1;display:flex;height:22px;border-radius:5px;overflow:hidden;min-width:300px;border:1px solid #262B35">
+<sc-for list="{{scenes}}" as="sc" hint-placeholder-count="5"><button class="band" onClick="{{sc.sel}}" aria-pressed="{{sc.on}}" title="{{sc.title}} · {{sc.dur}} s" aria-label="Select scene {{sc.no}}, {{sc.title}}, {{sc.dur}} seconds" style="flex:{{sc.dur}} 1 0;border:0;border-right:1px solid #111318;background:{{sc.band}};color:#F1F3F5;font-size:10.5px;cursor:pointer;white-space:nowrap;overflow:hidden;padding:0 6px;text-align:left;box-shadow:inset 0 -2px 0 {{sc.bandSel}}">{{sc.no}} · {{sc.title}}</button></sc-for>
+</div></div>
+<div style="display:grid;grid-template-columns:{{cols}};gap:14px">
+<sc-for list="{{scenes}}" as="sc" hint-placeholder-count="5">
+<div draggable="true" onDragStart="{{sc.ds}}" onDragOver="{{sc.dov}}" onDrop="{{sc.drop}}" onDragEnd="{{sc.dend}}" style="border-radius:10px;border:1px solid {{sc.bd}};background:#1D2129;overflow:hidden;display:flex;flex-direction:{{sc.dir}};box-shadow:{{sc.drop2}}">
+<button class="cardsel" onClick="{{sc.sel}}" aria-pressed="{{sc.on}}" aria-label="Scene {{sc.no}}, {{sc.title}}" style="padding:0;border:0;background:none;cursor:pointer;flex:none;width:{{sc.thW}};text-align:left;color:#F1F3F5">
+<div style="position:relative;aspect-ratio:16/9;background:{{sc.wall}};overflow:hidden">
+<span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:{{sc.floor}}"></span>
+<span style="position:absolute;left:30%;top:14%;width:40%;height:50%;border-radius:4px;background:{{sc.board}};opacity:{{sc.boardOp}}"></span>
+<sc-if value="{{sc.dots}}"><sc-for list="{{sc.dots}}" as="d" hint-placeholder-count="4"><span style="position:absolute;left:{{d.x}}%;top:{{d.y}}%;width:3%;aspect-ratio:1;border-radius:50%;background:{{d.c}}"></span></sc-for></sc-if>
+<sc-for list="{{sc.figs}}" as="f" hint-placeholder-count="2"><span style="position:absolute;left:{{f.x}}%;bottom:12%;width:8%;height:{{f.h}}%;border-radius:9px 9px 2px 2px;background:{{f.shirt}};transition:left .1s linear"></span><span style="position:absolute;left:calc({{f.x}}% + 1%);bottom:{{f.hy}}%;width:6%;aspect-ratio:1;border-radius:{{f.hr}};background:{{f.skin}};transition:left .1s linear"></span></sc-for>
+<span style="position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:3px;background:rgba(17,19,24,.88)">{{sc.no}}</span>
+<span style="position:absolute;right:6px;top:6px;font-size:11px;padding:1px 7px;border-radius:3px;background:rgba(17,19,24,.88)">{{sc.dur}}s</span>
+<sc-if value="{{sc.busy}}"><span style="position:absolute;inset:0;background:rgba(17,19,24,.72);display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px"><span style="width:14px;height:14px;border:2px solid #36CFC0;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span>Regenerating scene… (simulated)</span></sc-if>
+<sc-if value="{{sc.previewing}}"><span style="position:absolute;left:6px;bottom:8px;font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(17,19,24,.88);color:#F5B84A">Simulated preview</span><span style="position:absolute;left:0;bottom:0;height:3px;width:{{sc.pp}}%;background:#EF5DA8"></span></sc-if>
+</div>
+</button>
+<div style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:6px"><b style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{sc.title}}</b><span class="lbl">{{sc.range}}</span></div>
+<span style="color:#C5CAD3;font-size:12px">{{sc.desc}}</span>
+<div class="lbl">{{sc.bg}} · {{sc.charsTxt}} · {{sc.nLines}} lines</div>
+<div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{sc.status}}" as="x" hint-placeholder-count="4"><span class="st" title="{{x.tip}}" style="color:{{x.c}}"><span aria-hidden="true">{{x.m}}</span>{{x.n}}<span class="sr">: {{x.tip}}</span></span></sc-for></div>
+<div style="display:flex;gap:2px;margin-top:2px;align-items:center">
+<button class="ib" onClick="{{sc.preview}}" title="{{sc.pTitle}}" aria-label="{{sc.pTitle}}" aria-pressed="{{sc.previewing}}"><svg class="i" viewBox="0 0 24 24"><path d="{{sc.pIc}}"></path></svg></button>
+<button class="ib" onClick="{{sc.regen}}" title="Regenerate scene (simulated)" aria-label="Regenerate scene {{sc.no}}"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg></button>
+<button class="ib" onClick="{{sc.up}}" title="Move earlier" aria-label="Move scene {{sc.no}} earlier"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button class="ib" onClick="{{sc.down}}" title="Move later" aria-label="Move scene {{sc.no}} later"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+<div style="flex:1"></div>
+<a href="Main.dc.html" class="btn" style="height:26px" title="Opens the editor at the project start · this scene begins at {{sc.start}}">Open editor</a>
+</div>
+</div>
+</div>
+</sc-for>
+<button onClick="{{add}}" style="border-radius:10px;border:1px dashed #363C48;background:transparent;color:#8B93A1;cursor:pointer;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 5v14M5 12h14"></path></svg>Add scene</button>
+</div>
+<div class="lbl" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span>Status marks:</span><span><span style="color:#7FE3D8">✓</span> done</span><span><span style="color:#F5A524">!</span> needs update</span><span>○ not started</span><span>· hover a mark for details</span></div>
+<div class="lbl">Tip: drag cards to reorder · Click selects · Ctrl-click adds · Shift-click selects a range · Ctrl+A selects all · Esc clears · Del deletes · Ctrl+D duplicates · Ctrl+Z undoes</div>
+</div>
+</main>
+<aside aria-label="Scene details" style="flex:none;width:352px;min-height:0;overflow:auto;border-left:1px solid #262B35;background:#1D2129;padding:16px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{cur}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;gap:8px"><b style="font-size:14px;flex:1">Scene {{cur.no}} details</b><span class="lbl">{{cur.range}}</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="sd-title">Title</label><input id="sd-title" class="inp" value="{{cur.title}}" onChange="{{cur.setTitle}}"></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="sd-prompt">Scene prompt</label>
+<textarea id="sd-prompt" class="inp" value="{{cur.prompt}}" onChange="{{cur.setPrompt}}" placeholder="Describe what happens in this scene" style="height:92px;padding:8px;line-height:1.5;resize:vertical"></textarea></div>
+<div style="display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center">
+<label class="lbl" for="sd-dur">Duration</label><div style="display:flex;gap:6px;align-items:center"><input id="sd-dur" class="inp" type="number" min="1" max="60" step="0.5" value="{{cur.dur}}" onChange="{{cur.setDur}}" style="width:72px"><span class="lbl">seconds</span></div>
+<label class="lbl" for="sd-bg">Background</label><select id="sd-bg" class="inp" value="{{cur.bg}}" onChange="{{cur.setBg}}"><option>Modern office</option><option>Office · board wall</option><option>Office · evening</option><option>Server room</option><option>Classroom</option></select>
+<label class="lbl" for="sd-cam">Camera</label><select id="sd-cam" class="inp" value="{{cur.cam}}" onChange="{{cur.setCam}}"><option>Wide shot</option><option>Slow push-in</option><option>Pan to board</option><option>Close-up · board</option><option>Pull back</option></select>
+<label class="lbl" for="sd-tr">Transition in</label><select id="sd-tr" class="inp" value="{{cur.tr}}" onChange="{{cur.setTr}}"><option>Cut</option><option>Fade</option><option>Dissolve</option><option>Zoom</option><option>Slide</option></select>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="lbl" id="sd-cast">Characters in this scene</span>
+<div role="group" aria-labelledby="sd-cast" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{cur.cast}}" as="cc" hint-placeholder-count="5"><button class="chip" onClick="{{cc.tg}}" aria-pressed="{{cc.on}}" style="background:{{cc.bg}};border-color:{{cc.bd}};color:{{cc.fg}}"><span aria-hidden="true">{{cc.mark}} </span>{{cc.n}}</button></sc-for></div>
+<sc-if value="{{cur.castNote}}"><div style="padding:8px 10px;border-radius:8px;border:1px solid #6B4E16;background:#2A2416;font-size:12px;color:#F5B84A;display:flex;flex-direction:column;gap:4px"><span>! {{cur.castNote}}</span><sc-if value="{{cur.rigLink}}"><a href="Characters.dc.html" style="font-weight:600">Open Character Studio</a></sc-if></div></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:8px"><span class="lbl" style="flex:1">Dialogue · {{cur.nLines}} lines</span><button class="btn" onClick="{{cur.addLine}}" style="height:24px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 5v14M5 12h14"></path></svg>Add line</button></div>
+<div role="list" aria-label="Dialogue lines" style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{cur.lines}}" as="ln" hint-placeholder-count="3"><div role="listitem" style="display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:4px;align-items:center;padding:6px;border-radius:7px;background:#252A34">
+<div style="grid-row:1;grid-column:1;display:flex;align-items:center;gap:6px;min-width:0"><span class="lbl" style="width:16px;text-align:right">{{ln.k}}</span><select class="inp" aria-label="Speaker for line {{ln.k}}" value="{{ln.who}}" onChange="{{ln.setWho}}" style="width:160px;color:{{ln.c}};font-weight:600"><option value="Alex">Alex</option><option value="Mia">Mia</option><option value="Teacher Kim">Teacher Kim</option><option value="Robo Guide">Robo Guide</option><option value="Sophea">Sophea (សុភា)</option><option value="Narrator">Narrator</option></select></div>
+<textarea class="inp" rows="2" aria-label="Line {{ln.k}} text" ref="{{ln.ref}}" value="{{ln.t}}" onChange="{{ln.setT}}" placeholder="Type the line" style="grid-row:2;grid-column:1 / -1;height:auto;min-height:28px;padding:5px 8px;line-height:1.4;resize:vertical"></textarea>
+<button class="ib" onClick="{{ln.del}}" aria-label="Delete line {{ln.k}}" title="Delete line {{ln.k}}" style="grid-row:1;grid-column:2"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15"></path></svg></button>
+</div></sc-for>
+</div>
+<sc-if value="{{cur.noLines}}"><div class="lbl" style="padding:8px;border:1px dashed #303641;border-radius:7px;text-align:center">No dialogue in this scene yet.</div></sc-if>
+<span class="lbl">Editing lines marks this scene's voiceover “needs update”. <a href="Voice.dc.html">Generate voiceovers</a></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="lbl">Objects · {{cur.nObjs}}</span>
+<div role="list" aria-label="Objects in scene" style="display:flex;flex-direction:column;gap:3px">
+<sc-for list="{{cur.objs}}" as="ob" hint-placeholder-count="3"><div role="listitem" style="display:flex;align-items:center;gap:8px;height:30px;padding:0 4px 0 10px;border-radius:6px;background:#252A34;font-size:12px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px;color:#8B93A1"><path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"></path></svg><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ob.n}}</span><button class="ib" onClick="{{ob.del}}" aria-label="Remove {{ob.n}} from scene" title="Remove from scene" style="width:24px;height:24px"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div></sc-for>
+</div>
+<sc-if value="{{cur.noObjs}}"><div class="lbl">No objects yet.</div></sc-if>
+<div style="display:flex;gap:6px"><select class="inp" aria-label="Object to add" value="{{cur.objPick}}" onChange="{{cur.setObjPick}}"><option>Desk</option><option>Laptop</option><option>Whiteboard</option><option>Server rack</option><option>App icons ×6</option><option>Kafka topic diagram</option><option>Producer / Consumer icons</option><option>Message dots</option><option>Recap card</option></select><button class="btn" onClick="{{cur.addObj}}">Add object</button></div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px"><button class="btn pri" onClick="{{cur.regen}}" disabled="{{cur.busy}}">{{cur.regenLbl}}</button><a href="Main.dc.html" class="btn" title="The editor opens at the project start">Open editor</a></div>
+<div style="padding:10px;border-radius:8px;background:#252A34;font-size:12px;color:#C5CAD3">Regeneration is simulated here: it only refreshes the status marks. In the app it keeps manual edits on locked layers and adds new clips you can compare. Scene {{cur.no}} starts at {{cur.start}} in the editor.</div>
+</sc-if>
+<sc-if value="{{noCur}}"><div class="lbl" style="padding:40px 0;text-align:center">Select a scene to edit its prompt, timing, characters, dialogue and objects.</div></sc-if>
+</aside>
+</div>
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50">{{toast}}<sc-if value="{{toastUndo}}" hint-placeholder-val="{{ true }}"><button onClick="{{undo}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer">Undo</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const S0=[
+{id:'s1',title:'Introduction',dur:12,desc:'Alex greets viewers in the office while Mia listens.',bg:'Modern office',chars:['Alex','Mia'],objs:['Desk','Laptop','Whiteboard'],cam:'Wide shot',tr:'Fade',prompt:'Friendly opening in a bright modern office. Alex waves and introduces Apache Kafka; Mia listens at the desk.',lines:[['Alex',"Hi! Today we're learning how Apache Kafka works."],['Mia','What exactly is Apache Kafka?'],['Alex',"It's a distributed event streaming platform."]],st:[1,1,1,1],ax:14,board:0},
+{id:'s2',title:'The problem',dur:12,desc:'Six app icons fire data at one server until it overloads.',bg:'Modern office',chars:['Alex','Mia'],objs:['App icons ×6','Server rack'],cam:'Slow push-in',tr:'Cut',prompt:'Show many applications sending data at once; a single server shakes and turns orange.',lines:[['Alex','Imagine dozens of apps sending data at once.'],['Mia','That sounds like a lot of traffic to manage.']],st:[1,1,1,1],ax:14,board:.8,boardC:'#F5A524'},
+{id:'s3',title:'Kafka architecture',dur:12,desc:'Alex walks to the board; producers, topic partitions and consumers build in.',bg:'Office · board wall',chars:['Alex','Mia'],objs:['Whiteboard','Kafka topic diagram','Producer / Consumer icons'],cam:'Pan to board',tr:'Dissolve',prompt:'Alex walks to the board. Animate producers, a topic with three partitions on a broker, and two consumers appearing in order.',lines:[['Alex','Producers write events into topics.'],['Alex','Brokers store them in ordered partitions.']],st:[1,1,1,1],ax:24,board:1},
+{id:'s4',title:'Message flow',dur:14,desc:'Colored message dots travel through partitions to two consumers.',bg:'Office · board wall',chars:['Alex','Mia'],objs:['Kafka topic diagram','Message dots'],cam:'Close-up · board',tr:'Zoom',prompt:'Close-up on the diagram. Messages move from producers into partitions and out to consumers at different speeds.',lines:[['Alex','Consumers read messages at their own pace.'],['Mia','So nothing is lost if a consumer is slow?']],st:[1,2,1,0],ax:24,board:1,dots:1},
+{id:'s5',title:'Summary',dur:10,desc:'Recap card with three ideas; Alex waves goodbye.',bg:'Office · evening',chars:['Alex','Mia'],objs:['Recap card','Desk'],cam:'Pull back',tr:'Fade',prompt:'Evening light. A recap card lists producers, topics, consumers. Alex waves; Mia smiles.',lines:[['Alex','Exactly — Kafka keeps a durable log.'],['Mia','Producers, topics, consumers. Got it!']],st:[1,1,2,1],ax:14,board:.9,boardC:'#36CFC0',night:1}];
+const ST=['Dialogue','Animation','Voiceover','Generated'];
+const TIP=[['No dialogue yet','Not animated yet','No voiceover yet','Not generated yet'],['Dialogue written','Animation ready','Voiceover generated','Scene generated'],['Dialogue needs review','Animation needs review','Voiceover out of date: regenerate it in Voice Studio','Changed since generation: regenerate the scene']];
+const CAST=[['Alex','#4F7BD8','#E6B48F','50%',52],['Mia','#2FB5A6','#F0C3A0','50%',48],['Teacher Kim','#E3934B','#D9A27E','50%',50],['Robo Guide','#9AA3B2','#C5CAD3','3px',46],['Sophea','#EF5DA8','#C98F6B','50%',46]];
+const POS={'Teacher Kim':38,'Robo Guide':52,Sophea:66,Mia:80};
+const LBL={Sophea:'Sophea (សុភា)'};
+const WHO_C={Alex:'#9DB8FF',Mia:'#7FE3D8','Teacher Kim':'#F5B84A','Robo Guide':'#B9B0FA',Sophea:'#7EE2A8',Narrator:'#C5CAD3'};
+const NOTE={'Teacher Kim':'Teacher Kim is a static image (not rigged): only move, scale and fade will work.','Robo Guide':'Robo Guide’s auto-rig failed (needs review): fix the rig before animating.'};
+class Component extends DCLogic {
+constructor(p){super(p);this.hist=[];this.lastEdit=null;this.lastT=0;this.focusLast=false;this.state={scenes:S0,sel:{s3:1},anchor:'s3',cur:'s3',view:'grid',busy:{},prev:null,pp:0,dragId:null,overId:null,toast:null,toastUndo:false,saving:false,objPick:'Server rack'};}
+componentWillUnmount(){clearInterval(this.pv);clearTimeout(this.tt);clearTimeout(this.svT);}
+flash(msg,undoable){clearTimeout(this.tt);this.setState({toast:msg,toastUndo:!!undoable});this.tt=setTimeout(()=>this.setState({toast:null}),5000);}
+saved(){clearTimeout(this.svT);this.setState({saving:true});this.svT=setTimeout(()=>this.setState({saving:false}),700);}
+push(){this.hist.push(this.state.scenes);if(this.hist.length>50)this.hist.shift();}
+commit(sc,msg){this.push();this.lastEdit=null;this.setState({scenes:sc});this.saved();if(msg)this.flash(msg,true);else if(this.state.toast)this.setState({toast:null});}
+edit(id,p,field){const key=id+':'+field,now=Date.now();if(this.lastEdit!==key||now-this.lastT>2500)this.push();this.lastEdit=key;this.lastT=now;this.setState({scenes:this.state.scenes.map(x=>x.id===id?Object.assign({},x,p):x),toast:null});this.saved();}
+mapScene(id,fn){return this.state.scenes.map(x=>x.id===id?Object.assign({},x,fn(x)):x);}
+undo(){const prev=this.hist.pop();if(!prev){this.flash('Nothing to undo',false);return;}this.lastEdit=null;const ids=prev.map(x=>x.id);const sel={};Object.keys(this.state.sel).forEach(k=>{if(this.state.sel[k]&&ids.includes(k))sel[k]=1;});this.setState({scenes:prev,sel,cur:ids.includes(this.state.cur)?this.state.cur:null});this.saved();this.flash('Undone · '+this.hist.length+' more step'+(this.hist.length===1?'':'s')+' to undo',false);}
+selIds(){return this.state.scenes.filter(x=>this.state.sel[x.id]).map(x=>x.id);}
+pick(id,e){const s=this.state;const ids=s.scenes.map(x=>x.id);
+if(e&&e.shiftKey&&s.anchor&&ids.includes(s.anchor)){const a=ids.indexOf(s.anchor),b=ids.indexOf(id);const m={};ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(k=>{m[k]=1;});this.setState({sel:m,cur:id});}
+else if(e&&(e.ctrlKey||e.metaKey)){const m=Object.assign({},s.sel);if(m[id])delete m[id];else m[id]=1;const left=ids.filter(k=>m[k]);this.setState({sel:m,anchor:id,cur:m[id]?id:(left.length?left[left.length-1]:null)});}
+else this.setState({sel:{[id]:1},anchor:id,cur:id});}
+mergeInfo(){const s=this.state;const idx=s.scenes.map((x,i)=>s.sel[x.id]?i:-1).filter(i=>i>=0);if(idx.length<2)return {ok:false,why:'',n:idx.length};const ok=idx[idx.length-1]-idx[0]+1===idx.length;return {ok,n:idx.length,why:ok?'':'Merge needs adjacent scenes: Shift-click to select a continuous range.'};}
+regen(id){if(this.state.busy[id])return;this.setState({busy:Object.assign({},this.state.busy,{[id]:1})});setTimeout(()=>{const x=this.state.scenes.find(z=>z.id===id);this.setState({busy:Object.assign({},this.state.busy,{[id]:0})});if(!x)return;this.commit(this.mapScene(id,z=>({st:[z.lines.length?1:0,1,z.st[2],1]})),'Regenerated “'+x.title+'” (simulated)');},1500);}
+lineSt(c,lines){return [lines.length?1:0,c.st[1],c.st[2]===0?0:2,c.st[3]];}
+setLine(c,k,p){const lines=c.lines.map((l,j)=>j===k?[p.who!==undefined?p.who:l[0],p.t!==undefined?p.t:l[1]]:l);let chars=c.chars;if(p.who&&p.who!=='Narrator'&&!chars.includes(p.who))chars=chars.concat(p.who);this.edit(c.id,{lines,chars,st:this.lineSt(c,lines)},'line'+k+(p.who!==undefined?'w':'t'));}
+addLine(c){const last=c.lines[c.lines.length-1];const who=last?(last[0]==='Alex'&&c.chars.includes('Mia')?'Mia':c.chars[0]||'Narrator'):(c.chars[0]||'Narrator');const lines=c.lines.concat([[who,'']]);this.focusLast=true;this.commit(this.mapScene(c.id,()=>({lines,st:this.lineSt(c,lines)})),null);}
+delLine(c,k){const lines=c.lines.filter((_,j)=>j!==k);this.commit(this.mapScene(c.id,()=>({lines,st:this.lineSt(c,lines)})),'Deleted line '+(k+1)+' (“'+(c.lines[k][1]||'empty').slice(0,28)+'”)');}
+tgChar(c,n){const on=c.chars.includes(n);const chars=on?c.chars.filter(x=>x!==n):c.chars.concat(n);this.commit(this.mapScene(c.id,x=>({chars,st:[x.st[0],x.st[1],x.st[2],x.st[3]===0?0:2]})),null);}
+addObj(c){const o=this.state.objPick;if(c.objs.includes(o)){this.flash(o+' is already in this scene',false);return;}this.commit(this.mapScene(c.id,x=>({objs:x.objs.concat(o),st:[x.st[0],x.st[1],x.st[2],x.st[3]===0?0:2]})),null);}
+delObj(c,o){this.commit(this.mapScene(c.id,x=>({objs:x.objs.filter(z=>z!==o)})),'Removed '+o+' from the scene');}
+renderVals(){const s=this.state;let acc=0;const ids=this.selIds();const mi=this.mergeInfo();
+const scenes=s.scenes.map((x,i)=>{const start=acc;acc+=x.dur;const on=!!s.sel[x.id];const prev=s.prev===x.id;const ax=prev?x.ax+(s.pp/100)*10:x.ax;
+const figs=CAST.filter(c=>x.chars.includes(c[0])).map(([n,shirt,skin,hr,h])=>{const fx=n==='Alex'?ax:POS[n];return {x:fx,h,hy:h+7,shirt,skin,hr};});
+return Object.assign({},x,{no:String(i+1).padStart(2,'0'),on,range:fmt(start)+'–'+fmt(acc),start:fmt(start),wall:x.night?'#2A3042':'#D9DEE7',floor:x.night?'#4A3A30':'#B08A68',board:x.boardC||'#FBFCFE',boardOp:x.board,figs,
+charsTxt:x.chars.length?x.chars.map(n=>LBL[n]||n).join(', '):'No characters',nLines:x.lines.length,
+dots:x.dots?[0,1,2,3].map(k=>({x:34+((k*9+(prev?s.pp:0)*.4)%32),y:28+(k%3)*10,c:['#7C6CF2','#36CFC0','#F5A524'][k%3]})):null,
+bd:on?'#6C5CE7':'#262B35',band:on?'#4A3FA6':['#2B3A5E','#3A2E1E','#1E3B38','#24324A','#1F3A2A'][i%5],bandSel:on?'#9D91F7':'transparent',drop2:s.overId===x.id&&s.dragId!==x.id?'0 0 0 2px #9D91F7':'none',busy:!!s.busy[x.id],previewing:prev,pp:s.pp,pIc:prev?'M6 6h12v12H6z':'M7 4v16l13-8z',pTitle:prev?'Stop preview':'Preview scene (simulated)',
+dir:s.view==='list'?'row':'column',thW:s.view==='list'?'240px':'100%',
+status:x.st.map((v,k)=>({n:ST[k],m:v===1?'✓':v===2?'!':'○',c:v===1?'#7FE3D8':v===2?'#F5A524':'#8B93A1',tip:ST[k]+': '+TIP[v][k]})),
+sel:e=>this.pick(x.id,e),
+preview:()=>{clearInterval(this.pv);if(prev){this.setState({prev:null,pp:0});return;}this.setState({prev:x.id,pp:0});this.pv=setInterval(()=>{const pp=this.state.pp+100/(x.dur*10);if(pp>=100){clearInterval(this.pv);this.setState({prev:null,pp:0});}else this.setState({pp});},100);},
+regen:()=>this.regen(x.id),up:()=>this.move(i,-1),down:()=>this.move(i,1),
+ds:e=>{if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',x.id);}this.setState({dragId:x.id});},dov:e=>{e.preventDefault();if(s.overId!==x.id)this.setState({overId:x.id});},dend:()=>this.setState({dragId:null,overId:null}),
+drop:e=>{e.preventDefault();const from=s.dragId;if(!from||from===x.id){this.setState({dragId:null,overId:null});return;}const a=s.scenes.slice();const fi=a.findIndex(z=>z.id===from);if(fi<0){this.setState({dragId:null,overId:null});return;}const it=a.splice(fi,1)[0];a.splice(a.findIndex(z=>z.id===x.id),0,it);this.commit(a,'Moved “'+it.title+'”');this.setState({dragId:null,overId:null});}});});
+const c=s.scenes.find(x=>x.id===s.cur);let cur=null;
+if(c){const ci=s.scenes.indexOf(c);let st0=0;s.scenes.slice(0,ci).forEach(x=>{st0+=x.dur;});const no=String(ci+1).padStart(2,'0');const busy=!!s.busy[c.id];
+const miss=c.lines.map(l=>l[0]).filter((w,j,a)=>w!=='Narrator'&&!c.chars.includes(w)&&a.indexOf(w)===j);
+const notes=c.chars.filter(n=>NOTE[n]).map(n=>NOTE[n]).concat(miss.map(w=>(LBL[w]||w)+' speaks here but is not in the scene: add them or change the speaker.'));
+cur={no,range:fmt(st0)+'–'+fmt(st0+c.dur),start:fmt(st0),title:c.title,prompt:c.prompt,dur:c.dur,bg:c.bg,cam:c.cam,tr:c.tr,busy,regenLbl:busy?'Regenerating… (simulated)':'Regenerate scene',
+cast:CAST.map(([n])=>{const on=c.chars.includes(n);return {n:LBL[n]||n,on,mark:on?'✓':'+',bg:on?'#2E2A55':'transparent',bd:on?'#6C5CE7':'#303641',fg:on?'#E0DCFF':'#A0A7B4',tg:()=>this.tgChar(c,n)};}),
+castNote:notes.join(' '),rigLink:c.chars.some(n=>NOTE[n]),
+lines:c.lines.map((l,k)=>({k:k+1,who:l[0],t:l[1],c:WHO_C[l[0]]||'#C5CAD3',setWho:e=>this.setLine(c,k,{who:e.target.value}),setT:e=>this.setLine(c,k,{t:e.target.value}),del:()=>this.delLine(c,k),ref:el=>{if(el&&this.focusLast&&k===c.lines.length-1){this.focusLast=false;el.focus();}}})),
+nLines:c.lines.length,noLines:c.lines.length===0,addLine:()=>this.addLine(c),
+objs:c.objs.map(o=>({n:o,del:()=>this.delObj(c,o)})),nObjs:c.objs.length,noObjs:c.objs.length===0,objPick:s.objPick,setObjPick:e=>this.setState({objPick:e.target.value}),addObj:()=>this.addObj(c),
+setTitle:e=>this.edit(c.id,{title:e.target.value},'title'),setPrompt:e=>this.edit(c.id,{prompt:e.target.value,st:[c.st[0],c.st[1],c.st[2],2]},'prompt'),setDur:e=>{const v=parseFloat(e.target.value);if(v>0&&v<=60)this.edit(c.id,{dur:v},'dur');},setBg:e=>this.edit(c.id,{bg:e.target.value,night:String(e.target.value).includes('evening')?1:0},'bg'),setCam:e=>this.edit(c.id,{cam:e.target.value},'cam'),setTr:e=>this.edit(c.id,{tr:e.target.value},'tr'),regen:()=>this.regen(c.id)};}
+const lineCount=s.scenes.reduce((t,x)=>t+x.lines.length,0);
+const diff=Math.round((acc-60)*10)/10;
+return {scenes,count:s.scenes.length,total:Math.round(acc*10)/10,lineCount,lenWarn:diff===0?'':(Math.abs(diff)+' s '+(diff>0?'over':'under')+' the 1:00 project length'),saveLbl:s.saving?'Saving…':'Saved locally',
+cols:s.view==='list'?'1fr':'repeat(auto-fill,minmax(250px,1fr))',gridV:()=>this.setState({view:'grid'}),listV:()=>this.setState({view:'list'}),gOn:s.view==='grid',lOn:s.view==='list',gBg:s.view==='grid'?'#2E3440':'transparent',lBg:s.view==='list'?'#2E3440':'transparent',
+selInfo:ids.length?ids.length+' of '+s.scenes.length+' selected':'Click a scene to select it',mergeWhy:mi.why,noSel:ids.length===0,notOne:ids.length!==1,noMerge:!mi.ok,mergeTitle:mi.ok?'Merge the '+mi.n+' selected scenes':mi.n<2?'Select two or more adjacent scenes to merge':mi.why,
+noUndo:this.hist.length===0,undoCount:this.hist.length,cur,noCur:!c,toast:s.toast,toastUndo:s.toastUndo,undo:()=>this.undo(),
+add:()=>this.add(),dup:()=>this.dup(),del:()=>this.del(),split:()=>this.split(),merge:()=>this.merge(),
+onKey:e=>{const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;const mod=e.ctrlKey||e.metaKey;const k=String(e.key||'').toLowerCase();
+if(e.key==='Delete'){e.preventDefault();this.del();}
+else if(mod&&k==='d'){e.preventDefault();this.dup();}
+else if(mod&&k==='z'){e.preventDefault();this.undo();}
+else if(mod&&k==='a'){e.preventDefault();const m={};this.state.scenes.forEach(x=>{m[x.id]=1;});this.setState({sel:m,cur:this.state.cur||(this.state.scenes[0]&&this.state.scenes[0].id)||null});}
+else if(e.key==='Escape'){if(this.state.prev){clearInterval(this.pv);this.setState({prev:null,pp:0});}else this.setState({sel:{},cur:null,toast:null});}}};}
+move(i,d){const a=this.state.scenes.slice();const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];this.commit(a,'Moved “'+a[j].title+'” to position '+(j+1));}
+add(){const id='s'+Date.now();const n={id,title:'New scene',dur:6,desc:'Describe what happens — AI will draft layers and motion.',bg:'Modern office',chars:['Alex','Mia'],objs:[],cam:'Wide shot',tr:'Cut',prompt:'',lines:[],st:[0,0,0,0],ax:14,board:0};const a=this.state.scenes.slice();const i=a.findIndex(x=>x.id===this.state.cur);a.splice(i<0?a.length:i+1,0,n);this.commit(a,'Scene added at position '+(i<0?a.length:i+2));this.setState({sel:{[id]:1},anchor:id,cur:id});}
+dup(){const ids=this.selIds();if(!ids.length)return;let a=this.state.scenes.slice();ids.forEach(id=>{const i=a.findIndex(x=>x.id===id);a.splice(i+1,0,Object.assign({},a[i],{id:'s'+Date.now()+id,title:a[i].title+' (copy)'}));});this.commit(a,'Duplicated '+ids.length+' scene'+(ids.length>1?'s':''));}
+del(){const ids=this.selIds();if(!ids.length)return;const names=this.state.scenes.filter(x=>ids.includes(x.id)).map(x=>'“'+x.title+'”');this.commit(this.state.scenes.filter(x=>!ids.includes(x.id)),'Deleted '+(ids.length===1?names[0]:ids.length+' scenes'));this.setState({sel:{},cur:null});}
+split(){const ids=this.selIds();if(ids.length!==1)return;const a=this.state.scenes.slice();const i=a.findIndex(x=>x.id===ids[0]);const x=a[i];if(x.dur<2){this.flash('Scenes shorter than 2 s cannot be split',false);return;}const h=Math.round(x.dur/2*10)/10;const half=Math.ceil(x.lines.length/2);a.splice(i,1,Object.assign({},x,{dur:h,title:x.title+' · A',lines:x.lines.slice(0,half)}),Object.assign({},x,{id:x.id+'b'+Date.now(),dur:Math.round((x.dur-h)*10)/10,title:x.title+' · B',lines:x.lines.slice(half)}));this.commit(a,'Split “'+x.title+'” into two scenes');}
+merge(){const mi=this.mergeInfo();if(!mi.ok)return;const s=this.state;const parts=s.scenes.filter(x=>s.sel[x.id]);const uniq=a=>a.filter((v,i)=>a.indexOf(v)===i);
+const st=[0,1,2,3].map(k=>parts.some(p=>p.st[k]===2)?2:parts.some(p=>p.st[k]===0)?0:1);
+const m=Object.assign({},parts[0],{title:parts.map(x=>x.title).join(' + '),dur:parts.reduce((t,x)=>t+x.dur,0),lines:[].concat(...parts.map(x=>x.lines)),desc:parts.map(x=>x.desc).join(' '),prompt:parts.map(x=>x.prompt).filter(Boolean).join(' '),chars:uniq([].concat(...parts.map(x=>x.chars))),objs:uniq([].concat(...parts.map(x=>x.objs))),dots:parts.some(x=>x.dots)?1:0,st});
+const out=[];s.scenes.forEach(x=>{if(x.id===parts[0].id)out.push(m);else if(!s.sel[x.id])out.push(x);});
+this.commit(out,'Merged '+parts.length+' scenes into “'+m.title+'”');this.setState({sel:{[m.id]:1},anchor:m.id,cur:m.id});}
+}
+function fmt(t){const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');}
+</script>
+</body>
+</html>

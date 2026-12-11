@@ -1,0 +1,1 @@
+module.exports={found:{tab:'found'},comp:{tab:'comp'},editor:{tab:'editor'},integ:{tab:'integ'},pal:{pal:true},palQ:{pal:true,palQ:'zoom'},palNone:{pal:true,palQ:'qqqq'},dlg:{tab:'comp',dlg:true},drw:{drw:true},ctx:{tab:'comp',ctx:{x:10,y:10}},dd:{tab:'comp',ddOpen:true},toast:{toast:{m:'a',an:'Undo',act:()=>{}}}};

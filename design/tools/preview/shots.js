@@ -1,0 +1,73 @@
+// Shot list for capture.js. Each shot: name, board, desc, optional steps (click by visible text /
+// aria-label / title, optionally within a CSS scope `in`; key presses; JS eval; text typing), optional
+// state/props/act (passed to the viewer), sizes (default both 1440x900 and 1280x720), height override.
+const BOTH = [[1440, 900], [1280, 720]];
+const BIG = [[1440, 900]];
+const DLG = '[role=dialog]';
+const TABS = '[role=tablist]';
+
+module.exports = [
+  // ---- the 16 artboards, default state, both sizes ----
+  { name: '01-home', board: 'Home', desc: 'Home · recent projects (default state)', sizes: BOTH },
+  { name: '02-welcome', board: 'Welcome', desc: 'Welcome / first run · step 1 of 7', sizes: BOTH },
+  { name: '03-library', board: 'Library', desc: 'Library · Asset Library tab (workflow step 2)', sizes: BOTH },
+  { name: '04-characters', board: 'Characters', desc: 'Character Studio · Alex · Overview tab (workflow step 3)', sizes: BOTH },
+  { name: '05-aistudio', board: 'AIStudio', desc: 'AI Studio · step 1 Content, Script mode (workflow step 4)', sizes: BOTH },
+  { name: '06-storyboard', board: 'Storyboard', desc: 'Storyboard · grid view, scene 03 selected (workflow step 5)', sizes: BOTH },
+  { name: '07-voice', board: 'Voice', desc: 'Voice Studio · Conversation tab (workflow step 6)', sizes: BOTH },
+  { name: '08-main-editor', board: 'Main', desc: 'Editor · Standard Editing workspace (workflow step 7)', sizes: BOTH },
+  { name: '09-audiotext', board: 'AudioText', desc: 'Audio & Text · Text & subtitles tab', sizes: BOTH },
+  { name: '10-preview', board: 'Preview', desc: 'Preview & review · Review notes (workflow step 8)', sizes: BOTH },
+  { name: '11-export', board: 'Export', desc: 'Export dialog · YouTube preset (workflow step 9)', sizes: BOTH },
+  { name: '12-models', board: 'Models', desc: 'AI Model Manager · Models tab', sizes: BOTH },
+  { name: '13-settings', board: 'Settings', desc: 'Settings · General', sizes: BOTH },
+  { name: '14-designsystem', board: 'DesignSystem', desc: 'Design system · Foundations', sizes: BOTH },
+  { name: '15-workflowbar', board: 'WorkflowBar', desc: 'Shared component · Workflow bar, step 1 (board is 40 px tall)', sizes: [[1440, 40], [1280, 40]] },
+  { name: '16-audit', board: 'Audit', desc: 'UX audit board · findings & improvement plan', sizes: BOTH },
+
+  // ---- important states (1440x900) ----
+  { name: 'home-new-project-dialog', board: 'Home', desc: 'Home · New project dialog with templates', steps: [{ click: 'New Project' }], sizes: BIG },
+  { name: 'home-project-created', board: 'Home', desc: 'Home · "Project created" summary with workflow bar step 1', steps: [{ click: 'New Project' }, { click: 'Create project', in: DLG }], sizes: BIG },
+  { name: 'home-my-projects-list', board: 'Home', desc: 'Home · My Projects, list view', steps: [{ click: 'My Projects' }, { click: 'List view' }], sizes: BIG },
+  { name: 'home-help-drawer', board: 'Home', desc: 'Home · Help drawer', steps: [{ click: 'Help' }], sizes: BIG },
+  { name: 'welcome-ai-processing', board: 'Welcome', desc: 'Welcome · step 3 AI processing (Local / Hybrid / Cloud)', steps: [{ click: 'Get started' }, { click: 'Continue' }], sizes: BIG },
+  { name: 'welcome-ai-models', board: 'Welcome', desc: 'Welcome · step 5 AI models (simulated downloads)', steps: [{ click: 'Get started' }, { click: 'Continue' }, { click: 'Continue' }, { click: 'Continue' }], sizes: BIG },
+  { name: 'library-motion', board: 'Library', desc: 'Library · Motion Library tab', steps: [{ click: 'Motion Library', in: TABS }], sizes: BIG },
+  { name: 'library-effects', board: 'Library', desc: 'Library · Effects & Transitions tab', steps: [{ click: 'Effects & Transitions', in: TABS }], sizes: BIG },
+  { name: 'library-templates', board: 'Library', desc: 'Library · Templates tab', steps: [{ click: 'Templates', in: TABS }], sizes: BIG },
+  { name: 'characters-cutout', board: 'Characters', desc: 'Character Studio · Cutout (background removal, simulated)', steps: [{ click: 'Cutout', in: TABS }], sizes: BIG },
+  { name: 'characters-rigging', board: 'Characters', desc: 'Character Studio · Rigging (bones)', steps: [{ click: 'Rigging', in: TABS }], sizes: BIG },
+  { name: 'characters-expressions', board: 'Characters', desc: 'Character Studio · Expressions', steps: [{ click: 'Expressions', in: TABS }], sizes: BIG },
+  { name: 'characters-lipsync', board: 'Characters', desc: 'Character Studio · Lip Sync mouth set', steps: [{ click: 'Lip Sync', in: TABS }], sizes: BIG },
+  { name: 'characters-robo-failed', board: 'Characters', desc: 'Character Studio · Robo Guide, auto-rig failed (error state)', steps: [{ click: 'Robo Guide' }], sizes: BIG },
+  { name: 'aistudio-asset-mapping', board: 'AIStudio', desc: 'AI Studio · step 2 Asset mapping', steps: [{ click: 'Detect assets' }], sizes: BIG },
+  { name: 'aistudio-scenes', board: 'AIStudio', desc: 'AI Studio · step 3 Scenes (simulated storyboard generation)', steps: [{ click: 'Detect assets' }, { click: 'Generate storyboard' }, { click: 'Generate anyway', wait: 6000 }], sizes: BIG },
+  { name: 'storyboard-list', board: 'Storyboard', desc: 'Storyboard · list view', steps: [{ click: 'List view' }], sizes: BIG },
+  { name: 'voice-generate', board: 'Voice', desc: 'Voice Studio · Generate tab', steps: [{ click: 'Generate', in: TABS }], sizes: BIG },
+  { name: 'voice-library', board: 'Voice', desc: 'Voice Studio · Voice Library', steps: [{ click: 'Voice Library', in: TABS }], sizes: BIG },
+  { name: 'voice-clone-consent', board: 'Voice', desc: 'Voice Studio · Clone a voice (consent dialog)', steps: [{ click: 'Voice Library', in: TABS }, { click: 'New from reference' }], sizes: BIG },
+  { name: 'voice-lipsync', board: 'Voice', desc: 'Voice Studio · Lip Sync editor', steps: [{ click: 'Lip Sync', in: TABS }], sizes: BIG },
+  { name: 'main-ai-director', board: 'Main', desc: 'Editor · AI Director drawer (simulated)', steps: [{ click: 'AI Director' }], sizes: BOTH },
+  { name: 'main-command-palette', board: 'Main', desc: 'Editor · Command palette (Ctrl+K)', steps: [{ key: 'k', ctrl: true }], sizes: BIG },
+  { name: 'main-file-menu', board: 'Main', desc: 'Editor · File menu', steps: [{ click: 'File' }], sizes: BIG },
+  { name: 'main-animation-inspector', board: 'Main', desc: 'Editor · Inspector Animation tab (keyframes)', steps: [{ click: 'Animation', in: '[role=tablist][aria-label*=nspector], aside [role=tablist]' }], sizes: BIG },
+  { name: 'main-tasks', board: 'Main', desc: 'Editor · background tasks popover', steps: [{ click: '2 running' }], sizes: BIG },
+  { name: 'audiotext-audio-editor', board: 'AudioText', desc: 'Audio & Text · Audio editor (mixer)', steps: [{ click: 'Audio editor', in: TABS }], sizes: BIG },
+  { name: 'audiotext-translate', board: 'AudioText', desc: 'Audio & Text · Translate subtitles dialog', steps: [{ click: 'Translate…' }], sizes: BIG },
+  { name: 'preview-export-check', board: 'Preview', desc: 'Preview · Export check tab', steps: [{ click: 'Export check', in: TABS }], sizes: BIG },
+  { name: 'preview-safe-areas-9x16', board: 'Preview', desc: 'Preview · safe areas + 9:16 crop guide at 00:30', state: { t: 30 }, steps: [{ click: 'Safe areas' }, { click: '9:16' }], sizes: BIG },
+  { name: 'export-manager', board: 'Export', desc: 'Export Manager · running, queued, failed and done tasks', steps: [{ click: 'Export Manager', in: TABS }], sizes: BIG },
+  { name: 'export-gif', board: 'Export', desc: 'Export · GIF format selected', steps: [{ click: 'GIF' }], sizes: BIG },
+  { name: 'models-processing-cloud', board: 'Models', desc: 'AI Model Manager · Processing & cloud (API key UI only)', steps: [{ click: 'Processing & cloud', in: TABS }], sizes: BIG },
+  { name: 'models-paid-confirm', board: 'Models', desc: 'AI Model Manager · paid-request confirmation preview', steps: [{ click: 'Processing & cloud', in: TABS }, { click: 'Preview a paid-request confirmation' }], sizes: BIG },
+  { name: 'models-task-center', board: 'Models', desc: 'AI Model Manager · Task center', steps: [{ click: 'Task center', in: TABS }], sizes: BIG },
+  { name: 'settings-shortcuts', board: 'Settings', desc: 'Settings · Keyboard shortcuts (master list)', steps: [{ click: 'Keyboard shortcuts' }], sizes: BIG },
+  { name: 'settings-ai', board: 'Settings', desc: 'Settings · AI', steps: [{ click: 'AI', in: 'nav' }], sizes: BIG },
+  { name: 'settings-storage', board: 'Settings', desc: 'Settings · Storage', steps: [{ click: 'Storage', in: 'nav' }], sizes: BIG },
+  { name: 'settings-light-theme', board: 'Settings', desc: 'Settings · Light theme applied (in-screen preview)', steps: [{ click: 'LightBright rooms' }], sizes: BIG },
+  { name: 'designsystem-components', board: 'DesignSystem', desc: 'Design system · Components', steps: [{ click: 'Components', in: TABS }], sizes: BIG },
+  { name: 'designsystem-editor-parts', board: 'DesignSystem', desc: 'Design system · Editor parts', steps: [{ click: 'Editor parts', in: TABS }], sizes: BIG },
+  { name: 'designsystem-simulated', board: 'DesignSystem', desc: 'Design system · Simulated & integration', steps: [{ click: 'Simulated & integration', in: TABS }], sizes: BIG },
+  { name: 'audit-partly-fixed', board: 'Audit', desc: 'Audit · filtered to the 5 partly fixed findings', steps: [{ click: 'Partly fixed' }], sizes: BIG },
+  { name: 'workflowbar-step5', board: 'WorkflowBar', desc: 'Workflow bar · step 5 (Storyboard) current', props: { step: 5 }, sizes: [[1440, 40]] },
+];

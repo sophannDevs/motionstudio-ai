@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;family=Noto+Sans+KR:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1014}*{box-sizing:border-box}
+a{color:var(--accTx,#9D91F7);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{height:34px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:6px;background:var(--raised);color:var(--tx);cursor:pointer;font-size:13px;white-space:nowrap;text-decoration:none}.btn:hover{background:var(--hov);text-decoration:none}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0;color:#fff}
+.inp{height:34px;width:100%;min-width:0;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--inp);color:var(--tx);font-size:13px}
+.inp:focus,.btn:focus-visible,a:focus-visible,.opt:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid #9D91F7;outline-offset:2px}
+.lbl{font-size:12px;color:var(--mut)}
+.sub{color:var(--sub)}
+.opt{text-align:left;padding:14px;border-radius:10px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;color:var(--tx)}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.sim{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--warnBd);color:var(--pill);white-space:nowrap}
+.note{padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--sub)}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:2px solid var(--panel)}
+</style>
+</helmet>
+<div style="{{themeVars}};height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow:hidden;background:var(--page);color:var(--tx);font:13.5px/1.5 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif">
+<div style="width:100%;max-width:1060px;height:100%;max-height:760px;display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)">
+<nav aria-label="Setup steps" style="width:260px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0">
+<a href="Home.dc.html" title="MotionStudio AI · skip setup and go to Home" style="display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b style="font-size:15px">MotionStudio <span style="color:var(--teal)">AI</span></b></a>
+<div style="display:flex;gap:6px;align-items:center;margin:8px 0 16px 40px"><span class="sim" title="Hardware detection, downloads and cloud connections are simulated in this prototype">Simulated</span><span class="lbl">First-run setup</span></div>
+<ol lang="{{langCode}}" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="7"><li>
+<button onClick="{{st.go}}" aria-current="{{st.cur}}" style="display:flex;width:100%;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:7px;background:{{st.bg}};color:{{st.fg}};cursor:pointer;text-align:left;font-size:13px">
+<span aria-hidden="true" style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:{{st.dotBg}};color:{{st.dotFg}};border:1px solid {{st.dotBd}};flex:none">{{st.mark}}</span>{{st.n}}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{st.sr}}</span></button>
+</li></sc-for>
+</ol>
+<div style="flex:1;min-height:14px"></div>
+<div class="lbl" style="line-height:1.5">Your choices are remembered on this computer and can be changed later in Settings. Nothing large downloads unless you choose it.<span style="display:block;margin-top:6px">Prototype: this screen keeps its own choices; other screens use demo defaults.</span></div>
+</nav>
+
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div ref="{{setBody}}" tabindex="-1" aria-labelledby="wz-h" style="flex:1;min-height:0;overflow:auto;padding:30px 40px 24px;outline:none">
+<div class="lbl" lang="{{langCode}}" style="font-weight:600;letter-spacing:.04em;color:var(--teal);margin-bottom:8px">{{stepEyebrow}}</div>
+<sc-if value="{{sWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:18px;max-width:620px">
+<h1 id="wz-h" style="margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.01em">Make animated videos from your own assets — every layer stays editable.</h1>
+<p class="sub" style="margin:0;font-size:14.5px">Upload backgrounds and characters, describe what should happen, and MotionStudio builds scenes, motion, voices and subtitles as normal timeline layers you can keep editing by hand.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px">
+<sc-for list="{{pillars}}" as="pl" hint-placeholder-count="4"><div class="card" style="padding:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:{{pl.c}};width:20px;height:20px"><path d="{{pl.ic}}"></path></svg><b style="display:block;margin-top:8px;font-size:13px">{{pl.t}}</b><span class="lbl">{{pl.d}}</span></div></sc-for>
+</div>
+<p class="lbl" style="margin:0">Setup takes about two minutes. You can skip it and explore the demo project first.</p>
+</div>
+</sc-if>
+<sc-if value="{{sLook}}">
+<div style="display:flex;flex-direction:column;gap:20px;max-width:640px">
+<h1 id="wz-h" style="margin:0;font-size:22px">Language &amp; appearance</h1>
+<div><div id="wz-lang" class="lbl" style="margin-bottom:8px">Interface language</div><div role="group" aria-labelledby="wz-lang" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><sc-for list="{{langs}}" as="l" hint-placeholder-count="3"><button class="opt" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" lang="{{l.code}}" style="border:1px solid {{l.bd}};background:{{l.bg}};flex-direction:column;gap:2px"><b style="font-size:16px;font-family:{{l.font}}">{{l.native}}</b><span class="lbl" lang="en">{{l.en}}</span></button></sc-for></div>
+<sc-if value="{{langPreview}}"><div class="note" role="status" style="margin-top:10px">Preview: the step titles on the left now show <b lang="{{langCode}}" style="color:var(--tx)">{{langNative}}</b>. The rest of the interface switches after setup — this prototype translates step titles only.</div></sc-if></div>
+<div><div id="wz-theme" class="lbl" style="margin-bottom:8px">Theme · applied to this setup screen right away</div><div role="group" aria-labelledby="wz-theme" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{themes}}" as="t" hint-placeholder-count="2"><button class="opt" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="border:1px solid {{t.bd}};background:{{t.bg}};flex-direction:column"><span aria-hidden="true" style="display:flex;width:100%;height:84px;border-radius:6px;overflow:hidden;border:1px solid var(--line2)"><span style="width:22%;background:{{t.side}}"></span><span style="flex:1;display:flex;flex-direction:column;background:{{t.main}}"><span style="flex:1;margin:8px;border-radius:3px;background:{{t.canvas}}"></span><span style="height:22px;margin:0 8px 8px;border-radius:3px;background:{{t.side}}"></span></span></span><b>{{t.n}}<sc-if value="{{t.on}}"><span style="font-weight:500;font-size:11.5px;color:var(--teal);margin-left:8px">✓ In use</span></sc-if></b></button></sc-for></div></div>
+</div>
+</sc-if>
+<sc-if value="{{sMode}}">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:660px">
+<h1 id="wz-h" style="margin:0;font-size:22px">Where should AI run?</h1>
+<p class="sub" style="margin:0">MotionStudio is built for local models first. No paid subscription is required.</p>
+<div role="radiogroup" aria-labelledby="wz-h" style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button class="opt" role="radio" onClick="{{m.pick}}" aria-checked="{{m.pressed}}" style="border:1px solid {{m.bd}};background:{{m.bg}}"><span aria-hidden="true" style="width:18px;height:18px;border-radius:50%;border:2px solid {{m.ring}};display:flex;align-items:center;justify-content:center;margin-top:2px;flex:none"><span style="width:8px;height:8px;border-radius:50%;background:{{m.dot}}"></span></span><span><b style="display:block">{{m.t}} <span style="font-weight:500;font-size:11px;color:{{m.tagC}};margin-left:6px">{{m.tag}}</span></b><span class="lbl" style="font-size:12.5px">{{m.d}}</span></span></button></sc-for>
+</div>
+<sc-if value="{{needsCloud}}"><div class="note">Next you’ll choose which cloud services to use. You can also configure them later.</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{sCloud}}">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:660px">
+<h1 id="wz-h" style="margin:0;font-size:22px">Connect a cloud provider</h1>
+<p class="sub" style="margin:0">{{cloudLead}}</p>
+<div id="wz-prov" class="lbl">Cloud services to use</div>
+<div role="group" aria-labelledby="wz-prov" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{provs}}" as="pv" hint-placeholder-count="3"><button class="opt" onClick="{{pv.tg}}" aria-pressed="{{pv.pressed}}" style="padding:12px 14px;border:1px solid {{pv.bd}};background:{{pv.bg}};align-items:center"><span aria-hidden="true" style="width:18px;height:18px;border-radius:4px;border:2px solid {{pv.ring}};background:{{pv.fill}};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{pv.mark}}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:13px">{{pv.n}}</b><span class="lbl">{{pv.d}}</span></span><span class="lbl" style="white-space:nowrap">{{pv.state}}</span></button></sc-for>
+</div>
+<div class="note" style="display:flex;gap:10px;align-items:flex-start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px;color:var(--accTx)"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>API keys are never entered or stored in this setup. Add them in <a href="Models.dc.html">AI Models › Processing &amp; cloud</a>. Every paid cloud request asks for your confirmation first.</span></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" onClick="{{configureLater}}">Configure later</button><span class="lbl">Cloud tasks stay off until a provider is set up; local models keep working.</span></div>
+</div>
+</sc-if>
+<sc-if value="{{sHw}}">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:680px">
+<h1 id="wz-h" style="margin:0;font-size:22px">Your hardware</h1>
+<div role="status" style="display:flex;align-items:center;gap:10px"><sc-if value="{{scanning}}"><span aria-hidden="true" style="width:14px;height:14px;border:2px solid var(--teal);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span></sc-if><span style="color:{{scanC}}">{{scanLabel}}</span><span class="lbl" style="margin-left:auto">Illustrative values in this prototype</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{hw}}" as="h" hint-placeholder-count="6"><div class="card" style="padding:12px 14px;opacity:{{h.op}}"><div class="lbl">{{h.k}}</div><b style="display:block;font-size:14px;margin:2px 0 8px">{{h.v}}</b><div aria-hidden="true" style="height:5px;border-radius:3px;background:var(--bar);overflow:hidden"><div style="height:100%;width:{{h.p}}%;background:{{h.c}}"></div></div><div class="lbl" style="margin-top:5px">{{h.note}}</div></div></sc-for>
+</div>
+<div style="padding:10px 12px;border-radius:8px;background:var(--tealBg);color:var(--tealTx);font-size:12.5px">Recommended profile: <b>Balanced local</b> — 7B language model, VoxCPM2 voice, U²-Net cutout. Video generation models are optional and need 16 GB VRAM.</div>
+</div>
+</sc-if>
+<sc-if value="{{sModels}}">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
+<h1 id="wz-h" style="margin:0;font-size:22px">Recommended AI models</h1>
+<p class="sub" style="margin:0">Pick what to download now. You can explore the editor without any of them.</p>
+<sc-if value="{{cloudOnly}}"><div class="note" role="note">Cloud only: local models are optional. Continue without downloads if your cloud provider will handle every task.</div></sc-if>
+<sc-for list="{{models}}" as="m" hint-placeholder-count="8"><label style="display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid {{m.bd}};border-radius:8px;background:var(--card);cursor:{{m.cur}}"><input type="checkbox" checked="{{m.on}}" disabled="{{m.dis}}" onChange="{{m.tg}}" aria-describedby="{{m.descId}}" style="width:16px;height:16px;accent-color:#7C6CF2;flex:none"><span style="flex:1;min-width:0"><b>{{m.n}}</b> <span class="lbl">· {{m.role}}</span><span id="{{m.descId}}" class="lbl" style="display:block">{{m.d}}</span><sc-if value="{{m.dis}}"><span style="display:block;font-size:12px;color:var(--warn)">Not available: needs 16 GB VRAM, 8 GB detected. Use a cloud provider (Hybrid or Cloud only) instead.</span></sc-if></span><span style="font-size:12px;color:var(--sub);white-space:nowrap">{{m.size}}</span><span style="font-size:11px;padding:2px 7px;border-radius:10px;border:1px solid {{m.fitC}};color:{{m.fitC}};white-space:nowrap">{{m.fit}}</span></label></sc-for>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px" class="lbl"><span>Selected download: <b style="color:var(--tx)">{{dl}}</b></span><span>Downloads continue in the background · track them in <a href="Models.dc.html">AI Models</a></span></div>
+</div>
+</sc-if>
+<sc-if value="{{sStorage}}">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:660px">
+<h1 id="wz-h" style="margin:0;font-size:22px">Storage locations</h1>
+<div style="display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center">
+<sc-for list="{{dirs}}" as="d" hint-placeholder-count="4"><label class="lbl" for="{{d.id}}">{{d.n}}</label><input id="{{d.id}}" class="inp" value="{{d.v}}" onChange="{{d.set}}"><button class="btn" onClick="{{browse}}" aria-label="{{d.browse}}">Browse</button></sc-for>
+<span class="lbl">Free space</span><span style="color:var(--teal)">364 GB available on D: · installed models use about 7.6 GB</span><span></span>
+</div>
+<sc-if value="{{hasDl}}"><div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:13px">{{dlHead}}</b><a href="Models.dc.html">View in AI Models</a></div><sc-for list="{{dlRows}}" as="r" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 92px;gap:10px;align-items:center;font-size:12.5px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.n}} <span class="lbl">· {{r.size}}</span></span><span role="progressbar" aria-label="{{r.n}} download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{r.p}}" style="height:5px;border-radius:3px;background:var(--bar);overflow:hidden"><span style="display:block;height:100%;width:{{r.p}}%;background:{{r.c}}"></span></span><span style="text-align:right;color:{{r.tc}}">{{r.lbl}}</span></div></sc-for></div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{sDone}}">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:680px">
+<h1 id="wz-h" style="margin:0;font-size:24px">You’re all set</h1>
+<p class="sub" style="margin:0">Open the demo project “How Apache Kafka Works” to look around, or go to Home and start your own project with the guided workflow.</p>
+<div class="card" style="padding:12px 14px;display:grid;grid-template-columns:130px 1fr;gap:6px 14px;font-size:12.5px"><sc-for list="{{sumRows}}" as="r" hint-placeholder-count="8"><span class="lbl">{{r.k}}</span><span style="min-width:0;overflow-wrap:anywhere">{{r.v}}</span></sc-for></div>
+<sc-if value="{{hasDl}}"><div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:13px">{{dlHead}}</b><a href="Models.dc.html">View in AI Models</a></div><sc-for list="{{dlRows}}" as="r" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 92px;gap:10px;align-items:center;font-size:12.5px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.n}} <span class="lbl">· {{r.size}}</span></span><span role="progressbar" aria-label="{{r.n}} download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{r.p}}" style="height:5px;border-radius:3px;background:var(--bar);overflow:hidden"><span style="display:block;height:100%;width:{{r.p}}%;background:{{r.c}}"></span></span><span style="text-align:right;color:{{r.tc}}">{{r.lbl}}</span></div></sc-for><span class="lbl">AI Models shows this demo computer: 7 of 12 local models installed · 1 update.</span></div></sc-if>
+<sc-if value="{{noDl}}"><div class="note">No models are downloading. You can add them any time in <a href="Models.dc.html">AI Models</a> (demo computer: 7 of 12 local models installed · 1 update).</div></sc-if>
+</div>
+</sc-if>
+</div>
+<div style="flex:none;display:flex;align-items:center;gap:10px;padding:14px 40px;border-top:1px solid var(--line);background:var(--panel)">
+<sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}"><a href="Home.dc.html" class="sub">Skip — configure later</a></sc-if>
+<span class="lbl" style="margin-left:auto">{{stepCount}}</span>
+<sc-if value="{{canBack}}"><button class="btn" onClick="{{back}}">Back</button></sc-if>
+<sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}"><button class="btn pri" onClick="{{next}}">{{nextLabel}}</button></sc-if>
+<sc-if value="{{isLast}}"><a href="Home.dc.html" class="btn">Go to Home</a><a href="Main.dc.html" class="btn pri">Open demo project<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></sc-if>
+</div>
+</div>
+</div>
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4)">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const PK='motionstudio.welcome.prefs';
+// [id, English, Khmer, Korean]
+const STEPS=[['welcome','Welcome','សូមស្វាគមន៍','환영합니다'],['look','Language & theme','ភាសា និងរូបរាង','언어 및 테마'],['mode','AI processing','ការដំណើរការ AI','AI 처리 방식'],['cloud','Connect a provider','ភ្ជាប់សេវា Cloud','클라우드 제공업체 연결'],['hw','Hardware','ផ្នែករឹង','하드웨어'],['models','AI models','ម៉ូដែល AI','AI 모델'],['storage','Storage','ទីតាំងរក្សាទុក','저장 위치'],['done','Ready','រួចរាល់','준비 완료']];
+const STEPWORD=['Step','ជំហាន','단계'];
+const LANGS=[['English','English','Inter,sans-serif','en'],['ខ្មែរ','Khmer',"'Noto Sans Khmer',sans-serif",'km'],['한국어','Korean',"'Noto Sans KR',sans-serif",'ko']];
+const PAL={Dark:{page:'#0E1014',panel:'#171A21',side:'#14161C',card:'#1D2129',raised:'#252A34',hov:'#2E3440',line:'#262B35',line2:'#303641',tx:'#F1F3F5',sub:'#A0A7B4',mut:'#8B93A1',inp:'#14171D',accTx:'#9D91F7',selBg:'#24213F',stepCur:'#1F2330',dotOff:'#4A5160',onTeal:'#111318',teal:'#36CFC0',tealBg:'#173B38',tealTx:'#B8F0E8',warn:'#F5B84A',warnBd:'#6B4E16',pill:'#F5A524',ok:'#5BD38A',bar:'#252A34',shadow:'0 30px 80px rgba(0,0,0,.5)'},
+Light:{page:'#E6E9EF',panel:'#FFFFFF',side:'#F4F5F8',card:'#F8F9FB',raised:'#EEF0F4',hov:'#E3E6EC',line:'#E3E6EC',line2:'#CDD2DB',tx:'#15181E',sub:'#4A5262',mut:'#5F6776',inp:'#FFFFFF',accTx:'#5B4BD6',selBg:'#ECE9FF',stepCur:'#ECE9FF',dotOff:'#9AA1AD',onTeal:'#FFFFFF',teal:'#0B7A70',tealBg:'#E3F6F3',tealTx:'#0B5A52',warn:'#9A5B00',warnBd:'#F2D49B',pill:'#9A5B00',ok:'#1E7A45',bar:'#E3E6EC',shadow:'0 20px 60px rgba(20,24,32,.18)'}};
+// [name, role, description, size label, size MB, selected by default, compatible]
+const MODELS=[['Qwen2.5 7B Instruct','Ollama · language','Plans scenes, writes scripts, powers AI Director','4.7 GB',4813,1,1],['VoxCPM2','Voice generation','Local text-to-speech and voice cloning (with consent)','2.1 GB',2150,1,1],['U²-Net (rembg)','Background removal','Character and object cutouts','176 MB',176,1,1],['Whisper small','Speech recognition','Automatic subtitles and timing','466 MB',466,1,1],['Rhubarb Lip Sync','Lip synchronization','Mouth shapes from voice audio','18 MB',18,1,1],['MediaPipe Pose','Pose detection','Auto-rigging and body-part detection','30 MB',30,0,1],['SAM 2 (base+)','Object segmentation','Precise masks for complex images','324 MB',324,0,1],['Image-to-video (optional)','Video generation','Short generated shots — heavy','9.8 GB',10035,0,0]];
+const PROV=[['llm','Cloud language model','Long scripts and larger AI Director plans'],['voice','Studio Pro voices','Paid cloud text-to-speech'],['video','Cloud image-to-video','Generated shots this computer can’t run locally (needs 16 GB VRAM)']];
+const DIRS=[['projDir','w-proj','Projects','D:\\MotionStudio\\Projects'],['modDir','w-mod','AI models','D:\\MotionStudio\\Models'],['expDir','w-exp','Exports','D:\\MotionStudio\\Exports'],['cacheDir','w-cache','Cache','D:\\MotionStudio\\Cache']];
+const PREFS=['lang','theme','mode','sel','projDir','modDir','expDir','cacheDir','prov','cloudLater'];
+const defSel=()=>MODELS.map(m=>!!(m[5]&&m[6]));
+class Component extends DCLogic {
+constructor(p){super(p);
+const d={lang:'English',theme:'Dark',mode:'Local only',sel:defSel(),projDir:DIRS[0][3],modDir:DIRS[1][3],expDir:DIRS[2][3],cacheDir:DIRS[3][3],prov:{llm:false,voice:false,video:false},cloudLater:false};
+let sv=null;try{sv=JSON.parse(localStorage.getItem(PK)||'null');}catch(e){sv=null;}
+if(sv&&typeof sv==='object'){PREFS.forEach(k=>{if(sv[k]!==undefined&&sv[k]!==null)d[k]=sv[k];});}
+if(!LANGS.some(l=>l[1]===d.lang))d.lang='English';if(!PAL[d.theme])d.theme='Dark';if(['Local only','Hybrid','Cloud only'].indexOf(d.mode)<0)d.mode='Local only';
+if(!Array.isArray(d.sel)||d.sel.length!==MODELS.length)d.sel=defSel();d.sel=d.sel.map((v,i)=>!!v&&!!MODELS[i][6]);
+if(!d.prov||typeof d.prov!=='object')d.prov={llm:false,voice:false,video:false};
+this.state=Object.assign({step:'welcome',scan:0,dl:null,toast:''},d);
+this.R={setBody:el=>{this.bodyEl=el;}};}
+componentDidUpdate(pp,ps){const s=this.state;
+if(s.step==='hw'&&ps.step!=='hw'&&s.scan<100){clearInterval(this.iv);this.iv=setInterval(()=>{const n=Math.min(100,this.state.scan+7);this.setState({scan:n});if(n>=100)clearInterval(this.iv);},90);}
+if(s.step!==ps.step&&this.bodyEl){try{this.bodyEl.scrollTop=0;this.bodyEl.focus({preventScroll:true});}catch(e){}}
+if(PREFS.some(k=>s[k]!==ps[k])){const o={};PREFS.forEach(k=>{o[k]=s[k];});try{localStorage.setItem(PK,JSON.stringify(o));}catch(e){}}}
+componentWillUnmount(){clearInterval(this.iv);clearInterval(this.dv);clearTimeout(this.tt);}
+toast(m){clearTimeout(this.tt);this.setState({toast:m});this.tt=setTimeout(()=>this.setState({toast:''}),3500);}
+list(){return STEPS.map(x=>x[0]).filter(id=>id!=='cloud'||this.state.mode!=='Local only');}
+go(id){this.setState({step:id});}
+move(dir){const L=this.list();const i=L.indexOf(this.state.step);const n=Math.max(0,Math.min(L.length-1,(i<0?0:i)+dir));if(dir>0&&this.state.step==='models')this.startDl();this.go(L[n]);}
+startDl(){const s=this.state;const prog={};s.sel.forEach((on,i)=>{if(on&&MODELS[i][6])prog[i]=(s.dl&&s.dl.prog[i])||0;});
+clearInterval(this.dv);if(!Object.keys(prog).length){this.setState({dl:null});return;}
+this.setState({dl:{prog}});
+this.dv=setInterval(()=>{const d=this.state.dl;if(!d){clearInterval(this.dv);return;}const np={};let all=true;Object.keys(d.prog).forEach(k=>{const v=Math.min(100,d.prog[k]+Math.max(1.5,Math.min(25,1500/MODELS[k][4])));np[k]=v;if(v<100)all=false;});this.setState({dl:{prog:np}});if(all)clearInterval(this.dv);},400);}
+renderVals(){const s=this.state;const P=PAL[s.theme]||PAL.Dark;
+const sv=v=>({bd:v?'#6C5CE7':'var(--line2)',bg:v?'var(--selBg)':'var(--card)'});
+const li=Math.max(0,LANGS.findIndex(l=>l[1]===s.lang));const L=this.list();const cur=Math.max(0,L.indexOf(s.step));const stepId=L[cur];
+const title=id=>{const d=STEPS.find(x=>x[0]===id);return d[1+li];};
+const steps=L.map((id,i)=>{const done=i<cur,on=i===cur;return {n:title(id),sr:done?' (done)':on?' (current step)':'',cur:on?'step':'false',mark:done?'✓':String(i+1),bg:on?'var(--stepCur)':'transparent',fg:on?'var(--tx)':done?'var(--sub)':'var(--mut)',dotBg:done?'var(--teal)':on?'#6C5CE7':'transparent',dotFg:done?'var(--onTeal)':on?'#fff':'var(--mut)',dotBd:done?'var(--teal)':on?'#6C5CE7':'var(--dotOff)',go:()=>this.go(id)};});
+const pillars=[{t:'Upload assets',d:'Backgrounds, characters, audio',ic:'M12 15V3M7 8l5-5 5 5M5 21h14',c:'#5AA9E6'},{t:'Prompt the AI',d:'Plans you review first',ic:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z',c:'#36CFC0'},{t:'Edit layers',d:'Timeline, keyframes, rigs',ic:'M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',c:'#9D91F7'},{t:'Export',d:'YouTube, Shorts, TikTok',ic:'M12 3v12M7 10l5 5 5-5M5 21h14',c:'#E3934B'}];
+const langs=LANGS.map(([native,en,font,code])=>Object.assign({native,en,font,code,pressed:s.lang===en?'true':'false',pick:()=>this.setState({lang:en})},sv(s.lang===en)));
+const themes=[['Dark','#14161C','#1D2129','#2A3042'],['Light','#E9ECF1','#F6F7F9','#FFFFFF']].map(([n,side,main,canvas])=>Object.assign({n,side,main,canvas,on:s.theme===n,pressed:s.theme===n?'true':'false',pick:()=>this.setState({theme:n})},sv(s.theme===n)));
+const modes=[['Local only','Recommended','var(--teal)','All processing on this computer. Works offline; private by default.'],['Hybrid','Optional','var(--warn)','Local first; ask before sending a task to a cloud provider you configure.'],['Cloud only','Paid APIs','var(--warn)','Use cloud providers for every AI task. Needs a provider API key; every paid request asks for confirmation.']].map(([t,tag,tagC,d])=>Object.assign({t,tag,tagC,d,pressed:s.mode===t?'true':'false',ring:s.mode===t?'#9D91F7':'var(--dotOff)',dot:s.mode===t?'#9D91F7':'transparent',
+pick:()=>{const patch={mode:t};if(t==='Cloud only'&&s.mode!=='Cloud only')patch.sel=MODELS.map(()=>false);else if(t!=='Cloud only'&&s.sel.every(v=>!v))patch.sel=defSel();this.setState(patch);}},sv(s.mode===t)));
+const provs=PROV.map(([id,n,d])=>{const on=!!s.prov[id];return Object.assign({n,d,pressed:on?'true':'false',mark:on?'✓':'',ring:on?'#6C5CE7':'var(--dotOff)',fill:on?'#6C5CE7':'transparent',state:on?'Key needed later':'Off',tg:()=>this.setState({prov:Object.assign({},s.prov,{[id]:!on}),cloudLater:false})},sv(on));});
+const chosen=PROV.filter(p=>s.prov[p[0]]).map(p=>p[1]);
+const done=s.scan>=100;const HW=[['CPU','AMD Ryzen 7 7840HS · 8 cores',38,'#5AA9E6','AVX2 supported'],['GPU','NVIDIA RTX 4060 Laptop',60,'#9D91F7','CUDA 12 · DirectML'],['RAM','32 GB total · 21 GB free',34,'#36CFC0','Enough for 7B–14B models'],['VRAM','8 GB total · 7.1 GB free',11,'#F5A524','Video models need 16 GB+'],['Storage','512 GB SSD · 364 GB free',29,'#3FB97A','Recommended models need ~8 GB'],['Acceleration','CUDA · DirectML · CPU',100,'#36CFC0','Auto-selected: CUDA']];
+const hw=HW.map((h,i)=>({k:h[0],v:s.scan>i*16?h[1]:'Detecting…',p:s.scan>i*16?h[2]:0,c:h[3],note:s.scan>i*16?h[4]:'',op:s.scan>i*16?1:.6}));
+const models=MODELS.map((m,i)=>{const ok=!!m[6];const on=ok&&!!s.sel[i];return {n:m[0],role:m[1],d:m[2],size:m[3],descId:'wm-'+i,fit:ok?'✓ Fits':'✕ Not compatible',fitC:ok?'var(--teal)':'var(--warn)',on,dis:!ok,cur:ok?'pointer':'not-allowed',bd:on?'#4A3FA6':'var(--line)',tg:()=>{if(!ok)return;const a=s.sel.slice();a[i]=!a[i];this.setState({sel:a});}};});
+const selN=s.sel.filter((v,i)=>v&&MODELS[i][6]).length;
+const gb=MODELS.reduce((t,m,i)=>t+(s.sel[i]&&m[6]?m[4]/1024:0),0);
+const dlRows=s.dl?Object.keys(s.dl.prog).map(k=>{const v=Math.round(s.dl.prog[k]);const fin=v>=100;return {n:MODELS[k][0],size:MODELS[k][3],p:v,lbl:fin?'✓ Downloaded':v+'%',c:fin?'var(--ok)':'#6C5CE7',tc:fin?'var(--ok)':'var(--sub)'};}):[];
+const dlAll=dlRows.length>0&&dlRows.every(r=>r.p>=100);
+const dirs=DIRS.map(([k,id,n])=>({id,n,v:s[k],browse:'Browse for the '+n.toLowerCase()+' folder',set:e=>this.setState({[k]:e.target.value})}));
+const cloudTxt=s.mode==='Local only'?'Not used (Local only)':chosen.length?chosen.join(', ')+' · add API keys in AI Models › Processing & cloud':'Configure later in AI Models › Processing & cloud';
+const sumRows=[['Language',s.lang+(li?' · step titles previewed':'')],['Theme',s.theme],['AI processing',s.mode],['Cloud services',cloudTxt],['Local models',selN?selN+' selected · '+gb.toFixed(1)+' GB':'None selected'],['Projects',s.projDir],['AI models',s.modDir],['Exports',s.expDir],['Cache',s.cacheDir]].map(([k,v])=>({k,v}));
+const last=cur===L.length-1;
+const nextLabel=stepId==='welcome'?'Get started':stepId==='models'?(selN?'Download selected & continue':'Continue without downloads'):stepId==='storage'?'Finish setup':'Continue';
+return Object.assign({themeVars:Object.keys(P).map(k=>'--'+k+':'+P[k]).join(';'),langCode:LANGS[li][3],langNative:LANGS[li][0],langPreview:li>0,
+steps,stepEyebrow:STEPWORD[li]+' '+(cur+1)+' / '+L.length+' · '+title(stepId),stepCount:'Step '+(cur+1)+' of '+L.length,
+pillars,langs,themes,modes,provs,hw,models,dirs,sumRows,dlRows,hasDl:dlRows.length>0,noDl:dlRows.length===0,dlHead:dlAll?'Downloads complete (simulated)':'Downloading in the background (simulated)',
+needsCloud:s.mode!=='Local only',cloudOnly:s.mode==='Cloud only',cloudLead:s.mode==='Cloud only'?'Cloud only sends every AI task to the providers you choose here.':'Hybrid keeps work local and asks before sending a task to a provider you choose here.',
+dl:gb.toFixed(1)+' GB · '+selN+' models',scanning:!done,scanLabel:done?'✓ Detection complete':'Scanning hardware…',scanC:done?'var(--teal)':'var(--sub)',
+sWelcome:stepId==='welcome',sLook:stepId==='look',sMode:stepId==='mode',sCloud:stepId==='cloud',sHw:stepId==='hw',sModels:stepId==='models',sStorage:stepId==='storage',sDone:stepId==='done',
+canBack:cur>0,notLast:!last,isLast:last,nextLabel,next:()=>this.move(1),back:()=>this.move(-1),
+configureLater:()=>{this.setState({cloudLater:true,prov:{llm:false,voice:false,video:false}});this.move(1);},
+browse:()=>this.toast('Folder picker opens in the desktop app (simulated)'),toast:s.toast},this.R);}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+{
+  "PK": "motionstudio.welcome.prefs",
+  "STEPS": [
+    [
+      "welcome",
+      "Welcome",
+      "សូមស្វាគមន៍",
+      "환영합니다"
+    ],
+    [
+      "look",
+      "Language & theme",
+      "ភាសា និងរូបរាង",
+      "언어 및 테마"
+    ],
+    [
+      "mode",
+      "AI processing",
+      "ការដំណើរការ AI",
+      "AI 처리 방식"
+    ],
+    [
+      "cloud",
+      "Connect a provider",
+      "ភ្ជាប់សេវា Cloud",
+      "클라우드 제공업체 연결"
+    ],
+    [
+      "hw",
+      "Hardware",
+      "ផ្នែករឹង",
+      "하드웨어"
+    ],
+    [
+      "models",
+      "AI models",
+      "ម៉ូដែល AI",
+      "AI 모델"
+    ],
+    [
+      "storage",
+      "Storage",
+      "ទីតាំងរក្សាទុក",
+      "저장 위치"
+    ],
+    [
+      "done",
+      "Ready",
+      "រួចរាល់",
+      "준비 완료"
+    ]
+  ],
+  "STEPWORD": [
+    "Step",
+    "ជំហាន",
+    "단계"
+  ],
+  "LANGS": [
+    [
+      "English",
+      "English",
+      "Inter,sans-serif",
+      "en"
+    ],
+    [
+      "ខ្មែរ",
+      "Khmer",
+      "'Noto Sans Khmer',sans-serif",
+      "km"
+    ],
+    [
+      "한국어",
+      "Korean",
+      "'Noto Sans KR',sans-serif",
+      "ko"
+    ]
+  ],
+  "PAL": {
+    "Dark": {
+      "page": "#0E1014",
+      "panel": "#171A21",
+      "side": "#14161C",
+      "card": "#1D2129",
+      "raised": "#252A34",
+      "hov": "#2E3440",
+      "line": "#262B35",
+      "line2": "#303641",
+      "tx": "#F1F3F5",
+      "sub": "#A0A7B4",
+      "mut": "#8B93A1",
+      "inp": "#14171D",
+      "accTx": "#9D91F7",
+      "selBg": "#24213F",
+      "stepCur": "#1F2330",
+      "dotOff": "#4A5160",
+      "onTeal": "#111318",
+      "teal": "#36CFC0",
+      "tealBg": "#173B38",
+      "tealTx": "#B8F0E8",
+      "warn": "#F5B84A",
+      "warnBd": "#6B4E16",
+      "pill": "#F5A524",
+      "ok": "#5BD38A",
+      "bar": "#252A34",
+      "shadow": "0 30px 80px rgba(0,0,0,.5)"
+    },
+    "Light": {
+      "page": "#E6E9EF",
+      "panel": "#FFFFFF",
+      "side": "#F4F5F8",
+      "card": "#F8F9FB",
+      "raised": "#EEF0F4",
+      "hov": "#E3E6EC",
+      "line": "#E3E6EC",
+      "line2": "#CDD2DB",
+      "tx": "#15181E",
+      "sub": "#4A5262",
+      "mut": "#5F6776",
+      "inp": "#FFFFFF",
+      "accTx": "#5B4BD6",
+      "selBg": "#ECE9FF",
+      "stepCur": "#ECE9FF",
+      "dotOff": "#9AA1AD",
+      "onTeal": "#FFFFFF",
+      "teal": "#0B7A70",
+      "tealBg": "#E3F6F3",
+      "tealTx": "#0B5A52",
+      "warn": "#9A5B00",
+      "warnBd": "#F2D49B",
+      "pill": "#9A5B00",
+      "ok": "#1E7A45",
+      "bar": "#E3E6EC",
+      "shadow": "0 20px 60px rgba(20,24,32,.18)"
+    }
+  },
+  "MODELS": [
+    [
+      "Qwen2.5 7B Instruct",
+      "Ollama · language",
+      "Plans scenes, writes scripts, powers AI Director",
+      "4.7 GB",
+      4813,
+      1,
+      1
+    ],
+    [
+      "VoxCPM2",
+      "Voice generation",
+      "Local text-to-speech and voice cloning (with consent)",
+      "2.1 GB",
+      2150,
+      1,
+      1
+    ],
+    [
+      "U²-Net (rembg)",
+      "Background removal",
+      "Character and object cutouts",
+      "176 MB",
+      176,
+      1,
+      1
+    ],
+    [
+      "Whisper small",
+      "Speech recognition",
+      "Automatic subtitles and timing",
+      "466 MB",
+      466,
+      1,
+      1
+    ],
+    [
+      "Rhubarb Lip Sync",
+      "Lip synchronization",
+      "Mouth shapes from voice audio",
+      "18 MB",
+      18,
+      1,
+      1
+    ],
+    [
+      "MediaPipe Pose",
+      "Pose detection",
+      "Auto-rigging and body-part detection",
+      "30 MB",
+      30,
+      0,
+      1
+    ],
+    [
+      "SAM 2 (base+)",
+      "Object segmentation",
+      "Precise masks for complex images",
+      "324 MB",
+      324,
+      0,
+      1
+    ],
+    [
+      "Image-to-video (optional)",
+      "Video generation",
+      "Short generated shots — heavy",
+      "9.8 GB",
+      10035,
+      0,
+      0
+    ]
+  ],
+  "PROV": [
+    [
+      "llm",
+      "Cloud language model",
+      "Long scripts and larger AI Director plans"
+    ],
+    [
+      "voice",
+      "Studio Pro voices",
+      "Paid cloud text-to-speech"
+    ],
+    [
+      "video",
+      "Cloud image-to-video",
+      "Generated shots this computer can’t run locally (needs 16 GB VRAM)"
+    ]
+  ],
+  "DIRS": [
+    [
+      "projDir",
+      "w-proj",
+      "Projects",
+      "D:\\MotionStudio\\Projects"
+    ],
+    [
+      "modDir",
+      "w-mod",
+      "AI models",
+      "D:\\MotionStudio\\Models"
+    ],
+    [
+      "expDir",
+      "w-exp",
+      "Exports",
+      "D:\\MotionStudio\\Exports"
+    ],
+    [
+      "cacheDir",
+      "w-cache",
+      "Cache",
+      "D:\\MotionStudio\\Cache"
+    ]
+  ],
+  "PREFS": [
+    "lang",
+    "theme",
+    "mode",
+    "sel",
+    "projDir",
+    "modDir",
+    "expDir",
+    "cacheDir",
+    "prov",
+    "cloudLater"
+  ]
+}

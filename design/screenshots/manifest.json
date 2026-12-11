@@ -1,0 +1,1011 @@
+{
+  "shots": {
+    "screenshots/1440x900/01-home.png": {
+      "board": "Home",
+      "source": "prototype/project/Home.dc.html",
+      "state": "Home · recent projects (default state)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/01-home.png": {
+      "board": "Home",
+      "source": "prototype/project/Home.dc.html",
+      "state": "Home · recent projects (default state)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/02-welcome.png": {
+      "board": "Welcome",
+      "source": "prototype/project/Welcome.dc.html",
+      "state": "Welcome / first run · step 1 of 7",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/02-welcome.png": {
+      "board": "Welcome",
+      "source": "prototype/project/Welcome.dc.html",
+      "state": "Welcome / first run · step 1 of 7",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/03-library.png": {
+      "board": "Library",
+      "source": "prototype/project/Library.dc.html",
+      "state": "Library · Asset Library tab (workflow step 2)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/03-library.png": {
+      "board": "Library",
+      "source": "prototype/project/Library.dc.html",
+      "state": "Library · Asset Library tab (workflow step 2)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/04-characters.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Alex · Overview tab (workflow step 3)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/04-characters.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Alex · Overview tab (workflow step 3)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/05-aistudio.png": {
+      "board": "AIStudio",
+      "source": "prototype/project/AIStudio.dc.html",
+      "state": "AI Studio · step 1 Content, Script mode (workflow step 4)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/05-aistudio.png": {
+      "board": "AIStudio",
+      "source": "prototype/project/AIStudio.dc.html",
+      "state": "AI Studio · step 1 Content, Script mode (workflow step 4)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/06-storyboard.png": {
+      "board": "Storyboard",
+      "source": "prototype/project/Storyboard.dc.html",
+      "state": "Storyboard · grid view, scene 03 selected (workflow step 5)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/06-storyboard.png": {
+      "board": "Storyboard",
+      "source": "prototype/project/Storyboard.dc.html",
+      "state": "Storyboard · grid view, scene 03 selected (workflow step 5)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/07-voice.png": {
+      "board": "Voice",
+      "source": "prototype/project/Voice.dc.html",
+      "state": "Voice Studio · Conversation tab (workflow step 6)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/07-voice.png": {
+      "board": "Voice",
+      "source": "prototype/project/Voice.dc.html",
+      "state": "Voice Studio · Conversation tab (workflow step 6)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/08-main-editor.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · Standard Editing workspace (workflow step 7)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/08-main-editor.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · Standard Editing workspace (workflow step 7)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/09-audiotext.png": {
+      "board": "AudioText",
+      "source": "prototype/project/AudioText.dc.html",
+      "state": "Audio & Text · Text & subtitles tab",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/09-audiotext.png": {
+      "board": "AudioText",
+      "source": "prototype/project/AudioText.dc.html",
+      "state": "Audio & Text · Text & subtitles tab",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/10-preview.png": {
+      "board": "Preview",
+      "source": "prototype/project/Preview.dc.html",
+      "state": "Preview & review · Review notes (workflow step 8)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/10-preview.png": {
+      "board": "Preview",
+      "source": "prototype/project/Preview.dc.html",
+      "state": "Preview & review · Review notes (workflow step 8)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/11-export.png": {
+      "board": "Export",
+      "source": "prototype/project/Export.dc.html",
+      "state": "Export dialog · YouTube preset (workflow step 9)",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/11-export.png": {
+      "board": "Export",
+      "source": "prototype/project/Export.dc.html",
+      "state": "Export dialog · YouTube preset (workflow step 9)",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/12-models.png": {
+      "board": "Models",
+      "source": "prototype/project/Models.dc.html",
+      "state": "AI Model Manager · Models tab",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/12-models.png": {
+      "board": "Models",
+      "source": "prototype/project/Models.dc.html",
+      "state": "AI Model Manager · Models tab",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/13-settings.png": {
+      "board": "Settings",
+      "source": "prototype/project/Settings.dc.html",
+      "state": "Settings · General",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/13-settings.png": {
+      "board": "Settings",
+      "source": "prototype/project/Settings.dc.html",
+      "state": "Settings · General",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/14-designsystem.png": {
+      "board": "DesignSystem",
+      "source": "prototype/project/DesignSystem.dc.html",
+      "state": "Design system · Foundations",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/14-designsystem.png": {
+      "board": "DesignSystem",
+      "source": "prototype/project/DesignSystem.dc.html",
+      "state": "Design system · Foundations",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x40/15-workflowbar.png": {
+      "board": "WorkflowBar",
+      "source": "prototype/project/WorkflowBar.dc.html",
+      "state": "Shared component · Workflow bar, step 1 (board is 40 px tall)",
+      "steps": [],
+      "viewport": "1440x40",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x40/15-workflowbar.png": {
+      "board": "WorkflowBar",
+      "source": "prototype/project/WorkflowBar.dc.html",
+      "state": "Shared component · Workflow bar, step 1 (board is 40 px tall)",
+      "steps": [],
+      "viewport": "1280x40",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/16-audit.png": {
+      "board": "Audit",
+      "source": "prototype/project/Audit.dc.html",
+      "state": "UX audit board · findings & improvement plan",
+      "steps": [],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/16-audit.png": {
+      "board": "Audit",
+      "source": "prototype/project/Audit.dc.html",
+      "state": "UX audit board · findings & improvement plan",
+      "steps": [],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/home-new-project-dialog.png": {
+      "board": "Home",
+      "source": "prototype/project/Home.dc.html",
+      "state": "Home · New project dialog with templates",
+      "steps": [
+        {
+          "click": "New Project"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/home-project-created.png": {
+      "board": "Home",
+      "source": "prototype/project/Home.dc.html",
+      "state": "Home · \"Project created\" summary with workflow bar step 1",
+      "steps": [
+        {
+          "click": "New Project"
+        },
+        {
+          "click": "Create project",
+          "in": "[role=dialog]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/home-my-projects-list.png": {
+      "board": "Home",
+      "source": "prototype/project/Home.dc.html",
+      "state": "Home · My Projects, list view",
+      "steps": [
+        {
+          "click": "My Projects"
+        },
+        {
+          "click": "List view"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/home-help-drawer.png": {
+      "board": "Home",
+      "source": "prototype/project/Home.dc.html",
+      "state": "Home · Help drawer",
+      "steps": [
+        {
+          "click": "Help"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/welcome-ai-processing.png": {
+      "board": "Welcome",
+      "source": "prototype/project/Welcome.dc.html",
+      "state": "Welcome · step 3 AI processing (Local / Hybrid / Cloud)",
+      "steps": [
+        {
+          "click": "Get started"
+        },
+        {
+          "click": "Continue"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/welcome-ai-models.png": {
+      "board": "Welcome",
+      "source": "prototype/project/Welcome.dc.html",
+      "state": "Welcome · step 5 AI models (simulated downloads)",
+      "steps": [
+        {
+          "click": "Get started"
+        },
+        {
+          "click": "Continue"
+        },
+        {
+          "click": "Continue"
+        },
+        {
+          "click": "Continue"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/library-motion.png": {
+      "board": "Library",
+      "source": "prototype/project/Library.dc.html",
+      "state": "Library · Motion Library tab",
+      "steps": [
+        {
+          "click": "Motion Library",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/library-effects.png": {
+      "board": "Library",
+      "source": "prototype/project/Library.dc.html",
+      "state": "Library · Effects & Transitions tab",
+      "steps": [
+        {
+          "click": "Effects & Transitions",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/library-templates.png": {
+      "board": "Library",
+      "source": "prototype/project/Library.dc.html",
+      "state": "Library · Templates tab",
+      "steps": [
+        {
+          "click": "Templates",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/characters-cutout.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Cutout (background removal, simulated)",
+      "steps": [
+        {
+          "click": "Cutout",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/characters-rigging.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Rigging (bones)",
+      "steps": [
+        {
+          "click": "Rigging",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/characters-expressions.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Expressions",
+      "steps": [
+        {
+          "click": "Expressions",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/characters-lipsync.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Lip Sync mouth set",
+      "steps": [
+        {
+          "click": "Lip Sync",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/characters-robo-failed.png": {
+      "board": "Characters",
+      "source": "prototype/project/Characters.dc.html",
+      "state": "Character Studio · Robo Guide, auto-rig failed (error state)",
+      "steps": [
+        {
+          "click": "Robo Guide"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/aistudio-asset-mapping.png": {
+      "board": "AIStudio",
+      "source": "prototype/project/AIStudio.dc.html",
+      "state": "AI Studio · step 2 Asset mapping",
+      "steps": [
+        {
+          "click": "Detect assets"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/aistudio-scenes.png": {
+      "board": "AIStudio",
+      "source": "prototype/project/AIStudio.dc.html",
+      "state": "AI Studio · step 3 Scenes (simulated storyboard generation)",
+      "steps": [
+        {
+          "click": "Detect assets"
+        },
+        {
+          "click": "Generate storyboard"
+        },
+        {
+          "click": "Generate anyway",
+          "wait": 6000
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/storyboard-list.png": {
+      "board": "Storyboard",
+      "source": "prototype/project/Storyboard.dc.html",
+      "state": "Storyboard · list view",
+      "steps": [
+        {
+          "click": "List view"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/voice-generate.png": {
+      "board": "Voice",
+      "source": "prototype/project/Voice.dc.html",
+      "state": "Voice Studio · Generate tab",
+      "steps": [
+        {
+          "click": "Generate",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/voice-library.png": {
+      "board": "Voice",
+      "source": "prototype/project/Voice.dc.html",
+      "state": "Voice Studio · Voice Library",
+      "steps": [
+        {
+          "click": "Voice Library",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/voice-clone-consent.png": {
+      "board": "Voice",
+      "source": "prototype/project/Voice.dc.html",
+      "state": "Voice Studio · Clone a voice (consent dialog)",
+      "steps": [
+        {
+          "click": "Voice Library",
+          "in": "[role=tablist]"
+        },
+        {
+          "click": "New from reference"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/voice-lipsync.png": {
+      "board": "Voice",
+      "source": "prototype/project/Voice.dc.html",
+      "state": "Voice Studio · Lip Sync editor",
+      "steps": [
+        {
+          "click": "Lip Sync",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/main-ai-director.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · AI Director drawer (simulated)",
+      "steps": [
+        {
+          "click": "AI Director"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1280x720/main-ai-director.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · AI Director drawer (simulated)",
+      "steps": [
+        {
+          "click": "AI Director"
+        }
+      ],
+      "viewport": "1280x720",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/main-command-palette.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · Command palette (Ctrl+K)",
+      "steps": [
+        {
+          "key": "k",
+          "ctrl": true
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/main-file-menu.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · File menu",
+      "steps": [
+        {
+          "click": "File"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/main-animation-inspector.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · Inspector Animation tab (keyframes)",
+      "steps": [
+        {
+          "click": "Animation",
+          "in": "[role=tablist][aria-label*=nspector], aside [role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/main-tasks.png": {
+      "board": "Main",
+      "source": "prototype/project/Main.dc.html",
+      "state": "Editor · background tasks popover",
+      "steps": [
+        {
+          "click": "2 running"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/audiotext-audio-editor.png": {
+      "board": "AudioText",
+      "source": "prototype/project/AudioText.dc.html",
+      "state": "Audio & Text · Audio editor (mixer)",
+      "steps": [
+        {
+          "click": "Audio editor",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/audiotext-translate.png": {
+      "board": "AudioText",
+      "source": "prototype/project/AudioText.dc.html",
+      "state": "Audio & Text · Translate subtitles dialog",
+      "steps": [
+        {
+          "click": "Translate…"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/preview-export-check.png": {
+      "board": "Preview",
+      "source": "prototype/project/Preview.dc.html",
+      "state": "Preview · Export check tab",
+      "steps": [
+        {
+          "click": "Export check",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/preview-safe-areas-9x16.png": {
+      "board": "Preview",
+      "source": "prototype/project/Preview.dc.html",
+      "state": "Preview · safe areas + 9:16 crop guide at 00:30",
+      "steps": [
+        {
+          "click": "Safe areas"
+        },
+        {
+          "click": "9:16"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/export-manager.png": {
+      "board": "Export",
+      "source": "prototype/project/Export.dc.html",
+      "state": "Export Manager · running, queued, failed and done tasks",
+      "steps": [
+        {
+          "click": "Export Manager",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/export-gif.png": {
+      "board": "Export",
+      "source": "prototype/project/Export.dc.html",
+      "state": "Export · GIF format selected",
+      "steps": [
+        {
+          "click": "GIF"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/models-processing-cloud.png": {
+      "board": "Models",
+      "source": "prototype/project/Models.dc.html",
+      "state": "AI Model Manager · Processing & cloud (API key UI only)",
+      "steps": [
+        {
+          "click": "Processing & cloud",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/models-paid-confirm.png": {
+      "board": "Models",
+      "source": "prototype/project/Models.dc.html",
+      "state": "AI Model Manager · paid-request confirmation preview",
+      "steps": [
+        {
+          "click": "Processing & cloud",
+          "in": "[role=tablist]"
+        },
+        {
+          "click": "Preview a paid-request confirmation"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/models-task-center.png": {
+      "board": "Models",
+      "source": "prototype/project/Models.dc.html",
+      "state": "AI Model Manager · Task center",
+      "steps": [
+        {
+          "click": "Task center",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/settings-shortcuts.png": {
+      "board": "Settings",
+      "source": "prototype/project/Settings.dc.html",
+      "state": "Settings · Keyboard shortcuts (master list)",
+      "steps": [
+        {
+          "click": "Keyboard shortcuts"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/settings-ai.png": {
+      "board": "Settings",
+      "source": "prototype/project/Settings.dc.html",
+      "state": "Settings · AI",
+      "steps": [
+        {
+          "click": "AI",
+          "in": "nav"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/settings-storage.png": {
+      "board": "Settings",
+      "source": "prototype/project/Settings.dc.html",
+      "state": "Settings · Storage",
+      "steps": [
+        {
+          "click": "Storage",
+          "in": "nav"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/settings-light-theme.png": {
+      "board": "Settings",
+      "source": "prototype/project/Settings.dc.html",
+      "state": "Settings · Light theme applied (in-screen preview)",
+      "steps": [
+        {
+          "click": "LightBright rooms"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/designsystem-components.png": {
+      "board": "DesignSystem",
+      "source": "prototype/project/DesignSystem.dc.html",
+      "state": "Design system · Components",
+      "steps": [
+        {
+          "click": "Components",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/designsystem-editor-parts.png": {
+      "board": "DesignSystem",
+      "source": "prototype/project/DesignSystem.dc.html",
+      "state": "Design system · Editor parts",
+      "steps": [
+        {
+          "click": "Editor parts",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/designsystem-simulated.png": {
+      "board": "DesignSystem",
+      "source": "prototype/project/DesignSystem.dc.html",
+      "state": "Design system · Simulated & integration",
+      "steps": [
+        {
+          "click": "Simulated & integration",
+          "in": "[role=tablist]"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x900/audit-partly-fixed.png": {
+      "board": "Audit",
+      "source": "prototype/project/Audit.dc.html",
+      "state": "Audit · filtered to the 5 partly fixed findings",
+      "steps": [
+        {
+          "click": "Partly fixed"
+        }
+      ],
+      "viewport": "1440x900",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    },
+    "screenshots/1440x40/workflowbar-step5.png": {
+      "board": "WorkflowBar",
+      "source": "prototype/project/WorkflowBar.dc.html",
+      "state": "Workflow bar · step 5 (Storyboard) current",
+      "steps": [],
+      "viewport": "1440x40",
+      "mounted": true,
+      "errors": [],
+      "missingClickTargets": []
+    }
+  },
+  "kind": "Local-runtime renders: the actual prototype source executed in headless Chrome by tools/preview/dc-lite.js (an unofficial approximation of the Claude Design canvas runtime). Not captured from the Claude Design canvas, and not static mockups.",
+  "generated": "2026-12-11T06:30:31.133Z"
+}

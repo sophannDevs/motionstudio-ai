@@ -1,0 +1,469 @@
+{
+  "SCRIPT": "ALEX: Hi! Today we're learning how Apache Kafka works.\nMIA: What exactly is Apache Kafka?\nALEX: It's a distributed event streaming platform.\n[Scene: dozens of app icons send data at once]\nALEX: Imagine dozens of apps sending data at once.\nMIA: That sounds like a lot of traffic to manage.\n[Scene: Alex walks to the board; topic diagram appears]\nALEX: Producers write events into topics.\nALEX: Brokers store them in ordered partitions.\n[Scene: messages flow from producers to consumers]\nALEX: Consumers read messages at their own pace.\nMIA: So nothing is lost if a consumer is slow?\nALEX: Exactly — Kafka keeps a durable log.\nMIA: Producers, topics, consumers. Got it!",
+  "SPK": [
+    "Alex",
+    "Mia",
+    "Narrator",
+    "Teacher Kim",
+    "Sophea",
+    "Robo Guide"
+  ],
+  "CAST": {
+    "Alex": {
+      "kind": "Rigged",
+      "d": "Rigged · 15 bones, IK arms & legs",
+      "lvl": "ok",
+      "c": "#9DB8FF"
+    },
+    "Mia": {
+      "kind": "Sprite",
+      "d": "Sprite · 6 poses, 7 mouth shapes",
+      "lvl": "ok",
+      "c": "#2FB5A6"
+    },
+    "Teacher Kim": {
+      "kind": "Static",
+      "d": "Static · 1 image, not rigged",
+      "lvl": "warn",
+      "c": "#F5B84A"
+    },
+    "Sophea": {
+      "kind": "Rigged",
+      "d": "Rigged · 15 bones",
+      "lvl": "ok",
+      "c": "#E07A5F"
+    },
+    "Robo Guide": {
+      "kind": "Rig failed",
+      "d": "Auto-rig failed · needs review",
+      "lvl": "err",
+      "c": "#A0A7B4"
+    }
+  },
+  "LVL": {
+    "ok": [
+      "#36CFC0",
+      "#2C6E68"
+    ],
+    "warn": [
+      "#F5B84A",
+      "#6B4E16"
+    ],
+    "err": [
+      "#FF9EA2",
+      "#7A2F35"
+    ]
+  },
+  "VDEF": {
+    "Alex": [
+      "Alex · warm EN",
+      "Friendly",
+      1
+    ],
+    "Mia": [
+      "Mia · bright EN",
+      "Curious",
+      1.05
+    ],
+    "Narrator": [
+      "Narrator · calm EN",
+      "Calm",
+      1
+    ],
+    "Teacher Kim": [
+      "Jiwoo · Korean",
+      "Friendly",
+      1
+    ],
+    "Sophea": [
+      "Sophea · Khmer",
+      "Friendly",
+      1
+    ],
+    "Robo Guide": [
+      "Narrator · calm EN",
+      "Calm",
+      1
+    ]
+  },
+  "VLANG": {
+    "Sophea · Khmer": "Khmer",
+    "Jiwoo · Korean": "Korean"
+  },
+  "LIB": {
+    "char": [
+      [
+        "Alex",
+        "Rigged · 15 bones"
+      ],
+      [
+        "Mia",
+        "Sprite · 6 poses"
+      ],
+      [
+        "Teacher Kim",
+        "Static · not rigged"
+      ],
+      [
+        "Sophea",
+        "Rigged · 15 bones"
+      ],
+      [
+        "Robo Guide",
+        "Auto-rig failed · needs review"
+      ]
+    ],
+    "bg": [
+      [
+        "Modern office",
+        "3840×2160"
+      ],
+      [
+        "Office · evening",
+        "3840×2160"
+      ],
+      [
+        "Server room",
+        "2560×1440"
+      ],
+      [
+        "Classroom",
+        "1920×1080"
+      ]
+    ],
+    "obj": [
+      [
+        "Laptop",
+        "1024×1024 · PNG"
+      ],
+      [
+        "Server rack",
+        "1024×1024 · PNG"
+      ],
+      [
+        "Kafka topic diagram",
+        "Editable SVG"
+      ],
+      [
+        "Producer / Consumer icons",
+        "SVG set · 12 icons"
+      ],
+      [
+        "office_photo.jpg",
+        "3840×2160 · JPG"
+      ]
+    ]
+  },
+  "TINT": {
+    "char": "#8B7CF6",
+    "bg": "#4A7BD0",
+    "obj": "#2FB5A6"
+  },
+  "BGS": [
+    {
+      "k": "bg1",
+      "n": "Modern office",
+      "from": "Library · 3840×2160",
+      "lib": "Modern office"
+    },
+    {
+      "k": "bg2",
+      "n": "Office · evening",
+      "from": "Library · 3840×2160",
+      "lib": "Office · evening"
+    }
+  ],
+  "OBJS": [
+    {
+      "k": "o1",
+      "n": "Laptop & desk",
+      "from": "Library · Laptop",
+      "thumb": "PNG",
+      "lib": "Laptop"
+    },
+    {
+      "k": "o2",
+      "n": "App icons ×6",
+      "from": "Library · SVG",
+      "thumb": "SVG"
+    },
+    {
+      "k": "o3",
+      "n": "Server icon",
+      "from": "Mentioned in scene 2",
+      "thumb": "?",
+      "miss": 1
+    },
+    {
+      "k": "o4",
+      "n": "Producer / Consumer icons",
+      "from": "Library · SVG set",
+      "thumb": "SVG",
+      "lib": "Producer / Consumer icons"
+    },
+    {
+      "k": "o5",
+      "n": "Kafka topic diagram",
+      "from": "Generated · editable SVG",
+      "thumb": "SVG",
+      "lib": "Kafka topic diagram"
+    },
+    {
+      "k": "o6",
+      "n": "Message dots",
+      "from": "Generated · animated",
+      "thumb": "SVG"
+    },
+    {
+      "k": "o7",
+      "n": "Speech bubbles",
+      "from": "Text preset",
+      "thumb": "Aa",
+      "c": "#E07A5F"
+    }
+  ],
+  "CAMS": [
+    "Wide shot",
+    "Medium shot",
+    "Slow push-in",
+    "Pan to board",
+    "Close-up · board",
+    "Over-the-shoulder",
+    "Pull back"
+  ],
+  "SC0": [
+    {
+      "no": "01",
+      "title": "Introduction",
+      "dur": 12,
+      "desc": "Alex greets viewers in the office while Mia listens.",
+      "prompt": "Friendly opening in a bright modern office. Alex waves and introduces Apache Kafka; Mia listens at the desk.",
+      "bg": "Modern office",
+      "chars": "Alex, Mia",
+      "objs": "Laptop & desk",
+      "actions": "Alex idle → talk; Mia listen",
+      "cam": "Wide shot",
+      "sfx": "—",
+      "tr": "Fade",
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "board": "#FBFCFE",
+      "boardOp": 0,
+      "ax": 14
+    },
+    {
+      "no": "02",
+      "title": "The problem",
+      "dur": 12,
+      "desc": "Six app icons fire data at one server until it overloads.",
+      "prompt": "Show many applications sending data at once; a single server shakes and turns orange.",
+      "bg": "Modern office",
+      "chars": "Alex, Mia",
+      "objs": "App icons ×6, Server icon",
+      "actions": "Alex points; Mia surprised",
+      "cam": "Slow push-in",
+      "sfx": "Whoosh",
+      "tr": "Cut",
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "board": "#F5A524",
+      "boardOp": 0.8,
+      "ax": 14
+    },
+    {
+      "no": "03",
+      "title": "Kafka architecture",
+      "dur": 12,
+      "desc": "Alex walks to the board; producers, topic partitions and consumers build in.",
+      "prompt": "Alex walks to the board. Animate producers, a topic with three partitions on a broker, and two consumers appearing in order.",
+      "bg": "Office · board wall",
+      "chars": "Alex, Mia",
+      "objs": "Kafka topic diagram, Producer / Consumer icons",
+      "actions": "Alex walk → point; Mia nod",
+      "cam": "Pan to board",
+      "sfx": "Pop",
+      "tr": "Dissolve",
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "board": "#FBFCFE",
+      "boardOp": 1,
+      "ax": 24
+    },
+    {
+      "no": "04",
+      "title": "Message flow",
+      "dur": 14,
+      "desc": "Colored message dots travel through partitions to two consumers.",
+      "prompt": "Close-up on the diagram. Messages move from producers into partitions and out to consumers at different speeds.",
+      "bg": "Office · board wall",
+      "chars": "Alex, Mia",
+      "objs": "Message dots, Kafka topic diagram",
+      "actions": "Alex explains; Mia asks",
+      "cam": "Close-up · board",
+      "sfx": "Ding",
+      "tr": "Zoom",
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "board": "#FBFCFE",
+      "boardOp": 1,
+      "ax": 24
+    },
+    {
+      "no": "05",
+      "title": "Summary",
+      "dur": 10,
+      "desc": "Recap card with three ideas; Alex waves goodbye.",
+      "prompt": "Evening light. A recap card lists producers, topics, consumers. Alex waves; Mia smiles.",
+      "bg": "Office · evening",
+      "chars": "Alex, Mia",
+      "objs": "Speech bubbles",
+      "actions": "Alex wave; Mia smile",
+      "cam": "Pull back",
+      "sfx": "Whoosh",
+      "tr": "Fade",
+      "wall": "#2A3042",
+      "floor": "#4A3A30",
+      "board": "#36CFC0",
+      "boardOp": 0.9,
+      "ax": 14
+    }
+  ],
+  "EXAMPLES": [
+    [
+      "Kafka explainer",
+      "A 60-second explainer for beginner developers: Alex explains how Apache Kafka moves messages from producers through topics to consumers while Mia asks questions. Bright modern office, friendly tone."
+    ],
+    [
+      "Product teaser",
+      "A 30-second product teaser: Mia unveils a new mobile app on a big screen, shows three quick feature highlights with upbeat music and ends on the logo."
+    ],
+    [
+      "Khmer lesson",
+      "A short lesson in Khmer for children: Sophea teaches five fruit names with pictures and finishes with a simple quiz."
+    ],
+    [
+      "Office safety",
+      "A 2-minute office safety tutorial: Teacher Kim walks through fire exits, tidy cables and good posture, then recaps with a checklist."
+    ]
+  ],
+  "TASKS": [
+    "Analyzing script",
+    "Preparing assets",
+    "Removing backgrounds",
+    "Creating scenes",
+    "Generating character animations",
+    "Generating voiceovers",
+    "Synchronizing dialogue",
+    "Creating subtitles",
+    "Building timeline"
+  ],
+  "FAIL_T": 5,
+  "SBST": [
+    "Reading your content",
+    "Splitting into scenes",
+    "Laying out shots and cast",
+    "Writing camera, sound and timing"
+  ],
+  "DURS": {
+    "About 30 seconds": [
+      3,
+      30
+    ],
+    "About 60 seconds": [
+      5,
+      60
+    ],
+    "2–3 minutes": [
+      9,
+      150
+    ],
+    "5+ minutes": [
+      16,
+      300
+    ]
+  },
+  "MODES": [
+    [
+      "Script",
+      "Paste or upload a finished script"
+    ],
+    [
+      "Prompt",
+      "Describe the video; the AI writes the script"
+    ],
+    [
+      "Topic",
+      "Just a topic; the AI does the rest"
+    ]
+  ],
+  "DEMO": {
+    "lines": [
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "Hi! Today we're learning how Apache Kafka works."
+      },
+      {
+        "spk": "Mia",
+        "canon": true,
+        "text": "What exactly is Apache Kafka?"
+      },
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "It's a distributed event streaming platform."
+      },
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "Imagine dozens of apps sending data at once."
+      },
+      {
+        "spk": "Mia",
+        "canon": true,
+        "text": "That sounds like a lot of traffic to manage."
+      },
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "Producers write events into topics."
+      },
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "Brokers store them in ordered partitions."
+      },
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "Consumers read messages at their own pace."
+      },
+      {
+        "spk": "Mia",
+        "canon": true,
+        "text": "So nothing is lost if a consumer is slow?"
+      },
+      {
+        "spk": "Alex",
+        "canon": true,
+        "text": "Exactly — Kafka keeps a durable log."
+      },
+      {
+        "spk": "Mia",
+        "canon": true,
+        "text": "Producers, topics, consumers. Got it!"
+      }
+    ],
+    "dirs": [
+      "[Scene: dozens of app icons send data at once]",
+      "[Scene: Alex walks to the board; topic diagram appears]",
+      "[Scene: messages flow from producers to consumers]"
+    ],
+    "names": [
+      "Alex",
+      "Mia"
+    ],
+    "words": 111,
+    "est": 60
+  }
+}

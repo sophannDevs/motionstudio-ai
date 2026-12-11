@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Character Studio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;family=Noto+Sans+KR:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select,textarea{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0;flex:none}.ib:hover{background:#2A303B;color:#F1F3F5}.ib:disabled{opacity:.4;cursor:not-allowed;background:transparent}
+.btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn:disabled:hover{background:#252A34;color:#E6E9EE}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}.pri:disabled:hover{background:#6C5CE7;color:#fff}
+.dng{color:#FF9EA2;border-color:#5A2A2E}.dng:hover{background:#3A1E1E;color:#FFC2C5}
+.inp{height:28px;width:100%;min-width:0;padding:0 8px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.lbl{font-size:11.5px;color:#8B93A1}.card{border:1px solid #262B35;border-radius:10px;background:#1D2129}
+.chk{background-image:linear-gradient(45deg,#C9CED6 25%,transparent 25%,transparent 75%,#C9CED6 75%),linear-gradient(45deg,#C9CED6 25%,transparent 25%,transparent 75%,#C9CED6 75%);background-size:16px 16px;background-position:0 0,8px 8px;background-color:#F1F3F5}
+.tab{height:46px;padding:0 10px;border:0;background:transparent;cursor:pointer;font-weight:500;white-space:nowrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.sep{width:1px;height:18px;background:#303641;flex:none}
+.tb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #262B35;background:#171A21;flex:none}
+.side{border-left:1px solid #262B35;background:#1D2129;overflow:auto;min-height:0}
+.strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 16px;border-top:1px dashed #363C48;background:#121419;flex:none}
+input[type=range]{accent-color:#7C6CF2;width:100%}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div tabindex="-1" onKeyDown="{{onKey}}" onMouseMove="{{onMove}}" onMouseUp="{{onUp}}" onMouseLeave="{{onUp}}" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif;user-select:none;outline:none">
+<header style="display:flex;align-items:center;gap:12px;padding:0 18px;height:47px;flex:none;border-bottom:1px solid #262B35;background:#14161C">
+<a href="Home.dc.html" title="MotionStudio AI · Home" style="display:flex;align-items:center;gap:8px;color:#F1F3F5"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b>Character Studio</b></a>
+<span title="Current project" style="display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border-radius:12px;border:1px solid #303641;background:#1D2129;font-size:12px;white-space:nowrap;min-width:0;overflow:hidden"><span style="color:#C5CAD3;overflow:hidden;text-overflow:ellipsis">How Apache Kafka Works</span><span style="display:inline-flex;align-items:center;gap:3px;color:#8B93A1"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;color:#5BD38A"><path d="M5 12l5 5L20 7"></path></svg>Saved locally</span></span>
+<div style="flex:1"></div>
+<span class="pill" title="AI results on this screen (cutout, pose detection, auto-rig, voice preview) are simulated in this prototype" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524">Simulated</span>
+<a href="Main.dc.html" class="btn"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M15 6l-6 6 6 6"></path></svg>Back to editor</a>
+</header>
+<dc-import name="WorkflowBar" step="3" hint-size="100%,40px"></dc-import>
+<div style="flex:1;min-height:0;display:flex">
+<aside aria-label="Characters" style="width:232px;flex:none;border-right:1px solid #262B35;background:#14161C;padding:12px 10px;display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px"><b>Characters <span class="lbl" style="font-weight:400">· {{castN}}</span></b><button class="btn" ref="{{setNewBtn}}" onClick="{{openNew}}" style="height:24px">+ New</button></div>
+<sc-for list="{{chars}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid {{c.bd}};background:{{c.bg}};cursor:pointer;text-align:left;color:#F1F3F5;flex:none">
+<span style="width:36px;height:36px;border-radius:8px;background:{{c.tint}};position:relative;overflow:hidden;flex:none">
+<sc-if value="{{c.img}}"><img src="{{c.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></sc-if>
+<sc-if value="{{c.noImg}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:30%;top:14%;width:40%;aspect-ratio:1;border-radius:{{c.headR}};background:{{c.skin}}"></span><span style="position:absolute;left:29%;top:10%;width:42%;height:12%;border-radius:6px 6px 2px 2px;background:{{c.hair}}"></span><span style="position:absolute;left:20%;right:20%;top:56%;bottom:-10%;border-radius:8px 8px 0 0;background:{{c.shirt}}"></span></sc-if>
+</span>
+<span style="min-width:0;flex:1"><b style="display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.n}}</b><span style="display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap"><span style="font-size:10.5px;padding:0 6px;border-radius:8px;border:1px solid {{c.tc}};color:{{c.tc}}">{{c.type}}</span><span style="font-size:10.5px;color:{{c.sc}}">{{c.st}}</span></span></span>
+</button></sc-for>
+<p class="lbl" style="margin:4px 4px 0">Narrator is voice-only. Manage it in <a href="Voice.dc.html">Voice Studio</a>.</p>
+<div style="flex:1"></div>
+<div class="card" style="padding:10px;font-size:11.5px;color:#A0A7B4;line-height:1.5"><b style="color:#F1F3F5;display:block;margin-bottom:4px">Character types</b><span style="color:#C9CED6">Static</span> — one image; move, scale, rotate.<br><span style="color:#F5A524">Sprite</span> — swap poses and mouth images.<br><span style="color:#36CFC0">Rigged</span> — bones, IK, expressions, lip sync.</div>
+</aside>
+
+<main style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">
+<div style="display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #262B35;background:#14161C;flex-wrap:wrap;flex:none">
+<b style="font-size:14px;white-space:nowrap">{{cur.n}}</b><span style="font-size:10.5px;padding:0 6px;border-radius:8px;border:1px solid {{cur.tc}};color:{{cur.tc}};white-space:nowrap">{{cur.type}}</span><span class="pill" style="border:1px solid {{cur.rbd}};color:{{cur.rc}}">{{cur.rg}} {{cur.rl}}</span>
+<nav role="tablist" aria-label="Character sections" style="display:flex;gap:2px;overflow-x:auto;margin-left:4px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="8"><button role="tab" class="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.line}}">{{t.n}}</button></sc-for></nav>
+</div>
+
+<sc-if value="{{tOverview}}" hint-placeholder-val="{{ true }}">
+<section role="tabpanel" aria-label="Overview" style="flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start;align-items:flex-start">
+<div class="card" style="flex:2 1 520px;padding:16px;display:flex;gap:16px;flex-wrap:wrap">
+<div style="display:flex;gap:10px">
+<div><div class="lbl" style="margin-bottom:4px">Original image</div><div style="width:120px;height:170px;border-radius:8px;overflow:hidden;background:{{ov.wall}};position:relative">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="Original image of {{cur.n}}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{cur.noImg}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:8%;top:8%;width:44%;height:52%;background:#A9D1EE;border:3px solid #39404D"></span><span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:{{ov.floor}}"></span><svg viewBox="0 0 60 140" style="position:absolute;left:18%;bottom:4%;height:86%;overflow:visible" role="img" aria-label="Original image of {{cur.n}}"><use href="#figO"></use></svg></sc-if>
+</div></div>
+<div><div class="lbl" style="margin-bottom:4px">Transparent cutout</div><div class="chk" style="width:120px;height:170px;border-radius:8px;position:relative;overflow:hidden">
+<sc-if value="{{ov.cutFig}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 140" style="position:absolute;left:18%;bottom:4%;height:86%;overflow:visible" role="img" aria-label="Cutout of {{cur.n}}"><use href="#figO"></use></svg></sc-if>
+<sc-if value="{{ov.cutImg}}"><img src="{{cur.img}}" alt="Cutout of {{cur.n}}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{ov.cutBadge}}"><span style="position:absolute;left:6px;right:6px;bottom:6px;padding:2px 6px;border-radius:4px;background:rgba(17,19,24,.85);color:#F5B84A;font-size:11px;text-align:center">! {{ov.cutBadge}}</span></sc-if>
+<sc-if value="{{ov.cutNote}}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:rgba(17,19,24,.86);color:#C5CAD3;font-size:11.5px">{{ov.cutNote}}</div></sc-if>
+</div></div>
+</div>
+<div style="flex:1;min-width:240px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 10px;align-items:center;align-content:start">
+<label class="lbl" for="c-name">Name</label><input id="c-name" class="inp" value="{{ov.name}}" onChange="{{ov.setName}}">
+<span class="lbl">Type</span><span style="color:{{cur.tc}}">{{ov.typeLong}}</span>
+<label class="lbl" for="c-desc">Description</label><input id="c-desc" class="inp" value="{{ov.desc}}" onChange="{{ov.setDesc}}" placeholder="What is this character for?">
+<span class="lbl">Voice profile</span><span><button onClick="{{ov.goVoice}}" style="border:0;background:none;padding:0;color:#9D91F7;cursor:pointer;text-align:left">{{ov.voice}}</button></span>
+<span class="lbl">Rigging</span><span style="color:{{ov.rigC}}">{{ov.rigTxt}}</span>
+<label class="lbl" for="c-scope">Library</label><select id="c-scope" class="inp" value="{{ov.scope}}" onChange="{{ov.setScope}}"><option>This project</option><option>Global library</option></select>
+<span class="lbl">Used in</span><span>{{ov.usedIn}}</span>
+<span class="lbl">Source file</span><span style="word-break:break-all">{{ov.file}} <span class="lbl">· {{ov.dims}}</span></span>
+</div>
+<div style="flex-basis:100%;display:flex;gap:8px;align-items:center;border-top:1px solid #262B35;padding-top:12px;flex-wrap:wrap">
+<button class="btn" onClick="{{ov.dup}}"><svg class="i" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg>Duplicate</button>
+<button class="btn dng" onClick="{{ov.del}}"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>Delete</button>
+<span class="lbl">{{ov.scopeNote}}</span>
+</div>
+</div>
+<div class="card" style="flex:1 1 300px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<b>Ready for animation?</b>
+<div role="status" style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid {{ov.rd.bd}};background:{{ov.rd.bg}}"><b aria-hidden="true" style="color:{{ov.rd.c}};font-size:15px;line-height:1.25">{{ov.rd.g}}</b><div><b style="color:{{ov.rd.c}}">{{ov.rd.t}}</b><div style="color:#C5CAD3;font-size:12px;margin-top:2px">{{ov.rd.d}}</div></div></div>
+<sc-if value="{{ov.inScene}}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="pill" style="border:1px solid #24452F;color:#7EE2A8">✓ In {{ov.inScene}}</span><a href="Main.dc.html" class="btn">Open in editor</a></div></sc-if>
+<sc-if value="{{ov.notInScene}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn pri" onClick="{{ov.addScene}}"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add to current scene</button><span class="lbl">Scene 3 · Kafka architecture</span></div></sc-if>
+<div class="lbl">Project cast: {{ov.castTxt}}</div>
+<sc-if value="{{ov.ready}}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #262B35;padding-top:10px"><span class="lbl" style="flex:1;min-width:140px">Cast prepared? Continue with the workflow.</span><a href="AIStudio.dc.html" class="btn">Next: Animation prompt<svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M9 6l6 6-6 6"></path></svg></a></div></sc-if>
+</div>
+<div class="card" style="flex:1 1 300px;padding:16px">
+<b>Assets for this character</b>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+<sc-for list="{{ov.stats}}" as="st" hint-placeholder-count="4"><button onClick="{{st.go}}" style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;border:1px solid #262B35;background:#171A21;cursor:pointer;color:#F1F3F5;text-align:left"><span>{{st.n}}</span><b>{{st.v}}</b></button></sc-for>
+</div>
+</div>
+<div class="card" style="flex:1 1 100%;padding:16px">
+<b>Prepare this character</b><span class="lbl"> · each step stays editable · {{ov.prepSum}}</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px">
+<sc-for list="{{ov.steps}}" as="p" hint-placeholder-count="5"><button onClick="{{p.go}}" style="text-align:left;padding:12px;border-radius:8px;border:1px solid {{p.bd}};background:#171A21;cursor:pointer;color:#F1F3F5"><span style="font-size:11px;color:{{p.c}}">{{p.g}} {{p.state}}</span><b style="display:block;margin-top:2px">{{p.n}}</b><span class="lbl">{{p.d}}</span></button></sc-for>
+</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{tCutout}}">
+<section role="tabpanel" aria-label="Appearance and cutout" style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div class="tb">
+<button class="btn" onClick="{{ct.autoDetect}}"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z"></path></svg>Auto-detect subject</button>
+<span class="sep"></span>
+<sc-for list="{{ct.tools}}" as="b" hint-placeholder-count="3"><button class="btn" onClick="{{b.pick}}" aria-pressed="{{b.on}}" title="{{b.tip}}" style="background:{{b.bg}}">{{b.n}}</button></sc-for>
+<label class="lbl" for="bs" style="margin-left:4px">Size</label><input id="bs" type="range" min="4" max="80" value="{{ct.brush}}" onChange="{{ct.setBrush}}" style="width:80px"><span class="lbl" style="width:34px">{{ct.brush}}px</span>
+<button class="btn" onClick="{{ct.tgMask}}" aria-pressed="{{ct.showMask}}" title="Tint erased areas red and restored areas green" style="background:{{ct.maskBg}}">Mask overlay</button>
+<div style="flex:1"></div>
+<span class="lbl">{{ct.editsTxt}}</span>
+<button class="ib" onClick="{{ct.undo}}" disabled="{{ct.undoDis}}" aria-label="Undo brush stroke" title="Undo stroke (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4"></path></svg></button>
+<button class="ib" onClick="{{ct.redo}}" disabled="{{ct.redoDis}}" aria-label="Redo brush stroke" title="Redo stroke (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h4"></path></svg></button>
+<button class="btn" onClick="{{ct.reset}}" title="Clear brush edits and restore default edge settings">Reset edits</button>
+</div>
+<div style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;background:#14161C">
+<div ref="{{ct.setVp}}" onMouseDown="{{ct.vpDown}}" onMouseMove="{{ct.vpMove}}" onMouseLeave="{{ct.vpLeave}}" style="flex:1;min-height:0;position:relative;overflow:hidden;container-type:size;cursor:{{ct.cursorCss}}">
+<div ref="{{ct.setCnv}}" style="position:absolute;left:50%;top:50%;width:min(calc(100cqw - 32px), calc((100cqh - 32px) * 1.3333));aspect-ratio:4/3;border-radius:8px;overflow:hidden;transform:translate(-50%,-50%) translate({{ct.panX}}px,{{ct.panY}}px) scale({{ct.zoom}});transform-origin:50% 50%;box-shadow:0 0 0 1px #262B35">
+<div style="position:absolute;inset:0;background:{{ct.wall}}">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="Original image of {{cur.n}}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{cur.noImg}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:6%;top:8%;width:34%;height:52%;background:#A9D1EE;border:5px solid #39404D"></span><span style="position:absolute;left:6%;top:33%;width:34%;height:4px;background:#39404D"></span><span style="position:absolute;right:6%;top:10%;width:24%;height:4px;background:#6B5240"></span><span style="position:absolute;right:8%;top:3%;width:4%;height:7%;background:#7C6CF2"></span><span style="position:absolute;right:14%;top:2%;width:4%;height:8%;background:#36A3A0"></span><span style="position:absolute;left:0;right:0;bottom:0;height:20%;background:{{ct.floor}}"></span><span style="position:absolute;right:6%;bottom:16%;width:8%;height:16%;background:#3E8E6A;border-radius:40% 40% 0 0"></span><svg viewBox="0 0 60 140" style="position:absolute;left:38%;top:9%;width:28.29%;height:88%;overflow:visible" role="img" aria-label="Original image of {{cur.n}}"><use href="#figO"></use></svg></sc-if>
+</div>
+<sc-if value="{{ct.showAfter}}" hint-placeholder-val="{{ true }}"><div class="{{ct.afterCls}}" style="position:absolute;inset:0;clip-path:inset(0 0 0 {{ct.split}}%);background-color:{{ct.afterBg}}">
+<svg viewBox="0 0 100 75" style="position:absolute;inset:0;width:100%;height:100%;filter:{{ct.edgeFilter}}" role="img" aria-label="Processed cutout"><defs><mask id="cutmask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="75"><rect width="100" height="75" fill="#fff"></rect><path d="{{ct.missD}}" fill="#000"></path>
+<path d="{{ct.mk.m0.d}}" fill="none" stroke="{{ct.mk.m0.c}}" stroke-width="{{ct.mk.m0.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m1.d}}" fill="none" stroke="{{ct.mk.m1.c}}" stroke-width="{{ct.mk.m1.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m2.d}}" fill="none" stroke="{{ct.mk.m2.c}}" stroke-width="{{ct.mk.m2.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m3.d}}" fill="none" stroke="{{ct.mk.m3.c}}" stroke-width="{{ct.mk.m3.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m4.d}}" fill="none" stroke="{{ct.mk.m4.c}}" stroke-width="{{ct.mk.m4.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m5.d}}" fill="none" stroke="{{ct.mk.m5.c}}" stroke-width="{{ct.mk.m5.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m6.d}}" fill="none" stroke="{{ct.mk.m6.c}}" stroke-width="{{ct.mk.m6.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m7.d}}" fill="none" stroke="{{ct.mk.m7.c}}" stroke-width="{{ct.mk.m7.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m8.d}}" fill="none" stroke="{{ct.mk.m8.c}}" stroke-width="{{ct.mk.m8.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m9.d}}" fill="none" stroke="{{ct.mk.m9.c}}" stroke-width="{{ct.mk.m9.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m10.d}}" fill="none" stroke="{{ct.mk.m10.c}}" stroke-width="{{ct.mk.m10.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m11.d}}" fill="none" stroke="{{ct.mk.m11.c}}" stroke-width="{{ct.mk.m11.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m12.d}}" fill="none" stroke="{{ct.mk.m12.c}}" stroke-width="{{ct.mk.m12.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m13.d}}" fill="none" stroke="{{ct.mk.m13.c}}" stroke-width="{{ct.mk.m13.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m14.d}}" fill="none" stroke="{{ct.mk.m14.c}}" stroke-width="{{ct.mk.m14.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m15.d}}" fill="none" stroke="{{ct.mk.m15.c}}" stroke-width="{{ct.mk.m15.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m16.d}}" fill="none" stroke="{{ct.mk.m16.c}}" stroke-width="{{ct.mk.m16.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m17.d}}" fill="none" stroke="{{ct.mk.m17.c}}" stroke-width="{{ct.mk.m17.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m18.d}}" fill="none" stroke="{{ct.mk.m18.c}}" stroke-width="{{ct.mk.m18.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m19.d}}" fill="none" stroke="{{ct.mk.m19.c}}" stroke-width="{{ct.mk.m19.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m20.d}}" fill="none" stroke="{{ct.mk.m20.c}}" stroke-width="{{ct.mk.m20.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m21.d}}" fill="none" stroke="{{ct.mk.m21.c}}" stroke-width="{{ct.mk.m21.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m22.d}}" fill="none" stroke="{{ct.mk.m22.c}}" stroke-width="{{ct.mk.m22.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{ct.mk.m23.d}}" fill="none" stroke="{{ct.mk.m23.c}}" stroke-width="{{ct.mk.m23.w}}" stroke-linecap="round" stroke-linejoin="round"></path>
+</mask></defs>
+<g mask="url(#cutmask)"><svg x="38" y="6.75" width="28.29" height="66" viewBox="0 0 60 140" overflow="visible" opacity="{{ct.figOp}}"><use href="#figO"></use></svg><image href="{{ct.imgHref}}" x="0" y="0" width="100" height="75" preserveAspectRatio="xMidYMid meet" opacity="{{ct.imgOp}}"></image><path d="{{ct.leakA}}" fill="{{ct.wall}}" opacity=".95"></path><path d="{{ct.leakB}}" fill="{{ct.floor}}" opacity=".95"></path></g>
+</svg>
+<sc-for list="{{ct.tint}}" as="tn" hint-placeholder-count="2"><svg viewBox="0 0 100 75" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:{{ct.maskOp}}" aria-hidden="true"><path d="{{tn.d}}" fill="none" stroke="{{tn.c}}" stroke-width="{{tn.w}}" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-for>
+</div>
+<div style="position:absolute;top:0;bottom:0;left:{{ct.split}}%;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)"><button role="slider" aria-label="Before and after comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ct.splitR}}" onMouseDown="{{ct.grabSplit}}" onKeyDown="{{ct.splitKey}}" title="Drag or use arrow keys" style="position:absolute;top:50%;left:-13px;width:28px;height:28px;margin-top:-14px;padding:0;border:0;border-radius:50%;background:#fff;color:#111318;display:flex;align-items:center;justify-content:center;cursor:ew-resize;box-shadow:0 2px 8px rgba(0,0,0,.4)"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"></path></svg></button></div>
+<span style="position:absolute;left:8px;top:8px;font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(17,19,24,.8)">Original</span><span style="position:absolute;right:8px;top:8px;font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(17,19,24,.8)">Processed</span>
+</sc-if>
+<sc-if value="{{ct.detect}}"><div style="position:absolute;left:35%;top:5%;width:35%;height:93%;border:2px dashed #36CFC0;border-radius:4px;pointer-events:none"><span style="position:absolute;left:4px;top:4px;font-size:11px;padding:1px 6px;border-radius:4px;background:#36CFC0;color:#0F1A19;font-weight:600;white-space:nowrap">Person · 0.98</span></div></sc-if>
+<sc-if value="{{ct.boxSet}}"><div style="position:absolute;left:35%;top:5%;width:35%;height:93%;border:1.5px solid rgba(54,207,192,.75);border-radius:4px;pointer-events:none"><span style="position:absolute;left:4px;top:4px;font-size:10.5px;padding:1px 6px;border-radius:4px;background:rgba(17,19,24,.8);color:#7FE3D8;white-space:nowrap">Subject area</span></div></sc-if>
+<sc-if value="{{ct.isRun}}"><div onMouseDown="{{stop}}" style="position:absolute;inset:0;background:rgba(17,19,24,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><span style="width:26px;height:26px;border:3px solid #36CFC0;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span><b>Removing background… {{ct.prog}}%</b><span style="color:#C9CED6;font-size:12px">U²-Net · on {{ct.dev}} (simulated)</span></div></sc-if>
+<sc-if value="{{ct.isFail}}"><div onMouseDown="{{stop}}" style="position:absolute;inset:0;background:rgba(17,19,24,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px"><b style="color:#FF9EA2">× Couldn’t separate the subject</b><span style="color:#C9CED6;max-width:360px">{{ct.failMsg}}</span><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn pri" onClick="{{ct.retryAlt}}">{{ct.retryLbl}}</button><a href="Models.dc.html" class="btn">Open Task center</a></div></div></sc-if>
+<sc-if value="{{ct.isQueue}}"><div onMouseDown="{{stop}}" style="position:absolute;inset:0;background:rgba(17,19,24,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px"><b style="color:#B9B0FA">… Queued · waiting for a free GPU slot</b><span style="color:#C9CED6;max-width:380px">Background removal for {{cur.n}} (U²-Net) starts when a GPU slot frees up. 2 of 2 are in use.</span><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn pri" onClick="{{ct.runCpu}}">Run now on CPU</button><a href="Models.dc.html" class="btn">Open Task center</a></div></div></sc-if>
+<sc-if value="{{ct.isIdle}}"><div onMouseDown="{{stop}}" style="position:absolute;inset:0;background:rgba(17,19,24,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px"><b>○ Not processed yet</b><span style="color:#C9CED6">Remove the background to get a transparent cutout of {{cur.n}}.</span><button class="btn pri" onClick="{{ct.run}}">Remove background</button></div></sc-if>
+</div>
+<sc-if value="{{ct.detect}}"><div role="group" aria-label="Detected subject" onMouseDown="{{stop}}" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:8px;background:#252A34;border:1px solid #363C48;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:5;white-space:nowrap"><span style="font-size:12px">Subject found: person · confidence 0.98 (simulated)</span><button class="btn pri" onClick="{{ct.useBox}}" style="height:24px">Use</button><button class="btn" onClick="{{ct.dismiss}}" style="height:24px">Dismiss</button></div></sc-if>
+<sc-if value="{{ct.cur}}"><span style="position:absolute;left:{{ct.cur.x}}px;top:{{ct.cur.y}}px;width:{{ct.cur.s}}px;height:{{ct.cur.s}}px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid {{ct.cur.c}};box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none"></span></sc-if>
+</div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 12px;border-top:1px solid #262B35;flex:none">
+<span class="lbl">Preview on</span><sc-for list="{{ct.bgs}}" as="b" hint-placeholder-count="5"><button onClick="{{b.pick}}" aria-pressed="{{b.on}}" aria-label="Preview background {{b.n}}" title="{{b.n}}" class="{{b.cls}}" style="width:24px;height:24px;border-radius:5px;background-color:{{b.c}};border:2px solid {{b.ring}};cursor:pointer;padding:0"></button></sc-for>
+<span class="sep" style="margin:0 6px"></span>
+<span class="lbl">Zoom</span><button class="ib" onClick="{{ct.zoomOut}}" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"></path></svg></button><span class="lbl" style="width:40px;text-align:center">{{ct.zoomPct}}%</span><button class="ib" onClick="{{ct.zoomIn}}" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><button class="btn" onClick="{{ct.fit}}" style="height:24px" title="Fit the image and reset pan">Fit</button>
+<span class="sep" style="margin:0 6px"></span>
+<span class="lbl"><span style="color:#FF9EA2">■</span> erased · <span style="color:#7EE2A8">■</span> restored</span>
+</div>
+</div>
+<div class="side" style="width:300px;flex:none;padding:14px;display:flex;flex-direction:column;gap:12px">
+<div><b style="word-break:break-all">Cutout · {{ct.file}}</b><div class="lbl">{{ct.dims}}</div></div>
+<div role="status" style="display:flex;gap:8px;padding:9px 10px;border-radius:8px;border:1px solid {{ct.st.bd}};background:{{ct.st.bg}};font-size:12px"><b aria-hidden="true" style="color:{{ct.st.c}}">{{ct.st.g}}</b><div><b style="color:{{ct.st.c}}">{{ct.st.t}}</b><div style="color:#C9CED6;margin-top:2px">{{ct.st.m}}</div><div style="margin-top:4px;color:{{ct.savedC}}">{{ct.savedTxt}}</div></div></div>
+<sc-if value="{{ct.stale}}"><div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid #5A4520;background:#211C12;color:#F5B84A;font-size:12px"><b style="flex:1">! Settings changed · Re-run</b><button class="btn" onClick="{{ct.run}}" style="height:24px">Re-run</button></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label class="lbl" for="cut-model">Model</label>
+<select id="cut-model" class="inp" value="{{ct.model}}" onChange="{{ct.setModel}}"><option value="u2">U²-Net · rembg (local)</option><option value="sam" disabled>SAM 2 · base+ (not installed)</option><option value="bir" disabled>BiRefNet (download failed)</option></select>
+<div style="display:flex;justify-content:space-between;gap:8px"><span class="lbl">SAM 2 and BiRefNet aren’t installed.</span><a href="Models.dc.html" style="font-size:12px;white-space:nowrap">Install in AI Models</a></div>
+<label class="lbl" for="cut-dev">Run on</label>
+<select id="cut-dev" class="inp" value="{{ct.dev}}" onChange="{{ct.setDev}}"><option value="GPU">GPU · RTX 4060 Laptop</option><option value="CPU">CPU · slower</option></select>
+</div>
+<div style="display:grid;grid-template-columns:90px 1fr 38px;gap:8px;align-items:center">
+<label class="lbl" for="er">Edge refine</label><input id="er" type="range" min="0" max="10" value="{{ct.edge}}" onChange="{{ct.setEdge}}"><span>{{ct.edge}}</span>
+<label class="lbl" for="fe">Feather</label><input id="fe" type="range" min="0" max="20" value="{{ct.feather}}" onChange="{{ct.setFeather}}"><span>{{ct.feather}}px</span>
+<label class="lbl" for="th">Threshold</label><input id="th" type="range" min="0" max="100" value="{{ct.thresh}}" onChange="{{ct.setThresh}}"><span>{{ct.thresh}}</span>
+</div>
+<span class="lbl">Matte edge preview: {{ct.matte}}</span>
+<sc-if value="{{ct.boxSet}}"><span class="lbl" style="color:#7FE3D8">✓ Subject area set from Auto-detect</span></sc-if>
+<span class="lbl">{{ct.saveHint}}</span>
+<span class="lbl">Shortcuts: E erase · R restore · H pan · [ ] brush size · Ctrl+Z undo · Ctrl+Shift+Z redo.</span>
+<span class="lbl">Processing is simulated in this prototype. In the app U²-Net runs locally.</span>
+<div style="position:sticky;bottom:-14px;margin:auto -14px -14px;padding:10px 14px 14px;background:#1D2129;border-top:1px solid #303641;display:flex;flex-direction:column;gap:8px">
+<button class="btn pri" onClick="{{ct.run}}" disabled="{{ct.runDis}}" style="justify-content:center;height:32px">{{ct.runLbl}}</button>
+<sc-if value="{{ct.confirm}}"><div role="alertdialog" aria-label="Save a low-quality cutout?" style="padding:10px;border-radius:8px;border:1px solid #5A4520;background:#211C12;font-size:12px;display:flex;flex-direction:column;gap:8px"><b style="color:#F5B84A">! Save a low-quality cutout?</b><span style="color:#C9CED6">Leaks behind the head and between the feet will show in scenes, and the raised hand is clipped.</span><div style="display:flex;gap:6px"><button class="btn pri" onClick="{{ct.apply}}" style="height:24px">Save anyway</button><button class="btn" onClick="{{ct.keepEditing}}" style="height:24px">Keep editing</button></div></div></sc-if>
+<button class="btn" onClick="{{ct.apply}}" disabled="{{ct.saveDis}}" style="justify-content:center">{{ct.saveLbl}}</button>
+<button class="btn" onClick="{{ct.exportPng}}" disabled="{{ct.expDis}}" style="justify-content:center">Export transparent PNG</button>
+</div>
+</div>
+</div>
+<div class="strip" role="group" aria-label="Prototype states"><span class="lbl"><b style="color:#C5CAD3">Prototype states</b> · demo only, not part of the app:</span><sc-for list="{{ct.demo}}" as="d" hint-placeholder-count="6"><button class="btn" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="height:24px;background:{{d.bg}}">{{d.n}}</button></sc-for></div>
+</section>
+</sc-if>
+
+<sc-if value="{{tParts}}">
+<section role="tabpanel" aria-label="Body parts" style="flex:1;min-height:0;display:flex">
+<sc-if value="{{pt.on}}" hint-placeholder-val="{{ true }}">
+<div style="width:340px;flex:none;border-right:1px solid #262B35;overflow:auto;padding:12px;min-height:0">
+<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:12px">Layers · front to back</b><span class="lbl">{{pt.countTxt}}</span></div>
+<div role="list" aria-label="Body parts, front to back" style="display:flex;flex-direction:column;gap:3px;margin-top:8px">
+<sc-for list="{{pt.rows}}" as="r" hint-placeholder-count="13"><div role="listitem" style="display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:6px;border:1px solid {{r.bd}};background:{{r.bg}}">
+<button class="ib" onClick="{{r.tgVis}}" aria-pressed="{{r.hiddenP}}" aria-label="{{r.visLbl}}" title="{{r.visLbl}}" style="width:26px;height:26px;color:{{r.eyeC}}"><svg class="i" viewBox="0 0 24 24"><path d="{{r.eye}}"></path></svg></button>
+<button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:26px;border:0;border-radius:4px;background:transparent;color:#E6E9EE;cursor:pointer;text-align:left;font-size:12px;padding:0 4px"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.n}}</span><span style="color:{{r.stC}};font-size:11px;white-space:nowrap">{{r.stG}} {{r.stT}}</span></button>
+<button class="ib" onClick="{{r.up}}" disabled="{{r.upDis}}" aria-label="Move {{r.n}} forward" title="Move forward" style="width:24px;height:26px"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"></path></svg></button>
+<button class="ib" onClick="{{r.down}}" disabled="{{r.downDis}}" aria-label="Move {{r.n}} backward" title="Move backward" style="width:24px;height:26px"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div></sc-for>
+</div>
+<p class="lbl" style="margin:10px 2px 0">The eye only hides a layer while you inspect it here. The stacking order is saved with the character and used in every scene.</p>
+</div>
+<div style="flex:1;min-width:0;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center;background:#14161C">
+<div class="chk" style="position:relative;height:calc(100cqh - 40px);aspect-ratio:60/140;border-radius:8px;overflow:hidden">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<svg viewBox="0 0 60 140" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" role="img" aria-label="Body-part layers of {{cur.n}}"><g opacity="{{pt.figOp}}"><use href="{{pt.u.u0.h}}" opacity="{{pt.u.u0.op}}"></use><use href="{{pt.u.u1.h}}" opacity="{{pt.u.u1.op}}"></use><use href="{{pt.u.u2.h}}" opacity="{{pt.u.u2.op}}"></use><use href="{{pt.u.u3.h}}" opacity="{{pt.u.u3.op}}"></use><use href="{{pt.u.u4.h}}" opacity="{{pt.u.u4.op}}"></use><use href="{{pt.u.u5.h}}" opacity="{{pt.u.u5.op}}"></use><use href="{{pt.u.u6.h}}" opacity="{{pt.u.u6.op}}"></use><use href="{{pt.u.u7.h}}" opacity="{{pt.u.u7.op}}"></use><use href="{{pt.u.u8.h}}" opacity="{{pt.u.u8.op}}"></use><use href="{{pt.u.u9.h}}" opacity="{{pt.u.u9.op}}"></use><use href="{{pt.u.u10.h}}" opacity="{{pt.u.u10.op}}"></use><use href="{{pt.u.u11.h}}" opacity="{{pt.u.u11.op}}"></use><use href="{{pt.u.u12.h}}" opacity="{{pt.u.u12.op}}"></use></g></svg>
+<sc-for list="{{pt.boxes}}" as="bx" hint-placeholder-count="2"><span style="position:absolute;left:{{bx.x}}%;top:{{bx.y}}%;width:{{bx.w}}%;height:{{bx.h}}%;border:1.5px dashed #F5A524;border-radius:3px;pointer-events:none"></span></sc-for>
+<sc-if value="{{pt.piv}}"><span title="Pivot" style="position:absolute;left:{{pt.piv.x}}%;top:{{pt.piv.y}}%;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #36CFC0;background:rgba(17,19,24,.5);pointer-events:none"></span></sc-if>
+</div>
+</div>
+<div class="side" style="width:270px;flex:none;padding:14px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{pt.selOn}}"><div style="display:flex;flex-direction:column;gap:10px">
+<b>{{pt.selName}}</b><span style="font-size:12px;color:{{pt.selStC}}">{{pt.selSt}}</span>
+<div style="display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center">
+<label class="lbl" for="p-piv">Pivot</label><select id="p-piv" class="inp" value="{{pt.pivName}}" onChange="{{pt.setPiv}}"><option>Head</option><option>Neck</option><option>Chest</option><option>Hip</option><option>Left shoulder</option><option>Left elbow</option><option>Left hand</option><option>Right shoulder</option><option>Right elbow</option><option>Right hand</option><option>Left hip</option><option>Left knee</option><option>Left foot</option><option>Right hip</option><option>Right knee</option><option>Right foot</option></select>
+<span class="lbl">Layer</span><span>{{pt.layerTxt}}</span>
+</div>
+<sc-if value="{{pt.canSplit}}"><button class="btn" onClick="{{pt.split}}">Split hair from head (simulated)</button></sc-if>
+<span class="lbl">The pivot (teal ring) is the point this part rotates around.</span>
+</div></sc-if>
+<sc-if value="{{pt.selOff}}" hint-placeholder-val="{{ true }}"><span class="lbl">Select a part to see its outline, pivot and layer position.</span></sc-if>
+<div style="border-top:1px solid #303641;padding-top:10px;display:flex;flex-direction:column;gap:6px"><b style="font-size:12px">Segmentation</b><span class="lbl">{{pt.segTxt}}</span><button class="btn" onClick="{{pt.goRig}}" style="align-self:flex-start">Open Rigging</button></div>
+</div>
+</sc-if>
+<sc-if value="{{pt.off}}"><div style="flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px"><div class="card" style="max-width:520px;padding:22px"><b style="font-size:15px">{{pt.offT}}</b><p style="color:#C5CAD3;margin:6px 0 14px">{{pt.offD}}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" onClick="{{pt.goRig}}">{{pt.offA}}</button><button class="btn" onClick="{{pt.goLip}}">Open Lip Sync</button></div></div></div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{tRig}}">
+<section role="tabpanel" aria-label="{{rg.panelLbl}}" style="flex:1;min-height:0;display:flex;flex-direction:column">
+<sc-if value="{{rg.isRig}}" hint-placeholder-val="{{ true }}">
+<div class="tb">
+<sc-if value="{{rg.ok}}" hint-placeholder-val="{{ true }}">
+<button class="btn pri" onClick="{{rg.autoRig}}">Auto-rig</button><button class="btn" onClick="{{rg.detectPose}}" title="Find body landmarks with MediaPipe Pose (simulated)">Detect pose</button><button class="btn" onClick="{{rg.tgSeg}}" aria-pressed="{{rg.seg}}" title="Outline the body parts found by segmentation" style="background:{{rg.segBg}}">Segmentation</button>
+<span class="sep"></span>
+<button class="btn" onClick="{{rg.addBone}}" title="Add a child bone to the selected joint">+ Child bone</button><button class="btn" onClick="{{rg.delBone}}" title="Delete the selected bone (Delete key on a joint)">Delete bone</button>
+<div style="flex:1"></div>
+<span class="lbl">Mode</span><sc-for list="{{rg.modes}}" as="m" hint-placeholder-count="2"><button class="btn" onClick="{{m.pick}}" aria-pressed="{{m.on}}" title="{{m.tip}}" style="height:24px;background:{{m.bg}}">{{m.n}}</button></sc-for>
+<span class="sep"></span>
+<button class="ib" onClick="{{rg.zoomOut}}" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"></path></svg></button><span class="lbl" style="width:36px;text-align:center">{{rg.zoomPct}}%</span><button class="ib" onClick="{{rg.zoomIn}}" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><button class="btn" onClick="{{rg.fit}}" style="height:24px">Fit</button>
+<button class="btn" onClick="{{rg.testAnim}}" aria-pressed="{{rg.test}}" title="Play a short wave on the rig, within its rotation limits" style="border-color:#2C6E68;color:#7FE3D8">{{rg.testLbl}}</button>
+</sc-if>
+<sc-if value="{{rg.notOk}}"><span class="lbl">{{rg.notOkMsg}}</span></sc-if>
+</div>
+<div style="flex:1;min-height:0;display:flex">
+<sc-if value="{{rg.ok}}" hint-placeholder-val="{{ true }}"><div style="width:200px;flex:none;border-right:1px solid #262B35;padding:12px;overflow:auto;min-height:0">
+<b style="font-size:12px">Bone hierarchy</b><span class="lbl"> · {{rg.boneN}} bones</span>
+<div style="margin-top:6px;display:flex;flex-direction:column;gap:1px">
+<sc-for list="{{rg.tree}}" as="bt" hint-placeholder-count="16"><button onClick="{{bt.pick}}" aria-pressed="{{bt.on}}" style="display:flex;align-items:center;gap:6px;min-height:24px;padding:0 6px 0 {{bt.pad}}px;border:0;border-radius:4px;background:{{bt.bg}};color:{{bt.fg}};cursor:pointer;font-size:12px;text-align:left"><span style="width:6px;height:6px;border-radius:50%;background:{{bt.c}};flex:none"></span>{{bt.n}}</button></sc-for>
+</div>
+</div></sc-if>
+<div style="flex:1;min-width:0;position:relative;overflow:auto;container-type:size;background:#14161C">
+<div style="min-height:100%;min-width:100%;width:max-content;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px">
+<sc-if value="{{rg.banner}}"><div role="status" style="width:520px;max-width:100%;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid {{rg.banner.bd}};background:{{rg.banner.bg}}"><b aria-hidden="true" style="color:{{rg.banner.c}};font-size:16px;line-height:1.2">{{rg.banner.g}}</b><div style="flex:1;min-width:0"><b style="color:{{rg.banner.c}}">{{rg.banner.t}}</b><div style="color:#C5CAD3;font-size:12px;margin-top:2px">{{rg.banner.d}}</div>
+<sc-if value="{{rg.banner.acts}}"><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn pri" onClick="{{rg.retry}}">{{rg.banner.a1}}</button><button class="btn" onClick="{{rg.manual}}">Rig manually</button><sc-if value="{{rg.banner.task}}"><a href="Models.dc.html" class="btn">View in Task center</a></sc-if></div></sc-if>
+<sc-if value="{{rg.banner.run}}"><div style="height:6px;border-radius:3px;background:#303641;margin-top:8px;overflow:hidden"><div style="height:100%;width:{{rg.banner.prog}}%;background:#36CFC0"></div></div></sc-if>
+</div></div></sc-if>
+<sc-if value="{{rg.marks}}"><div role="group" aria-label="Detected landmarks" style="display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:8px;background:#252A34;border:1px solid #363C48"><span style="font-size:12px">MediaPipe found 33 landmarks · mapped to 16 joints (simulated)</span><button class="btn pri" onClick="{{rg.useMarks}}" style="height:24px">Use landmarks</button><button class="btn" onClick="{{rg.dismissMarks}}" style="height:24px">Dismiss</button></div></sc-if>
+<div style="display:flex;align-items:flex-end;gap:24px">
+<div style="text-align:center;flex:none"><div class="lbl" style="margin-bottom:6px">Original image</div><div style="height:calc((100cqh - {{rg.reserve}}px) * 0.45);aspect-ratio:60/140;border-radius:8px;background:{{rg.wall}};position:relative;overflow:hidden">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{cur.noImg}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 140" style="position:absolute;inset:0;width:100%;height:100%" role="img" aria-label="Original image of {{cur.n}}"><use href="#figO"></use></svg></sc-if>
+</div><div class="lbl" style="margin-top:6px">1 flat layer</div></div>
+<div style="text-align:center;flex:none"><div class="lbl" style="margin-bottom:6px">{{rg.stageLbl}}</div>
+<div ref="{{rg.setStage}}" class="chk" style="position:relative;height:calc((100cqh - {{rg.reserve}}px) * {{rg.zoom}});aspect-ratio:60/140;border-radius:8px;overflow:hidden">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.85"></sc-if>
+<svg viewBox="0 0 60 140" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" role="img" aria-label="{{rg.stageAria}}"><g opacity="{{rg.figOp}}"><use href="#figL"></use></g><path d="{{rg.arc}}" fill="rgba(245,165,36,.16)" stroke="#F5A524" stroke-width=".5" stroke-dasharray="1.5 1"></path></svg>
+<sc-if value="{{rg.seg}}"><sc-for list="{{rg.segs}}" as="sg" hint-placeholder-count="8"><span style="position:absolute;left:{{sg.x}}%;top:{{sg.y}}%;width:{{sg.w}}%;height:{{sg.h}}%;border:1.5px dashed {{sg.c}};border-radius:3px;pointer-events:none"></span></sc-for></sc-if>
+<sc-if value="{{rg.marks}}"><sc-for list="{{rg.lm}}" as="lm" hint-placeholder-count="16"><span style="position:absolute;left:{{lm.x}}%;top:{{lm.y}}%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#36CFC0;box-shadow:0 0 0 2px rgba(17,19,24,.55);pointer-events:none"></span></sc-for></sc-if>
+<sc-for list="{{rg.bones}}" as="b" hint-placeholder-count="15"><span style="position:absolute;left:{{b.x}}%;top:{{b.y}}%;width:{{b.w}}%;height:6px;margin-top:-3px;transform-origin:0 50%;transform:rotate({{b.a}}deg);background:{{b.c}};clip-path:polygon(0 50%,12% 0,100% 45%,100% 55%,12% 100%);pointer-events:none;opacity:.9"></span></sc-for>
+<sc-for list="{{rg.joints}}" as="j" hint-placeholder-count="16"><button onMouseDown="{{j.down}}" onClick="{{j.pick}}" onKeyDown="{{j.key}}" aria-label="{{j.label}}" title="{{j.title}}" style="position:absolute;left:{{j.x}}%;top:{{j.y}}%;width:{{j.s}}px;height:{{j.s}}px;transform:translate(-50%,-50%);padding:0;border-radius:50%;background:{{j.fill}};border:2px solid {{j.c}};cursor:move;box-shadow:0 0 0 2px rgba(17,19,24,.35)"></button></sc-for>
+</div><div class="lbl" style="margin-top:6px">{{rg.countTxt}}</div></div>
+</div>
+</div>
+</div>
+<sc-if value="{{rg.ok}}" hint-placeholder-val="{{ true }}"><div class="side" style="width:290px;flex:none;padding:12px;display:flex;flex-direction:column;gap:12px">
+<div><b style="font-size:12px">Joint · {{rg.selName}}</b><span class="lbl"> · {{rg.selBone}}</span>
+<div style="display:grid;grid-template-columns:84px minmax(0,1fr) 40px;gap:8px;align-items:center;margin-top:8px">
+<span class="lbl">Position</span><div style="grid-column:span 2;display:flex;gap:6px"><label style="flex:1;display:flex;align-items:center;gap:4px"><span class="lbl">X</span><input class="inp" type="number" step="10" value="{{rg.px}}" onChange="{{rg.setX}}" aria-label="Joint X position in pixels"></label><label style="flex:1;display:flex;align-items:center;gap:4px"><span class="lbl">Y</span><input class="inp" type="number" step="10" value="{{rg.py}}" onChange="{{rg.setY}}" aria-label="Joint Y position in pixels"></label></div>
+<span class="lbl" style="grid-column:2 / -1;margin-top:-4px">px in rig space (1200 × 2800). Arrow keys on a joint nudge 20 px, Shift 100 px.</span>
+<label class="lbl" for="rmin">Min rotation</label><input id="rmin" type="range" min="-180" max="0" value="{{rg.lim.min}}" onChange="{{rg.setMin}}"><span>{{rg.lim.min}}°</span>
+<label class="lbl" for="rmax">Max rotation</label><input id="rmax" type="range" min="0" max="180" value="{{rg.lim.max}}" onChange="{{rg.setMax}}"><span>{{rg.lim.max}}°</span>
+<span class="lbl">Parent</span><div style="grid-column:span 2;position:relative">
+<button class="inp" onClick="{{rg.tgPar}}" disabled="{{rg.isRoot}}" aria-haspopup="listbox" aria-expanded="{{rg.parOpen}}" aria-label="Parent joint: {{rg.parName}}" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left">{{rg.parName}}<svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{rg.parOpen}}"><div role="listbox" aria-label="Choose parent joint" onKeyDown="{{rg.parKey}}" style="position:absolute;left:0;right:0;top:32px;z-index:20;max-height:230px;overflow:auto;padding:4px;border:1px solid #363C48;border-radius:8px;background:#252A34;box-shadow:0 10px 30px rgba(0,0,0,.5)"><sc-for list="{{rg.parOpts}}" as="po" hint-placeholder-count="6"><button role="option" aria-selected="{{po.on}}" onClick="{{po.pick}}" style="display:block;width:100%;text-align:left;padding:5px 8px;border:0;border-radius:5px;background:{{po.bg}};color:#E6E9EE;cursor:pointer;font-size:12px">{{po.n}}</button></sc-for></div></sc-if>
+</div>
+</div>
+<span class="lbl" style="display:block;margin-top:6px">The amber wedge on the canvas shows the allowed rotation. Test animation respects it.</span>
+</div>
+<div style="border-top:1px solid #303641;padding-top:10px"><b style="font-size:12px">Inverse kinematics</b>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px"><sc-for list="{{rg.ik}}" as="k" hint-placeholder-count="3"><button onClick="{{k.tg}}" aria-pressed="{{k.on}}" style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;border:1px solid #303641;background:{{k.bg}};color:#E6E9EE;cursor:pointer;font-size:12px"><span>{{k.n}}</span><span style="color:{{k.c}}">{{k.s}}</span></button></sc-for></div></div>
+<div style="border-top:1px solid #303641;padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12px">Rig validation <span class="lbl" style="font-weight:400">· {{rg.warnTxt}}</span></b><button class="btn" onClick="{{rg.validate}}" style="height:22px">Run</button></div>
+<div style="display:flex;flex-direction:column;gap:5px;margin-top:8px;font-size:12px"><sc-for list="{{rg.checks}}" as="v" hint-placeholder-count="5"><div style="display:flex;gap:7px;align-items:flex-start"><b aria-hidden="true" style="color:{{v.c}};width:12px;flex:none">{{v.g}}</b><span style="flex:1">{{v.n}}</span><sc-if value="{{v.fix}}"><button onClick="{{v.fix}}" style="border:0;background:none;color:#9D91F7;cursor:pointer;font-size:12px;padding:0;white-space:nowrap">{{v.fl}}</button></sc-if></div></sc-for></div></div>
+</div></sc-if>
+</div>
+<div class="strip" role="group" aria-label="Prototype states"><span class="lbl"><b style="color:#C5CAD3">Prototype states</b> · demo only, not part of the app:</span><sc-for list="{{rg.demo}}" as="d" hint-placeholder-count="3"><button class="btn" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="height:24px;background:{{d.bg}}">{{d.n}}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{rg.isSprite}}">
+<div style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;overflow:auto;padding:18px">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><b style="font-size:15px;flex:1">Poses · {{cur.n}}</b><span class="lbl">Sprites swap whole images · no bones</span><button class="btn" onClick="{{rg.addPose}}"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Add pose image…</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px">
+<sc-for list="{{rg.poses}}" as="po" hint-placeholder-count="6"><button onClick="{{po.pick}}" aria-pressed="{{po.on}}" style="padding:10px;border-radius:10px;border:1px solid {{po.bd}};background:#1D2129;color:#F1F3F5;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative">
+<span class="chk" style="width:90px;height:130px;border-radius:6px;position:relative;overflow:hidden;display:block">
+<sc-if value="{{po.img}}"><img src="{{po.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{po.noImg}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;inset:6px 0;display:block"><svg viewBox="-6 -8 72 154" style="width:100%;height:100%;display:block" aria-hidden="true"><g transform="{{po.m.tf}}" opacity="{{po.m.op}}"><path d="{{po.m.legs}}" fill="none" stroke="{{po.m.pc}}" stroke-width="8" stroke-linecap="round"></path><path d="{{po.m.feet}}" fill="{{po.m.fc}}"></path><path d="{{po.m.arms}}" fill="none" stroke="{{po.m.sc}}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{po.m.torso}}" fill="{{po.m.sc}}"></path><path d="{{po.m.hands}}" fill="{{po.m.kc}}"></path><g transform="{{po.m.htf}}"><path d="{{po.m.head}}" fill="{{po.m.kc}}"></path><path d="{{po.m.hair}}" fill="{{po.m.hc}}"></path></g></g></svg></span></sc-if>
+</span>
+<b style="font-size:12.5px">{{po.n}}</b><span class="lbl" style="word-break:break-all">{{po.f}}</span>
+<sc-if value="{{po.def}}"><span style="font-size:10.5px;padding:0 7px;border-radius:8px;border:1px solid #24452F;color:#7EE2A8">✓ Default pose</span></sc-if>
+</button></sc-for>
+</div>
+<p class="lbl">The 7 mouth images for lip sync are on the Lip Sync tab.</p>
+</div>
+<div class="side" style="width:280px;flex:none;padding:14px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{rg.sp}}"><div style="display:flex;flex-direction:column;gap:10px">
+<b>{{rg.sp.n}}</b><span class="lbl" style="word-break:break-all">{{rg.sp.f}}</span>
+<div class="chk" style="height:260px;border-radius:8px;position:relative;overflow:hidden">
+<sc-if value="{{rg.sp.img}}"><img src="{{rg.sp.img}}" alt="Pose {{rg.sp.n}}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{rg.sp.noImg}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;inset:10px 0;display:block"><svg viewBox="-6 -8 72 154" style="width:100%;height:100%;display:block" role="img" aria-label="Pose {{rg.sp.n}}"><g transform="{{rg.sp.m.tf}}" opacity="{{rg.sp.m.op}}"><path d="{{rg.sp.m.legs}}" fill="none" stroke="{{rg.sp.m.pc}}" stroke-width="8" stroke-linecap="round"></path><path d="{{rg.sp.m.feet}}" fill="{{rg.sp.m.fc}}"></path><path d="{{rg.sp.m.arms}}" fill="none" stroke="{{rg.sp.m.sc}}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{rg.sp.m.torso}}" fill="{{rg.sp.m.sc}}"></path><path d="{{rg.sp.m.hands}}" fill="{{rg.sp.m.kc}}"></path><g transform="{{rg.sp.m.htf}}"><path d="{{rg.sp.m.head}}" fill="{{rg.sp.m.kc}}"></path><path d="{{rg.sp.m.hair}}" fill="{{rg.sp.m.hc}}"></path></g></g></svg></span></sc-if>
+</div>
+<button class="btn" onClick="{{rg.setDefPose}}" disabled="{{rg.sp.def}}">{{rg.sp.defLbl}}</button>
+<button class="btn dng" onClick="{{rg.delPose}}">Remove pose</button>
+</div></sc-if>
+<span class="lbl">Sprite poses play by swapping images, so motions that need bones (walk, sit, nod) aren’t available. Auto-rig a full-body image to unlock them.</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{rg.isStatic}}">
+<div style="flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px">
+<div class="card" style="max-width:560px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+<div style="width:90px;height:150px;border-radius:8px;position:relative;overflow:hidden;flex:none;background:{{rg.wall}}">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{cur.noImg}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 140" style="position:absolute;inset:6px 0;width:100%;height:calc(100% - 12px)" role="img" aria-label="{{cur.n}}, static image"><use href="#figO"></use></svg></sc-if>
+</div>
+<div style="flex:1;min-width:240px"><b style="font-size:15px">{{cur.n}} is a static image</b><p style="color:#C5CAD3;margin:6px 0 12px">Static characters move, scale, rotate and fade as one picture — no bones, poses or lip sync. To animate the body, auto-rig it. To swap poses and mouths, convert it to a sprite.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" onClick="{{rg.toRig}}">Auto-rig (simulated)</button><button class="btn" onClick="{{rg.toSprite}}">Convert to sprite</button></div></div>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{tExpr}}">
+<section role="tabpanel" aria-label="Expressions" style="flex:1;min-height:0;display:flex">
+<sc-if value="{{ex.on}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;min-width:0;overflow:auto;padding:18px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><b style="font-size:15px;flex:1">Expressions · {{cur.n}}</b><span class="lbl">{{ex.note}}</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px">
+<sc-for list="{{ex.items}}" as="g" hint-placeholder-count="8"><button onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="padding:10px;border-radius:10px;border:1px solid {{g.bd}};background:#1D2129;color:#F1F3F5;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px">
+<svg viewBox="0 0 40 40" width="76" height="76" style="opacity:{{g.op}}" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="{{fc.rx}}" fill="{{fc.skin}}"></rect><path d="{{fc.thair}}" fill="{{fc.hairC}}"></path><path d="{{g.brow}}" stroke="{{fc.hairC}}" stroke-width="1.4" fill="none" stroke-linecap="round"></path><ellipse cx="14" cy="20" rx="1.8" ry="{{g.eye}}" fill="{{fc.eyeC}}"></ellipse><ellipse cx="26" cy="20" rx="1.8" ry="{{g.eye2}}" fill="{{fc.eyeC}}"></ellipse><path d="{{g.mouth}}" stroke="{{fc.mouthC}}" stroke-width="1.6" fill="{{g.mfill}}" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<b style="font-size:12.5px">{{g.n}}</b><span class="lbl">{{g.d}}</span><span style="font-size:10.5px;color:{{g.stC}}">{{g.st}}</span></button></sc-for>
+</div>
+</div>
+<div class="side" style="width:320px;flex:none;padding:14px;display:flex;flex-direction:column;gap:12px">
+<b>Preview · {{ex.face}}</b>
+<div class="chk" style="height:300px;flex:none;border-radius:8px;position:relative;overflow:hidden">
+<sc-if value="{{cur.img}}"><img src="{{cur.img}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{cur.noImg}}" hint-placeholder-val="{{ true }}"><svg viewBox="4 0 52 74" style="position:absolute;inset:0;width:100%;height:100%" role="img" aria-label="{{cur.n}} with the {{ex.face}} expression"><use href="#figL"></use></svg></sc-if>
+<sc-if value="{{ex.missing}}"><div style="position:absolute;inset:0;background:rgba(17,19,24,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px"><b style="color:#F5B84A">! No {{ex.face}} image yet</b><span style="color:#C5CAD3;font-size:12px">Sprites need one face image per expression. Until then {{cur.n}} shows Neutral.</span><button class="btn pri" onClick="{{ex.addImg}}">Add {{ex.face}} image…</button></div></sc-if>
+</div>
+<sc-if value="{{ex.canInt}}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:70px 1fr 42px;gap:8px;align-items:center"><label class="lbl" for="x-int">Intensity</label><input id="x-int" type="range" min="0" max="100" value="{{ex.inten}}" onChange="{{ex.setInt}}"><span>{{ex.inten}}%</span></div></sc-if>
+<sc-if value="{{ex.noInt}}"><span class="lbl">{{ex.intNote}}</span></sc-if>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" onClick="{{ex.setDefault}}" disabled="{{ex.isDef}}">Use as default in scenes</button><span class="lbl">Default: {{ex.def}}</span></div>
+<span class="lbl">One shared set of 8 expressions (Neutral, Happy, Sad, Surprised, Angry, Thinking, Serious, Wink) — the same names the AI Director and editor use.</span>
+</div>
+</sc-if>
+<sc-if value="{{ex.off}}"><div style="flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px"><div class="card" style="max-width:520px;padding:22px"><b style="font-size:15px">Static images have no expressions</b><p style="color:#C5CAD3;margin:6px 0 14px">{{cur.n}} is one flat picture. Convert it to a sprite to add face images, or auto-rig it to drive the face with the shared expression set.</p><button class="btn pri" onClick="{{ex.goRig}}">Open Rigging</button></div></div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{tAnim}}">
+<section role="tabpanel" aria-label="Animations" style="flex:1;min-height:0;display:flex">
+<div style="flex:1;min-width:0;overflow:auto;padding:18px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><b style="font-size:15px;flex:1">Animations · {{cur.n}}</b><span class="lbl">{{an.sum}}</span><a href="Library.dc.html" class="btn">Open Motion Library</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+<sc-for list="{{an.cards}}" as="a" hint-placeholder-count="12"><button onClick="{{a.pick}}" onMouseEnter="{{a.enter}}" onMouseLeave="{{a.leave}}" onFocus="{{a.enter}}" onBlur="{{a.leave}}" aria-pressed="{{a.on}}" style="padding:10px;border-radius:10px;border:1px solid {{a.bd}};background:#1D2129;color:#F1F3F5;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative">
+<span style="width:52px;height:110px;display:block"><svg viewBox="-6 -8 72 154" style="width:100%;height:100%;display:block" aria-hidden="true"><g transform="{{a.m.tf}}" opacity="{{a.m.op}}"><path d="{{a.m.legs}}" fill="none" stroke="{{a.m.pc}}" stroke-width="8" stroke-linecap="round"></path><path d="{{a.m.feet}}" fill="{{a.m.fc}}"></path><path d="{{a.m.arms}}" fill="none" stroke="{{a.m.sc}}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{a.m.torso}}" fill="{{a.m.sc}}"></path><path d="{{a.m.hands}}" fill="{{a.m.kc}}"></path><g transform="{{a.m.htf}}"><path d="{{a.m.head}}" fill="{{a.m.kc}}"></path><path d="{{a.m.hair}}" fill="{{a.m.hc}}"></path></g></g></svg></span>
+<b style="font-size:12.5px">{{a.n}}</b><span class="lbl">{{a.dur}}</span>
+<span style="font-size:10.5px;padding:1px 7px;border-radius:8px;border:1px solid {{a.bc}};color:{{a.bc}}">{{a.g}} {{a.bl}}</span>
+<sc-if value="{{a.inSet}}"><span style="position:absolute;top:6px;right:6px;font-size:10px;color:#7EE2A8">✓ In set</span></sc-if>
+</button></sc-for>
+</div>
+</div>
+<div class="side" style="width:300px;flex:none;padding:14px;display:flex;flex-direction:column;gap:10px">
+<b>{{an.selN}}</b><span style="font-size:12px;color:{{an.selC}}">{{an.selBl}}</span><span class="lbl">{{an.selDur}} · preview of {{cur.n}}</span>
+<div class="chk" style="height:280px;flex:none;border-radius:8px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="height:92%;aspect-ratio:72/154;display:block"><svg viewBox="-6 -8 72 154" style="width:100%;height:100%;display:block" role="img" aria-label="{{an.selN}} preview"><g transform="{{an.pm.tf}}" opacity="{{an.pm.op}}"><path d="{{an.pm.legs}}" fill="none" stroke="{{an.pm.pc}}" stroke-width="8" stroke-linecap="round"></path><path d="{{an.pm.feet}}" fill="{{an.pm.fc}}"></path><path d="{{an.pm.arms}}" fill="none" stroke="{{an.pm.sc}}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{an.pm.torso}}" fill="{{an.pm.sc}}"></path><path d="{{an.pm.hands}}" fill="{{an.pm.kc}}"></path><g transform="{{an.pm.htf}}"><path d="{{an.pm.head}}" fill="{{an.pm.kc}}"></path><path d="{{an.pm.hair}}" fill="{{an.pm.hc}}"></path></g></g></svg></span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onClick="{{an.tgPlay}}" aria-pressed="{{an.playing}}">{{an.playLbl}}</button><button class="btn pri" onClick="{{an.apply}}" disabled="{{an.applyDis}}">{{an.applyLbl}}</button></div>
+<span class="lbl">{{an.note}}</span>
+<span class="lbl">Hover or focus a card to see its other key pose. The motion set is what the AI Director and the editor offer for this character.</span>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{tVoice}}">
+<section role="tabpanel" aria-label="Voice" style="flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start">
+<div class="card" style="flex:2 1 440px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:15px;flex:1">Assigned voice · {{cur.n}}</b><a href="Voice.dc.html" class="btn">Open Voice Studio</a></div>
+<sc-if value="{{vo.has}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:8px;background:#2E2A55;color:#B9B0FA;display:inline-flex;align-items:center;justify-content:center;flex:none"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><div><b style="font-size:14px">{{vo.name}}</b><div class="lbl">{{vo.engine}} · {{vo.where}}</div></div></div>
+<div style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;font-size:12.5px">
+<span class="lbl">Voice engine</span><span>{{vo.engine}}</span>
+<span class="lbl">Runs</span><span>{{vo.where}}</span>
+<span class="lbl">Language</span><span>{{vo.lang}}</span>
+<span class="lbl">Style</span><span>{{vo.style}}</span>
+<span class="lbl">Controls</span><span>{{vo.ctrl}}</span>
+<span class="lbl">Consent</span><span>{{vo.consent}}</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;background:#171A21;border:1px solid #262B35">
+<button class="btn" onClick="{{vo.play}}" aria-pressed="{{vo.playing}}" style="flex:none"><svg class="i" viewBox="0 0 24 24"><path d="{{vo.playIc}}"></path></svg>{{vo.playLbl}}</button>
+<div style="flex:1;min-width:0"><div style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“{{vo.sample}}”</div><div style="height:4px;border-radius:2px;background:#303641;margin-top:6px;overflow:hidden"><div style="height:100%;width:{{vo.prog}}%;background:#36CFC0"></div></div></div>
+<span class="lbl" style="flex:none">Simulated audio</span>
+</div>
+</div></sc-if>
+<sc-if value="{{vo.none}}"><div style="padding:10px 12px;border-radius:8px;border:1px solid #5A4520;background:#211C12;color:#F5B84A;font-size:12.5px">○ No voice assigned yet. Choose a profile below — {{cur.n}} can’t speak dialogue until then.</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px"><label class="lbl" for="v-prof">Change voice</label><select id="v-prof" class="inp" value="{{vo.voice}}" onChange="{{vo.setVoice}}" style="max-width:340px"><option value="">Choose a voice…</option><option>Alex · warm EN</option><option>Mia · bright EN</option><option>Narrator · calm EN</option><option>Sophea · Khmer</option><option>Jiwoo · Korean</option><option>Piper · fast EN</option><option value="Studio Pro" disabled>Studio Pro (cloud, paid · not configured)</option></select>
+<span class="lbl">Studio Pro needs cloud setup in <a href="Models.dc.html">AI Models › Processing &amp; cloud</a>. Cloned voices appear here only after the clone-with-consent flow in Voice Studio.</span></div>
+<sc-if value="{{vo.piper}}"><div style="padding:8px 10px;border-radius:8px;border:1px solid #5A4520;background:#211C12;color:#F5B84A;font-size:12px">! Piper is fast but has no emotion or pitch control, so expressions won’t change how {{cur.n}} sounds.</div></sc-if>
+</div>
+<div class="card" style="flex:1 1 300px;padding:16px;display:flex;flex-direction:column;gap:8px">
+<b>Dialogue in this project</b><span class="lbl">{{vo.linesTxt}}</span>
+<sc-if value="{{vo.hasLines}}"><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{vo.lines}}" as="l" hint-placeholder-count="4"><div style="display:flex;gap:8px;font-size:12px;padding:6px 8px;border-radius:6px;background:#171A21;border:1px solid #262B35"><span class="lbl" style="flex:none;font-variant-numeric:tabular-nums">{{l.t}}</span><span>{{l.x}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{vo.noLines}}"><span style="color:#C5CAD3;font-size:12.5px">No lines yet. Assign dialogue in Voice Studio or with the AI Director.</span></sc-if>
+<div style="border-top:1px solid #262B35;padding-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="lbl" style="flex:1;min-width:150px">{{vo.lip}}</span><button class="btn" onClick="{{vo.goLip}}">Lip Sync tab</button></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{tLip}}">
+<section role="tabpanel" aria-label="Lip sync" style="flex:1;min-height:0;overflow:auto;padding:18px">
+<sc-if value="{{lp.on}}" hint-placeholder-val="{{ true }}"><div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><b style="font-size:15px">Lip sync · {{cur.n}}</b><span class="lbl" style="flex:1">{{lp.sum}}</span><a href="Voice.dc.html" class="btn pri">Open lip-sync editor</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+<sc-for list="{{lp.items}}" as="g" hint-placeholder-count="7"><div style="padding:10px;border-radius:10px;border:1px solid #262B35;background:#1D2129;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<span style="width:76px;height:76px;position:relative;display:block;border-radius:8px;overflow:hidden">
+<sc-if value="{{g.img}}"><img src="{{g.img}}" alt="{{g.n}} mouth image" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#F1F3F5"></sc-if>
+<sc-if value="{{g.noImg}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 40 40" width="76" height="76" style="opacity:{{g.op}}" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="{{fc.rx}}" fill="{{fc.skin}}"></rect><path d="{{fc.thair}}" fill="{{fc.hairC}}"></path><path d="{{g.brow}}" stroke="{{fc.hairC}}" stroke-width="1.4" fill="none" stroke-linecap="round"></path><ellipse cx="14" cy="20" rx="1.8" ry="{{g.eye}}" fill="{{fc.eyeC}}"></ellipse><ellipse cx="26" cy="20" rx="1.8" ry="{{g.eye2}}" fill="{{fc.eyeC}}"></ellipse><path d="{{g.mouth}}" stroke="{{fc.mouthC}}" stroke-width="1.6" fill="{{g.mfill}}" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+</span>
+<b style="font-size:12.5px">{{g.n}}</b><span class="lbl">{{g.ex}}</span><span style="font-size:11px;color:{{g.srcC}};word-break:break-all">{{g.src}}</span>
+<button class="btn" onClick="{{g.replace}}" style="height:24px">{{g.btn}}</button>
+</div></sc-for>
+</div>
+<p class="lbl" style="margin-top:12px">Automatic sync is simulated here; the app runs Rhubarb Lip Sync locally on each voiceover and keys these 7 shapes.</p>
+</div></sc-if>
+<sc-if value="{{lp.off}}"><div style="min-height:100%;display:flex;align-items:center;justify-content:center"><div class="card" style="max-width:520px;padding:22px"><b style="font-size:15px">Static images can’t lip sync</b><p style="color:#C5CAD3;margin:6px 0 14px">{{cur.n}} speaks as one still picture (a subtle bounce while talking). Convert it to a sprite to add the 7 mouth images, or auto-rig it.</p><button class="btn pri" onClick="{{lp.goRig}}">Open Rigging</button></div></div></sc-if>
+</section>
+</sc-if>
+</main>
+</div>
+
+<input type="file" accept="image/png,image/jpeg,image/webp" ref="{{setFile}}" onChange="{{onFile}}" tabindex="-1" aria-hidden="true" style="display:none">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="fo-legU" d="{{FO.legU}}" fill="none" stroke="{{FO.pants}}" stroke-width="8" stroke-linecap="round"></path>
+<path id="fo-legL" d="{{FO.legL}}" fill="none" stroke="{{FO.pants}}" stroke-width="8" stroke-linecap="round"></path>
+<path id="fo-feet" d="{{FO.feet}}" fill="{{FO.shoe}}"></path>
+<path id="fo-armU" d="{{FO.armU}}" fill="none" stroke="{{FO.shirt}}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+<path id="fo-armF" d="{{FO.armF}}" fill="none" stroke="{{FO.shirt}}" stroke-width="7.5" stroke-linecap="round"></path>
+<path id="fo-hands" d="{{FO.hands}}" fill="{{FO.skin}}"></path>
+<path id="fo-torso" d="{{FO.torso}}" fill="{{FO.shirt}}"></path>
+<path id="fo-neck" d="{{FO.neck}}" fill="{{FO.neckC}}"></path>
+<path id="fo-head" d="{{FO.head}}" fill="{{FO.skin}}" transform="{{FO.htf}}"></path>
+<path id="fo-hair" d="{{FO.hair}}" fill="{{FO.hairC}}" transform="{{FO.htf}}"></path>
+<path id="fo-eyes" d="{{FO.eyes}}" fill="{{FO.eyeC}}" transform="{{FO.htf}}"></path>
+<path id="fo-brows" d="{{FO.brows}}" fill="none" stroke="{{FO.hairC}}" stroke-width="1.1" stroke-linecap="round" transform="{{FO.htf}}"></path>
+<path id="fo-mouth" d="{{FO.mouth}}" fill="{{FO.mFill}}" stroke="{{FO.mouthC}}" stroke-width="1.1" stroke-linecap="round" transform="{{FO.htf}}"></path>
+<g id="figO"><use href="{{FO.o0}}"></use><use href="{{FO.o1}}"></use><use href="{{FO.o2}}"></use><use href="{{FO.o3}}"></use><use href="{{FO.o4}}"></use><use href="{{FO.o5}}"></use><use href="{{FO.o6}}"></use><use href="{{FO.o7}}"></use><use href="{{FO.o8}}"></use><use href="{{FO.o9}}"></use><use href="{{FO.o10}}"></use><use href="{{FO.o11}}"></use><use href="{{FO.o12}}"></use></g>
+<path id="fl-legU" d="{{FL.legU}}" fill="none" stroke="{{FL.pants}}" stroke-width="8" stroke-linecap="round"></path>
+<path id="fl-legL" d="{{FL.legL}}" fill="none" stroke="{{FL.pants}}" stroke-width="8" stroke-linecap="round"></path>
+<path id="fl-feet" d="{{FL.feet}}" fill="{{FL.shoe}}"></path>
+<path id="fl-armU" d="{{FL.armU}}" fill="none" stroke="{{FL.shirt}}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+<path id="fl-armF" d="{{FL.armF}}" fill="none" stroke="{{FL.shirt}}" stroke-width="7.5" stroke-linecap="round"></path>
+<path id="fl-hands" d="{{FL.hands}}" fill="{{FL.skin}}"></path>
+<path id="fl-torso" d="{{FL.torso}}" fill="{{FL.shirt}}"></path>
+<path id="fl-neck" d="{{FL.neck}}" fill="{{FL.neckC}}"></path>
+<path id="fl-head" d="{{FL.head}}" fill="{{FL.skin}}" transform="{{FL.htf}}"></path>
+<path id="fl-hair" d="{{FL.hair}}" fill="{{FL.hairC}}" transform="{{FL.htf}}"></path>
+<path id="fl-eyes" d="{{FL.eyes}}" fill="{{FL.eyeC}}" transform="{{FL.htf}}"></path>
+<path id="fl-brows" d="{{FL.brows}}" fill="none" stroke="{{FL.hairC}}" stroke-width="1.1" stroke-linecap="round" transform="{{FL.htf}}"></path>
+<path id="fl-mouth" d="{{FL.mouth}}" fill="{{FL.mFill}}" stroke="{{FL.mouthC}}" stroke-width="1.1" stroke-linecap="round" transform="{{FL.htf}}"></path>
+<g id="figL"><use href="{{FL.o0}}"></use><use href="{{FL.o1}}"></use><use href="{{FL.o2}}"></use><use href="{{FL.o3}}"></use><use href="{{FL.o4}}"></use><use href="{{FL.o5}}"></use><use href="{{FL.o6}}"></use><use href="{{FL.o7}}"></use><use href="{{FL.o8}}"></use><use href="{{FL.o9}}"></use><use href="{{FL.o10}}"></use><use href="{{FL.o11}}"></use><use href="{{FL.o12}}"></use></g>
+</defs></svg>
+
+<sc-if value="{{nd}}"><div style="position:fixed;inset:0;z-index:90;background:rgba(8,9,12,.66);display:flex;align-items:center;justify-content:center;padding:20px">
+<div role="dialog" aria-modal="true" aria-labelledby="nc-title" onKeyDown="{{nd.key}}" style="width:620px;max-width:100%;max-height:100%;overflow:auto;border:1px solid #303641;border-radius:12px;background:#1D2129;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:18px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center"><b id="nc-title" style="font-size:15px;flex:1">New character</b><button class="ib" onClick="{{nd.cancel}}" aria-label="Close" title="Close (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div role="group" aria-label="Image source" style="display:flex;gap:6px"><sc-for list="{{nd.srcs}}" as="o" hint-placeholder-count="2"><button class="btn" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}}">{{o.n}}</button></sc-for></div>
+<sc-if value="{{nd.isUp}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:12px;align-items:center">
+<div class="chk" style="width:72px;height:96px;border-radius:6px;overflow:hidden;position:relative;flex:none"><sc-if value="{{nd.hasPrev}}"><img src="{{nd.prevUrl}}" alt="Preview of the chosen image" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></sc-if></div>
+<div style="min-width:0"><button class="btn" ref="{{nd.setFirst}}" onClick="{{nd.choose}}"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Choose image…</button><div style="margin-top:6px;font-size:12.5px;word-break:break-all">{{nd.fileName}}</div><div class="lbl">{{nd.fileInfo}}</div></div>
+</div></sc-if>
+<sc-if value="{{nd.isLib}}"><div role="group" aria-label="Images in the Asset Library" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><sc-for list="{{nd.assets}}" as="a" hint-placeholder-count="3"><button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="padding:8px;border-radius:8px;border:1px solid {{a.bd}};background:#171A21;color:#F1F3F5;cursor:pointer;text-align:left"><img src="{{a.u}}" alt="" style="width:100%;aspect-ratio:1;border-radius:5px;display:block;object-fit:cover"><b style="display:block;font-size:12px;margin-top:6px;word-break:break-all">{{a.n}}</b><span class="lbl">{{a.dims}}</span></button></sc-for></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="nc-name">Name</label><input id="nc-name" class="inp" value="{{nd.name}}" onChange="{{nd.setName}}" placeholder="e.g. Kafka Broker mascot"></div>
+<fieldset><legend class="lbl" style="margin-bottom:6px">Character type</legend><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><sc-for list="{{nd.types}}" as="t" hint-placeholder-count="3"><label style="display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;border:1px solid {{t.bd}};background:#171A21;cursor:pointer"><input type="radio" name="nc-type" checked="{{t.on}}" onChange="{{t.pick}}" style="margin:2px 0 0;accent-color:#7C6CF2"><span><b style="display:block;font-size:12.5px">{{t.n}}</b><span class="lbl">{{t.d}}</span></span></label></sc-for></div></fieldset>
+<fieldset><legend class="lbl" style="margin-bottom:6px">Save to</legend><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{nd.scopes}}" as="t" hint-placeholder-count="2"><label style="display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;border:1px solid {{t.bd}};background:#171A21;cursor:pointer"><input type="radio" name="nc-scope" checked="{{t.on}}" onChange="{{t.pick}}" style="margin:2px 0 0;accent-color:#7C6CF2"><span><b style="display:block;font-size:12.5px">{{t.n}}</b><span class="lbl">{{t.d}}</span></span></label></sc-for></div></fieldset>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #262B35;padding-top:12px"><span class="lbl" style="flex:1;min-width:200px">Opens Appearance · Cutout so you can remove the background next.</span><button class="btn" onClick="{{nd.cancel}}">Cancel</button><button class="btn pri" onClick="{{nd.create}}" disabled="{{nd.cantCreate}}">Create character</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:95;max-width:90vw">{{toast.m}}<sc-if value="{{toast.href}}"><a href="{{toast.href}}" style="color:#5B4BD6;font-weight:700;white-space:nowrap">{{toast.hl}}</a></sc-if><sc-if value="{{toast.undo}}"><button onClick="{{toast.undo}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer;padding:0">Undo</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const f=n=>Math.round(n*100)/100;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clone=o=>JSON.parse(JSON.stringify(o));
+function shade(h,a){const n=parseInt(h.slice(1),16);const c=x=>clamp(Math.round(x*(1+a)),0,255);return '#'+((1<<24)|(c(n>>16)<<16)|(c((n>>8)&255)<<8)|c(n&255)).toString(16).slice(1);}
+const ell=(cx,cy,rx,ry)=>'M'+f(cx-rx)+' '+f(cy)+'a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(2*rx)+' 0a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(-2*rx)+' 0z';
+// Rig space: 60 × 140 units; 1 unit = 20 px of a 1200 × 2800 rig canvas.
+const PX=20;
+const J0={head:[30,22],neck:[30,44],chest:[30,56],hip:[30,92],lSh:[16,54],lEl:[12,72],lHa:[9,90],rSh:[44,54],rEl:[50,45],rHa:[56,34],lHi:[24,95],lKn:[24,114],lFo:[24,133],rHi:[36,95],rKn:[36,114],rFo:[36,133]};
+const KEYS=Object.keys(J0);
+const JN={head:'Head',neck:'Neck',chest:'Chest',hip:'Hip',lSh:'Left shoulder',lEl:'Left elbow',lHa:'Left hand',rSh:'Right shoulder',rEl:'Right elbow',rHa:'Right hand',lHi:'Left hip',lKn:'Left knee',lFo:'Left foot',rHi:'Right hip',rKn:'Right knee',rFo:'Right foot'};
+const BN={chest:'Spine',neck:'Neck',head:'Head',lSh:'L clavicle',lEl:'L upper arm',lHa:'L forearm',rSh:'R clavicle',rEl:'R upper arm',rHa:'R forearm',lHi:'L pelvis',lKn:'L thigh',lFo:'L shin',rHi:'R pelvis',rKn:'R thigh',rFo:'R shin'};
+const PAR={chest:'hip',neck:'chest',head:'neck',lSh:'chest',lEl:'lSh',lHa:'lEl',rSh:'chest',rEl:'rSh',rHa:'rEl',lHi:'hip',lKn:'lHi',lFo:'lKn',rHi:'hip',rKn:'rHi',rFo:'rKn'};
+function rigTemplate(){const n={};KEYS.forEach(k=>{n[k]={n:JN[k],bn:BN[k]||'Root',p:PAR[k]||null,x:J0[k][0],y:J0[k][1]};});return n;}
+function descOf(nodes,k){const out=[];const st=[k];while(st.length){const x=st.pop();for(const q in nodes){if(nodes[q].p===x&&q!==k&&out.indexOf(q)<0){out.push(q);st.push(q);}}}return out;}
+const DOWN={lEl:[13,72],lHa:[12,90],rEl:[47,72],rHa:[48,90]};
+const POSES={idle:DOWN,wave:{},point:{rEl:[52,60],rHa:[59,62]},think:{rEl:[49,70],rHa:[37,47]},cheer:{lEl:[10,45],lHa:[4,34]},shrug:{lEl:[8,64],lHa:[3,56],rEl:[52,64],rHa:[57,56]},
+breathe:Object.assign({head:[30,20],neck:[30,42],chest:[30,55],lSh:[16,53],rSh:[44,53]},DOWN),
+walkA:{lEl:[9,71],lHa:[8,88],rEl:[49,72],rHa:[52,88],lKn:[21,114],lFo:[17,132],rKn:[39,114],rFo:[43,132]},
+walkB:{lEl:[15,72],lHa:[17,89],rEl:[45,72],rHa:[43,89],lKn:[26,114],lFo:[29,132],rKn:[34,114],rFo:[31,132]},
+nod:Object.assign({head:[34,23]},DOWN),jump:{lEl:[10,45],lHa:[4,34],_dy:-10},
+sit:Object.assign({lKn:[17,110],lFo:[19,122],rKn:[43,110],rFo:[41,122],_dy:12},DOWN),
+slide:Object.assign({_dx:-16,_op:.45},DOWN),fade:Object.assign({_op:.25},DOWN)};
+function poseJ(k){const o=POSES[k]||{};const J={};KEYS.forEach(q=>{J[q]=(o[q]||J0[q]).slice();});return J;}
+const HAIR={short:'M17 29q0-15 13-15t13 13q-6-6-14-6-8 0-12 8z',bob:'M15.5 39Q13 14 30 14T44.5 39H40Q41 28 37 24Q30 27 23 24Q19 28 20 39z',bun:'M17 29q0-15 13-15t13 13q-6-6-14-6-8 0-12 8zM25.5 13.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z',long:'M14.5 50Q11.5 14 30 14T45.5 50H40.5Q42 30 38 24Q30 27 22 24Q18 30 19.5 50z',robot:'M29 17.5V10.5h2v7zM27.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z'};
+const THAIR={short:'M3 18q0-15 17-15t17 15q-7-7-17-7T3 18z',bob:'M2 27Q1 3 20 3T38 27h-4q0-10-4-14-10 4-20 0-4 4-4 14z',bun:'M3 18q0-15 17-15t17 15q-7-7-17-7T3 18zM16 4a4 4 0 1 0 8 0a4 4 0 1 0-8 0z',long:'M2 39Q1 3 20 3T38 39h-4q0-21-4-26-10 4-20 0-4 5-4 26z',robot:'M19 3V0h2v3z'};
+const EXPR=[['Neutral','Default'],['Happy','Smile · talk'],['Sad','Down'],['Surprised','Shock'],['Angry','Frown'],['Thinking','Hmm…'],['Serious','Focused'],['Wink','Playful']];
+const FP={Neutral:{c:1,o:0,rb:0,tl:0,ey:1.5,wk:0,rr:0,mx:0},Happy:{c:4.5,rb:.6,ey:1.4},Sad:{c:-3,tl:2,ey:1.3},Surprised:{c:0,o:1,rb:2.2,ey:2.2},Angry:{c:-2,tl:-2.2,ey:1.4},Thinking:{c:.4,rr:1.8,mx:1.5},Serious:{c:0,tl:-1},Wink:{c:4,rb:.4,wk:1}};
+function face(n,t){const z=FP.Neutral,g=Object.assign({},z,FP[n]||{});const L=k=>z[k]+(g[k]-z[k])*t;return {c:L('c'),o:g.o*t,rb:L('rb'),tl:L('tl'),ey:L('ey'),wk:g.wk*t,rr:L('rr'),mx:L('mx')};}
+function thumbFace(p){const by=13-p.rb*1.2,t=p.tl*1.3,rr=p.rr*1.2;const ryR=Math.max(.3,p.ey*(1-p.wk*.85));const oy=f(Math.max(1.2,4*p.o));
+return {eye:f(p.ey*1.25),eye2:f(ryR*1.25),brow:'M10 '+f(by)+'L17 '+f(by-t)+'M23 '+f(by-t-rr)+'L30 '+f(by-rr),mouth:p.o>.25?'M'+f(17+p.mx)+' 28.5a3 '+oy+' 0 1 0 6 0a3 '+oy+' 0 1 0-6 0z':'M'+f(14+p.mx)+' 28q6 '+f(p.c*1.3)+' 12 0',mfill:p.o>.25?'#7A3434':'none'};}
+function figParts(c,J,fp){const P=a=>f(a[0])+' '+f(a[1]);const robot=c.style==='robot';
+const dl=k=>[J[k][0]-J0[k][0],J[k][1]-J0[k][1]];const nd=dl('neck'),cd=dl('chest'),hd=dl('hip');
+const hv=[J.head[0]-J.neck[0],J.head[1]-J.neck[1]];const ha=f(Math.atan2(hv[1],hv[0])*180/Math.PI+90);
+const htf='translate('+f(nd[0])+' '+f(nd[1])+') rotate('+ha+' 30 44)';
+const foot=q=>'M'+f(q[0]-6)+' '+f(q[1]-2)+'h12a3 3 0 0 1 0 6h-12a3 3 0 0 1 0-6z';
+const ryR=Math.max(.25,fp.ey*(1-fp.wk*.85)),by=26-fp.rb,t=fp.tl;
+return {legU:robot?'M0 0':'M'+P(J.lHi)+'L'+P(J.lKn)+'M'+P(J.rHi)+'L'+P(J.rKn),legL:robot?'M0 0':'M'+P(J.lKn)+'L'+P(J.lFo)+'M'+P(J.rKn)+'L'+P(J.rFo),
+feet:robot?ell(30+hd[0],104+hd[1],16,5):foot(J.lFo)+foot(J.rFo),armU:'M'+P(J.lSh)+'L'+P(J.lEl)+'M'+P(J.rSh)+'L'+P(J.rEl),armF:'M'+P(J.lEl)+'L'+P(J.lHa)+'M'+P(J.rEl)+'L'+P(J.rHa),
+hands:ell(J.lHa[0],J.lHa[1],4,4)+ell(J.rHa[0],J.rHa[1],4,4),torso:'M'+f(15+cd[0])+' '+f(52+cd[1])+'q15-8 30 0L'+f(48+hd[0])+' '+f(96+hd[1])+'H'+f(12+hd[0])+'z',
+neck:'M'+f(26+nd[0])+' '+f(40+nd[1])+'h8v9h-8z',head:robot?'M23 17h14a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-14a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z':'M17 30a13 13 0 1 0 26 0a13 13 0 1 0-26 0z',
+hair:HAIR[c.style]||HAIR.short,eyes:ell(25,30.5,1.5,fp.ey)+ell(35,30.5,1.5,ryR),brows:'M22 '+f(by)+'L28 '+f(by-t)+'M32 '+f(by-t-fp.rr)+'L38 '+f(by-fp.rr),
+mouth:fp.o>.25?ell(30+fp.mx,37.2,2.4,Math.max(1,3*fp.o)):'M'+f(25+fp.mx)+' 36.5q5 '+f(fp.c)+' 10 0',mFill:fp.o>.25?'#7A3434':'none',htf};}
+function mkFig(c,J,fp,order,pre){const robot=c.style==='robot';const o=Object.assign({pants:c.pants,shirt:c.shirt,skin:c.skin,hairC:c.hair,neckC:shade(c.skin,-.08),shoe:robot?'#36CFC0':'#161A22',eyeC:robot?'#36CFC0':'#1D2129',mouthC:robot?'#2B3445':'#7A3434'},figParts(c,J,fp));order.forEach((pid,i)=>{o['o'+i]='#'+pre+pid;});return o;}
+function miniFig(c,J,po,grey){const p=figParts(c,J,face('Neutral',0));const robot=c.style==='robot';
+return {legs:p.legU+p.legL,feet:p.feet,arms:p.armU+p.armF,torso:p.torso,hands:p.hands,head:p.head,hair:p.hair,htf:p.htf,tf:'translate('+(po._dx||0)+' '+(po._dy||0)+')',op:po._op==null?1:po._op,
+pc:grey?'#5D6677':c.pants,sc:grey?'#8B93A1':c.shirt,kc:grey?'#A0A7B4':c.skin,hc:grey?'#C5CAD3':c.hair,fc:grey?'#5D6677':(robot?'#36CFC0':'#161A22')};}
+const PARTS=[['head','Head','neck'],['hair','Hair','head'],['eyes','Eyes','head'],['brows','Eyebrows','head'],['mouth','Mouth','head'],['neck','Neck','neck'],['torso','Torso','hip'],['armU','Upper arms','lSh'],['armF','Forearms','lEl'],['hands','Hands','lHa'],['legU','Upper legs','lHi'],['legL','Lower legs','lKn'],['feet','Feet','lFo']];
+const ORDER0=['legU','legL','feet','armU','armF','hands','torso','neck','head','hair','eyes','brows','mouth'];
+function segBoxes(J,c){const robot=c.style==='robot';const dl=k=>[J[k][0]-J0[k][0],J[k][1]-J0[k][1]];const nd=dl('neck'),cd=dl('chest'),hd=dl('hip');
+const B=(id,x,y,w,h)=>({id,x,y,w,h});const bb=(id,pts,p)=>{const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);const x=Math.min.apply(null,xs)-p,y=Math.min.apply(null,ys)-p;return B(id,x,y,Math.max.apply(null,xs)+p-x,Math.max.apply(null,ys)+p-y);};
+const out=[B('head',17+nd[0],17+nd[1],26,26),robot?B('hair',26+nd[0],4+nd[1],8,14):B('hair',15+nd[0],13+nd[1],30,14),B('eyes',22+nd[0],28+nd[1],16,5),B('brows',21+nd[0],23.5+nd[1],18,4),B('mouth',24+nd[0],34+nd[1],12,5.5),B('neck',26+nd[0],40+nd[1],8,9),
+B('torso',12+Math.min(cd[0],hd[0]),47+cd[1],36,49+hd[1]-cd[1]),bb('armU',[J.lSh,J.lEl],4.5),bb('armU',[J.rSh,J.rEl],4.5),bb('armF',[J.lEl,J.lHa],4),bb('armF',[J.rEl,J.rHa],4),bb('hands',[J.lHa],4.5),bb('hands',[J.rHa],4.5)];
+if(robot)out.push(B('feet',14+hd[0],98.5+hd[1],32,11));
+else out.push(bb('legU',[J.lHi,J.lKn],4.5),bb('legU',[J.rHi,J.rKn],4.5),bb('legL',[J.lKn,J.lFo],4.5),bb('legL',[J.rKn,J.rFo],4.5),B('feet',J.lFo[0]-6.5,J.lFo[1]-2.5,13,7),B('feet',J.rFo[0]-6.5,J.rFo[1]-2.5,13,7));
+return out;}
+const pct=b=>({x:f(b.x/60*100),y:f(b.y/140*100),w:f(b.w/60*100),h:f(b.h/140*100)});
+const ANIMS=[['Idle breathe','2.0s loop','all','idle','breathe'],['Talk + point','VO-driven','rig','point','wave'],['Walk cycle','1.2s loop','rig','walkA','walkB'],['Wave','1.6s','sprite','wave','idle'],['Point','0.8s','sprite','point','idle'],['Nod','0.6s','rig','nod','idle'],['Listen','2.4s loop','sprite','think','idle'],['Surprised jump','0.9s','all','jump','idle'],['Sit down','1.0s','rig','sit','idle'],['Stand up','1.0s','rig','idle','sit'],['Enter · slide','0.6s','all','slide','idle'],['Exit · fade','0.5s','all','fade','idle']];
+const MOUTHS=[['rest','Closed / Rest','pauses, silence','M14 28h12','none'],['ai','A / I','cat, sit','M13 26q7 8 14 0z','#7A3434'],['e','E','bed, yes','M13 27q7 4 14 0q-7 1.5-14 0z','#7A3434'],['o','O','go, no','M16.5 28.5a3.5 4.2 0 1 0 7 0a3.5 4.2 0 1 0-7 0z','#7A3434'],['u','U','you, food','M17.8 28.5a2.2 2.8 0 1 0 4.4 0a2.2 2.8 0 1 0-4.4 0z','#7A3434'],['mbp','M / B / P','mom, bob, pop','M14 28q6 1.5 12 0','none'],['fv','F / V','fan, van','M14 27.5q6-1.5 12 0v1.3q-6 1.5-12 0z','#F1F3F5']];
+const VOICES=[['Alex · warm EN','VoxCPM2','Local · GPU','English','Warm, mid pitch',1,'en'],['Mia · bright EN','VoxCPM2','Local · GPU','English','Bright, higher pitch',1,'en'],['Narrator · calm EN','VoxCPM2','Local · GPU','English','Calm, low pitch',1,'en'],['Sophea · Khmer','VoxCPM2','Local · GPU','Khmer · ខ្មែរ','Soft and clear',1,'km'],['Jiwoo · Korean','VoxCPM2','Local · GPU','Korean · 한국어','Friendly, mid pitch',1,'ko'],['Piper · fast EN','Piper','Local · CPU','English','Fast, plain delivery',0,'en']];
+const SAMPLE={en:'Hi! Today we’re learning how Apache Kafka works.',km:'សួស្តី! ថ្ងៃនេះយើងរៀនពីរបៀបដែល Kafka ដំណើរការ។',ko:'안녕하세요! 오늘은 카프카가 어떻게 동작하는지 배워요.'};
+const LINES=[['00:00','Alex','Hi! Today we’re learning how Apache Kafka works.'],['00:04','Mia','What exactly is Apache Kafka?'],['00:08','Alex','It’s a distributed event streaming platform.'],['00:12','Alex','Imagine dozens of apps sending data at once.'],['00:18','Mia','That sounds like a lot of traffic to manage.'],['00:24','Alex','Producers write events into topics.'],['00:30','Alex','Brokers store them in ordered partitions.'],['00:36','Alex','Consumers read messages at their own pace.'],['00:43','Mia','So nothing is lost if a consumer is slow?'],['00:50','Alex','Exactly — Kafka keeps a durable log.'],['00:55','Mia','Producers, topics, consumers. Got it!']];
+const svgUrl=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+const LIB=[['Server rack','server_rack.png','1024×1024 · 240 KB',svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#D9DEE7"/><rect x="30" y="10" width="40" height="80" rx="4" fill="#2B3445"/><rect x="35" y="18" width="30" height="8" rx="2" fill="#4A5566"/><rect x="35" y="32" width="30" height="8" rx="2" fill="#4A5566"/><rect x="35" y="46" width="30" height="8" rx="2" fill="#4A5566"/><rect x="35" y="60" width="30" height="8" rx="2" fill="#4A5566"/><circle cx="61" cy="22" r="1.6" fill="#36CFC0"/><circle cx="61" cy="36" r="1.6" fill="#36CFC0"/><circle cx="61" cy="50" r="1.6" fill="#F5A524"/><circle cx="61" cy="64" r="1.6" fill="#36CFC0"/></svg>')],
+['Laptop','laptop.png','1024×1024 · 180 KB',svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E4E8EF"/><rect x="22" y="26" width="56" height="36" rx="3" fill="#2B3445"/><rect x="26" y="30" width="48" height="28" fill="#5AA9E6"/><path d="M14 66h72l-6 8H20z" fill="#8B93A1"/></svg>')],
+['office_photo.jpg','office_photo.jpg','3840×2160 · 4.8 MB',svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#C8D3E0"/><rect x="8" y="12" width="34" height="40" fill="#A9D1EE" stroke="#39404D" stroke-width="3"/><rect y="74" width="100" height="26" fill="#B08A68"/><rect x="56" y="54" width="36" height="6" fill="#6B5240"/><rect x="60" y="60" width="4" height="14" fill="#6B5240"/><rect x="84" y="60" width="4" height="14" fill="#6B5240"/></svg>')]];
+const KIND={ok:['✓','#7EE2A8','#262B35'],warn:['!','#F5B84A','#5A4520'],err:['×','#FF9EA2','#5A2A2E'],info:['…','#B9B0FA','#363C48'],todo:['○','#C5CAD3','#363C48'],na:['–','#8B93A1','#262B35']};
+const TC={Static:'#C9CED6',Sprite:'#F5A524',Rigged:'#36CFC0'};
+const EYE='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
+const EYE_OFF='M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2';
+const MSLOT=24;const FX=38,FY=6.75,FW=28.29,FH=66;
+const niceName=n=>{const b=n.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();return b?b.charAt(0).toUpperCase()+b.slice(1):'New character';};
+const MIA_POSES=[['Idle','idle'],['Wave','wave'],['Point','point'],['Thinking','think'],['Cheer','cheer'],['Shrug','shrug']].map(([n,k])=>({n,k,f:'mia_'+n.toLowerCase()+'.png',u:null}));
+const CAST0=[
+{id:'alex',n:'Alex',type:'Rigged',desc:'Software developer who explains Kafka',voice:'Alex · warm EN',skin:'#E6B48F',shirt:'#4F7BD8',pants:'#2B3445',hair:'#2A2320',style:'short',wall:'#C8D3E0',floor:'#B08A68',file:'alex_original.png',dims:'2048×3072 · 4.2 MB',scope:'Global library',inScene:'Scenes 1–5',imgPose:'wave',imgFace:'Happy',face:'Happy',cut:{st:'done',saved:true},rig:'ok',hairSplit:false,savedPoses:6,anims:['Idle breathe','Talk + point','Wave','Nod','Point']},
+{id:'mia',n:'Mia',type:'Sprite',desc:'Student who asks the questions',voice:'Mia · bright EN',skin:'#F0C3A0',shirt:'#2FB5A6',pants:'#3A3F58',hair:'#5A3A22',style:'bob',wall:'#D6E2D2',floor:'#A88B6A',file:'mia_idle.png',dims:'1536×2304 · 2.9 MB',scope:'Global library',inScene:'Scenes 1–5',imgPose:'idle',imgFace:'Happy',face:'Happy',cut:{st:'done',saved:true},rig:'none',poses:MIA_POSES,faces:['Neutral','Happy','Sad','Surprised','Thinking'],mouthsAll:true,anims:['Idle breathe','Wave','Listen']},
+{id:'kim',n:'Teacher Kim',type:'Static',desc:'Korean lesson host',voice:'Jiwoo · Korean',skin:'#E2B08E',shirt:'#E07A5F',pants:'#3B3440',hair:'#1E1B1A',style:'bun',wall:'#E4DCCB',floor:'#9C7B5C',file:'teacher_kim.jpg',dims:'1600×2400 · 1.8 MB',scope:'This project',inScene:null,imgPose:'idle',imgFace:'Happy',face:'Happy',cut:{st:'queue'},rig:'none',anims:['Enter · slide']},
+{id:'robo',n:'Robo Guide',type:'Rigged',desc:'Friendly robot mascot',voice:'Narrator · calm EN',skin:'#B9C3D0',shirt:'#5AA9E6',pants:'#4A5566',hair:'#36CFC0',style:'robot',wall:'#2E3542',floor:'#454C59',file:'robo_guide.png',dims:'1024×1536 · 1.3 MB',scope:'Global library',inScene:null,imgPose:'wave',imgFace:'Happy',face:'Happy',cut:{st:'done',saved:true},rig:'failed',anims:[]},
+{id:'sophea',n:'Sophea (សុភា)',type:'Rigged',desc:'Khmer story narrator',voice:'Sophea · Khmer',skin:'#D9A07A',shirt:'#B8572E',pants:'#2E2A2A',hair:'#1B1716',style:'long',wall:'#E7D6C3',floor:'#A07E5E',file:'sophea_original.png',dims:'2048×3072 · 3.9 MB',scope:'Global library',inScene:null,imgPose:'wave',imgFace:'Happy',face:'Happy',cut:{st:'done',saved:true},rig:'ok',hairSplit:true,savedPoses:4,anims:['Idle breathe','Talk + point','Wave']}];
+function mkChar(o){const c=Object.assign({desc:'',voice:'',img:null,inScene:null,face:o.imgFace||'Neutral',defFace:o.imgFace||'Neutral',inten:100,hairSplit:true,savedPoses:0,poses:[],poseSel:0,poseDef:0,faces:[],mouths:{},anims:[]},clone(o));
+c.parts={order:ORDER0.slice(),hidden:{},pivots:{}};
+c.cut=Object.assign({st:'idle',prog:0,dev:'GPU',edge:4,feather:2,thresh:52,strokes:[],redo:[],saved:false,stale:false,box:false},o.cut||{});
+const rs=typeof o.rig==='string'?o.rig:'none';c.rig={st:rs,prog:0,nodes:rs==='ok'?rigTemplate():null,lims:{},ik:{arms:true,legs:true,look:false},mode:'Auto',conf:rs==='failed'?.21:null};
+if(o.mouthsAll){MOUTHS.forEach(m=>{c.mouths[m[0]]={f:c.id+'_mouth_'+m[0]+'.png',u:null};});delete c.mouthsAll;}
+return c;}
+class Component extends DCLogic {
+constructor(p){super(p);this.ivs={};this.state={tab:'overview',cur:'alex',chars:CAST0.map(mkChar),tool:'erase',brush:24,bgPrev:'checker',zoom:1,panX:0,panY:0,cursor:null,showMask:true,detect:false,confirmLow:false,split:50,sel:'rEl',test:false,ph:0,seg:false,rigZoom:1,parOpen:false,marks:false,partSel:null,animSel:'Wave',animHover:null,animPh:0,animPlay:false,playing:null,playProg:0,nd:null,drag:null,toast:null,nid:1};}
+componentWillUnmount(){Object.keys(this.ivs).forEach(k=>clearInterval(this.ivs[k]));clearInterval(this.ti);clearInterval(this.ai);clearInterval(this.pi);clearTimeout(this.tt);}
+ch(id){const s=this.state;return s.chars.find(c=>c.id===(id||s.cur))||s.chars[0];}
+upd(id,fn){this.setState(s=>({chars:s.chars.map(c=>{if(c.id!==id)return c;const d=clone(c);fn(d);return d;})}));}
+toast(m,o){clearTimeout(this.tt);const t=Object.assign({m,undo:null,href:null,hl:''},o||{});this.setState({toast:t});this.tt=setTimeout(()=>this.setState({toast:null}),t.undo||t.href?6500:3200);}
+undoable(m,prev,cur,o){this.toast(m,Object.assign({undo:()=>{const back={chars:prev};if(cur&&prev.find(c=>c.id===cur))back.cur=cur;this.setState(back);this.toast('Undone');}},o||{}));}
+iv(k,fn,ms){clearInterval(this.ivs[k]);this.ivs[k]=setInterval(fn,ms);}
+ivStop(k){clearInterval(this.ivs[k]);delete this.ivs[k];}
+runCut(id,fail){const c0=this.ch(id);const step=c0.cut.dev==='CPU'?5:9;this.upd(id,d=>{d.cut.st='run';d.cut.prog=0;d.cut.stale=false;d.cut.saved=false;});this.setState({detect:false,confirmLow:false});
+this.iv('cut'+id,()=>{const c=this.state.chars.find(x=>x.id===id);if(!c||c.cut.st!=='run'){this.ivStop('cut'+id);return;}const p=Math.min(100,c.cut.prog+step);
+if(p>=100){this.ivStop('cut'+id);this.upd(id,d=>{d.cut.st=fail?'fail':'done';d.cut.prog=100;d.cut.strokes=[];d.cut.redo=[];});this.toast(fail?'Background removal failed for '+c.n+' (simulated)':'Background removed for '+c.n+' · review it, then Apply & save (simulated)');}
+else this.upd(id,d=>{d.cut.prog=p;});},110);}
+runRig(id){this.upd(id,d=>{d.rig.st='run';d.rig.prog=0;});this.iv('rig'+id,()=>{const c=this.state.chars.find(x=>x.id===id);if(!c||c.rig.st!=='run'){this.ivStop('rig'+id);return;}const p=Math.min(100,c.rig.prog+10);
+if(p>=100){this.ivStop('rig'+id);const robot=c.style==='robot';this.upd(id,d=>{d.rig.st='ok';d.rig.prog=100;d.rig.nodes=rigTemplate();d.rig.mode='Auto';d.rig.conf=robot?.64:.93;});this.setState({sel:'rEl'});this.toast('Auto-rig finished for '+c.n+' · 15 bones · confidence '+(robot?'0.64':'0.93')+' (simulated)');}
+else this.upd(id,d=>{d.rig.prog=p;});},110);}
+goTab(t){clearInterval(this.ti);clearInterval(this.ai);this.setState({tab:t,test:false,animPlay:false,parOpen:false,detect:false,marks:false,cursor:null,confirmLow:false,drag:null});}
+pickChar(id){clearInterval(this.ti);clearInterval(this.pi);this.setState({cur:id,test:false,parOpen:false,detect:false,marks:false,confirmLow:false,partSel:null,zoom:1,panX:0,panY:0,rigZoom:1,sel:'rEl',playing:null,playProg:0,cursor:null});}
+startAnim(){clearInterval(this.ai);this.ai=setInterval(()=>this.setState(st=>({animPh:st.animPh?0:1})),700);}
+cnvPt(e){if(!this.cnv)return null;const r=this.cnv.getBoundingClientRect();if(!r.width)return null;return [f(clamp((e.clientX-r.left)/r.width*100,0,100)),f(clamp((e.clientY-r.top)/r.height*75,0,75))];}
+addPt(id,pt){const c=this.ch(id);const st=c.cut.strokes[c.cut.strokes.length-1];if(!st)return;const l=st.pts[st.pts.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<.6)return;this.upd(id,d=>{const s2=d.cut.strokes[d.cut.strokes.length-1];if(s2)s2.pts.push(pt);});}
+moveJoint(id,k,x,y){this.upd(id,d=>{const n=d.rig.nodes;if(!n||!n[k])return;const dx=clamp(x,0,60)-n[k].x,dy=clamp(y,0,140)-n[k].y;[k].concat(descOf(n,k)).forEach(q=>{n[q].x=f(clamp(n[q].x+dx,0,60));n[q].y=f(clamp(n[q].y+dy,0,140));});d.rig.mode='Manual';});}
+pickFile(t){this.fileTarget=t;if(this.fileEl){try{this.fileEl.value='';}catch(_){}this.fileEl.click();}}
+onFile(e){const fl=e&&e.target&&e.target.files&&e.target.files[0];const t=this.fileTarget;if(!fl||!t)return;let u=null;try{u=URL.createObjectURL(fl);}catch(_){u=null;}
+const nm=fl.name||'image.png';const sz=fl.size?(fl.size>1048576?(fl.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(fl.size/1024))+' KB'):'';
+if(t.kind==='new'){this.setState(st=>st.nd?{nd:Object.assign({},st.nd,{src:'upload',file:{name:nm,url:u,size:sz,dims:''},name:st.nd.name||niceName(nm)})}:{});
+if(u){const im=new Image();im.onload=()=>{if(im.naturalWidth)this.setState(st=>st.nd&&st.nd.file?{nd:Object.assign({},st.nd,{file:Object.assign({},st.nd.file,{dims:im.naturalWidth+'×'+im.naturalHeight})})}:{});};im.src=u;}}
+else if(t.kind==='mouth'){this.upd(t.id,d=>{d.mouths[t.k]={f:nm,u};});this.toast((t.n||'Mouth')+' shape now uses '+nm);}
+else if(t.kind==='pose'){this.upd(t.id,d=>{d.poses.push({n:'Pose '+(d.poses.length+1),k:'',f:nm,u});d.poseSel=d.poses.length-1;});this.toast('Added pose image '+nm);}
+else if(t.kind==='face'){this.upd(t.id,d=>{if(d.faces.indexOf(t.face)<0)d.faces.push(t.face);});this.toast(t.face+' face image added · '+nm);}}
+openNew(){this.setState({nd:{src:'upload',file:null,asset:null,name:'',type:'Static',scope:'This project'}});setTimeout(()=>{if(this.ndFirst)this.ndFirst.focus();},30);}
+closeNew(){this.setState({nd:null});setTimeout(()=>{if(this.newBtn)this.newBtn.focus();},30);}
+createChar(){const s=this.state,D=s.nd;if(!D)return;const nm=(D.name||'').trim();const lib=D.src==='library'&&D.asset!=null?LIB[D.asset]:null;const fl=D.src==='upload'?D.file:null;if(!nm||(!lib&&!fl))return;
+const id='c'+s.nid;const file=lib?lib[1]:fl.name;const url=lib?lib[3]:fl.url;const dims=lib?lib[2]:[fl.dims,fl.size].filter(Boolean).join(' · ')||'Imported image';
+const c=mkChar({id,n:nm,type:D.type,voice:'',skin:'#D8C3B0',shirt:'#7C6CF2',pants:'#3B3F4C',hair:'#3A3F4C',style:'short',wall:'#3A404C',floor:'#2B3039',file,dims,img:url,scope:D.scope,imgPose:'idle',imgFace:'Neutral',cut:{st:'idle'},rig:'none'});
+if(D.type==='Sprite'){c.poses=[{n:'Pose 1',k:'idle',f:file,u:url}];c.faces=['Neutral'];}
+this.setState({chars:s.chars.concat([c]),cur:id,tab:'cutout',nd:null,nid:s.nid+1,detect:false,zoom:1,panX:0,panY:0,partSel:null});
+this.toast(nm+' created · remove the background next');}
+compat(c,lvl){const T=c.type,ro=T==='Rigged'&&c.rig.st==='ok';
+if(lvl==='all')return {ok:true,g:'✓',label:T==='Static'?'Transform only':'Compatible',c:'#7EE2A8'};
+if(T==='Rigged')return ro?{ok:true,g:'✓',label:'Uses bones',c:'#7EE2A8'}:{ok:false,g:'!',label:'Needs a working rig',c:'#F5B84A'};
+if(T==='Sprite')return lvl==='sprite'?{ok:true,g:'~',label:'Pose swap',c:'#B9B0FA'}:{ok:false,g:'×',label:'Needs a rig',c:'#FF9EA2'};
+return {ok:false,g:'×',label:'Not for static',c:'#FF9EA2'};}
+figJ(c,mode,N){let J;if(c.type==='Sprite'&&mode==='live'){const p=c.poses[c.poseSel]||c.poses[0];J=poseJ(p&&p.k?p.k:c.imgPose);}else J=poseJ(c.imgPose);
+if(mode==='live'&&N){for(const k in N)if(J0[k])J[k]=N[k].slice();}return J;}
+prepOf(c){const T=c.type,R=c.rig,cu=c.cut;const S=[];const nb=R.nodes?Object.keys(R.nodes).filter(k=>R.nodes[k].p).length:0;let a;
+if(cu.st==='run')a=['info','Processing… '+cu.prog+'%','U²-Net on '+cu.dev,1];
+else if(cu.st==='queue')a=['info','Queued · waiting for GPU','Both GPU slots are busy',1];
+else if(cu.st==='fail')a=['err','Failed · no GPU memory','Retry on CPU in Cutout',1];
+else if(cu.st==='idle')a=['todo','Not started','Remove the background',1];
+else if(!cu.saved)a=['warn','Result not saved','Apply & save in Cutout',1];
+else if(cu.st==='low')a=['warn','Saved · low quality','Leaks may show in scenes',0];
+else a=['ok','Done · U²-Net','Transparent PNG saved',0];
+S.push(['Remove background','cutout'].concat(a));
+if(T==='Rigged')S.push(['Body parts','parts'].concat(c.hairSplit?['ok',(c.style==='robot'?11:13)+' parts','Separated and layered',0]:['warn','1 part merged','Hair is merged with the head',0]));
+else S.push(['Body parts','parts','na','Not used · '+T.toLowerCase(),T==='Sprite'?'Poses are whole images':'One flat image',0]);
+if(T==='Rigged'){if(R.st==='ok'){const ik=[R.ik.arms?'arms':'',R.ik.legs?'legs':''].filter(Boolean);S.push(['Rig skeleton','rig','ok',nb+' bones',ik.length?'IK on '+ik.join(' & '):'No IK',0]);}
+else if(R.st==='failed')S.push(['Rig skeleton','rig','err','Auto-rig failed','No full body found · 0.21',1]);
+else if(R.st==='run')S.push(['Rig skeleton','rig','info','Rigging… '+R.prog+'%','MediaPipe Pose',1]);
+else S.push(['Rig skeleton','rig','todo','Not rigged','Auto-rig or rig manually',1]);}
+else if(T==='Sprite')S.push(['Poses','rig',c.poses.length?'ok':'todo',c.poses.length+' pose'+(c.poses.length===1?'':'s'),'Swap whole images',c.poses.length?0:1]);
+else S.push(['Rig skeleton','rig','na','Not needed · static','Move, scale, rotate only',0]);
+if(T==='Rigged')S.push(['Expressions','expr','ok','8 of 8','Shared set · face rig',0]);
+else if(T==='Sprite')S.push(['Expressions','expr',c.faces.length>=8?'ok':'warn',c.faces.length+' of 8 images','Missing faces fall back to Neutral',0]);
+else S.push(['Expressions','expr','na','None · static','Convert to a sprite to add faces',0]);
+const mc=T==='Rigged'?7:T==='Sprite'?Object.keys(c.mouths).length:0;
+if(!c.voice)S.push(['Voice & lip sync','voice','todo','No voice','Choose a voice profile',1]);
+else S.push(['Voice & lip sync','voice',T!=='Static'&&mc<7?'warn':'ok',c.voice,T==='Static'?'No lip sync (static)':'Lip sync · '+mc+' of 7 mouths',0]);
+const steps=S.map(([n,tab,k,state,d,b])=>({n,tab,k,state,d,b}));const left=steps.filter(x=>x.b).length;
+return {steps,left,err:steps.some(x=>x.k==='err'),warns:steps.filter(x=>x.k==='warn').length,ready:!left,first:steps.find(x=>x.b)||null};}
+vOv(c,P){const s=this.state,id=c.id,T=c.type,R=c.rig,cu=c.cut;const nb=R.nodes?Object.keys(R.nodes).filter(k=>R.nodes[k].p).length:0;
+const has=cu.st==='done'||cu.st==='low';
+const cutNote=has?'':cu.st==='queue'?'… Queued · waiting for a free GPU slot':cu.st==='run'?'Removing background… '+cu.prog+'%':cu.st==='fail'?'× Background removal failed':'○ Not processed yet';
+let rigTxt,rigC='#F1F3F5';
+if(T==='Rigged'){if(R.st==='ok'){const ik=[R.ik.arms?'arms':'',R.ik.legs?'legs':''].filter(Boolean);rigTxt='Rigged · '+nb+' bones'+(ik.length?' · IK on '+ik.join(' & '):'');}else if(R.st==='failed'){rigTxt='× Auto-rig failed · no full body found (confidence 0.21)';rigC='#FF9EA2';}else if(R.st==='run')rigTxt='Rigging… '+R.prog+'%';else{rigTxt='○ Not rigged yet';rigC='#F5B84A';}}
+else if(T==='Sprite')rigTxt='Sprite · '+c.poses.length+' poses · '+Object.keys(c.mouths).length+' mouth shapes';
+else rigTxt='Static image · not rigged';
+const inProj=s.chars.filter(x=>x.inScene);const castTxt=inProj.length?inProj.map(x=>(this.prepOf(x).ready?'✓ ':'○ ')+x.n).join(' · '):'nobody placed in a scene yet';
+const rd=P.ready?{g:'✓',t:P.warns?'Ready · '+P.warns+' warning'+(P.warns>1?'s':''):'Ready for animation',d:P.warns?'You can animate now; the warnings are in the checklist below.':'Cutout, '+(T==='Rigged'?'rig, ':T==='Sprite'?'poses, ':'')+'expressions and voice are set.',c:'#7EE2A8',bg:'#13201A',bd:'#24452F'}
+:P.err?{g:'×',t:'Needs review',d:P.steps.filter(x=>x.k==='err').map(x=>x.n+': '+x.state+' — '+x.d).join(' · '),c:'#FF9EA2',bg:'#2A1719',bd:'#5A2A2E'}
+:{g:'○',t:P.left+' step'+(P.left>1?'s':'')+' left',d:P.first?'Next: '+P.first.n+' — '+P.first.d:'',c:'#F5B84A',bg:'#211C12',bd:'#5A4520'};
+const animN=ANIMS.filter(a=>this.compat(c,a[2]).ok).length;const mouthN=T==='Rigged'?7:T==='Sprite'?Object.keys(c.mouths).length:0;
+const stats=[['Expressions',T==='Rigged'?'8 of 8':T==='Sprite'?c.faces.length+' of 8':'None','expr'],['Poses',T==='Sprite'?String(c.poses.length):T==='Rigged'?String(c.savedPoses):'1 image','rig'],['Animations',animN+' compatible · '+c.anims.length+' in set','anim'],['Mouth shapes',T==='Static'?'Not used · static':mouthN+' of 7','lip']].map(([n,v,t])=>({n,v,go:()=>this.goTab(t)}));
+const steps=P.steps.map(x=>{const K=KIND[x.k];return {n:x.n,state:x.state,d:x.d,g:K[0],c:K[1],bd:K[2],go:()=>this.goTab(x.tab)};});
+const set=k=>e=>{const v=e.target.value;this.upd(id,d=>{d[k]=v;});};
+return {name:c.n,desc:c.desc,setName:set('n'),setDesc:set('desc'),typeLong:T==='Rigged'?'Rigged character · bones and IK':T==='Sprite'?'Sprite character · swaps images':'Static image character',voice:c.voice||'Not assigned · choose one',goVoice:()=>this.goTab('voice'),rigTxt,rigC,scope:c.scope,
+setScope:e=>{const v=e.target.value;if(v!=='This project'&&v!=='Global library')return;this.upd(id,d=>{d.scope=v;});this.toast(c.n+(v==='Global library'?' is now in the global library · reusable in every project':' is now only in this project'));},
+scopeNote:c.scope==='Global library'?'Global library · reusable across projects':'Saved in this project only',usedIn:c.inScene?c.inScene+' of How Apache Kafka Works':'Not in this project’s scenes yet',file:c.file,dims:c.dims,wall:c.wall,floor:c.floor,
+cutFig:has&&!c.img,cutImg:has&&!!c.img,cutNote,cutBadge:has&&!cu.saved?'Not saved yet':has&&cu.st==='low'?'Low quality':'',
+rd,inScene:c.inScene,notInScene:!c.inScene,castTxt,ready:P.ready,stats,steps,prepSum:P.ready?'ready':P.left+' to do',
+addScene:()=>{const prev=s.chars;this.upd(id,d=>{d.inScene='Scene 3';});this.undoable(c.n+' added to Scene 3 · Kafka architecture (simulated)',prev,id,{href:'Main.dc.html',hl:'Open editor'});},
+dup:()=>{const prev=s.chars;const nid='c'+s.nid;const d=clone(c);d.id=nid;d.n=c.n+' copy';d.inScene=null;d.cut.st=d.cut.st==='run'?'idle':d.cut.st;d.rig.st=d.rig.st==='run'?'none':d.rig.st;const arr=s.chars.slice();arr.splice(s.chars.indexOf(c)+1,0,d);this.setState({chars:arr,cur:nid,nid:s.nid+1});this.undoable('Duplicated as '+d.n,prev,id);},
+del:()=>{if(s.chars.length<2){this.toast('Keep at least one character in the library');return;}const prev=s.chars;const i=s.chars.indexOf(c);const arr=s.chars.filter(x=>x.id!==id);this.ivStop('cut'+id);this.ivStop('rig'+id);this.setState({chars:arr,cur:arr[Math.min(i,arr.length-1)].id,tab:'overview'});this.undoable('Deleted '+c.n,prev,id);}};}
+vCut(c){const s=this.state,id=c.id,cu=c.cut;const has=cu.st==='done'||cu.st==='low';
+const groups=[];cu.strokes.forEach(st=>{const d=st.pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('')+(st.pts.length===1?'l.01 0':'');const g=groups[groups.length-1];if(g&&g.t===st.t&&g.w===st.w)g.d+=d;else groups.push({t:st.t,w:st.w,d});});
+const mk={};for(let i=0;i<MSLOT;i++){const g=groups[i];mk['m'+i]=g?{d:g.d,c:g.t==='erase'?'#000':'#fff',w:g.w}:{d:'M0 0',c:'none',w:0};}
+const tint=groups.map(g=>({d:g.d,w:g.w,c:g.t==='erase'?'#EF5350':'#5BD38A'}));
+const Jo=this.figJ(c,'orig');const cx=u=>FX+u[0]/60*FW,cy=u=>FY+u[1]/140*FH;const low=cu.st==='low';
+const fr=f(Math.max(0,(55-cu.thresh)/10+(5-cu.edge)*.5)),bl=f(cu.feather*.08);
+const edgeFilter=((bl?'blur('+bl+'px) ':'')+(fr?'drop-shadow(0 0 '+fr+'px '+c.wall+') drop-shadow(0 0 '+fr+'px '+c.wall+')':''))||'none';
+const ST={done:['✓','Clean result','Subject separated with 99.1% confidence; hair edges refined (simulated).','#13201A','#7EE2A8','#24452F'],
+low:['!','Low-quality result','Background leaked behind the head and between the feet, and part of the raised hand was cut off. Erase the leaks and Restore the hand, or re-run with a higher threshold.','#211C12','#F5B84A','#5A4520'],
+fail:['×','Processing failed',cu.dev==='GPU'?'U²-Net couldn’t get GPU memory: 2 tasks already use the GPU (limit 2). Nothing was changed.':'U²-Net stopped on CPU: the image is over the 4096 px limit. Nothing was changed.','#2A1719','#FF9EA2','#5A2A2E'],
+run:['…','Processing…','Running U²-Net on '+cu.dev+' · '+cu.prog+'%','#1F2330','#C9C2FF','#363C48'],
+queue:['…','Queued','Waiting for a free GPU slot — Export · YouTube 1080p and Voiceover · Mia line 09 are running (limit 2). It starts automatically, or run it now on CPU.','#1F2330','#B9B0FA','#363C48'],
+idle:['○','Not processed','Remove the background to get a transparent cutout.','#1F2330','#C5CAD3','#363C48']}[cu.st]||['○','Not processed','','#1F2330','#C5CAD3','#363C48'];
+const tools=[['erase','Erase','Erase brush (E)'],['restore','Restore','Restore brush (R)'],['pan','Pan','Pan the view (H)']].map(([k,n,tip])=>({n,tip,on:s.tool===k,bg:s.tool===k?'#3A3270':'#252A34',pick:()=>this.setState({tool:k,cursor:null})}));
+const bgs=[['Checker','checker','#F1F3F5','chk'],['White','white','#FFFFFF',''],['Black','black','#111318',''],['Green screen','green','#00B140',''],['Scene','scene','#D9DEE7','']].map(([n,k,col,cls])=>({n,c:col,cls,on:s.bgPrev===k,ring:s.bgPrev===k?'#9D91F7':'#303641',pick:()=>this.setState({bgPrev:k})}));
+const undo=()=>{if(!cu.strokes.length)return;this.upd(id,d=>{d.cut.redo.push(d.cut.strokes.pop());d.cut.saved=false;});};
+const redo=()=>{if(!cu.redo.length)return;this.upd(id,d=>{d.cut.strokes.push(d.cut.redo.pop());d.cut.saved=false;});};
+const run=()=>{if(cu.st==='run')return;if(cu.st==='queue'){this.upd(id,d=>{d.cut.dev='CPU';});setTimeout(()=>this.runCut(id),0);return;}this.runCut(id);};
+const setK=k=>e=>{const v=+e.target.value;if(isNaN(v))return;this.upd(id,d=>{d.cut[k]=v;if(d.cut.st==='done'||d.cut.st==='low')d.cut.stale=true;});};
+const apply=()=>{if(!has||cu.saved)return;if(low&&!s.confirmLow){this.setState({confirmLow:true});return;}this.upd(id,d=>{d.cut.saved=true;});this.setState({confirmLow:false});this.toast('Cutout saved to '+c.n+' · original image kept');};
+const base=c.file.replace(/(_original)?\.[a-z0-9]+$/i,'');
+const demo=[['Not processed','idle'],['Queued','queue'],['Processing','run'],['Success','done'],['Low quality','low'],['Failure','fail']].map(([n,k])=>({n,on:cu.st===k,bg:cu.st===k?'#3A3270':'#252A34',pick:()=>{if(k==='run'){this.runCut(id);return;}this.ivStop('cut'+id);this.upd(id,d=>{d.cut.st=k;d.cut.prog=0;d.cut.saved=false;d.cut.stale=false;d.cut.strokes=[];d.cut.redo=[];});this.setState({confirmLow:false,detect:false});}}));
+const brushOn=has&&s.tool!=='pan';
+return {file:c.file,dims:c.dims,wall:c.wall,floor:c.floor,tools,bgs,brush:s.brush,setBrush:e=>{const v=+e.target.value;if(!isNaN(v))this.setState({brush:clamp(v,4,80)});},showMask:s.showMask,maskBg:s.showMask?'#3A3270':'#252A34',tgMask:()=>this.setState({showMask:!s.showMask}),maskOp:s.showMask?.5:0,
+editsTxt:has?(cu.strokes.length?cu.strokes.length+' brush edit'+(cu.strokes.length>1?'s':''):'No brush edits'):'Brushes edit the mask after removal',undo,redo,undoDis:!cu.strokes.length,redoDis:!cu.redo.length,
+reset:()=>{const prev=s.chars;this.upd(id,d=>{d.cut.strokes=[];d.cut.redo=[];d.cut.edge=4;d.cut.feather=2;d.cut.thresh=52;d.cut.stale=false;});this.setState({zoom:1,panX:0,panY:0});this.undoable('Brush edits and edge settings reset',prev,id);},
+setVp:el=>{this.vp=el;},setCnv:el=>{this.cnv=el;},panX:s.panX,panY:s.panY,zoom:s.zoom,zoomPct:Math.round(s.zoom*100),zoomIn:()=>this.setState({zoom:f(Math.min(4,s.zoom*1.25))}),zoomOut:()=>this.setState({zoom:f(Math.max(.5,s.zoom/1.25))}),fit:()=>this.setState({zoom:1,panX:0,panY:0}),
+cursorCss:s.tool==='pan'?(s.drag&&s.drag.mode==='pan'?'grabbing':'grab'):brushOn?'none':'default',cur:brushOn&&s.cursor?s.cursor:null,
+vpDown:e=>{if(e.button)return;const t=s.tool;if(t==='pan'){e.preventDefault();this.setState({drag:{mode:'pan',sx:e.clientX,sy:e.clientY,px:s.panX,py:s.panY}});return;}
+if(!has){this.toast(cu.st==='run'?'Wait for background removal to finish':'Remove the background first — the brushes edit the cutout mask');return;}
+const pt=this.cnvPt(e);if(!pt)return;const w=f(s.brush/5.6);const last=groups[groups.length-1];
+if(groups.length>=MSLOT&&!(last&&last.t===t&&last.w===w)){this.toast('Prototype limit: '+MSLOT+' brush edits · undo some or Apply & save');return;}
+e.preventDefault();this.upd(id,d=>{d.cut.strokes.push({t,w,pts:[pt]});d.cut.redo=[];d.cut.saved=false;});this.setState({drag:{mode:'stroke',id},confirmLow:false});},
+vpMove:e=>{if(!this.vp||!brushOn)return;const r=this.vp.getBoundingClientRect();const cr=this.cnv?this.cnv.getBoundingClientRect():null;const k=cr&&cr.width?cr.width/560:1;this.setState({cursor:{x:Math.round(e.clientX-r.left),y:Math.round(e.clientY-r.top),s:Math.max(4,Math.round(s.brush*k)),c:s.tool==='erase'?'#FF9EA2':'#7EE2A8'}});},
+vpLeave:()=>{if(this.state.cursor)this.setState({cursor:null});},
+showAfter:has,afterCls:s.bgPrev==='checker'?'chk':'',afterBg:s.bgPrev==='checker'?'#F1F3F5':({white:'#FFFFFF',black:'#111318',green:'#00B140',scene:'#D9DEE7'})[s.bgPrev],split:s.split,splitR:Math.round(s.split),edgeFilter,mk,tint,
+missD:low?ell(cx(Jo.rHa),cy(Jo.rHa),2.6,2.6):'M0 0',leakA:low?ell(cx([41,24]),cy([41,24]),4.2,3.2):'M0 0',leakB:low?'M'+f(cx([28.5,112]))+' '+f(cy([28.5,112]))+'h3.2v9h-3.2z':'M0 0',
+figOp:c.img?0:1,imgOp:c.img?1:0,imgHref:c.img||'data:,',
+grabSplit:e=>{e.preventDefault();e.stopPropagation();this.setState({drag:{mode:'split'}});},
+splitKey:e=>{const k=e.key;let v=null;if(k==='ArrowLeft'||k==='ArrowDown')v=s.split-5;else if(k==='ArrowRight'||k==='ArrowUp')v=s.split+5;else if(k==='Home')v=0;else if(k==='End')v=100;if(v===null)return;e.preventDefault();e.stopPropagation();this.setState({split:clamp(v,0,100)});},
+detect:s.detect&&!c.img,boxSet:cu.box&&!s.detect&&has,autoDetect:()=>{if(c.img){this.toast('Subject found: object · confidence 0.91 (simulated)');this.upd(id,d=>{d.cut.box=true;});return;}this.setState({detect:true});},
+useBox:()=>{this.upd(id,d=>{d.cut.box=true;});this.setState({detect:false});this.toast('Subject area set · the next run focuses on it');},dismiss:()=>this.setState({detect:false}),
+isRun:cu.st==='run',isFail:cu.st==='fail',isQueue:cu.st==='queue',isIdle:cu.st==='idle',prog:cu.prog,dev:cu.dev,
+failMsg:cu.dev==='GPU'?'U²-Net needs 1.1 GB of GPU memory, but 2 tasks are already using the GPU (limit 2). Retry on CPU (about 6 s) or wait for a free slot.':'U²-Net on CPU stopped: the image is larger than the 4096 px limit. Retry on the GPU when a slot is free.',
+retryLbl:cu.dev==='GPU'?'Retry on CPU':'Retry on GPU',retryAlt:()=>{this.upd(id,d=>{d.cut.dev=d.cut.dev==='GPU'?'CPU':'GPU';});setTimeout(()=>this.runCut(id),0);},
+runCpu:()=>{this.upd(id,d=>{d.cut.dev='CPU';});setTimeout(()=>this.runCut(id),0);},run,
+st:{g:ST[0],t:cu.stale&&has?ST[1]+' · settings changed':ST[1],m:ST[2],bg:ST[3],c:ST[4],bd:ST[5]},savedTxt:has?(cu.saved?'✓ Saved to '+c.n+(low?' (low quality)':''):'○ Not saved to the character yet'):'',savedC:cu.saved?'#7EE2A8':'#C5CAD3',stale:cu.stale&&has,
+model:'u2',setModel:()=>{},setDev:e=>{const v=e.target.value;if(v!=='GPU'&&v!=='CPU')return;this.upd(id,d=>{d.cut.dev=v;});},
+edge:cu.edge,feather:cu.feather,thresh:cu.thresh,setEdge:setK('edge'),setFeather:setK('feather'),setThresh:setK('thresh'),matte:fr?'light halo '+fr+' px'+(bl?' · softness '+bl+' px':''):bl?'clean edge · softness '+bl+' px':'clean, hard edge',
+runDis:cu.st==='run',runLbl:cu.st==='run'?'Processing…':has?(cu.stale?'Re-run with new settings':cu.strokes.length?'Re-run (clears brush edits)':'Run again'):cu.st==='fail'?'Retry':cu.st==='queue'?'Run now on CPU':'Remove background',
+confirm:s.confirmLow&&low&&!cu.saved,keepEditing:()=>this.setState({confirmLow:false}),apply,saveDis:!has||cu.saved,saveLbl:has&&cu.saved?'✓ Saved to '+c.n:'Apply & save to character',
+exportPng:()=>{if(!has)return;this.toast('Exported '+base+'_cutout.png to D:\\MotionStudio\\Exports (simulated)');},expDis:!has,
+saveHint:has?(low?'Low quality: saving asks you to confirm.':'Saving keeps the original image; you can re-run any time.'):'Save and export unlock after a successful run.',demo};}
+vRig(c){const s=this.state,id=c.id,T=c.type,R=c.rig;const ok=T==='Rigged'&&R.st==='ok';const nodes=ok&&R.nodes?R.nodes:{};const keys=Object.keys(nodes);
+const kids={};keys.forEach(k=>{const p=nodes[k].p;if(p&&nodes[p])(kids[p]=kids[p]||[]).push(k);});
+const roots=keys.filter(k=>!nodes[k].p||!nodes[nodes[k].p]);const sel=nodes[s.sel]?s.sel:(roots[0]||null);
+const limOf=k=>R.lims[k]||{min:-90,max:120};
+const N={};keys.forEach(k=>{N[k]=[nodes[k].x,nodes[k].y];});
+const rot=(p,o,a)=>{const r=a*Math.PI/180,dx=p[0]-o[0],dy=p[1]-o[1];return [o[0]+dx*Math.cos(r)-dy*Math.sin(r),o[1]+dx*Math.sin(r)+dy*Math.cos(r)];};
+if(ok&&s.test){const ph=s.ph;const spin=(k,a)=>{if(!N[k])return;const L=limOf(k);const aa=clamp(a,L.min,L.max);descOf(nodes,k).forEach(d=>{N[d]=rot(N[d],N[k],aa);});};spin('rSh',Math.sin(ph)*35-10);spin('lSh',Math.sin(ph+1)*8);spin('neck',Math.sin(ph*.5)*6);}
+const bones=keys.filter(k=>nodes[k].p&&N[nodes[k].p]).map(k=>{const a=N[nodes[k].p],b=N[k];const dx=b[0]-a[0],dy=b[1]-a[1];return {x:f(a[0]/60*100),y:f(a[1]/140*100),w:f(Math.hypot(dx,dy)/60*100),a:f(Math.atan2(dy,dx)*180/Math.PI),c:sel===k?'#F5A524':'#7C6CF2'};});
+const nb=bones.length;
+const delBone=k=>{if(!k||!nodes[k])return;if(!nodes[k].p){this.toast(nodes[k].n+' is the root bone — it can’t be deleted');return;}const prev=s.chars;const p=nodes[k].p;const kc=(kids[k]||[]).length;
+this.upd(id,d=>{const n=d.rig.nodes;Object.keys(n).forEach(q=>{if(n[q].p===k)n[q].p=p;});delete n[k];delete d.rig.lims[k];d.rig.mode='Manual';});this.setState({sel:p});
+this.undoable('Deleted '+nodes[k].bn+(kc?' · '+kc+' child bone'+(kc>1?'s':'')+' re-attached to '+nodes[p].n:''),prev,id);};
+const joints=keys.map(k=>{const on=sel===k,root=!nodes[k].p;const sz=on?14:root?13:11;return {x:f(N[k][0]/60*100),y:f(N[k][1]/140*100),s:sz,c:on?'#F5A524':root?'#36CFC0':'#7C6CF2',fill:on?'#F5A524':'#fff',
+label:nodes[k].n+' joint'+(on?', selected':'')+'. Arrow keys move it; Delete removes its bone.',title:nodes[k].n+' · drag, or focus and use arrow keys',
+down:e=>{e.preventDefault();e.stopPropagation();this.setState({sel:k,parOpen:false,drag:s.test?null:{mode:'joint',id,k}});},pick:()=>this.setState({sel:k}),
+key:e=>{const st=e.shiftKey?5:1;let dx=0,dy=0;const kk=e.key;if(kk==='ArrowLeft')dx=-st;else if(kk==='ArrowRight')dx=st;else if(kk==='ArrowUp')dy=-st;else if(kk==='ArrowDown')dy=st;
+else if(kk==='Delete'||kk==='Backspace'){e.preventDefault();e.stopPropagation();delBone(k);return;}else return;e.preventDefault();e.stopPropagation();if(s.test)return;this.moveJoint(id,k,nodes[k].x+dx,nodes[k].y+dy);if(s.sel!==k)this.setState({sel:k});}};});
+const tree=[];const walk=(k,dep)=>{tree.push([k,dep]);(kids[k]||[]).forEach(q=>walk(q,dep+1));};roots.forEach(r=>walk(r,0));
+const sn=sel?nodes[sel]:null;const lim=sel?limOf(sel):{min:-90,max:120};
+let arc='M0 0';if(sn&&N[sel]){const ch0=(kids[sel]||[])[0];let a0=null;if(ch0)a0=Math.atan2(N[ch0][1]-N[sel][1],N[ch0][0]-N[sel][0]);else if(sn.p&&N[sn.p])a0=Math.atan2(N[sel][1]-N[sn.p][1],N[sel][0]-N[sn.p][0]);
+if(a0!==null){const span=Math.min(359,lim.max-lim.min),r=7,c0=N[sel];const a1=a0+lim.min*Math.PI/180,a2=a1+span*Math.PI/180;arc='M'+f(c0[0])+' '+f(c0[1])+'L'+f(c0[0]+r*Math.cos(a1))+' '+f(c0[1]+r*Math.sin(a1))+'A'+r+' '+r+' 0 '+(span>180?1:0)+' 1 '+f(c0[0]+r*Math.cos(a2))+' '+f(c0[1]+r*Math.sin(a2))+'Z';}}
+const dsc=sel?descOf(nodes,sel):[];
+const parOpts=sn?keys.filter(k=>k!==sel&&dsc.indexOf(k)<0).map(k=>({n:nodes[k].n,on:sn.p===k,bg:sn.p===k?'#3A3270':'transparent',pick:()=>{this.upd(id,d=>{d.rig.nodes[sel].p=k;d.rig.mode='Manual';});this.setState({parOpen:false});this.toast(sn.n+' now hangs from '+nodes[k].n);}})):[];
+const setLim=o=>{if(!sel)return;this.upd(id,d=>{d.rig.lims[sel]=Object.assign({min:-90,max:120},d.rig.lims[sel]||{},o);});};
+const custom=keys.filter(k=>!J0[k]);const legB=c.style==='robot'?keys.filter(k=>/^(l|r)(Hi|Kn|Fo)$/.test(k)):[];
+const tight=keys.filter(k=>{const L=R.lims[k];return L&&L.max-L.min<20;});
+const chk=[['ok',nb+' bones connected to the root'],
+legB.length?['warn',c.n+' has a hover base: '+legB.length+' leg bones have no body part',()=>{const prev=s.chars;this.upd(id,d=>{legB.forEach(k=>{delete d.rig.nodes[k];delete d.rig.lims[k];});});this.setState({sel:'hip'});this.undoable('Deleted '+legB.length+' leg bones',prev,id);},'Delete them']
+:custom.length?['warn',custom.length+' added bone'+(custom.length>1?'s have':' has')+' no body part (fine for props)']:['ok','Every body part is weighted to a bone'],
+c.hairSplit?['ok','Hair separated from the head']:['warn','Hair is merged with the head — may clip on head turns',()=>{this.upd(id,d=>{d.hairSplit=true;});this.toast('Hair split into its own layer (simulated)');},'Split hair'],
+tight.length?['warn',nodes[tight[0]].n+' can barely rotate ('+(R.lims[tight[0]].max-R.lims[tight[0]].min)+'° range)']:['ok','Rotation limits within a natural range'],
+['ok','Lip-sync mouth group found (7 shapes)']];
+const checks=chk.map(([k,n,fix,fl])=>({g:k==='ok'?'✓':'!',c:k==='ok'?'#7EE2A8':'#F5B84A',n,fix:fix||null,fl:fl||'Fix'}));const warnN=checks.filter(x=>x.g==='!').length;
+const ik=[['arms','Arms · 2-bone IK'],['legs','Legs · 2-bone IK'],['look','Head look-at target']].map(([k,n])=>({n,on:!!R.ik[k],s:R.ik[k]?'On':'Off',c:R.ik[k]?'#7FE3D8':'#8B93A1',bg:R.ik[k]?'#173B38':'#171A21',tg:()=>this.upd(id,d=>{d.rig.ik[k]=!d.rig.ik[k];})}));
+const reAuto=(msg)=>{const prev=s.chars;this.upd(id,d=>{const n=d.rig.nodes;KEYS.forEach(k=>{if(n[k]){n[k].x=J0[k][0];n[k].y=J0[k][1];}});d.rig.mode='Auto';});this.setState({marks:false,test:false});clearInterval(this.ti);this.undoable(msg,prev,id);};
+const modes=[['Auto','Joints follow the detected pose'],['Manual','You place every joint']].map(([n,tip])=>({n,tip,on:R.mode===n,bg:R.mode===n?'#3A3270':'#252A34',pick:()=>{if(R.mode===n)return;if(n==='Auto')reAuto('Auto mode: joints re-placed from the detected pose (simulated)');else{this.upd(id,d=>{d.rig.mode='Manual';});this.toast('Manual mode: drag joints or use the arrow keys');}}}));
+let banner=null;
+if(T==='Rigged'&&!ok){if(R.st==='failed')banner={g:'×',t:'Auto-rig failed · No full body found · confidence 0.21',d:'MediaPipe Pose needs 0.50 on '+c.file+'. Use a front-facing, full-body image, or place the joints yourself.',c:'#FF9EA2',bg:'#2A1719',bd:'#5A2A2E',acts:true,a1:'Retry auto-rig',task:true,run:false,prog:0};
+else if(R.st==='run')banner={g:'…',t:'Auto-rigging '+c.n+'… '+R.prog+'%',d:'MediaPipe Pose is finding landmarks (simulated).',c:'#B9B0FA',bg:'#1F2330',bd:'#363C48',acts:false,a1:'',task:false,run:true,prog:R.prog};
+else banner={g:'○',t:c.n+' isn’t rigged yet',d:'Auto-rig places 15 bones from a detected pose, or start from a template skeleton and place the joints yourself.',c:'#F5B84A',bg:'#211C12',bd:'#5A4520',acts:true,a1:'Auto-rig',task:false,run:false,prog:0};}
+const poses=c.poses.map((p,i)=>({n:p.n,f:p.f,img:p.u||null,noImg:!p.u,def:c.poseDef===i,m:miniFig(c,poseJ(p.k||'idle'),POSES[p.k]||{},false),on:c.poseSel===i,bd:c.poseSel===i?'#6C5CE7':'#262B35',pick:()=>this.upd(id,d=>{d.poseSel=i;})}));
+const pi=clamp(c.poseSel,0,Math.max(0,c.poses.length-1));const sp0=c.poses[pi];
+const sp=T==='Sprite'&&sp0?{n:sp0.n,f:sp0.f,img:sp0.u||null,noImg:!sp0.u,m:miniFig(c,poseJ(sp0.k||'idle'),POSES[sp0.k]||{},false),def:c.poseDef===pi,defLbl:c.poseDef===pi?'✓ Default pose in scenes':'Use as default pose'}:null;
+const demo=[['Rig OK','ok'],['Auto-rig failed','failed'],['Not rigged','none']].map(([n,k])=>({n,on:R.st===k,bg:R.st===k?'#3A3270':'#252A34',pick:()=>{this.ivStop('rig'+id);clearInterval(this.ti);this.upd(id,d=>{d.rig.st=k;d.rig.prog=0;d.rig.nodes=k==='ok'?(d.rig.nodes||rigTemplate()):null;d.rig.conf=k==='failed'?.21:null;});this.setState({test:false,marks:false,parOpen:false});}}));
+const reserve=84+(banner?130:0)+(s.marks&&ok?52:0);
+const segs=s.seg&&ok?segBoxes(this.figJ(c,'live',N),c).map((b,i)=>Object.assign(pct(b),{c:b.id==='hair'&&!c.hairSplit?'#F5A524':['#36CFC0','#9D91F7','#5AA9E6','#E3934B'][i%4]})):[];
+const lm=KEYS.map((k,i)=>({x:f((J0[k][0]+((i*37)%5-2)*.35)/60*100),y:f((J0[k][1]+((i*53)%5-2)*.35)/140*100)}));
+return {N,isRig:T==='Rigged',isSprite:T==='Sprite',isStatic:T==='Static',panelLbl:T==='Sprite'?'Poses':'Rigging',ok,notOk:T==='Rigged'&&!ok,notOkMsg:R.st==='run'?'Auto-rigging… tools unlock when it finishes.':'Rig tools unlock once '+c.n+' has a skeleton.',
+wall:c.wall,setStage:el=>{this.stage=el;},stageLbl:ok?'Prepared · rigged':'Prepared · no skeleton yet',stageAria:c.n+(ok?' with '+nb+' bones':' without a skeleton'),figOp:c.img?0:(s.seg&&ok?.85:1),arc:ok?arc:'M0 0',
+seg:s.seg&&ok,segBg:s.seg?'#3A3270':'#252A34',segs,marks:s.marks&&ok,lm,bones,joints,tree:tree.map(([k,dep])=>({n:(nodes[k].p?nodes[k].bn:'Root')+' · '+nodes[k].n,pad:6+dep*12,on:sel===k,c:sel===k?'#F5A524':'#7C6CF2',bg:sel===k?'#3A3270':'transparent',fg:sel===k?'#F1F3F5':'#C9CED6',pick:()=>this.setState({sel:k,parOpen:false})})),
+boneN:nb,countTxt:ok?nb+' bones · '+(c.style==='robot'?11:13)+' parts':c.img?'Image · no skeleton':'No skeleton',zoom:s.rigZoom,zoomPct:Math.round(s.rigZoom*100),reserve,
+zoomIn:()=>this.setState({rigZoom:f(Math.min(2.5,s.rigZoom+.25))}),zoomOut:()=>this.setState({rigZoom:f(Math.max(.5,s.rigZoom-.25))}),fit:()=>this.setState({rigZoom:1}),
+autoRig:()=>reAuto('Auto-rig re-placed 15 bones from the detected pose (simulated)'),detectPose:()=>{if(c.style==='robot'){this.toast('No full body found · confidence 0.21 (simulated) — place the joints by hand');return;}this.setState({marks:true});},
+useMarks:()=>reAuto('Joints snapped to 16 detected landmarks (simulated)'),dismissMarks:()=>this.setState({marks:false}),tgSeg:()=>this.setState({seg:!s.seg}),
+addBone:()=>{if(!sn){this.toast('Select a joint first');return;}const k='x'+s.nid;const pp=sn.p?nodes[sn.p]:null;let vx=0,vy=-1;if(pp){vx=sn.x-pp.x;vy=sn.y-pp.y;const L=Math.hypot(vx,vy)||1;vx/=L;vy/=L;}
+const nx=f(clamp(sn.x+vx*10,2,58)),ny=f(clamp(sn.y+vy*10,2,138));const prev=s.chars;this.upd(id,d=>{d.rig.nodes[k]={n:'Joint '+s.nid,bn:'Bone '+s.nid,p:sel,x:nx,y:ny};d.rig.mode='Manual';});this.setState({sel:k,nid:s.nid+1});this.undoable('Added Bone '+s.nid+' under '+sn.n+' · drag its joint to place it',prev,id);},
+delBone:()=>{if(!sel){this.toast('Select a joint first');return;}delBone(sel);},modes,test:s.test,
+testAnim:()=>{clearInterval(this.ti);if(s.test){this.setState({test:false});return;}this.setState({test:true,drag:null});this.ti=setInterval(()=>this.setState(st=>({ph:st.ph+.12})),50);},testLbl:s.test?'Stop test':'Test animation',
+selName:sn?sn.n:'—',selBone:sn?(sn.p?sn.bn:'Root bone'):'',px:sn?Math.round(sn.x*PX):0,py:sn?Math.round(sn.y*PX):0,
+setX:e=>{const v=parseFloat(e.target.value);if(!sn||isNaN(v))return;this.moveJoint(id,sel,v/PX,sn.y);},setY:e=>{const v=parseFloat(e.target.value);if(!sn||isNaN(v))return;this.moveJoint(id,sel,sn.x,v/PX);},
+lim,setMin:e=>{const v=+e.target.value;if(!isNaN(v))setLim({min:clamp(v,-180,0)});},setMax:e=>{const v=+e.target.value;if(!isNaN(v))setLim({max:clamp(v,0,180)});},
+isRoot:!sn||!sn.p,parName:sn&&sn.p&&nodes[sn.p]?nodes[sn.p].n:'— none (root)',parOpen:s.parOpen&&!!sn&&!!sn.p,tgPar:()=>this.setState({parOpen:!s.parOpen}),parOpts,parKey:e=>{if(e.key==='Escape'){e.stopPropagation();this.setState({parOpen:false});}},
+ik,checks,warnTxt:warnN?warnN+' warning'+(warnN>1?'s':''):'all clear',validate:()=>this.toast('Validation complete · '+(warnN?warnN+' warning'+(warnN>1?'s':''):'no warnings')),
+banner,retry:()=>this.runRig(id),manual:()=>{const prev=s.chars;this.ivStop('rig'+id);this.upd(id,d=>{d.rig.st='ok';d.rig.nodes=rigTemplate();d.rig.mode='Manual';d.rig.prog=0;});this.setState({sel:'hip'});this.undoable('Template skeleton placed · drag the joints to fit '+c.n,prev,id);},
+poses,sp,addPose:()=>this.pickFile({kind:'pose',id}),setDefPose:()=>{this.upd(id,d=>{d.poseDef=pi;});this.toast((sp0?sp0.n:'Pose')+' is now the default pose in scenes');},
+delPose:()=>{if(!sp0)return;const prev=s.chars;this.upd(id,d=>{d.poses.splice(pi,1);d.poseSel=clamp(pi-1,0,Math.max(0,d.poses.length-1));if(d.poseDef>=d.poses.length)d.poseDef=0;});this.undoable('Removed pose '+sp0.n,prev,id);},
+toRig:()=>{this.upd(id,d=>{d.type='Rigged';d.hairSplit=true;});this.runRig(id);},
+toSprite:()=>{const prev=s.chars;this.upd(id,d=>{d.type='Sprite';d.poses=[{n:'Pose 1',k:d.imgPose,f:d.file,u:d.img}];d.faces=[d.imgFace||'Neutral'];d.poseSel=0;d.poseDef=0;});this.undoable(c.n+' is now a sprite · add pose and mouth images',prev,id);},
+demo};}
+vParts(c){const s=this.state,id=c.id,T=c.type;const order=c.parts.order,hid=c.parts.hidden;const psel=order.indexOf(s.partSel)>=0?s.partSel:null;const robot=c.style==='robot';const Jo=this.figJ(c,'orig');
+const stOf=pid=>robot&&(pid==='legU'||pid==='legL')?['–','Not in image','#8B93A1']:pid==='hair'&&!c.hairSplit?['!','Merged','#F5B84A']:robot&&pid==='feet'?['✓','Hover base','#7EE2A8']:['✓','Separated','#7EE2A8'];
+const move=(pid,dir)=>{const i=order.indexOf(pid),j=i+dir;if(j<0||j>=order.length)return;this.upd(id,d=>{const o=d.parts.order;const t=o[i];o[i]=o[j];o[j]=t;});};
+const rows=order.slice().reverse().map(pid=>{const i=order.indexOf(pid);const P=PARTS.find(x=>x[0]===pid);const st=stOf(pid);const h=!!hid[pid];
+return {n:P[1],on:psel===pid,bd:psel===pid?'#6C5CE7':'transparent',bg:psel===pid?'#24213F':'transparent',hiddenP:h,visLbl:(h?'Show ':'Hide ')+P[1],eye:h?EYE_OFF:EYE,eyeC:h?'#8B93A1':'#C5CAD3',stG:st[0],stT:st[1],stC:st[2],
+tgVis:()=>this.upd(id,d=>{d.parts.hidden[pid]=!d.parts.hidden[pid];}),up:()=>move(pid,1),down:()=>move(pid,-1),upDis:i===order.length-1,downDis:i===0,pick:()=>this.setState({partSel:psel===pid?null:pid})};});
+const u={};order.forEach((pid,i)=>{u['u'+i]={h:'#fo-'+pid,op:hid[pid]?0:(psel&&psel!==pid?.22:1)};});
+const P=psel?PARTS.find(x=>x[0]===psel):null;const pivK=P?(c.parts.pivots[psel]||P[2]):null;const st=psel?stOf(psel):['','',''];
+return {on:T==='Rigged',off:T!=='Rigged',rows,u,figOp:c.img?0:1,countTxt:order.length+' layers',boxes:psel?segBoxes(Jo,c).filter(b=>b.id===psel).map(pct):[],piv:pivK&&Jo[pivK]?{x:f(Jo[pivK][0]/60*100),y:f(Jo[pivK][1]/140*100)}:null,
+selOn:!!psel,selOff:!psel,selName:P?P[1]:'',selSt:st[0]+' '+st[1],selStC:st[2],pivName:pivK?JN[pivK]:'',setPiv:e=>{const k=KEYS.find(q=>JN[q]===e.target.value);if(!k||!psel)return;this.upd(id,d=>{d.parts.pivots[psel]=k;});},
+layerTxt:psel?(order.indexOf(psel)+1)+' of '+order.length+' (1 = back)':'',canSplit:psel==='hair'&&!c.hairSplit,split:()=>{this.upd(id,d=>{d.hairSplit=true;});this.toast('Hair split into its own layer (simulated)');},
+segTxt:robot?'11 parts found by U²-Net segmentation (simulated). No legs in the image — Robo Guide floats on a hover base.':c.hairSplit?'13 parts found by segmentation (simulated).':'13 parts found (simulated). Hair is still merged with the head.',
+goRig:()=>this.goTab('rig'),goLip:()=>this.goTab('lip'),offT:T==='Sprite'?'Sprites have no body parts':'Static images have one layer',
+offD:T==='Sprite'?c.n+' swaps whole pose images, so there are no separate parts to order or pivot. Mouth images sit on their own layer for lip sync.':c.n+' is one flat picture. Auto-rig it (Rigging tab) to split it into 13 parts with pivots and a stacking order.',offA:T==='Sprite'?'Open Poses':'Open Rigging'};}
+vExpr(c){const id=c.id,T=c.type;const rig=T==='Rigged',spr=T==='Sprite';
+const items=EXPR.map(([n,d])=>{const av=rig||(spr&&c.faces.indexOf(n)>=0);return Object.assign({n,d,on:c.face===n,bd:c.face===n?'#6C5CE7':'#262B35',op:av?1:.45,st:av?(spr?'✓ Image':'✓ Face rig'):'! Missing image',stC:av?'#8B93A1':'#F5B84A',pick:()=>this.upd(id,dd=>{dd.face=n;})},thumbFace(face(n,1)));});
+const def=c.defFace||c.imgFace;
+return {on:rig||spr,off:!(rig||spr),items,face:c.face,inten:c.inten,canInt:rig&&!c.img,noInt:!(rig&&!c.img),intNote:spr?'Sprites swap whole face images, so there’s no intensity. A rig drives the face smoothly.':'Intensity needs drawn face parts; this imported image is shown as is.',
+setInt:e=>{const v=+e.target.value;if(!isNaN(v))this.upd(id,d=>{d.inten=clamp(v,0,100);});},missing:spr&&c.faces.indexOf(c.face)<0,addImg:()=>this.pickFile({kind:'face',id,face:c.face}),
+def,isDef:def===c.face,setDefault:()=>{this.upd(id,d=>{d.defFace=d.face;});this.toast(c.face+' is now the default expression for '+c.n+' in scenes');},
+note:rig?'Shared set of 8 · driven by the face rig':spr?c.faces.length+' of 8 face images':'',goRig:()=>this.goTab('rig')};}
+vAnim(c){const s=this.state,id=c.id,T=c.type;const sel=ANIMS.find(a=>a[0]===s.animSel)||ANIMS[3];
+const cards=ANIMS.map(([n,dur,lvl,k1,k2])=>{const cp=this.compat(c,lvl);const pk=s.animHover===n?k2:k1;return {n,dur,m:miniFig(c,poseJ(pk),POSES[pk]||{},true),g:cp.g,bl:cp.label,bc:cp.c,on:s.animSel===n,bd:s.animSel===n?'#6C5CE7':'#262B35',inSet:c.anims.indexOf(n)>=0,
+pick:()=>{this.setState({animSel:n,animPh:0,animPlay:true});this.startAnim();},enter:()=>this.setState({animHover:n}),leave:()=>{if(this.state.animHover===n)this.setState({animHover:null});}};});
+const cp=this.compat(c,sel[2]);const pk=s.animPlay&&s.animPh?sel[4]:sel[3];const inSet=c.anims.indexOf(sel[0])>=0;const okN=ANIMS.filter(a=>this.compat(c,a[2]).ok).length;
+return {cards,sum:okN+' of '+ANIMS.length+' compatible with this '+T.toLowerCase()+' character · '+c.anims.length+' in its motion set',selN:sel[0],selDur:sel[1],selBl:cp.g+' '+cp.label,selC:cp.c,pm:miniFig(c,poseJ(pk),POSES[pk]||{},false),
+playing:s.animPlay,playLbl:s.animPlay?'Pause preview':'Play preview',tgPlay:()=>{if(s.animPlay){clearInterval(this.ai);this.setState({animPlay:false,animPh:0});}else{this.setState({animPlay:true});this.startAnim();}},
+applyDis:!cp.ok&&!inSet,applyLbl:inSet?'Remove from motion set':'Add to motion set',
+apply:()=>{if(inSet){this.upd(id,d=>{d.anims=d.anims.filter(x=>x!==sel[0]);});this.toast(sel[0]+' removed from '+c.n+'’s motion set');return;}if(!cp.ok)return;this.upd(id,d=>{d.anims.push(sel[0]);});this.toast(sel[0]+' added to '+c.n+'’s motion set');},
+note:cp.ok?(T==='Sprite'&&sel[2]==='sprite'?'Plays by swapping pose images (Wave, Point, Thinking).':T==='Static'?'Static characters only move, scale, rotate and fade as one picture.':'Plays on the bones with IK.'):T==='Static'?'Not available: static characters only move, scale, rotate and fade. Auto-rig or convert to a sprite on the Rigging tab.':T==='Sprite'?'Not available: this motion bends limbs, which needs bones. Sprites can only swap poses.':'Not available until the rig works — fix it on the Rigging tab.'};}
+vVoice(c){const s=this.state,id=c.id;const V=VOICES.find(v=>v[0]===c.voice);const nm=c.n.split(' (')[0];const lines=LINES.filter(l=>l[1]===nm).map(l=>({t:l[0],x:l[2]}));const playing=s.playing===id;
+return {has:!!V,none:!V,name:V?V[0]:'',engine:V?V[1]:'',where:V?V[2]:'',lang:V?V[3]:'',style:V?V[4]:'',ctrl:V&&V[5]?'Emotion and pitch control':'No emotion or pitch control',consent:'Not needed · built-in preset voice (no cloning)',
+sample:lines.length?lines[0].x:SAMPLE[V?V[6]:'en'],voice:c.voice,playing,prog:playing?s.playProg:0,playLbl:playing?'Stop':'Play preview',playIc:playing?'M7 7h10v10H7z':'M7 5l12 7-12 7z',
+play:()=>{clearInterval(this.pi);if(playing){this.setState({playing:null,playProg:0});return;}this.setState({playing:id,playProg:0});this.pi=setInterval(()=>{const p=this.state.playProg+8;if(p>=100){clearInterval(this.pi);this.setState({playing:null,playProg:0});}else this.setState({playProg:p});},160);},
+setVoice:e=>{const v=e.target.value;if(!VOICES.find(x=>x[0]===v))return;const prev=s.chars;this.upd(id,d=>{d.voice=v;});this.undoable(c.n+' now uses '+v,prev,id);},
+piper:c.voice==='Piper · fast EN',lines,hasLines:lines.length>0,noLines:!lines.length,linesTxt:lines.length?lines.length+' dialogue line'+(lines.length>1?'s':'')+' in How Apache Kafka Works':'Not speaking in How Apache Kafka Works yet',
+lip:c.type==='Static'?'Static characters don’t lip sync — convert to a sprite to add mouth images.':'Lip sync uses the 7 shared mouth shapes.',goLip:()=>this.goTab('lip')};}
+vLip(c){const id=c.id,T=c.type;const nf=thumbFace(face('Neutral',0));
+const items=MOUTHS.map(([k,n,ex,d,fill])=>{const m=c.mouths[k];const has=!!m;return {n,ex,eye:nf.eye,eye2:nf.eye2,brow:nf.brow,mouth:d,mfill:fill,op:has||T==='Rigged'?1:.45,img:m&&m.u?m.u:null,noImg:!(m&&m.u),
+src:has?m.f:(T==='Rigged'?'Mouth group · from rig':'! Missing image'),srcC:has||T==='Rigged'?'#8B93A1':'#F5B84A',btn:has||T==='Rigged'?'Replace image…':'Add image…',replace:()=>this.pickFile({kind:'mouth',id,k,n})};});
+const have=Object.keys(c.mouths).length;
+return {on:T!=='Static',off:T==='Static',items,sum:T==='Sprite'?have+' of 7 mouth images · Rhubarb Lip Sync swaps them to the voiceover':'7 shared mouth shapes · Rhubarb Lip Sync keys them to the voiceover',goRig:()=>this.goTab('rig')};}
+vNew(){const D=this.state.nd;if(!D)return null;const set=o=>this.setState(st=>st.nd?{nd:Object.assign({},st.nd,o)}:{});
+const can=!!((D.name||'').trim()&&((D.src==='upload'&&D.file)||(D.src==='library'&&D.asset!=null)));
+return {isUp:D.src==='upload',isLib:D.src==='library',srcs:[['upload','Upload image'],['library','From Asset Library']].map(([k,n])=>({n,on:D.src===k,bg:D.src===k?'#3A3270':'#252A34',pick:()=>set({src:k})})),
+assets:LIB.map((a,i)=>({n:a[0],dims:a[2],u:a[3],on:D.asset===i,bd:D.asset===i?'#6C5CE7':'#303641',pick:()=>set({asset:i,name:D.name||(i===2?'Office scene':a[0])})})),
+fileName:D.file?D.file.name:'No file chosen',fileInfo:D.file?([D.file.dims,D.file.size].filter(Boolean).join(' · ')||'Image ready'):'PNG, JPG or WebP · a front-facing, full-body image rigs best',hasPrev:!!(D.file&&D.file.url),prevUrl:D.file&&D.file.url?D.file.url:'',
+name:D.name,setName:e=>set({name:e.target.value}),
+types:[['Static','One image · move, scale, rotate'],['Sprite','Swap pose and mouth images'],['Rigged','Bones, IK, expressions, lip sync']].map(([k,d])=>({n:k,d,on:D.type===k,bd:D.type===k?'#6C5CE7':'#303641',pick:()=>set({type:k})})),
+scopes:[['This project','Only in How Apache Kafka Works'],['Global library','Reusable in every project']].map(([k,d])=>({n:k,d,on:D.scope===k,bd:D.scope===k?'#6C5CE7':'#303641',pick:()=>set({scope:k})})),
+cantCreate:!can,create:()=>this.createChar(),cancel:()=>this.closeNew(),choose:()=>this.pickFile({kind:'new'}),key:e=>{if(e.key==='Escape'){e.stopPropagation();this.closeNew();}},setFirst:el=>{this.ndFirst=el;}};}
+renderVals(){const s=this.state;const c=this.ch();const T=c.type;const P=this.prepOf(c);
+const rg=this.vRig(c);const Jo=this.figJ(c,'orig'),Jl=this.figJ(c,'live',rg.N);
+const FO=mkFig(c,Jo,face(c.imgFace,1),c.parts.order,'fo-'),FL=mkFig(c,Jl,face(c.face,T==='Rigged'?c.inten/100:1),c.parts.order,'fl-');
+const RS=r=>r.ready?['✓',r.warns?'Ready · '+r.warns+' warning'+(r.warns>1?'s':''):'Ready for animation','#7EE2A8','#24452F']:r.err?['×','Needs review','#FF9EA2','#5A2A2E']:['○',r.left+' step'+(r.left>1?'s':'')+' left','#C5CAD3','#363C48'];
+const chars=s.chars.map(x=>{const r=this.prepOf(x);const q=RS(r);const on=x.id===c.id;return {n:x.n||'Untitled character',type:x.type,tc:TC[x.type],skin:x.skin,shirt:x.shirt,hair:x.hair,headR:x.style==='robot'?'22%':'50%',tint:x.shirt+'33',img:x.img,noImg:!x.img,on,bd:on?'#6C5CE7':'#262B35',bg:on?'#24213F':'#1A1D24',st:q[0]+' '+(r.ready?'Ready':q[1]),sc:q[2],pick:()=>this.pickChar(x.id)};});
+const q=RS(P);const cur={n:c.n||'Untitled character',type:T,tc:TC[T],rg:q[0],rl:q[1],rc:q[2],rbd:q[3],img:c.img,noImg:!c.img};
+const tabs=[['overview','Overview'],['cutout','Appearance · Cutout'],['parts','Body parts'],['rig',T==='Sprite'?'Poses':'Rigging'],['expr','Expressions'],['anim','Animations'],['voice','Voice'],['lip','Lip Sync']].map(([k,n])=>({n,on:s.tab===k,fg:s.tab===k?'#F1F3F5':'#8B93A1',line:s.tab===k?'#7C6CF2':'transparent',pick:()=>this.goTab(k)}));
+const ct=this.vCut(c);
+const fc={skin:c.skin,hairC:c.hair,rx:c.style==='robot'?7:17,thair:THAIR[c.style]||THAIR.short,eyeC:c.style==='robot'?'#36CFC0':'#1D2129',mouthC:c.style==='robot'?'#2B3445':'#7A3434'};
+const t=s.tab;
+return {chars,castN:s.chars.length,cur,tabs,FO,FL,fc,ov:this.vOv(c,P),ct,rg,pt:this.vParts(c),ex:this.vExpr(c),an:this.vAnim(c),vo:this.vVoice(c),lp:this.vLip(c),nd:this.vNew(),
+tOverview:t==='overview',tCutout:t==='cutout',tParts:t==='parts',tRig:t==='rig',tExpr:t==='expr',tAnim:t==='anim',tVoice:t==='voice',tLip:t==='lip',
+openNew:()=>this.openNew(),setNewBtn:el=>{this.newBtn=el;},setFile:el=>{this.fileEl=el;},onFile:e=>this.onFile(e),stop:e=>{e.stopPropagation();},toast:s.toast,
+onKey:e=>{const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;const k=e.key;const st=this.state;
+if(k==='Escape'){if(st.nd){this.closeNew();return;}if(st.parOpen){this.setState({parOpen:false});return;}if(st.detect||st.marks){this.setState({detect:false,marks:false});return;}if(st.confirmLow)this.setState({confirmLow:false});return;}
+if(st.nd||st.tab!=='cutout')return;const mod=e.ctrlKey||e.metaKey;
+if(mod&&(k==='z'||k==='Z')){e.preventDefault();if(e.shiftKey)ct.redo();else ct.undo();}
+else if(mod&&(k==='y'||k==='Y')){e.preventDefault();ct.redo();}
+else if(!mod&&!e.altKey){if(k==='['||k===']')this.setState({brush:clamp(st.brush+(k===']'?4:-4),4,80)});else if(k==='e'||k==='E')this.setState({tool:'erase'});else if(k==='r'||k==='R')this.setState({tool:'restore'});else if(k==='h'||k==='H')this.setState({tool:'pan',cursor:null});}},
+onMove:e=>{const d=this.state.drag;if(!d)return;
+if(d.mode==='split'&&this.cnv){const r=this.cnv.getBoundingClientRect();if(r.width)this.setState({split:f(clamp((e.clientX-r.left)/r.width*100,0,100))});}
+else if(d.mode==='pan')this.setState({panX:d.px+e.clientX-d.sx,panY:d.py+e.clientY-d.sy});
+else if(d.mode==='stroke'){const pt=this.cnvPt(e);if(pt)this.addPt(d.id,pt);}
+else if(d.mode==='joint'&&this.stage&&!this.state.test){const r=this.stage.getBoundingClientRect();if(r.width)this.moveJoint(d.id,d.k,(e.clientX-r.left)/r.width*60,(e.clientY-r.top)/r.height*140);}},
+onUp:()=>{if(this.state.drag)this.setState({drag:null});}};}
+}
+</script>
+</body>
+</html>

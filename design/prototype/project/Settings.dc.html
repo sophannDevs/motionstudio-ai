@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;family=Noto+Sans+KR:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+.st a{color:var(--accTx);text-decoration:none}
+.st .i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.st .ib{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer;padding:0}.st .ib:hover{background:var(--hov);color:var(--tx)}
+.st .btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:6px;background:var(--raised);color:var(--tx);cursor:pointer;font-size:12px;white-space:nowrap}.st .btn:hover{background:var(--hov)}
+.st .pri{background:var(--acc);border-color:var(--acc);color:#fff}.st .pri:hover{filter:brightness(1.1);background:var(--acc)}
+.st .dan{color:var(--err);border-color:var(--errLine)}
+.st .btn:disabled,.st .chip:disabled{opacity:.5;cursor:not-allowed}
+.st .inp{height:28px;width:100%;min-width:0;padding:0 9px;border:1px solid var(--line2);border-radius:6px;background:var(--inp);color:var(--tx);font-size:12.5px}
+.st .inp:focus,.st .btn:focus-visible,.st .ib:focus-visible,.st .chip:focus-visible,.st a:focus-visible,.st .tg:focus-visible,.st .hit:focus-visible,.st .nv:focus-visible,.st [role=radio]:focus-visible{outline:2px solid var(--accTx);outline-offset:1px}
+.st .lbl{font-size:.88em;color:var(--mut)}
+.st .chip{height:26px;padding:0 9px;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--sub);font-size:.9em;cursor:pointer;white-space:nowrap}
+.st .chip[aria-pressed=true]{background:var(--selBg);color:var(--selFg);border-color:var(--acc)}
+.st .tg{width:34px;height:20px;border-radius:10px;border:0;padding:2px;cursor:pointer;display:inline-flex;flex:none;background:var(--line2)}
+.st .tg[aria-checked=true]{background:var(--acc);justify-content:flex-end}
+.st .tg span{width:16px;height:16px;border-radius:50%;background:#fff}
+.st .tg:disabled{cursor:not-allowed;opacity:.75}
+.st .hit{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--tx);cursor:pointer;text-align:left;font:inherit}.st .hit:hover{background:var(--hov)}
+.st .topic{display:flex;gap:10px;padding:12px;border-radius:10px;background:var(--card);color:var(--tx);cursor:pointer;text-align:left;font:inherit}.st .topic:hover{background:var(--hov)}
+.st .topic:focus-visible{outline:2px solid var(--accTx);outline-offset:1px}
+.st kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:5px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--raised);font:600 11px Inter,sans-serif;color:var(--tx)}
+.st input[type=range]{accent-color:var(--acc)}
+.st *{transition-duration:var(--td)}
+</style>
+</helmet>
+<div class="st" ref="{{setRoot}}" tabindex="-1" onKeyDown="{{rootKey}}" style="{{themeVars}};height:100vh;overflow:hidden;outline:none;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:var(--fs)/1.45 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif">
+<header style="flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;height:47px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap">
+<a href="Home.dc.html" title="Home" style="display:flex;align-items:center;gap:8px;color:var(--tx)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b>Settings</b></a>
+<span class="lbl">App preferences</span>
+<div style="flex:1"></div>
+<span class="lbl" title="{{savedTip}}" style="display:flex;align-items:center;gap:5px"><sc-if value="{{savedOk}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;color:var(--okFg)"><path d="M5 12l5 5L20 7"></path></svg></sc-if>{{savedNote}}</span>
+<span title="Downloads, updates, folder pickers, reports and data deletion are simulated in this prototype" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--pillLine);color:var(--pillFg)">Simulated</span>
+<a href="Models.dc.html" class="btn">AI Models</a><a href="Main.dc.html" class="btn">Open editor</a>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Settings sections" style="width:236px;flex:none;min-height:0;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:2px">
+<div style="position:relative;margin-bottom:8px;flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:8px;top:7px;color:var(--mut)"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"></path></svg><input class="inp" aria-label="Search settings, themes, shortcuts, help and about" placeholder="Search settings" value="{{q}}" onInput="{{setQ}}" style="padding-left:28px"></div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="9"><button class="nv" onClick="{{n.pick}}" aria-current="{{n.on}}" style="display:flex;align-items:center;gap:9px;flex:none;height:var(--navH);padding:0 10px;border:0;border-radius:6px;background:{{n.bg}};color:{{n.fg}};cursor:pointer;text-align:left;font-size:.96em"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.ic}}"></path></svg><span style="flex:1">{{n.n}}</span></button></sc-for>
+</nav>
+<main style="flex:1;min-width:0;min-height:0;overflow:auto">
+<div style="max-width:880px;margin:0 auto;padding:22px 26px 40px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:flex-end;gap:10px"><div style="flex:1"><h1 style="margin:0;font-size:1.45em">{{title}}</h1><p style="margin:4px 0 0;color:var(--sub)">{{sub}}</p></div><sc-if value="{{canReset}}"><button class="btn" onClick="{{resetSec}}" title="{{resetTip}}">Reset section</button></sc-if></div>
+
+<sc-if value="{{showTheme}}"><div role="radiogroup" aria-label="Theme" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="3"><button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding:8px;border-radius:10px;border:2px solid {{t.bd}};background:var(--card);cursor:pointer;text-align:left;color:var(--tx)">
+<div style="height:96px;border-radius:6px;overflow:hidden;display:grid;grid-template-columns:22% 1fr;grid-template-rows:14% 1fr 26%;background:{{t.p.bg}};border:1px solid {{t.p.line}}">
+<span style="grid-column:1/3;background:{{t.p.panel}};border-bottom:1px solid {{t.p.line}}"></span><span style="background:{{t.p.panel}};border-right:1px solid {{t.p.line}}"></span><span style="display:flex;align-items:center;justify-content:center"><span style="width:62%;height:70%;border-radius:3px;background:{{t.p.canvas}}"></span></span>
+<span style="grid-column:1/3;background:{{t.p.panel}};border-top:1px solid {{t.p.line}};display:flex;flex-direction:column;gap:3px;padding:4px 6px"><span style="height:5px;width:58%;border-radius:2px;background:#6C5CE7"></span><span style="height:5px;width:40%;margin-left:12%;border-radius:2px;background:#36CFC0"></span></span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="width:16px;height:16px;border-radius:50%;border:2px solid {{t.ring}};display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:{{t.dot}}"></span></span><b>{{t.n}}</b><span class="lbl">{{t.d}}</span></div>
+</button></sc-for></div>
+<p class="lbl" style="margin:-6px 0 0">Theme applies to this page right away and is remembered on this board. In the desktop app it applies to every screen; the other boards in this prototype stay dark.</p></sc-if>
+
+<sc-if value="{{showStorage}}"><div style="padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Disk usage</b><span class="lbl">{{usedNote}}</span></div>
+<div role="img" aria-label="{{barLabel}}" style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--inp)"><sc-for list="{{storage}}" as="b" hint-placeholder-count="4"><span title="{{b.n}} · {{b.v}}" style="width:{{b.p}}%;background:{{b.c}}"></span></sc-for></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><sc-for list="{{storage}}" as="b" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:6px;font-size:.92em"><span style="width:10px;height:10px;border-radius:2px;background:{{b.c}}"></span>{{b.n}} <b>{{b.v}}</b></span></sc-for><div style="flex:1"></div><button class="btn" onClick="{{askClear}}" disabled="{{cacheEmpty}}" title="{{clearTip}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Clear cache…</button></div>
+<sc-if value="{{clearAsk}}"><div role="alertdialog" aria-label="Clear cache" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:1px solid var(--errLine);background:var(--errBg);flex-wrap:wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--err)"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg><span style="flex:1;min-width:220px">{{clearMsg}}</span><button class="btn" ref="{{autoF}}" onClick="{{cancelClear}}">Cancel</button><button class="btn dan" onClick="{{doClear}}">Clear cache</button></div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{showRows}}"><div style="border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:16px;padding:var(--rowPad) 16px;border-top:1px solid {{r.top}};flex-wrap:wrap">
+<div style="flex:1 1 260px;min-width:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span id="{{r.id}}" style="font-weight:500">{{r.n}}</span><sc-if value="{{r.lock}}"><span style="display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:9px;background:var(--raised);color:var(--sub);font-size:10.5px;font-weight:600"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:11px;height:11px"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z"></path></svg>Always on</span></sc-if><sc-if value="{{r.sec}}"><span class="lbl">· {{r.sec}}</span></sc-if></div><sc-if value="{{r.d}}"><div class="lbl" style="margin-top:2px">{{r.d}}</div></sc-if><sc-if value="{{r.note}}"><div style="margin-top:4px;display:flex;align-items:flex-start;gap:5px;font-size:.88em;color:var(--warn)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;margin-top:2px"><path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg><span>{{r.note}}</span></div></sc-if></div>
+<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+<sc-if value="{{r.chips}}"><div role="group" aria-labelledby="{{r.id}}" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button class="chip" aria-pressed="{{o.on}}" onClick="{{o.pick}}" disabled="{{o.dis}}" title="{{o.tip}}">{{o.n}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.sw}}"><div role="radiogroup" aria-labelledby="{{r.id}}" style="display:flex;gap:6px"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="5"><button role="radio" aria-checked="{{o.on}}" aria-label="{{o.n}}" title="{{o.n}}" onClick="{{o.pick}}" style="width:26px;height:26px;border-radius:50%;background:{{o.c}};border:2px solid var(--card);box-shadow:0 0 0 2px {{o.ring}};cursor:pointer;color:#fff;font-size:12px;font-weight:700">{{o.mark}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.toggle}}"><button class="tg" role="switch" aria-checked="{{r.on}}" aria-labelledby="{{r.id}}" disabled="{{r.lock}}" onClick="{{r.tg}}"><span></span></button></sc-if>
+<sc-if value="{{r.range}}"><input type="range" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.v}}" onChange="{{r.set}}" aria-labelledby="{{r.id}}" style="width:200px"><b style="min-width:56px;text-align:right;font-variant-numeric:tabular-nums">{{r.vt}}</b></sc-if>
+<sc-if value="{{r.text}}"><input class="inp" value="{{r.v}}" onChange="{{r.set}}" aria-labelledby="{{r.id}}" style="width:280px;font-family:ui-monospace,Consolas,monospace;font-size:12px"><button class="btn" onClick="{{r.browse}}">Change…</button></sc-if>
+<sc-if value="{{r.btn}}"><button class="btn {{r.cls}}" onClick="{{r.go}}">{{r.bl}}</button></sc-if>
+<sc-if value="{{r.href}}"><a class="btn" href="{{r.href}}">{{r.hl}}</a></sc-if>
+</div>
+<sc-if value="{{r.confirm}}"><div role="alertdialog" aria-labelledby="{{r.id}}" style="flex-basis:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:1px solid var(--errLine);background:var(--errBg);flex-wrap:wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--err)"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg><span style="flex:1;min-width:220px">{{r.confirm}}</span><button class="btn" ref="{{autoF}}" onClick="{{r.no}}">Cancel</button><button class="btn dan" onClick="{{r.yes}}">{{r.yesL}}</button></div></sc-if>
+</div></sc-for>
+</div></sc-if>
+
+<sc-if value="{{hasHits}}"><section aria-label="Other matches" style="border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden">
+<div style="padding:8px 16px;background:var(--panel);color:var(--mut);font-size:.88em;font-weight:600">Shortcuts, help and about</div>
+<sc-for list="{{hits}}" as="h" hint-placeholder-count="4"><button class="hit" onClick="{{h.go}}" style="padding:var(--keyPad) 16px;min-height:40px;border-top:1px solid var(--line)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--mut)"><path d="{{h.ic}}"></path></svg><span style="flex:1;min-width:0"><span style="font-weight:500">{{h.n}}</span> <span class="lbl">· {{h.where}}</span><sc-if value="{{h.d}}"><span class="lbl" style="display:block">{{h.d}}</span></sc-if></span><span style="display:flex;gap:3px;align-items:center"><sc-for list="{{h.parts}}" as="p" hint-placeholder-count="2"><kbd>{{p}}</kbd></sc-for></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--mut)"><path d="M9 6l6 6-6 6"></path></svg></button></sc-for>
+</section></sc-if>
+<sc-if value="{{noResults}}"><div style="padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:10px;display:flex;flex-direction:column;gap:10px;align-items:center"><span>Nothing matches “{{q}}” in settings, themes, shortcuts, help or about.</span><button class="btn" onClick="{{clearQ}}">Clear search</button></div></sc-if>
+
+<sc-if value="{{showKeys}}"><div style="display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;padding:8px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--sub);font-size:.94em"><b style="color:var(--tx)">Master list</b> · the editor uses exactly these keys. Timeline zoom is <b style="color:var(--tx)">+ / −</b> (no Ctrl) · <b style="color:var(--tx)">F</b> fullscreen preview · <b style="color:var(--tx)">Ctrl+K</b> command palette · <b style="color:var(--tx)">Ctrl+E</b> export · <b style="color:var(--tx)">Ctrl+,</b> settings.</p>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<div style="position:relative;width:240px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:8px;top:7px;color:var(--mut)"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"></path></svg><input class="inp" aria-label="Search shortcuts" placeholder="Search actions or keys" value="{{kq}}" onInput="{{setKq}}" style="padding-left:28px"></div>
+<div style="flex:1"></div>
+<button class="btn" onClick="{{pickKeys}}">Import…</button><input type="file" accept=".json,application/json" ref="{{setKeyFile}}" onChange="{{importKeys}}" tabindex="-1" aria-hidden="true" style="display:none"><button class="btn" onClick="{{exportKeys}}">Export</button><button class="btn dan" onClick="{{askResetKeys}}">Reset all</button>
+</div>
+<div role="group" aria-label="Shortcut category" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{kcats}}" as="c" hint-placeholder-count="9"><button class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.n}}</button></sc-for></div>
+<sc-if value="{{resetKeysConfirm}}"><div role="alertdialog" aria-label="Reset all shortcuts" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:1px solid var(--errLine);background:var(--errBg);flex-wrap:wrap"><span style="flex:1">Reset all {{changedCount}} customized shortcuts to their defaults? You can undo this from the message that follows.</span><button class="btn" ref="{{autoF}}" onClick="{{cancelResetKeys}}">Cancel</button><button class="btn dan" onClick="{{doResetKeys}}">Reset all</button></div></sc-if>
+<div role="table" aria-label="Keyboard shortcuts" style="border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden">
+<div role="row" style="display:grid;grid-template-columns:1fr 110px 220px 120px;gap:12px;padding:8px 16px;color:var(--mut);font-size:.88em;background:var(--panel)"><span role="columnheader">Action</span><span role="columnheader">Category</span><span role="columnheader">Shortcut</span><span role="columnheader"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></span></div>
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12"><div role="row" style="border-top:1px solid var(--line);background:{{k.bg}}">
+<div style="display:grid;grid-template-columns:1fr 110px 220px 120px;gap:12px;padding:var(--keyPad) 16px;align-items:center">
+<span role="cell" style="display:flex;align-items:center;gap:6px">{{k.n}}<sc-if value="{{k.changed}}"><span title="Customized" style="height:16px;padding:0 5px;border-radius:8px;background:var(--selBg);color:var(--selFg);font-size:10px;font-weight:600;display:inline-flex;align-items:center">Custom</span></sc-if></span>
+<span role="cell" class="lbl">{{k.cat}}</span>
+<span role="cell" style="display:flex;gap:3px;align-items:center;flex-wrap:wrap">
+<sc-if value="{{k.rec}}"><button ref="{{recRef}}" onKeyDown="{{k.capture}}" onBlur="{{k.blur}}" aria-label="Recording new shortcut for {{k.n}}. Press keys, Esc cancels, Tab leaves." style="height:26px;padding:0 10px;border-radius:6px;border:1.5px dashed var(--acc);background:var(--selBg);color:var(--selFg);font-size:12px;cursor:text">Press keys… · Esc cancels · Tab leaves</button></sc-if>
+<sc-if value="{{k.show}}"><sc-for list="{{k.parts}}" as="p" hint-placeholder-count="2"><kbd>{{p}}</kbd></sc-for><sc-if value="{{k.none}}"><span class="lbl">Not set</span></sc-if></sc-if>
+</span>
+<span role="cell" style="display:flex;gap:2px;justify-content:flex-end"><button class="ib" onClick="{{k.edit}}" aria-label="Change shortcut for {{k.n}}" title="Change"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg></button><sc-if value="{{k.changed}}"><button class="ib" onClick="{{k.reset}}" aria-label="Reset {{k.n}} to {{k.def}}" title="Reset to {{k.def}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v5h5"></path></svg></button></sc-if></span>
+</div>
+<sc-if value="{{k.conflict}}"><div role="alert" style="display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:8px 12px;border-radius:8px;border:1px solid var(--warnLine);background:var(--warnBg);font-size:.94em;flex-wrap:wrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--warn)"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg><span style="flex:1"><b>{{k.conflict}}</b> is already used by “{{k.other}}”. Replace it? “{{k.other}}” will have no shortcut.</span><button class="btn" ref="{{autoF}}" onClick="{{k.cancelC}}">Cancel</button><button class="btn pri" onClick="{{k.replace}}">Replace</button></div></sc-if>
+</div></sc-for>
+<sc-if value="{{noKeys}}"><div style="padding:28px;text-align:center;color:var(--mut)">No shortcuts match “{{kq}}”.</div></sc-if>
+</div>
+<p class="lbl" style="margin:0">Click the pencil, then press the new key combination (Esc cancels, Tab moves on). Changes are saved automatically; share or back up your shortcuts as a .json file.</p>
+</div></sc-if>
+
+<sc-if value="{{showHelp}}"><div style="display:flex;flex-direction:column;gap:14px">
+<div style="position:relative"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:10px;top:10px;color:var(--mut)"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"></path></svg><input class="inp" aria-label="Search help" placeholder="Search help articles — try “lip sync” or “transparent”" value="{{hq}}" onInput="{{setHq}}" style="height:36px;padding-left:32px;font-size:13.5px"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+<sc-for list="{{topics}}" as="t" hint-placeholder-count="10"><button class="topic" onClick="{{t.open}}" aria-expanded="{{t.on}}" style="border:1px solid {{t.bd}};box-shadow:{{t.sh}}"><span style="width:32px;height:32px;border-radius:8px;background:var(--selBg);color:var(--selFg);display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.ic}}"></path></svg></span><span><b style="display:block">{{t.n}}</b><span class="lbl">{{t.d}}</span></span></button></sc-for>
+<sc-if value="{{noTopics}}"><div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--mut)">No articles match “{{hq}}”.</div></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div style="padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;gap:8px"><b>Quick actions</b>
+<button class="btn" onClick="{{goKeys}}" style="align-self:flex-start"><kbd>?</kbd> Keyboard shortcuts</button><a class="btn" href="Welcome.dc.html" style="align-self:flex-start">Run the welcome setup again</a><a class="btn" href="Main.dc.html" style="align-self:flex-start">Open the demo project</a></div>
+<div style="padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;gap:8px"><label for="rep" style="font-weight:600">Report a problem</label><textarea id="rep" ref="{{repRef}}" class="inp" rows="3" placeholder="What happened? What did you expect?" value="{{report}}" onInput="{{setReport}}" style="height:auto;padding:8px;resize:vertical"></textarea>
+<label style="display:flex;align-items:center;gap:6px;font-size:.92em"><input type="checkbox" checked="{{incLogs}}" onChange="{{tgLogs}}" style="accent-color:var(--acc)">Attach app logs (no project files or voice samples)</label>
+<button class="btn pri" onClick="{{sendReport}}" disabled="{{noReport}}" style="align-self:flex-start">Send report (simulated)</button></div>
+</div>
+<div style="padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)"><b>What's new in 0.9</b><ul style="margin:8px 0 0;padding-left:18px;color:var(--sub);display:flex;flex-direction:column;gap:4px"><li>AI Director shows a plan with a before/after preview before changing anything.</li><li>Khmer and Korean voices, subtitles and fonts.</li><li>Background task center with pause, retry and error logs.</li></ul></div>
+</div></sc-if>
+
+<sc-if value="{{showAbout}}"><div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:16px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--card);flex-wrap:wrap"><svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg>
+<div style="flex:1;min-width:220px"><b style="font-size:1.3em">MotionStudio AI</b> <span class="lbl">(working title)</span><div style="color:var(--sub)">{{version}}</div><div class="lbl">Build 2026.12 · Windows, macOS, Linux</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onClick="{{goHelp}}">Documentation</button><button class="btn" onClick="{{goReport}}">Report an issue</button><button class="btn" onClick="{{checkUpd}}" disabled="{{updBusy}}">{{updLabel}}</button></div></div>
+<div style="border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden"><div style="padding:10px 16px;font-weight:600;background:var(--panel)">Open-source components</div>
+<sc-for list="{{licenses}}" as="l" hint-placeholder-count="10"><div style="display:flex;justify-content:space-between;padding:8px 16px;border-top:1px solid var(--line);font-size:.94em"><span>{{l.n}}</span><span class="lbl">{{l.v}}</span></div></sc-for></div>
+<p class="lbl" style="margin:0">This is an interactive prototype. AI generation, rendering, downloads and file operations are simulated, and licenses and hardware figures are illustrative placeholders.</p>
+</div></sc-if>
+</div>
+</main>
+<sc-if value="{{art}}"><aside aria-labelledby="art-t" style="width:360px;flex:none;min-height:0;overflow:auto;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)"><span class="lbl" style="flex:1">Help article</span><button class="ib" ref="{{artRef}}" onClick="{{closeArt}}" aria-label="Close article" title="Close (Esc)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:10px;align-items:center"><span style="width:32px;height:32px;border-radius:8px;background:var(--selBg);color:var(--selFg);display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{art.ic}}"></path></svg></span><h2 id="art-t" style="margin:0;font-size:1.15em">{{art.n}}</h2></div>
+<p style="margin:0;color:var(--sub)">{{art.d}}</p>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px"><sc-for list="{{art.lines}}" as="l" hint-placeholder-count="4"><li>{{l}}</li></sc-for></ol>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><a class="btn pri" href="{{art.href}}">{{art.open}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><button class="btn" onClick="{{closeArt}}">Close</button></div>
+<span class="lbl">The link opens that screen in its default view.</span>
+</div></aside></sc-if>
+</div>
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:8px;background:var(--tx);color:var(--bg);font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:70">{{toast.m}}<sc-if value="{{toast.act}}"><button onClick="{{toast.act}}" style="border:0;background:none;color:var(--toastAct);font-weight:700;cursor:pointer;padding:0">{{toast.an}}</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const LS='motionstudio.settings.v1';
+const PAL={Dark:{bg:'#111318',panel:'#171A21',card:'#1D2129',raised:'#252A34',line:'#262B35',line2:'#363C48',tx:'#F1F3F5',sub:'#A0A7B4',mut:'#8B93A1',inp:'#14171D',hov:'#2A303B',accTx:'#9D91F7',selBg:'#2E2A55',selFg:'#E0DCFF',err:'#FF9EA2',errLine:'#7A2E35',errBg:'#2A1619',warn:'#F5B84A',warnLine:'#5A4520',warnBg:'#211C12',canvas:'#DDE3EC',toastAct:'#5B4BD6',pillFg:'#F5A524',pillLine:'#6B4E16',okFg:'#7EE2A8'},
+Light:{bg:'#F4F5F8',panel:'#FFFFFF',card:'#FFFFFF',raised:'#EEF0F4',line:'#E3E6EC',line2:'#CDD2DB',tx:'#15181E',sub:'#4A5262',mut:'#5F6776',inp:'#FFFFFF',hov:'#E6E9EF',accTx:'#5B4BD6',selBg:'#ECE9FF',selFg:'#3D2FB8',err:'#C62828',errLine:'#F0B4B8',errBg:'#FFF1F2',warn:'#9A5B00',warnLine:'#F2D49B',warnBg:'#FFF8E8',canvas:'#DDE3EC',toastAct:'#B9B0FA',pillFg:'#9A5B00',pillLine:'#F2D49B',okFg:'#1E7A45'}};
+const DENS={Compact:{rowPad:'7px',keyPad:'4px',navH:'28px'},Comfortable:{rowPad:'12px',keyPad:'7px',navH:'32px'}};
+const ACC=[['Violet','#6C5CE7'],['Teal','#0B7A70'],['Blue','#2F6FDB'],['Rose','#C2407A'],['Amber','#B4590B']];
+const VERSION='MotionStudio AI 0.9.0 · prototype';
+const D={lang:'English',theme:'Dark',accent:'#6C5CE7',density:'Comfortable',fsz:13,motion:false,contrast:false,launch:'Home screen',workspace:'Standard editing',updates:true,res:'1920×1080',fps:'30',autosave:'5 min',undo:200,snapPh:true,snapClip:true,waves:true,thumbs:true,ease:'Ease in-out',trans:.6,pq:'Auto',accel:'CUDA',cpu:75,proxy:true,cache:10,aimem:12,gpu:'2',mode:'Local only',provider:'Local',llm:'Qwen2.5 7B',tts:'VoxCPM2',bgModel:'U²-Net',scope:'Current scene',creat:.4,pProj:'D:\\MotionStudio\\Projects',pExp:'D:\\MotionStudio\\Exports',pMod:'D:\\MotionStudio\\Models',pCache:'D:\\MotionStudio\\Cache',cacheAge:'30 days',analytics:false,crash:'Ask each time',voiceDel:true,aiTag:true};
+const SECS=[['general','General','Language, theme, startup and how the app looks.','M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-1-3-2 .2-1.3-1.3.2-2-3-1-1 2h-1.8l-1-2-3 1 .2 2L6.9 7.2 5 7 4 10l2 1v1.8l-2 1 1 3 2-.2 1.3 1.3-.2 2 3 1 1-2h1.8l1 2 3-1-.2-2 1.3-1.3 2 .2 1-3-2-1z'],['editor','Editor','Defaults for new projects, timeline and undo.','M4 6h16M4 12h10M4 18h16M18 9v6'],['performance','Performance','Preview quality, hardware acceleration, CPU and memory limits.','M13 2L4 14h7l-1 8 9-12h-7z'],['ai','AI','Processing mode, default provider and models, AI Director behavior.','M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'],['storage','Storage','Where projects, exports, models and cache live; disk usage and clearing cache.','M4 6a8 3 0 0016 0 8 3 0 00-16 0zM4 6v12a8 3 0 0016 0V6M4 12a8 3 0 0016 0'],['privacy','Privacy & security','What leaves your computer, and when.','M12 3l7 4v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V7z'],['keys','Keyboard shortcuts','Search, change, reset, import and export shortcuts.','M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8'],['help','Help & docs','Guides, documentation and problem reports.','M12 17h.01M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 3a9 9 0 100 18 9 9 0 000-18z'],['about','About','Version, updates and open-source licenses.','M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z']];
+const KS=[['new','New project','File','Ctrl+N'],['open','Open project','File','Ctrl+O'],['save','Save','File','Ctrl+S'],['import','Import media','File','Ctrl+I'],['export','Export','File','Ctrl+E'],['undo','Undo','Edit','Ctrl+Z'],['redo','Redo','Edit','Ctrl+Shift+Z'],['dup','Duplicate','Edit','Ctrl+D'],['del','Delete selection','Edit','Del'],['copy','Copy','Edit','Ctrl+C'],['paste','Paste','Edit','Ctrl+V'],['rename','Rename layer','Edit','F2'],['group','Group layers','Edit','Ctrl+G'],['ungroup','Ungroup','Edit','Ctrl+Shift+G'],['lock','Lock layer','Edit','Shift+L'],['play','Play / pause','Playback','Space'],['start','Go to start','Playback','Home'],['end','Go to end','Playback','End'],['prev','Previous frame','Playback','←'],['next','Next frame','Playback','→'],['loop','Loop playback','Playback','L'],['split','Split clip at playhead','Timeline','S'],['key','Add keyframe','Timeline','K'],['pkey','Previous keyframe','Timeline','['],['nkey','Next keyframe','Timeline',']'],['inpt','Set in point','Timeline','I'],['outpt','Set out point','Timeline','O'],['zin','Zoom timeline in','Timeline','+'],['zout','Zoom timeline out','Timeline','−'],['snap','Toggle snapping','Timeline','N'],['full','Fullscreen preview','View','F'],['rulers','Toggle rulers','View','Shift+R'],['layout','Restore default layout','View','Alt+0'],['camview','Camera / stage view','View','Shift+C'],['ai','AI Director','AI','Ctrl+J'],['voice','Generate voice for selection','AI','Ctrl+Shift+V'],['palette','Command palette','App','Ctrl+K'],['settings','Open Settings','App','Ctrl+,'],['keyhelp','Show keyboard shortcuts','App','?'],['tsel','Select tool','Tools','V'],['ttext','Text tool','Tools','T'],['thand','Hand tool','Tools','H'],['tcam','Camera tool','Tools','C']];
+const KN={' ':'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Delete:'Del',Escape:'Esc','=':'+','-':'−',PageUp:'PgUp',PageDown:'PgDn'};
+const splitC=c=>{if(!c)return [];if(c==='+')return ['+'];let t=null;if(c.slice(-2)==='++'){t='+';c=c.slice(0,-2);}const p=c.split('+').filter(Boolean);if(t)p.push(t);return p;};
+const TOPICS=[
+['start','Getting started','Set up local AI and create your first project.','Welcome.dc.html','Open welcome setup','M5 12h14M13 6l6 6-6 6',['Run the welcome setup to pick language, theme and where projects are stored (D:\\MotionStudio\\Projects).','Choose a processing mode: Local only keeps everything on this computer.','Install the recommended local models now, or skip and add them later in AI Models.','Create a project on Home, or open the demo project “How Apache Kafka Works”.']],
+['director','AI Director','Describe a change, review the plan, apply or edit.','Main.dc.html','Open editor','M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z',['In the editor press Ctrl+J and describe a change, e.g. “make Mia wave at 00:40”.','AI Director answers with a plan: changed layers, keyframes, warnings and a before/after preview.','Apply, edit the plan, regenerate or cancel. Nothing changes until you apply.','An applied plan is one undo step (Ctrl+Z). Your manual edits are never overwritten silently.']],
+['script','Script to animation','Turn a script into scenes, voices and a timeline.','AIStudio.dc.html','Open AI Studio','M4 5h16v14H4zM8 9h8M8 13h5',['Paste a script with speaker names, or describe the video as a prompt.','Map detected characters and backgrounds to your assets; prepare missing characters in Character Studio.','Pick a voice for each speaker and review the scene plan.','Generate the storyboard, then continue with Storyboard, Voiceovers and the timeline.']],
+['chars','Characters & rigging','Cut out, split body parts and add bones.','Characters.dc.html','Open Character Studio','M12 3a2 2 0 100 4 2 2 0 000-4zM12 7v7M8 10l4-1 4 1M9 21l3-7 3 7',['Import a character image; background removal runs locally with U²-Net.','Refine the cutout with the Erase and Restore brushes, then split body parts.','Auto-rig places 15 bones using MediaPipe Pose; drag joints to adjust them.','If auto-rig fails (low confidence, e.g. Robo Guide), place the joints by hand.']],
+['voice','Voice & lip sync','Generate voices with consent and sync mouths.','Voice.dc.html','Open Voice Studio','M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0',['Pick a voice profile (VoxCPM2, local) and write or import the line.','Set emotion, speed and pitch, then generate and compare takes.','Cloning a voice needs the speaker’s recorded consent; the consent record stays with the profile and can be revoked.','Lip sync maps the audio to 7 mouth shapes on the character (Rhubarb Lip Sync).']],
+['subs','Subtitles & translation','Auto subtitles, Khmer and Korean, SRT/VTT.','AudioText.dc.html','Open Audio & Text','M4 6h16v12H4zM7 14h4M13 14h4',['Auto-generate subtitles from the voiceovers with Whisper (local).','Edit cue text and timing; aim for about 17 characters per second or fewer.','Add Khmer or Korean as separate language tracks and translate them locally.','Export SRT or VTT per language, or burn the subtitles into the video.']],
+['preview','Preview & review','Watch the whole video and note fixes.','Preview.dc.html','Open Preview','M5 4l14 8-14 8z',['Play the full project at preview quality before exporting.','Space plays and pauses, ← / → step one frame, L loops, M mutes.','Press N to leave a note at the current time; notes link back to the editor.','When it looks right, continue to Export.']],
+['export','Exporting & transparent video','Formats, platform presets and alpha channels.','Export.dc.html','Open Export','M12 4v11M7 10l5 5 5-5M5 20h14',['Pick a platform preset (YouTube 1080p, TikTok 9:16…) or set format, resolution and quality.','For a transparent background use WebM (VP9) or MOV (ProRes 4444) with alpha; MP4 cannot store transparency.','Exports run in the background; follow them in the Export Manager.','Hardware encoding (NVENC) is used when your GPU supports it.']],
+['models','Local AI models','Install, test and configure models offline.','Models.dc.html','Open AI Models','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',['7 of 12 local models are installed (7.6 GB in D:\\MotionStudio\\Models) · 1 update.','Install, update, test or remove models; each card shows its size and VRAM needs.','Models that need more VRAM than your GPU has are marked incompatible.','Cloud providers are optional; every paid request asks for confirmation first.']],
+['story','Storyboard','Plan, reorder and regenerate scenes.','Storyboard.dc.html','Open Storyboard','M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',['Each card is one scene with duration, characters, dialogue and camera.','Drag to reorder, merge adjacent scenes or split a long one.','Regenerate a single scene without touching the others.','Open the editor to fine-tune timing on the timeline.']]];
+const LIC=[['Qwen2.5 7B Instruct','Apache-2.0'],['Whisper','MIT'],['U²-Net / rembg','Apache-2.0 / MIT'],['BiRefNet','MIT'],['SAM 2','Apache-2.0'],['MediaPipe','Apache-2.0'],['Rhubarb Lip Sync','MIT'],['VoxCPM2','See model card'],['Piper','MIT'],['FFmpeg (export engine)','LGPL-2.1'],['Inter, Noto Sans Khmer, Noto Sans KR','SIL Open Font License'],['Lucide-style icons','ISC']];
+const IC={keys:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',art:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5',about:'M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z',sec:'M4 6h16M4 12h16M4 18h10'};
+class Component extends DCLogic {
+constructor(p){super(p);const sv=this.load();this.state={sec:'general',q:'',v:sv?sv.v:Object.assign({},D),keys:sv?sv.keys:{},rec:null,conflict:null,kq:'',kcat:'All',confirm:null,resetKeys:false,hq:'',art:null,report:'',incLogs:true,upd:'idle',toast:null,saved:null,cacheGB:2.1,clearAsk:false};}
+load(){try{const raw=localStorage.getItem(LS);if(!raw)return null;const j=JSON.parse(raw)||{};const jv=j.v||{};const v=Object.assign({},D);Object.keys(D).forEach(k=>{if(Object.prototype.hasOwnProperty.call(jv,k)&&typeof jv[k]===typeof D[k])v[k]=jv[k];});const jk=j.keys||{};const keys={};KS.forEach(x=>{if(typeof jk[x[0]]==='string')keys[x[0]]=jk[x[0]];});return {v,keys};}catch(e){return null;}}
+componentDidUpdate(pp,ps){const s=this.state;if(ps&&(ps.v!==s.v||ps.keys!==s.keys)){try{localStorage.setItem(LS,JSON.stringify({v:s.v,keys:s.keys}));}catch(e){}}}
+componentWillUnmount(){clearTimeout(this.tt);clearTimeout(this.t2);}
+toast(m,an,act){clearTimeout(this.tt);this.setState({toast:{m,an:an||'',act:act||null}});this.tt=setTimeout(()=>this.setState({toast:null}),act?5000:2600);}
+setV(k,val){this.setState({v:Object.assign({},this.state.v,{[k]:val}),saved:Date.now()});}
+setKeys(k){this.setState({keys:k,saved:Date.now()});}
+cur(id){const k=KS.find(x=>x[0]===id);return id in this.state.keys?this.state.keys[id]:k[3];}
+download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();}
+go(sec,extra){this.setState(Object.assign({sec,q:'',confirm:null,clearAsk:false,resetKeys:false,rec:null,conflict:null,art:null},extra||{}));}
+openArt(id,el){this.artOpener=el||null;this.focusArt=true;this.setState({sec:'help',q:'',art:id,confirm:null,clearAsk:false});}
+refocus(){const b=this.editBtn;if(b&&b.focus)setTimeout(()=>{try{b.focus();}catch(e){}},0);}
+closeArt(){const o=this.artOpener;this.artOpener=null;this.setState({art:null});if(o&&o.focus){try{o.focus();}catch(e){}}}
+renderVals(){const s=this.state;const V=s.v;
+let theme=V.theme;if(theme==='System'){try{theme=window.matchMedia('(prefers-color-scheme: light)').matches?'Light':'Dark';}catch(e){theme='Dark';}}
+const P=Object.assign({},PAL[theme]||PAL.Dark);if(V.contrast){P.mut=P.sub;P.line=P.line2;P.sub=P.tx;}
+const DN=DENS[V.density]||DENS.Comfortable;
+const themeVars=Object.keys(P).map(k=>'--'+k+':'+P[k]).join(';')+';--acc:'+V.accent+';--fs:'+V.fsz+'px;--td:'+(V.motion?'0s':'.15s')+';--rowPad:'+DN.rowPad+';--keyPad:'+DN.keyPad+';--navH:'+DN.navH;
+const nav=SECS.map(([id,n,,ic])=>{const on=s.sec===id&&!s.q;return {n,ic,on,bg:on?'var(--selBg)':'transparent',fg:on?'var(--selFg)':'var(--sub)',pick:()=>this.go(id)};});
+// row builders
+const O=(k,opts,dis,tip)=>opts.map(o=>{const val=Array.isArray(o)?o[0]:o;const n=Array.isArray(o)?o[1]:o;const d=!!(dis&&dis(val));return {n,on:V[k]===val,dis:d,tip:d&&tip?tip(val):'',pick:()=>this.setV(k,val)};});
+const ch=(k,n,d,opts,dis,tip)=>({k,n,d,chips:true,opts:O(k,opts,dis,tip)});
+const tg=(k,n,d,lock)=>({k,n,d,toggle:true,on:lock?true:!!V[k],lock:!!lock,tg:lock?(()=>{}):()=>this.setV(k,!V[k])});
+const rg=(k,n,d,min,max,step,fmt)=>({k,n,d,range:true,min,max,step,v:V[k],vt:fmt(V[k]),set:e=>this.setV(k,+e.target.value)});
+const tx=(k,n,d)=>({k,n,d,text:true,v:V[k],set:e=>this.setV(k,e.target.value),browse:()=>this.toast('The folder picker opens in the desktop app (simulated)')});
+const bt=(id,n,d,bl,go,cls)=>({k:id,n,d,btn:true,bl,go,cls:cls||''});
+const ln=(id,n,d,hl,href)=>({k:id,n,d,href,hl});
+const cf=(r,msg,yesL,yes)=>Object.assign(r,{confirm:s.confirm===r.k?msg:null,yesL,no:()=>this.setState({confirm:null}),yes:()=>{this.setState({confirm:null});yes();},go:()=>this.setState({confirm:r.k})});
+const cacheTxt=s.cacheGB>0?s.cacheGB.toFixed(1)+' GB of cached previews and temporary files.':'Cache is empty.';
+const ROWS={
+general:[Object.assign(ch('lang','Language','Menus, labels and help articles.',[['English','English'],['Khmer','ខ្មែរ'],['Korean','한국어']]),{note:V.lang!=='English'?'Applies after restart (simulated). The screens of this prototype stay in English.':null}),
+{k:'accent',n:'Accent color',d:'Used for selection, primary buttons and focus rings. All options keep text readable.',sw:true,opts:ACC.map(([n,c])=>({n,c,on:V.accent===c,ring:V.accent===c?c:'transparent',mark:V.accent===c?'✓':'',pick:()=>this.setV('accent',c)}))},
+ch('density','Interface density','Compact makes rows, lists and timeline tracks shorter so more fits on small screens. Applies right away.',['Compact','Comfortable']),
+rg('fsz','Interface text size','Scales labels and panels.',12,15,1,v=>v+' px'),
+tg('motion','Reduce motion','Turns off panel animations and animated previews.'),
+tg('contrast','Higher contrast','Stronger borders and brighter secondary text.'),
+ch('launch','On launch','',['Home screen','Last project']),
+ch('workspace','Default workspace','Panel layout used when a project opens. Switch any time from the editor’s workspace menu.',['Standard editing','Animation','Audio','Subtitles']),
+bt('projloc','Default project location',V.pProj,'Change in Storage',()=>this.go('storage')),
+tg('updates','Check for updates automatically','Only the version number is sent.')],
+editor:[ch('res','Default resolution','For new projects. You can change it per project.',['1280×720','1920×1080','3840×2160']),
+ch('fps','Default frame rate','',[['24','24 fps'],['25','25 fps'],['30','30 fps'],['60','60 fps']]),
+ch('autosave','Autosave','Saves a recovery copy; your manual saves are kept separately.',['1 min','5 min','10 min','Off']),
+rg('undo','Undo history','More steps use more memory.',50,500,50,v=>v+' steps'),
+tg('snapPh','Snap to playhead',''),tg('snapClip','Snap to clips, markers and keyframes',''),
+tg('waves','Show audio waveforms on clips',''),tg('thumbs','Show thumbnails on clips','Turn off on slower computers.'),
+ch('ease','Default easing','For new keyframes.',['Linear','Ease in-out','Ease out','Spring']),
+rg('trans','Default transition length','',.2,2,.1,v=>(+v).toFixed(1)+' s'),
+tg('aiProtect','Protect manual edits from AI','AI Director always shows a plan you approve first and never silently overwrites your changes.',true)],
+performance:[ch('pq','Preview quality','Auto lowers quality while playing to keep 30 fps.',['Auto','Full','Half','Quarter','Proxy']),
+ch('accel','Hardware acceleration','Rendering device. Detected: NVIDIA RTX 4060 Laptop GPU, 8 GB VRAM, with CUDA (illustrative).',['CUDA','DirectML','CPU only']),
+rg('cpu','CPU usage limit','Background rendering, AI and proxy tasks stay under this share of the CPU so editing stays smooth.',25,100,5,v=>v+'%'),
+tg('proxy','Create proxies for 4K media','Smaller copies for smooth editing. Exports always use the originals.'),
+rg('cache','Render cache limit','Clear the cache itself in Storage.',2,50,1,v=>v+' GB'),
+rg('aimem','Memory for AI models','Of 32 GB RAM. Leave room for the editor; 8 GB or more recommended.',4,24,1,v=>v+' GB'),
+ch('gpu','GPU tasks at once','Background AI and export tasks that share the GPU. Others wait for a free slot.',['1','2','3'])],
+ai:[Object.assign(ch('mode','Processing mode','Local only keeps everything on this computer. Hybrid and Cloud only also need a cloud provider set up in AI Models.',['Local only','Hybrid','Cloud only']),{note:V.mode!=='Local only'?'No cloud provider is set up yet, so tasks keep running on local models until you add one in AI Models.':null}),
+Object.assign(ch('provider','Default AI provider','Local first. Cloud providers need an API key in AI Models › Processing & cloud before you can choose them.',[['Local','Local models'],['Anthropic','Anthropic'],['OpenAI','OpenAI'],['Google','Google']],v=>v!=='Local',v=>v+' is not set up yet. Add an API key in AI Models first.'),{href:'Models.dc.html',hl:'Set up providers'}),
+ch('llm','Language model','Used by AI Director and Script to animation. Qwen2.5 14B must be installed in AI Models first.',['Qwen2.5 7B','Qwen2.5 14B'],v=>v==='Qwen2.5 14B',()=>'Not installed. Install it in AI Models first.'),
+ch('tts','Voice generation model','VoxCPM2 supports emotion and pitch; Piper is faster with fewer controls.',['VoxCPM2','Piper']),
+Object.assign(ch('bgModel','Background removal model','Used for character cutouts. BiRefNet gives finer edges but its download failed, so install it in AI Models first.',[['U²-Net','U²-Net · installed'],['BiRefNet','BiRefNet · install needed']],v=>v==='BiRefNet',()=>'Install BiRefNet in AI Models first.'),{href:'Models.dc.html',hl:'Open AI Models'}),
+ch('scope','AI Director default scope','What a request can change unless you pick otherwise.',['Selection','Current scene','Whole project']),
+rg('creat','Creativity','Lower is more literal; higher suggests more variations.',0,1,.1,v=>(+v).toFixed(1)),
+tg('plan','Show a plan before applying','Includes changed layers, keyframes, warnings and a before/after preview.',true),
+tg('paidAsk','Always confirm paid cloud requests','Every paid request shows the provider, the data sent and the estimated cost, and waits for your OK. There is no price threshold.',true),
+ln('lnModels','Models, cloud providers and spending','Install models, add API keys and set a monthly limit.','Open AI Models','Models.dc.html')],
+storage:[tx('pProj','Projects folder','Default location for new projects.'),tx('pExp','Exports folder',''),tx('pMod','AI models folder','7.6 GB of installed models (7 of 12).'),tx('pCache','Cache & temporary files folder',''),
+ch('cacheAge','Delete cache older than','',['7 days','30 days','Never']),
+bt('mvmod','Move models to another drive','Copies models, checks them, then removes the old copies.','Move…',()=>this.toast('Choose a drive in the desktop app (simulated)'))],
+privacy:[tg('analytics','Share anonymous usage data','Off by default. Never includes projects, prompts, images or voices.'),
+ch('crash','Send crash reports','',['Ask each time','Always','Never']),
+tg('cloudAsk','Cloud processing consent','Nothing is sent to a cloud provider without your approval. Paid requests always ask first, whatever the price.',true),
+tg('keychain','Store API keys in the system keychain','Keys are never written into project files. Add or remove keys in AI Models.',true),
+tg('consent','Voice cloning needs recorded consent','A consent record is stored with every cloned voice and can be revoked.',true),
+tg('voiceDel','Delete voice reference samples after 30 days','Generated voices stay; the original recordings are removed.'),
+tg('aiTag','Mark exports as AI-assisted','Adds a note to file metadata.'),
+bt('mydata','Export my settings and data','Settings, shortcuts and voice profiles as a .zip.','Export…',()=>this.toast('Preparing the .zip export (simulated)')),
+cf(bt('wipe','Delete all local AI data','Removes installed models, voice profiles and caches. Projects are kept.','Delete…',null,'dan'),'Delete 7.6 GB of installed models, 6 voice profiles and all caches? This cannot be undone. Your projects stay.','Delete AI data',()=>this.toast('Local AI data deleted (simulated)'))]};
+// rows only shown in search results (their real controls live elsewhere on the page)
+const XROWS={general:[Object.assign(ch('theme','Theme','Dark, Light or follow your OS. Applies to this page right away.',['Dark','Light','System']),{alias:'appearance dark mode light mode color scheme'})],
+storage:[Object.assign(bt('clrcache','Clear cache',cacheTxt+' Clear it next to the disk usage bar.','Open Storage',()=>this.go('storage')),{alias:'disk usage storage usage temporary files free space'})]};
+const SN=Object.fromEntries(SECS.map(x=>[x[0],x[1]]));
+const q=s.q.trim().toLowerCase();let rows=[];const hits=[];
+if(q){Object.keys(ROWS).forEach(sec=>(ROWS[sec].concat(XROWS[sec]||[])).forEach(r=>{const hay=(r.n+' '+(r.d||'')+' '+SN[sec]+' '+(r.opts||[]).map(o=>o.n).join(' ')+' '+(r.text?r.v:'')+' '+(r.alias||'')).toLowerCase();if(hay.includes(q))rows.push(Object.assign({},r,{sec:SN[sec]}));}));
+SECS.filter(x=>!ROWS[x[0]]&&(x[1]+' '+x[2]).toLowerCase().includes(q)).forEach(x=>hits.push({n:x[1],where:'Section',d:x[2],ic:x[3],parts:[],go:()=>this.go(x[0])}));
+const km=KS.filter(([id,n])=>(n+' '+this.cur(id)).toLowerCase().includes(q));
+km.slice(0,6).forEach(([id,n,cat])=>hits.push({n,where:'Keyboard shortcuts · '+cat,d:'',ic:IC.keys,parts:splitC(this.cur(id)),go:()=>this.go('keys',{kq:n,kcat:'All'})}));
+if(km.length>6)hits.push({n:'Show all '+km.length+' matching shortcuts',where:'Keyboard shortcuts',d:'',ic:IC.keys,parts:[],go:()=>this.go('keys',{kq:s.q.trim(),kcat:'All'})});
+TOPICS.forEach(t=>{if((t[1]+' '+t[2]+' '+t[6].join(' ')).toLowerCase().includes(q))hits.push({n:t[1],where:'Help article',d:t[2],ic:t[5],parts:[],go:e=>this.openArt(t[0],e&&e.currentTarget)});});
+if(('version about update '+VERSION).toLowerCase().includes(q))hits.push({n:'Version',where:'About',d:VERSION,ic:IC.about,parts:[],go:()=>this.go('about')});
+const lm=LIC.filter(l=>(l[0]+' '+l[1]+' license open-source open source').toLowerCase().includes(q));
+if(lm.length)hits.push({n:'Open-source licenses',where:'About',d:lm.length===LIC.length?LIC.length+' components':lm.map(l=>l[0]+' · '+l[1]).join(', '),ic:IC.about,parts:[],go:()=>this.go('about')});}
+else rows=(ROWS[s.sec]||[]).map(r=>Object.assign({},r,{sec:null}));
+rows=rows.map((r,i)=>Object.assign({id:'set-'+r.k,top:i?'var(--line)':'transparent',d:'',note:null,chips:false,sw:false,toggle:false,range:false,text:false,btn:false,href:null,hl:'',lock:false,confirm:null},r));
+const sec=SECS.find(x=>x[0]===s.sec)||SECS[0];
+const themes=[['Dark','Default','Dark'],['Light','Bright rooms','Light'],['System','Follows your OS',null]].map(([n,d,pk])=>{const pp=PAL[pk||'Dark'];const on=V.theme===n;return {n,d,on,bd:on?'var(--acc)':'var(--line)',ring:on?'var(--acc)':'var(--mut)',dot:on?'var(--acc)':'transparent',p:pk?{bg:pp.bg,panel:pp.panel,line:pp.line,canvas:pp.canvas}:{bg:'linear-gradient(135deg,#111318 50%,#F4F5F8 50%)',panel:'linear-gradient(135deg,#171A21 50%,#FFFFFF 50%)',line:'#8B93A1',canvas:'#DDE3EC'},pick:()=>{this.setV('theme',n);this.toast(n+' theme applied')}};});
+const SB=[['Projects',12.4,'#7C6CF2'],['AI models',7.6,'#36CFC0'],['Exports',3.9,'#5AA9E6'],['Cache',s.cacheGB,'#E3934B']];const used=SB.reduce((a,b)=>a+b[1],0);
+const storage=SB.map(([n,g,c])=>({n,c,v:g.toFixed(1)+' GB',p:used?g/used*100:0}));
+// shortcuts
+const kcats=['All','File','Edit','Playback','Timeline','View','AI','App','Tools'].map(c=>({n:c,on:s.kcat===c,pick:()=>this.setState({kcat:c})}));
+const kq=s.kq.trim().toLowerCase();const changed=KS.filter(k=>k[0] in s.keys&&s.keys[k[0]]!==k[3]);
+const keys=KS.filter(k=>(s.kcat==='All'||k[2]===s.kcat)&&(!kq||(k[1]+' '+this.cur(k[0])).toLowerCase().includes(kq))).map(([id,n,cat,def])=>{const c=this.cur(id);const isRec=s.rec===id;const conf=s.conflict&&s.conflict.id===id?s.conflict:null;
+return {n,cat,def,changed:id in s.keys&&s.keys[id]!==def,rec:isRec&&!conf,show:!isRec||!!conf,parts:splitC(c),none:!c,bg:isRec?'var(--selBg)':'transparent',
+edit:e=>{this.editBtn=e&&e.currentTarget;this.setState({rec:id,conflict:null});},reset:()=>{const prev=this.state.keys;const k=Object.assign({},prev);delete k[id];this.setKeys(k);this.toast(n+' reset to '+def,'Undo',()=>this.setState({keys:prev,toast:null}));},
+blur:()=>{if(!this.state.conflict)this.setState({rec:null});},
+capture:e=>{if(e.key==='Tab')return;e.preventDefault();e.stopPropagation();if(e.key==='Escape'){this.setState({rec:null});this.refocus();return;}if(['Control','Shift','Alt','Meta'].includes(e.key))return;
+const kn=KN[e.key]||(e.key.length===1?e.key.toUpperCase():e.key);const sym=e.key.length===1&&!/[a-z0-9 ]/i.test(e.key);
+const combo=[(e.ctrlKey||e.metaKey)?'Ctrl':null,e.altKey?'Alt':null,(e.shiftKey&&!sym)?'Shift':null,kn].filter(Boolean).join('+');
+const other=KS.find(x=>x[0]!==id&&this.cur(x[0])===combo);if(other){this.setState({conflict:{id,combo,other:other[0],oname:other[1]}});return;}
+this.setKeys(Object.assign({},this.state.keys,{[id]:combo}));this.setState({rec:null});this.refocus();this.toast(n+' → '+combo);},
+conflict:conf?conf.combo:null,other:conf?conf.oname:'',cancelC:()=>{this.setState({conflict:null,rec:null});this.refocus();},replace:()=>{if(!conf)return;const prev=this.state.keys;const k=Object.assign({},prev,{[id]:conf.combo,[conf.other]:''});this.setKeys(k);this.setState({conflict:null,rec:null});this.refocus();this.toast(n+' → '+conf.combo+' · '+conf.oname+' has no shortcut now','Undo',()=>this.setState({keys:prev,toast:null}));}};});
+// help
+const hq=s.hq.trim().toLowerCase();
+const topics=TOPICS.filter(t=>!hq||(t[1]+' '+t[2]+' '+t[6].join(' ')).toLowerCase().includes(hq)).map(([id,n,d,href,open,ic])=>{const on=s.art===id;return {n,d,ic,on,bd:on?'var(--acc)':'var(--line)',sh:on?'0 0 0 1px var(--acc)':'none',open:e=>on?this.closeArt():this.openArt(id,e&&e.currentTarget)};});
+const A=s.art?TOPICS.find(t=>t[0]===s.art):null;
+const art=A?{n:A[1],d:A[2],href:A[3],open:A[4],ic:A[5],lines:A[6]}:null;
+const canReset=!q&&!!ROWS[s.sec];
+const total=rows.length+hits.length;
+return {setRoot:el=>{this.root=el;},themeVars,nav,q:s.q,setQ:e=>this.setState({q:e.target.value,confirm:null}),clearQ:()=>this.setState({q:''}),
+title:q?'Search results':sec[1],sub:q?total+' result'+(total===1?'':'s')+' for “'+s.q.trim()+'”':sec[2],
+savedOk:!!s.saved,savedNote:s.saved?'All changes saved':'Changes save automatically',savedTip:'Stored in this browser for the prototype; the desktop app saves them in your user profile.',
+canReset,resetTip:s.sec==='general'?'Resets everything on this page, including the theme':'Resets every setting on this page',
+resetSec:()=>{const prev=V;let ks=(ROWS[s.sec]||[]).map(r=>r.k).filter(k=>k in D);if(s.sec==='general')ks=ks.concat(['theme']);const nv=Object.assign({},V);ks.forEach(k=>{nv[k]=D[k];});this.setState({v:nv,saved:Date.now(),confirm:null});this.toast(sec[1]+' reset to defaults'+(s.sec==='general'?', including the theme':''),'Undo',()=>this.setState({v:prev,toast:null}));},
+showTheme:!q&&s.sec==='general',themes,
+showStorage:!q&&s.sec==='storage',storage,usedNote:used.toFixed(1)+' GB used by MotionStudio · '+Math.round(364+2.1-s.cacheGB)+' GB free on D: (illustrative)',barLabel:'Disk usage: '+SB.map(b=>b[0]+' '+b[1].toFixed(1)+' GB').join(', '),
+cacheEmpty:s.cacheGB<=0,clearTip:s.cacheGB>0?'Delete cached previews and temporary files':'Cache is already empty',askClear:()=>this.setState({clearAsk:true}),cancelClear:()=>this.setState({clearAsk:false}),clearAsk:s.clearAsk,
+clearMsg:'Delete '+s.cacheGB.toFixed(1)+' GB of cached previews and temporary files from '+V.pCache+'? They are rebuilt as you play. Projects are not affected.',
+doClear:()=>{const g=s.cacheGB;this.setState({cacheGB:0,clearAsk:false});this.toast('Cache cleared · '+g.toFixed(1)+' GB freed (simulated)');},
+autoF:el=>{if(el&&el!==this._af){this._af=el;try{el.focus();}catch(e){}}},
+showRows:q?rows.length>0:!!ROWS[s.sec],rows,hasHits:!!q&&hits.length>0,hits,noResults:!!q&&!total,
+showKeys:!q&&s.sec==='keys',kq:s.kq,setKq:e=>this.setState({kq:e.target.value}),kcats,keys,noKeys:!keys.length,recRef:el=>{if(el&&document.activeElement!==el)el.focus();},changedCount:changed.length,
+resetKeysConfirm:s.resetKeys,askResetKeys:()=>{if(!changed.length){this.toast('All shortcuts already use their defaults');return;}this.setState({resetKeys:true});},cancelResetKeys:()=>this.setState({resetKeys:false}),doResetKeys:()=>{const prev=s.keys;this.setKeys({});this.setState({resetKeys:false});this.toast('All shortcuts reset','Undo',()=>this.setState({keys:prev,toast:null}));},
+setKeyFile:el=>{this.keyFile=el;},pickKeys:()=>{if(this.keyFile)this.keyFile.click();},
+exportKeys:()=>{const out={};KS.forEach(k=>out[k[1]]=this.cur(k[0]));this.download('motionstudio-shortcuts.json',JSON.stringify(out,null,2));this.toast('Exported '+KS.length+' shortcuts');},
+importKeys:e=>{const f=(e.target.files||[])[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(String(r.result));const k=Object.assign({},this.state.keys);let n=0;KS.forEach(x=>{const v=j[x[1]]!=null?j[x[1]]:j[x[0]];if(typeof v==='string'){k[x[0]]=v;n++;}});this.setKeys(k);this.toast(n?'Imported '+n+' shortcuts from '+f.name:'No matching shortcuts in '+f.name);}catch(err){this.toast('Could not read '+f.name+' — expected a JSON file');}};r.readAsText(f);e.target.value='';},
+showHelp:!q&&s.sec==='help',hq:s.hq,setHq:e=>this.setState({hq:e.target.value}),topics,noTopics:!topics.length,goKeys:()=>this.go('keys'),
+art,artRef:el=>{if(el&&this.focusArt){this.focusArt=false;try{el.focus();}catch(e){}}},closeArt:()=>this.closeArt(),
+rootKey:e=>{if(e.key!=='Escape')return;const st=this.state;if(st.art){e.preventDefault();this.closeArt();}else if(st.confirm||st.clearAsk||st.resetKeys){this.setState({confirm:null,clearAsk:false,resetKeys:false});}},
+report:s.report,setReport:e=>this.setState({report:e.target.value}),repRef:el=>{if(el&&this.focusRep){this.focusRep=false;try{el.focus();}catch(e){}}},incLogs:s.incLogs,tgLogs:()=>this.setState({incLogs:!s.incLogs}),noReport:!s.report.trim(),
+sendReport:()=>{this.setState({report:''});this.toast('Report sent'+(s.incLogs?' with app logs':'')+' (simulated)');},
+showAbout:!q&&s.sec==='about',version:VERSION,licenses:LIC.map(([n,v])=>({n,v})),goHelp:()=>this.go('help'),goReport:()=>{this.focusRep=true;this.go('help');},
+updBusy:s.upd==='run',updLabel:s.upd==='run'?'Checking…':s.upd==='done'?'Up to date · check again':'Check for updates',checkUpd:()=>{this.setState({upd:'run'});clearTimeout(this.t2);this.t2=setTimeout(()=>{this.setState({upd:'done'});this.toast('You have the latest version (simulated)');},1100);},toast:s.toast};}
+}
+</script>
+</body>
+</html>

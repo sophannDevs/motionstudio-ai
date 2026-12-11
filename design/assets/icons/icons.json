@@ -1,0 +1,991 @@
+{
+  "note": "Inline Lucide-style icons from the IC / I constants. 24×24 viewBox, fill none, stroke currentColor, stroke-width 1.8, round caps and joins (the .i class). Rendered at 14–16 px. \"variants\" = same name, different path in another screen.",
+  "count": 129,
+  "icons": {
+    "play": {
+      "d": "M7 4v16l13-8z",
+      "usedIn": [
+        "AudioText",
+        "Export",
+        "Library",
+        "Main",
+        "Models",
+        "Voice"
+      ],
+      "variants": {}
+    },
+    "pause": {
+      "d": "M7 5h3v14H7zM14 5h3v14h-3z",
+      "usedIn": [
+        "AudioText",
+        "Library"
+      ],
+      "variants": {
+        "Export": "M8 5v14M16 5v14",
+        "Main": "M8 5v14M16 5v14",
+        "Models": "M8 5v14M16 5v14"
+      }
+    },
+    "stop": {
+      "d": "M6 6h12v12H6z",
+      "usedIn": [
+        "AudioText",
+        "Main",
+        "Voice"
+      ],
+      "variants": {}
+    },
+    "scissors": {
+      "d": "M6 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "trimS": {
+      "d": "M4 12h12M12 8l4 4-4 4M20 4v16",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "trimE": {
+      "d": "M20 12H8M12 8l-4 4 4 4M4 4v16",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "diamond": {
+      "d": "M12 3l7 9-7 9-7-9z",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "sync": {
+      "d": "M21 12a9 9 0 01-15.5 6.2M3 12a9 9 0 0115.5-6.2M21 4v5h-5M3 20v-5h5",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "beat": {
+      "d": "M3 12h4l3-8 4 16 3-8h4",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "info": {
+      "d": "M12 22a10 10 0 100-20 10 10 0 000 20zM12 16v-4M12 8h.01",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Export": "M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z",
+        "Main": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5M12 8h.01",
+        "Preview": "M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z",
+        "Voice": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01"
+      }
+    },
+    "warn": {
+      "d": "M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Export": "M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z",
+        "Models": "M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z",
+        "Preview": "M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"
+      }
+    },
+    "err": {
+      "d": "M12 22a10 10 0 100-20 10 10 0 000 20zM15 9l-6 6M9 9l6 6",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "ok": {
+      "d": "M22 11.1V12a10 10 0 11-5.9-9.1M22 4L12 14l-3-3",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Preview": "M5 12l5 5L20 7"
+      }
+    },
+    "plus": {
+      "d": "M12 5v14M5 12h14",
+      "usedIn": [
+        "AudioText",
+        "Home",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "upload": {
+      "d": "M12 15V3M7 8l5-5 5 5M5 21h14",
+      "usedIn": [
+        "AudioText",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "download": {
+      "d": "M12 3v12M7 10l5 5 5-5M5 21h14",
+      "usedIn": [
+        "AudioText",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "trash": {
+      "d": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Export": "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+        "Main": "M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15"
+      }
+    },
+    "merge": {
+      "d": "M4 12h16M8 4l4 4 4-4M8 20l4-4 4 4",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "lang": {
+      "d": "M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Models": "M4 5h16v11H8l-4 4z"
+      }
+    },
+    "spark": {
+      "d": "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Main": "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"
+      }
+    },
+    "volX": {
+      "d": "M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "solo": {
+      "d": "M3 18v-6a9 9 0 0118 0v6M21 19a2 2 0 01-2 2h-1v-6h3zM3 19a2 2 0 002 2h1v-6H3z",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {}
+    },
+    "hand": {
+      "d": "M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20",
+      "usedIn": [
+        "AudioText"
+      ],
+      "variants": {
+        "Main": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"
+      }
+    },
+    "x": {
+      "d": "M6 6l12 12M18 6L6 18",
+      "usedIn": [
+        "Export",
+        "Models"
+      ],
+      "variants": {
+        "Main": "M18 6L6 18M6 6l12 12"
+      }
+    },
+    "retry": {
+      "d": "M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5",
+      "usedIn": [
+        "Export",
+        "Models"
+      ],
+      "variants": {
+        "Main": "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"
+      }
+    },
+    "folder": {
+      "d": "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+      "usedIn": [
+        "Export"
+      ],
+      "variants": {
+        "Main": "M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"
+      }
+    },
+    "up": {
+      "d": "M12 19V5M6 11l6-6 6 6",
+      "usedIn": [
+        "Export",
+        "Models"
+      ],
+      "variants": {}
+    },
+    "check": {
+      "d": "M5 12l5 5L20 7",
+      "usedIn": [
+        "Export",
+        "Main",
+        "Models"
+      ],
+      "variants": {
+        "Voice": "M20 6 9 17l-5-5"
+      }
+    },
+    "clock": {
+      "d": "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z",
+      "usedIn": [
+        "Export",
+        "Models"
+      ],
+      "variants": {
+        "Main": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2",
+        "Voice": "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"
+      }
+    },
+    "home": {
+      "d": "M3 10l9-7 9 7v11H3zM9 21v-7h6v7",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "proj": {
+      "d": "M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "ai": {
+      "d": "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "tpl": {
+      "d": "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+      "usedIn": [
+        "Home",
+        "Library",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "asset": {
+      "d": "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "user": {
+      "d": "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+      "usedIn": [
+        "Home",
+        "Library",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "mic": {
+      "d": "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+      "usedIn": [
+        "Home",
+        "Library",
+        "Main"
+      ],
+      "variants": {
+        "Voice": "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"
+      }
+    },
+    "exp": {
+      "d": "M12 3v12M7 10l5 5 5-5M5 21h14",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "cpu": {
+      "d": "M5 5h14v14H5zM9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "set": {
+      "d": "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "help": {
+      "d": "M12 22a10 10 0 1 0 0-20a10 10 0 1 0 0 20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "doc": {
+      "d": "M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "imp": {
+      "d": "M12 15V3M7 8l5-5 5 5M5 21h14",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "flow": {
+      "d": "M4 6h10M4 12h16M4 18h7M18 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "film": {
+      "d": "M3 5h18v14H3zM3 9h18M8 5v4M16 5v4",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {
+        "Library": "M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4",
+        "Main": "M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"
+      }
+    },
+    "bones": {
+      "d": "M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4M12 7v7M8 10l4-1 4 1M9 21l3-7 3 7",
+      "usedIn": [
+        "Home"
+      ],
+      "variants": {}
+    },
+    "img": {
+      "d": "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+      "usedIn": [
+        "Library"
+      ],
+      "variants": {
+        "Models": "M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01"
+      }
+    },
+    "box": {
+      "d": "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+      "usedIn": [
+        "Library",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "music": {
+      "d": "M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+      "usedIn": [
+        "Library",
+        "Main"
+      ],
+      "variants": {}
+    },
+    "font": {
+      "d": "M4 20L10 4h4l6 16M7 14h10",
+      "usedIn": [
+        "Library"
+      ],
+      "variants": {}
+    },
+    "diag": {
+      "d": "M3 4h6v4H3zM15 4h6v4h-6zM9 16h6v4H9zM6 8v4h12V8M12 12v4",
+      "usedIn": [
+        "Library"
+      ],
+      "variants": {}
+    },
+    "rack": {
+      "d": "M4 3h16v7H4zM4 14h16v7H4zM8 6.5h.01M8 17.5h.01",
+      "usedIn": [
+        "Library"
+      ],
+      "variants": {}
+    },
+    "laptop": {
+      "d": "M5 5h14v10H5zM2 19h20",
+      "usedIn": [
+        "Library"
+      ],
+      "variants": {}
+    },
+    "prev": {
+      "d": "M18 6l-8 6 8 6zM6 6v12",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "next": {
+      "d": "M6 6l8 6-8 6zM18 6v12",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "start": {
+      "d": "M19 20L9 12l10-8zM5 4v16",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "loop": {
+      "d": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "undo": {
+      "d": "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "redo": {
+      "d": "M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h4",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "eye": {
+      "d": "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "eyeOff": {
+      "d": "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "lock": {
+      "d": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "unlock": {
+      "d": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.5-2",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "chev": {
+      "d": "M6 9l6 6 6-6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "chevR": {
+      "d": "M9 6l6 6-6 6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "search": {
+      "d": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "image": {
+      "d": "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "type": {
+      "d": "M4 7V4h16v3M9 20h6M12 4v16",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "cc": {
+      "d": "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "wave": {
+      "d": "M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {
+        "Voice": "M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"
+      }
+    },
+    "wand": {
+      "d": "M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "tr": {
+      "d": "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "sliders": {
+      "d": "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "grid": {
+      "d": "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "grid2": {
+      "d": "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "list": {
+      "d": "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "max": {
+      "d": "M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "cut": {
+      "d": "M6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {
+        "Models": "M6 6a3 3 0 100 6 3 3 0 000-6zM6 12a3 3 0 100 6 3 3 0 000-6zM20 4L8.5 15.5M14.5 12.5L20 18"
+      }
+    },
+    "copy": {
+      "d": "M8 8h13v13H8zM4 16V4a1 1 0 0 1 1-1h11",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "magnet": {
+      "d": "M6 15a6 6 0 0 0 12 0V4h-4v11a2 2 0 0 1-4 0V4H6zM6 8h4M14 8h4",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "kf": {
+      "d": "M12 3l9 9-9 9-9-9z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "send": {
+      "d": "M22 2L11 13M22 2l-7 20-4-9-9-4z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {
+        "Voice": "M5 12h14M13 6l6 6-6 6"
+      }
+    },
+    "clip": {
+      "d": "M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "flipH": {
+      "d": "M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "flipV": {
+      "d": "M3 12h18M7 8l5-5 5 5zM7 16l5 5 5-5z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "star": {
+      "d": "M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "panelL": {
+      "d": "M3 3h18v18H3zM9 3v18",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "panelR": {
+      "d": "M3 3h18v18H3zM15 3v18",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "panelB": {
+      "d": "M3 3h18v18H3zM3 15h18",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "zoomIn": {
+      "d": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3M11 8v6M8 11h6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "zoomOut": {
+      "d": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3M8 11h6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "cam": {
+      "d": "M15 10l5-3v10l-5-3zM2 6h13v12H2z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "vol": {
+      "d": "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "layout": {
+      "d": "M3 3h18v18H3zM3 9h18M9 9v12",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "ruler": {
+      "d": "M3 15l12-12 6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "safe": {
+      "d": "M3 5h18v14H3zM7 8h10v8H7z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "path": {
+      "d": "M4 19c4 0 4-14 8-14s4 14 8 14M4 19h.01M20 19h.01",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "walk": {
+      "d": "M13 4a2 2 0 1 0 0 .01M10 21l2-6 3 3v3M8 12l3-4 4 2 3 3M11 8l-1 6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "talk": {
+      "d": "M21 12a8 8 0 0 1-12 7l-5 1 1.5-4A8 8 0 1 1 21 12z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "fx": {
+      "d": "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "pointer": {
+      "d": "M5 3l14 8-6.5 1.5L10 19z",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "alert": {
+      "d": "M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {
+        "Voice": "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"
+      }
+    },
+    "xc": {
+      "d": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9l-6 6M9 9l6 6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {
+        "Voice": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9l-6 6M9 9l6 6"
+      }
+    },
+    "chevUp": {
+      "d": "M6 15l6-6 6 6",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "end": {
+      "d": "M5 4l10 8-10 8zM19 4v16",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "kprev": {
+      "d": "M13 12l4-4 4 4-4 4zM3 12h7M6 9l-3 3 3 3",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "knext": {
+      "d": "M3 12l4-4 4 4-4 4zM14 12h7M18 9l3 3-3 3",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "cmd": {
+      "d": "M4 5h16v14H4zM8 10l3 2-3 2M13 15h3",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "dot": {
+      "d": "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {
+        "Models": "M12 11a1 1 0 100 2 1 1 0 000-2z"
+      }
+    },
+    "inP": {
+      "d": "M7 4v16M7 12h11",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "outP": {
+      "d": "M17 4v16M6 12h11",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "keyboard": {
+      "d": "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
+      "usedIn": [
+        "Main"
+      ],
+      "variants": {}
+    },
+    "voice": {
+      "d": "M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "seg": {
+      "d": "M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13v7h7",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "pose": {
+      "d": "M12 3a2 2 0 100 4 2 2 0 000-4zM12 7v7M8 10l4-1 4 1M9 21l3-7 3 7",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "lip": {
+      "d": "M3 12c3-4 6-5 9-3 3-2 6-1 9 3-3 4-6 5-9 3-3 2-6 1-9-3zM3 12h18",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "asr": {
+      "d": "M4 6h16M4 12h10M4 18h7M18 14v6M15 17h6",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "vid": {
+      "d": "M4 6h12v12H4zM16 10l5-3v10l-5-3",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "all": {
+      "d": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "dl": {
+      "d": "M12 4v11M7 10l5 5 5-5M5 20h14",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "cloud": {
+      "d": "M7 18a5 5 0 010-10 6 6 0 0111 2 4 4 0 01-1 8z",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "render": {
+      "d": "M4 5h16v11H4zM8 20h8M12 16v4",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {}
+    },
+    "shield": {
+      "d": "M12 3l7 4v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V7z",
+      "usedIn": [
+        "Models"
+      ],
+      "variants": {
+        "Voice": "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"
+      }
+    },
+    "keys": {
+      "d": "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
+      "usedIn": [
+        "Settings"
+      ],
+      "variants": {}
+    },
+    "art": {
+      "d": "M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5",
+      "usedIn": [
+        "Settings"
+      ],
+      "variants": {}
+    },
+    "about": {
+      "d": "M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z",
+      "usedIn": [
+        "Settings"
+      ],
+      "variants": {}
+    },
+    "sec": {
+      "d": "M4 6h16M4 12h16M4 18h10",
+      "usedIn": [
+        "Settings"
+      ],
+      "variants": {}
+    },
+    "refresh": {
+      "d": "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
+      "usedIn": [
+        "Voice"
+      ],
+      "variants": {}
+    },
+    "alertc": {
+      "d": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4M12 16h.01",
+      "usedIn": [
+        "Voice"
+      ],
+      "variants": {}
+    },
+    "loader": {
+      "d": "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+      "usedIn": [
+        "Voice"
+      ],
+      "variants": {}
+    }
+  }
+}

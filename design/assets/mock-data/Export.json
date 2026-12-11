@@ -1,0 +1,310 @@
+{
+  "PLAT": [
+    [
+      "YouTube",
+      "16:9",
+      "1080p",
+      30
+    ],
+    [
+      "YouTube Shorts",
+      "9:16",
+      "1080p",
+      30
+    ],
+    [
+      "TikTok",
+      "9:16",
+      "1080p",
+      30
+    ],
+    [
+      "Facebook",
+      "16:9",
+      "1080p",
+      30
+    ],
+    [
+      "Instagram Reels",
+      "9:16",
+      "1080p",
+      30
+    ],
+    [
+      "Instagram Feed",
+      "4:5",
+      "1080p",
+      30
+    ],
+    [
+      "Custom"
+    ]
+  ],
+  "ASP": {
+    "16:9": 1.7777777777777777,
+    "9:16": 0.5625,
+    "1:1": 1,
+    "4:5": 0.8,
+    "4:3": 1.3333333333333333,
+    "21:9": 2.3333333333333335
+  },
+  "RES": {
+    "480p": 480,
+    "720p": 720,
+    "1080p": 1080,
+    "1440p": 1440,
+    "4K": 2160,
+    "Custom": 0
+  },
+  "CODECS": {
+    "MP4": [
+      "H.264",
+      "H.265 / HEVC"
+    ],
+    "MOV": [
+      "ProRes 422",
+      "ProRes 4444 (alpha)",
+      "H.264"
+    ],
+    "WebM": [
+      "VP9",
+      "VP9 + alpha",
+      "AV1"
+    ],
+    "GIF": [
+      "GIF · 256 colors"
+    ],
+    "PNG sequence": [
+      "PNG RGBA"
+    ],
+    "WAV": [
+      "PCM 24-bit",
+      "PCM 16-bit"
+    ],
+    "MP3": [
+      "320 kbps",
+      "192 kbps"
+    ]
+  },
+  "FKIND": {
+    "MP4": "video",
+    "MOV": "video",
+    "WebM": "video",
+    "GIF": "image",
+    "PNG sequence": "frames",
+    "WAV": "audio",
+    "MP3": "audio"
+  },
+  "EXT": {
+    "MP4": ".mp4",
+    "MOV": ".mov",
+    "WebM": ".webm",
+    "GIF": ".gif",
+    "PNG sequence": "_frames\\",
+    "WAV": ".wav",
+    "MP3": ".mp3"
+  },
+  "QUAL": {
+    "Draft": {
+      "f": 0.5,
+      "crf": 28,
+      "t": 0.55,
+      "d": "fast to render, visible compression"
+    },
+    "Standard": {
+      "f": 0.75,
+      "crf": 23,
+      "t": 0.8,
+      "d": "good for drafts and social posts"
+    },
+    "High": {
+      "f": 1,
+      "crf": 20,
+      "t": 1,
+      "d": "best for publishing"
+    },
+    "Maximum": {
+      "f": 1.6,
+      "crf": 17,
+      "t": 1.6,
+      "d": "archive master, large files"
+    }
+  },
+  "SCENES": [
+    [
+      0,
+      12,
+      "Introduction"
+    ],
+    [
+      12,
+      24,
+      "The problem"
+    ],
+    [
+      24,
+      36,
+      "Kafka architecture"
+    ],
+    [
+      36,
+      50,
+      "Message flow"
+    ],
+    [
+      50,
+      60,
+      "Summary"
+    ]
+  ],
+  "LEN": 60,
+  "IC": {
+    "pause": "M8 5v14M16 5v14",
+    "play": "M7 4v16l13-8z",
+    "x": "M6 6l12 12M18 6L6 18",
+    "retry": "M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5",
+    "folder": "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+    "trash": "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+    "up": "M12 19V5M6 11l6-6 6 6",
+    "check": "M5 12l5 5L20 7",
+    "warn": "M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z",
+    "info": "M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z",
+    "clock": "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z"
+  },
+  "KAFKA": {
+    "proj": "How Apache Kafka Works",
+    "wall": "#D9DEE7",
+    "floor": "#B08A68",
+    "c1": "#4F7BD8",
+    "c2": "#2FB5A6"
+  },
+  "J0": [
+    {
+      "id": 1,
+      "name": "Export · YouTube 1080p",
+      "file": "How_Apache_Kafka_Works_YouTube.mp4",
+      "folder": "D:\\MotionStudio\\Exports",
+      "fmt": "MP4 · H.264 (NVENC)",
+      "w": 1920,
+      "h": 1080,
+      "fps": 30,
+      "frames": 1800,
+      "mb": 56.4,
+      "state": "run",
+      "p": 0.42,
+      "when": "Started 1m ago",
+      "proj": "How Apache Kafka Works",
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "c1": "#4F7BD8",
+      "c2": "#2FB5A6"
+    },
+    {
+      "id": 2,
+      "name": "Export · TikTok 9:16",
+      "file": "How_Apache_Kafka_Works_TikTok.mp4",
+      "folder": "D:\\MotionStudio\\Exports",
+      "fmt": "MP4 · H.264 (NVENC)",
+      "w": 1080,
+      "h": 1920,
+      "fps": 30,
+      "frames": 1800,
+      "mb": 56.4,
+      "state": "queued",
+      "p": 0,
+      "when": "Queued · starts after YouTube 1080p",
+      "proj": "How Apache Kafka Works",
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "c1": "#4F7BD8",
+      "c2": "#2FB5A6"
+    },
+    {
+      "id": 3,
+      "name": "Export · Office loop GIF",
+      "proj": "Office Conversation",
+      "file": "Office_Conversation_loop.gif",
+      "folder": "D:\\MotionStudio\\Exports\\Office Conversation",
+      "fmt": "GIF · 256 colors",
+      "w": 720,
+      "h": 1280,
+      "fps": 15,
+      "frames": 150,
+      "mb": 24,
+      "state": "failed",
+      "p": 0.76,
+      "when": "Today 09:12",
+      "wall": "#EADBC8",
+      "floor": "#8C6A4F",
+      "c1": "#C76AD8",
+      "c2": "#4F7BD8",
+      "low": true,
+      "err": "Palette generation ran out of memory at frame 114 of 150 (720×1280, 256 colors). Retry, or retry at 480p, which needs about half the memory."
+    },
+    {
+      "id": 4,
+      "name": "Export · YouTube 1080p",
+      "proj": "Introduction to Artificial Intelligence",
+      "file": "Introduction_to_AI_YouTube.mp4",
+      "folder": "D:\\MotionStudio\\Exports\\Introduction to AI",
+      "fmt": "MP4 · H.264",
+      "w": 1920,
+      "h": 1080,
+      "fps": 30,
+      "frames": 7560,
+      "mb": 237,
+      "state": "done",
+      "p": 1,
+      "when": "Yesterday 18:52",
+      "wall": "#1F2A44",
+      "floor": "#162036",
+      "c1": "#8B7CF6",
+      "c2": "#E3934B"
+    },
+    {
+      "id": 5,
+      "name": "Export · Facebook 1080p",
+      "proj": "រឿងនិទានខ្មែរ · Khmer Animated Story",
+      "file": "Khmer_Animated_Story_Facebook.mp4",
+      "folder": "D:\\MotionStudio\\Exports\\Khmer Animated Story",
+      "fmt": "MP4 · H.264",
+      "w": 1920,
+      "h": 1080,
+      "fps": 24,
+      "frames": 9360,
+      "mb": 367,
+      "state": "done",
+      "p": 1,
+      "when": "Dec 5, 21:10",
+      "wall": "#F2C48D",
+      "floor": "#7A9A4E",
+      "c1": "#B8572E",
+      "c2": "#3E8E6A"
+    },
+    {
+      "id": 6,
+      "name": "Export · Custom 1080×1080",
+      "proj": "Product Introduction Video",
+      "file": "Product_Introduction_Video_square.mp4",
+      "folder": "D:\\MotionStudio\\Exports\\Product Introduction",
+      "fmt": "MP4 · H.264",
+      "w": 1080,
+      "h": 1080,
+      "fps": 60,
+      "frames": 5400,
+      "mb": 140,
+      "state": "done",
+      "p": 1,
+      "when": "Nov 29, 11:05",
+      "wall": "#ECE9FF",
+      "floor": "#C9C2FF",
+      "c1": "#6C5CE7",
+      "c2": "#36CFC0"
+    }
+  ],
+  "RANK": {
+    "run": 0,
+    "paused": 1,
+    "queued": 2
+  }
+}

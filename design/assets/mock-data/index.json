@@ -1,0 +1,1473 @@
+{
+  "AIStudio": {
+    "source": "prototype/project/AIStudio.dc.html",
+    "constants": [
+      {
+        "name": "SCRIPT",
+        "type": "string"
+      },
+      {
+        "name": "SPK",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "CAST",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "LVL",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "VDEF",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "VLANG",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "LIB",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "TINT",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "BGS",
+        "type": "array",
+        "size": 2
+      },
+      {
+        "name": "OBJS",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "CAMS",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "SC0",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "EXAMPLES",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "TASKS",
+        "type": "array",
+        "size": 9
+      },
+      {
+        "name": "FAIL_T",
+        "type": "number"
+      },
+      {
+        "name": "SBST",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "DURS",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "MODES",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "DEMO",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "pad",
+        "type": "function"
+      },
+      {
+        "name": "fmtSize",
+        "type": "function"
+      }
+    ]
+  },
+  "AudioText": {
+    "source": "prototype/project/AudioText.dc.html",
+    "constants": [
+      {
+        "name": "SUBS",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "KM",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "KO",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "DICT",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "LG",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "LORD",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "WHO_C",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 23
+      },
+      {
+        "name": "BASE",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "KIND_C",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "FXDEF",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "LIB0",
+        "type": "array",
+        "size": 9
+      },
+      {
+        "name": "TT",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "NID",
+        "type": "number"
+      },
+      {
+        "name": "pad",
+        "type": "function"
+      },
+      {
+        "name": "clamp",
+        "type": "function"
+      },
+      {
+        "name": "r1",
+        "type": "function"
+      },
+      {
+        "name": "msOf",
+        "type": "function"
+      },
+      {
+        "name": "fmtS",
+        "type": "function"
+      },
+      {
+        "name": "fmtV",
+        "type": "function"
+      },
+      {
+        "name": "fmtT",
+        "type": "function"
+      },
+      {
+        "name": "fmtTc",
+        "type": "function"
+      },
+      {
+        "name": "fmtDur",
+        "type": "function"
+      },
+      {
+        "name": "sgn",
+        "type": "function"
+      },
+      {
+        "name": "dbL",
+        "type": "function"
+      },
+      {
+        "name": "parseT",
+        "type": "function"
+      },
+      {
+        "name": "SEG",
+        "type": "object",
+        "size": 0
+      },
+      {
+        "name": "seg",
+        "type": "function"
+      },
+      {
+        "name": "segW",
+        "type": "function"
+      },
+      {
+        "name": "glen",
+        "type": "function"
+      },
+      {
+        "name": "mt",
+        "type": "function"
+      },
+      {
+        "name": "splitText",
+        "type": "function"
+      },
+      {
+        "name": "parseSubs",
+        "type": "function"
+      },
+      {
+        "name": "validate",
+        "type": "function"
+      },
+      {
+        "name": "countEdits",
+        "type": "function"
+      },
+      {
+        "name": "mkCues",
+        "type": "function"
+      },
+      {
+        "name": "mkClip",
+        "type": "function"
+      },
+      {
+        "name": "mkTracks",
+        "type": "function"
+      },
+      {
+        "name": "mkKfs",
+        "type": "function"
+      },
+      {
+        "name": "clen",
+        "type": "function"
+      },
+      {
+        "name": "isOff",
+        "type": "function"
+      },
+      {
+        "name": "envAt",
+        "type": "function"
+      },
+      {
+        "name": "envAvg",
+        "type": "function"
+      },
+      {
+        "name": "gy",
+        "type": "function"
+      },
+      {
+        "name": "rawLoud",
+        "type": "function"
+      },
+      {
+        "name": "CREST",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "rawPeak",
+        "type": "function"
+      },
+      {
+        "name": "CAL",
+        "type": "number"
+      },
+      {
+        "name": "bubblePath",
+        "type": "function"
+      }
+    ]
+  },
+  "Audit": {
+    "source": "prototype/project/Audit.dc.html",
+    "constants": [
+      {
+        "name": "F",
+        "type": "array",
+        "size": 189
+      },
+      {
+        "name": "SUM",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "FLOW",
+        "type": "array",
+        "size": 9
+      },
+      {
+        "name": "SEV",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "STAT",
+        "type": "object",
+        "size": 4
+      }
+    ]
+  },
+  "Characters": {
+    "source": "prototype/project/Characters.dc.html",
+    "constants": [
+      {
+        "name": "f",
+        "type": "function"
+      },
+      {
+        "name": "clamp",
+        "type": "function"
+      },
+      {
+        "name": "clone",
+        "type": "function"
+      },
+      {
+        "name": "ell",
+        "type": "function"
+      },
+      {
+        "name": "PX",
+        "type": "number"
+      },
+      {
+        "name": "J0",
+        "type": "object",
+        "size": 16
+      },
+      {
+        "name": "KEYS",
+        "type": "array",
+        "size": 16
+      },
+      {
+        "name": "JN",
+        "type": "object",
+        "size": 16
+      },
+      {
+        "name": "BN",
+        "type": "object",
+        "size": 15
+      },
+      {
+        "name": "PAR",
+        "type": "object",
+        "size": 15
+      },
+      {
+        "name": "DOWN",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "POSES",
+        "type": "object",
+        "size": 14
+      },
+      {
+        "name": "HAIR",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "THAIR",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "EXPR",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "FP",
+        "type": "object",
+        "size": 8
+      },
+      {
+        "name": "PARTS",
+        "type": "array",
+        "size": 13
+      },
+      {
+        "name": "ORDER0",
+        "type": "array",
+        "size": 13
+      },
+      {
+        "name": "pct",
+        "type": "function"
+      },
+      {
+        "name": "ANIMS",
+        "type": "array",
+        "size": 12
+      },
+      {
+        "name": "MOUTHS",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "VOICES",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "SAMPLE",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "LINES",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "svgUrl",
+        "type": "function"
+      },
+      {
+        "name": "LIB",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "KIND",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "TC",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "EYE",
+        "type": "string"
+      },
+      {
+        "name": "EYE_OFF",
+        "type": "string"
+      },
+      {
+        "name": "MSLOT",
+        "type": "number"
+      },
+      {
+        "name": "niceName",
+        "type": "function"
+      },
+      {
+        "name": "MIA_POSES",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "CAST0",
+        "type": "array",
+        "size": 5
+      }
+    ]
+  },
+  "DesignSystem": {
+    "source": "prototype/project/DesignSystem.dc.html",
+    "constants": [
+      {
+        "name": "lum",
+        "type": "function"
+      },
+      {
+        "name": "ratio",
+        "type": "function"
+      },
+      {
+        "name": "COLORS",
+        "type": "array",
+        "size": 23
+      },
+      {
+        "name": "LIGHT",
+        "type": "array",
+        "size": 14
+      },
+      {
+        "name": "SIZES",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "SHORTCUTS",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "TRACKS",
+        "type": "array",
+        "size": 10
+      },
+      {
+        "name": "CMDS",
+        "type": "array",
+        "size": 16
+      },
+      {
+        "name": "TREE",
+        "type": "array",
+        "size": 10
+      }
+    ]
+  },
+  "Export": {
+    "source": "prototype/project/Export.dc.html",
+    "constants": [
+      {
+        "name": "PLAT",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "ASP",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "RES",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "CODECS",
+        "type": "object",
+        "size": 7
+      },
+      {
+        "name": "FKIND",
+        "type": "object",
+        "size": 7
+      },
+      {
+        "name": "EXT",
+        "type": "object",
+        "size": 7
+      },
+      {
+        "name": "QUAL",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "SCENES",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "LEN",
+        "type": "number"
+      },
+      {
+        "name": "even",
+        "type": "function"
+      },
+      {
+        "name": "mmss",
+        "type": "function"
+      },
+      {
+        "name": "dur2",
+        "type": "function"
+      },
+      {
+        "name": "psec",
+        "type": "function"
+      },
+      {
+        "name": "size",
+        "type": "function"
+      },
+      {
+        "name": "recOf",
+        "type": "function"
+      },
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 11
+      },
+      {
+        "name": "KAFKA",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "J0",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "RANK",
+        "type": "object",
+        "size": 3
+      }
+    ]
+  },
+  "Home": {
+    "source": "prototype/project/Home.dc.html",
+    "constants": [
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 17
+      },
+      {
+        "name": "PK",
+        "type": "string"
+      },
+      {
+        "name": "PATH",
+        "type": "string"
+      },
+      {
+        "name": "P0",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "RATIOS",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "TPL",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "MODES",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "MODE_NAME",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "LBL",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "HINT",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "WF",
+        "type": "array",
+        "size": 9
+      },
+      {
+        "name": "KEYS_HOME",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "KEYS_EDIT",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "FILTERS",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "SORTS",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "NP0()",
+        "type": "factory"
+      },
+      {
+        "name": "okPx",
+        "type": "function"
+      },
+      {
+        "name": "pad",
+        "type": "function"
+      },
+      {
+        "name": "scn",
+        "type": "function"
+      }
+    ]
+  },
+  "Library": {
+    "source": "prototype/project/Library.dc.html",
+    "constants": [
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 13
+      },
+      {
+        "name": "CATC",
+        "type": "object",
+        "size": 11
+      },
+      {
+        "name": "CATIC",
+        "type": "object",
+        "size": 8
+      },
+      {
+        "name": "NAMEIC",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "AUD",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "FOLDERS",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "SCN",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "FIG",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "DUO",
+        "type": "array",
+        "size": 2
+      },
+      {
+        "name": "FONTFAM",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "FONTSAMPLE",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "WARN",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "CARDWARN",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "ASSET0",
+        "type": "array",
+        "size": 26
+      },
+      {
+        "name": "ACATS",
+        "type": "array",
+        "size": 14
+      },
+      {
+        "name": "MOT",
+        "type": "array",
+        "size": 18
+      },
+      {
+        "name": "MCATS",
+        "type": "array",
+        "size": 19
+      },
+      {
+        "name": "EFX",
+        "type": "array",
+        "size": 21
+      },
+      {
+        "name": "ECATS",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "TPL0",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "TCATS",
+        "type": "array",
+        "size": 13
+      },
+      {
+        "name": "TL",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "DIRT",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "PATHS",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "PATHINFO",
+        "type": "object",
+        "size": 4
+      }
+    ]
+  },
+  "Main": {
+    "source": "prototype/project/Main.dc.html",
+    "constants": [
+      {
+        "name": "I",
+        "type": "object",
+        "size": 80
+      },
+      {
+        "name": "COL",
+        "type": "object",
+        "size": 11
+      },
+      {
+        "name": "KIND",
+        "type": "object",
+        "size": 11
+      },
+      {
+        "name": "DUR",
+        "type": "number"
+      },
+      {
+        "name": "SUBS",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "SCENES",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "SCOL",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "UID",
+        "type": "number"
+      },
+      {
+        "name": "nid",
+        "type": "function"
+      },
+      {
+        "name": "fr",
+        "type": "function"
+      },
+      {
+        "name": "fmt",
+        "type": "function"
+      },
+      {
+        "name": "fmtS",
+        "type": "function"
+      },
+      {
+        "name": "clamp",
+        "type": "function"
+      },
+      {
+        "name": "perf",
+        "type": "function"
+      },
+      {
+        "name": "EASE",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "bezY",
+        "type": "function"
+      },
+      {
+        "name": "PROPS",
+        "type": "object",
+        "size": 8
+      },
+      {
+        "name": "kp",
+        "type": "function"
+      },
+      {
+        "name": "unit",
+        "type": "function"
+      },
+      {
+        "name": "dispV",
+        "type": "function"
+      },
+      {
+        "name": "mk",
+        "type": "function"
+      },
+      {
+        "name": "L0()",
+        "type": "factory",
+        "size": 13
+      },
+      {
+        "name": "T0()",
+        "type": "factory",
+        "size": 13
+      },
+      {
+        "name": "CL0()",
+        "type": "factory",
+        "size": 59
+      },
+      {
+        "name": "ASSETS",
+        "type": "object",
+        "size": 13
+      },
+      {
+        "name": "TOOLS",
+        "type": "array",
+        "size": 13
+      },
+      {
+        "name": "SHORT",
+        "type": "object",
+        "size": 8
+      },
+      {
+        "name": "BGV",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "BGMAP",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "CHARC",
+        "type": "object",
+        "size": 5
+      },
+      {
+        "name": "FXV",
+        "type": "object",
+        "size": 7
+      },
+      {
+        "name": "LFX",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "EXPR",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "MOUTH",
+        "type": "object",
+        "size": 9
+      },
+      {
+        "name": "POSE",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "ALIAS",
+        "type": "object",
+        "size": 13
+      },
+      {
+        "name": "GENERIC",
+        "type": "array",
+        "size": 13
+      },
+      {
+        "name": "WS",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "QFPS",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "SK",
+        "type": "array",
+        "size": 50
+      },
+      {
+        "name": "KMAP",
+        "type": "object",
+        "size": 61
+      },
+      {
+        "name": "REMAP",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "KB",
+        "type": "function"
+      },
+      {
+        "name": "TASKS0()",
+        "type": "factory",
+        "size": 8
+      }
+    ]
+  },
+  "Models": {
+    "source": "prototype/project/Models.dc.html",
+    "constants": [
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 23
+      },
+      {
+        "name": "CATS",
+        "type": "array",
+        "size": 10
+      },
+      {
+        "name": "TINT",
+        "type": "object",
+        "size": 10
+      },
+      {
+        "name": "DEV",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "MDIR",
+        "type": "string"
+      },
+      {
+        "name": "M0",
+        "type": "array",
+        "size": 14
+      },
+      {
+        "name": "KAFKA",
+        "type": "string"
+      },
+      {
+        "name": "T0",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "fmtT",
+        "type": "function"
+      },
+      {
+        "name": "gb",
+        "type": "function"
+      },
+      {
+        "name": "inst",
+        "type": "function"
+      }
+    ]
+  },
+  "Preview": {
+    "source": "prototype/project/Preview.dc.html",
+    "constants": [
+      {
+        "name": "SCENES",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "SCOL",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "SUBS",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "FPS",
+        "type": "number"
+      },
+      {
+        "name": "tcF",
+        "type": "function"
+      },
+      {
+        "name": "tcS",
+        "type": "function"
+      },
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 3
+      }
+    ]
+  },
+  "Settings": {
+    "source": "prototype/project/Settings.dc.html",
+    "constants": [
+      {
+        "name": "LS",
+        "type": "string"
+      },
+      {
+        "name": "PAL",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "DENS",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "ACC",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "VERSION",
+        "type": "string"
+      },
+      {
+        "name": "D",
+        "type": "object",
+        "size": 43
+      },
+      {
+        "name": "SECS",
+        "type": "array",
+        "size": 9
+      },
+      {
+        "name": "KS",
+        "type": "array",
+        "size": 43
+      },
+      {
+        "name": "KN",
+        "type": "object",
+        "size": 11
+      },
+      {
+        "name": "splitC",
+        "type": "function"
+      },
+      {
+        "name": "TOPICS",
+        "type": "array",
+        "size": 10
+      },
+      {
+        "name": "LIC",
+        "type": "array",
+        "size": 12
+      },
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 4
+      }
+    ]
+  },
+  "Storyboard": {
+    "source": "prototype/project/Storyboard.dc.html",
+    "constants": [
+      {
+        "name": "S0",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "ST",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "TIP",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "CAST",
+        "type": "array",
+        "size": 5
+      },
+      {
+        "name": "POS",
+        "type": "object",
+        "size": 4
+      },
+      {
+        "name": "LBL",
+        "type": "object",
+        "size": 1
+      },
+      {
+        "name": "WHO_C",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "NOTE",
+        "type": "object",
+        "size": 2
+      }
+    ]
+  },
+  "Voice": {
+    "source": "prototype/project/Voice.dc.html",
+    "constants": [
+      {
+        "name": "TODAY",
+        "type": "string"
+      },
+      {
+        "name": "SC",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "CAST",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "CAST_NAMES",
+        "type": "array",
+        "size": 6
+      },
+      {
+        "name": "VOICE0",
+        "type": "object",
+        "size": 6
+      },
+      {
+        "name": "PROF0",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "EMOS",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "EXPR",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "EMO2EXPR",
+        "type": "object",
+        "size": 8
+      },
+      {
+        "name": "SH",
+        "type": "array",
+        "size": 7
+      },
+      {
+        "name": "SHM",
+        "type": "object",
+        "size": 7
+      },
+      {
+        "name": "LANGS",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "LANGCODE",
+        "type": "object",
+        "size": 3
+      },
+      {
+        "name": "STYLE0",
+        "type": "string"
+      },
+      {
+        "name": "TABS",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "IC",
+        "type": "object",
+        "size": 14
+      },
+      {
+        "name": "LINES0",
+        "type": "array",
+        "size": 11
+      },
+      {
+        "name": "MINL",
+        "type": "number"
+      },
+      {
+        "name": "r1",
+        "type": "function"
+      },
+      {
+        "name": "pad2",
+        "type": "function"
+      },
+      {
+        "name": "fmtT",
+        "type": "function"
+      },
+      {
+        "name": "scriptOf",
+        "type": "function"
+      },
+      {
+        "name": "wave",
+        "type": "function"
+      }
+    ]
+  },
+  "Welcome": {
+    "source": "prototype/project/Welcome.dc.html",
+    "constants": [
+      {
+        "name": "PK",
+        "type": "string"
+      },
+      {
+        "name": "STEPS",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "STEPWORD",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "LANGS",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "PAL",
+        "type": "object",
+        "size": 2
+      },
+      {
+        "name": "MODELS",
+        "type": "array",
+        "size": 8
+      },
+      {
+        "name": "PROV",
+        "type": "array",
+        "size": 3
+      },
+      {
+        "name": "DIRS",
+        "type": "array",
+        "size": 4
+      },
+      {
+        "name": "PREFS",
+        "type": "array",
+        "size": 10
+      },
+      {
+        "name": "defSel",
+        "type": "function"
+      }
+    ]
+  },
+  "WorkflowBar": {
+    "source": "prototype/project/WorkflowBar.dc.html",
+    "constants": [
+      {
+        "name": "WF",
+        "type": "array",
+        "size": 9
+      }
+    ]
+  }
+}

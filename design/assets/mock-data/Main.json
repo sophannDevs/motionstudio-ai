@@ -1,0 +1,3088 @@
+{
+  "I": {
+    "play": "M7 4v16l13-8z",
+    "pause": "M8 5v14M16 5v14",
+    "prev": "M18 6l-8 6 8 6zM6 6v12",
+    "next": "M6 6l8 6-8 6zM18 6v12",
+    "start": "M19 20L9 12l10-8zM5 4v16",
+    "loop": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
+    "undo": "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4",
+    "redo": "M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h4",
+    "eye": "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+    "eyeOff": "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6",
+    "lock": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+    "unlock": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.5-2",
+    "chev": "M6 9l6 6 6-6",
+    "chevR": "M9 6l6 6-6 6",
+    "plus": "M12 5v14M5 12h14",
+    "search": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3",
+    "film": "M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4",
+    "user": "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+    "image": "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+    "box": "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+    "music": "M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+    "mic": "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+    "type": "M4 7V4h16v3M9 20h6M12 4v16",
+    "cc": "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+    "wave": "M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0",
+    "wand": "M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5",
+    "tr": "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+    "tpl": "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+    "spark": "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+    "sliders": "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+    "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
+    "upload": "M12 15V3M7 8l5-5 5 5M5 21h14",
+    "grid": "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
+    "grid2": "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+    "list": "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    "max": "M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5",
+    "cut": "M6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12",
+    "copy": "M8 8h13v13H8zM4 16V4a1 1 0 0 1 1-1h11",
+    "trash": "M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15",
+    "magnet": "M6 15a6 6 0 0 0 12 0V4h-4v11a2 2 0 0 1-4 0V4H6zM6 8h4M14 8h4",
+    "kf": "M12 3l9 9-9 9-9-9z",
+    "send": "M22 2L11 13M22 2l-7 20-4-9-9-4z",
+    "clip": "M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5",
+    "folder": "M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z",
+    "check": "M5 12l5 5L20 7",
+    "x": "M18 6L6 18M6 6l12 12",
+    "flipH": "M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z",
+    "flipV": "M3 12h18M7 8l5-5 5 5zM7 16l5 5 5-5z",
+    "star": "M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z",
+    "stop": "M6 6h12v12H6z",
+    "panelL": "M3 3h18v18H3zM9 3v18",
+    "panelR": "M3 3h18v18H3zM15 3v18",
+    "panelB": "M3 3h18v18H3zM3 15h18",
+    "zoomIn": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3M11 8v6M8 11h6",
+    "zoomOut": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3M8 11h6",
+    "cam": "M15 10l5-3v10l-5-3zM2 6h13v12H2z",
+    "vol": "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+    "layout": "M3 3h18v18H3zM3 9h18M9 9v12",
+    "ruler": "M3 15l12-12 6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2",
+    "safe": "M3 5h18v14H3zM7 8h10v8H7z",
+    "path": "M4 19c4 0 4-14 8-14s4 14 8 14M4 19h.01M20 19h.01",
+    "walk": "M13 4a2 2 0 1 0 0 .01M10 21l2-6 3 3v3M8 12l3-4 4 2 3 3M11 8l-1 6",
+    "hand": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0",
+    "talk": "M21 12a8 8 0 0 1-12 7l-5 1 1.5-4A8 8 0 1 1 21 12z",
+    "fx": "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+    "pointer": "M5 3l14 8-6.5 1.5L10 19z",
+    "info": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5M12 8h.01",
+    "alert": "M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
+    "xc": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9l-6 6M9 9l6 6",
+    "chevUp": "M6 15l6-6 6 6",
+    "end": "M5 4l10 8-10 8zM19 4v16",
+    "kprev": "M13 12l4-4 4 4-4 4zM3 12h7M6 9l-3 3 3 3",
+    "knext": "M3 12l4-4 4 4-4 4zM14 12h7M18 9l3 3-3 3",
+    "cmd": "M4 5h16v14H4zM8 10l3 2-3 2M13 15h3",
+    "clock": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2",
+    "dot": "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+    "retry": "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5",
+    "inP": "M7 4v16M7 12h11",
+    "outP": "M17 4v16M6 12h11",
+    "keyboard": "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8"
+  },
+  "COL": {
+    "bg": "#4A7BD0",
+    "char": "#8B7CF6",
+    "obj": "#2FB5A6",
+    "fx": "#C76AD8",
+    "text": "#E07A5F",
+    "sub": "#C9B458",
+    "vo": "#3FB97A",
+    "music": "#5AA9E6",
+    "sfx": "#E3934B",
+    "cam": "#9AA3B2",
+    "img": "#2FB5A6"
+  },
+  "KIND": {
+    "bg": [
+      "Background",
+      "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21"
+    ],
+    "char": [
+      "Character",
+      "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"
+    ],
+    "obj": [
+      "Object",
+      "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"
+    ],
+    "fx": [
+      "Effect",
+      "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"
+    ],
+    "text": [
+      "Text",
+      "M4 7V4h16v3M9 20h6M12 4v16"
+    ],
+    "sub": [
+      "Subtitles",
+      "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6"
+    ],
+    "vo": [
+      "Voiceover",
+      "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"
+    ],
+    "music": [
+      "Music",
+      "M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6"
+    ],
+    "sfx": [
+      "Sound effects",
+      "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"
+    ],
+    "cam": [
+      "Camera",
+      "M15 10l5-3v10l-5-3zM2 6h13v12H2z"
+    ],
+    "img": [
+      "Image",
+      "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21"
+    ]
+  },
+  "DUR": 60,
+  "SUBS": [
+    [
+      0,
+      4,
+      "Alex",
+      "Hi! Today we're learning how Apache Kafka works."
+    ],
+    [
+      4,
+      8,
+      "Mia",
+      "What exactly is Apache Kafka?"
+    ],
+    [
+      8,
+      12,
+      "Alex",
+      "It's a distributed event streaming platform."
+    ],
+    [
+      12,
+      18,
+      "Alex",
+      "Imagine dozens of apps sending data at once."
+    ],
+    [
+      18,
+      24,
+      "Mia",
+      "That sounds like a lot of traffic to manage."
+    ],
+    [
+      24,
+      30,
+      "Alex",
+      "Producers write events into topics."
+    ],
+    [
+      30,
+      36,
+      "Alex",
+      "Brokers store them in ordered partitions."
+    ],
+    [
+      36,
+      43,
+      "Alex",
+      "Consumers read messages at their own pace."
+    ],
+    [
+      43,
+      50,
+      "Mia",
+      "So nothing is lost if a consumer is slow?"
+    ],
+    [
+      50,
+      55,
+      "Alex",
+      "Exactly — Kafka keeps a durable log."
+    ],
+    [
+      55,
+      60,
+      "Mia",
+      "Producers, topics, consumers. Got it!"
+    ]
+  ],
+  "SCENES": [
+    [
+      0,
+      12,
+      "Introduction"
+    ],
+    [
+      12,
+      24,
+      "The problem"
+    ],
+    [
+      24,
+      36,
+      "Kafka architecture"
+    ],
+    [
+      36,
+      50,
+      "Message flow"
+    ],
+    [
+      50,
+      60,
+      "Summary"
+    ]
+  ],
+  "SCOL": [
+    "#7C6CF2",
+    "#E3934B",
+    "#36CFC0",
+    "#5AA9E6",
+    "#3FB97A"
+  ],
+  "UID": 200,
+  "EASE": {
+    "Linear": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "Ease-in": [
+      0.42,
+      0,
+      1,
+      1
+    ],
+    "Ease-out": [
+      0,
+      0,
+      0.58,
+      1
+    ],
+    "Ease-in-out": [
+      0.42,
+      0,
+      0.58,
+      1
+    ]
+  },
+  "PROPS": {
+    "x": "Position X",
+    "y": "Position Y",
+    "sc": "Scale",
+    "r": "Rotation",
+    "o": "Opacity",
+    "zoom": "Zoom",
+    "px": "Pan X",
+    "py": "Pan Y"
+  },
+  "L0()": [
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [
+        {
+          "id": "k200",
+          "p": "zoom",
+          "t": 12,
+          "v": 100,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k201",
+          "p": "zoom",
+          "t": 24,
+          "v": 115,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k202",
+          "p": "zoom",
+          "t": 28,
+          "v": 120,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k203",
+          "p": "zoom",
+          "t": 36,
+          "v": 135,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k204",
+          "p": "zoom",
+          "t": 50,
+          "v": 140,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k205",
+          "p": "zoom",
+          "t": 53,
+          "v": 100,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k206",
+          "p": "px",
+          "t": 24,
+          "v": 0,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k207",
+          "p": "px",
+          "t": 28,
+          "v": 6,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k208",
+          "p": "px",
+          "t": 50,
+          "v": 6,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k209",
+          "p": "px",
+          "t": 53,
+          "v": 0,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        }
+      ],
+      "id": "cam",
+      "name": "Camera",
+      "kind": "cam",
+      "rt": "cam",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 100,
+      "zoom": 100,
+      "px": 0,
+      "py": 0,
+      "shake": false,
+      "track": "Speaker (auto)",
+      "preset": "Slow push-in",
+      "par": true
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [
+        {
+          "id": "k210",
+          "p": "o",
+          "t": 0,
+          "v": 0,
+          "e": "Linear",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k211",
+          "p": "o",
+          "t": 0.5,
+          "v": 100,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k212",
+          "p": "o",
+          "t": 5.5,
+          "v": 100,
+          "e": "Linear",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k213",
+          "p": "o",
+          "t": 6,
+          "v": 0,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k214",
+          "p": "o",
+          "t": 24,
+          "v": 0,
+          "e": "Linear",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k215",
+          "p": "o",
+          "t": 24.5,
+          "v": 100,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k216",
+          "p": "o",
+          "t": 35.5,
+          "v": 100,
+          "e": "Linear",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k217",
+          "p": "o",
+          "t": 36,
+          "v": 0,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k218",
+          "p": "o",
+          "t": 52,
+          "v": 0,
+          "e": "Linear",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k219",
+          "p": "o",
+          "t": 52.5,
+          "v": 100,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      ],
+      "id": "title",
+      "name": "Title",
+      "kind": "text",
+      "rt": "title",
+      "grp": "Text & Subtitles",
+      "x": 33,
+      "y": 3.5,
+      "w": 34,
+      "h": 8,
+      "text": "Kafka Architecture",
+      "font": "Inter",
+      "weight": "Bold"
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "sub",
+      "name": "Subtitles · EN",
+      "kind": "sub",
+      "rt": "sub",
+      "grp": "Text & Subtitles",
+      "x": 14,
+      "y": 85,
+      "w": 72,
+      "h": 9,
+      "text": "",
+      "font": "Inter",
+      "weight": "Regular",
+      "subStyle": "Boxed"
+    },
+    {
+      "r": 0,
+      "o": 70,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "fx",
+      "name": "Glow",
+      "kind": "fx",
+      "rt": "fx",
+      "fxv": "glow",
+      "grp": "Visual Effects",
+      "x": 60,
+      "y": -12,
+      "w": 40,
+      "h": 62
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [
+        {
+          "id": "k220",
+          "p": "x",
+          "t": 24,
+          "v": 11,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k221",
+          "p": "x",
+          "t": 27,
+          "v": 22,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        }
+      ],
+      "id": "alex",
+      "name": "Alex",
+      "kind": "char",
+      "rt": "alex",
+      "x": 11,
+      "y": 31,
+      "w": 15,
+      "h": 60,
+      "pose": "Pointing",
+      "anim": "Talk + point",
+      "speed": 1,
+      "face": "R",
+      "expr": "Neutral",
+      "eyes": "Look at Mia",
+      "blink": true,
+      "lip": true,
+      "voice": "Alex · warm EN",
+      "parts": {
+        "Head": 0,
+        "Left Arm": 0,
+        "Right Arm": 0
+      },
+      "kids": [
+        "Head",
+        "Eyes",
+        "Mouth",
+        "Body",
+        "Left Arm",
+        "Right Arm",
+        "Legs"
+      ],
+      "rig": "full"
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "mia",
+      "name": "Mia",
+      "kind": "char",
+      "rt": "mia",
+      "x": 76,
+      "y": 33,
+      "w": 13,
+      "h": 57,
+      "pose": "Standing",
+      "anim": "Listen",
+      "speed": 1,
+      "face": "L",
+      "expr": "Neutral",
+      "eyes": "Follow speaker",
+      "blink": true,
+      "lip": true,
+      "voice": "Mia · bright EN",
+      "parts": {},
+      "kids": [
+        "Head",
+        "Body",
+        "Arms",
+        "Legs"
+      ],
+      "rig": "sprite"
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 6,
+      "fxs": [],
+      "exp": false,
+      "keys": [
+        {
+          "id": "k222",
+          "p": "sc",
+          "t": 0,
+          "v": 80,
+          "e": "Ease-out",
+          "bz": [
+            0,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k223",
+          "p": "sc",
+          "t": 0.3,
+          "v": 100,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k224",
+          "p": "sc",
+          "t": 24,
+          "v": 80,
+          "e": "Ease-out",
+          "bz": [
+            0,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k225",
+          "p": "sc",
+          "t": 24.3,
+          "v": 100,
+          "e": "Hold",
+          "bz": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      ],
+      "id": "bubble",
+      "name": "Speech Bubble",
+      "kind": "obj",
+      "rt": "bubble",
+      "textual": true,
+      "grp": "Foreground Objects",
+      "x": 17,
+      "y": 14,
+      "w": 17,
+      "h": 12,
+      "text": "Kafka!",
+      "font": "Inter",
+      "weight": "Semibold"
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": true,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [
+        {
+          "id": "k226",
+          "p": "sc",
+          "t": 24,
+          "v": 92,
+          "e": "Ease-out",
+          "bz": [
+            0,
+            0,
+            0.58,
+            1
+          ]
+        },
+        {
+          "id": "k227",
+          "p": "sc",
+          "t": 25,
+          "v": 100,
+          "e": "Ease-in-out",
+          "bz": [
+            0.42,
+            0,
+            0.58,
+            1
+          ]
+        }
+      ],
+      "id": "diagram",
+      "name": "Kafka Topic Diagram",
+      "kind": "obj",
+      "rt": "diagram",
+      "grp": "Foreground Objects",
+      "x": 34,
+      "y": 14,
+      "w": 38,
+      "h": 47
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": true,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "desk",
+      "name": "Desk & Laptop",
+      "kind": "obj",
+      "rt": "desk",
+      "grp": "Foreground Objects",
+      "x": 50,
+      "y": 63,
+      "w": 22,
+      "h": 30
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "bg",
+      "name": "Modern Office",
+      "kind": "bg",
+      "rt": "bg",
+      "bgv": "office",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 100
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "vo",
+      "name": "Voiceover",
+      "kind": "vo",
+      "rt": "audio",
+      "vol": 0,
+      "pan": 0,
+      "fi": 0,
+      "fo": 0.2,
+      "aspd": "1.0×",
+      "nr": true,
+      "norm": true,
+      "duck": false
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "music",
+      "name": "Background Music",
+      "kind": "music",
+      "rt": "audio",
+      "vol": -14,
+      "pan": 0,
+      "fi": 2,
+      "fo": 3,
+      "aspd": "1.0×",
+      "nr": false,
+      "norm": true,
+      "duck": true
+    },
+    {
+      "r": 0,
+      "o": 100,
+      "sc": 100,
+      "vis": true,
+      "lock": false,
+      "fh": false,
+      "fv": false,
+      "blend": "normal",
+      "mask": "None",
+      "shadow": false,
+      "border": false,
+      "br": 100,
+      "ct": 100,
+      "sat": 100,
+      "anchor": 4,
+      "fxs": [],
+      "exp": false,
+      "keys": [],
+      "id": "sfx",
+      "name": "Sound Effects",
+      "kind": "sfx",
+      "rt": "audio",
+      "vol": -6,
+      "pan": 0,
+      "fi": 0,
+      "fo": 0,
+      "aspd": "1.0×",
+      "nr": false,
+      "norm": false,
+      "duck": false
+    }
+  ],
+  "T0()": [
+    {
+      "id": "tcam",
+      "n": "Camera",
+      "kind": "cam",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "ttext",
+      "n": "Titles",
+      "kind": "text",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tbub",
+      "n": "Speech bubbles",
+      "kind": "obj",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tsub",
+      "n": "Subtitles",
+      "kind": "sub",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tfx",
+      "n": "Effects",
+      "kind": "fx",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tobj",
+      "n": "Objects",
+      "kind": "obj",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tprop",
+      "n": "Props",
+      "kind": "obj",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "talex",
+      "n": "Alex",
+      "kind": "char",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tmia",
+      "n": "Mia",
+      "kind": "char",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tbg",
+      "n": "Background",
+      "kind": "bg",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tvo",
+      "n": "Voiceover",
+      "kind": "vo",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tmus",
+      "n": "Music",
+      "kind": "music",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    },
+    {
+      "id": "tsfx",
+      "n": "SFX",
+      "kind": "sfx",
+      "mute": false,
+      "solo": false,
+      "lock": false,
+      "vis": true,
+      "col": false
+    }
+  ],
+  "CL0()": [
+    {
+      "id": "c228",
+      "t": "tcam",
+      "s": 0,
+      "d": 12,
+      "n": "Wide shot",
+      "ly": "cam"
+    },
+    {
+      "id": "c229",
+      "t": "tcam",
+      "s": 12,
+      "d": 12,
+      "n": "Slow push-in",
+      "ly": "cam"
+    },
+    {
+      "id": "c230",
+      "t": "tcam",
+      "s": 24,
+      "d": 12,
+      "n": "Pan to board",
+      "ly": "cam"
+    },
+    {
+      "id": "c231",
+      "t": "tcam",
+      "s": 36,
+      "d": 14,
+      "n": "Close-up · board",
+      "ly": "cam"
+    },
+    {
+      "id": "c232",
+      "t": "tcam",
+      "s": 50,
+      "d": 10,
+      "n": "Pull back",
+      "ly": "cam"
+    },
+    {
+      "id": "c233",
+      "t": "ttext",
+      "s": 0,
+      "d": 6,
+      "n": "How Kafka Works",
+      "ly": "title",
+      "text": "How Apache Kafka Works"
+    },
+    {
+      "id": "c234",
+      "t": "ttext",
+      "s": 24,
+      "d": 12,
+      "n": "Kafka Architecture",
+      "ly": "title",
+      "text": "Kafka Architecture"
+    },
+    {
+      "id": "c235",
+      "t": "ttext",
+      "s": 52,
+      "d": 8,
+      "n": "Recap",
+      "ly": "title",
+      "text": "Recap"
+    },
+    {
+      "id": "c236",
+      "t": "tbub",
+      "s": 0,
+      "d": 4,
+      "n": "Hi there!",
+      "ly": "bubble",
+      "text": "Hi there!"
+    },
+    {
+      "id": "c237",
+      "t": "tbub",
+      "s": 24,
+      "d": 6,
+      "n": "Producers → topics",
+      "ly": "bubble",
+      "text": "Producers → topics"
+    },
+    {
+      "id": "c238",
+      "t": "tbub",
+      "s": 30,
+      "d": 6,
+      "n": "Ordered partitions",
+      "ly": "bubble",
+      "text": "Ordered partitions"
+    },
+    {
+      "id": "c239",
+      "t": "tbub",
+      "s": 55,
+      "d": 5,
+      "n": "Got it!",
+      "ly": "bubble",
+      "text": "Got it!"
+    },
+    {
+      "id": "c240",
+      "t": "tsub",
+      "s": 0,
+      "d": 4,
+      "n": "Hi! Today we're learning how Apache Kafka works.",
+      "ly": "sub",
+      "text": "Hi! Today we're learning how Apache Kafka works.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c241",
+      "t": "tsub",
+      "s": 4,
+      "d": 4,
+      "n": "What exactly is Apache Kafka?",
+      "ly": "sub",
+      "text": "What exactly is Apache Kafka?",
+      "spk": "Mia"
+    },
+    {
+      "id": "c242",
+      "t": "tsub",
+      "s": 8,
+      "d": 4,
+      "n": "It's a distributed event streaming platform.",
+      "ly": "sub",
+      "text": "It's a distributed event streaming platform.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c243",
+      "t": "tsub",
+      "s": 12,
+      "d": 6,
+      "n": "Imagine dozens of apps sending data at once.",
+      "ly": "sub",
+      "text": "Imagine dozens of apps sending data at once.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c244",
+      "t": "tsub",
+      "s": 18,
+      "d": 6,
+      "n": "That sounds like a lot of traffic to manage.",
+      "ly": "sub",
+      "text": "That sounds like a lot of traffic to manage.",
+      "spk": "Mia"
+    },
+    {
+      "id": "c245",
+      "t": "tsub",
+      "s": 24,
+      "d": 6,
+      "n": "Producers write events into topics.",
+      "ly": "sub",
+      "text": "Producers write events into topics.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c246",
+      "t": "tsub",
+      "s": 30,
+      "d": 6,
+      "n": "Brokers store them in ordered partitions.",
+      "ly": "sub",
+      "text": "Brokers store them in ordered partitions.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c247",
+      "t": "tsub",
+      "s": 36,
+      "d": 7,
+      "n": "Consumers read messages at their own pace.",
+      "ly": "sub",
+      "text": "Consumers read messages at their own pace.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c248",
+      "t": "tsub",
+      "s": 43,
+      "d": 7,
+      "n": "So nothing is lost if a consumer is slow?",
+      "ly": "sub",
+      "text": "So nothing is lost if a consumer is slow?",
+      "spk": "Mia"
+    },
+    {
+      "id": "c249",
+      "t": "tsub",
+      "s": 50,
+      "d": 5,
+      "n": "Exactly — Kafka keeps a durable log.",
+      "ly": "sub",
+      "text": "Exactly — Kafka keeps a durable log.",
+      "spk": "Alex"
+    },
+    {
+      "id": "c250",
+      "t": "tsub",
+      "s": 55,
+      "d": 5,
+      "n": "Producers, topics, consumers. Got it!",
+      "ly": "sub",
+      "text": "Producers, topics, consumers. Got it!",
+      "spk": "Mia"
+    },
+    {
+      "id": "c251",
+      "t": "tfx",
+      "s": 0,
+      "d": 24,
+      "n": "Glow",
+      "ly": "fx"
+    },
+    {
+      "id": "c252",
+      "t": "tfx",
+      "s": 36,
+      "d": 14,
+      "n": "Data particles",
+      "ly": "fx",
+      "fxv": "particles"
+    },
+    {
+      "id": "c253",
+      "t": "tfx",
+      "s": 50,
+      "d": 10,
+      "n": "Vignette",
+      "ly": "fx",
+      "fxv": "vignette"
+    },
+    {
+      "id": "c254",
+      "t": "tobj",
+      "s": 12,
+      "d": 12,
+      "n": "App icons ×6",
+      "ly": "diagram"
+    },
+    {
+      "id": "c255",
+      "t": "tobj",
+      "s": 24,
+      "d": 26,
+      "n": "Kafka topic diagram",
+      "ly": "diagram",
+      "tr": "Zoom"
+    },
+    {
+      "id": "c256",
+      "t": "tobj",
+      "s": 50,
+      "d": 10,
+      "n": "Summary board",
+      "ly": "diagram",
+      "tr": "Dissolve"
+    },
+    {
+      "id": "c257",
+      "t": "tprop",
+      "s": 0,
+      "d": 60,
+      "n": "Desk & laptop",
+      "ly": "desk"
+    },
+    {
+      "id": "c258",
+      "t": "talex",
+      "s": 0,
+      "d": 12,
+      "n": "Idle → talk",
+      "ly": "alex"
+    },
+    {
+      "id": "c259",
+      "t": "talex",
+      "s": 12,
+      "d": 12,
+      "n": "Point gesture",
+      "ly": "alex"
+    },
+    {
+      "id": "c260",
+      "t": "talex",
+      "s": 24,
+      "d": 6,
+      "n": "Walk to board",
+      "ly": "alex"
+    },
+    {
+      "id": "c261",
+      "t": "talex",
+      "s": 30,
+      "d": 20,
+      "n": "Explain + point",
+      "ly": "alex"
+    },
+    {
+      "id": "c262",
+      "t": "talex",
+      "s": 50,
+      "d": 10,
+      "n": "Wave",
+      "ly": "alex",
+      "anim": "Wave"
+    },
+    {
+      "id": "c263",
+      "t": "tmia",
+      "s": 0,
+      "d": 12,
+      "n": "Listen",
+      "ly": "mia"
+    },
+    {
+      "id": "c264",
+      "t": "tmia",
+      "s": 12,
+      "d": 12,
+      "n": "Surprised",
+      "ly": "mia"
+    },
+    {
+      "id": "c265",
+      "t": "tmia",
+      "s": 24,
+      "d": 19,
+      "n": "Nod",
+      "ly": "mia",
+      "anim": "Nod"
+    },
+    {
+      "id": "c266",
+      "t": "tmia",
+      "s": 43,
+      "d": 7,
+      "n": "Ask",
+      "ly": "mia"
+    },
+    {
+      "id": "c267",
+      "t": "tmia",
+      "s": 50,
+      "d": 10,
+      "n": "Smile",
+      "ly": "mia"
+    },
+    {
+      "id": "c268",
+      "t": "tbg",
+      "s": 0,
+      "d": 24,
+      "n": "Modern office",
+      "ly": "bg"
+    },
+    {
+      "id": "c269",
+      "t": "tbg",
+      "s": 24,
+      "d": 26,
+      "n": "Office · board wall",
+      "ly": "bg",
+      "tr": "Dissolve"
+    },
+    {
+      "id": "c270",
+      "t": "tbg",
+      "s": 50,
+      "d": 10,
+      "n": "Office · evening",
+      "ly": "bg",
+      "tr": "Fade",
+      "bgv": "evening"
+    },
+    {
+      "id": "c271",
+      "t": "tvo",
+      "s": 0.15,
+      "d": 3.5,
+      "n": "Alex 01",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c272",
+      "t": "tvo",
+      "s": 4.15,
+      "d": 3.5,
+      "n": "Mia 02",
+      "ly": "vo",
+      "spk": "Mia",
+      "pend": false
+    },
+    {
+      "id": "c273",
+      "t": "tvo",
+      "s": 8.15,
+      "d": 3.5,
+      "n": "Alex 03",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c274",
+      "t": "tvo",
+      "s": 12.15,
+      "d": 5.5,
+      "n": "Alex 04",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c275",
+      "t": "tvo",
+      "s": 18.15,
+      "d": 5.5,
+      "n": "Mia 05",
+      "ly": "vo",
+      "spk": "Mia",
+      "pend": false
+    },
+    {
+      "id": "c276",
+      "t": "tvo",
+      "s": 24.15,
+      "d": 5.5,
+      "n": "Alex 06",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c277",
+      "t": "tvo",
+      "s": 30.15,
+      "d": 5.5,
+      "n": "Alex 07",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c278",
+      "t": "tvo",
+      "s": 36.15,
+      "d": 6.5,
+      "n": "Alex 08",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c279",
+      "t": "tvo",
+      "s": 43.15,
+      "d": 6.5,
+      "n": "Mia 09",
+      "ly": "vo",
+      "spk": "Mia",
+      "pend": true
+    },
+    {
+      "id": "c280",
+      "t": "tvo",
+      "s": 50.15,
+      "d": 4.5,
+      "n": "Alex 10",
+      "ly": "vo",
+      "spk": "Alex",
+      "pend": false
+    },
+    {
+      "id": "c281",
+      "t": "tvo",
+      "s": 55.15,
+      "d": 4.5,
+      "n": "Mia 11",
+      "ly": "vo",
+      "spk": "Mia",
+      "pend": false
+    },
+    {
+      "id": "c282",
+      "t": "tmus",
+      "s": 0,
+      "d": 60,
+      "n": "Lo-fi tech bed",
+      "ly": "music",
+      "fadeIn": 2,
+      "fadeOut": 3
+    },
+    {
+      "id": "c283",
+      "t": "tsfx",
+      "s": 12,
+      "d": 1,
+      "n": "Whoosh",
+      "ly": "sfx"
+    },
+    {
+      "id": "c284",
+      "t": "tsfx",
+      "s": 24.2,
+      "d": 0.8,
+      "n": "Pop",
+      "ly": "sfx"
+    },
+    {
+      "id": "c285",
+      "t": "tsfx",
+      "s": 36,
+      "d": 0.8,
+      "n": "Ding",
+      "ly": "sfx"
+    },
+    {
+      "id": "c286",
+      "t": "tsfx",
+      "s": 50,
+      "d": 1,
+      "n": "Whoosh",
+      "ly": "sfx"
+    }
+  ],
+  "ASSETS": {
+    "media": [
+      [
+        "kafka_intro_v2.mp4",
+        "Video · 0:12 · 1080p",
+        "M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4",
+        "#4A7BD0"
+      ],
+      [
+        "screen_recording.mov",
+        "Video · 1:46",
+        "M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4",
+        "#4A7BD0"
+      ],
+      [
+        "office_photo.jpg",
+        "Image · 3840×2160",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#2FB5A6"
+      ],
+      [
+        "logo_kafka.svg",
+        "SVG · vector",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ]
+    ],
+    "characters": [
+      [
+        "Alex",
+        "Rigged · 15 bones · IK arms & legs",
+        "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+        "#8B7CF6",
+        1
+      ],
+      [
+        "Mia",
+        "Sprite · 6 poses · 7 mouth shapes",
+        "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+        "#8B7CF6",
+        1
+      ],
+      [
+        "Teacher Kim",
+        "Static · 1 image · not rigged",
+        "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+        "#8B7CF6",
+        1
+      ],
+      [
+        "Robo Guide",
+        "Auto-rig failed · needs review",
+        "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+        "#8B7CF6",
+        1
+      ],
+      [
+        "Sophea (សុភា)",
+        "Rigged · 15 bones",
+        "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+        "#8B7CF6",
+        1
+      ]
+    ],
+    "backgrounds": [
+      [
+        "Modern office",
+        "3840×2160",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#4A7BD0"
+      ],
+      [
+        "Office · evening",
+        "3840×2160",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#4A7BD0"
+      ],
+      [
+        "Server room",
+        "2560×1440",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#4A7BD0"
+      ],
+      [
+        "Classroom",
+        "1920×1080",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#4A7BD0"
+      ],
+      [
+        "City night",
+        "3840×2160",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#4A7BD0"
+      ],
+      [
+        "Whiteboard wall",
+        "1920×1080",
+        "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",
+        "#4A7BD0"
+      ]
+    ],
+    "objects": [
+      [
+        "Server rack",
+        "PNG · 1024²",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Producer icon",
+        "SVG",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Consumer icon",
+        "SVG",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Kafka topic",
+        "SVG",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Message dot",
+        "SVG · animated",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Laptop",
+        "PNG · 1024²",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Broker cluster",
+        "SVG",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ],
+      [
+        "Arrow · curved",
+        "SVG",
+        "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+        "#2FB5A6",
+        1
+      ]
+    ],
+    "audio": [
+      [
+        "Lo-fi tech bed",
+        "Music · 1:00",
+        "M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+        "#5AA9E6"
+      ],
+      [
+        "Upbeat corporate",
+        "Music · 2:14",
+        "M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+        "#5AA9E6"
+      ],
+      [
+        "Whoosh",
+        "SFX · 0:01",
+        "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+        "#E3934B"
+      ],
+      [
+        "Pop",
+        "SFX · 0:01",
+        "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+        "#E3934B"
+      ],
+      [
+        "Ding",
+        "SFX · 0:01",
+        "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+        "#E3934B"
+      ],
+      [
+        "Keyboard typing",
+        "SFX · 0:04",
+        "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+        "#E3934B"
+      ]
+    ],
+    "voiceover": [
+      [
+        "Alex 01",
+        "VoxCPM2 · 4s · “Hi! Today we're learni…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Mia 02",
+        "VoxCPM2 · 4s · “What exactly is Apache…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Alex 03",
+        "VoxCPM2 · 4s · “It's a distributed eve…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Alex 04",
+        "VoxCPM2 · 6s · “Imagine dozens of apps…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Mia 05",
+        "VoxCPM2 · 6s · “That sounds like a lot…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Alex 06",
+        "VoxCPM2 · 6s · “Producers write events…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Alex 07",
+        "VoxCPM2 · 6s · “Brokers store them in …”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Alex 08",
+        "VoxCPM2 · 7s · “Consumers read message…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Mia 09",
+        "VoxCPM2 · 7s · “So nothing is lost if …”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Alex 10",
+        "VoxCPM2 · 5s · “Exactly — Kafka keeps …”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ],
+      [
+        "Mia 11",
+        "VoxCPM2 · 5s · “Producers, topics, con…”",
+        "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+        "#3FB97A"
+      ]
+    ],
+    "text": [
+      [
+        "Bold title",
+        "Inter 700",
+        "M4 7V4h16v3M9 20h6M12 4v16",
+        "#E07A5F"
+      ],
+      [
+        "Lower third",
+        "Inter 600",
+        "M4 7V4h16v3M9 20h6M12 4v16",
+        "#E07A5F"
+      ],
+      [
+        "Callout",
+        "Inter 600",
+        "M4 7V4h16v3M9 20h6M12 4v16",
+        "#E07A5F"
+      ],
+      [
+        "ចំណងជើង",
+        "Khmer title · Noto Sans Khmer",
+        "M4 7V4h16v3M9 20h6M12 4v16",
+        "#E07A5F",
+        0,
+        null,
+        "Noto Sans Khmer"
+      ],
+      [
+        "한국어 제목",
+        "Korean title · Noto Sans KR",
+        "M4 7V4h16v3M9 20h6M12 4v16",
+        "#E07A5F",
+        0,
+        null,
+        "Noto Sans KR"
+      ]
+    ],
+    "subtitles": [
+      [
+        "Auto-generate",
+        "Whisper small · done · 11 cues",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458"
+      ],
+      [
+        "Import SRT / VTT",
+        "Opens Audio & Subtitles",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458",
+        0,
+        "AudioText.dc.html"
+      ],
+      [
+        "Boxed",
+        "Style preset",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458"
+      ],
+      [
+        "Clean white",
+        "Style preset",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458"
+      ],
+      [
+        "Karaoke highlight",
+        "Style preset",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458"
+      ],
+      [
+        "Translate → ខ្មែរ",
+        "Opens Subtitle editor",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458",
+        0,
+        "AudioText.dc.html"
+      ],
+      [
+        "Translate → 한국어",
+        "Opens Subtitle editor",
+        "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6",
+        "#C9B458",
+        0,
+        "AudioText.dc.html"
+      ]
+    ],
+    "animations": [
+      [
+        "Idle breathe",
+        "4.0s · 2 loops",
+        "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
+        "#8B7CF6"
+      ],
+      [
+        "Walk cycle",
+        "3.6s · 3 loops",
+        "M13 4a2 2 0 1 0 0 .01M10 21l2-6 3 3v3M8 12l3-4 4 2 3 3M11 8l-1 6",
+        "#8B7CF6"
+      ],
+      [
+        "Talk",
+        "Length of current line",
+        "M21 12a8 8 0 0 1-12 7l-5 1 1.5-4A8 8 0 1 1 21 12z",
+        "#8B7CF6"
+      ],
+      [
+        "Wave",
+        "1.6s",
+        "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0",
+        "#8B7CF6"
+      ],
+      [
+        "Point",
+        "0.8s",
+        "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0",
+        "#8B7CF6"
+      ],
+      [
+        "Enter · slide",
+        "0.6s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#8B7CF6"
+      ]
+    ],
+    "effects": [
+      [
+        "Glow",
+        "Light · adjustment layer",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ],
+      [
+        "Blur",
+        "Lens · adjustment layer",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ],
+      [
+        "Data particles",
+        "Overlay",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ],
+      [
+        "Rain",
+        "Weather overlay",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ],
+      [
+        "Snow",
+        "Weather overlay",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ],
+      [
+        "Vignette",
+        "Cinematic",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ],
+      [
+        "Vintage",
+        "Color",
+        "M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8",
+        "#C76AD8"
+      ]
+    ],
+    "transitions": [
+      [
+        "Fade",
+        "0.5s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#9AA3B2"
+      ],
+      [
+        "Dissolve",
+        "0.8s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#9AA3B2"
+      ],
+      [
+        "Slide left",
+        "0.6s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#9AA3B2"
+      ],
+      [
+        "Zoom",
+        "0.7s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#9AA3B2"
+      ],
+      [
+        "Wipe",
+        "0.6s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#9AA3B2"
+      ],
+      [
+        "Camera whip",
+        "0.4s",
+        "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+        "#9AA3B2"
+      ]
+    ],
+    "templates": [
+      [
+        "Explainer intro",
+        "Opens Home › Create from template",
+        "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+        "#7C6CF2",
+        0,
+        "Home.dc.html"
+      ],
+      [
+        "Two-character talk",
+        "Opens Home › Create from template",
+        "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+        "#7C6CF2",
+        0,
+        "Home.dc.html"
+      ],
+      [
+        "Lower-third pack",
+        "Opens Home › Create from template",
+        "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+        "#7C6CF2",
+        0,
+        "Home.dc.html"
+      ],
+      [
+        "Shorts hook · 9:16",
+        "Opens Home › Create from template",
+        "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+        "#7C6CF2",
+        0,
+        "Home.dc.html"
+      ]
+    ],
+    "ai": [
+      [
+        "Script → storyboard",
+        "Opens AI Studio",
+        "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+        "#36CFC0",
+        0,
+        "AIStudio.dc.html"
+      ],
+      [
+        "Remove background",
+        "Opens Character Studio",
+        "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+        "#36CFC0",
+        0,
+        "Characters.dc.html"
+      ],
+      [
+        "Auto-rig character",
+        "Opens Character Studio",
+        "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+        "#36CFC0",
+        0,
+        "Characters.dc.html"
+      ],
+      [
+        "Generate voice",
+        "Opens Voice Studio",
+        "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+        "#36CFC0",
+        0,
+        "Voice.dc.html"
+      ],
+      [
+        "Auto lip-sync",
+        "Opens Voice Studio",
+        "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+        "#36CFC0",
+        0,
+        "Voice.dc.html"
+      ],
+      [
+        "Auto subtitles",
+        "Opens Audio & Subtitles",
+        "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+        "#36CFC0",
+        0,
+        "AudioText.dc.html"
+      ]
+    ]
+  },
+  "TOOLS": [
+    [
+      "media",
+      "Media",
+      "M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"
+    ],
+    [
+      "characters",
+      "Characters",
+      "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"
+    ],
+    [
+      "backgrounds",
+      "Backgrounds",
+      "M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21"
+    ],
+    [
+      "objects",
+      "Objects",
+      "M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"
+    ],
+    [
+      "audio",
+      "Audio",
+      "M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6"
+    ],
+    [
+      "voiceover",
+      "Voiceover",
+      "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"
+    ],
+    [
+      "text",
+      "Text",
+      "M4 7V4h16v3M9 20h6M12 4v16"
+    ],
+    [
+      "subtitles",
+      "Subtitles",
+      "M3 5h18v14H3zM7 15h4M13 15h4M7 11h2M11 11h6"
+    ],
+    [
+      "animations",
+      "Animations",
+      "M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"
+    ],
+    [
+      "effects",
+      "Effects",
+      "M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"
+    ],
+    [
+      "transitions",
+      "Transitions",
+      "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"
+    ],
+    [
+      "templates",
+      "Templates",
+      "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"
+    ],
+    [
+      "ai",
+      "AI Tools",
+      "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"
+    ]
+  ],
+  "SHORT": {
+    "characters": "Chars",
+    "backgrounds": "BGs",
+    "voiceover": "Voice",
+    "subtitles": "Subs",
+    "animations": "Anim",
+    "transitions": "Trans",
+    "templates": "Tmpl",
+    "effects": "Effects"
+  },
+  "BGV": {
+    "office": {
+      "wall": "#D9DEE7",
+      "floor": "#B08A68",
+      "sky": "#A9D1EE",
+      "city": "#7FA3C4",
+      "lamp": "#EDE6CF"
+    },
+    "evening": {
+      "wall": "#2A3042",
+      "floor": "#4A3A30",
+      "sky": "#18203A",
+      "city": "#3B4A6B",
+      "lamp": "#FFE6A3"
+    },
+    "server": {
+      "wall": "#2B3240",
+      "floor": "#1D2129",
+      "sky": "#1E5C57",
+      "city": "#36CFC0",
+      "lamp": "#9DE8E0"
+    },
+    "classroom": {
+      "wall": "#E8E1CF",
+      "floor": "#9C7A55",
+      "sky": "#BFE0F2",
+      "city": "#8DB07E",
+      "lamp": "#F5EFD9"
+    },
+    "city": {
+      "wall": "#1B2033",
+      "floor": "#2A2F45",
+      "sky": "#0E1430",
+      "city": "#5A6BA0",
+      "lamp": "#FFD27A"
+    },
+    "whiteboard": {
+      "wall": "#F3F5F8",
+      "floor": "#C9CED6",
+      "sky": "#FFFFFF",
+      "city": "#D5DAE2",
+      "lamp": "#F1F3F5"
+    }
+  },
+  "BGMAP": {
+    "Modern office": "office",
+    "Office · evening": "evening",
+    "Server room": "server",
+    "Classroom": "classroom",
+    "City night": "city",
+    "Whiteboard wall": "whiteboard"
+  },
+  "CHARC": {
+    "Alex": [
+      "#E6B48F",
+      "#4F7BD8"
+    ],
+    "Mia": [
+      "#F0C3A0",
+      "#2FB5A6"
+    ],
+    "Teacher Kim": [
+      "#E2B591",
+      "#C9B458"
+    ],
+    "Robo Guide": [
+      "#C5CAD3",
+      "#5B6270"
+    ],
+    "Sophea (សុភា)": [
+      "#D9A27C",
+      "#E07A5F"
+    ]
+  },
+  "FXV": {
+    "Glow": "glow",
+    "Blur": "blur",
+    "Data particles": "particles",
+    "Rain": "rain",
+    "Snow": "snow",
+    "Vignette": "vignette",
+    "Vintage": "vintage"
+  },
+  "LFX": [
+    "Blur",
+    "Glow",
+    "Shadow",
+    "Motion blur",
+    "Vintage",
+    "Cinematic"
+  ],
+  "EXPR": [
+    "Neutral",
+    "Happy",
+    "Sad",
+    "Surprised",
+    "Angry",
+    "Thinking",
+    "Serious",
+    "Wink"
+  ],
+  "MOUTH": {
+    "Neutral": [
+      "M26.5 38h7",
+      "none"
+    ],
+    "Happy": [
+      "M25 36.5q5 4.5 10 0",
+      "none"
+    ],
+    "Wink": [
+      "M25 36.5q5 4.5 10 0",
+      "none"
+    ],
+    "Surprised": [
+      "M28 38a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0",
+      "#7A3434"
+    ],
+    "Thinking": [
+      "M26 38.5q4-2 8 0",
+      "none"
+    ],
+    "Sad": [
+      "M25.5 39q4.5-3.5 9 0",
+      "none"
+    ],
+    "Angry": [
+      "M26 39q4-2.5 8 0",
+      "none"
+    ],
+    "Serious": [
+      "M26 38.2h8",
+      "none"
+    ],
+    "Talk": [
+      "M26 36.5q4 6 8 0z",
+      "#7A3434"
+    ]
+  },
+  "POSE": {
+    "Standing": [
+      0,
+      55
+    ],
+    "Pointing": [
+      0,
+      0
+    ],
+    "Hands on hips": [
+      -28,
+      83
+    ],
+    "Arms crossed": [
+      40,
+      95
+    ]
+  },
+  "ALIAS": {
+    "cam": [
+      "camera",
+      "shot"
+    ],
+    "alex": [
+      "alex"
+    ],
+    "mia": [
+      "mia"
+    ],
+    "title": [
+      "title",
+      "heading"
+    ],
+    "sub": [
+      "subtitle",
+      "subtitles",
+      "captions"
+    ],
+    "fx": [
+      "glow",
+      "light glow",
+      "effect"
+    ],
+    "bubble": [
+      "bubble",
+      "speech bubble"
+    ],
+    "diagram": [
+      "diagram",
+      "board",
+      "topic diagram"
+    ],
+    "desk": [
+      "desk",
+      "laptop"
+    ],
+    "bg": [
+      "background",
+      "backdrop",
+      "office"
+    ],
+    "music": [
+      "music"
+    ],
+    "vo": [
+      "voiceover"
+    ],
+    "sfx": [
+      "sound effects",
+      "sfx"
+    ]
+  },
+  "GENERIC": [
+    "character",
+    "characters",
+    "it",
+    "him",
+    "her",
+    "them",
+    "everyone",
+    "both",
+    "selection",
+    "selected",
+    "layer",
+    "object",
+    "this"
+  ],
+  "WS": [
+    "Standard Editing",
+    "Animation",
+    "AI Director",
+    "Character Animation",
+    "Audio Editing",
+    "Fullscreen Preview"
+  ],
+  "QFPS": {
+    "Full": 30,
+    "Half": 15,
+    "Quarter": 10,
+    "Proxy": 10
+  },
+  "SK": [
+    [
+      "new",
+      "New project",
+      "File",
+      "Ctrl+N"
+    ],
+    [
+      "open",
+      "Open project",
+      "File",
+      "Ctrl+O"
+    ],
+    [
+      "save",
+      "Save",
+      "File",
+      "Ctrl+S"
+    ],
+    [
+      "import",
+      "Import media",
+      "File",
+      "Ctrl+I"
+    ],
+    [
+      "export",
+      "Export",
+      "File",
+      "Ctrl+E"
+    ],
+    [
+      "undo",
+      "Undo",
+      "Edit",
+      "Ctrl+Z"
+    ],
+    [
+      "redo",
+      "Redo",
+      "Edit",
+      "Ctrl+Shift+Z"
+    ],
+    [
+      "cut",
+      "Cut clips",
+      "Edit",
+      "Ctrl+X"
+    ],
+    [
+      "copy",
+      "Copy clips",
+      "Edit",
+      "Ctrl+C"
+    ],
+    [
+      "paste",
+      "Paste at playhead",
+      "Edit",
+      "Ctrl+V"
+    ],
+    [
+      "selall",
+      "Select all clips",
+      "Edit",
+      "Ctrl+A"
+    ],
+    [
+      "dup",
+      "Duplicate",
+      "Edit",
+      "Ctrl+D"
+    ],
+    [
+      "del",
+      "Delete selection",
+      "Edit",
+      "Del"
+    ],
+    [
+      "rename",
+      "Rename layer",
+      "Edit",
+      "F2"
+    ],
+    [
+      "group",
+      "Group layers",
+      "Edit",
+      "Ctrl+G"
+    ],
+    [
+      "ungroup",
+      "Ungroup",
+      "Edit",
+      "Ctrl+Shift+G"
+    ],
+    [
+      "lock",
+      "Lock / unlock layer",
+      "Edit",
+      "Shift+L"
+    ],
+    [
+      "hide",
+      "Show / hide layer",
+      "Edit",
+      "Shift+H"
+    ],
+    [
+      "fwd",
+      "Bring layer forward",
+      "Edit",
+      "Ctrl+]"
+    ],
+    [
+      "back",
+      "Send layer backward",
+      "Edit",
+      "Ctrl+["
+    ],
+    [
+      "play",
+      "Play / pause",
+      "Playback",
+      "Space"
+    ],
+    [
+      "start",
+      "Go to start",
+      "Playback",
+      "Home"
+    ],
+    [
+      "end",
+      "Go to end",
+      "Playback",
+      "End"
+    ],
+    [
+      "prev",
+      "Previous frame (Shift: 1 s)",
+      "Playback",
+      "←"
+    ],
+    [
+      "next",
+      "Next frame (Shift: 1 s)",
+      "Playback",
+      "→"
+    ],
+    [
+      "loop",
+      "Loop playback",
+      "Playback",
+      "L"
+    ],
+    [
+      "in",
+      "Set in point",
+      "Playback",
+      "I"
+    ],
+    [
+      "out",
+      "Set out point",
+      "Playback",
+      "O"
+    ],
+    [
+      "clr",
+      "Clear in / out",
+      "Playback",
+      "Alt+X"
+    ],
+    [
+      "split",
+      "Split clip at playhead",
+      "Timeline",
+      "S"
+    ],
+    [
+      "key",
+      "Add keyframe (all properties)",
+      "Timeline",
+      "K"
+    ],
+    [
+      "pkey",
+      "Previous keyframe",
+      "Timeline",
+      "["
+    ],
+    [
+      "nkey",
+      "Next keyframe",
+      "Timeline",
+      "]"
+    ],
+    [
+      "zin",
+      "Zoom timeline in",
+      "Timeline",
+      "+"
+    ],
+    [
+      "zout",
+      "Zoom timeline out",
+      "Timeline",
+      "−"
+    ],
+    [
+      "snap",
+      "Toggle snapping",
+      "Timeline",
+      "N"
+    ],
+    [
+      "grid",
+      "Toggle grid",
+      "View",
+      "Ctrl+'"
+    ],
+    [
+      "rulers",
+      "Toggle rulers",
+      "View",
+      "Shift+R"
+    ],
+    [
+      "camview",
+      "Camera view / stage view",
+      "View",
+      "Shift+C"
+    ],
+    [
+      "full",
+      "Fullscreen preview",
+      "View",
+      "F"
+    ],
+    [
+      "layout",
+      "Restore default layout",
+      "View",
+      "Alt+0"
+    ],
+    [
+      "ai",
+      "AI Director",
+      "AI",
+      "Ctrl+J"
+    ],
+    [
+      "palette",
+      "Command palette",
+      "AI",
+      "Ctrl+K"
+    ],
+    [
+      "voice",
+      "Generate voice for selection",
+      "AI",
+      "Ctrl+Shift+V"
+    ],
+    [
+      "settings",
+      "Settings",
+      "App",
+      "Ctrl+,"
+    ],
+    [
+      "keys",
+      "Keyboard shortcuts",
+      "Help",
+      "?"
+    ],
+    [
+      "tsel",
+      "Select tool",
+      "Tools",
+      "V"
+    ],
+    [
+      "ttext",
+      "Text tool",
+      "Tools",
+      "T"
+    ],
+    [
+      "thand",
+      "Hand tool (pan canvas)",
+      "Tools",
+      "H"
+    ],
+    [
+      "tcam",
+      "Camera tool",
+      "Tools",
+      "C"
+    ]
+  ],
+  "KMAP": {
+    "Ctrl+N": "new",
+    "Ctrl+O": "open",
+    "Ctrl+S": "save",
+    "Ctrl+I": "import",
+    "Ctrl+E": "export",
+    "Ctrl+Z": "undo",
+    "Ctrl+Shift+Z": "redo",
+    "Ctrl+X": "cut",
+    "Ctrl+C": "copy",
+    "Ctrl+V": "paste",
+    "Ctrl+A": "selall",
+    "Ctrl+D": "dup",
+    "Del": "del",
+    "F2": "rename",
+    "Ctrl+G": "group",
+    "Ctrl+Shift+G": "ungroup",
+    "Shift+L": "lock",
+    "Shift+H": "hide",
+    "Ctrl+]": "fwd",
+    "Ctrl+[": "back",
+    "Space": "play",
+    "Home": "start",
+    "End": "end",
+    "←": "prev",
+    "→": "next",
+    "L": "loop",
+    "I": "in",
+    "O": "out",
+    "Alt+X": "clr",
+    "S": "split",
+    "K": "key",
+    "[": "pkey",
+    "]": "nkey",
+    "+": "zin",
+    "−": "zout",
+    "N": "snap",
+    "Ctrl+'": "grid",
+    "Shift+R": "rulers",
+    "Shift+C": "camview",
+    "F": "full",
+    "Alt+0": "layout",
+    "Ctrl+J": "ai",
+    "Ctrl+K": "palette",
+    "Ctrl+Shift+V": "voice",
+    "Ctrl+,": "settings",
+    "?": "keys",
+    "V": "tsel",
+    "T": "ttext",
+    "H": "thand",
+    "C": "tcam",
+    "Alt+1": "ws1",
+    "Alt+2": "ws2",
+    "Alt+3": "ws3",
+    "Alt+4": "ws4",
+    "Alt+5": "ws5",
+    "Alt+6": "ws6",
+    "Ctrl+Y": "redo",
+    "Ctrl++": "zin",
+    "Ctrl+−": "zout",
+    "Shift+←": "prev",
+    "Shift+→": "next"
+  },
+  "REMAP": {
+    "Ctrl+R": "Toggle rulers is Shift+R here (Ctrl+R would reload the page)",
+    "Ctrl+L": "Lock layer is Shift+L here",
+    "Ctrl+0": "Restore default layout is Alt+0 here"
+  },
+  "TASKS0()": [
+    {
+      "id": "t1",
+      "n": "Export · YouTube 1080p",
+      "tool": "H.264 NVENC",
+      "gpu": true,
+      "st": "run",
+      "p": 42,
+      "rate": 1.2,
+      "href": "Export.dc.html",
+      "hl": "Export Manager"
+    },
+    {
+      "id": "t2",
+      "n": "Voiceover · Mia line 09",
+      "tool": "VoxCPM2",
+      "gpu": true,
+      "st": "run",
+      "p": 64,
+      "rate": 4
+    },
+    {
+      "id": "t3",
+      "n": "Background removal · Teacher Kim",
+      "tool": "U²-Net",
+      "gpu": true,
+      "st": "queue",
+      "p": 0,
+      "rate": 5
+    },
+    {
+      "id": "t4",
+      "n": "Export · TikTok 9:16",
+      "tool": "H.264 NVENC",
+      "gpu": true,
+      "st": "queue",
+      "p": 0,
+      "rate": 1.5,
+      "href": "Export.dc.html",
+      "hl": "Export Manager"
+    },
+    {
+      "id": "t5",
+      "n": "Auto-rig · Robo Guide",
+      "tool": "MediaPipe Pose",
+      "st": "fail",
+      "p": 0,
+      "err": "No full body found · confidence 0.21",
+      "href": "Characters.dc.html",
+      "hl": "Fix in Characters"
+    },
+    {
+      "id": "t6",
+      "n": "Export · Office loop GIF",
+      "tool": "GIF encoder",
+      "st": "fail",
+      "p": 0,
+      "err": "Palette generation ran out of memory at frame 114",
+      "href": "Export.dc.html",
+      "hl": "Open Export Manager"
+    },
+    {
+      "id": "t7",
+      "n": "Proxy render · Scene 04",
+      "tool": "H.264 · ¼ res",
+      "st": "done",
+      "p": 100
+    },
+    {
+      "id": "t8",
+      "n": "Subtitles · Whisper small (11 cues)",
+      "tool": "Whisper small",
+      "st": "done",
+      "p": 100
+    }
+  ]
+}

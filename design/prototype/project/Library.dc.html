@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;family=Noto+Sans+KR:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0}.ib:hover{background:#2A303B;color:#F1F3F5}
+.btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}
+.inp{height:28px;width:100%;min-width:0;padding:0 8px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,a:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.cat:focus-visible,.cardbtn:focus-visible,[role=tab]:focus-visible,.mi:focus-visible,.tagc:focus-visible{outline:2px solid #9D91F7;outline-offset:-2px}
+.root:focus-visible{outline:2px solid #9D91F7;outline-offset:-2px}
+.lbl{font-size:11.5px;color:#8B93A1}.cat{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:28px;padding:0 10px;border:0;border-radius:6px;cursor:pointer;font-size:12.5px;text-align:left}
+.mi{display:flex;width:100%;justify-content:space-between;gap:14px;padding:6px 9px;border:0;border-radius:4px;background:transparent;font-size:12.5px;text-align:left;cursor:pointer;text-decoration:none}.mi:hover,.mi:focus-visible{background:#2E3440}
+.mchk{opacity:0}.card:hover .mchk,.mchk:focus-visible,.mchk[aria-pressed=true],.grid.multi .mchk{opacity:1}
+.card .fig,.card .fig *,.card .trx *{animation-play-state:paused!important}
+.card:hover .fig,.card:hover .fig *,.card.on .fig,.card.on .fig *,.card:focus-within .fig,.card:focus-within .fig *,.card:hover .trx *,.card.on .trx *,.card:focus-within .trx *{animation-play-state:running!important}
+@media (prefers-reduced-motion:reduce){.card .fig,.card .fig *,.card .trx *{animation:none!important}}
+@keyframes bob{50%{transform:translateY(-6%)}}@keyframes sway{0%,100%{transform:translateX(-30%) rotate(-3deg)}50%{transform:translateX(30%) rotate(3deg)}}@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-30%)}}@keyframes wave{50%{transform:rotate(-40deg)}}@keyframes fadein{0%{opacity:0;transform:translateX(-40%)}60%,100%{opacity:1;transform:none}}@keyframes nod{50%{transform:rotate(10deg)}}@keyframes run{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@keyframes sit{0%{transform:none}100%{transform:translateY(16%) scaleY(.82)}}@keyframes stand{0%{transform:translateY(16%) scaleY(.82)}100%{transform:none}}@keyframes talk{0%,100%{transform:none}25%{transform:translateY(-4%) rotate(-3deg)}75%{transform:translateY(-2%) rotate(3deg)}}@keyframes smile{50%{transform:scale(1.12)}}@keyframes blink{0%,84%,100%{transform:scaleY(1)}92%{transform:scaleY(.2)}}@keyframes point{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(-80deg)}}@keyframes fadeout{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(40%)}}
+@keyframes travelLR{from{transform:translateX(-160%)}to{transform:translateX(160%)}}@keyframes travelArc{0%{transform:translate(-160%,0)}50%{transform:translate(0,-28%)}100%{transform:translate(160%,0)}}
+@keyframes tFadeB{0%,25%{opacity:0}65%,100%{opacity:1}}@keyframes tDisB{0%,25%{opacity:0;filter:blur(4px) contrast(2)}65%,100%{opacity:1;filter:none}}@keyframes tSlideB{0%,25%{transform:translateX(100%)}65%,100%{transform:none}}@keyframes tZoomB{0%,25%{transform:scale(.1);opacity:0}65%,100%{transform:none;opacity:1}}@keyframes tWipeB{0%,25%{clip-path:inset(0 100% 0 0)}65%,100%{clip-path:inset(0 0 0 0)}}@keyframes tPushA{0%,25%{transform:none}65%,100%{transform:translateX(-100%)}}@keyframes tPushB{0%,25%{transform:translateX(100%)}65%,100%{transform:none}}@keyframes tSpinB{0%,25%{transform:rotate(-180deg) scale(0)}65%,100%{transform:none}}@keyframes tCamA{0%,25%{transform:none;filter:none}65%,100%{transform:translateX(-100%);filter:blur(3px)}}@keyframes tCamB{0%,25%{transform:translateX(100%);filter:blur(3px)}65%,100%{transform:none;filter:none}}
+.chk{background-image:linear-gradient(45deg,#2A2F3A 25%,transparent 25%,transparent 75%,#2A2F3A 75%),linear-gradient(45deg,#2A2F3A 25%,transparent 25%,transparent 75%,#2A2F3A 75%);background-size:12px 12px;background-position:0 0,6px 6px;background-color:#1F232B}
+</style>
+</helmet>
+<div class="root" tabindex="-1" onKeyDown="{{onKey}}" onClick="{{closeMenu}}" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,'Noto Sans Khmer','Noto Sans KR',system-ui,sans-serif">
+<header style="flex:none;display:flex;align-items:center;gap:12px;height:47px;padding:0 18px;border-bottom:1px solid #262B35;background:#14161C;min-width:0">
+<a href="Home.dc.html" title="Home (projects)" style="display:flex;align-items:center;gap:8px;color:#F1F3F5;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg><b>Library</b></a>
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border:1px solid #303641;border-radius:13px;background:#1D2129;font-size:12px;white-space:nowrap;flex:none"><b style="font-weight:600">How Apache Kafka Works</b><span style="display:inline-flex;align-items:center;gap:3px;color:#8B93A1;font-size:11px"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;color:#5BD38A"><path d="M20 6L9 17l-5-5"></path></svg>Saved locally</span></span>
+<span class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">Import images, audio, video, fonts and characters for this project</span>
+<div style="flex:1"></div>
+<a href="Main.dc.html" class="btn" style="flex:none" title="Opens the timeline editor">Open editor</a>
+<span title="Imports stay in this browser session; file operations, AI analysis and hand-offs to other screens are simulated" style="flex:none;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524;white-space:nowrap">Simulated</span>
+</header>
+<dc-import name="WorkflowBar" step="2" hint-size="100%,40px"></dc-import>
+<div style="flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #262B35;background:#14161C;min-width:0">
+<div role="tablist" aria-label="Library sections" onKeyDown="{{tabKey}}" style="display:flex;gap:2px;min-width:0">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button role="tab" id="lib-tab-{{t.id}}" aria-selected="{{t.on}}" aria-controls="lib-panel" tabIndex="{{t.ti}}" ref="{{t.ref}}" onClick="{{t.pick}}" style="height:42px;padding:0 12px;border:0;background:transparent;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.line}};cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px">{{t.n}}<span style="font-size:10.5px;font-weight:500;padding:0 6px;border-radius:8px;background:#252A34;color:#C5CAD3">{{t.k}}</span></button></sc-for>
+</div>
+<div style="flex:1"></div>
+<div style="position:relative;width:260px;flex:none"><svg class="i" viewBox="0 0 24 24" style="position:absolute;left:9px;top:7px;color:#8B93A1"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-4.3-4.3"></path></svg><input class="inp" aria-label="Search {{tabName}}" placeholder="Search {{tabName}}" value="{{q}}" onChange="{{setQ}}" style="padding-left:30px"></div>
+</div>
+<div style="flex:1;min-height:0;display:flex">
+<aside aria-label="Categories" style="flex:none;width:212px;min-height:0;overflow:auto;border-right:1px solid #262B35;background:#14161C;padding:12px 8px;display:flex;flex-direction:column;gap:1px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="14"><button class="cat" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="background:{{c.bg}};color:{{c.fg}};flex:none"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.n}}</span><span class="lbl">{{c.k}}</span></button></sc-for>
+<sc-if value="{{isAssets}}" hint-placeholder-val="{{ true }}"><div style="height:1px;background:#262B35;margin:10px 4px;flex:none"></div><div class="lbl" style="padding:0 10px 4px">Folders</div>
+<sc-for list="{{folders}}" as="f" hint-placeholder-count="4"><button class="cat" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};color:{{f.fg}};flex:none"><span style="display:flex;align-items:center;gap:8px;min-width:0"><svg class="i" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.n}}</span></span><span class="lbl">{{f.k}}</span></button></sc-for>
+<span class="lbl" style="padding:6px 10px">Click a folder to filter; use “Move to folder” on an asset to file it.</span></sc-if>
+</aside>
+<main id="lib-panel" role="tabpanel" aria-labelledby="lib-tab-{{tab}}" style="flex:1;min-width:0;min-height:0;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{isAssets}}" hint-placeholder-val="{{ true }}">
+<div onDragOver="{{dragOver}}" onDragLeave="{{dragLeave}}" onDrop="{{dropFiles}}" onClick="{{browse}}" style="flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px dashed {{dzC}};border-radius:10px;background:{{dzBg}};cursor:pointer">
+<svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px;color:#9D91F7"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"></path></svg>
+<span style="flex:1"><b>Drop files to import</b> <span class="lbl">or browse · PNG, JPG, SVG, MP4, MOV, WAV, MP3, TTF · multiple files · sorted into categories by file type</span></span>
+<button class="btn" onClick="{{browseBtn}}">Browse…</button>
+<input type="file" multiple accept="image/*,video/*,audio/*,.ttf,.otf,.woff,.woff2,.svg" ref="{{setFileEl}}" onChange="{{pickFiles}}" tabIndex="-1" aria-hidden="true" style="display:none">
+</div>
+</sc-if>
+<div style="flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;min-width:160px">{{listTitle}} <span class="lbl">· {{count}} items</span></b>
+<sc-if value="{{isAssets}}" hint-placeholder-val="{{ true }}"><span class="lbl">Tags</span><sc-for list="{{tags}}" as="tg" hint-placeholder-count="6"><button class="tagc" onClick="{{tg.pick}}" aria-pressed="{{tg.on}}" style="height:22px;padding:0 8px;border-radius:11px;border:1px solid {{tg.bd}};background:{{tg.bg}};color:{{tg.fg}};font-size:11px;cursor:pointer">#{{tg.n}}</button></sc-for></sc-if>
+<sc-if value="{{isTemplates}}"><button class="btn" onClick="{{saveProj}}"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"></path></svg>Save this project as a template</button></sc-if>
+</div>
+<sc-if value="{{bulk}}">
+<div role="toolbar" aria-label="Bulk actions" style="flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border:1px solid #4A3FA6;border-radius:8px;background:#1E1B33">
+<b style="font-size:12.5px">{{bulk.n}} selected</b>
+<button class="btn" onClick="{{bulk.fav}}">Add to favorites</button>
+<label class="lbl" for="bulk-folder">Move to</label><select id="bulk-folder" class="inp" style="width:150px" value="" onChange="{{bulk.move}}"><option value="">Choose folder…</option><option>Kafka project</option><option>Characters</option><option>Brand kit</option><option>Downloads</option></select>
+<button class="btn" onClick="{{bulk.del}}" style="color:#FF9EA2">Delete</button>
+<div style="flex:1"></div>
+<button class="btn" onClick="{{bulk.selAll}}">Select all {{count}}</button>
+<button class="btn" onClick="{{bulk.clear}}">Clear selection</button>
+</div>
+</sc-if>
+<div class="grid {{gridCls}}" style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{minW}}px,1fr));gap:12px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="12">
+<div class="card {{it.cls}}" onContextMenu="{{it.ctx}}" draggable="true" onDragStart="{{it.drag}}" style="position:relative;border-radius:9px;border:1px solid {{it.bd}};background:#1D2129;overflow:hidden">
+<button class="cardbtn" onClick="{{it.sel}}" aria-pressed="{{it.on}}" style="display:block;width:100%;padding:0;border:0;background:none;color:#F1F3F5;cursor:pointer;text-align:left">
+<div class="{{it.chk}}" style="position:relative;aspect-ratio:{{it.ar}};background-color:{{it.bgc}};overflow:hidden;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{it.src}}"><img src="{{it.src}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
+<sc-if value="{{it.scn}}"><span style="position:absolute;inset:0;overflow:hidden;background:{{it.scn.wall}};filter:{{it.scn.filter}}"><span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:{{it.scn.floor}}"></span><span style="position:absolute;left:6%;top:12%;width:14%;height:28%;border-radius:3px;background:{{it.scn.win}};opacity:{{it.scn.winOp}}"></span><span style="position:absolute;left:28%;top:12%;width:44%;height:46%;border-radius:4px;background:{{it.scn.board}};opacity:{{it.scn.bOp}}"></span><sc-if value="{{it.scn.diag}}"><span style="position:absolute;left:33%;top:22%;width:9%;height:10%;border-radius:2px;background:#7C6CF2"></span><span style="position:absolute;left:45.5%;top:22%;width:9%;height:26%;border-radius:2px;background:#36CFC0"></span><span style="position:absolute;left:58%;top:22%;width:9%;height:10%;border-radius:2px;background:#F5A524"></span></sc-if><sc-if value="{{it.scn.racks}}"><span style="position:absolute;left:10%;top:16%;width:18%;height:62%;border-radius:3px;background:#2B3445 radial-gradient(circle,#36CFC0 1.2px,transparent 1.8px) 0 0/8px 9px"></span><span style="position:absolute;left:41%;top:16%;width:18%;height:62%;border-radius:3px;background:#2B3445 radial-gradient(circle,#F5A524 1.2px,transparent 1.8px) 0 0/8px 9px"></span><span style="position:absolute;right:10%;top:16%;width:18%;height:62%;border-radius:3px;background:#2B3445 radial-gradient(circle,#5BD38A 1.2px,transparent 1.8px) 0 0/8px 9px"></span></sc-if><sc-for list="{{it.scn.figs}}" as="f" hint-placeholder-count="2"><span style="position:absolute;left:{{f.x}}%;bottom:12%;width:8%;height:{{f.h}}%;border-radius:9px 9px 2px 2px;background:{{f.shirt}}"></span><span style="position:absolute;left:calc({{f.x}}% + 1%);bottom:{{f.hy}}%;width:6%;aspect-ratio:1;border-radius:{{f.hr}};background:{{f.skin}}"></span></sc-for><span style="position:absolute;inset:0;background:{{it.scn.ov}};background-size:{{it.scn.ovs}}"></span></span></sc-if>
+<sc-if value="{{it.fig}}"><span class="fig" style="position:relative;width:20%;height:66%;display:block;animation:{{it.fig.anim}};transform-origin:50% 100%"><span style="position:absolute;left:18%;top:0;width:64%;aspect-ratio:1;border-radius:{{it.fig.hr}};background:{{it.fig.skin}};animation:{{it.fig.head}};transform-origin:50% 60%"></span><span style="position:absolute;left:0;right:0;top:30%;bottom:22%;border-radius:8px 8px 3px 3px;background:{{it.fig.shirt}}"></span><span style="position:absolute;right:-26%;top:32%;width:30%;height:8%;border-radius:3px;background:{{it.fig.shirt}};transform-origin:0 50%;animation:{{it.fig.arm}}"></span><span style="position:absolute;left:14%;bottom:0;width:26%;height:24%;background:#2B3445;border-radius:2px"></span><span style="position:absolute;right:14%;bottom:0;width:26%;height:24%;background:#2B3445;border-radius:2px"></span></span></sc-if>
+<sc-if value="{{it.glyph}}"><svg class="i" viewBox="0 0 24 24" style="width:30%;height:30%;color:{{it.c}}"><path d="{{it.ic}}"></path></svg></sc-if>
+<sc-if value="{{it.font}}"><span style="font-family:{{it.font.fam}};font-size:{{it.font.size}};font-weight:600;color:#F1F3F5;text-align:center;line-height:1.3;padding:0 8px">{{it.font.sample}}</span></sc-if>
+<sc-if value="{{it.wave}}"><span style="position:absolute;left:10%;right:10%;top:30%;bottom:30%;display:flex;align-items:center;gap:2px"><sc-for list="{{it.wave}}" as="w" hint-placeholder-count="28"><span style="flex:1;height:{{w}}%;background:{{it.c}};border-radius:1px"></span></sc-for></span></sc-if>
+<sc-if value="{{it.trx}}"><span class="trx" style="position:absolute;inset:12% 10%;overflow:hidden;border-radius:4px;background:#3A5BA8"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#3A5BA8;color:#fff;font-weight:700;font-size:20px;animation:{{it.trx.a}}">A</span><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#1F7F75;color:#fff;font-weight:700;font-size:20px;animation:{{it.trx.b}}">B</span></span></sc-if>
+<sc-if value="{{it.tpl}}"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="position:relative;flex:none;display:block;width:{{it.tpl.w}};height:{{it.tpl.h}};aspect-ratio:{{it.tpl.ar}};background:{{it.tpl.bg}};overflow:hidden"><span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:{{it.tpl.floor}}"></span><span style="position:absolute;left:{{it.tpl.bL}}%;top:{{it.tpl.bT}}%;width:{{it.tpl.bW}}%;height:{{it.tpl.bH}}%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:{{it.tpl.fs}}px;color:{{it.tpl.ink}};white-space:nowrap">{{it.tpl.word}}</span><span style="position:absolute;left:10%;bottom:12%;width:{{it.tpl.fW}}%;height:{{it.tpl.fH}}%;border-radius:8px 8px 2px 2px;background:{{it.tpl.c}}"></span><span style="position:absolute;right:10%;bottom:12%;width:{{it.tpl.fW}}%;height:{{it.tpl.fH}}%;border-radius:8px 8px 2px 2px;background:#2FB5A6"></span></span></span></sc-if>
+<span style="position:absolute;right:6px;bottom:6px;font-size:10.5px;padding:1px 6px;border-radius:3px;background:rgba(17,19,24,.85)">{{it.badge}}</span>
+<sc-if value="{{it.alpha}}"><span style="position:absolute;left:6px;bottom:6px;font-size:10px;padding:1px 5px;border-radius:3px;background:#111318;color:#36CFC0">Transparent</span></sc-if>
+<sc-if value="{{it.loop}}"><span style="position:absolute;left:6px;top:6px;font-size:10px;padding:1px 6px;border-radius:3px;background:#111318;color:#C9C2FF">↻ Loop</span></sc-if>
+</div>
+<div style="padding:8px 10px"><div style="font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{it.n}}</div><div class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{it.m}}</div><sc-if value="{{it.warn}}"><div style="font-size:11px;color:#F5B84A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">! {{it.warn}}</div></sc-if></div>
+</button>
+<button class="ib" onClick="{{it.fav}}" aria-label="{{it.favLbl}}" title="{{it.favLbl}}" aria-pressed="{{it.isFav}}" style="position:absolute;top:6px;right:6px;width:24px;height:24px;background:rgba(17,19,24,.75);color:{{it.starC}}"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px;fill:{{it.starF}}"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"></path></svg></button>
+<sc-if value="{{it.canMulti}}" hint-placeholder-val="{{ true }}"><button class="ib mchk" onClick="{{it.tgMulti}}" aria-pressed="{{it.multi}}" aria-label="Select {{it.n}} for bulk actions" title="Select for bulk actions" style="position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:5px;border:1px solid {{it.mBd}};background:{{it.mBg}};color:#fff;font-size:12px">{{it.mMark}}</button></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{emptyMsg}}"><div style="padding:48px 24px;text-align:center;border:1px dashed #303641;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:10px"><span class="lbl" style="font-size:12.5px;max-width:420px">{{emptyMsg}}</span><sc-if value="{{emptyClear}}"><button class="btn" onClick="{{clearSearch}}">Clear search and tags</button></sc-if><sc-if value="{{emptySave}}"><button class="btn pri" onClick="{{saveProj}}">Save this project as a template</button></sc-if></div></sc-if>
+</main>
+<aside class="insp" aria-label="Details" style="flex:none;width:330px;min-height:0;overflow:auto;border-left:1px solid #262B35;background:#1D2129;padding:14px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{cur}}" hint-placeholder-val="{{ true }}">
+<div class="{{cur.chk}}" style="flex:none;aspect-ratio:16/10;border-radius:8px;background-color:{{cur.bgc}};display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">
+<sc-if value="{{cur.src}}"><img src="{{cur.src}}" alt="{{cur.n}}" style="width:100%;height:100%;object-fit:contain"></sc-if>
+<sc-if value="{{cur.scn}}"><span style="position:absolute;inset:0;overflow:hidden;background:{{cur.scn.wall}};filter:{{cur.scn.filter}}"><span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:{{cur.scn.floor}}"></span><span style="position:absolute;left:6%;top:12%;width:14%;height:28%;border-radius:3px;background:{{cur.scn.win}};opacity:{{cur.scn.winOp}}"></span><span style="position:absolute;left:28%;top:12%;width:44%;height:46%;border-radius:4px;background:{{cur.scn.board}};opacity:{{cur.scn.bOp}}"></span><sc-if value="{{cur.scn.diag}}"><span style="position:absolute;left:33%;top:22%;width:9%;height:10%;border-radius:2px;background:#7C6CF2"></span><span style="position:absolute;left:45.5%;top:22%;width:9%;height:26%;border-radius:2px;background:#36CFC0"></span><span style="position:absolute;left:58%;top:22%;width:9%;height:10%;border-radius:2px;background:#F5A524"></span></sc-if><sc-if value="{{cur.scn.racks}}"><span style="position:absolute;left:10%;top:16%;width:18%;height:62%;border-radius:3px;background:#2B3445 radial-gradient(circle,#36CFC0 1.2px,transparent 1.8px) 0 0/8px 9px"></span><span style="position:absolute;left:41%;top:16%;width:18%;height:62%;border-radius:3px;background:#2B3445 radial-gradient(circle,#F5A524 1.2px,transparent 1.8px) 0 0/8px 9px"></span><span style="position:absolute;right:10%;top:16%;width:18%;height:62%;border-radius:3px;background:#2B3445 radial-gradient(circle,#5BD38A 1.2px,transparent 1.8px) 0 0/8px 9px"></span></sc-if><sc-for list="{{cur.scn.figs}}" as="f" hint-placeholder-count="2"><span style="position:absolute;left:{{f.x}}%;bottom:12%;width:8%;height:{{f.h}}%;border-radius:9px 9px 2px 2px;background:{{f.shirt}}"></span><span style="position:absolute;left:calc({{f.x}}% + 1%);bottom:{{f.hy}}%;width:6%;aspect-ratio:1;border-radius:{{f.hr}};background:{{f.skin}}"></span></sc-for><span style="position:absolute;inset:0;background:{{cur.scn.ov}};background-size:{{cur.scn.ovs}}"></span></span></sc-if>
+<sc-if value="{{cur.mfig}}"><span style="position:relative;width:16%;height:66%;display:block;animation:{{cur.mfig.travel}}"><span style="position:absolute;inset:0;display:block;transform:{{cur.mfig.dirT}}"><span style="position:absolute;inset:0;display:block;animation:{{cur.mfig.anim}};transform-origin:50% 100%"><span style="position:absolute;left:18%;top:0;width:64%;aspect-ratio:1;border-radius:{{cur.mfig.hr}};background:{{cur.mfig.skin}};animation:{{cur.mfig.head}};transform-origin:50% 60%"></span><span style="position:absolute;left:0;right:0;top:30%;bottom:22%;border-radius:8px 8px 3px 3px;background:{{cur.mfig.shirt}}"></span><span style="position:absolute;right:-26%;top:32%;width:30%;height:8%;border-radius:3px;background:{{cur.mfig.shirt}};transform-origin:0 50%;animation:{{cur.mfig.arm}}"></span><span style="position:absolute;left:14%;bottom:0;width:26%;height:24%;background:#2B3445"></span><span style="position:absolute;right:14%;bottom:0;width:26%;height:24%;background:#2B3445"></span></span></span></span></sc-if>
+<sc-if value="{{cur.glyph}}"><svg class="i" viewBox="0 0 24 24" style="width:26%;height:26%;color:{{cur.c}}"><path d="{{cur.ic}}"></path></svg></sc-if>
+<sc-if value="{{cur.font}}"><span style="font-family:{{cur.font.fam}};font-size:{{cur.font.size}};font-weight:600;color:#F1F3F5;text-align:center;line-height:1.3;padding:0 10px">{{cur.font.sample}}</span></sc-if>
+<sc-if value="{{cur.wave}}"><span style="position:absolute;left:8%;right:8%;top:28%;bottom:28%;display:flex;align-items:center;gap:2px"><sc-for list="{{cur.wave}}" as="w" hint-placeholder-count="28"><span style="flex:1;height:{{w}}%;background:{{cur.c}};border-radius:1px"></span></sc-for></span></sc-if>
+<sc-if value="{{cur.trx}}"><span class="trx" style="position:absolute;inset:14% 16%;overflow:hidden;border-radius:6px;background:#3A5BA8"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#3A5BA8;color:#fff;font-weight:700;font-size:30px;animation:{{cur.trx.a}}">A</span><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#1F7F75;color:#fff;font-weight:700;font-size:30px;animation:{{cur.trx.b}}">B</span></span></sc-if>
+<sc-if value="{{cur.tpl}}"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#14171D"><span style="position:relative;flex:none;display:block;width:{{cur.tpl.w}};height:{{cur.tpl.h}};aspect-ratio:{{cur.tpl.ar}};background:{{cur.tpl.bg}};overflow:hidden"><span style="position:absolute;left:0;right:0;bottom:0;height:22%;background:{{cur.tpl.floor}}"></span><span style="position:absolute;left:{{cur.tpl.bL}}%;top:{{cur.tpl.bT}}%;width:{{cur.tpl.bW}}%;height:{{cur.tpl.bH}}%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:{{cur.tpl.fs}}px;color:{{cur.tpl.ink}};white-space:nowrap">{{cur.tpl.word}}</span><span style="position:absolute;left:10%;bottom:12%;width:{{cur.tpl.fW}}%;height:{{cur.tpl.fH}}%;border-radius:8px 8px 2px 2px;background:{{cur.tpl.c}}"></span><span style="position:absolute;right:10%;bottom:12%;width:{{cur.tpl.fW}}%;height:{{cur.tpl.fH}}%;border-radius:8px 8px 2px 2px;background:#2FB5A6"></span></span></span></sc-if>
+<sc-if value="{{cur.isMotion}}"><span style="position:absolute;right:6px;bottom:6px;display:flex;gap:4px"><button class="ib" onClick="{{mc.tgPlay}}" aria-pressed="{{mc.playing}}" aria-label="{{mc.playLbl}}" title="{{mc.playLbl}}" style="background:rgba(17,19,24,.85)"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="{{mc.playIc}}"></path></svg></button><button class="ib" onClick="{{mc.replay}}" aria-label="Replay preview" title="Replay preview" style="background:rgba(17,19,24,.85)"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg></button></span></sc-if>
+</div>
+<sc-if value="{{cur.renaming}}"><div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="a-name">Name · Enter saves, Esc cancels</label><input id="a-name" class="inp" value="{{cur.renameVal}}" ref="{{cur.renameRef}}" onChange="{{cur.setRename}}" onKeyDown="{{cur.renameKey}}" onBlur="{{cur.renameBlur}}"></div></sc-if>
+<sc-if value="{{cur.notRenaming}}" hint-placeholder-val="{{ true }}"><b style="font-size:14px;word-break:break-word">{{cur.n}}</b></sc-if>
+<sc-if value="{{cur.warn}}"><div style="padding:8px 10px;border-radius:8px;border:1px solid #6B4E16;background:#2A2416;font-size:12px;color:#F5B84A">! {{cur.warn}}</div></sc-if>
+<div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 8px;font-size:12px"><sc-for list="{{cur.meta}}" as="m" hint-placeholder-count="6"><span class="lbl">{{m.k}}</span><span style="word-break:break-word">{{m.v}}</span></sc-for></div>
+<sc-if value="{{cur.isAsset}}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center"><label class="lbl" for="a-folder">Folder</label><select id="a-folder" class="inp" value="{{cur.folder}}" ref="{{setFolderEl}}" onChange="{{cur.setFolder}}"><option>Kafka project</option><option>Characters</option><option>Brand kit</option><option>Downloads</option></select></div></sc-if>
+<sc-if value="{{cur.isMotion}}">
+<div style="border-top:1px solid #303641;padding-top:10px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:8px"><b style="font-size:12.5px;flex:1">Settings for this preset</b><button class="btn" onClick="{{mc.reset}}" disabled="{{mc.isDefault}}" style="height:24px">Reset</button></div>
+<div style="display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center">
+<label class="lbl" for="m-spd">Speed</label><input id="m-spd" type="range" min="0.25" max="2" step="0.05" value="{{mc.speed}}" onChange="{{mc.setSpeed}}" style="accent-color:#7C6CF2"><span>{{mc.speed}}×</span>
+<label class="lbl" for="m-dur">Cycle length</label><input id="m-dur" type="range" min="0.2" max="6" step="0.1" value="{{mc.dur}}" onChange="{{mc.setDur}}" style="accent-color:#7C6CF2"><span>{{mc.dur}}s</span>
+<label class="lbl" for="m-loop">Loop count</label><input id="m-loop" type="range" min="1" max="10" value="{{mc.loops}}" onChange="{{mc.setLoops}}" style="accent-color:#7C6CF2"><span>{{mc.loopsLabel}}</span>
+<label class="lbl" for="m-bl">Blend in/out</label><input id="m-bl" type="range" min="0" max="1" step="0.05" value="{{mc.blend}}" onChange="{{mc.setBlend}}" style="accent-color:#7C6CF2"><span>{{mc.blend}}s</span>
+<span class="lbl">Direction</span><div role="group" aria-label="Direction" style="display:flex;gap:4px;flex-wrap:wrap;grid-column:span 2"><sc-for list="{{mc.dirs}}" as="d" hint-placeholder-count="4"><button class="btn" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="height:24px;background:{{d.bg}}">{{d.n}}</button></sc-for></div>
+<span class="lbl">Path</span><div role="group" aria-label="Movement path" style="display:flex;gap:4px;flex-wrap:wrap;grid-column:span 2"><sc-for list="{{mc.paths}}" as="pa" hint-placeholder-count="4"><button class="btn" onClick="{{pa.pick}}" aria-pressed="{{pa.on}}" style="height:24px;background:{{pa.bg}}">{{pa.n}}</button></sc-for></div>
+<span></span><span class="lbl" style="grid-column:span 2">{{mc.pathInfo}}</span>
+</div>
+<span class="lbl">Preview plays {{mc.cycle}} s per cycle × {{mc.loopsLabel}}. Blending applies when the preset is placed on the timeline. Settings are kept per preset while you browse.</span>
+</div>
+</sc-if>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px"><sc-for list="{{cur.links}}" as="l" hint-placeholder-count="1"><a href="{{l.href}}" class="btn {{l.cls}}" title="{{l.title}}">{{l.n}}</a></sc-for><sc-for list="{{cur.btns}}" as="b" hint-placeholder-count="5"><button class="btn {{b.cls}}" onClick="{{b.act}}" disabled="{{b.dis}}" style="color:{{b.c}}">{{b.n}}</button></sc-for></div>
+<span class="lbl">{{cur.hint}}</span>
+</sc-if>
+<sc-if value="{{noCur}}"><div class="lbl" style="padding:40px 0;text-align:center">Select an item to preview it and see its details.</div></sc-if>
+</aside>
+</div>
+<input type="file" ref="{{setRepEl}}" onChange="{{repFile}}" tabIndex="-1" aria-hidden="true" style="display:none">
+<sc-if value="{{menu}}"><div role="menu" aria-label="Item actions" ref="{{setMenuEl}}" onClick="{{stop}}" onKeyDown="{{menuKey}}" style="position:fixed;left:{{menu.x}}px;top:{{menu.y}}px;z-index:60;min-width:220px;padding:4px;background:#252A34;border:1px solid #363C48;border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.5)"><sc-for list="{{menu.items}}" as="mi" hint-placeholder-count="8"><sc-if value="{{mi.href}}"><a role="menuitem" class="mi" href="{{mi.href}}" style="color:{{mi.c}}">{{mi.n}}<span class="lbl">↗</span></a></sc-if><sc-if value="{{mi.act}}" hint-placeholder-val="{{ true }}"><button role="menuitem" class="mi" onClick="{{mi.act}}" style="color:{{mi.c}}">{{mi.n}}<span class="lbl">{{mi.k}}</span></button></sc-if></sc-for></div></sc-if>
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;max-width:720px;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:70">{{toast}}<sc-if value="{{toastUndo}}" hint-placeholder-val="{{ true }}"><button onClick="{{undo}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer">Undo</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const IC={img:"M3 3h18v18H3zM8.5 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3M21 15l-5-5L5 21",box:"M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",film:"M3 3h18v18H3zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4",music:"M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6",mic:"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",font:"M4 20L10 4h4l6 16M7 14h10",diag:"M3 4h6v4H3zM15 4h6v4h-6zM9 16h6v4H9zM6 8v4h12V8M12 12v4",tpl:"M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",user:"M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",rack:"M4 3h16v7H4zM4 14h16v7H4zM8 6.5h.01M8 17.5h.01",laptop:"M5 5h14v10H5zM2 19h20",play:"M7 4v16l13-8z",pause:"M7 5h3v14H7zM14 5h3v14h-3z"};
+const CATC={Backgrounds:'#4A7BD0',Characters:'#8B7CF6',Objects:'#2FB5A6',Images:'#2FB5A6',Videos:'#5AA9E6',Music:'#5AA9E6','Sound effects':'#E3934B','Voice recordings':'#3FB97A',Fonts:'#E07A5F','SVG graphics':'#2FB5A6',Templates:'#7C6CF2'};
+const CATIC={Backgrounds:IC.img,Characters:IC.user,Objects:IC.box,Images:IC.img,Videos:IC.film,Fonts:IC.font,'SVG graphics':IC.diag,Templates:IC.tpl};
+const NAMEIC={'Server rack':IC.rack,'Laptop':IC.laptop,'Kafka topic diagram':IC.diag};
+const AUD=['Music','Sound effects','Voice recordings'];
+const FOLDERS=['Kafka project','Characters','Brand kit','Downloads'];
+const SCN={office:{wall:'#D9DEE7',floor:'#B08A68',win:'#BFD3EA',winOp:1,board:'#FBFCFE',bOp:1},board:{wall:'#D9DEE7',floor:'#B08A68',win:'#BFD3EA',winOp:1,board:'#FBFCFE',bOp:1,diag:true},evening:{wall:'#2A3042',floor:'#4A3A30',win:'#3B4A78',winOp:1,board:'#36CFC0',bOp:.9},server:{wall:'#1F2533',floor:'#151A22',win:'#1F2533',winOp:0,board:'#2B3445',bOp:0,racks:true},class:{wall:'#E8E2D0',floor:'#9C7A5A',win:'#BFD3EA',winOp:1,board:'#245B4A',bOp:1}};
+const FIG={Alex:{shirt:'#4F7BD8',skin:'#E6B48F',hr:'50%'},Mia:{shirt:'#2FB5A6',skin:'#F0C3A0',hr:'50%'},'Teacher Kim':{shirt:'#E3934B',skin:'#D9A27E',hr:'50%'},'Robo Guide':{shirt:'#9AA3B2',skin:'#C5CAD3',hr:'3px'},Sophea:{shirt:'#EF5DA8',skin:'#C98F6B',hr:'50%'}};
+const DUO=[{x:14,h:52,hy:59,shirt:'#4F7BD8',skin:'#E6B48F',hr:'50%'},{x:78,h:48,hy:55,shirt:'#2FB5A6',skin:'#F0C3A0',hr:'50%'}];
+const FONTFAM={'Noto Sans Khmer':"'Noto Sans Khmer',sans-serif",'Noto Sans KR':"'Noto Sans KR',sans-serif"};
+const FONTSAMPLE={'Noto Sans Khmer':'សួស្តី · Aa','Noto Sans KR':'안녕하세요 · Aa'};
+const WARN={'Robo Guide':'Auto-rig failed (MediaPipe Pose: no full body found · confidence 0.21). Fix it in Character Studio before animating.','Teacher Kim':'Static image, not rigged: only move, scale and fade will work until it is rigged.','robo_guide_full.png':'Source image for Robo Guide; a full-body crop may fix the failed auto-rig.'};
+const CARDWARN={'Robo Guide':'Rig failed · needs review','Teacher Kim':'Static · not rigged'};
+const ASSET0=[
+['Backgrounds','Modern office','3840×2160','2.4 MB','office','Kafka project','How Apache Kafka Works (scenes 1–2) · 2 other projects',0,'office',1],
+['Backgrounds','Office · board wall','3840×2160','2.6 MB','kafka','Kafka project','How Apache Kafka Works (scenes 3–4)',0,'board',1],
+['Backgrounds','Office · evening','3840×2160','2.1 MB','office','Kafka project','How Apache Kafka Works (scene 5)',0,'evening',1],
+['Backgrounds','Server room','2560×1440','1.6 MB','tech','Downloads','',0,'server',0],
+['Backgrounds','Classroom','1920×1080','0.9 MB','education','Brand kit','한국어 수업 · Korean Language Lesson',0,'class',0],
+['Characters','Alex','Rigged · 15 bones · IK arms & legs','3.2 MB','kafka','Characters','How Apache Kafka Works · Office Conversation',1,'Alex',1],
+['Characters','Mia','Sprite · 6 poses · 7 mouth shapes','2.8 MB','kafka','Characters','How Apache Kafka Works · Office Conversation',1,'Mia',1],
+['Characters','Teacher Kim','Static · 1 image · not rigged','1.1 MB','education','Characters','한국어 수업 · Korean Language Lesson',1,'Teacher Kim',0],
+['Characters','Robo Guide','Rigged · auto-rig failed','1.4 MB','tech','Characters','',1,'Robo Guide',0],
+['Characters','Sophea (សុភា)','Rigged · 15 bones','2.9 MB','khmer','Characters','រឿងនិទានខ្មែរ · Khmer Animated Story',1,'Sophea',0],
+['Objects','Server rack','1024×1024','240 KB','tech','Kafka project','How Apache Kafka Works (scene 2)',1,'',1],
+['Objects','Laptop','1024×1024','180 KB','office','Downloads','How Apache Kafka Works (scene 1)',1,'',0],
+['Objects','Kafka topic diagram','Editable SVG','34 KB','kafka','Kafka project','How Apache Kafka Works (scenes 3–4)',1,'',1],
+['Images','office_photo.jpg','3840×2160','4.8 MB','office','Downloads','',0,'office',0],
+['Images','robo_guide_full.png','2048×2048','1.2 MB','tech','Downloads','',1,'Robo Guide',0],
+['Videos','kafka_intro_v2.mp4','0:12 · 1080p','18 MB','kafka','Kafka project','',0,'',0],
+['Videos','screen_recording.mov','1:46 · 1440p','212 MB','tech','Downloads','',0,'',0],
+['Music','Lo-fi tech bed','1:00 · 48 kHz','9.6 MB','kafka','Kafka project','How Apache Kafka Works (music track)',0,'',1],
+['Music','Upbeat corporate','2:14 · 48 kHz','21 MB','marketing','Brand kit','Product Introduction Video',0,'',0],
+['Sound effects','Whoosh','0:01 · WAV','96 KB','transition','Kafka project','How Apache Kafka Works (scene transitions)',0,'',1],
+['Sound effects','Keyboard typing','0:04 · WAV','380 KB','office','Downloads','',0,'',0],
+['Voice recordings','alex_line_06.wav','0:05 · VoxCPM2','480 KB','kafka','Kafka project','How Apache Kafka Works (scene 3)',0,'',1],
+['Fonts','Noto Sans Khmer','TTF · Khmer Unicode','420 KB','khmer','Brand kit','រឿងនិទានខ្មែរ · Khmer Animated Story',0,'',0],
+['Fonts','Noto Sans KR','TTF · Hangul','4.1 MB','korean','Brand kit','한국어 수업 · Korean Language Lesson',0,'',0],
+['SVG graphics','Producer / Consumer icons','SVG set · 12 icons','48 KB','kafka','Kafka project','How Apache Kafka Works (scenes 3–4)',1,'',1],
+['Templates','Two-character talk','Template · 5 scenes · 1:00 · 16:9','1.3 MB','education','Brand kit','',0,'',0]
+].map((a,i)=>{const o={id:'a'+i,kind:'asset',cat:a[0],n:a[1],dims:a[2],size:a[3],tag:a[4],folder:a[5],used:a[6],alpha:!!a[7],look:a[8],recent:!!a[9],src:null,imported:false};o.ext=extOf(o);o.proj=/Kafka/.test(o.used);return o;});
+const ACATS=['All assets','Recently used','Favorites','Backgrounds','Characters','Objects','Images','Videos','Music','Sound effects','Voice recordings','Fonts','SVG graphics','Templates'];
+const MOT=[['Idle','Breathe idle',2.0,1,'Rigged · Sprite','bob','ease-in-out','',''],['Idle','Look around',3.2,1,'Rigged','bob','ease-in-out','','nod'],['Walking','Walk cycle',1.2,1,'Rigged','sway','ease-in-out','',''],['Running','Run cycle',0.7,1,'Rigged','run','linear','',''],['Jumping','Jump',0.9,0,'Rigged · Sprite','jump','ease-out','',''],['Sitting','Sit down',1.0,0,'Rigged','sit','ease','',''],['Standing','Stand up',1.0,0,'Rigged','stand','ease','',''],['Talking','Talk (VO-driven)',1.4,1,'Rigged · Sprite','bob','ease-in-out','','talk'],['Listening','Listen + nod',2.4,1,'Rigged · Sprite','none','ease-in-out','','nod'],['Waving','Wave hello',1.6,0,'Rigged','bob','ease','wave',''],['Pointing','Point at object',0.8,0,'Rigged','none','ease','point',''],['Dancing','Happy dance',2.0,1,'Rigged','sway','ease-in-out','wave',''],['Facial expressions','Smile',0.4,0,'Rigged · Sprite','none','ease','','smile'],['Eye movement','Blink',0.2,1,'Rigged · Sprite','none','ease','','blink'],['Hand gestures','Thumbs up',0.7,0,'Rigged','none','ease','wave',''],['Entrance','Slide in',0.6,0,'All layers','fadein','ease-out','',''],['Exit','Fade out',0.5,0,'All layers','fadeout','ease-in','',''],['Custom motion','My bounce path',1.4,1,'All layers','jump','ease-in-out','','']]
+.map((m,i)=>({id:'m'+i,kind:'motion',cat:m[0],n:m[1],dur:m[2],loop:!!m[3],compat:m[4],kf:m[5],ease:m[6],arm:m[7],head:m[8]}));
+const MCATS=['All motions','Favorites','Idle','Walking','Running','Jumping','Sitting','Standing','Talking','Listening','Waving','Pointing','Dancing','Facial expressions','Eye movement','Hand gestures','Entrance','Exit','Custom motion'];
+const EFX=[['Effects','Blur','Lens · 0–40 px','blur(2px)','none','auto'],['Effects','Glow','Light · bloom','brightness(1.12) saturate(1.2)','radial-gradient(circle at 50% 45%,rgba(201,194,255,.6),transparent 55%)','auto'],['Effects','Shadow','Drop shadow','none','radial-gradient(ellipse at 50% 100%,rgba(0,0,0,.6),transparent 60%)','auto'],['Effects','Motion blur','Directional · 0–100%','blur(1.2px)','repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 2px,transparent 2px 7px)','auto'],['Effects','Particles','Overlay · data','none','radial-gradient(circle,#9D91F7 1.4px,transparent 2px)','14px 12px'],['Effects','Rain','Weather overlay','brightness(.8) saturate(.8)','repeating-linear-gradient(105deg,transparent 0 7px,rgba(200,220,255,.6) 7px 8px)','auto'],['Effects','Snow','Weather overlay','brightness(1.05)','radial-gradient(circle,#fff 1.3px,transparent 1.9px)','11px 13px'],['Effects','Smoke','Overlay','grayscale(.4)','linear-gradient(0deg,rgba(210,214,222,.8),rgba(210,214,222,.25) 55%,transparent 85%)','auto'],['Effects','Lighting','Spot + rim','brightness(.8)','radial-gradient(circle at 45% 32%,rgba(255,244,214,.7),transparent 42%)','auto'],['Effects','Color correction','Curves, LUT','saturate(1.7) contrast(1.1)','none','auto'],['Effects','Vintage','Film look','sepia(1) contrast(.9)','radial-gradient(circle,transparent 45%,rgba(0,0,0,.5))','auto'],['Effects','Cinematic','Teal & orange','contrast(1.25) saturate(.85)','linear-gradient(180deg,#000 0 12%,transparent 12% 88%,#000 88%),linear-gradient(90deg,rgba(54,207,192,.2),rgba(245,165,36,.2))','auto'],['Effects','Animated overlays','Light leaks','none','linear-gradient(110deg,transparent 30%,rgba(245,165,36,.55) 50%,transparent 70%)','auto'],
+['Transitions','Fade','0.5s','','tFadeB'],['Transitions','Dissolve','0.8s','','tDisB'],['Transitions','Slide','0.6s','','tSlideB'],['Transitions','Zoom','0.7s','','tZoomB'],['Transitions','Wipe','0.6s','','tWipeB'],['Transitions','Push','0.6s','tPushA','tPushB'],['Transitions','Spin','0.8s','','tSpinB'],['Transitions','Camera transition','Whip pan · 0.4s','tCamA','tCamB']]
+.map((e,i)=>e[0]==='Effects'?{id:'e'+i,kind:'effect',cat:e[0],n:e[1],set:e[2],filter:e[3],ov:e[4],ovs:e[5]}:{id:'e'+i,kind:'effect',cat:e[0],n:e[1],set:e[2],trA:e[3],trB:e[4]});
+const ECATS=['All','Favorites','Effects','Transitions'];
+const TPL0=[['Educational videos','Explainer · 3 key ideas','1:00','16:9',5,'2 characters, 1 background','Learn','#4F7BD8','#FBFCFE','#3B2F9E'],['Animated stories','Folk tale · ៣ ឈុត','3:00','16:9',8,'3 characters, 4 backgrounds','និទាន','#B8572E','#F2C48D','#5B2A14'],['Software tutorials','Screen + presenter','2:30','16:9',6,'Screen recording, 1 character','Code','#2B3445','#1F2533','#7FE3D8'],['YouTube introductions','Channel intro sting','0:08','16:9',1,'Logo','INTRO','#6C5CE7','#ECE9FF','#3B2F9E'],['Product demonstrations','Feature walkthrough','1:30','16:9',5,'Product images','NEW','#36CFC0','#173B38','#B8F0E8'],['Social media videos','Shorts hook','0:15','9:16',2,'1 character','3 tips','#EF5DA8','#2A2550','#F5A524'],['Social media videos','Feed post · carousel','0:20','4:5',3,'1 character, logo','Swipe','#5AA9E6','#E8F3FF','#1D2129'],['Marketing videos','Offer announcement','0:30','1:1',3,'Logo, product','-20%','#E3934B','#FFF4E5','#8C4A2F'],['Character conversations','Two-character talk','1:00','16:9',5,'2 characters','Why?','#3FB97A','#FFFFFF','#1D2129'],['Animated infographics','Stats in motion','0:45','16:9',4,'Data (CSV)','72%','#5AA9E6','#0E2A47','#9DD3FF'],['Language learning videos','Vocabulary lesson','2:00','16:9',6,'1 teacher, flashcards','안녕','#E07A5F','#245B4A','#FFFFFF']]
+.map((t,i)=>({id:'t'+i,kind:'template',cat:t[0],n:t[1],dur:t[2],ar:t[3],scenes:t[4],req:t[5],word:t[6],c:t[7],board:t[8],ink:t[9],custom:false,from:''}));
+const TCATS=['All templates','Favorites','My templates','Educational videos','Animated stories','Software tutorials','YouTube introductions','Product demonstrations','Social media videos','Marketing videos','Character conversations','Animated infographics','Language learning videos'];
+const TL={'16:9':{ar:'16/9',w:'100%',h:'auto',bL:28,bT:16,bW:44,bH:44,fs:13,fW:8,fH:48},'9:16':{ar:'9/16',w:'auto',h:'100%',bL:12,bT:12,bW:76,bH:30,fs:10,fW:16,fH:40},'1:1':{ar:'1/1',w:'auto',h:'100%',bL:18,bT:14,bW:64,bH:40,fs:12,fW:12,fH:44},'4:5':{ar:'4/5',w:'auto',h:'100%',bL:14,bT:12,bW:72,bH:36,fs:11,fW:13,fH:42}};
+const DIRT={Left:'scaleX(-1)',Right:'none',Toward:'scale(1.15)',Away:'scale(.8)'};
+const PATHS=['In place','Left → right','Arc','Custom (simulated)'];
+const PATHINFO={'In place':'Start (0, 0) → End (0, 0): moves on the spot.','Left → right':'Start (−420, 0) → End (420, 0) px on the 1920 × 1080 canvas.','Arc':'Start (−420, 0) → peak (0, −120) → End (420, 0) px.','Custom (simulated)':'Custom path drawing is simulated here and previews as the arc. Draw real paths on the editor canvas.'};
+function extOf(a){const m=/\.([a-z0-9]+)$/i.exec(a.n);if(m)return m[1].toLowerCase();if(a.cat==='Objects')return /diagram/i.test(a.n)?'svg':'png';if(a.cat==='Characters')return 'png';if(a.cat==='Backgrounds')return 'jpg';if(a.cat==='Fonts')return 'ttf';if(a.cat==='SVG graphics')return 'svg';return '';}
+function fmtSize(b){b=b||0;return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
+function catOfFile(f){const name=String(f.name||'');const ext=(/\.([a-z0-9]+)$/i.exec(name)||['',''])[1].toLowerCase();const t=String(f.type||'');
+if(t==='image/svg+xml'||ext==='svg')return 'SVG graphics';if(t.indexOf('image/')===0||['png','jpg','jpeg','webp','gif'].includes(ext))return 'Images';if(t.indexOf('video/')===0||['mp4','mov','webm','mkv'].includes(ext))return 'Videos';
+if(t.indexOf('audio/')===0||['wav','mp3','ogg','m4a','flac'].includes(ext))return /voice|line|vo[_-]|rec/i.test(name)?'Voice recordings':(f.size||0)<1048576?'Sound effects':'Music';
+if(t.indexOf('font/')===0||['ttf','otf','woff','woff2'].includes(ext))return 'Fonts';return null;}
+function famOf(cat){return cat==='Videos'?'video':AUD.includes(cat)?'audio':cat==='Fonts'?'font':cat?'image':'';}
+function locOf(a){const dir=a.cat.toLowerCase().replace(/ /g,'-');return a.folder==='Kafka project'?'D:\\MotionStudio\\Projects\\How Apache Kafka Works\\assets\\'+dir:'D:\\MotionStudio\\Library\\'+a.folder;}
+function wave(n){return Array.from({length:28},(_,k)=>Math.round(20+Math.abs(Math.sin(k*1.3+n.length))*75));}
+function scene(k,figs,filter,ov,ovs){return Object.assign({diag:false,racks:false},SCN[k],{figs:figs||[],filter:filter||'none',ov:ov||'none',ovs:ovs||'auto'});}
+function figure(name,an){const f=FIG[name]||FIG.Alex;return {skin:f.skin,shirt:f.shirt,hr:f.hr,anim:an.anim||'none',arm:an.arm||'none',head:an.head||'none',travel:an.travel||'none',dirT:an.dirT||'none'};}
+function mDef(m){return {speed:1,dur:m.dur,loops:m.loop?10:1,blend:.2,dir:'Right',path:'In place'};}
+function manim(m,cfg,inf,play){const d=Math.max(.05,cfg.dur/cfg.speed);const D=+d.toFixed(2);const infinite=inf||cfg.loops>=10;const ps=play===false?' paused':'';
+const it=n=>infinite?'infinite':String(+(cfg.loops*n).toFixed(2));const armD=(m.cat==='Waving'||m.cat==='Dancing')?+(d/3).toFixed(2):D;
+const pk=cfg.path==='Left → right'?'travelLR':cfg.path==='In place'?'':'travelArc';const total=+(d*(infinite?3:cfg.loops)).toFixed(2);
+return {anim:m.kf==='none'?'none':m.kf+' '+D+'s '+m.ease+' '+it(1)+' both'+ps,arm:m.arm?m.arm+' '+armD+'s ease-in-out '+it(D/armD)+' both'+ps:'none',head:m.head?m.head+' '+D+'s ease-in-out '+it(1)+' both'+ps:'none',travel:pk&&!inf?pk+' '+total+'s linear '+(infinite?'infinite':'1')+' both'+ps:'none'};}
+function metaLine(x){if(x.kind==='asset')return x.dims+' · '+x.size+(x.used?'':' · Not used yet');if(x.kind==='motion')return x.cat+' · '+x.compat;if(x.kind==='effect')return x.cat+' · '+x.set;return x.cat+' · '+x.scenes+' scenes'+(x.custom?' · custom':'');}
+function badgeOf(x){if(x.kind==='template')return x.dur+' · '+x.ar;if(x.kind==='motion')return x.dur.toFixed(1)+'s';if(x.kind==='effect')return x.cat==='Effects'?'FX':x.set.replace(/^.*· /,'');if(x.imported)return 'New';const d=x.dims.match(/\d+:\d+/);if(d)return d[0];if(x.cat==='Characters')return x.dims.split(' · ')[0];return x.ext?x.ext.toUpperCase():x.cat.split(' ')[0];}
+function tplDraw(t,big){const L=TL[t.ar]||TL['16:9'];return Object.assign({},L,{bg:t.board,floor:t.c+'55',ink:t.ink,word:t.word,c:t.c,fs:big?L.fs+4:L.fs});}
+function thumb(x,big){const t={src:null,scn:null,fig:null,mfig:null,glyph:false,ic:'',c:'#8B7CF6',wave:null,tpl:null,font:null,trx:null,chk:'',bgc:'#20242C',ar:'4/3',alpha:false};
+if(x.kind==='asset'){const c=CATC[x.cat]||'#2FB5A6';t.c=c;t.alpha=!!x.alpha;t.chk=x.alpha?'chk':'';t.bgc=x.alpha?'':c+'22';
+if(x.src)t.src=x.src;else if(SCN[x.look])t.scn=scene(x.look);else if(FIG[x.look]){t.fig=figure(x.look,{});t.mfig=t.fig;}
+else if(x.cat==='Fonts')t.font={fam:FONTFAM[x.n]||'Inter,system-ui,sans-serif',sample:FONTSAMPLE[x.n]||'Aa Bb 123',size:big?'30px':'20px'};
+else if(AUD.includes(x.cat))t.wave=wave(x.n);else{t.glyph=true;t.ic=NAMEIC[x.n]||CATIC[x.cat]||IC.img;}}
+else if(x.kind==='motion'){t.fig=figure('Alex',manim(x,mDef(x),true));}
+else if(x.kind==='effect'){t.bgc='#2A3042';if(x.cat==='Effects')t.scn=scene('office',DUO,x.filter,x.ov,x.ovs);else t.trx={a:x.trA?x.trA+' 2.4s ease-in-out -1s infinite':'none',b:x.trB+' 2.4s ease-in-out -1s infinite'};}
+else{t.ar='16/9';t.bgc='#14171D';t.tpl=tplDraw(x,big);}
+return t;}
+class Component extends DCLogic {
+constructor(p){super(p);this.seq=0;this.tabEls={};this.reduce=false;try{this.reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
+const fav={};['Modern office','Walk cycle','Glow','Dissolve','Two-character talk'].forEach(n=>{[ASSET0,MOT,EFX,TPL0].forEach(list=>list.forEach(x=>{if(x.n===n)fav[x.id]=1;}));});
+this.state={tab:'assets',cat:0,folder:null,q:'',sel:null,multi:{},fav,tag:null,assets:ASSET0,myTpl:[],dz:false,menu:null,toast:null,toastUndo:false,mcBy:{},mcPlay:!this.reduce,mcOff:false,renaming:null,renameVal:''};}
+componentWillUnmount(){clearTimeout(this.t);clearTimeout(this.rp);}
+toast(m,undo){clearTimeout(this.t);this.undoFn=undo||null;this.setState({toast:m,toastUndo:!!undo});this.t=setTimeout(()=>this.setState({toast:null}),undo?6500:3500);}
+undo(){const f=this.undoFn;this.undoFn=null;clearTimeout(this.t);this.setState({toast:null});if(f)f();}
+findA(id){return this.state.assets.find(a=>a.id===id);}
+goTab(id){this.setState({tab:id,cat:0,folder:null,tag:null,sel:null,q:'',multi:{},renaming:null,menu:null});}
+tgFav(id){this.setState({fav:Object.assign({},this.state.fav,{[id]:!this.state.fav[id]})});}
+importFiles(list){const f=Array.from(list||[]);if(!f.length)return;const s=this.state;const ok=[],bad=[];const folder=s.folder||'Kafka project';
+f.forEach((x,i)=>{const name=String(x.name||('file'+i));const cat=catOfFile(x);if(!cat){bad.push(name);return;}const ext=(/\.([a-z0-9]+)$/i.exec(name)||['',''])[1].toLowerCase();const isImg=cat==='Images'||cat==='SVG graphics';
+const kindLbl={Images:'image','SVG graphics':'vector',Videos:'video',Music:'audio','Sound effects':'audio','Voice recordings':'audio',Fonts:'font'}[cat];
+ok.push({id:'u'+(++this.seq),kind:'asset',cat,n:name,dims:(ext?ext.toUpperCase()+' ':'')+kindLbl+' · imported just now',size:fmtSize(x.size),tag:'imported',folder,used:'',alpha:false,look:'',recent:true,src:isImg?URL.createObjectURL(x):null,imported:true,ext,proj:false});});
+if(!ok.length){this.setState({dz:false});this.toast('Skipped '+bad.join(', ')+': unsupported file type');return;}
+const byCat={};ok.forEach(a=>{byCat[a.cat]=(byCat[a.cat]||0)+1;});const before=s.assets;const ids=ok.map(a=>a.id);
+this.setState({assets:ok.concat(s.assets),cat:0,folder:null,tag:null,q:'',dz:false,sel:ok[0].id,multi:{},renaming:null});
+this.toast('Imported '+ok.length+' file'+(ok.length>1?'s':'')+' into '+folder+': '+Object.keys(byCat).map(k=>byCat[k]+' '+k.toLowerCase()).join(', ')+(bad.length?' · skipped '+bad.length+' unsupported':''),()=>this.setState({assets:before.filter(a=>!ids.includes(a.id)),sel:null}));}
+delAssets(ids){const s=this.state;const del=s.assets.filter(a=>ids.includes(a.id));if(!del.length)return;const used=del.filter(a=>a.used).length;const before=s.assets,bSel=s.sel;
+this.setState({assets:s.assets.filter(a=>!ids.includes(a.id)),sel:ids.includes(s.sel)?null:s.sel,multi:{},renaming:null,menu:null});
+this.toast((del.length===1?'Deleted “'+del[0].n+'”':'Deleted '+del.length+' assets')+(used?' · '+(used===1&&del.length===1?'it was':used+' were')+' in use; scenes will show a missing-file placeholder':''),()=>this.setState({assets:before,sel:bSel}));}
+dupAsset(id){const s=this.state;const i=s.assets.findIndex(a=>a.id===id);if(i<0)return;const a=s.assets[i];const m=/^(.*?)(\.[a-z0-9]+)$/i.exec(a.n);const names=s.assets.map(x=>x.n);let n=m?m[1]+' copy'+m[2]:a.n+' copy';let k=2;while(names.includes(n)){n=m?m[1]+' copy '+k+m[2]:a.n+' copy '+k;k++;}
+const c=Object.assign({},a,{id:'d'+(++this.seq),n,used:'',proj:false,recent:true});const next=s.assets.slice();next.splice(i+1,0,c);const before=s.assets;
+this.setState({assets:next,sel:c.id,multi:{},renaming:null,menu:null});this.toast('Duplicated as “'+n+'”',()=>this.setState({assets:before,sel:id}));}
+startRename(id){const a=this.findA(id);if(!a)return;this.focusRename=true;this.setState({sel:id,renaming:id,renameVal:a.n,menu:null});}
+commitRename(){const s=this.state;if(!s.renaming)return;const a=this.findA(s.renaming);const v=String(s.renameVal||'').trim();if(!a){this.setState({renaming:null});return;}
+if(!v){this.setState({renaming:null});this.toast('A name can’t be empty; kept “'+a.n+'”');return;}if(v===a.n){this.setState({renaming:null});return;}
+const before=s.assets;this.setState({assets:s.assets.map(x=>x.id===a.id?Object.assign({},x,{n:v}):x),renaming:null});this.toast('Renamed “'+a.n+'” to “'+v+'”',()=>this.setState({assets:before}));}
+startReplace(id){this.repId=id;this.setState({menu:null});if(this.repEl&&this.repEl.click)this.repEl.click();}
+repFile(e){const f=e&&e.target&&e.target.files&&e.target.files[0];const id=this.repId;if(!f||!id)return;const a=this.findA(id);if(!a)return;
+const fam=famOf(catOfFile(f)),want=famOf(a.cat);if(fam!==want){this.toast('“'+f.name+'” is not a '+want+' file; pick a '+want+' file to replace “'+a.n+'”');try{e.target.value='';}catch(er){}return;}
+const ext=(/\.([a-z0-9]+)$/i.exec(f.name)||['',''])[1].toLowerCase();const size=fmtSize(f.size);const isImg=String(f.type||'').indexOf('image/')===0||['png','jpg','jpeg','svg','webp'].includes(ext);const before=this.state.assets;
+this.setState({assets:this.state.assets.map(x=>x.id===id?Object.assign({},x,{n:f.name,size,ext,dims:(ext?ext.toUpperCase()+' · ':'')+'replaced just now',src:isImg?URL.createObjectURL(f):null}):x),sel:id});
+try{e.target.value='';}catch(er){}
+this.toast('Replaced “'+a.n+'” with '+f.name+' ('+size+')'+(a.used?' · every use now points to the new file':''),()=>this.setState({assets:before}));}
+moveTo(ids,folder){const s=this.state;const mv=s.assets.filter(a=>ids.includes(a.id)&&a.folder!==folder);if(!mv.length){this.toast('Already in '+folder);return;}const before=s.assets;
+this.setState({assets:s.assets.map(a=>ids.includes(a.id)?Object.assign({},a,{folder}):a)});this.toast((mv.length===1?'Moved “'+mv[0].n+'”':'Moved '+mv.length+' assets')+' to '+folder,()=>this.setState({assets:before}));}
+addToProject(id){const a=this.findA(id);if(!a||a.proj)return;const before=this.state.assets;this.setState({assets:this.state.assets.map(x=>x.id===id?Object.assign({},x,{proj:true,used:x.used||'How Apache Kafka Works (not placed in a scene yet)'}):x)});
+this.toast('Added “'+a.n+'” to How Apache Kafka Works (simulated: the editor’s asset panel is not linked in this prototype)',()=>this.setState({assets:before}));}
+focusFolder(id){this.setState({sel:id,menu:null,renaming:null});clearTimeout(this.ff);this.ff=setTimeout(()=>{if(this.folderEl&&this.folderEl.focus)this.folderEl.focus();},40);}
+openTpl(name){const t=TPL0.find(x=>x.n===name);this.setState({tab:'templates',cat:0,folder:null,tag:null,q:'',multi:{},renaming:null,menu:null,sel:t?t.id:null});}
+saveCustom(t){const s=this.state;const names=s.myTpl.map(x=>x.n);let n=t.n+' (custom)';let k=2;while(names.includes(n)){n=t.n+' (custom '+k+')';k++;}
+const c=Object.assign({},t,{id:'c'+(++this.seq),n,custom:true,from:t.custom?t.from:t.n});const before=s.myTpl;this.setState({myTpl:before.concat(c),menu:null});
+this.toast('Saved “'+n+'” to My templates ('+(before.length+1)+')',()=>this.setState({myTpl:before}));}
+saveProj(){const s=this.state;const base={kind:'template',cat:'Educational videos',dur:'1:00',ar:'16:9',scenes:5,req:'Alex, Mia · 3 office backgrounds · 11 dialogue lines',word:'Kafka',c:'#4F7BD8',board:'#FBFCFE',ink:'#3B2F9E'};
+const names=s.myTpl.map(x=>x.n);let n='How Apache Kafka Works';let k=2;while(names.includes(n)){n='How Apache Kafka Works '+k;k++;}
+const c=Object.assign(base,{id:'c'+(++this.seq),n,custom:true,from:'Project “How Apache Kafka Works”'});const before=s.myTpl;
+this.setState({myTpl:before.concat(c),tab:'templates',cat:TCATS.indexOf('My templates'),folder:null,q:'',sel:c.id,menu:null});this.toast('Saved this project as the template “'+n+'”',()=>this.setState({myTpl:before,sel:null}));}
+delTpl(id){const s=this.state;const t=s.myTpl.find(x=>x.id===id);if(!t)return;const before=s.myTpl;this.setState({myTpl:before.filter(x=>x.id!==id),sel:s.sel===id?null:s.sel,menu:null});this.toast('Deleted the custom template “'+t.n+'”',()=>this.setState({myTpl:before,sel:id}));}
+replay(){clearTimeout(this.rp);this.setState({mcOff:true});this.rp=setTimeout(()=>this.setState({mcOff:false,mcPlay:true}),40);}
+mcView(m){const s=this.state;const cfg=m?Object.assign(mDef(m),s.mcBy[m.id]||{}):{speed:1,dur:1,loops:1,blend:.2,dir:'Right',path:'In place'};
+const set=p=>{if(m)this.setState({mcBy:Object.assign({},s.mcBy,{[m.id]:Object.assign({},s.mcBy[m.id]||{},p)})});};
+const an=m&&!s.mcOff?manim(m,cfg,false,s.mcPlay):{anim:'none',arm:'none',head:'none',travel:'none'};const def=m?mDef(m):cfg;
+return {speed:cfg.speed,dur:cfg.dur,loops:cfg.loops,loopsLabel:cfg.loops>=10?'∞':cfg.loops+'×',blend:cfg.blend,cycle:(cfg.dur/cfg.speed).toFixed(2),anim:an.anim,arm:an.arm,head:an.head,travel:an.travel,dirT:DIRT[cfg.dir]||'none',
+setSpeed:e=>set({speed:+e.target.value||1}),setDur:e=>set({dur:+e.target.value||def.dur}),setLoops:e=>set({loops:+e.target.value||1}),setBlend:e=>set({blend:+e.target.value||0}),
+dirs:['Left','Right','Toward','Away'].map(n=>({n,on:cfg.dir===n,bg:cfg.dir===n?'#3A3270':'#252A34',pick:()=>set({dir:n})})),
+paths:PATHS.map(n=>({n,on:cfg.path===n,bg:cfg.path===n?'#3A3270':'#252A34',pick:()=>{set({path:n});this.replay();}})),pathInfo:PATHINFO[cfg.path]||'',
+isDefault:Object.keys(def).every(k=>def[k]===cfg[k]),reset:()=>{if(!m)return;const b=Object.assign({},s.mcBy);delete b[m.id];this.setState({mcBy:b});this.replay();},
+playing:!!s.mcPlay,playLbl:s.mcPlay?'Pause preview':'Play preview',playIc:s.mcPlay?IC.pause:IC.play,tgPlay:()=>this.setState({mcPlay:!s.mcPlay,mcOff:false}),replay:()=>this.replay()};}
+openMenu(e,x){if(e){e.preventDefault();e.stopPropagation();}let cx=e?e.clientX:0,cy=e?e.clientY:0;if(!cx&&!cy&&e&&e.currentTarget&&e.currentTarget.getBoundingClientRect){const r=e.currentTarget.getBoundingClientRect();cx=r.left+24;cy=r.top+24;}
+const isFav=!!this.state.fav[x.id];const fv={n:isFav?'Remove favorite':'Add favorite',act:()=>this.tgFav(x.id)};let items;
+if(x.kind==='asset'){const prep=x.cat==='Characters'||x.ext==='png';items=[{n:x.proj?'Already in project':'Add to project',act:()=>this.addToProject(x.id)}].concat(prep?[{n:'Prepare in Character Studio',href:'Characters.dc.html'}]:[],x.cat==='Templates'?[{n:'Open in Templates tab',act:()=>this.openTpl(x.n)}]:[],[{n:'Replace…',act:()=>this.startReplace(x.id)},{n:'Rename',k:'F2',act:()=>this.startRename(x.id)},{n:'Duplicate',k:'Ctrl+D',act:()=>this.dupAsset(x.id)},{n:'Move to folder…',act:()=>this.focusFolder(x.id)},{n:'Show in folder',act:()=>this.toast('Would open '+locOf(x)+' in File Explorer (simulated)')},fv,{n:'Delete',k:'Del',c:'#FF9EA2',act:()=>this.delAssets([x.id])}]);}
+else{const L={motion:['Apply in editor to selected layer','Main.dc.html'],effect:['Add to selected clip in editor','Main.dc.html'],template:['Start a project from this template','Home.dc.html']}[x.kind];items=[{n:L[0],href:L[1]},{n:'Preview',act:()=>this.setState({sel:x.id})},fv];
+if(x.kind==='template')items.push(x.custom?{n:'Delete',k:'Del',c:'#FF9EA2',act:()=>this.delTpl(x.id)}:{n:'Save as custom template',act:()=>this.saveCustom(x)});}
+this.focusMenu=true;const W=(typeof window!=='undefined'&&window.innerWidth)||1440,H=(typeof window!=='undefined'&&window.innerHeight)||900;
+this.setState({sel:x.id,renaming:null,menu:{x:Math.max(4,Math.min(cx,W-236)),y:Math.max(4,Math.min(cy,H-items.length*30-16)),items:items.map(it=>({n:it.n,k:it.k||'',c:it.c||'#E6E9EE',href:it.href||null,act:it.act?(ev=>{if(ev&&ev.stopPropagation)ev.stopPropagation();this.setState({menu:null});it.act();}):null}))}});}
+renderVals(){const s=this.state;const q=s.q.trim().toLowerCase();const fav=id=>!!s.fav[id];
+const tplAll=TPL0.concat(s.myTpl);
+const TABS=[['assets','Asset Library',s.assets.length],['motion','Motion Library',MOT.length],['effects','Effects & Transitions',EFX.length],['templates','Templates',tplAll.length]];
+const tabs=TABS.map(([id,n,k])=>({id,n,k:String(k),on:s.tab===id,ti:s.tab===id?'0':'-1',fg:s.tab===id?'#F1F3F5':'#8B93A1',line:s.tab===id?'#7C6CF2':'transparent',pick:()=>this.goTab(id),ref:el=>{this.tabEls[id]=el;}}));
+const CATS={assets:ACATS,motion:MCATS,effects:ECATS,templates:TCATS}[s.tab];const catName=CATS[s.cat]||CATS[0];
+const PRED={assets:(a,cn)=>cn==='All assets'||(cn==='Recently used'&&a.recent)||(cn==='Favorites'&&fav(a.id))||a.cat===cn,motion:(m,cn)=>cn==='All motions'||(cn==='Favorites'&&fav(m.id))||m.cat===cn,effects:(e,cn)=>cn==='All'||(cn==='Favorites'&&fav(e.id))||e.cat===cn,templates:(t,cn)=>cn==='All templates'||(cn==='Favorites'&&fav(t.id))||(cn==='My templates'&&t.custom)||t.cat===cn};
+const pred=PRED[s.tab];const src={assets:s.assets,motion:MOT,effects:EFX,templates:tplAll}[s.tab];
+const cats=CATS.map((n,i)=>{const on=s.cat===i&&!s.folder;return {n,k:String(src.filter(x=>pred(x,n)).length),on,bg:on?'#252A34':'transparent',fg:on?'#F1F3F5':'#A0A7B4',pick:()=>this.setState({cat:i,folder:null,sel:null,multi:{},renaming:null})};});
+const folders=FOLDERS.map(n=>{const on=s.folder===n;return {n,k:String(s.assets.filter(a=>a.folder===n).length),on,bg:on?'#252A34':'transparent',fg:on?'#F1F3F5':'#A0A7B4',pick:()=>this.setState({folder:on?null:n,cat:0,sel:null,multi:{},renaming:null})};});
+let raw=s.tab==='assets'&&s.folder?s.assets.filter(a=>a.folder===s.folder):src.filter(x=>pred(x,catName));
+if(s.tab==='assets'&&s.tag)raw=raw.filter(a=>a.tag===s.tag);
+raw=raw.filter(x=>!q||x.n.toLowerCase().includes(q)||metaLine(x).toLowerCase().includes(q));
+const items=raw.map(x=>{const on=s.sel===x.id;const isFav=fav(x.id);const multi=!!s.multi[x.id];const th=thumb(x,false);
+return Object.assign({},th,{id:x.id,n:x.n,m:metaLine(x),on,cls:on?'on':'',multi,canMulti:x.kind==='asset',mMark:multi?'✓':'',mBg:multi?'#6C5CE7':'rgba(17,19,24,.8)',mBd:multi?'#6C5CE7':'#8B93A1',
+bd:on?'#6C5CE7':multi?'#4A3FA6':'#262B35',isFav,favLbl:isFav?'Remove “'+x.n+'” from favorites':'Add “'+x.n+'” to favorites',starC:isFav?'#F5A524':'#A0A7B4',starF:isFav?'#F5A524':'none',
+badge:badgeOf(x),loop:x.kind==='motion'&&x.loop,warn:x.kind==='asset'?(CARDWARN[x.n]||''):'',
+sel:e=>{if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&x.kind==='asset')this.setState({multi:Object.assign({},s.multi,{[x.id]:!s.multi[x.id]}),sel:x.id,renaming:null});else this.setState({sel:x.id,multi:{},renaming:null,mcOff:false});},
+tgMulti:e=>{if(e&&e.stopPropagation)e.stopPropagation();this.setState({multi:Object.assign({},s.multi,{[x.id]:!s.multi[x.id]})});},
+fav:e=>{if(e&&e.stopPropagation)e.stopPropagation();this.tgFav(x.id);},
+drag:e=>{if(e&&e.dataTransfer)e.dataTransfer.setData('text/plain',x.n);},
+ctx:e=>this.openMenu(e,x)});});
+const c=raw.find(x=>x.id===s.sel);let cur=null;const mc=this.mcView(c&&c.kind==='motion'?c:null);
+if(c){const big=thumb(c,true);const bc=(cls,danger)=>cls==='pri'?'#fff':danger?'#FF9EA2':'#E6E9EE';
+cur=Object.assign({},big,{id:c.id,n:c.n,isAsset:c.kind==='asset',isMotion:c.kind==='motion',warn:'',meta:[],links:[],btns:[],hint:'',folder:c.folder||'',renaming:s.renaming===c.id,notRenaming:s.renaming!==c.id,renameVal:s.renameVal,
+setRename:e=>this.setState({renameVal:e.target.value}),renameKey:e=>{if(e.key==='Enter'){e.preventDefault();this.commitRename();}else if(e.key==='Escape'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();this.setState({renaming:null});}},renameBlur:()=>this.commitRename(),
+renameRef:el=>{if(el&&this.focusRename){this.focusRename=false;el.focus();if(el.select)el.select();}},setFolder:e=>{if(FOLDERS.includes(e.target.value))this.moveTo([c.id],e.target.value);}});
+if(c.kind==='asset'){const loc=locOf(c);const prep=c.cat==='Characters'||c.ext==='png';const isChar=c.cat==='Characters';
+cur.meta=[['Type',c.cat+(c.ext?' · '+c.ext.toUpperCase():'')],['Details',c.dims],['File size',c.size],['Background',c.alpha?'Transparent (alpha)':c.imported?'Not analysed yet':'Opaque'],['Tags','#'+c.tag],['Used in',c.used||'Not used yet'],['Location',loc]].map(([k,v])=>({k,v}));
+cur.warn=WARN[c.n]||'';
+cur.links=prep?[{href:'Characters.dc.html',n:'Prepare in Character Studio',cls:isChar?'pri':'',title:'Cut out, rig and voice it in Character Studio'}]:[];
+cur.btns=[{n:c.proj?'✓ In project':'Add to project',act:()=>this.addToProject(c.id),dis:!!c.proj,cls:isChar?'':'pri'}].concat(c.cat==='Templates'?[{n:'Open in Templates tab',act:()=>this.openTpl(c.n),dis:false,cls:''}]:[],[{n:'Replace…',act:()=>this.startReplace(c.id),dis:false,cls:''},{n:'Rename',act:()=>this.startRename(c.id),dis:false,cls:''},{n:'Duplicate',act:()=>this.dupAsset(c.id),dis:false,cls:''},{n:'Show in folder',act:()=>this.toast('Would open '+loc+' in File Explorer (simulated)'),dis:false,cls:''},{n:'Delete',act:()=>this.delAssets([c.id]),dis:false,cls:'',danger:true}]).map(b=>Object.assign(b,{c:bc(b.cls,b.danger)}));
+cur.hint=(c.used?'Replace keeps every use and swaps the file. ':'')+'Delete can be undone from the notice for a few seconds. Shortcuts: F2 rename · Ctrl+D duplicate · Del delete.';}
+else if(c.kind==='motion'){cur.mfig=figure('Alex',{anim:mc.anim,arm:mc.arm,head:mc.head,travel:mc.travel,dirT:mc.dirT});
+cur.meta=[['Category',c.cat],['Cycle length',mc.cycle+' s'+(c.n==='Talk (VO-driven)'?' (follows the voiceover)':'')],['Loop',c.loop?'Loopable':'Plays once by default'],['Works with',c.compat],['Blending',mc.blend+' s in/out']].map(([k,v])=>({k,v}));
+cur.links=[{href:'Main.dc.html',n:'Apply in editor to selected layer',cls:'pri',title:'Opens the timeline editor'}];
+cur.hint='Opens the editor: select a character layer there and apply this preset. The settings above are not carried across screens in this prototype.';}
+else if(c.kind==='effect'){const fx=c.cat==='Effects';
+cur.meta=[['Type',fx?'Effect':'Transition'],['Settings',c.set],['Default length',fx?'Clip length':c.set.replace(/^.*· /,'')],['GPU','Accelerated']].map(([k,v])=>({k,v}));
+cur.links=[{href:'Main.dc.html',n:'Add to selected clip in editor',cls:'pri',title:'Opens the timeline editor'}];
+cur.hint=fx?'Opens the editor: select a clip there and add “'+c.n+'” from the Inspector’s Effects section. Selections aren’t carried across screens in this prototype.':'Opens the editor: select a clip there and choose “'+c.n+'” as its transition in. Selections aren’t carried across screens in this prototype.';}
+else{cur.meta=[['Category',c.cat],['Duration',c.dur],['Aspect ratio',c.ar],['Scenes',String(c.scenes)],['Required assets',c.req]].concat(c.custom?[['Saved from',c.from]]:[]).map(([k,v])=>({k,v}));
+cur.links=[{href:'Home.dc.html',n:'Start a project from this template',cls:'pri',title:'Opens Home, where New project › From template lists the built-in templates'}];
+cur.btns=(c.custom?[{n:'Delete',act:()=>this.delTpl(c.id),dis:false,cls:'',danger:true}]:[{n:'Save as custom template',act:()=>this.saveCustom(c),dis:false,cls:''}]).map(b=>Object.assign(b,{c:bc(b.cls,b.danger)}));
+cur.hint=c.custom?'Custom templates are kept on this screen only in the prototype. Home’s New project dialog lists the built-in template “'+c.from+'”.':'Opens Home: choose New project › From template and pick “'+c.n+'”. The choice can’t be carried across screens in this prototype.';}}
+const mIds=Object.keys(s.multi).filter(i=>s.multi[i]&&s.assets.some(a=>a.id===i));
+const bulk=s.tab==='assets'&&mIds.length?{n:mIds.length,fav:()=>{const f=Object.assign({},s.fav);mIds.forEach(i=>{f[i]=1;});this.setState({fav:f});this.toast('Added '+mIds.length+' asset'+(mIds.length>1?'s':'')+' to favorites');},
+move:e=>{const v=e&&e.target&&e.target.value;if(FOLDERS.includes(v))this.moveTo(mIds,v);},del:()=>this.delAssets(mIds),clear:()=>this.setState({multi:{}}),selAll:()=>{const m={};items.forEach(x=>{m[x.id]=1;});this.setState({multi:m});}}:null;
+let emptyMsg='',emptyClear=false,emptySave=false;
+if(!items.length){if(q||s.tag){emptyMsg='Nothing matches'+(q?' “'+s.q.trim()+'”':'')+(s.tag?' with #'+s.tag:'')+(s.folder?' in '+s.folder:' in '+catName)+'.';emptyClear=true;}
+else if(s.tab==='assets')emptyMsg=s.folder?'The “'+s.folder+'” folder is empty. Import files here or use Move to folder on an asset.':catName==='Favorites'?'No favorite assets yet. Star an asset to pin it here.':'No '+catName.toLowerCase()+' yet. Drop files above or use Browse.';
+else if(s.tab==='templates'){if(catName==='My templates'){emptyMsg='No custom templates yet. Select a template and choose “Save as custom template”, or save this project as a template.';emptySave=true;}else emptyMsg=catName==='Favorites'?'No favorite templates yet. Star a template to pin it here.':'No templates in this category yet.';}
+else emptyMsg=catName==='Favorites'?'No favorite presets yet. Star a preset to pin it here.':'No presets in this category.';}
+const tagSet=[];['kafka','office','tech','education','khmer','korean','marketing','transition','imported'].forEach(t=>{if(s.assets.some(a=>a.tag===t))tagSet.push(t);});
+const sb=e=>{if(e&&e.stopPropagation)e.stopPropagation();};
+return {tabs,tab:s.tab,tabName:TABS.find(t=>t[0]===s.tab)[1],q:s.q,setQ:e=>this.setState({q:e.target.value}),cats,folders,isAssets:s.tab==='assets',isTemplates:s.tab==='templates',catName,listTitle:s.folder?'Folder · '+s.folder:catName,count:items.length,items,minW:s.tab==='templates'?240:s.tab==='motion'?170:160,gridCls:mIds.length?'multi':'',
+tags:tagSet.map(n=>({n,on:s.tag===n,bg:s.tag===n?'#2E2A55':'transparent',fg:s.tag===n?'#E0DCFF':'#A0A7B4',bd:s.tag===n?'#6C5CE7':'#303641',pick:()=>this.setState({tag:s.tag===n?null:n})})),
+bulk,emptyMsg,emptyClear,emptySave,clearSearch:()=>this.setState({q:'',tag:null}),saveProj:()=>this.saveProj(),
+dzC:s.dz?'#9D91F7':'#363C48',dzBg:s.dz?'#24213F':'#171A21',dragOver:e=>{e.preventDefault();if(!s.dz)this.setState({dz:true});},dragLeave:()=>this.setState({dz:false}),dropFiles:e=>{e.preventDefault();this.importFiles(e.dataTransfer&&e.dataTransfer.files);},
+browse:()=>{if(this.fileEl&&this.fileEl.click)this.fileEl.click();},browseBtn:e=>{sb(e);if(this.fileEl&&this.fileEl.click)this.fileEl.click();},setFileEl:el=>{this.fileEl=el;},pickFiles:e=>{this.importFiles(e.target.files);try{e.target.value='';}catch(er){}},
+setRepEl:el=>{this.repEl=el;},repFile:e=>this.repFile(e),setFolderEl:el=>{this.folderEl=el;},
+cur,noCur:!cur,mc,menu:s.menu,stop:sb,closeMenu:()=>{if(s.menu)this.setState({menu:null});},toast:s.toast,toastUndo:s.toastUndo,undo:()=>this.undo(),
+setMenuEl:el=>{this.menuEl=el;if(el&&this.focusMenu&&el.querySelector){this.focusMenu=false;const b=el.querySelector('button,a');if(b&&b.focus)b.focus();}},
+menuKey:e=>{if(!this.menuEl||!this.menuEl.querySelectorAll)return;const list=Array.from(this.menuEl.querySelectorAll('button,a'));if(!list.length)return;const i=list.indexOf(document.activeElement);let j=-1;
+if(e.key==='ArrowDown')j=(i+1)%list.length;else if(e.key==='ArrowUp')j=(i-1+list.length)%list.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=list.length-1;else if(e.key==='Tab'){this.setState({menu:null});return;}
+if(j<0)return;e.preventDefault();list[j].focus();},
+tabKey:e=>{const order=TABS.map(t=>t[0]);const i=order.indexOf(s.tab);let j=-1;if(e.key==='ArrowRight')j=(i+1)%order.length;else if(e.key==='ArrowLeft')j=(i-1+order.length)%order.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=order.length-1;
+if(j<0)return;e.preventDefault();this.goTab(order[j]);const el=this.tabEls[order[j]];if(el&&el.focus)el.focus();},
+onKey:e=>{const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;const mod=e.ctrlKey||e.metaKey;const k=String(e.key||'');
+if(k==='Escape'){if(s.menu){this.setState({menu:null});return;}if(s.renaming){this.setState({renaming:null});return;}if(mIds.length){this.setState({multi:{}});return;}if(s.sel)this.setState({sel:null});return;}
+if(s.menu)return;const a=s.tab==='assets'&&s.sel?this.findA(s.sel):null;
+if(k==='Delete'){if(s.tab==='assets'&&mIds.length){e.preventDefault();this.delAssets(mIds);}else if(a){e.preventDefault();this.delAssets([a.id]);}else if(s.tab==='templates'&&s.myTpl.some(t=>t.id===s.sel)){e.preventDefault();this.delTpl(s.sel);}}
+else if(k==='F2'&&a){e.preventDefault();this.startRename(a.id);}
+else if(mod&&k.toLowerCase()==='d'&&a){e.preventDefault();this.dupAsset(a.id);}
+else if(mod&&k.toLowerCase()==='a'&&s.tab==='assets'){e.preventDefault();const m={};items.forEach(x=>{m[x.id]=1;});this.setState({multi:m});}}};}
+}
+</script>
+</body>
+</html>

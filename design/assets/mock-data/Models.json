@@ -1,0 +1,928 @@
+{
+  "IC": {
+    "lang": "M4 5h16v11H8l-4 4z",
+    "cut": "M6 6a3 3 0 100 6 3 3 0 000-6zM6 12a3 3 0 100 6 3 3 0 000-6zM20 4L8.5 15.5M14.5 12.5L20 18",
+    "voice": "M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3",
+    "seg": "M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13v7h7",
+    "pose": "M12 3a2 2 0 100 4 2 2 0 000-4zM12 7v7M8 10l4-1 4 1M9 21l3-7 3 7",
+    "lip": "M3 12c3-4 6-5 9-3 3-2 6-1 9 3-3 4-6 5-9 3-3 2-6 1-9-3zM3 12h18",
+    "asr": "M4 6h16M4 12h10M4 18h7M18 14v6M15 17h6",
+    "img": "M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01",
+    "vid": "M4 6h12v12H4zM16 10l5-3v10l-5-3",
+    "all": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    "check": "M5 12l5 5L20 7",
+    "warn": "M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z",
+    "x": "M6 6l12 12M18 6L6 18",
+    "dl": "M12 4v11M7 10l5 5 5-5M5 20h14",
+    "up": "M12 19V5M6 11l6-6 6 6",
+    "cloud": "M7 18a5 5 0 010-10 6 6 0 0111 2 4 4 0 01-1 8z",
+    "clock": "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z",
+    "pause": "M8 5v14M16 5v14",
+    "play": "M7 4v16l13-8z",
+    "retry": "M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5",
+    "dot": "M12 11a1 1 0 100 2 1 1 0 000-2z",
+    "render": "M4 5h16v11H4zM8 20h8M12 16v4",
+    "shield": "M12 3l7 4v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V7z"
+  },
+  "CATS": [
+    [
+      "all",
+      "All models",
+      "all"
+    ],
+    [
+      "lang",
+      "Language",
+      "lang"
+    ],
+    [
+      "cut",
+      "Background removal",
+      "cut"
+    ],
+    [
+      "voice",
+      "Voice generation",
+      "voice"
+    ],
+    [
+      "seg",
+      "Segmentation",
+      "seg"
+    ],
+    [
+      "pose",
+      "Pose detection",
+      "pose"
+    ],
+    [
+      "lip",
+      "Lip sync",
+      "lip"
+    ],
+    [
+      "asr",
+      "Speech recognition",
+      "asr"
+    ],
+    [
+      "img",
+      "Image generation",
+      "img"
+    ],
+    [
+      "vid",
+      "Video generation",
+      "vid"
+    ]
+  ],
+  "TINT": {
+    "lang": [
+      "#2A2650",
+      "#B9B0FA"
+    ],
+    "cut": [
+      "#173533",
+      "#7FE3D8"
+    ],
+    "voice": [
+      "#163222",
+      "#7EE2A8"
+    ],
+    "seg": [
+      "#33233A",
+      "#E2A6EC"
+    ],
+    "pose": [
+      "#3A2A18",
+      "#F5C07A"
+    ],
+    "lip": [
+      "#3A1F2C",
+      "#F5A3C7"
+    ],
+    "asr": [
+      "#1B2A3D",
+      "#9DC7F5"
+    ],
+    "img": [
+      "#2D2A16",
+      "#E9D879"
+    ],
+    "vid": [
+      "#2E1F1F",
+      "#F5A3A3"
+    ],
+    "render": [
+      "#252A34",
+      "#C5CAD3"
+    ]
+  },
+  "DEV": {
+    "k": "dev",
+    "l": "Device",
+    "o": [
+      "GPU (CUDA)",
+      "GPU (DirectML)",
+      "CPU"
+    ]
+  },
+  "MDIR": "D:\\MotionStudio\\Models",
+  "M0": [
+    {
+      "id": "qwen7",
+      "n": "Qwen2.5 7B Instruct",
+      "cat": "lang",
+      "prov": "local",
+      "ver": "2.5 · Q4_K_M",
+      "size": "4.7 GB",
+      "gb": 4.7,
+      "ram": "8 GB",
+      "vram": "6 GB",
+      "lic": "Apache-2.0",
+      "st": "installed",
+      "compat": "ok",
+      "desc": "Runs through Ollama. Writes scripts, plans scenes and powers AI Director edits.",
+      "uses": [
+        "AI Director",
+        "Script to animation",
+        "Translation",
+        "Storyboard"
+      ],
+      "path": "D:\\MotionStudio\\Models\\ollama\\qwen2.5-7b",
+      "cfgDef": [
+        {
+          "k": "quant",
+          "l": "Quantization",
+          "o": [
+            "Q4_K_M",
+            "Q5_K_M",
+            "Q8_0"
+          ]
+        },
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        },
+        {
+          "k": "ctx",
+          "l": "Context length",
+          "o": [
+            "4K",
+            "8K",
+            "32K"
+          ]
+        },
+        {
+          "k": "temp",
+          "l": "Temperature",
+          "t": "range",
+          "min": 0,
+          "max": 1.5,
+          "step": 0.1
+        },
+        {
+          "k": "url",
+          "l": "Ollama endpoint",
+          "t": "text"
+        }
+      ],
+      "cfg": {
+        "quant": "Q4_K_M",
+        "dev": "GPU (CUDA)",
+        "ctx": "8K",
+        "temp": 0.4,
+        "url": "http://localhost:11434"
+      },
+      "test": "Returned a 5-scene plan for “How Apache Kafka Works” in 2.4 s · 31 tokens/s"
+    },
+    {
+      "id": "qwen14",
+      "n": "Qwen2.5 14B Instruct",
+      "cat": "lang",
+      "prov": "local",
+      "ver": "2.5 · Q4_K_M",
+      "size": "9.0 GB",
+      "gb": 9,
+      "ram": "16 GB",
+      "vram": "10 GB",
+      "lic": "Apache-2.0",
+      "st": "none",
+      "compat": "slow",
+      "why": "Needs ~10 GB VRAM; this computer has 8 GB, so some layers run on the CPU (about 3× slower).",
+      "desc": "Better reasoning for long scripts and complex AI Director plans. Slower on this computer.",
+      "uses": [
+        "AI Director",
+        "Script to animation"
+      ],
+      "path": "D:\\MotionStudio\\Models\\ollama\\qwen2.5-14b",
+      "cfgDef": [
+        {
+          "k": "quant",
+          "l": "Quantization",
+          "o": [
+            "Q4_K_M",
+            "Q5_K_M"
+          ]
+        },
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        }
+      ],
+      "cfg": {
+        "quant": "Q4_K_M",
+        "dev": "GPU (CUDA)"
+      },
+      "test": "Returned a plan in 6.8 s · 11 tokens/s"
+    },
+    {
+      "id": "vox",
+      "n": "VoxCPM2",
+      "cat": "voice",
+      "prov": "local",
+      "ver": "2.0",
+      "size": "2.1 GB",
+      "gb": 2.1,
+      "ram": "8 GB",
+      "vram": "4 GB",
+      "lic": "See model card",
+      "st": "installed",
+      "compat": "ok",
+      "desc": "Expressive text-to-speech with emotion, speed and pitch. Voice cloning only with recorded consent.",
+      "uses": [
+        "Voice Studio",
+        "Conversation",
+        "Lip sync"
+      ],
+      "path": "D:\\MotionStudio\\Models\\voxcpm2",
+      "cfgDef": [
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        },
+        {
+          "k": "prec",
+          "l": "Precision",
+          "o": [
+            "FP16",
+            "FP32"
+          ]
+        },
+        {
+          "k": "steps",
+          "l": "Inference steps",
+          "t": "range",
+          "min": 4,
+          "max": 32,
+          "step": 1
+        },
+        {
+          "k": "clone",
+          "l": "Voice cloning",
+          "o": [
+            "Require consent",
+            "Disabled"
+          ]
+        }
+      ],
+      "cfg": {
+        "dev": "GPU (CUDA)",
+        "prec": "FP16",
+        "steps": 10,
+        "clone": "Require consent"
+      },
+      "test": "Synthesized 4.1 s of speech in 1.3 s (3.2× realtime)"
+    },
+    {
+      "id": "piper",
+      "n": "Piper TTS",
+      "cat": "voice",
+      "prov": "local",
+      "ver": "1.2",
+      "size": "63 MB",
+      "gb": 0.06,
+      "ram": "1 GB",
+      "vram": "—",
+      "lic": "See model card",
+      "st": "installed",
+      "compat": "ok",
+      "desc": "Very fast, lightweight voices for drafts and low-power machines. Speed control only.",
+      "uses": [
+        "Voice Studio (draft)"
+      ],
+      "path": "D:\\MotionStudio\\Models\\piper",
+      "cfgDef": [
+        {
+          "k": "voice",
+          "l": "Default voice",
+          "o": [
+            "en_US · amy",
+            "en_US · ryan",
+            "en_GB · alba"
+          ]
+        },
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "CPU"
+          ]
+        }
+      ],
+      "cfg": {
+        "voice": "en_US · amy",
+        "dev": "CPU"
+      },
+      "test": "Synthesized 4.1 s of speech in 0.2 s"
+    },
+    {
+      "id": "u2",
+      "n": "U²-Net (rembg)",
+      "cat": "cut",
+      "prov": "local",
+      "ver": "2.0",
+      "size": "176 MB",
+      "gb": 0.18,
+      "ram": "2 GB",
+      "vram": "1 GB",
+      "lic": "Apache-2.0",
+      "st": "installed",
+      "compat": "ok",
+      "desc": "Removes backgrounds from character and object images in about a second.",
+      "uses": [
+        "Character Studio",
+        "Asset import",
+        "Background removal"
+      ],
+      "path": "D:\\MotionStudio\\Models\\rembg\\u2net.onnx",
+      "cfgDef": [
+        {
+          "k": "var",
+          "l": "Variant",
+          "o": [
+            "u2net",
+            "u2netp (fast)",
+            "isnet-general"
+          ]
+        },
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        },
+        {
+          "k": "mat",
+          "l": "Alpha matting",
+          "o": [
+            "On",
+            "Off"
+          ]
+        }
+      ],
+      "cfg": {
+        "var": "u2net",
+        "dev": "GPU (CUDA)",
+        "mat": "On"
+      },
+      "test": "Cut out alex_front.png in 0.8 s · edge quality 92%"
+    },
+    {
+      "id": "biref",
+      "n": "BiRefNet",
+      "cat": "cut",
+      "prov": "local",
+      "ver": "1.0",
+      "size": "885 MB",
+      "gb": 0.89,
+      "ram": "4 GB",
+      "vram": "4 GB",
+      "lic": "MIT",
+      "st": "error",
+      "compat": "ok",
+      "err": "Checksum mismatch after download — the file may be damaged. Download it again.",
+      "desc": "Higher-quality cutouts for hair, fur and fine edges. Slower than U²-Net.",
+      "uses": [
+        "Character Studio (high quality)"
+      ],
+      "path": "D:\\MotionStudio\\Models\\birefnet",
+      "cfgDef": [
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        }
+      ],
+      "cfg": {
+        "dev": "GPU (CUDA)"
+      },
+      "test": "Cut out mia_sprite.png in 2.1 s · edge quality 97%"
+    },
+    {
+      "id": "sam2",
+      "n": "SAM 2 (base+)",
+      "cat": "seg",
+      "prov": "local",
+      "ver": "2.0",
+      "size": "324 MB",
+      "gb": 0.32,
+      "ram": "4 GB",
+      "vram": "3 GB",
+      "lic": "Apache-2.0",
+      "st": "none",
+      "compat": "ok",
+      "desc": "Click-to-select masks for complex images and splitting characters into body parts.",
+      "uses": [
+        "Rigging · body parts",
+        "Masks"
+      ],
+      "path": "D:\\MotionStudio\\Models\\sam2",
+      "cfgDef": [
+        {
+          "k": "size",
+          "l": "Model size",
+          "o": [
+            "tiny",
+            "small",
+            "base+",
+            "large"
+          ]
+        },
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        }
+      ],
+      "cfg": {
+        "size": "base+",
+        "dev": "GPU (CUDA)"
+      },
+      "test": "Segmented 6 body parts in 1.1 s"
+    },
+    {
+      "id": "mp",
+      "n": "MediaPipe Pose",
+      "cat": "pose",
+      "prov": "local",
+      "ver": "0.10.9",
+      "newVer": "0.10.14",
+      "size": "30 MB",
+      "gb": 0.03,
+      "ram": "1 GB",
+      "vram": "—",
+      "lic": "Apache-2.0",
+      "st": "update",
+      "compat": "ok",
+      "desc": "Finds 33 body landmarks to place joints automatically when rigging.",
+      "uses": [
+        "Auto-rig",
+        "Pose detection"
+      ],
+      "path": "D:\\MotionStudio\\Models\\mediapipe\\pose",
+      "cfgDef": [
+        {
+          "k": "cx",
+          "l": "Model complexity",
+          "o": [
+            "Lite",
+            "Full",
+            "Heavy"
+          ]
+        },
+        {
+          "k": "conf",
+          "l": "Min. confidence",
+          "t": "range",
+          "min": 0.1,
+          "max": 0.9,
+          "step": 0.05
+        }
+      ],
+      "cfg": {
+        "cx": "Full",
+        "conf": 0.5
+      },
+      "test": "Found 33 landmarks on alex_front.png · confidence 0.91"
+    },
+    {
+      "id": "whisper",
+      "n": "Whisper small",
+      "cat": "asr",
+      "prov": "local",
+      "ver": "small",
+      "size": "466 MB",
+      "gb": 0.47,
+      "ram": "2 GB",
+      "vram": "2 GB",
+      "lic": "MIT",
+      "st": "installed",
+      "compat": "ok",
+      "desc": "Transcribes voiceover for automatic subtitles and word timing.",
+      "uses": [
+        "Auto subtitles",
+        "Lip sync timing"
+      ],
+      "path": "D:\\MotionStudio\\Models\\whisper\\small.pt",
+      "cfgDef": [
+        {
+          "k": "size",
+          "l": "Model size",
+          "o": [
+            "tiny",
+            "base",
+            "small",
+            "medium"
+          ]
+        },
+        {
+          "k": "lang",
+          "l": "Language",
+          "o": [
+            "Auto",
+            "English",
+            "Khmer",
+            "Korean"
+          ]
+        },
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        }
+      ],
+      "cfg": {
+        "size": "small",
+        "lang": "Auto",
+        "dev": "GPU (CUDA)"
+      },
+      "test": "Transcribed a 10 s sample in 1.9 s · 2 words marked uncertain"
+    },
+    {
+      "id": "rhubarb",
+      "n": "Rhubarb Lip Sync",
+      "cat": "lip",
+      "prov": "local",
+      "ver": "1.13",
+      "size": "18 MB",
+      "gb": 0.02,
+      "ram": "1 GB",
+      "vram": "—",
+      "lic": "MIT",
+      "st": "installed",
+      "compat": "ok",
+      "desc": "Turns voice audio into timed mouth shapes for 2D characters.",
+      "uses": [
+        "Lip sync",
+        "Voice Studio"
+      ],
+      "path": "D:\\MotionStudio\\Models\\rhubarb",
+      "cfgDef": [
+        {
+          "k": "rec",
+          "l": "Recognizer",
+          "o": [
+            "PocketSphinx (English)",
+            "Phonetic (any language)"
+          ]
+        },
+        {
+          "k": "shapes",
+          "l": "Mouth shapes",
+          "o": [
+            "Basic 6",
+            "Extended 9"
+          ]
+        }
+      ],
+      "cfg": {
+        "rec": "Phonetic (any language)",
+        "shapes": "Extended 9"
+      },
+      "test": "Created 84 mouth cues for Scene 2 in 0.6 s"
+    },
+    {
+      "id": "sdxl",
+      "n": "SDXL base 1.0",
+      "cat": "img",
+      "prov": "local",
+      "ver": "1.0",
+      "size": "6.9 GB",
+      "gb": 6.9,
+      "ram": "16 GB",
+      "vram": "8 GB",
+      "lic": "Open RAIL++-M",
+      "st": "none",
+      "compat": "slow",
+      "why": "8 GB VRAM is the minimum and this computer has exactly 8 GB; expect ~25 s per 1024×1024 image.",
+      "desc": "Optional. Generates backgrounds and props from text prompts.",
+      "uses": [
+        "Asset generation (optional)"
+      ],
+      "path": "D:\\MotionStudio\\Models\\sdxl",
+      "cfgDef": [
+        {
+          "k": "dev",
+          "l": "Device",
+          "o": [
+            "GPU (CUDA)",
+            "GPU (DirectML)",
+            "CPU"
+          ]
+        },
+        {
+          "k": "steps",
+          "l": "Steps",
+          "t": "range",
+          "min": 10,
+          "max": 50,
+          "step": 5
+        }
+      ],
+      "cfg": {
+        "dev": "GPU (CUDA)",
+        "steps": 25
+      },
+      "test": "Generated a 1024×1024 office background in 24 s"
+    },
+    {
+      "id": "i2v",
+      "n": "Image-to-video (optional)",
+      "cat": "vid",
+      "prov": "local",
+      "ver": "1.1",
+      "size": "9.8 GB",
+      "gb": 9.8,
+      "ram": "32 GB",
+      "vram": "16 GB",
+      "lic": "See model card",
+      "st": "none",
+      "compat": "no",
+      "why": "Needs 16 GB VRAM. This computer has 8 GB — use a cloud provider instead.",
+      "desc": "Optional. Turns a still image into a short generated shot.",
+      "uses": [
+        "AI shots (optional)"
+      ],
+      "path": "D:\\MotionStudio\\Models\\image-to-video",
+      "cfgDef": [],
+      "cfg": {}
+    },
+    {
+      "id": "cllm",
+      "n": "Cloud language model",
+      "cat": "lang",
+      "prov": "cloud",
+      "ver": "provider",
+      "size": "—",
+      "gb": 0,
+      "ram": "—",
+      "vram": "—",
+      "lic": "Provider terms",
+      "st": "cloud",
+      "compat": "ok",
+      "desc": "Optional. Larger hosted models for long scripts. Requires an API key and approval per paid request.",
+      "uses": [
+        "AI Director (hybrid)"
+      ],
+      "path": "—",
+      "cfgDef": [],
+      "cfg": {}
+    },
+    {
+      "id": "cvid",
+      "n": "Cloud video generation",
+      "cat": "vid",
+      "prov": "cloud",
+      "ver": "provider",
+      "size": "—",
+      "gb": 0,
+      "ram": "—",
+      "vram": "—",
+      "lic": "Provider terms",
+      "st": "cloud",
+      "compat": "ok",
+      "desc": "Optional. Hosted image-to-video for computers without a large GPU. Billed per second of video.",
+      "uses": [
+        "AI shots (optional)"
+      ],
+      "path": "—",
+      "cfgDef": [],
+      "cfg": {}
+    }
+  ],
+  "KAFKA": "How Apache Kafka Works",
+  "T0": [
+    {
+      "id": "t1",
+      "n": "Export · YouTube 1080p",
+      "model": "H.264 · NVENC",
+      "kind": "render",
+      "proj": "How Apache Kafka Works",
+      "p": 0.42,
+      "el": 44,
+      "st": "run",
+      "gpu": true,
+      "exp": true,
+      "frames": 1800,
+      "vram": 0.6,
+      "res": [
+        "GPU 71%",
+        "NVENC"
+      ],
+      "stages": [
+        "Rendering frames",
+        "Encoding video",
+        "Writing file"
+      ],
+      "href": "Export.dc.html"
+    },
+    {
+      "id": "t2",
+      "n": "Voiceover · Mia line 09",
+      "model": "VoxCPM2 · GPU",
+      "kind": "voice",
+      "proj": "How Apache Kafka Works",
+      "p": 0.64,
+      "el": 9,
+      "st": "run",
+      "gpu": true,
+      "vram": 3.1,
+      "res": [
+        "GPU 38%",
+        "VRAM 3.1 GB"
+      ],
+      "stages": [
+        "Loading model",
+        "Synthesizing speech",
+        "Normalizing audio"
+      ]
+    },
+    {
+      "id": "t3",
+      "n": "Background removal · Teacher Kim",
+      "model": "U²-Net (rembg) · GPU",
+      "kind": "cut",
+      "proj": "How Apache Kafka Works",
+      "p": 0,
+      "el": 0,
+      "st": "queued",
+      "gpu": true,
+      "vram": 1,
+      "res": [
+        "GPU",
+        "VRAM 1.0 GB"
+      ],
+      "stages": [
+        "Loading image",
+        "Predicting mask",
+        "Refining edges"
+      ]
+    },
+    {
+      "id": "t4",
+      "n": "Export · TikTok 9:16",
+      "model": "H.264 · NVENC",
+      "kind": "render",
+      "proj": "How Apache Kafka Works",
+      "p": 0,
+      "el": 0,
+      "st": "queued",
+      "gpu": true,
+      "exp": true,
+      "frames": 1800,
+      "vram": 0.6,
+      "res": [
+        "GPU",
+        "NVENC"
+      ],
+      "stages": [
+        "Rendering frames",
+        "Encoding video",
+        "Writing file"
+      ],
+      "href": "Export.dc.html"
+    },
+    {
+      "id": "t5",
+      "n": "Auto-rig · Robo Guide",
+      "model": "MediaPipe Pose · CPU",
+      "kind": "pose",
+      "proj": "How Apache Kafka Works",
+      "p": 0.4,
+      "el": 6,
+      "st": "failed",
+      "failAt": 0.4,
+      "res": [
+        "CPU"
+      ],
+      "stages": [
+        "Loading image",
+        "Detecting pose",
+        "Placing joints"
+      ],
+      "failStage": "Stopped at pose detection",
+      "err": "No full body found in Robo Guide’s image (robo_guide.png) · confidence 0.21, needs 0.50. In Character Studio, select Robo Guide, then use a front-facing full-body image or place the joints by hand.",
+      "log": "[09:41:02] load robo_guide.png 1024×1536 RGBA\n[09:41:03] mediapipe.pose complexity=Full min_conf=0.50\n[09:41:04] landmarks: 11/33 visible · mean confidence 0.21\n[09:41:04] ERROR auto_rig: no full body found (11 < 25 landmarks)",
+      "fix": [
+        "Characters.dc.html",
+        "Open Character Studio",
+        "then select Robo Guide"
+      ]
+    },
+    {
+      "id": "t6",
+      "n": "Export · Office loop GIF",
+      "model": "GIF encoder · CPU",
+      "kind": "render",
+      "proj": "Office Conversation",
+      "p": 0.76,
+      "el": 38,
+      "st": "failed",
+      "failAt": 0.76,
+      "exp": true,
+      "res": [
+        "CPU",
+        "RAM 7.8 GB"
+      ],
+      "stages": [
+        "Rendering frames",
+        "Generating palette",
+        "Writing file"
+      ],
+      "failStage": "Stopped at frame 114 of 150",
+      "err": "Palette generation ran out of memory at frame 114 of 150 (720×1280, 256 colors). Retrying with the same settings will likely fail again; retry at 480p from the Export Manager.",
+      "log": "[09:12:40] gif: 720x1280 15 fps, 150 frames, palettegen stats_mode=full\n[09:13:18] frame 114: palettegen alloc failed (out of memory)\n[09:13:18] ERROR export: palette generation ran out of memory",
+      "fix": [
+        "Export.dc.html",
+        "Open Export",
+        "then the Export Manager tab · Retry at 480p"
+      ],
+      "href": "Export.dc.html"
+    },
+    {
+      "id": "t7",
+      "n": "Proxy render · Scene 04",
+      "model": "Proxy renderer · GPU",
+      "kind": "render",
+      "proj": "How Apache Kafka Works",
+      "p": 1,
+      "el": 21,
+      "st": "done",
+      "gpu": true,
+      "res": [
+        "GPU"
+      ],
+      "stages": [
+        "Done"
+      ]
+    },
+    {
+      "id": "t8",
+      "n": "Subtitles · Whisper small (11 cues)",
+      "model": "Whisper small · GPU",
+      "kind": "asr",
+      "proj": "How Apache Kafka Works",
+      "p": 1,
+      "el": 12,
+      "st": "done",
+      "gpu": true,
+      "res": [
+        "GPU"
+      ],
+      "stages": [
+        "Done"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MotionStudio AI · AI Models</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}*{box-sizing:border-box}
+a{color:#9D91F7;text-decoration:none}a:hover{color:#B9B0FA}
+button,input,select{font:inherit;color:inherit}
+.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#A0A7B4;cursor:pointer;padding:0}.ib:hover{background:#2A303B;color:#F1F3F5}
+.btn{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #363C48;border-radius:6px;background:#252A34;color:#E6E9EE;cursor:pointer;font-size:12px;white-space:nowrap}.btn:hover{background:#2E3440;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.pri:hover{background:#7B6CF0}
+.dan{background:#4A1F24;border-color:#7A2E35;color:#FFD9DB}.dan:hover{background:#5C252B}
+.inp{height:28px;width:100%;min-width:0;padding:0 9px;border:1px solid #303641;border-radius:6px;background:#14171D;color:#F1F3F5;font-size:12.5px}
+.inp:focus,.btn:focus-visible,.ib:focus-visible,.chip:focus-visible,a:focus-visible,button:focus-visible,[role=tab]:focus-visible{outline:2px solid #9D91F7;outline-offset:1px}
+.lbl{font-size:11.5px;color:#8B93A1}.sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8B93A1}
+.chip{height:26px;padding:0 9px;border:1px solid #303641;border-radius:6px;background:transparent;color:#A0A7B4;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.tb{min-width:18px;height:18px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.tg{width:34px;height:20px;border-radius:10px;border:0;padding:2px;cursor:pointer;display:inline-flex;flex:none}
+.tg span{width:16px;height:16px;border-radius:50%;background:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:minmax(230px,1.6fr) 150px minmax(190px,1.6fr) 110px 170px 118px 100px;gap:12px;align-items:center}
+.tn{display:none}
+@media (max-width:1365px){.tgrid{grid-template-columns:minmax(220px,1.5fr) minmax(200px,1.6fr) 118px 100px}.tw{display:none !important}.tn{display:block}}
+input[type=range]{accent-color:#7C6CF2}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#111318;color:#F1F3F5;font:13px/1.45 Inter,system-ui,sans-serif">
+<header style="flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;min-height:48px;border-bottom:1px solid #262B35;background:#14161C">
+<a href="Home.dc.html" aria-label="MotionStudio AI · Home" title="Home" style="display:flex;align-items:center;padding:10px 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6C5CE7"></rect><path d="M6 16.5V8l6 5.5L18 8v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="18" cy="17.5" r="2" fill="#36CFC0"></circle></svg></a>
+<b style="font-size:14px;white-space:nowrap">AI Models</b>
+<nav role="tablist" aria-label="AI Models views" onKeyDown="{{tabKey}}" style="display:flex;gap:2px;margin-left:6px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" id="{{t.id}}" aria-selected="{{t.on}}" tabindex="{{t.ti}}" ref="{{t.ref}}" onClick="{{t.pick}}" style="height:47px;padding:0 12px;border:0;background:transparent;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.line}};cursor:pointer;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap">{{t.n}}<sc-if value="{{t.badge}}"><span class="tb" style="background:#3A3270;color:#D9D4FF">{{t.badge}}</span></sc-if><sc-if value="{{t.fail}}"><span class="tb" style="background:#3A1A1E;color:#FF9EA2"><svg class="i" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg>{{t.fail}}</span></sc-if></button></sc-for></nav>
+<div style="flex:1"></div>
+<span class="badge" title="{{modeTitle}}" style="background:{{modeBg}};color:{{modeFg}}"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="{{modeIc}}"></path></svg>{{modeBadge}}</span>
+<span title="Downloads, tests, hardware scans, cloud checks and background tasks are simulated in this prototype" style="font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #6B4E16;color:#F5A524;white-space:nowrap">Simulated</span>
+<a href="Settings.dc.html" class="btn">Settings</a><a href="Main.dc.html" class="btn">Open editor</a>
+</header>
+
+<sc-if value="{{tModels}}" hint-placeholder-val="{{ true }}">
+<div role="tabpanel" aria-labelledby="tab-models" style="flex:1;min-height:0;display:flex">
+<nav aria-label="Model categories" style="width:236px;flex:none;min-height:0;overflow:auto;border-right:1px solid #262B35;background:#171A21;padding:12px;display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="10"><button onClick="{{c.pick}}" aria-current="{{c.on}}" style="display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border:0;border-radius:6px;background:{{c.bg}};color:{{c.fg}};cursor:pointer;text-align:left;font-size:12.5px"><svg class="i" viewBox="0 0 24 24"><path d="{{c.ic}}"></path></svg><span style="flex:1">{{c.n}}</span><span class="lbl">{{c.k}}</span></button></sc-for>
+<section aria-labelledby="hw-t" style="margin-top:14px;padding:12px;border:1px solid #262B35;border-radius:10px;background:#1D2129;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 id="hw-t" style="margin:0;font-size:12px">This computer</h2><button class="btn" onClick="{{rescan}}" style="height:22px;font-size:11px;padding:0 7px">{{scanLabel}}</button></div>
+<sc-for list="{{hw}}" as="h" hint-placeholder-count="5"><div><div style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px"><span class="lbl">{{h.n}}</span><span style="text-align:right">{{h.v}}</span></div><div title="{{h.tip}}" style="height:4px;border-radius:2px;background:#14171D;margin-top:3px;overflow:hidden"><span style="display:block;height:100%;width:{{h.p}}%;background:{{h.c}}"></span></div><span class="lbl" style="font-size:10.5px">{{h.d}}</span></div></sc-for>
+<div><span class="lbl" style="font-size:11.5px">Acceleration</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px"><span class="badge" style="background:#163222;color:#7EE2A8">CUDA</span><span class="badge" style="background:#1B2A3D;color:#9DC7F5">DirectML</span><span class="badge" style="background:#252A34;color:#C5CAD3">CPU</span></div></div>
+<span class="lbl" style="font-size:10.5px">Illustrative values — a real build reads these from the system. Bars show current use.</span>
+</section>
+</nav>
+
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div style="flex:none;padding:12px 18px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #22262E">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<b style="font-size:13px">{{summaryLine}}</b>
+<div style="flex:1"></div>
+<button class="btn" onClick="{{goTasks}}"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>{{tasksLink}}</button>
+<button class="btn" onClick="{{goCloud}}"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 010-10 6 6 0 0111 2 4 4 0 01-1 8z"></path></svg>{{cloudLink}}</button>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<div style="position:relative;width:210px"><svg class="i" viewBox="0 0 24 24" style="position:absolute;left:8px;top:7px;color:#8B93A1"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"></path></svg><input class="inp" aria-label="Search models" placeholder="Search models" value="{{q}}" onInput="{{setQ}}" style="padding-left:28px"></div>
+<div role="group" aria-label="Install filter" style="display:flex;gap:4px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button class="chip" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};color:{{f.fg}};border-color:{{f.bd}}">{{f.n}} · {{f.c}}</button></sc-for></div>
+<div style="flex:1"></div>
+<div style="width:270px" title="Model folder {{modelDir}}"><div style="display:flex;justify-content:space-between;font-size:11.5px"><span class="lbl">Drive D: · 512 GB</span><span>{{store.free}} free</span></div>
+<div role="img" aria-label="{{store.aria}}" style="height:6px;border-radius:3px;background:#14171D;margin-top:4px;overflow:hidden;display:flex"><span style="width:{{store.pO}}%;background:#4A5160"></span><span style="width:{{store.pM}}%;min-width:3px;background:#7C6CF2"></span><span style="width:{{store.pD}}%;background:repeating-linear-gradient(135deg,#36CFC0 0 4px,#2A8F86 4px 8px)"></span></div>
+<div style="display:flex;gap:10px;font-size:10.5px;margin-top:3px;color:#8B93A1;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#7C6CF2"></span>Models {{store.models}}</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#4A5160"></span>Other files {{store.other}}</span><sc-if value="{{store.dlText}}"><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#36CFC0"></span>{{store.dlText}}</span></sc-if></div></div>
+</div>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-content:start">
+<sc-if value="{{noModels}}"><div style="grid-column:1/-1;padding:40px;text-align:center;color:#C5CAD3">{{emptyMsg}} <button class="btn" onClick="{{showAll}}" style="margin-left:6px">Show all models</button></div></sc-if>
+<sc-for list="{{cards}}" as="m" hint-placeholder-count="6"><article style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;border:1px solid {{m.bd}};background:#1D2129">
+<div style="display:flex;gap:10px;align-items:flex-start">
+<span style="width:34px;height:34px;border-radius:8px;background:{{m.tint}};display:flex;align-items:center;justify-content:center;flex:none;color:{{m.ink}}"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="{{m.ic}}"></path></svg></span>
+<div style="flex:1;min-width:0"><button onClick="{{m.open}}" style="border:0;background:none;padding:0;color:#F1F3F5;font-weight:600;cursor:pointer;text-align:left;font-size:13.5px">{{m.n}}</button><div class="lbl">{{m.catN}} · v{{m.ver}}</div></div>
+<span class="badge" style="background:{{m.pBg}};color:{{m.pFg}}">{{m.prov}}</span>
+</div>
+<p style="margin:0;font-size:12px;color:#C5CAD3;min-height:34px">{{m.desc}}</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px"><sc-for list="{{m.specs}}" as="x" hint-placeholder-count="4"><div style="padding:4px 6px;border-radius:5px;background:#171A21"><span class="lbl" style="display:block;font-size:10px">{{x.k}}</span>{{x.v}}</div></sc-for></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge" style="background:{{m.cBg}};color:{{m.cFg}}"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="{{m.cIc}}"></path></svg>{{m.cN}}</span><span class="badge" style="background:{{m.sBg}};color:{{m.sFg}}"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="{{m.sIc}}"></path></svg>{{m.sN}}</span><span class="lbl" style="font-size:11px">{{m.lic}}</span></div>
+<sc-if value="{{m.dl}}"><div><div style="display:flex;justify-content:space-between;font-size:11.5px"><span>{{m.dlText}}</span><b>{{m.pct}}</b></div><div role="progressbar" aria-label="Download {{m.n}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{m.pv}}" style="height:5px;border-radius:3px;background:#14171D;margin-top:4px;overflow:hidden"><span style="display:block;height:100%;width:{{m.pv}}%;background:{{m.dlBar}}"></span></div></div></sc-if>
+<sc-if value="{{m.err}}"><div style="padding:6px 8px;border-radius:6px;background:#21161A;border:1px solid #5A2A2F;font-size:11.5px"><b style="color:#FF9EA2">Error:</b> {{m.err}}</div></sc-if>
+<sc-if value="{{m.why}}"><div style="padding:6px 8px;border-radius:6px;background:#211C12;border:1px solid #5A4520;font-size:11.5px">{{m.why}}</div></sc-if>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><sc-for list="{{m.acts}}" as="a" hint-placeholder-count="2"><button class="btn {{a.cls}}" onClick="{{a.go}}" disabled="{{a.dis}}">{{a.n}}</button></sc-for></div>
+</article></sc-for>
+</div>
+<span class="lbl" style="font-size:11px">Versions, sizes, hardware requirements and licenses shown here are illustrative placeholders — check each model's own card before shipping. Downloads, tests and installs are simulated.</span>
+</div>
+</div>
+
+<aside aria-label="Model details" style="width:340px;flex:none;min-height:0;border-left:1px solid #262B35;background:#171A21;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto">
+<div style="display:flex;gap:10px;align-items:center"><span style="width:38px;height:38px;border-radius:9px;background:{{det.tint}};display:flex;align-items:center;justify-content:center;color:{{det.ink}};flex:none"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="{{det.ic}}"></path></svg></span><div style="flex:1;min-width:0"><h2 style="margin:0;font-size:14px">{{det.n}}</h2><div class="lbl">{{det.catN}} · {{det.prov}}</div></div></div>
+<p style="margin:0;font-size:12.5px;color:#C5CAD3">{{det.desc}}</p>
+<div><span class="sec">Used by</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"><sc-for list="{{det.uses}}" as="u" hint-placeholder-count="3"><span class="badge" style="background:#252A34;color:#C5CAD3;font-weight:500">{{u}}</span></sc-for></div></div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;padding:10px;border-radius:8px;background:#1D2129"><sc-for list="{{det.rows}}" as="r" hint-placeholder-count="7"><span class="lbl">{{r.k}}</span><span style="text-align:right;word-break:break-all">{{r.v}}</span></sc-for></div>
+<sc-if value="{{det.hasCfg}}"><div style="display:flex;flex-direction:column;gap:8px"><span class="sec">Configure</span>
+<sc-for list="{{det.cfg}}" as="f" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">{{f.l}}</span>
+<sc-if value="{{f.chips}}"><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.bd}}">{{o.n}}</button></sc-for></div></sc-if>
+<sc-if value="{{f.range}}"><div style="display:flex;gap:8px;align-items:center"><input type="range" min="{{f.min}}" max="{{f.max}}" step="{{f.step}}" value="{{f.v}}" onChange="{{f.set}}" aria-label="{{f.l}}" style="flex:1"><b style="width:36px;text-align:right">{{f.v}}</b></div></sc-if>
+<sc-if value="{{f.text}}"><input class="inp" value="{{f.v}}" onChange="{{f.set}}" aria-label="{{f.l}}"></sc-if>
+</div></sc-for></div></sc-if>
+<sc-if value="{{det.canTest}}"><div style="display:flex;flex-direction:column;gap:6px"><span class="sec">Test</span>
+<button class="btn" onClick="{{det.test}}" style="align-self:flex-start"><sc-if value="{{det.testing}}"><span style="width:12px;height:12px;border:2px solid #9D91F7;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span></sc-if>{{det.testLabel}}</button>
+<sc-if value="{{det.testMsg}}"><div role="status" style="padding:8px 10px;border-radius:7px;border:1px solid #24452F;background:#13201A;font-size:12px"><b style="color:#5BD38A">Passed:</b> {{det.testMsg}}</div></sc-if></div></sc-if>
+<sc-if value="{{det.cloud}}"><div style="padding:10px;border-radius:8px;border:1px solid #26364F;background:#141B26;font-size:12px">{{det.cloudMsg}} <button class="btn" onClick="{{goCloud}}" style="margin-top:8px">{{det.cloudBtn}}</button></div></sc-if>
+<sc-if value="{{det.canRemove}}"><div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
+<sc-if value="{{det.confirm}}"><div role="alertdialog" aria-label="Confirm removal" style="padding:10px;border-radius:8px;border:1px solid #7A2E35;background:#2A1619;font-size:12px;display:flex;flex-direction:column;gap:8px"><span>Remove <b>{{det.n}}</b>? This frees {{det.size}} on D:. {{det.impact}}</span><div style="display:flex;gap:6px"><button class="btn" onClick="{{det.keep}}">Keep</button><button class="btn dan" onClick="{{det.doRemove}}">Remove model</button></div></div></sc-if>
+<button class="btn" onClick="{{det.askRemove}}" style="align-self:flex-start;color:#FF9EA2"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Remove from this computer</button></div></sc-if>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{tCloud}}">
+<div role="tabpanel" aria-labelledby="tab-cloud" style="flex:1;min-height:0;overflow:auto"><div style="max-width:1180px;margin:0 auto;padding:18px 22px;display:flex;flex-direction:column;gap:18px">
+<section aria-labelledby="mode-t" style="display:flex;flex-direction:column;gap:10px"><h2 id="mode-t" style="margin:0;font-size:15px">Processing mode</h2>
+<div role="group" aria-labelledby="mode-t" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:10px;border:1.5px solid {{m.bd}};background:{{m.bg}};color:#F1F3F5;cursor:pointer;text-align:left">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border-radius:50%;border:2px solid {{m.ring}};display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:{{m.dot}}"></span></span><b>{{m.n}}</b><sc-if value="{{m.rec}}"><span class="badge" style="background:#163222;color:#7EE2A8">Default</span></sc-if></span>
+<span style="font-size:12px;color:#C5CAD3">{{m.d}}</span><span class="lbl" style="font-size:11px">{{m.p}}</span></button></sc-for></div>
+<sc-if value="{{modeWarn}}"><div style="display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:8px;border:1px solid #5A4520;background:#211C12;font-size:12px"><svg class="i" viewBox="0 0 24 24" style="color:#F5B84A"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg><span><b style="color:#F5B84A">Check:</b> {{modeWarn}}</span></div></sc-if>
+<sc-if value="{{modeNote}}"><div style="display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:8px;border:1px solid #26364F;background:#141B26;font-size:12px"><svg class="i" viewBox="0 0 24 24" style="color:#8FB8FF"><path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg><span>{{modeNote}}</span></div></sc-if>
+</section>
+
+<section aria-labelledby="route-t" style="display:flex;flex-direction:column;gap:8px"><h2 id="route-t" style="margin:0;font-size:15px">Where each task runs</h2>
+<div role="table" aria-labelledby="route-t" style="border:1px solid #262B35;border-radius:10px;overflow:hidden">
+<div role="row" style="display:grid;grid-template-columns:1.1fr 1.3fr 1.1fr 250px;gap:10px;padding:8px 14px;background:#171A21;color:#8B93A1;font-size:11.5px"><span role="columnheader">Task</span><span role="columnheader">Local model</span><span role="columnheader">Cloud option</span><span role="columnheader">Runs on</span></div>
+<sc-for list="{{routes}}" as="r" hint-placeholder-count="6"><div role="row" style="display:grid;grid-template-columns:1.1fr 1.3fr 1.1fr 250px;gap:10px;padding:8px 14px;border-top:1px solid #22262E;align-items:center">
+<span role="cell" style="font-weight:500">{{r.n}}</span><span role="cell" style="font-size:12px;color:{{r.lc}}">{{r.local}}</span><span role="cell" class="lbl">{{r.cloud}}</span>
+<div role="cell" style="display:flex;flex-direction:column;gap:3px;align-items:flex-start"><span role="group" aria-label="{{r.n}} runs on" style="display:flex;border:1px solid #303641;border-radius:6px;overflow:hidden;width:max-content"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" disabled="{{o.dis}}" title="{{o.why}}" style="height:26px;padding:0 10px;border:0;background:{{o.bg}};color:{{o.fg}};cursor:pointer;font-size:12px;opacity:{{o.op}}">{{o.n}}</button></sc-for></span><sc-if value="{{r.note}}"><span style="font-size:11px;color:{{r.noteC}}">{{r.note}}</span></sc-if></div>
+</div></sc-for>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:14px">
+<section aria-labelledby="prov-t" style="padding:16px;border:1px solid #262B35;border-radius:10px;background:#1D2129;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px"><h2 id="prov-t" style="margin:0;font-size:15px;flex:1">Cloud provider</h2><span class="badge" style="background:{{conn.bg}};color:{{conn.fg}}"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="{{conn.ic}}"></path></svg>{{conn.n}}</span></div>
+<div role="group" aria-label="Provider" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{provs}}" as="p" hint-placeholder-count="4"><button class="chip" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="background:{{p.bg}};color:{{p.fg}};border-color:{{p.bd}}">{{p.n}}</button></sc-for></div>
+<sc-if value="{{customProv}}"><label style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Base URL (OpenAI-compatible)</span><input class="inp" value="{{baseUrl}}" onChange="{{setBase}}"></label></sc-if>
+<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="api-key">API key</label><div style="display:flex;gap:6px"><input id="api-key" class="inp" type="{{keyType}}" autocomplete="off" spellcheck="false" placeholder="Paste your key" value="{{key}}" onInput="{{setKey}}"><button class="btn" onClick="{{toggleKey}}" aria-pressed="{{keyShown}}">{{keyShowLabel}}</button><button class="btn" onClick="{{clearKey}}" disabled="{{noKey}}">Clear</button></div>
+<span class="lbl" style="font-size:11px">Stored in the system keychain, never in project files. This prototype keeps it in memory only and sends nothing.</span></div>
+<div style="display:flex;gap:8px;align-items:center"><button class="btn pri" onClick="{{testConn}}"><sc-if value="{{connTesting}}"><span style="width:12px;height:12px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span></sc-if>Test connection</button><span role="status" style="font-size:12px;color:{{conn.fg}}">{{conn.msg}}</span></div>
+</section>
+
+<section aria-labelledby="use-t" style="padding:16px;border:1px solid #262B35;border-radius:10px;background:#1D2129;display:flex;flex-direction:column;gap:10px">
+<h2 id="use-t" style="margin:0;font-size:15px">Usage &amp; spending</h2>
+<sc-if value="{{usageEmpty}}"><div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:#171A21;font-size:12px;color:#C5CAD3"><svg class="i" viewBox="0 0 24 24" style="color:#8B93A1"><path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg>{{usageEmpty}}</div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><sc-for list="{{usage}}" as="u" hint-placeholder-count="3"><div style="padding:8px 10px;border-radius:8px;background:#171A21"><span class="lbl" style="display:block">{{u.k}}</span><b style="font-size:16px;font-variant-numeric:tabular-nums">{{u.v}}</b></div></sc-for></div>
+<div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Spent this month</span><b style="font-variant-numeric:tabular-nums">{{spentText}}</b></div><div role="meter" aria-label="Monthly spend against limit" aria-valuemin="0" aria-valuemax="{{limit}}" aria-valuenow="{{spent}}" style="height:6px;border-radius:3px;background:#14171D;margin-top:5px;overflow:hidden"><span style="display:block;height:100%;width:{{spentPct}}%;background:{{spentC}}"></span></div></div>
+<div style="display:flex;gap:10px;align-items:center"><label class="lbl" for="limit" style="width:120px">Monthly limit</label><input id="limit" type="range" min="5" max="100" step="5" value="{{limit}}" onChange="{{setLimit}}" style="flex:1"><b style="width:44px;text-align:right">${{limit}}</b></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="lbl" style="width:120px">At the limit</span><sc-for list="{{atLimit}}" as="o" hint-placeholder-count="2"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.bd}}">{{o.n}}</button></sc-for></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="lbl" style="width:120px">Ask before paying</span><span class="badge" style="background:#163222;color:#7EE2A8"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"></path></svg>Every paid request · always on</span><span class="lbl" style="font-size:11px">Can’t be turned off, whatever the price.</span></div>
+<button class="btn" ref="{{setOpener}}" onClick="{{openPaid}}" style="align-self:flex-start">Preview a paid-request confirmation</button>
+<span class="lbl" style="font-size:11px">Costs are estimates from the provider's published rates (illustrative). Every paid request shows this confirmation first; there is no price threshold and no “never ask” option.</span>
+</section>
+</div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{tTasks}}">
+<div role="tabpanel" aria-labelledby="tab-tasks" style="flex:1;min-height:0;overflow:auto"><div style="max-width:1360px;margin:0 auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0;font-size:18px">Background tasks</h1><span class="lbl">{{taskInfo}}</span><div style="flex:1"></div>
+<div role="group" aria-label="GPU tasks at once" style="display:flex;gap:4px;align-items:center"><span class="lbl">GPU tasks at once</span><sc-for list="{{gpuLim}}" as="o" hint-placeholder-count="3"><button class="chip" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.bd}}">{{o.n}}</button></sc-for><span class="lbl" style="margin-left:4px">{{gpuInfo}}</span></div>
+<div role="group" aria-label="Filter tasks" style="display:flex;gap:4px"><sc-for list="{{tFilters}}" as="f" hint-placeholder-count="4"><button class="chip" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};color:{{f.fg}};border-color:{{f.bd}}">{{f.n}} · {{f.c}}</button></sc-for></div>
+<button class="btn" onClick="{{pauseAll}}">{{pauseAllLabel}}</button>
+</div>
+<div role="list" aria-label="Background tasks" style="border:1px solid #262B35;border-radius:10px;overflow:hidden">
+<div class="tgrid" aria-hidden="true" style="padding:8px 14px;background:#171A21;color:#8B93A1;font-size:11.5px"><span>Task</span><span class="tw">Project</span><span>Progress</span><span class="tw">Time</span><span class="tw">Resources</span><span>Status</span><span></span></div>
+<sc-if value="{{noTasks}}"><div style="padding:36px;text-align:center;color:#C5CAD3">{{tEmptyMsg}}<sc-if value="{{tFiltered}}"><button class="btn" onClick="{{tShowAll}}" style="margin-left:8px">Show all tasks</button></sc-if></div></sc-if>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="8"><div role="listitem" style="border-top:1px solid #22262E">
+<div class="tgrid" style="padding:10px 14px">
+<div style="display:flex;gap:10px;align-items:center;min-width:0"><span style="width:30px;height:30px;border-radius:7px;background:{{t.tint}};color:{{t.ink}};display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" viewBox="0 0 24 24"><path d="{{t.ic}}"></path></svg></span><div style="min-width:0"><b style="display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{t.n}}</b><span class="lbl">{{t.model}}</span><span class="lbl tn">{{t.proj}}</span></div></div>
+<span class="tw" style="font-size:12px;color:#C5CAD3">{{t.proj}}</span>
+<div style="min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px"><span style="color:#C5CAD3">{{t.stage}}</span><b>{{t.pct}}</b></div><div role="progressbar" aria-label="{{t.n}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{t.pv}}" style="height:5px;border-radius:3px;background:#14171D;margin-top:4px;overflow:hidden"><span style="display:block;height:100%;width:{{t.pv}}%;background:{{t.bar}}"></span></div><span class="lbl tn" style="font-size:11px;margin-top:3px">{{t.timeLine}}</span></div>
+<div class="tw" style="font-size:11.5px;font-variant-numeric:tabular-nums"><span style="display:block">{{t.el}}</span><span class="lbl">{{t.eta}}</span></div>
+<div class="tw" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{t.res}}" as="r" hint-placeholder-count="2"><span class="badge" style="background:#252A34;color:#C5CAD3;font-weight:500">{{r}}</span></sc-for></div>
+<span class="badge" style="background:{{t.sBg}};color:{{t.sFg}};justify-self:start"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="{{t.sIc}}"></path></svg>{{t.sN}}</span>
+<div style="display:flex;gap:2px;justify-content:flex-end"><sc-for list="{{t.acts}}" as="a" hint-placeholder-count="2"><button class="ib" onClick="{{a.go}}" aria-label="{{a.lab}}" title="{{a.n}}"><svg class="i" viewBox="0 0 24 24"><path d="{{a.ic}}"></path></svg></button></sc-for><sc-if value="{{t.openHref}}"><a class="ib" href="{{t.openHref}}" aria-label="Open the Export screen (Export Manager tab)" title="Open Export · see the Export Manager tab"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"></path></svg></a></sc-if></div>
+</div>
+<sc-if value="{{t.confirm}}"><div role="alertdialog" aria-label="Confirm cancel" style="display:flex;align-items:center;gap:10px;margin:0 14px 10px 54px;padding:8px 12px;border-radius:8px;border:1px solid #7A2E35;background:#2A1619;font-size:12.5px;flex-wrap:wrap"><span style="flex:1">Cancel “{{t.n}}”? Work done so far ({{t.pct}}) will be discarded.</span><button class="btn" onClick="{{t.keep}}">Keep running</button><button class="btn dan" onClick="{{t.doCancel}}">Cancel task</button></div></sc-if>
+<sc-if value="{{t.err}}"><div style="margin:0 14px 10px 54px;padding:8px 12px;border-radius:8px;border:1px solid #5A2A2F;background:#21161A;font-size:12px;display:flex;flex-direction:column;gap:6px"><span><b style="color:#FF9EA2">Error:</b> {{t.err}}</span><sc-if value="{{t.showLog}}"><pre style="margin:0;padding:8px;border-radius:6px;background:#111318;color:#A0A7B4;font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap">{{t.log}}</pre></sc-if><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn" onClick="{{t.retry}}">Retry</button><sc-if value="{{t.hasLog}}"><button class="btn" onClick="{{t.toggleLog}}" aria-expanded="{{t.showLog}}">{{t.logLabel}}</button></sc-if><sc-if value="{{t.fixHref}}"><a class="btn pri" href="{{t.fixHref}}">{{t.fixLabel}}</a><span class="lbl">{{t.fixNote}}</span></sc-if></div></div></sc-if>
+</div></sc-for>
+</div>
+<span class="lbl" style="font-size:11px">Simulated tasks, shared with the editor’s task list and the Export Manager. Resource figures are illustrative. Tasks keep running when you switch screens; GPU tasks wait in line based on the limit above, and exports run one at a time.</span>
+</div></div>
+</sc-if>
+
+<sc-if value="{{paid}}"><div onMouseDown="{{paidBackdrop}}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px">
+<div role="dialog" aria-modal="true" aria-labelledby="paid-t" aria-describedby="paid-d" tabindex="-1" ref="{{setPaidBox}}" onKeyDown="{{paidKey}}" style="width:min(480px,100%);border-radius:12px;border:1px solid #303641;background:#1D2129;box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;outline:none">
+<div style="padding:16px 18px;border-bottom:1px solid #262B35;display:flex;gap:10px;align-items:center"><span style="width:32px;height:32px;border-radius:8px;background:#3A2F15;color:#F5D28A;display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"></path></svg></span><div><h2 id="paid-t" style="margin:0;font-size:15px">Send this request to the cloud?</h2><span id="paid-d" class="lbl">This is a paid request. Nothing is sent until you approve. Press Esc to cancel.</span></div></div>
+<div style="padding:14px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12.5px"><sc-for list="{{paidRows}}" as="r" hint-placeholder-count="6"><span class="lbl">{{r.k}}</span><span style="font-weight:{{r.w}}">{{r.v}}</span></sc-for></div>
+<sc-if value="{{paidBlock}}"><div style="margin:0 18px 10px;padding:8px 10px;border-radius:7px;border:1px solid #5A4520;background:#211C12;font-size:12px"><b style="color:#F5B84A">Check:</b> {{paidBlock}}</div></sc-if>
+<div style="padding:12px 18px;border-top:1px solid #262B35;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" ref="{{setPaidFirst}}" onClick="{{paidCancel}}">Cancel</button><button class="btn" onClick="{{paidLocal}}">Run locally instead</button><button class="btn pri" onClick="{{paidOk}}" disabled="{{paidDis}}">Approve · {{paidCost}}</button></div>
+</div></div></sc-if>
+<sc-if value="{{toast}}"><div role="status" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:8px;background:#F1F3F5;color:#111318;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:70;max-width:min(720px,92vw)">{{toast.m}}<sc-if value="{{toast.act}}"><button onClick="{{toast.act}}" style="border:0;background:none;color:#5B4BD6;font-weight:700;cursor:pointer;padding:0;white-space:nowrap">{{toast.an}}</button></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const IC={lang:'M4 5h16v11H8l-4 4z',cut:'M6 6a3 3 0 100 6 3 3 0 000-6zM6 12a3 3 0 100 6 3 3 0 000-6zM20 4L8.5 15.5M14.5 12.5L20 18',voice:'M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',seg:'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13v7h7',pose:'M12 3a2 2 0 100 4 2 2 0 000-4zM12 7v7M8 10l4-1 4 1M9 21l3-7 3 7',lip:'M3 12c3-4 6-5 9-3 3-2 6-1 9 3-3 4-6 5-9 3-3 2-6 1-9-3zM3 12h18',asr:'M4 6h16M4 12h10M4 18h7M18 14v6M15 17h6',img:'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01',vid:'M4 6h12v12H4zM16 10l5-3v10l-5-3',all:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',check:'M5 12l5 5L20 7',warn:'M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',x:'M6 6l12 12M18 6L6 18',dl:'M12 4v11M7 10l5 5 5-5M5 20h14',up:'M12 19V5M6 11l6-6 6 6',cloud:'M7 18a5 5 0 010-10 6 6 0 0111 2 4 4 0 01-1 8z',clock:'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',pause:'M8 5v14M16 5v14',play:'M7 4v16l13-8z',retry:'M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5',dot:'M12 11a1 1 0 100 2 1 1 0 000-2z',render:'M4 5h16v11H4zM8 20h8M12 16v4',shield:'M12 3l7 4v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V7z'};
+const CATS=[['all','All models','all'],['lang','Language','lang'],['cut','Background removal','cut'],['voice','Voice generation','voice'],['seg','Segmentation','seg'],['pose','Pose detection','pose'],['lip','Lip sync','lip'],['asr','Speech recognition','asr'],['img','Image generation','img'],['vid','Video generation','vid']];
+const TINT={lang:['#2A2650','#B9B0FA'],cut:['#173533','#7FE3D8'],voice:['#163222','#7EE2A8'],seg:['#33233A','#E2A6EC'],pose:['#3A2A18','#F5C07A'],lip:['#3A1F2C','#F5A3C7'],asr:['#1B2A3D','#9DC7F5'],img:['#2D2A16','#E9D879'],vid:['#2E1F1F','#F5A3A3'],render:['#252A34','#C5CAD3']};
+const DEV={k:'dev',l:'Device',o:['GPU (CUDA)','GPU (DirectML)','CPU']};
+const MDIR='D:\\MotionStudio\\Models';const DRIVE=512,OTHER=140.44,VRAM=8;
+const M0=[
+{id:'qwen7',n:'Qwen2.5 7B Instruct',cat:'lang',prov:'local',ver:'2.5 · Q4_K_M',size:'4.7 GB',gb:4.7,ram:'8 GB',vram:'6 GB',lic:'Apache-2.0',st:'installed',compat:'ok',desc:'Runs through Ollama. Writes scripts, plans scenes and powers AI Director edits.',uses:['AI Director','Script to animation','Translation','Storyboard'],path:MDIR+'\\ollama\\qwen2.5-7b',cfgDef:[{k:'quant',l:'Quantization',o:['Q4_K_M','Q5_K_M','Q8_0']},DEV,{k:'ctx',l:'Context length',o:['4K','8K','32K']},{k:'temp',l:'Temperature',t:'range',min:0,max:1.5,step:.1},{k:'url',l:'Ollama endpoint',t:'text'}],cfg:{quant:'Q4_K_M',dev:'GPU (CUDA)',ctx:'8K',temp:.4,url:'http://localhost:11434'},test:'Returned a 5-scene plan for “How Apache Kafka Works” in 2.4 s · 31 tokens/s'},
+{id:'qwen14',n:'Qwen2.5 14B Instruct',cat:'lang',prov:'local',ver:'2.5 · Q4_K_M',size:'9.0 GB',gb:9,ram:'16 GB',vram:'10 GB',lic:'Apache-2.0',st:'none',compat:'slow',why:'Needs ~10 GB VRAM; this computer has 8 GB, so some layers run on the CPU (about 3× slower).',desc:'Better reasoning for long scripts and complex AI Director plans. Slower on this computer.',uses:['AI Director','Script to animation'],path:MDIR+'\\ollama\\qwen2.5-14b',cfgDef:[{k:'quant',l:'Quantization',o:['Q4_K_M','Q5_K_M']},DEV],cfg:{quant:'Q4_K_M',dev:'GPU (CUDA)'},test:'Returned a plan in 6.8 s · 11 tokens/s'},
+{id:'vox',n:'VoxCPM2',cat:'voice',prov:'local',ver:'2.0',size:'2.1 GB',gb:2.1,ram:'8 GB',vram:'4 GB',lic:'See model card',st:'installed',compat:'ok',desc:'Expressive text-to-speech with emotion, speed and pitch. Voice cloning only with recorded consent.',uses:['Voice Studio','Conversation','Lip sync'],path:MDIR+'\\voxcpm2',cfgDef:[DEV,{k:'prec',l:'Precision',o:['FP16','FP32']},{k:'steps',l:'Inference steps',t:'range',min:4,max:32,step:1},{k:'clone',l:'Voice cloning',o:['Require consent','Disabled']}],cfg:{dev:'GPU (CUDA)',prec:'FP16',steps:10,clone:'Require consent'},test:'Synthesized 4.1 s of speech in 1.3 s (3.2× realtime)'},
+{id:'piper',n:'Piper TTS',cat:'voice',prov:'local',ver:'1.2',size:'63 MB',gb:.06,ram:'1 GB',vram:'—',lic:'See model card',st:'installed',compat:'ok',desc:'Very fast, lightweight voices for drafts and low-power machines. Speed control only.',uses:['Voice Studio (draft)'],path:MDIR+'\\piper',cfgDef:[{k:'voice',l:'Default voice',o:['en_US · amy','en_US · ryan','en_GB · alba']},{k:'dev',l:'Device',o:['CPU']}],cfg:{voice:'en_US · amy',dev:'CPU'},test:'Synthesized 4.1 s of speech in 0.2 s'},
+{id:'u2',n:'U²-Net (rembg)',cat:'cut',prov:'local',ver:'2.0',size:'176 MB',gb:.18,ram:'2 GB',vram:'1 GB',lic:'Apache-2.0',st:'installed',compat:'ok',desc:'Removes backgrounds from character and object images in about a second.',uses:['Character Studio','Asset import','Background removal'],path:MDIR+'\\rembg\\u2net.onnx',cfgDef:[{k:'var',l:'Variant',o:['u2net','u2netp (fast)','isnet-general']},DEV,{k:'mat',l:'Alpha matting',o:['On','Off']}],cfg:{var:'u2net',dev:'GPU (CUDA)',mat:'On'},test:'Cut out alex_front.png in 0.8 s · edge quality 92%'},
+{id:'biref',n:'BiRefNet',cat:'cut',prov:'local',ver:'1.0',size:'885 MB',gb:.89,ram:'4 GB',vram:'4 GB',lic:'MIT',st:'error',compat:'ok',err:'Checksum mismatch after download — the file may be damaged. Download it again.',desc:'Higher-quality cutouts for hair, fur and fine edges. Slower than U²-Net.',uses:['Character Studio (high quality)'],path:MDIR+'\\birefnet',cfgDef:[DEV],cfg:{dev:'GPU (CUDA)'},test:'Cut out mia_sprite.png in 2.1 s · edge quality 97%'},
+{id:'sam2',n:'SAM 2 (base+)',cat:'seg',prov:'local',ver:'2.0',size:'324 MB',gb:.32,ram:'4 GB',vram:'3 GB',lic:'Apache-2.0',st:'none',compat:'ok',desc:'Click-to-select masks for complex images and splitting characters into body parts.',uses:['Rigging · body parts','Masks'],path:MDIR+'\\sam2',cfgDef:[{k:'size',l:'Model size',o:['tiny','small','base+','large']},DEV],cfg:{size:'base+',dev:'GPU (CUDA)'},test:'Segmented 6 body parts in 1.1 s'},
+{id:'mp',n:'MediaPipe Pose',cat:'pose',prov:'local',ver:'0.10.9',newVer:'0.10.14',size:'30 MB',gb:.03,ram:'1 GB',vram:'—',lic:'Apache-2.0',st:'update',compat:'ok',desc:'Finds 33 body landmarks to place joints automatically when rigging.',uses:['Auto-rig','Pose detection'],path:MDIR+'\\mediapipe\\pose',cfgDef:[{k:'cx',l:'Model complexity',o:['Lite','Full','Heavy']},{k:'conf',l:'Min. confidence',t:'range',min:.1,max:.9,step:.05}],cfg:{cx:'Full',conf:.5},test:'Found 33 landmarks on alex_front.png · confidence 0.91'},
+{id:'whisper',n:'Whisper small',cat:'asr',prov:'local',ver:'small',size:'466 MB',gb:.47,ram:'2 GB',vram:'2 GB',lic:'MIT',st:'installed',compat:'ok',desc:'Transcribes voiceover for automatic subtitles and word timing.',uses:['Auto subtitles','Lip sync timing'],path:MDIR+'\\whisper\\small.pt',cfgDef:[{k:'size',l:'Model size',o:['tiny','base','small','medium']},{k:'lang',l:'Language',o:['Auto','English','Khmer','Korean']},DEV],cfg:{size:'small',lang:'Auto',dev:'GPU (CUDA)'},test:'Transcribed a 10 s sample in 1.9 s · 2 words marked uncertain'},
+{id:'rhubarb',n:'Rhubarb Lip Sync',cat:'lip',prov:'local',ver:'1.13',size:'18 MB',gb:.02,ram:'1 GB',vram:'—',lic:'MIT',st:'installed',compat:'ok',desc:'Turns voice audio into timed mouth shapes for 2D characters.',uses:['Lip sync','Voice Studio'],path:MDIR+'\\rhubarb',cfgDef:[{k:'rec',l:'Recognizer',o:['PocketSphinx (English)','Phonetic (any language)']},{k:'shapes',l:'Mouth shapes',o:['Basic 6','Extended 9']}],cfg:{rec:'Phonetic (any language)',shapes:'Extended 9'},test:'Created 84 mouth cues for Scene 2 in 0.6 s'},
+{id:'sdxl',n:'SDXL base 1.0',cat:'img',prov:'local',ver:'1.0',size:'6.9 GB',gb:6.9,ram:'16 GB',vram:'8 GB',lic:'Open RAIL++-M',st:'none',compat:'slow',why:'8 GB VRAM is the minimum and this computer has exactly 8 GB; expect ~25 s per 1024×1024 image.',desc:'Optional. Generates backgrounds and props from text prompts.',uses:['Asset generation (optional)'],path:MDIR+'\\sdxl',cfgDef:[DEV,{k:'steps',l:'Steps',t:'range',min:10,max:50,step:5}],cfg:{dev:'GPU (CUDA)',steps:25},test:'Generated a 1024×1024 office background in 24 s'},
+{id:'i2v',n:'Image-to-video (optional)',cat:'vid',prov:'local',ver:'1.1',size:'9.8 GB',gb:9.8,ram:'32 GB',vram:'16 GB',lic:'See model card',st:'none',compat:'no',why:'Needs 16 GB VRAM. This computer has 8 GB — use a cloud provider instead.',desc:'Optional. Turns a still image into a short generated shot.',uses:['AI shots (optional)'],path:MDIR+'\\image-to-video',cfgDef:[],cfg:{}},
+{id:'cllm',n:'Cloud language model',cat:'lang',prov:'cloud',ver:'provider',size:'—',gb:0,ram:'—',vram:'—',lic:'Provider terms',st:'cloud',compat:'ok',desc:'Optional. Larger hosted models for long scripts. Requires an API key and approval per paid request.',uses:['AI Director (hybrid)'],path:'—',cfgDef:[],cfg:{}},
+{id:'cvid',n:'Cloud video generation',cat:'vid',prov:'cloud',ver:'provider',size:'—',gb:0,ram:'—',vram:'—',lic:'Provider terms',st:'cloud',compat:'ok',desc:'Optional. Hosted image-to-video for computers without a large GPU. Billed per second of video.',uses:['AI shots (optional)'],path:'—',cfgDef:[],cfg:{}}];
+const KAFKA='How Apache Kafka Works';
+const T0=[
+{id:'t1',n:'Export · YouTube 1080p',model:'H.264 · NVENC',kind:'render',proj:KAFKA,p:.42,el:44,st:'run',gpu:true,exp:true,frames:1800,vram:.6,res:['GPU 71%','NVENC'],stages:['Rendering frames','Encoding video','Writing file'],href:'Export.dc.html'},
+{id:'t2',n:'Voiceover · Mia line 09',model:'VoxCPM2 · GPU',kind:'voice',proj:KAFKA,p:.64,el:9,st:'run',gpu:true,vram:3.1,res:['GPU 38%','VRAM 3.1 GB'],stages:['Loading model','Synthesizing speech','Normalizing audio']},
+{id:'t3',n:'Background removal · Teacher Kim',model:'U²-Net (rembg) · GPU',kind:'cut',proj:KAFKA,p:0,el:0,st:'queued',gpu:true,vram:1,res:['GPU','VRAM 1.0 GB'],stages:['Loading image','Predicting mask','Refining edges']},
+{id:'t4',n:'Export · TikTok 9:16',model:'H.264 · NVENC',kind:'render',proj:KAFKA,p:0,el:0,st:'queued',gpu:true,exp:true,frames:1800,vram:.6,res:['GPU','NVENC'],stages:['Rendering frames','Encoding video','Writing file'],href:'Export.dc.html'},
+{id:'t5',n:'Auto-rig · Robo Guide',model:'MediaPipe Pose · CPU',kind:'pose',proj:KAFKA,p:.4,el:6,st:'failed',failAt:.4,res:['CPU'],stages:['Loading image','Detecting pose','Placing joints'],failStage:'Stopped at pose detection',err:'No full body found in Robo Guide’s image (robo_guide.png) · confidence 0.21, needs 0.50. In Character Studio, select Robo Guide, then use a front-facing full-body image or place the joints by hand.',log:'[09:41:02] load robo_guide.png 1024×1536 RGBA\n[09:41:03] mediapipe.pose complexity=Full min_conf=0.50\n[09:41:04] landmarks: 11/33 visible · mean confidence 0.21\n[09:41:04] ERROR auto_rig: no full body found (11 < 25 landmarks)',fix:['Characters.dc.html','Open Character Studio','then select Robo Guide']},
+{id:'t6',n:'Export · Office loop GIF',model:'GIF encoder · CPU',kind:'render',proj:'Office Conversation',p:.76,el:38,st:'failed',failAt:.76,exp:true,res:['CPU','RAM 7.8 GB'],stages:['Rendering frames','Generating palette','Writing file'],failStage:'Stopped at frame 114 of 150',err:'Palette generation ran out of memory at frame 114 of 150 (720×1280, 256 colors). Retrying with the same settings will likely fail again; retry at 480p from the Export Manager.',log:'[09:12:40] gif: 720x1280 15 fps, 150 frames, palettegen stats_mode=full\n[09:13:18] frame 114: palettegen alloc failed (out of memory)\n[09:13:18] ERROR export: palette generation ran out of memory',fix:['Export.dc.html','Open Export','then the Export Manager tab · Retry at 480p'],href:'Export.dc.html'},
+{id:'t7',n:'Proxy render · Scene 04',model:'Proxy renderer · GPU',kind:'render',proj:KAFKA,p:1,el:21,st:'done',gpu:true,res:['GPU'],stages:['Done']},
+{id:'t8',n:'Subtitles · Whisper small (11 cues)',model:'Whisper small · GPU',kind:'asr',proj:KAFKA,p:1,el:12,st:'done',gpu:true,res:['GPU'],stages:['Done']}];
+const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const gb=v=>String(Math.round(v*10)/10)+' GB';
+const inst=m=>m.st==='installed'||m.st==='update'||(m.st==='dl'&&!!m.newVer);
+class Component extends DCLogic {
+constructor(p){super(p);this.tabEls={};this.state={tab:'models',cat:'all',q:'',filter:'All',models:M0.map(m=>Object.assign({},m,{cfg:Object.assign({},m.cfg)})),sel:'qwen7',confirm:null,testing:null,tested:{},scan:false,mode:'Local',route:{director:'Local',voice:'Local',cut:'Local',asr:'Local',img:'Local',vid:'Local'},prov:'Anthropic',baseUrl:'https://my-gateway.example/v1',key:'',showKey:false,conn:'none',limit:20,usage:{req:0,tok:0,cost:0},atLimit:'Block',paid:false,tasks:T0.map(t=>Object.assign({},t)),tFilter:'All',tConfirm:null,logs:{},gpu:2,toast:null};}
+componentDidMount(){this.iv=setInterval(()=>this.tick(),400);}
+componentWillUnmount(){clearInterval(this.iv);clearTimeout(this.tt);clearTimeout(this.t2);clearTimeout(this.t3);}
+toast(m,an,act){clearTimeout(this.tt);this.setState({toast:{m,an,act}});this.tt=setTimeout(()=>this.setState({toast:null}),act?6000:3500);}
+M(id,p){this.setState({models:this.state.models.map(m=>m.id===id?Object.assign({},m,p):m)});}
+tick(){const s=this.state;let ch=false;const fin=[],failed=[];const models=s.models.map(m=>{if(m.st!=='dl'||m.paused)return m;ch=true;const p=Math.min(1,(m.p||0)+Math.max(.012,.6/Math.max(1,m.gb*10)));if(p>=1){fin.push(m.n);return Object.assign({},m,{st:'installed',p:1,ver:m.newVer||m.ver,newVer:null,err:null});}return Object.assign({},m,{p});});
+let tasks=s.tasks.map(t=>{if(t.st!=='run')return t;ch=true;const p=Math.min(1,t.p+(t.kind==='render'?.006:.02));if(t.failAt&&p>=t.failAt){failed.push(t.n);return Object.assign({},t,{p:t.failAt,el:t.el+.4,st:'failed'});}return Object.assign({},t,{p,el:t.el+.4,st:p>=1?'done':'run'});});
+let gpuRun=tasks.filter(t=>t.st==='run'&&t.gpu).length;let expRun=tasks.some(t=>t.st==='run'&&t.exp);
+tasks=tasks.map(t=>{if(t.st!=='queued')return t;if(t.exp&&expRun)return t;if(t.gpu&&gpuRun>=s.gpu)return t;if(t.gpu)gpuRun++;if(t.exp)expRun=true;ch=true;return Object.assign({},t,{st:'run'});});
+if(ch)this.setState({models,tasks});if(fin.length)this.toast(fin.join(', ')+' installed and ready (simulated)');else if(failed.length)this.toast(failed.join(', ')+' failed again · see the error for how to fix it');}
+openPaid(){this.setState({paid:true});clearTimeout(this.t3);this.t3=setTimeout(()=>{if(this.paidFirst&&this.paidFirst.focus)this.paidFirst.focus();},0);}
+closePaid(msg){this.setState({paid:false});if(msg)this.toast(msg);clearTimeout(this.t3);this.t3=setTimeout(()=>{if(this.opener&&this.opener.focus)this.opener.focus();},0);}
+pickTab(id,focus){this.setState({tab:id});if(focus)setTimeout(()=>{const el=this.tabEls[id];if(el&&el.focus)el.focus();},0);}
+renderVals(){const s=this.state;const sv=v=>({on:v,bg:v?'#2E2A55':'transparent',fg:v?'#E0DCFF':'#A0A7B4',bd:v?'#6C5CE7':'#303641'});
+const connected=s.conn==='ok';
+// tasks (computed first: tabs and hardware use them)
+const dlTasks=s.models.filter(m=>m.st==='dl').map(m=>({id:'dl-'+m.id,n:'Downloading '+m.n,model:m.size+' · model download',kind:m.cat,proj:'—',p:m.p||0,el:(m.p||0)*m.gb*24,st:m.paused?'paused':'run',res:['Network 42 MB/s','Disk D:'],stages:['Downloading','Verifying checksum'],dlId:m.id}));
+const allT=dlTasks.concat(s.tasks);
+const runN=allT.filter(t=>t.st==='run').length,queuedN=allT.filter(t=>t.st==='queued').length,failN=allT.filter(t=>t.st==='failed').length;
+const gpuRun=s.tasks.filter(t=>t.st==='run'&&t.gpu).length;const expRun=s.tasks.some(t=>t.st==='run'&&t.exp);
+const tabs=[['models','Models',null,null],['cloud','Processing & cloud',null,null],['tasks','Task center',runN?runN+' running':null,failN?failN+' failed':null]].map(([id,n,b,f])=>({id:'tab-'+id,n,badge:b,fail:f,on:s.tab===id,ti:s.tab===id?0:-1,ref:el=>{this.tabEls[id]=el;},fg:s.tab===id?'#F1F3F5':'#8B93A1',line:s.tab===id?'#7C6CF2':'transparent',pick:()=>this.pickTab(id)}));
+const TABS=['models','cloud','tasks'];const tabKey=e=>{const i=TABS.indexOf(s.tab);let to=null;if(e.key==='ArrowRight')to=TABS[(i+1)%3];else if(e.key==='ArrowLeft')to=TABS[(i+2)%3];else if(e.key==='Home')to='models';else if(e.key==='End')to='tasks';if(!to)return;e.preventDefault();this.pickTab(to,true);};
+// models
+const FL={All:()=>true,Installed:inst,Available:m=>m.st==='none'||m.st==='error'||(m.st==='dl'&&!m.newVer)||m.st==='cloud',Updates:m=>m.st==='update'};
+const FLN={All:'models',Installed:'installed models',Available:'models available to download',Updates:'models with updates'};
+const inCat=m=>s.cat==='all'||m.cat===s.cat;const qq=s.q.trim().toLowerCase();const match=m=>!qq||(m.n+' '+m.desc+' '+m.uses.join(' ')).toLowerCase().includes(qq);
+const catName=(CATS.find(c=>c[0]===s.cat)||CATS[0])[1];
+const cats=CATS.map(([id,n,ic])=>({n,ic:IC[ic],k:s.models.filter(m=>(id==='all'||m.cat===id)).length,on:s.cat===id,bg:s.cat===id?'#2A2650':'transparent',fg:s.cat===id?'#F1F3F5':'#A0A7B4',pick:()=>this.setState({cat:id})}));
+const filters=Object.keys(FL).map(n=>Object.assign({n,c:s.models.filter(m=>inCat(m)&&FL[n](m)).length,pick:()=>this.setState({filter:n})},sv(s.filter===n)));
+const used=s.models.filter(inst).reduce((a,m)=>a+m.gb,0);const dlg=s.models.filter(m=>m.st==='dl').reduce((a,m)=>a+m.gb*(m.p||0),0);const free=DRIVE-OTHER-used-dlg;
+const store={free:gb(free),models:gb(used),other:Math.round(OTHER)+' GB',dlText:dlg>0?'Downloading '+gb(dlg):null,pO:OTHER/DRIVE*100,pM:used/DRIVE*100,pD:dlg/DRIVE*100,aria:'Drive D: 512 GB · models '+gb(used)+' · other files '+Math.round(OTHER)+' GB · free '+gb(free)};
+const local=s.models.filter(m=>m.prov==='local');const instN=local.filter(inst).length,updN=local.filter(m=>m.st==='update').length;
+const summaryLine=instN+' of '+local.length+' local models installed'+(updN?' · '+updN+(updN>1?' updates':' update'):'');
+const ST={installed:['Installed','#163222','#7EE2A8',IC.check],none:['Not installed','#262B35','#C5CAD3',IC.dot],dl:['Downloading','#2E2A55','#D9D4FF',IC.dl],update:['Update available','#1B2A3D','#9DC7F5',IC.up],error:['Download failed','#3A1A1E','#FF9EA2',IC.warn],cloud:connected?['Ready · paid','#163222','#7EE2A8',IC.check]:['Needs API key','#262B35','#C5CAD3',IC.cloud]};
+const CP={ok:['Runs well here','#163222','#7EE2A8',IC.check],slow:['Runs slowly','#3A2F15','#F5D28A',IC.warn],no:['Not compatible','#3A1A1E','#FF9EA2',IC.x]};
+const startDl=m=>{this.M(m.id,{st:'dl',p:0,paused:false,err:null});this.toast('Downloading '+m.n+' · '+m.size+' to '+MDIR+' (simulated)','View tasks',()=>this.setState({tab:'tasks',toast:null}));};
+const view=m=>{const [sN,sBg,sFg,sIc]=m.st==='dl'&&m.paused?['Paused','#3A2F15','#F5D28A',IC.pause]:ST[m.st];const [cN,cBg,cFg,cIc]=m.prov==='cloud'?['Cloud · paid','#1B2A3D','#9DC7F5',IC.cloud]:CP[m.compat];const [tint,ink]=TINT[m.cat];
+const acts=[];const A=(n,go,cls,dis)=>acts.push({n,go,cls:cls||'',dis:!!dis});
+if(m.st==='installed'){A('Configure',()=>this.setState({sel:m.id}));A('Test',()=>{this.setState({sel:m.id});this.runTest(m);});}
+if(m.st==='update'){A('Update to '+m.newVer,()=>startDl(m),'pri');A('Configure',()=>this.setState({sel:m.id}));}
+if(m.st==='none'){if(m.compat==='no')A('Not available on this computer',()=>{},'',true);else A('Download · '+m.size,()=>startDl(m),'pri');A('Details',()=>this.setState({sel:m.id}));}
+if(m.st==='error'){A('Download again',()=>startDl(m),'pri');A('Details',()=>this.setState({sel:m.id}));}
+if(m.st==='dl'){A(m.paused?'Resume':'Pause',()=>this.M(m.id,{paused:!m.paused}));A('Cancel',()=>{this.M(m.id,{st:m.newVer?'update':'none',p:0});this.toast('Download canceled · partial file deleted (simulated)');});}
+if(m.st==='cloud'){if(connected)A('Routing & spending',()=>this.setState({tab:'cloud'}));else A('Set up API key',()=>this.setState({tab:'cloud'}),'pri');}
+const gbDone=(m.gb*(m.p||0)).toFixed(m.gb<1?2:1);
+return {n:m.n,catN:CATS.find(c=>c[0]===m.cat)[1],ver:m.ver,desc:m.desc,ic:IC[m.cat],tint,ink,prov:m.prov==='cloud'?'Cloud':'Local',pBg:m.prov==='cloud'?'#1B2A3D':'#163222',pFg:m.prov==='cloud'?'#9DC7F5':'#7EE2A8',
+specs:[['Size',m.size],['RAM',m.ram],['VRAM',m.vram],['Version',m.ver.split(' ')[0]]].map(([k,v])=>({k,v})),lic:'License: '+m.lic,cN,cBg,cFg,cIc,sN,sBg,sFg,sIc,bd:s.sel===m.id?'#6C5CE7':'#262B35',
+dl:m.st==='dl',pv:Math.round((m.p||0)*100),pct:Math.round((m.p||0)*100)+'%',dlText:m.paused?'Paused · '+gbDone+' of '+m.size:gbDone+' GB of '+m.size+' · 42 MB/s',dlBar:m.paused?'#5A6170':'#7C6CF2',err:m.st==='error'?m.err:null,why:m.st==='none'&&m.compat!=='ok'?m.why:null,acts,open:()=>this.setState({sel:m.id,confirm:null})};};
+const list=s.models.filter(m=>inCat(m)&&FL[s.filter](m)&&match(m));const cards=list.map(view);
+const emptyMsg=qq?'No models match “'+s.q.trim()+'”'+(s.cat!=='all'?' in '+catName:'')+(s.filter!=='All'?' · '+s.filter:'')+'.':'No '+FLN[s.filter]+' in '+(s.cat==='all'?'any category':catName)+'.';
+const dm=s.models.find(m=>m.id===s.sel)||s.models[0];const dv=view(dm);const tr=s.tested[dm.id];
+const det=Object.assign({},dv,{uses:dm.uses,size:dm.size,rows:[['Version',dm.ver],['Status',dv.sN],['Download size',dm.size],['RAM needed',dm.ram],['VRAM needed',dm.vram],['License',dm.lic],['Location',dm.path]].map(([k,v])=>({k,v})),
+hasCfg:inst(dm)&&dm.cfgDef.length>0,cfg:dm.cfgDef.map(f=>{const v=dm.cfg[f.k];const set=val=>this.M(dm.id,{cfg:Object.assign({},dm.cfg,{[f.k]:val})});return {l:f.l,chips:!f.t,range:f.t==='range',text:f.t==='text',v,min:f.min,max:f.max,step:f.step,set:e=>set(f.t==='range'?+e.target.value:e.target.value),opts:(f.o||[]).map(o=>Object.assign({n:o,pick:()=>set(o)},sv(v===o)))};}),
+canTest:inst(dm)&&!!dm.test,testing:s.testing===dm.id,testLabel:s.testing===dm.id?'Testing…':'Run test',test:()=>this.runTest(dm),testMsg:s.testing===dm.id?null:tr?tr+' (simulated)':null,
+cloud:dm.prov==='cloud',cloudMsg:connected?'Connected to '+s.prov+' (simulated check). Every paid request asks for your approval and counts toward your $'+s.limit+' monthly limit.':'Cloud models need an API key, a spending limit and your approval before each paid request.',cloudBtn:connected?'Routing & spending':'Set up cloud providers',
+canRemove:inst(dm)&&dm.st!=='dl',confirm:s.confirm===dm.id,impact:dm.uses.length?dm.uses.slice(0,2).join(' and ')+' will be unavailable until you install another '+CATS.find(c=>c[0]===dm.cat)[1].toLowerCase()+' model.':'',
+askRemove:()=>this.setState({confirm:dm.id}),keep:()=>this.setState({confirm:null}),doRemove:()=>{const prev=s.models;this.setState({confirm:null,models:prev.map(m=>m.id===dm.id?Object.assign({},m,{st:'none',newVer:null}):m)});this.toast(dm.n+' removed · '+dm.size+' freed on D: (simulated)','Undo',()=>this.setState({models:prev,toast:null}));}});
+const vUsed=.3+s.tasks.filter(t=>t.st==='run'&&t.gpu).reduce((a,t)=>a+(t.vram||.5),0);const gpuBusy=[4,46,78,92][Math.min(3,gpuRun)];
+const J=v=>s.scan?Math.min(100,v+Math.round(Math.random()*8)):v;
+const hw=[['CPU','Ryzen 7 7840HS',J(38),'#5AA9E6','8 cores · 16 threads · 38% busy'],['GPU','RTX 4060 Laptop',J(gpuBusy),'#9D91F7',gpuRun+' GPU task'+(gpuRun===1?'':'s')+' running · '+gpuBusy+'% busy'],['RAM','21 GB free',34,'#36CFC0','32 GB total · 11 GB in use'],['VRAM',(VRAM-vUsed).toFixed(1)+' GB free',Math.round(vUsed/VRAM*100),'#F5A524',VRAM+' GB total · '+vUsed.toFixed(1)+' GB in use'],['Disk D:',gb(free)+' free',Math.round((DRIVE-free)/DRIVE*100),'#3FB97A',DRIVE+' GB total · models in '+MDIR]].map(([n,v,p,c,d])=>({n,v,p,c,d,tip:n+': '+p+'% in use'}));
+// cloud
+const MODES=[['Local','Local only','Everything runs on this computer. Nothing leaves your machine.','Works offline · free · uses your GPU',true],['Hybrid','Hybrid','Local first. Only the tasks you route to the cloud below use it, with approval per paid request.','Needs an API key for routed tasks',false],['Cloud','Cloud only','Every task that has a cloud option runs in the cloud. Tasks without one (lip sync, pose detection) stay local.','Fastest on low-end machines · costs money · needs an API key',false]];
+const modes=MODES.map(([id,n,d,p,rec])=>({n,d,p,rec,on:s.mode===id,bd:s.mode===id?'#6C5CE7':'#262B35',bg:s.mode===id?'#1F1C38':'#1D2129',ring:s.mode===id?'#9D91F7':'#5A6170',dot:s.mode===id?'#9D91F7':'transparent',pick:()=>{this.setState({mode:id});if(id==='Local')this.toast(Object.values(s.route).includes('Cloud')?'Local only · cloud routes are paused; everything runs on this computer':'Local only · everything runs on this computer');else if(!connected)this.toast('Add and test an API key to use cloud models');else this.toast(n+' on · every paid request still asks first');}}));
+const modeWarn=s.mode!=='Local'&&!connected?'No cloud provider is connected yet, so all tasks still run locally. Add and test an API key below.':null;
+const modeNote=s.mode==='Local'&&Object.values(s.route).includes('Cloud')?'Cloud routes are paused while Local only is on. They come back when you switch to Hybrid.':s.mode==='Cloud'&&connected?'Cloud only: lip sync, pose detection and other tasks without a cloud option still run on this computer.':null;
+const lname=id=>{const m=s.models.find(x=>x.id===id);return m?m.n+(inst(m)?'':m.compat==='no'?' · not compatible':' · not installed'):'—';};
+const RT=[['director','AI Director & scripts','qwen7','Hosted LLM'],['voice','Voice generation','vox','Hosted TTS'],['cut','Background removal','u2','Hosted matting'],['asr','Subtitles (speech to text)','whisper','Hosted ASR'],['img','Image generation','sdxl','Hosted image model'],['vid','Video generation','i2v','Hosted video model']];
+const routes=RT.map(([id,n,mid,cl])=>{const m=s.models.find(x=>x.id===mid);const ok=inst(m);const want=s.route[id];let sel,note=null,noteC='#8B93A1';
+if(s.mode==='Local'){sel='Local';if(want==='Cloud'){note='Cloud paused · Local only is on';noteC='#F5B84A';}}
+else if(s.mode==='Cloud'){sel='Cloud';if(!connected){note='Runs locally until a provider is connected';noteC='#F5B84A';}}
+else{sel=want;if(want==='Cloud'&&!connected){note='Waiting for a provider · runs locally for now';noteC='#F5B84A';}}
+if(!note&&sel==='Local'&&!ok){note=m&&m.compat==='no'?'Can’t run on this computer':'Install the local model first';noteC='#F5B84A';}
+if(!note&&sel==='Cloud'&&connected)note='Asks before each paid request';
+return {n,local:lname(mid),lc:ok?'#C5CAD3':'#F5B84A',cloud:cl+' · paid',note,noteC,opts:['Local','Cloud'].map(o=>{const on=sel===o;const dis=s.mode==='Local'?o==='Cloud':s.mode==='Cloud'?o==='Local':false;const why=dis?(o==='Cloud'?'Switch to Hybrid or Cloud only to route this task to the cloud':'Cloud only is on · switch to Hybrid to keep this task local'):'';return {n:o,on,dis,why,op:dis?.45:1,bg:on?'#3A3270':'transparent',fg:on?'#fff':'#A0A7B4',pick:()=>{if(dis)return;this.setState({route:Object.assign({},s.route,{[id]:o})});}};})};});
+const provs=['Anthropic','OpenAI','Google','Custom endpoint'].map(p=>Object.assign({n:p,pick:()=>this.setState({prov:p,conn:'none'})},sv(s.prov===p)));
+const CONN={none:['Not connected','#262B35','#A0A7B4',IC.dot,'Not tested yet'],testing:['Testing…','#2E2A55','#D9D4FF',IC.clock,'Checking the key format…'],ok:['Connected','#163222','#7EE2A8',IC.check,'Key accepted (simulated check — no request was sent). Cloud models are ready.'],fail:['Not connected','#3A1A1E','#FF9EA2',IC.warn,s.connErr||'']};
+const [cn,cbg,cfg,cic,cmsg]=CONN[s.conn];const conn={n:cn,bg:cbg,fg:cfg,ic:cic,msg:cmsg};
+const u=s.usage;const spent=u.cost;const limitHit=spent>=s.limit;const tokTxt=u.tok>=1e6?(u.tok/1e6).toFixed(1)+' M':u.tok>=1000?(u.tok/1000).toFixed(1)+' K':String(u.tok);
+const usage=[['Requests',String(u.req)],['Tokens',tokTxt],['Est. cost','$'+spent.toFixed(2)]].map(([k,v])=>({k,v}));
+const usageEmpty=u.req?null:connected?'Connected · no paid requests yet this month.':'No cloud usage yet. Usage appears here after you connect a provider and approve a paid request.';
+const atLimit=['Block','Ask me'].map(o=>Object.assign({n:o==='Block'?'Block cloud requests':'Ask me each time',pick:()=>this.setState({atLimit:o})},sv(s.atLimit===o)));
+const cost=.24;const after=spent+cost;const paidBlock=!connected?'No provider is connected. Add and test an API key first.':after>s.limit&&s.atLimit==='Block'?'This would pass your $'+s.limit+' monthly limit.':null;
+const paidRows=[['Provider',s.prov+(connected?' · connected':' · not connected')],['Task','Generate 5 storyboard frames'],['Project',KAFKA],['Data sent','5 scene prompts (2.1 KB). No audio, faces or voice samples.'],['Estimated cost','$'+cost.toFixed(2)],['This month','$'+spent.toFixed(2)+' → $'+after.toFixed(2)+' of $'+s.limit]].map(([k,v],i)=>({k,v,w:i===4?700:500}));
+const paidKey=e=>{if(e.key==='Escape'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();this.closePaid();return;}if(e.key!=='Tab'||!this.paidBox||!this.paidBox.querySelectorAll)return;const f=Array.prototype.slice.call(this.paidBox.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])'));if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&(e.target===first||e.target===this.paidBox)){e.preventDefault();last.focus();}else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus();}};
+// task view
+const TF={All:()=>true,Running:t=>t.st==='run'||t.st==='queued'||t.st==='paused',Failed:t=>t.st==='failed',Done:t=>t.st==='done'};
+const tFilters=Object.keys(TF).map(n=>Object.assign({n,c:allT.filter(TF[n]).length,pick:()=>this.setState({tFilter:n})},sv(s.tFilter===n)));
+const TS={run:['Running','#2E2A55','#D9D4FF',IC.clock],queued:['Queued','#262B35','#C5CAD3',IC.clock],paused:['Paused','#3A2F15','#F5D28A',IC.pause],failed:['Failed','#3A1A1E','#FF9EA2',IC.warn],done:['Done','#163222','#7EE2A8',IC.check],canceled:['Canceled','#262B35','#A0A7B4',IC.x]};
+const TK=(t,p)=>{if(t.dlId){if(p.st==='paused')this.M(t.dlId,{paused:true});else if(p.st==='run')this.M(t.dlId,{paused:false});else if(p.st==='canceled')this.M(t.dlId,{st:(s.models.find(m=>m.id===t.dlId)||{}).newVer?'update':'none',p:0,paused:false});return;}this.setState({tasks:s.tasks.map(x=>x.id===t.id?Object.assign({},x,p):x)});};
+const tasks=allT.filter(TF[s.tFilter]).map(t=>{const [sN,sBg,sFg,sIc]=TS[t.st];const [tint,ink]=TINT[t.kind]||['#252A34','#C5CAD3'];const stg=t.stages?t.stages[Math.min(t.stages.length-1,Math.floor(t.p*t.stages.length))]:'';
+const acts=[];const A=(n,ic,go)=>acts.push({n,lab:n+' · '+t.n,ic,go});
+if(t.st==='run'){A('Pause',IC.pause,()=>TK(t,{st:'paused'}));A('Cancel',IC.x,()=>this.setState({tConfirm:t.id}));}
+if(t.st==='paused'){A('Resume',IC.play,()=>TK(t,{st:t.dlId?'run':'queued'}));A('Cancel',IC.x,()=>this.setState({tConfirm:t.id}));}
+if(t.st==='queued')A('Cancel',IC.x,()=>this.setState({tConfirm:t.id}));
+if(t.st==='canceled')A('Retry',IC.retry,()=>TK(t,{st:'queued',p:0,el:0}));
+const remain=t.st==='run'&&t.p>0?t.el/t.p*(1-t.p):null;const lg=!!s.logs[t.id];
+const expStage=t.frames?(t.p<.05?'Preparing scenes':t.p<.8?'Rendering frames · '+Math.round(t.p*t.frames)+' / '+t.frames:t.p<.9?'Encoding video':t.p<.97?'Mixing audio':'Muxing & writing file'):stg;
+const stage=t.st==='failed'?(t.failStage||'Stopped'):t.st==='done'?'Finished':t.st==='queued'?(t.exp&&expRun?'Waiting for the current export':t.gpu?'Waiting for a free GPU slot':'Waiting to start'):t.st==='canceled'?'Canceled':t.st==='paused'?'Paused':expStage;
+const el='Elapsed '+fmtT(t.el),eta=remain!=null?'≈ '+fmtT(remain)+' left':t.st==='queued'?'Not started':'';
+return {n:t.n,model:t.model,proj:t.proj,ic:IC[t.kind]||IC.render,tint,ink,stage,pct:Math.round(t.p*100)+'%',pv:Math.round(t.p*100),
+bar:t.st==='failed'?'#EF5350':t.st==='done'?'#34C759':t.st==='run'?'#7C6CF2':'#5A6170',el,eta,timeLine:eta?el+' · '+eta:el,res:t.res,sN,sBg,sFg,sIc,acts,
+confirm:s.tConfirm===t.id,keep:()=>this.setState({tConfirm:null}),doCancel:()=>{this.setState({tConfirm:null});TK(t,{st:'canceled'});this.toast('Task canceled');},
+err:t.st==='failed'?t.err:null,log:t.log||'',hasLog:!!t.log,showLog:lg,logLabel:lg?'Hide log':'Show log',toggleLog:()=>this.setState({logs:Object.assign({},s.logs,{[t.id]:!lg})}),retry:()=>{TK(t,{st:'queued',p:0,el:0});this.toast('Retrying '+t.n+' with the same settings (simulated)');},fixHref:t.fix?t.fix[0]:null,fixLabel:t.fix?t.fix[1]:'',fixNote:t.fix?t.fix[2]:'',openHref:t.href&&t.st!=='failed'?t.href:null};});
+const anyRun=allT.some(t=>t.st==='run');
+const gpuLim=[1,2,3].map(n=>Object.assign({n:String(n),pick:()=>{this.setState({gpu:n});this.toast('GPU limit: '+n+' task'+(n>1?'s':'')+' at once'+(gpuRun>n?' · running tasks finish first':''));}},sv(s.gpu===n)));
+const tEmpty={All:'Nothing here. Tasks from AI Director, voice, cutout, rigging and export show up while they run.',Running:'Nothing is running or queued right now.',Failed:'No failed tasks.',Done:'No finished tasks yet.'};
+const modeInfo={Local:['Local only','#163222','#7EE2A8',IC.shield,'Local only · nothing leaves this computer'],Hybrid:['Hybrid','#1B2A3D','#9DC7F5',IC.cloud,'Hybrid · routed tasks use the cloud, with approval per paid request'],Cloud:['Cloud only','#1B2A3D','#9DC7F5',IC.cloud,'Cloud only · approval per paid request']}[s.mode];
+return {tabs,tabKey,tModels:s.tab==='models',tCloud:s.tab==='cloud',tTasks:s.tab==='tasks',modeBadge:modeInfo[0],modeBg:modeInfo[1],modeFg:modeInfo[2],modeIc:modeInfo[3],modeTitle:modeInfo[4],
+summaryLine,modelDir:MDIR,tasksLink:'Task center · '+runN+' running'+(failN?' · '+failN+' failed':''),cloudLink:'Processing: '+modeInfo[0],goTasks:()=>this.setState({tab:'tasks'}),
+cats,filters,q:s.q,setQ:e=>this.setState({q:e.target.value}),showAll:()=>this.setState({q:'',cat:'all',filter:'All'}),emptyMsg,store,cards,noModels:!cards.length,det,hw,scanLabel:s.scan?'Scanning…':'Rescan',rescan:()=>{this.setState({scan:true});clearTimeout(this.t2);this.t2=setTimeout(()=>{this.setState({scan:false});this.toast('Hardware scan finished (simulated)');},1400);},goCloud:()=>this.setState({tab:'cloud'}),
+modes,modeWarn,modeNote,routes,provs,customProv:s.prov==='Custom endpoint',baseUrl:s.baseUrl,setBase:e=>this.setState({baseUrl:e.target.value,conn:'none'}),key:s.key,keyType:s.showKey?'text':'password',keyShown:!!s.showKey,keyShowLabel:s.showKey?'Hide key':'Show key',toggleKey:()=>this.setState({showKey:!s.showKey}),setKey:e=>this.setState({key:e.target.value,conn:'none'}),noKey:!s.key,clearKey:()=>{this.setState({key:'',conn:'none'});this.toast('API key removed');},
+conn,connTesting:s.conn==='testing',testConn:()=>{if(!s.key.trim()){this.setState({conn:'fail',connErr:'Enter an API key first.'});return;}this.setState({conn:'testing'});clearTimeout(this.t2);this.t2=setTimeout(()=>{const k=this.state.key.trim();this.setState(k.length<20?{conn:'fail',connErr:'That key looks too short (simulated format check).'}:{conn:'ok'});},1100);},
+usage,usageEmpty,spent,limit:s.limit,spentText:'$'+spent.toFixed(2)+' of $'+s.limit,spentPct:Math.min(100,spent/s.limit*100),spentC:limitHit?'#EF5350':spent/s.limit>.8?'#F5A524':'#36CFC0',setLimit:e=>this.setState({limit:+e.target.value}),atLimit,
+setOpener:el=>{this.opener=el;},setPaidFirst:el=>{this.paidFirst=el;},setPaidBox:el=>{this.paidBox=el;},openPaid:()=>this.openPaid(),paid:s.paid,paidRows,paidBlock,paidDis:!!paidBlock,paidCost:'$'+cost.toFixed(2),paidKey,
+paidBackdrop:e=>{if(e.target===e.currentTarget)this.closePaid();},paidCancel:()=>this.closePaid(),paidLocal:()=>this.closePaid('Nothing was sent · the task stays on local models'),paidOk:()=>{this.setState({usage:{req:u.req+1,tok:u.tok+2100,cost:Math.round(after*100)/100}});this.closePaid('Approved · simulated only, no real request was sent');},
+tasks,noTasks:!tasks.length,tEmptyMsg:tEmpty[s.tFilter],tFiltered:s.tFilter!=='All',tShowAll:()=>this.setState({tFilter:'All'}),tFilters,gpuLim,gpuInfo:gpuRun+' of '+s.gpu+' in use',taskInfo:runN+' running · '+queuedN+' queued · '+failN+' failed',pauseAllLabel:anyRun?'Pause all':'Resume all',
+pauseAll:()=>{const to=anyRun?'paused':'queued';this.setState({tasks:s.tasks.map(t=>(anyRun?t.st==='run':t.st==='paused')?Object.assign({},t,{st:to}):t),models:s.models.map(m=>m.st==='dl'?Object.assign({},m,{paused:anyRun}):m)});this.toast(anyRun?'All tasks paused':'Tasks resumed · GPU tasks start as slots free up');},toast:s.toast};}
+runTest(m){this.setState({testing:m.id});clearTimeout(this.t2);this.t2=setTimeout(()=>this.setState({testing:null,tested:Object.assign({},this.state.tested,{[m.id]:m.test})}),1200);}
+}
+</script>
+</body>
+</html>

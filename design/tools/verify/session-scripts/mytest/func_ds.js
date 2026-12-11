@@ -1,0 +1,17 @@
+const fs=require('fs'),vm=require('vm');
+const html=fs.readFileSync('ms/project/DesignSystem.dc.html','utf8');
+const sm=html.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
+let focused=null;
+const ctx={console,Math,JSON,Date,Array,Object,String,Number,Boolean,RegExp,Error,window:{addEventListener(){throw new Error('global listener!')},removeEventListener(){}},document:{activeElement:null,hasFocus:()=>true,body:{}},setTimeout:()=>0,clearTimeout:()=>{}};
+vm.createContext(ctx);
+const C=vm.runInContext('class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(p,cb){if(typeof p==="function")p=p(this.state,this.props);this.state=Object.assign({},this.state,p||{});cb&&cb();}}\n'+sm+'\n;Component',ctx);
+const c=new C({});let r=c.renderVals();r.setRoot({focus(){focused='root';}});c.componentDidMount();console.log('root focused on mount:',focused);
+const ev=o=>Object.assign({preventDefault(){},stopPropagation(){},key:'a',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,target:{tagName:'DIV'}},o);
+r.rootKey(ev({key:'k',ctrlKey:true,target:{tagName:'INPUT'}}));console.log('ctrl+k in input -> pal',c.state.pal);
+r.rootKey(ev({key:'K',ctrlKey:true}));console.log('ctrl+k -> pal',c.state.pal);
+r=c.renderVals();console.log('palette items',r.palItems.map(p=>p.n+' '+p.k).join(' | '));
+r.palKey(ev({key:'Escape'}));console.log('esc -> pal',c.state.pal);
+console.log('colors',r.colors.map(x=>x.tok+' '+x.rTxt).join(' | '));
+console.log('light',r.light.map(x=>x.tok+' '+x.rTxt).join(' | '));
+r.tabs[3].key(ev({key:'ArrowRight',currentTarget:{nextElementSibling:null}}));console.log('tab after → from integ',c.state.tab);
+r=c.renderVals();r.showToast2();console.log(c.state.toast);

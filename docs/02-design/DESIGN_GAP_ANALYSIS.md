@@ -124,6 +124,28 @@ These are design decisions. Under CLAUDE.md, the answers are recorded in `design
 | DQ-11 | Should Audio & Text have its own workflow step? It shares step 7 with the editor | Workflow bar and routing | SCREEN_INVENTORY (WorkflowBar note) |
 | DQ-12 | Is Windows the only target platform for the first release? | Paths, packaging and tests | R-10 in the initialization report |
 
+**Added in Phase 5 (2026-12-11).** These come from the UI/UX review behind the production [INTERACTION_SPEC.md](INTERACTION_SPEC.md); the recommendations are in that document and in [SCREEN_SPECIFICATIONS.md](SCREEN_SPECIFICATIONS.md). Status updates for DQ-01 to DQ-12:
+- **DQ-12** is answered by the owner's Phase 5 decision: Windows 11 first, with macOS and Linux deferred ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md)).
+- **DQ-10** does not affect the MVP, because voice cloning is deferred.
+
+| ID | Question | Why it matters | Evidence |
+|---|---|---|---|
+| DQ-13 | How does the Workflow bar show steps whose features are not in the release (AI Studio deferred, Storyboard could, Voice should)? | Navigation must not lead to unavailable screens | `design/docs/SCREEN_INVENTORY.md:875-889` |
+| DQ-14 | Who creates and edits scenes in the MVP, when Storyboard is Could and AI Studio is Deferred? | Scenes feed the timeline scene band and Export's "Single scene" | `SCREEN_INVENTORY.md:517`, `:716` |
+| DQ-15 | Which custom canvas size limit applies: Home's 16–8192 px or Export's 16–7680 × 16–4320? | Projects could be created that cannot be exported | `SCREEN_INVENTORY.md:50`, `:714` |
+| DQ-16 | Where does a new track go (after the last of its kind, or above the selected track)? What does lock block (clips only, or every edit)? Can clips move between tracks? | REQ-03 and the interaction spec disagree | `design/docs/INTERACTION_SPEC.md:148`, `:145`, `:218`, `:95`; `PRODUCTION_HANDOFF_REQUIREMENTS.md:83` |
+| DQ-17 | Which keys does the J/K/L shuttle use? REQ-04 option (b) collides with Shift+L = lock layer | One shortcut registry without conflicts | `PRODUCTION_HANDOFF_REQUIREMENTS.md:110`; `INTERACTION_SPEC.md:542` |
+| DQ-18 | Is Export a modal dialog or a page? | Focus trap and Esc rules (X27) | `SCREEN_INVENTORY.md:703-705`, `:723` |
+| DQ-19 | What does the interface-language selector do, when UI translation is not planned for the MVP? | Welcome and Settings offer it | `SCREEN_INVENTORY.md:109`, `:798` |
+| DQ-20 | Is WCAG 2.2 AA the accessibility target? How are three contrast and size gaps in the approved design handled: input borders at 1.33:1, selection by tint alone, text size capped at 15 px? | Acceptance criteria for accessibility | `design/docs/DESIGN_SYSTEM.md:40`, `:127`, `:295` |
+| DQ-21 | Does applying a motion preset bake editable keyframes, or stay a live, linked modifier? | Undo, editing and determinism | `SCREEN_INVENTORY.md:174`, `:207` |
+| DQ-22 | Do exports take a GPU slot? Does "Export now" jump ahead of a running export? | Task service contract | `INTERACTION_SPEC.md:477`, `:490` |
+| DQ-23 | What happens below the 1280×720 minimum window size, which a 1080p laptop reaches at 175 % scaling? | Layout floor and messaging | `DESIGN_SYSTEM.md:421-422` |
+| DQ-24 | For C48 and REQ-12 criterion 3, what must match between Voice and Subtitles: reading speed in graphemes, speaking time in syllables, or both? | The two are different quantities | `SCREEN_INVENTORY.md:457`, `:611`; `PRODUCTION_HANDOFF_REQUIREMENTS.md:294` |
+| DQ-25 | What marks each Workflow bar step as done? | Completion must come from project data | `SCREEN_INVENTORY.md:879` |
+
+**Answered by the owner on 2026-12-11 (Phase 5, checkpoint 1).** DQ-03, DQ-04, DQ-08, DQ-13, DQ-14, DQ-15, DQ-17, DQ-18, DQ-19 and DQ-20 were decided as recommended. The decisions are recorded as DD-01 to DD-13 in [design/docs/DESIGN_DECISIONS.md](../../design/docs/DESIGN_DECISIONS.md). The other questions stay open.
+
 ---
 
 ## Change history
@@ -131,3 +153,5 @@ These are design decisions. Under CLAUDE.md, the answers are recorded in `design
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created during the prototype assessment |
+| 2026-12-11 | Phase 5: DQ-13 to DQ-25 added to §7 from the UI/UX review; status notes for DQ-10 and DQ-12 |
+| 2026-12-11 | Phase 5 checkpoint 1: ten design questions answered by the owner; pointer to `design/docs/DESIGN_DECISIONS.md` |

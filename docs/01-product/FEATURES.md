@@ -1,0 +1,290 @@
+# Feature inventory
+
+Every product feature of MotionStudio AI, with a stable ID. For each feature the inventory gives:
+- its MVP tier;
+- the requirements and screens it relates to;
+- the prototype screen features it covers;
+- the milestone that builds it;
+- for Must and Should features, its acceptance criteria.
+
+- **Status:** DRAFT · **Responsible role:** Product Manager · **Approver:** project owner · **Date:** 2026-12-11
+- **Related:**
+  - [PRD.md](PRD.md) · [MVP_SCOPE.md](MVP_SCOPE.md) · [USER_STORIES.md](USER_STORIES.md)
+  - [ROADMAP.md](../05-development/ROADMAP.md) (milestones MS-xx) · [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md)
+  - Screen features: [SCREEN_ASSESSMENT.md](../02-design/SCREEN_ASSESSMENT.md)
+- **Evidence:**
+  - A product-manager agent drafted the inventory on 2026-12-11 from the requirements, the user flows and the 134 screen features. The lead adjusted two tiers (§10).
+  - Counts in §1 and §9 come from a script over this file (§9).
+
+## 1. How to read this inventory
+
+- **IDs** are `<CATEGORY>-nn` and are never renumbered.
+  - Categories: PROJ, ASSET, CHAR, ANIM, TIME, AUDIO, VOICE, LIP, AI, STORY, SUB, CAM, FX, EXPORT, MODEL, TASK, SYS.
+  - Export features use `EXPORT-`, because `EXP-nn` already names the Phase 3 verification scenarios.
+- **Tier** is the MVP tier from the owner's decision of 2026-12-11 ([MVP_SCOPE.md](MVP_SCOPE.md)): Must, Should, Could or Deferred.
+  - A **Should** feature ships in the MVP only if its proof-of-concept gate passes. The gate is named in the AC section (§8).
+  - A dagger (†) marks a tier that the owner's lists do not name. It is a proposal, open for review.
+- **REQ** is the production requirement in [design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md](../../design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md). "—" means no requirement covers the feature yet; [PRD.md](PRD.md) §5 proposes FR-xx items for those.
+- **Screens** are SCR-xx; **screen features** are F-XXX-nn, both from [SCREEN_ASSESSMENT.md](../02-design/SCREEN_ASSESSMENT.md). "(part)" means only part of that screen feature belongs to this feature.
+- **MS** is the milestone in [ROADMAP.md](../05-development/ROADMAP.md) that builds the feature.
+
+## 2. Project (PROJ)
+
+| ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
+|---|---|---|---|---|---|---|---|---|
+| PROJ-01 | Create project | Name, folder, aspect, size, fps and sample rate; starts with one scene. The user starts from a correctly formatted video | Must | SYS-01 | REQ-10 | SCR-01 | F-HOM-04 (part) | MS-01 |
+| PROJ-02 | Project list, open and manage | Recent projects, search, open; rename, duplicate and delete with undo. Find and reopen work quickly | Must (rename, duplicate, delete: Should†) | PROJ-01, PROJ-03 | REQ-10, REQ-06 | SCR-01 | F-HOM-01, F-HOM-02, F-HOM-03, F-HOM-05, F-HOM-06 | MS-03 |
+| PROJ-03 | Save and Save As | Ctrl+S; an honest save state, including failure. Work is never lost silently | Must | TIME-05 | REQ-10 | SCR-01, SCR-08 | F-EDI-18, F-STB-05 | MS-01 |
+| PROJ-04 | Autosave and recovery | Interval autosave; recovery after a crash. A crash costs at most one interval of work | Must | PROJ-03 | REQ-10 | SCR-08 | F-EDI-18 | MS-03 |
+| PROJ-05 | Relink and portable projects | Relative media paths; relinking of missing media. Projects survive being moved or copied | Must | ASSET-01 | REQ-10 | — | — | MS-03 |
+| PROJ-06 | Start from a template | New project from a template | Could | PROJ-01 | — | SCR-01, SCR-03 | F-LIB-07 | MS-12 |
+
+## 3. Assets and characters (ASSET, CHAR)
+
+| ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
+|---|---|---|---|---|---|---|---|---|
+| ASSET-01 | Import images | Drop or browse; copy (default) or link; thumbnails and metadata. Bring artwork in | Must | PROJ-01 | REQ-10 | SCR-03, SCR-08 | F-LIB-01 (part), F-EDI-13 | MS-01 |
+| ASSET-02 | Import audio | Duration, waveform and preview. Bring narration, music and effects in | Must | PROJ-01 | REQ-10, REQ-07 | SCR-03, SCR-08, SCR-09 | F-LIB-01 (part), F-EDI-13, F-AUD-05 | MS-03 |
+| ASSET-03 | Organize and use assets | Rename, replace, delete with undo, add to scene; folders and tags Should†. Keep a project's media tidy | Must | ASSET-01 | REQ-10, REQ-01 | SCR-03, SCR-08 | F-LIB-02, F-LIB-03, F-LIB-04 | MS-03 |
+| ASSET-04 | Video, fonts and starter assets | Other media types; bundled sample assets | Could† | ASSET-01 | — | SCR-03 | F-LIB-01 (part) | MS-12 |
+| CHAR-01 | Character records | Create, rename, duplicate, delete; type Static or Cut-out. Reuse a character across scenes | Must | ASSET-01 | REQ-07, REQ-01 | SCR-04 | F-CHR-01 | MS-06 |
+| CHAR-02 | Cut-out parts and hierarchy | Part images, pivots, parent-child links, rotation limits. Animate a character by its parts | Must | CHAR-01, ANIM-01 | REQ-07 | SCR-04, SCR-08 | F-CHR-08 (part) | MS-06 |
+| CHAR-03 | Expression and mouth sets | Part swaps for the design's 8 expressions and 7 mouth shapes. Faces and speech without drawing frames | Must | CHAR-02 | REQ-07, REQ-09 | SCR-04 | F-CHR-09 (part) | MS-06 |
+| CHAR-04 | Sprite pose sets | Pose images swapped by keyframes | Should† | CHAR-01 | REQ-07 | SCR-04 | F-CHR-09 (part) | MS-06 |
+| CHAR-05 | Cutout: AI background removal and mask editor | A background-removal job, then brush-mask refinement; saves a transparent PNG. Turn a photo or drawing into a usable cutout | Should | ASSET-01, MODEL-03, TASK-01 | REQ-08 | SCR-04, SCR-03 | F-CHR-02, F-CHR-03, F-CHR-04, F-CHR-05 | MS-09 |
+| CHAR-06 | Readiness checklist | "Ready?" steps, redefined for static and cut-out characters | Should† | CHAR-02 | — | SCR-04 | F-CHR-10 | MS-06 |
+| CHAR-07 | Add a character to a scene | Adds the character as a layer at the playhead's scene | Must | CHAR-01, ANIM-01 | REQ-01 | SCR-04 | F-CHR-11 (part) | MS-06 |
+| CHAR-08 | Skeletal rigs, IK and auto-rig | Bones, inverse kinematics, auto-rigging, pose detection | Deferred | CHAR-02, MODEL-03 | REQ-07 (criterion 4), REQ-08 | SCR-04, SCR-12 | F-CHR-06, F-CHR-07, F-CHR-08 (part) | MS-13 |
+
+## 4. Animation, camera and timeline (ANIM, CAM, TIME, STORY)
+
+| ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
+|---|---|---|---|---|---|---|---|---|
+| ANIM-01 | Layers | Background, character, image, text and group layers; one z-order | Must | PROJ-01 | REQ-03, REQ-07 | SCR-08 | F-EDI-01 | MS-04 |
+| ANIM-02 | Canvas and inspector | Select, move, resize and rotate; guides; property fields. Direct manipulation with exact values | Must | ANIM-01 | REQ-07 | SCR-08 | F-EDI-02, F-EDI-14 | MS-04 |
+| ANIM-03 | Keyframes and easing | Per-property keys; linear, ease and hold; custom bezier; motion-path display. Precise, editable motion | Must | ANIM-01 | REQ-07 | SCR-08 | F-EDI-04 | MS-04 |
+| ANIM-04 | Motion presets | Browse, preview, configure and apply a transform-based subset; applying bakes editable keys (DQ-21). Motion without hand-keying | Must | ANIM-03 | — | SCR-03, SCR-08 | F-LIB-05, F-EDI-20 (part) | MS-04 |
+| ANIM-05 | Text layers | Font, size, colour, alignment; Khmer and Korean shaping | Must | ANIM-01, SYS-06 | — | SCR-08, SCR-09 | F-AUD-11 (part) | MS-04 |
+| ANIM-06 | Speech bubbles and title templates | Bubble and title presets | Could† | ANIM-05 | — | SCR-09 | F-AUD-11 (part) | MS-12 |
+| ANIM-07 | Scene renderer | One renderer for canvas, preview and export frames; proxy media Should†. What you see is what you export | Must | ANIM-01 | REQ-07, REQ-11 | SCR-08, SCR-10 | F-EDI-02, F-PRV-05, F-PRV-07 | MS-01 |
+| CAM-01 | Camera layer | Pan, zoom and rotation, with keyframes. Cinematic framing | Must | ANIM-03 | REQ-07 | SCR-08 | F-EDI-20 (part) | MS-04 |
+| CAM-02 | Camera view and guides | Camera and stage views; safe areas; crop guides Should† | Must | CAM-01 | REQ-07, REQ-11 | SCR-08, SCR-10 | F-EDI-02, F-PRV-02 | MS-04 |
+| CAM-03 | Camera shake and parallax | Extra camera effects | Could† | CAM-01 | REQ-07 | SCR-08 | F-EDI-20 (part) | MS-12 |
+| TIME-01 | Tracks with one shared order | Hide, lock, mute, solo; layer order equals track order | Must | ANIM-01 | REQ-03 | SCR-08 | F-EDI-01, F-EDI-08 | MS-05 |
+| TIME-02 | Clip editing | Move, trim, split, snap, paste, insert | Must | TIME-01 | REQ-07 | SCR-08 | F-EDI-03 | MS-05 |
+| TIME-03 | Playback and transport | Play, scrub, step, loop; shuttle keys (DQ-17) | Must | ANIM-07 | REQ-07, REQ-04 | SCR-08, SCR-10 | F-EDI-05, F-EDI-10, F-PRV-01 | MS-01 |
+| TIME-04 | In/out range | I, O and Alt+X; shared with Preview and Export | Must | TIME-03 | REQ-02 | SCR-08, SCR-10, SCR-11 | F-EDI-07, F-EXP-09 | MS-05 |
+| TIME-05 | Undo and redo | One history per project, covering every editor. Safe experimentation | Must | — | REQ-01 | SCR-08 (all editors) | F-EDI-06 | MS-02 |
+| TIME-06 | Preview screen | Review playback, quality, mute, range loop | Must | ANIM-07, TIME-04 | REQ-07 | SCR-10 | F-PRV-01, F-PRV-05 | MS-05 |
+| TIME-07 | Review notes and markers | Notes at a time; markers on the timeline | Could | TIME-06 | REQ-01 | SCR-10, SCR-08 | F-PRV-03 | MS-12 |
+| STORY-01 | Scene segments | Named time ranges, shared by the timeline, Preview and Export; minimal editing in the editor (DQ-14) | Should | TIME-01 | REQ-01 | SCR-08, SCR-10, SCR-11 | F-STB-01 (part) | MS-05 |
+| STORY-02 | Storyboard board | Add, split, merge and reorder scenes; inspector; preview | Could | STORY-01 | REQ-01 | SCR-06 | F-STB-01 (part), F-STB-02, F-STB-04, F-STB-07 | MS-12 |
+
+## 5. Audio, voice and lip sync (AUDIO, VOICE, LIP)
+
+| ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
+|---|---|---|---|---|---|---|---|---|
+| AUDIO-01 | Audio playback and waveforms | Audio synchronized to the timeline; waveform display | Must | ASSET-02, TIME-03 | REQ-07 | SCR-08, SCR-09, SCR-10 | F-AUD-02 (part), F-PRV-06, F-EDI-19 (part) | MS-05 |
+| AUDIO-02 | Audio clip editing | Trim, split, move, delete, gain; fades and speed Should† | Must | AUDIO-01, TIME-02 | REQ-07 | SCR-08, SCR-09 | F-AUD-01, F-AUD-12 | MS-05 |
+| AUDIO-03 | Mixer and envelope | Track volume, meters, music envelope (ducking) | Should† | AUDIO-01 | — | SCR-09 | F-AUD-02 (part), F-AUD-06, F-EDI-19 (part) | MS-05 |
+| AUDIO-04 | Loudness meter | LUFS and true-peak reading | Could† | AUDIO-03 | — | SCR-09 | F-AUD-03 | MS-12 |
+| AUDIO-05 | Audio clean-up | Noise reduction, silence and beat detection | Deferred† | AUDIO-01 | — | SCR-09 | F-AUD-04 | MS-13 |
+| VOICE-01 | Dialogue lines | Lines with speaker, emotion, start time and status | Should | STORY-01 | REQ-01, REQ-09 | SCR-07 | F-VOI-02 | MS-10 |
+| VOICE-02 | Local voice generation (English) | Generate missing or changed lines locally; progress per line; stop. No cloning | Should | VOICE-01, MODEL-03, TASK-01 | REQ-09 | SCR-07 | F-VOI-01 (part), F-VOI-04 | MS-10 |
+| VOICE-03 | Takes and timing | Compare and approve takes; sync a line to its scene time | Should | VOICE-02 | REQ-09 | SCR-07 | F-VOI-03, F-VOI-05 | MS-10 |
+| VOICE-04 | Voice clips on the timeline | Approved takes land on the Voiceover track at the line's time | Should | VOICE-03, TIME-02 | REQ-01, REQ-09 | SCR-07, SCR-08 | F-VOI-06 | MS-10 |
+| VOICE-05 | Voice profiles | Local voice profiles; one voice per character | Should | VOICE-02, CHAR-01 | REQ-09 | SCR-07, SCR-04 | F-CHR-11 (part) | MS-10 |
+| VOICE-06 | Khmer and Korean voices | Khmer and Korean synthesis | Should (TE-05 language gate) | VOICE-02 | REQ-09 | SCR-07 | F-VOI-01 (part) | MS-10 |
+| VOICE-07 | Pronunciation lexicon | Entries applied to synthesis | Could† | VOICE-02 | REQ-09 | SCR-07 | F-VOI-10 | MS-12 |
+| VOICE-08 | Voice cloning with consent | Consent flow, consent records, revoke | Deferred | VOICE-05 | REQ-09 | SCR-07 | F-VOI-07, F-VOI-08 | MS-13 |
+| LIP-01 | Automatic lip sync | Mouth-shape keys generated from a voice clip | Should | CHAR-03, VOICE-04 | REQ-09 | SCR-07, SCR-04 | F-VOI-09 (part) | MS-10 |
+| LIP-02 | Lip-sync editor | Edit markers and offset; keys visible on the timeline | Should | LIP-01 | REQ-09 | SCR-07, SCR-08 | F-VOI-09 (part) | MS-10 |
+
+## 6. AI, subtitles, effects and export (AI, SUB, FX, EXPORT)
+
+| ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
+|---|---|---|---|---|---|---|---|---|
+| AI-01 | AI Director plan | A prompt plus project context becomes a structured, validated command plan. Describe a change instead of keying it | Should | MODEL-03, TASK-01, ANIM-03 | REQ-08 | SCR-08 | F-EDI-15 | MS-09 |
+| AI-02 | Plan review and apply | Plan cards with blocked steps explained; apply is one undo step. Control over AI changes | Should | AI-01, TIME-05 | REQ-08 | SCR-08 | F-EDI-16 | MS-09 |
+| AI-03 | Script-to-animation wizard | AI Studio's six steps, storyboard generation, AI start modes on Home | Deferred | AI-02, STORY-02, VOICE-02 | REQ-08 | SCR-05, SCR-06, SCR-01 | F-AIS-01, F-AIS-02, F-AIS-03, F-AIS-04, F-AIS-05, F-AIS-06, F-AIS-07, F-STB-03, F-HOM-04 (part) | MS-13 |
+| AI-04 | Image and video generation | Optional generators | Deferred | MODEL-03 | REQ-08 | SCR-12 | — | MS-13 |
+| SUB-01 | Manual subtitle cues and languages | Cue table; EN, KM and KO tracks; validation | Could | TIME-01, SYS-06 | REQ-01 | SCR-09 | F-AUD-07 | MS-12 |
+| SUB-02 | Subtitle style and burn-in | Style; burn-in or sidecar on export | Could | SUB-01, EXPORT-01 | REQ-11 | SCR-09, SCR-11 | — | MS-12 |
+| SUB-03 | SRT and VTT import and export | Real subtitle files | Could | SUB-01 | REQ-11 | SCR-09 | F-AUD-10 | MS-12 |
+| SUB-04 | Speech-to-subtitles and translation | Whisper and local LLM | Deferred | SUB-01, MODEL-03 | REQ-08 | SCR-09 | F-AUD-08, F-AUD-09 | MS-13 |
+| FX-01 | Layer effects | Blur, glow, shadow | Could | ANIM-07 | — | SCR-03, SCR-08 | F-LIB-06 (part) | MS-12 |
+| FX-02 | Transitions | Dissolve, wipe and other transitions | Could | ANIM-07 | — | SCR-03, SCR-06, SCR-08 | F-LIB-06 (part) | MS-12 |
+| EXPORT-01 | MP4 render | H.264 MP4 through the bundled encoder, with mixed audio. Share the video anywhere | Must | ANIM-07, AUDIO-01, TASK-01 | REQ-11 | SCR-11 | F-EXP-06 | MS-01 |
+| EXPORT-02 | Presets, quality and estimates | Platform presets, quality and bitrate; hardware encoder with software fallback; estimates Should† | Must | EXPORT-01 | REQ-11 | SCR-11 | F-EXP-01 (part), F-EXP-03, F-EXP-04 | MS-07 |
+| EXPORT-03 | Export range | Entire project, single scene, custom range, with inline correction | Must | TIME-04 | REQ-02 | SCR-11 | F-EXP-02, F-EXP-09 | MS-07 |
+| EXPORT-04 | Export queue and manager | Progress, time remaining, cancel, retry; pause and reorder Should† | Must | TASK-01 | REQ-11, REQ-01 | SCR-11 | F-EXP-05, F-EXP-07 | MS-07 |
+| EXPORT-05 | Pre-export check | Missing media and placeholder checks; checks for notes and voices arrive with those features | Must | PROJ-05 | REQ-11 | SCR-10, SCR-11 | F-PRV-04 | MS-07 |
+| EXPORT-06 | Other formats and reframing | MOV, WebM, GIF, PNG sequence, WAV, MP3; 9:16 fit modes | Could† | EXPORT-01 | REQ-11 | SCR-11 | F-EXP-01 (part) | MS-12 |
+
+## 7. Models, tasks and system (MODEL, TASK, SYS)
+
+| ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
+|---|---|---|---|---|---|---|---|---|
+| MODEL-01 | Hardware detection | Real CPU, GPU, VRAM, RAM and disk values; compatibility badges | Should | — | REQ-08 | SCR-12, SCR-02, SCR-13 | F-MOD-05, F-WEL-03, F-SET-07 | MS-08 |
+| MODEL-02 | Model catalogue | Filter, status, size, licence | Should | MODEL-01 | REQ-08 | SCR-12 | F-MOD-01 | MS-08 |
+| MODEL-03 | Model download, install and test | Resume, checksum, disk-space check, removal | Should | MODEL-02, TASK-01 | REQ-08 | SCR-12, SCR-02 | F-MOD-04, F-WEL-04 | MS-08 |
+| MODEL-04 | Local-only guarantee | No network request for AI inference or data upload; Local only is the default (PRD FR-19) | Must† | — | REQ-08 | SCR-12, SCR-02 | F-MOD-03 (part) | MS-01 |
+| MODEL-05 | Cloud providers and paid calls | Providers, API keys, spending limits, paid-call confirmation | Deferred | MODEL-04 | REQ-08 | SCR-12, SCR-02 | F-MOD-03 (part), F-MOD-06, F-MOD-07, F-WEL-05 (part) | MS-13 |
+| TASK-01 | Task service | One queue; statuses (DQ-03), progress 0–1, cancel, errors with fix routes | Must | — | REQ-01 | SCR-08, SCR-11, SCR-12 | F-MOD-08 (part), F-EDI-17 (part) | MS-01 |
+| TASK-02 | Resource-aware scheduling | Job limits per resource class, admission by memory | Must | TASK-01 | REQ-01 | SCR-12 | F-MOD-02 | MS-07 |
+| TASK-03 | Task center and fix links | Editor popover, Task center, meters, deep-linked fixes | Must | TASK-01, SYS-02 | REQ-01, REQ-05 | SCR-08, SCR-11, SCR-12 | F-EDI-17 (part), F-MOD-08 (part), F-EXP-08 | MS-07 |
+| SYS-01 | App shell and component library | AppHeader, Button, Dialog, Tabs, focus handling | Must | — | REQ-12 | all | F-HOM-07, F-HOM-08, F-EXP-10 | MS-02 |
+| SYS-02 | Routing, deep links and leave guard | Typed routes with tab and item; back and forward | Must | SYS-01 | REQ-05 | all | F-LIB-08, F-MOD-09, F-STB-06, F-EDI-22, F-AIS-08, F-WFB-03 | MS-02 |
+| SYS-03 | Shortcut registry and command palette | One registry; rebinding; conflict detection; Ctrl+K | Must | SYS-01 | REQ-04 | SCR-08, SCR-13 | F-EDI-09, F-EDI-11, F-SET-04 | MS-02 |
+| SYS-04 | Notifications | One toast system; Undo bound to its command | Must | TIME-05 | REQ-06 | all | F-EDI-21 | MS-02 |
+| SYS-05 | Settings, storage and help | Preferences, folders, cache; appearance Should†; help articles Could† | Must | SYS-01 | REQ-10, REQ-04 | SCR-13 | F-SET-01, F-SET-02, F-SET-03, F-SET-05, F-SET-06 (part), F-WEL-02 (part), F-WEL-05 (part), F-WEL-06 (part) | MS-02 |
+| SYS-06 | Khmer and Korean text | Bundled fonts; correct shaping in the interface, the canvas and exported frames; grapheme-aware text metrics | Must | — | REQ-12 | SCR-08, SCR-09, SCR-11 | — | MS-04 |
+| SYS-07 | Workspaces and panels | Layout presets; resizable, persistent panels | Should† | SYS-01 | REQ-04 | SCR-08 | F-EDI-12 | MS-05 |
+| SYS-08 | Workflow bar | Guided steps with completion from project data; unavailable steps disabled with a reason (DQ-13, DQ-25) | Must | SYS-02 | REQ-05 | SCR-15 | F-WFB-01, F-WFB-02 | MS-02 |
+| SYS-09 | First-run setup | Welcome flow: look, storage, hardware, models | Should† | SYS-05, MODEL-01 | REQ-08 | SCR-02 | F-WEL-01 (part), F-WEL-02 (part), F-WEL-03, F-WEL-04, F-WEL-05 (part), F-WEL-06 (part) | MS-08 |
+| SYS-10 | Interface language and light theme | Localized interface; light palette | Deferred† | SYS-05 | — | SCR-02, SCR-13 | F-WEL-01 (part), F-WEL-02 (part), F-SET-01 (part), F-SET-06 (part) | MS-13 |
+| SYS-11 | Windows installer and updates | Installer; update policy (PQ-04) | Must† | — | — | — | F-SET-06 (part) | MS-11 |
+
+## 8. Acceptance criteria (Must and Should features)
+
+Criteria reuse the requirement criteria where they exist (for example "REQ-10 AC1" is criterion 1 of REQ-10). Criteria are written for the MVP tier. Could and Deferred features receive criteria when they are scheduled. Numeric performance thresholds come from [PERFORMANCE.md](../06-quality/PERFORMANCE.md), and the full test mapping is in [ACCEPTANCE_CRITERIA.md](../06-quality/ACCEPTANCE_CRITERIA.md).
+
+**Gates for Should features** (from [POC_PLAN.md](../05-development/POC_PLAN.md)):
+
+| Features | Gate |
+|---|---|
+| CHAR-05 | TE-06 (sidecar and background removal) |
+| AI-01, AI-02 | TE-04 (local LLM plans) |
+| VOICE-01 to VOICE-05 | TE-05 (English quality) |
+| VOICE-06 | TE-05 (Khmer and Korean listening test) |
+| LIP-01, LIP-02 | TE-13 (lip sync) |
+| MODEL-01 to MODEL-03 | Required by any of the gated features above |
+| Should† items without a gate | Ship if the milestone has capacity |
+
+### Project
+
+| ID | Acceptance criteria |
+|---|---|
+| PROJ-01 | 1. Creating a project writes a project folder with a schema-valid `project.json` at the chosen location. 2. Invalid names (empty, illegal characters, Windows reserved names) and unwritable folders are refused inline with the reason. 3. A custom size outside the agreed limit (DQ-15) is refused inline. 4. The header shows the saved state. |
+| PROJ-02 | 1. After a relaunch, Recent projects lists exactly the projects opened before, newest first. 2. A project whose folder is missing shows as missing, with Locate. 3. Deleting a project moves it to the Recycle Bin and offers Undo (DQ-07). |
+| PROJ-03 | 1. REQ-10 AC1, for MVP entities: scenes, layers, keyframes, clips, characters, assets, camera, range. 2. REQ-10 AC4. 3. The save indicator moves Unsaved changes → Saving… → Saved (time) → Save failed (reason, Retry). |
+| PROJ-04 | 1. REQ-10 AC2: after a forced kill, relaunch offers recovery. 2. The recovered state is no older than one autosave interval. |
+| PROJ-05 | 1. REQ-10 AC3, for copied media. 2. Linked media that is missing shows a badge and opens the relink dialog. 3. Export pre-flight lists the missing items. |
+
+### Assets and characters
+
+| ID | Acceptance criteria |
+|---|---|
+| ASSET-01 | 1. Supported images import with a thumbnail, pixel size and file size. 2. Copied files land under the project's `assets/` folder. 3. Unsupported or corrupt files are rejected with a message naming each file. 4. A partial batch reports successes and failures. |
+| ASSET-02 | 1. Supported audio imports with its duration and waveform peaks. 2. Preview playback works. 3. Unsupported files are rejected by name. |
+| ASSET-03 | 1. Rename refuses an empty name. 2. Replace accepts only the same media family. 3. Delete offers Undo and restores the asset and its uses exactly (REQ-06 AC4). |
+| CHAR-01 | 1. A character can be created from at least one image as Static or Cut-out, renamed, duplicated and deleted with Undo. 2. The cast list in every screen updates without reload (REQ-01). |
+| CHAR-02 | 1. Each part has a pivot and an optional parent. 2. Rotating a parent rotates its children about the parent's pivot, at any frame. 3. Rotation limits are enforced on canvas edits. 4. Re-parenting is undoable. |
+| CHAR-03 | 1. A hold keyframe on the expression or mouth property swaps the part set at exactly that frame. 2. Preview and export show the same set at the same frame (REQ-07 AC2). |
+| CHAR-04 | 1. A pose set swaps images by keyframe, frame-accurately. |
+| CHAR-05 | 1. REQ-08 AC2: background removal produces a transparent PNG saved in the project, with an editable mask. 2. The job runs through the task service with progress and cancel. 3. Its failure shows the real error and a retry (REQ-08 AC3). |
+| CHAR-06 | 1. Readiness lists the blockers for static and cut-out characters (no rig step). 2. "Add to scene" explains any blocker. |
+| CHAR-07 | 1. "Add to scene" creates one character layer at the playhead's scene, visible on the canvas and the timeline, as one undo step. |
+
+### Animation, camera and timeline
+
+| ID | Acceptance criteria |
+|---|---|
+| ANIM-01 | 1. Layers can be added, renamed, grouped, hidden, locked, duplicated and deleted, each as one undo step. 2. Z-order is identical on the canvas, in Layers and on the timeline (REQ-03 AC1, AC2). |
+| ANIM-02 | 1. Canvas drags and inspector fields edit the same stored value in document units. 2. Arrow keys nudge (WCAG 2.5.7). 3. Locked layers refuse edits with the lock message. |
+| ANIM-03 | 1. Every easing type interpolates as specified, including bezier and hold. 2. Values clamp outside the first and last key (as MAIN-04). 3. REQ-07 AC3: seeking to any frame shows the evaluated value, independent of the playback history. |
+| ANIM-04 | 1. Applying a preset inserts editable keys over the chosen range as one undo step named after the preset. 2. The preset's parameters (speed, loops, direction) change the inserted keys as documented. |
+| ANIM-05 | 1. A Khmer line and a Korean line render without missing glyphs or broken clusters, on the canvas and in an exported frame. 2. The check uses a reference image and a native-reader review. |
+| ANIM-07 | 1. REQ-07 AC2: a preview frame and the exported frame at the same resolution match, apart from codec tolerance. 2. The scrub latency target from PERFORMANCE.md is met on both hardware tiers. |
+| CAM-01 | 1. Camera position, zoom (as a percentage) and rotation (±15°) can be keyed. 2. The camera layer cannot be deleted. 3. No track is created above Camera (REQ-03 AC4). |
+| CAM-02 | 1. The camera view shows the exported framing. 2. The safe areas match between the editor and Preview (REQ-11 AC2, guides part). |
+| TIME-01 | 1. REQ-03 AC1 to AC4. 2. Visibility and lock are shared by layer and track. 3. Mute and solo apply to audio tracks only. |
+| TIME-02 | 1. Move, trim and split snap to frames. 2. Snapping can be toggled. 3. Overlaps on one track are refused with a message. 4. Split adds exactly one clip, and undo restores it (as MAIN-05). |
+| TIME-03 | 1. Play, pause, step, loop and seek work by keyboard and pointer. 2. The shuttle keys follow the DQ-17 decision. 3. Playback stays within the dropped-frame target in PERFORMANCE.md on both tiers. |
+| TIME-04 | REQ-02 AC1 to AC4, using the project duration instead of 60 s. |
+| TIME-05 | 1. RA-03 ([PRD.md](PRD.md) §6): after 20 edits across at least three editors, 20 undos restore a `project.json` identical to the start, and 20 redos reapply the edits. 2. The Edit menu shows the command name. 3. An applied AI plan is one step. 4. The depth follows DQ-04. |
+| TIME-06 | 1. Preview plays the engine's frames at Full, ½ and ¼ quality. 2. It shows and loops the in/out range (RA-07). |
+| STORY-01 | 1. A new project has one scene. 2. Scenes can be added at the playhead, renamed and deleted in the editor (DQ-14). 3. A rename shows in the timeline ruler, Preview and Export's scene picker without reload (REQ-01 AC1, MVP screens). |
+
+### Audio, voice and lip sync
+
+| ID | Acceptance criteria |
+|---|---|
+| AUDIO-01 | 1. Audio plays in sync with the picture within ±1 frame at the project frame rate, in the editor and in Preview. 2. Waveforms draw for every audio clip. |
+| AUDIO-02 | 1. Trim, split, move and delete work on audio clips. 2. Gain changes are heard and exported. |
+| AUDIO-03 | 1. Track volume and meters reflect the mix. 2. The exported mix matches the preview mix. |
+| VOICE-01 | 1. Lines can be created, edited and deleted with undo, each with a speaker, emotion and start time. 2. The status shows missing, changed or generated. |
+| VOICE-02 | 1. REQ-09 AC1: "Generate missing / changed" creates English audio for every line without audio, reports progress per line, and can be stopped. 2. The TE-05 English quality bar is met. |
+| VOICE-03 | 1. Takes are kept with metadata. 2. Approving a take updates the line. 3. Sync places the line at its scene time. |
+| VOICE-04 | 1. REQ-01 AC2: an approved take appears on the Voiceover track at the line's time and plays in Preview. 2. A trimmed or edited clip is not replaced without asking (RA-05). |
+| VOICE-05 | 1. Each character can have one voice profile. 2. Generation uses that profile. |
+| VOICE-06 | 1. REQ-09 AC4, for the languages that pass the TE-05 listening test. 2. Languages that fail are shown as unavailable, not attempted. |
+| LIP-01 | 1. Auto lip sync keys the mouth set for a voice clip. 2. The keys align with a hand-labelled reference within the TE-13 tolerance (RA-16 replaces REQ-09 AC3's circular check). |
+| LIP-02 | 1. Mouth keys can be moved, changed and offset, with undo. 2. They are visible on the timeline. |
+
+### AI, export, models, tasks and system
+
+| ID | Acceptance criteria |
+|---|---|
+| AI-01 | 1. For the TE-04 prompt set, every returned plan validates against the command schema. 2. An invalid plan is rejected with its reasons and never applied. 3. With "Local only", no outbound request is made (REQ-08 AC1). |
+| AI-02 | 1. Nothing changes before Apply. 2. Apply is one undo step. 3. Steps that touch locked layers or stale project state are marked blocked, with the reason. |
+| EXPORT-01 | 1. REQ-11 AC1, MVP part: a playable MP4 at the project size and fps, with audio in sync within ±1 frame. 2. The export completes on the minimum tier with the software encoder (RA-18). |
+| EXPORT-02 | 1. Each preset produces the documented size and fps. 2. A hardware encoder is used when available, with a software fallback. 3. Estimates fall within ±20 % (REQ-11 AC4) once estimates ship. |
+| EXPORT-03 | REQ-02 AC1 to AC4, on the Export side. |
+| EXPORT-04 | 1. REQ-11 AC3: cancelling removes the partial file, and a failure shows the encoder error and Retry. 2. The task views show identical values (REQ-01 AC3, RA-01 wording). |
+| EXPORT-05 | 1. Export is blocked while any used media is missing, with a list of the items. 2. Placeholder assets are listed as warnings. |
+| MODEL-01 | 1. REQ-08 AC4: CPU, GPU, VRAM, RAM and disk values match the operating system's own tools on both hardware tiers. |
+| MODEL-02 | 1. Every catalogue entry shows its version, size, licence and hardware requirement. 2. Entries incompatible with the machine are marked, with the reason. |
+| MODEL-03 | 1. A download resumes after interruption. 2. A checksum mismatch is never installed. 3. The disk space check runs before the download. 4. Removing a model frees its disk space. |
+| MODEL-04 | 1. REQ-08 AC1: with Local only, network monitoring shows no AI inference or upload request across the MVP scenario. 2. Model downloads and update checks happen only when the user starts them (PRD FR-19). |
+| TASK-01 | 1. Every background job (export, model download, AI job) appears in one queue, with a status from the agreed set (DQ-03), progress from 0 to 1, and cancel. 2. A failure keeps its error text and fix route. |
+| TASK-02 | 1. Jobs above a resource class's limit wait as queued. 2. A job whose memory need exceeds what is free is not started, and the reason is shown. |
+| TASK-03 | 1. REQ-01 AC3: the editor popover, Task center and Export Manager show the same values. 2. Each failed task's Fix link opens the owning screen, tab and item (RA-10). |
+| SYS-01 | 1. REQ-12 AC1, limited to colours and sizes (RA-19). 2. REQ-12 AC2 and AC5. |
+| SYS-02 | 1. REQ-05 AC1, AC2, AC4. 2. AC3 is reworded per RA-10. 3. Alt+← and Alt+→ navigate history. |
+| SYS-03 | REQ-04 AC1 to AC5. |
+| SYS-04 | REQ-06 AC1 to AC4, with the durations from DQ-05. |
+| SYS-05 | 1. Preferences persist in the app data folder, never in project files (REQ-10). 2. Folder settings validate existence, writability and free space. |
+| SYS-06 | 1. The fonts are bundled, and no font is fetched from the network. 2. Khmer and Korean render correctly in the interface, the canvas and exported frames. 3. Grapheme-aware text metrics give the same result wherever they are used (REQ-12 AC3, DQ-24). |
+| SYS-07 | 1. Every workspace in Settings' default-workspace list exists in the editor (REQ-04 AC5). 2. Panel sizes persist per workspace. |
+| SYS-08 | 1. Every step's completion comes from project data (DQ-25) and is shown with an icon and text. 2. Unavailable steps are disabled with a reason, and Back and Next skip them. |
+| SYS-09 | 1. First run sets the storage folders and look. 2. It shows the real hardware and the models that are compatible with it. |
+| SYS-11 | 1. The installer installs, updates and uninstalls on a clean Windows 11 machine. 2. User data and models survive an update ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §3). |
+
+## 9. Coverage and counts
+
+Counted by a script over this file on 2026-12-11. The script reads the tier column of the tables in §2 to §7 and extracts the F-XXX-nn IDs. It compares them with the screen-feature IDs in [SCREEN_ASSESSMENT.md](../02-design/SCREEN_ASSESSMENT.md).
+
+| Tier | Features |
+|---|---|
+| Must | 45 |
+| Should | 20 |
+| Could | 14 |
+| Deferred | 8 |
+| **Total** | **87** |
+
+- **Screen features covered:** 128 of 134. Every screen feature is mapped, apart from these 6:
+  - F-DSY-01 to F-DSY-04: the design-system page, a development-only gallery unless DQ-09 decides it ships;
+  - F-ADT-01 and F-ADT-02: the audit board, which is not product UI (SCREEN_ASSESSMENT SCR-16).
+- **Prototype-only controls** are excluded by nature, such as the "Simulate a failure on the next run" toggle and the "Prototype states" strip (CMP-59).
+- **Features with no screen feature:** PROJ-05, AI-04, SUB-02 and SYS-06. These capabilities come from the requirements or the vision, not from a prototype control.
+- **Split screen features:** some screen features span MVP and later work, and the "(part)" mark shows which part is where. Examples: F-CHR-08 (cut-out part Must, skeletal part Deferred), F-HOM-04 (blank and import modes Must, AI and script modes Deferred), F-LIB-01, F-EXP-01, F-EDI-20, F-SET-06, F-MOD-03 and the F-WEL items.
+
+## 10. Lead adjustments and open questions
+
+**Lead adjustments to the product manager's draft** (accepted by the owner on 2026-12-11):
+- **EXPORT-05** moved from Should† to Must. REQ-11 lists the pre-flight check, and the UI/UX review rates the Export check as needed for the MVP.
+- **SYS-08** moved from Should† to Must. The Workflow bar is the design's primary navigation (`design/docs/DESIGN_OVERVIEW.md:21`), and S10 is resolved through it.
+
+**Open questions affecting features:**
+- Decided on 2026-12-11: DQ-13, DQ-14 and DQ-17 (`design/docs/DESIGN_DECISIONS.md`); PQ-07 and PQ-10 ([MVP_SCOPE.md](MVP_SCOPE.md) §7).
+- Still open: DQ-21 (motion presets) and DQ-25 (Workflow bar completion) in [DESIGN_GAP_ANALYSIS.md](../02-design/DESIGN_GAP_ANALYSIS.md) §7; PQ-08 (the motion-preset subset) and PQ-09 (the English voice quality bar) in [MVP_SCOPE.md](MVP_SCOPE.md) §7.
+
+---
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-11 | Created in Phase 5 |
+| 2026-12-11 | Checkpoint 1: STORY-01 confirmed as Should; lead adjustments and DQ-13, DQ-14, DQ-17, PQ-07, PQ-10 marked as decided by the owner |

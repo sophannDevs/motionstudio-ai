@@ -1,0 +1,77 @@
+# Changelog
+
+A record of notable changes to the MotionStudio AI repository, grouped by phase. There is no application code and no released version yet, so entries are phases and commits, not software releases. Once releases exist, release notes follow [RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) and are added here under version headings.
+
+- **Status:** DRAFT · **Responsible role:** Lead orchestrator · **Date:** 2026-12-11
+- **Source of truth:** the Git history (`git log --all`). Every entry here cites its commit, and the counts come from `git show --stat`.
+- **Related:** [DECISION_LOG.md](DECISION_LOG.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [INDEX.md](../INDEX.md)
+
+## Unreleased: Phase 5, complete project documentation
+
+Branch `docs/product-specification`, created from `chore/ai-dev-environment` at `2f67690`. Committed in owner-approved checkpoints; not pushed.
+
+- **Checkpoint 1 (Stages B and C):**
+  - the product documents in `docs/01-product/`;
+  - UI_UX_DESIGN, DESIGN_SYSTEM, SCREEN_SPECIFICATIONS and INTERACTION_SPEC in `docs/02-design/`;
+  - CODING_STANDARDS and the `docs/07-operations/` documents;
+  - 26 placeholder pages for documents written in later stages;
+  - the index update;
+  - `design/docs/DESIGN_DECISIONS.md` (DD-01 to DD-13).
+
+- **Added: the product and specification documents.** Product, design, architecture, engines, development planning, quality, security, licensing and operations. The full list is in [INDEX.md](../INDEX.md) and [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md).
+- **Owner decisions (2026-12-11):**
+  - MVP scope option A;
+  - two hardware tiers;
+  - cut-out characters in the MVP;
+  - English voice as Must, with Khmer and Korean voice gated by TE-05.
+
+  Recorded in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md).
+- **Owner decisions at checkpoint 1 (2026-12-11):** ten design questions and six product questions, as recommended (DD-01 to DD-13; MVP_SCOPE §7).
+- **Decision log (planned for Stage J):** new PROPOSED entries from DEC-013 onward; existing entries get dated notes only.
+
+## Phase 4: AI development environment
+
+Commit `2f67690` on `chore/ai-dev-environment`, 2026-12-11: 27 files changed, 2,318 insertions, 10 deletions. Not pushed.
+
+- **Added:**
+  - project instructions (`CLAUDE.md`);
+  - six advisory agents, three skills and three path-scoped rules;
+  - shared permission rules;
+  - the Context7 MCP connector;
+  - the docs check `tools/docs/check_docs.py`;
+  - root `.gitattributes` and `.gitignore`.
+- **Added documents:**
+  - `docs/05-development/`: AI_DEVELOPMENT_WORKFLOW, AGENT_REGISTRY, MCP_CONFIGURATION, CONTEXT_MANAGEMENT, DEVELOPMENT_ENVIRONMENT;
+  - `docs/06-quality/AI_DEVELOPMENT_SECURITY.md`.
+- **Decisions:** DEC-010 to DEC-012 PROPOSED; a note added to DEC-006.
+
+## Phase 3: prototype assessment
+
+Commit `b5611e6` on `docs/prototype-assessment`, 2026-12-11: 10 files changed, 1,877 insertions. Pushed.
+
+- **Added:**
+  - PROTOTYPE_ASSESSMENT, SCREEN_ASSESSMENT, COMPONENT_REUSE_MATRIX, DESIGN_GAP_ANALYSIS and PROTOTYPE_VERIFICATION_REPORT (`docs/02-design/`);
+  - SHARED_STATE_ASSESSMENT, TECHNOLOGY_COMPATIBILITY and INITIAL_TECHNICAL_RISKS (`docs/03-architecture/`);
+  - `docs/INDEX.md`.
+- **Decisions:** DEC-007 to DEC-009 PROPOSED; assessment notes added to DEC-001 to DEC-006.
+
+## Phase 2: repository initialization
+
+- **Commit `b541e02`, 2026-12-11:** added PROJECT_INITIALIZATION_REPORT and the decision log, with DEC-001 to DEC-006 (2 files, 572 insertions).
+- **Commit `e519d91`, 2026-12-11:** recorded the GitHub remote and the baseline tag in the initialization documents (2 files changed, 27 insertions, 19 deletions). Branch `docs/project-initialization`, pushed.
+
+## Design handoff (v2 baseline)
+
+Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 36,632 insertions. Pushed.
+
+- The approved v2 design package in `design/`: the prototype (16 artboards), design documents, the audit (189 findings), screenshots, tokens, icons, demo data and tools.
+- The prototype must stay byte-identical (`python design/tools/verify/verify_package.py --no-write`).
+
+---
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-11 | Created in Phase 5 from the Git history |
+| 2026-12-11 | Phase 5 entry updated for checkpoint 1 |

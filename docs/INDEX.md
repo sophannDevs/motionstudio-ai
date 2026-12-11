@@ -25,17 +25,61 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/DEVELOPMENT_ENVIRONMENT.md](05-development/DEVELOPMENT_ENVIRONMENT.md) | Tools, versions, Claude Code capabilities, configuration, limitations | 4 · AI environment | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
 | [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-012, all PROPOSED | 2–4, ongoing | For owner review |
+| [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
+| [01-product/PRD.md](01-product/PRD.md) | Personas, requirement-to-tier mapping, FR and NFR items, requirement conflicts (RA) | 5 · Documentation | Draft |
+| [01-product/FEATURES.md](01-product/FEATURES.md) | 87 features with tiers, screen features and acceptance criteria | 5 · Documentation | Draft |
+| [01-product/USER_STORIES.md](01-product/USER_STORIES.md) | 47 user stories with acceptance criteria | 5 · Documentation | Draft |
+| [01-product/USER_FLOWS.md](01-product/USER_FLOWS.md) | Production user flows UF-01 to UF-14, with error paths | 5 · Documentation | Draft |
+| [01-product/MVP_SCOPE.md](01-product/MVP_SCOPE.md) | MVP tiers, criteria outside the MVP, end-to-end scenario, gates, scope risks, product questions | 5 · Documentation | Draft; tiers decided by the owner |
+| [02-design/UI_UX_DESIGN.md](02-design/UI_UX_DESIGN.md) | Screens in the MVP, route catalogue, desktop layout, shared states | 5 · Documentation | Draft |
+| [02-design/DESIGN_SYSTEM.md](02-design/DESIGN_SYSTEM.md) | Production extensions to the design system; accessibility target | 5 · Documentation | Draft |
+| [02-design/SCREEN_SPECIFICATIONS.md](02-design/SCREEN_SPECIFICATIONS.md) | Production specification of each screen | 5 · Documentation | Draft |
+| [02-design/INTERACTION_SPEC.md](02-design/INTERACTION_SPEC.md) | Production interaction rules and resolution of the partly fixed findings | 5 · Documentation | Draft |
+| [03-architecture/TECH_STACK.md](03-architecture/TECH_STACK.md) | Technology stack with versions, licences and experiments | 5 · Documentation | Planned (placeholder) |
+| [03-architecture/ARCHITECTURE.md](03-architecture/ARCHITECTURE.md) | Architecture views and diagrams | 5 · Documentation | Planned (placeholder) |
+| [03-architecture/PROJECT_SCHEMA.md](03-architecture/PROJECT_SCHEMA.md) | Project file schema | 5 · Documentation | Planned (placeholder) |
+| [03-architecture/API_SPEC.md](03-architecture/API_SPEC.md) | Internal APIs and the sidecar contract | 5 · Documentation | Planned (placeholder) |
+| [03-architecture/IPC_SPEC.md](03-architecture/IPC_SPEC.md) | Renderer-to-main IPC channels | 5 · Documentation | Planned (placeholder) |
+| [04-engines/ANIMATION_ENGINE.md](04-engines/ANIMATION_ENGINE.md) | Animation engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/TIMELINE_ENGINE.md](04-engines/TIMELINE_ENGINE.md) | Timeline engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/CHARACTER_ENGINE.md](04-engines/CHARACTER_ENGINE.md) | Character engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/ASSET_ENGINE.md](04-engines/ASSET_ENGINE.md) | Asset engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/AUDIO_ENGINE.md](04-engines/AUDIO_ENGINE.md) | Audio engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/EXPORT_ENGINE.md](04-engines/EXPORT_ENGINE.md) | Export engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/AI_ENGINE.md](04-engines/AI_ENGINE.md) | AI engine | 5 · Documentation | Planned (placeholder) |
+| [04-engines/MODEL_MANAGEMENT.md](04-engines/MODEL_MANAGEMENT.md) | Model management | 5 · Documentation | Planned (placeholder) |
+| [05-development/CODING_STANDARDS.md](05-development/CODING_STANDARDS.md) | Coding standards for the production code | 5 · Documentation | Proposed |
+| [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Planned (placeholder) |
+| [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Planned (placeholder) |
+| [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Planned (placeholder) |
+| [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Planned (placeholder) |
+| [06-quality/TEST_PLAN.md](06-quality/TEST_PLAN.md) | Test plan | 5 · Documentation | Planned (placeholder) |
+| [06-quality/ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md) | Acceptance criteria and their tests | 5 · Documentation | Planned (placeholder) |
+| [06-quality/PERFORMANCE.md](06-quality/PERFORMANCE.md) | Performance targets per hardware tier | 5 · Documentation | Planned (placeholder) |
+| [06-quality/SECURITY.md](06-quality/SECURITY.md) | Application security requirements | 5 · Documentation | Planned (placeholder) |
+| [06-quality/LICENSES.md](06-quality/LICENSES.md) | Licences of components, models, fonts and codecs | 5 · Documentation | Planned (placeholder) |
+| [06-quality/TRACEABILITY_MATRIX.md](06-quality/TRACEABILITY_MATRIX.md) | Requirements to tests | 5 · Documentation | Planned (placeholder) |
+| [07-operations/RELEASE_PROCESS.md](07-operations/RELEASE_PROCESS.md) | Versioning, release stages and checklist | 5 · Documentation | Proposed |
+| [07-operations/DEPLOYMENT.md](07-operations/DEPLOYMENT.md) | Packaging, installation and updates | 5 · Documentation | Planned (placeholder) |
+| [07-operations/TROUBLESHOOTING.md](07-operations/TROUBLESHOOTING.md) | Planned diagnostics and symptoms | 5 · Documentation | Draft (planned behaviour) |
+| [07-operations/USER_GUIDE.md](07-operations/USER_GUIDE.md) | User guide outline; nothing is available yet | 5 · Documentation | Outline |
+| [08-decisions/CHANGELOG.md](08-decisions/CHANGELOG.md) | Changes by phase | 5 · Documentation | Draft |
+| [08-decisions/KNOWN_ISSUES.md](08-decisions/KNOWN_ISSUES.md) | Known issues | 5 · Documentation | Planned (placeholder) |
+| [DOCUMENTATION_READINESS_REPORT.md](DOCUMENTATION_READINESS_REPORT.md) | Phase 5 readiness report | 5 · Documentation | Planned (placeholder) |
 
 ### Folders
 
 | Folder | Contents |
 |---|---|
 | `docs/` (root) | Index and phase reports |
-| `docs/02-design/` | Assessment of the approved design and prototype |
-| `docs/03-architecture/` | Architecture inputs: state, technology, risks. Final architecture documents will join them after the experiments |
-| `docs/05-development/` | How the project is developed: AI workflow, agents, MCP, context, environment |
-| `docs/06-quality/` | Quality and security: AI development security now; test strategy and results later |
-| `docs/08-decisions/` | The decision log |
+| `docs/01-product/` | Product: vision, requirements, features, stories, flows, MVP scope |
+| `docs/02-design/` | Assessment of the approved design and prototype; production UI and UX specifications |
+| `docs/03-architecture/` | Architecture inputs (state, technology, risks) and the proposed architecture. It stays PROPOSED until the experiments and the owner validate it |
+| `docs/04-engines/` | Engine designs: animation, timeline, characters, assets, audio, export, AI, model management |
+| `docs/05-development/` | How the project is developed: AI workflow, agents, MCP, context, environment, standards, roadmap, tasks, proof of concept |
+| `docs/06-quality/` | Quality and security: AI development security, test plan, acceptance criteria, performance, security, licences, traceability |
+| `docs/07-operations/` | Release, deployment, troubleshooting, user guide |
+| `docs/08-decisions/` | The decision log, the changelog, known issues |
 
 Other numbers are kept free for later phases. A folder is created when it gets its first document.
 
@@ -66,6 +110,7 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | [design/docs/DESIGN_SYSTEM.md](../design/docs/DESIGN_SYSTEM.md) | Visual system |
 | [design/docs/MOCK_DATA_SPEC.md](../design/docs/MOCK_DATA_SPEC.md) | Data model (§4) and demo data |
 | [design/docs/AUDIT_REPORT.md](../design/docs/AUDIT_REPORT.md) | Audit findings (generated; never edit by hand) |
+| [design/docs/DESIGN_DECISIONS.md](../design/docs/DESIGN_DECISIONS.md) | The owner's design decisions (DD-xx) |
 
 ## 3. IDs used across documents
 
@@ -87,6 +132,16 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | T-xx | Technology | TECHNOLOGY_COMPATIBILITY |
 | TR-xx, TE-xx, B-xx | Technical risk, experiment, blocker | INITIAL_TECHNICAL_RISKS |
 | SEC-xx | Finding from a security review of the AI development setup | AI_DEVELOPMENT_SECURITY §9 |
+| DD-xx | Owner design decision | `design/docs/DESIGN_DECISIONS.md` |
+| PER-xx, FR-xx, NFR-xx, RA-xx | Persona, functional requirement beyond REQ-xx, non-functional requirement, requirements-analysis item | PRD |
+| PROJ, ASSET, CHAR, ANIM, TIME, AUDIO, VOICE, LIP, AI, STORY, SUB, CAM, FX, EXPORT, MODEL, TASK, SYS + -nn | Product feature (EXPORT-, because EXP- names scenarios) | FEATURES |
+| US-xx | User story | USER_STORIES |
+| UF-xx | Production user flow | USER_FLOWS (`docs/01-product/`) |
+| MR-xx, PQ-xx | MVP scope risk, product question for the owner | MVP_SCOPE §6, §7 (PQ-01 to PQ-06 in PRODUCT_VISION and RELEASE_PROCESS) |
+| ARC-xx | Architecture module | ARCHITECTURE (planned) |
+| MS-xx, DEV-xxx | Milestone, development task | ROADMAP, TASKS (planned) |
+| TC-xxx, PERF-xx | Test case, performance test | TEST_PLAN, PERFORMANCE (planned) |
+| SR-xx, LIC-xx, KI-xx | Application security requirement, licence item, known issue | SECURITY, LICENSES, KNOWN_ISSUES (planned) |
 
 ---
 
@@ -96,3 +151,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 |---|---|
 | 2026-12-11 | Created with the prototype assessment |
 | 2026-12-11 | Phase 4: added the five `05-development` documents and AI_DEVELOPMENT_SECURITY; new folders 05 and 06; the AI configuration table; the SEC-xx prefix; decision log now DEC-001 to DEC-012 |
+| 2026-12-11 | Phase 5: product, design, architecture, engine, development, quality and operations documents added (26 as placeholders until written); new folders 01, 04 and 07; new ID prefixes; DESIGN_DECISIONS in the design package table |

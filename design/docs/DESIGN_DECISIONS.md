@@ -1,0 +1,38 @@
+# Design decisions
+
+The owner's decisions that change or settle the approved v2 design for production. The prototype in `prototype/project/` is not changed by any of them; it stays the approved reference. Each decision says what changes compared with the design documents in this folder.
+
+- **Recorded by:** the project lead, at the owner's request
+- **Approver:** project owner
+- **Engineering detail:** `docs/02-design/` in the repository (UI_UX_DESIGN, INTERACTION_SPEC, DESIGN_SYSTEM, SCREEN_SPECIFICATIONS) and `docs/01-product/MVP_SCOPE.md`
+- **Questions answered:** DQ-xx come from `docs/02-design/DESIGN_GAP_ANALYSIS.md` §7; PQ-xx and RA-xx come from `docs/01-product/`
+
+## Decisions of 2026-12-11 (Phase 5, checkpoint 1)
+
+The owner accepted each recommendation below as written.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-01 | In the MVP, the character type "Rigged" is shown as **"Cut-out"**: part images with pivots, parenting, rotation limits and part swaps. Skeletal rigs, IK and auto-rig are deferred | Character Studio's type labels, the readiness checklist and the Rigging tab (reduced to pivots and parenting). INTERACTION_SPEC §5.3 and the readiness table no longer apply in full to the MVP | PQ-11 |
+| DD-02 | The Workflow bar keeps its **nine steps**. Steps whose features are not in a build are disabled with a reason, and Back and Next skip them | SCREEN_INVENTORY SCR-15: a new "unavailable" state | DQ-13 |
+| DD-03 | In the MVP, scenes are created, renamed and deleted as **segments on the editor's timeline ruler**. The Storyboard screen is not in the MVP | A new editing affordance on the editor's ruler | DQ-14 |
+| DD-04 | Background tasks use **six statuses**: queued, running, paused, failed, done, cancelled | REQ-01 lists five; pause is required by REQ-11 and used by Export | DQ-03; RA-02 |
+| DD-05 | Background jobs are limited **per resource class** (GPU, CPU-heavy, light), sized from the detected hardware; exports run one at a time by default | Replaces the single GPU slot limit of 2 in REQ-01 and its AC3 wording | RA-01 |
+| DD-06 | Import **copies** files into the project by default; linking is an option | Settles REQ-10's "copies or links (user choice)" in favour of a copy default | RA-17 |
+| DD-07 | The accessibility target is **WCAG 2.2 level AA**, with manual Narrator and NVDA passes. Three gaps in the design are fixed: input and chip borders below 3:1 contrast, selection shown by tint alone, and the 15 px ceiling on interface text size | DESIGN_SYSTEM: the `line/default` border, the selected-row style and the text-size range. The exact new values are proposed in `docs/02-design/DESIGN_SYSTEM.md` §8 and come back to the owner | DQ-20 |
+| DD-08 | The J/K/L shuttle uses **Alt+J** (reverse) and **Alt+L** (forward); K stays as it is, L stays Loop, Shift+L stays Lock layer | INTERACTION_SPEC keyboard table | DQ-17 |
+| DD-09 | The **Export tab is a modal dialog** over the screen that opened it; the **Export Manager is a page** | SCREEN_INVENTORY SCR-11: focus trap and Esc on the Export tab | DQ-18 |
+| DD-10 | The MVP is **dark theme only**; Light and System are disabled with a reason | Settings › General | DQ-08 |
+| DD-11 | The **interface-language selector is hidden** in the MVP; the interface is English | Welcome and Settings | DQ-19 |
+| DD-12 | One custom canvas size limit applies everywhere: **Export's 16–7680 × 16–4320 px** | Home's New project dialog (was 16–8192) | DQ-15 |
+| DD-13 | The undo depth defaults to **100**; the Settings range stays 50–500 | Settings default (was 200) | DQ-04 |
+
+Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-16 (new-track placement and lock meaning), DQ-21 (motion presets), DQ-22 (exports and GPU slots), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
+
+---
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-11 | Created with decisions DD-01 to DD-13 from Phase 5, checkpoint 1 |

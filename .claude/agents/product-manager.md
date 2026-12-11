@@ -32,6 +32,8 @@ Do not read the whole repository or the prototype source. Ask the main session f
 - **Keep facts apart from judgement.** Cite facts as `path:line`.
 
 ## Output
+Keep the report under 400 words. Cite `path:line` instead of quoting. Omit sections with nothing to report.
+
 Return one report:
 1. **Summary**, in 3 to 5 lines.
 2. **Findings and proposals.** Give each one an ID, a statement, evidence (`path:line`) and a status: FACT, PROPOSAL or QUESTION.

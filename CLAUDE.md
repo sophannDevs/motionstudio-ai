@@ -93,6 +93,12 @@ Load only what the task needs. Start from `docs/INDEX.md`, which lists every doc
 - For any change under `docs/`, follow the `doc-update` skill and run `python tools/docs/check_docs.py`.
 - Add new documents to `docs/INDEX.md`, and add a change-history row to every document you change.
 
+## Working efficiently
+
+- Default model is `opusplan`: Opus in plan mode for architecture, security and design decisions; Sonnet for edits and commands. Plan first for hard work; switch to `/model opus` only if Sonnet fails twice on the same clear prompt.
+- One task per session; near 70% context, write a handoff to a file and `/clear`.
+- Answer briefly. Show changed code as edits or diffs, never whole files. Trim command output. Details: `docs/05-development/AI_DEVELOPMENT_WORKFLOW.md` §9.
+
 ## Done means
 
 The acceptance criteria are met with evidence, the checks pass, the design baseline is verified, the documents and decision log are updated, and the owner has approved.

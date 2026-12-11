@@ -24,8 +24,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-004](#dec-004--acceptance-testing-strategy) | Acceptance testing strategy | PROPOSED | Agreed in principle (2026-12-11) | Proof of concept |
 | [DEC-005](#dec-005--demo-data-consolidation) | Demo data consolidation | PROPOSED | Agreed in principle (2026-12-11) | Prototype assessment |
 | [DEC-006](#dec-006--git-branching-strategy) | Git branching strategy | PROPOSED | Agreed in principle (2026-12-11) | Owner review |
+| [DEC-007](#dec-007--prototype-reuse-policy) | Prototype reuse policy | PROPOSED | Not yet reviewed | TE-01 |
+| [DEC-008](#dec-008--stage-renderer-chosen-by-experiment) | Stage renderer chosen by experiment | PROPOSED | Not yet reviewed | TE-03 |
+| [DEC-009](#dec-009--ai-runtime-integration-boundary) | AI runtime integration boundary | PROPOSED | Not yet reviewed | TE-04, TE-05, TE-06 |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
+
+**Assessment notes.** The prototype assessment (2026-12-11, [PROTOTYPE_ASSESSMENT.md](../02-design/PROTOTYPE_ASSESSMENT.md)) appended dated notes to DEC-001 to DEC-006. The original text of each entry is unchanged. Experiment IDs (TE-xx) and risk IDs (TR-xx) refer to [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md).
 
 ---
 
@@ -64,6 +69,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 5. The owner approves the dependency list.
 
 **Open questions.** Packaging tool; a single package or workspaces (main, renderer, sidecars); pinned Node version.
+
+**Assessment notes (2026-12-11).** Status unchanged.
+- Electron is classified POTENTIALLY COMPATIBLE: the prototype renders without errors in headless Chromium (77 of 77 states) and uses no desktop API. Every desktop action is simulated and needs the typed preload API ([TECHNOLOGY_COMPATIBILITY.md](../03-architecture/TECHNOLOGY_COMPATIBILITY.md) T-01).
+- New open point: an in-window menu bar or a native menu and title bar on Windows (CMP-21).
+- All 16 artboards load Google Fonts, which confirms the need to bundle fonts.
+- The packaging choice must also cover the Python sidecars (TE-06).
+- Validation is now experiment TE-08.
 
 ---
 
@@ -104,6 +116,15 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Open questions.** Does the product need more than one window? Which component owns the scene graph?
 
+**Assessment notes (2026-12-11).** Status unchanged. Evidence in [SHARED_STATE_ASSESSMENT.md](../03-architecture/SHARED_STATE_ASSESSMENT.md).
+- **Task service scope.** It must cover at least seven job kinds (editor tasks, model work, exports, voice generation, cutout and auto-rig, AI Studio generation, subtitle and translation jobs), not only the three task views REQ-01 names.
+- **Export concurrency.** Export jobs share the GPU limit (REQ-01). The prototype's one-at-a-time export queue is not a rule to keep.
+- **Undo.** The prototype has at least five undo mechanisms. The proposed history must serve every editor screen.
+- **Undo depth.** It needs a design decision: Settings defaults to 200 while the editor caps at 100 (PA-01, DQ-04).
+- **Task statuses.** The status set needs a decision (DQ-03). Export spells `canceled`; REQ-01 spells `cancelled`.
+- **Settings service.** None exists, and one is required (CMP-69).
+- **Validation.** Now experiment TE-02, extended to measure latency while seven job kinds push progress.
+
 ---
 
 ## DEC-003 · Development-only State Lab
@@ -134,6 +155,10 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 **Validation required before acceptance.**
 1. Inspecting the production bundle confirms the State Lab is not in it.
 2. The owner accepts REQ-01 closing in two stages.
+
+**Assessment notes (2026-12-11).** Status unchanged.
+- The prototype's own "Prototype states" strips (Characters, AI Studio) show the same need: forcing states for review. They are classified REMOVE, and the State Lab and tests take over that role (CMP-59).
+- The design-system page could share the development-only route as a component gallery, if the owner decides it should not ship (DQ-09).
 
 ---
 
@@ -172,6 +197,12 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. Playwright drives the Electron app on Windows.
 2. The timer-driven services run deterministically under test.
 3. A continuous-integration provider is chosen (none yet; the remote is on GitHub).
+
+**Assessment notes (2026-12-11).** Status unchanged. Evidence in [PROTOTYPE_VERIFICATION_REPORT.md](../02-design/PROTOTYPE_VERIFICATION_REPORT.md).
+- **Logic tests.** The prototype's logic ran headlessly: 761 handlers and 19 behaviour scenarios. The same logic, ported to TypeScript, can be unit-tested, and the scenarios can become the first tests (TE-01).
+- **Visual baseline.** 74 of 77 fresh renders are byte-identical to `design/screenshots/` and the other 3 differ by under 0.1 %. The screenshots are therefore a stable baseline for automated comparison.
+- **Playwright.** Its Electron support is marked experimental, so it is classified REQUIRES TECHNICAL VALIDATION (T-14). Validation is now experiment TE-08.
+- **A lesson for test design.** Three assessment scenarios first recorded PASS without testing their full claim, and were corrected. Acceptance tests should assert every part of the criterion they name.
 
 ---
 
@@ -219,6 +250,23 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 2. The product owner confirms the canonical cast and speaker colours (H01, H14, INIT-06).
 3. A decision on whether new drift (the candidate H22) is added to the audit package, by regenerating it with its scripts, never by hand.
 
+**Assessment notes (2026-12-11).** Status unchanged. Evidence in [SHARED_STATE_ASSESSMENT.md](../03-architecture/SHARED_STATE_ASSESSMENT.md) §4 and [PROTOTYPE_VERIFICATION_REPORT.md](../02-design/PROTOTYPE_VERIFICATION_REPORT.md) §10.
+
+**Validation progress:**
+- **Item 1** (drift matrix): done for every duplicated data set.
+- **Item 2:** open, as design questions DQ-01 (cast colours) and DQ-02 (speaker colours).
+- **Item 3:** open, now covering two candidates: H22 (INIT-06, cast colours) and PA-02 (a fourth speaker-colour copy).
+
+**Confirmed by comparison.** Scenes are identical in Storyboard `S0`, AI Studio `SC0` and the three `SCENES` copies (title, timing, description, background and prompt). Subtitles `SUBS` are identical in three copies, as are scene colours `SCOL`. Expressions `EXPR` match. Models `T0` already uses progress 0–1.
+
+**Correction.**
+- The table above gives Voice `CAST` as "the only copy covering all 6 speakers". Storyboard's `WHO_C` (`Storyboard.dc.html:157`) also covers all 6, with different values (Sophea `#7EE2A8`).
+- The proposal may stand, but it needs a reason other than coverage. It waits for DQ-02.
+
+**INIT-06 resolved.** Storyboard's `CAST` colours draw the scene-card figures (`Storyboard.dc.html:185`); they are not only tints.
+
+**Review notes.** The seed must also carry the undo-depth and task-status choices once decided (DQ-03, DQ-04).
+
 ---
 
 ## DEC-006 · Git branching strategy
@@ -249,6 +297,91 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 3. Merge style.
 4. Tagging convention.
 
+**Assessment notes (2026-12-11).** Status unchanged.
+- The assessment was done on `docs/prototype-assessment`, branched from `docs/project-initialization` as the owner asked.
+- The repository's visibility is still unconfirmed, so this branch is not pushed (blocker B-04).
+- A root `.gitattributes` and `.gitignore` are still to be added before scaffolding (TR-19).
+
+---
+
+## DEC-007 · Prototype reuse policy
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** [COMPONENT_REUSE_MATRIX.md](../02-design/COMPONENT_REUSE_MATRIX.md), TR-01, TE-01, CLAUDE.md
+
+**Context.**
+- The prototype is a Claude Design canvas whose runtime cannot be exported, and CLAUDE.md forbids editing it.
+- The assessment found its logic accurate where tested (19 scenarios) and its renders stable (74 of 77 identical to the committed screenshots).
+- No component can be copied as code. 75 components were classified by how much carries over.
+
+**Proposal.**
+- **Reference, not source.** The prototype is the behavioural and visual reference. No `.dc.html` content is copied wholesale into the application.
+- **Logic is ported, tests first.** Logic classified REUSE or REFACTOR is ported into TypeScript modules by reading the source. Its behaviour is captured first as tests, starting from the assessment scenarios. Each module cites the prototype file and line it ports.
+- **UI is rebuilt** in React from the specs and compared with `design/screenshots/`.
+- **REMOVE rows never reach the product:** simulators, per-screen demo data, prototype state strips, the audit board, the design runtime.
+- **Requirements win.** Where the prototype contradicts a requirement (confirmed defects CD-01 to CD-18), the requirement is built, not the prototype's behaviour.
+
+**Alternatives considered.**
+- *Converting templates to JSX automatically*: little value, because templates depend on per-file class names and monolithic state.
+- *Embedding the artboards in the app*: the runtime is not exportable, and the artboards share no state.
+
+**Consequences.** The work is a full rebuild (TR-01). Fidelity is checked by tests and screenshot comparison rather than by shared code.
+
+**Validation required before acceptance.**
+1. TE-01: the ported keyframe evaluation, history and split logic passes the scenarios, and the effort is recorded.
+2. The owner approves the policy.
+
+---
+
+## DEC-008 · Stage renderer chosen by experiment
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-07, REQ-11, CMP-41, T-04, TR-03, TR-12, TE-03
+
+**Context.**
+- REQ-07 asks for a renderer independent of the UI ("WebGL2/Canvas via PixiJS or similar") that scrubs in under 50 ms per frame.
+- REQ-11 needs export frames from the same engine.
+- The prototype's stage is DOM and SVG, so it gives no evidence of performance.
+
+**Proposal.**
+- **Defer the choice to TE-03.** Do not choose the renderer before the experiment. Compare PixiJS (WebGL) with a DOM or Canvas 2D baseline on the demo project and on one 10× larger.
+- **Criteria:**
+  - scrub latency;
+  - Khmer and Korean text quality;
+  - masks and blur;
+  - identical preview and export frames;
+  - behaviour while AI jobs use the GPU;
+  - bundle size.
+- **Renderer-independent core.** Keep the engine core (scene graph, keyframe evaluation CMP-46) independent of the renderer, so the choice can change.
+
+**Alternatives considered.**
+- *Choose PixiJS now*, as REQ-07 suggests: rework if text or export parity fail.
+- *Keep the prototype's DOM/SVG approach*: simplest, but may miss the latency and export targets. This must be measured, not assumed.
+
+**Validation required before acceptance.** TE-03 results; owner approval.
+
+---
+
+## DEC-009 · AI runtime integration boundary
+
+**Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-01, REQ-08, REQ-09, DEC-002, T-07 to T-11, TR-04 to TR-07, TE-04 to TE-06
+
+**Context.**
+- REQ-08 asks for runtimes as sidecar processes with a stable IPC contract: Ollama for planning, and mostly Python runtimes for vision, speech recognition and speech.
+- REQ-08 criterion 5 requires the paid-call confirmation to be enforced at the IPC boundary.
+- The assessment found seven kinds of background job and a likely VRAM limit.
+
+**Proposal.**
+- **Every AI job goes through the task service.** It is a task in the main-process task service (DEC-002). The renderer never talks to a runtime directly.
+- **LLM through Ollama.** LLM calls use Ollama's local API, managed by the main process.
+- **One sidecar contract for Python runtimes:** start, progress, cancel, result, error. The transport is chosen by TE-06: HTTP on the loopback address with a session token (for example FastAPI), or JSON-RPC over stdio.
+- **Admission by GPU slots and memory,** not slots alone (TR-04).
+- **Cloud calls only from the main process,** after the paid-call confirmation.
+
+**Alternatives considered.**
+- *The renderer calls runtimes directly*: simpler, but bypasses the task service and the paid-call rule.
+- *One Python server hosting every model*: one deployment, but one crash stops everything, and memory is harder to control.
+
+**Validation required before acceptance.** TE-04, TE-05 and TE-06; owner approval of the dependencies and model downloads they need.
+
 ---
 
 ## Change history
@@ -257,3 +390,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 |---|---|
 | 2026-12-11 | Log created with DEC-001 to DEC-006, all PROPOSED |
 | 2026-12-11 | DEC-004 and DEC-006 updated for the GitHub remote and the `design-v2-baseline` tag; statuses unchanged |
+| 2026-12-11 | Prototype assessment: dated notes appended to DEC-001 to DEC-006 (original text unchanged; DEC-005 correction recorded as a note); DEC-007 to DEC-009 added. All decisions remain PROPOSED |

@@ -1,0 +1,149 @@
+# Development environment
+
+The tools, versions and configuration of the MotionStudio AI development environment as of Phase 4, with what was verified and how. It is written for the project owner and for anyone, person or AI agent, who sets up or changes the environment.
+
+- **Date:** 2026-12-11 · **Branch:** `chore/ai-dev-environment` · **Performed by:** Claude Code (AI assistant) · **Decision:** DEC-010 (PROPOSED)
+- **Related:** [AI_DEVELOPMENT_WORKFLOW.md](AI_DEVELOPMENT_WORKFLOW.md), [AGENT_REGISTRY.md](AGENT_REGISTRY.md), [MCP_CONFIGURATION.md](MCP_CONFIGURATION.md), [CONTEXT_MANAGEMENT.md](CONTEXT_MANAGEMENT.md), [AI_DEVELOPMENT_SECURITY.md](../06-quality/AI_DEVELOPMENT_SECURITY.md)
+
+## 1. Summary
+
+- **Tools are installed and verified.**
+  - Claude Code 2.1.222, Node.js 24.22.1, Python 3.12.10, uv 0.11.15 and Git 2.53 are installed and were version-checked.
+  - The GitHub CLI (`gh`) is not installed.
+- **No application dependencies are installed.** There is no `package.json`, no lockfile and no Python environment yet, by design: the app is not scaffolded.
+- **The Claude Code version is behind the documentation.** The documentation describes releases up to 2.1.345, while the installed version is 2.1.222. Every configuration feature used here was therefore **validated by running it on 2.1.222** (§4). Unknown configuration fields are ignored without an error, so reading the documentation alone is not enough.
+- **Project configuration is committed.** It lives in `CLAUDE.md`, `.claude/` and `.mcp.json`. Personal settings live in `.claude/settings.local.json`, which is not committed.
+
+## 2. Machine and tools
+
+| Tool | Version | How checked | Role |
+|---|---|---|---|
+| Windows 11 Pro | 10.0.26300 | Session environment | Development OS |
+| Claude Code | 2.1.222 | `claude --version` | AI development environment |
+| Node.js | 24.22.1 | `node --version` | Design tools (`design/tools/`); future Electron and React tooling |
+| npm / npx | 12.2.1 | `npm --version` | Future package management (installs need approval) |
+| Python | 3.12.10 | `python --version` | Design checks; `tools/docs/check_docs.py`; future sidecars |
+| uv | 0.11.15 | `uv --version` | Candidate Python environment manager (not used yet) |
+| Git | 2.53.0.windows.2 | `git --version` | Version control |
+| GitHub CLI | not installed | `gh --version` failed | Not needed in this phase (MCP_CONFIGURATION §3.3) |
+| Shells | Windows PowerShell 5.1; Git Bash | Session environment | Both are available to Claude Code as tools |
+
+**Hardware.** The reference machine in the initialization report (R-06) has an RTX 4060 Laptop GPU with 8 GB of VRAM. This was not re-checked in Phase 4, and the AI experiments must confirm the target hardware (PROTOTYPE_ASSESSMENT §14, condition 6).
+
+## 3. Claude Code version and updates
+
+- **Installed version: 2.1.222.**
+  - An automatic update was attempted on 2026-12-03 and failed (`install_failed` in the local update record).
+  - Automatic updates are now off for this installation.
+  - The owner chose to stay on 2.1.222 for Phase 4 (2026-12-11).
+- **Current documentation:** the official documentation and changelog, read on 2026-12-11, describe releases up to at least 2.1.345. The changelog for 2.1.0 to 2.1.222 could not be read in full, so the version in which most fields first appeared is not verified.
+- **Version-dependent features** that matter here, per the documentation's "requires" notes:
+
+| Feature | Needs | Effect on this setup |
+|---|---|---|
+| A subagent's `permissionMode` can no longer override `disableBypassPermissionsMode` | 2.1.223 | On 2.1.222 an agent file could bypass the lock. Rule: agent files never set `permissionMode` (`.claude/rules/ai-config.md`) |
+| Native `AGENTS.md` reading | 2.1.277 | Not used; there is no `AGENTS.md` (DEC-010) |
+| Subagent `omitClaudeMd` | 2.1.271 | Not used |
+| Subagent `autoCompactWindow` | 2.1.296 | Not used |
+| `permissions.blockWritesOutsideWorkingDirectories` | 2.1.314 | Not available; would strengthen file-write limits after an update |
+| `permissions.denyInsteadOfPrompting` | 2.1.319 | Not available |
+| Hook input `scratchpad_dir`; hook `onFailure` | 2.1.257; 2.1.295 | Not used (no hooks) |
+
+**After any update,** re-run the validation in §7 and record the new version here.
+
+## 4. Claude Code capabilities used, and how they were verified
+
+Sources were read on 2026-12-11. "Validated" means the feature was exercised on 2.1.222 in this repository.
+
+| Capability | What this project uses | Source | Validated on 2.1.222 |
+|---|---|---|---|
+| Project instructions | Root `CLAUDE.md` (under 100 lines); no `@` imports | [memory](https://code.claude.com/docs/en/memory.md) | Yes: re-read at session start, with the new content shown |
+| Rules | `.claude/rules/*.md`, each with `paths:` frontmatter; `paths` is the only field Claude Code reads | [memory: rules](https://code.claude.com/docs/en/memory.md#organize-rules-with-claudeRules) | Frontmatter checked by script; loading is on demand when a matching file is read (§7) |
+| Subagents | `.claude/agents/*.md` with `name`, `description`, `tools`, `model` | [sub-agents](https://code.claude.com/docs/en/sub-agents.md) | Yes: loaded at session start; six test delegations (AGENT_REGISTRY §6) |
+| Skills | `.claude/skills/<name>/SKILL.md` with `name`, `description` | [skills](https://code.claude.com/docs/en/skills.md) | Yes: all three listed as available after a restart |
+| Settings and permissions | `.claude/settings.json` (shared), `.claude/settings.local.json` (personal) | [settings](https://code.claude.com/docs/en/settings.md), [permissions](https://code.claude.com/docs/en/permissions.md) | Yes: deny rules blocked real calls; the local deny removed 12 MCP servers live (AI_DEVELOPMENT_SECURITY §8) |
+| MCP | Project `.mcp.json` with one remote HTTP server | [mcp](https://code.claude.com/docs/en/mcp.md) | Yes: Context7 connected and answered (MCP_CONFIGURATION §5) |
+| Hooks | None in the project | [hooks](https://code.claude.com/docs/en/hooks.md) | Not applicable |
+| Git worktrees | Documented for later (`claude --worktree`, agent `isolation: worktree`) | [worktrees](https://code.claude.com/docs/en/worktrees.md) | No: not used yet |
+| Context commands | `/context`, `/compact`, `/clear`, auto memory | [context window](https://code.claude.com/docs/en/context-window.md) | Not exercised as a test |
+
+**Facts that shaped the setup** (all VERIFIED in the sources above):
+- **Unknown fields are ignored silently.** A field the installed version does not know is ignored without an error, so every change is validated by running it.
+- **Write rules use `Edit(...)`.** `Edit(path)` rules cover the Write and NotebookEdit tools, while a path-scoped `Write(path)` rule is accepted but never matched.
+- **Wildcards are flexible but not watertight.**
+  - `*` may appear anywhere in a Bash or PowerShell rule.
+  - A pattern ending in `:*` is read as "any arguments" (prefix form).
+  - The documentation says shell rules are not a security boundary.
+- **Rule order:** deny rules are checked first, then ask, then allow.
+- **The bypass lock works from any scope.** `disableBypassPermissionsMode` is honoured in project settings.
+- **Project MCP servers need approval,** in interactive sessions. In `claude -p` runs they load without asking.
+- **`claude mcp list` health-checks every approved server.** On this machine that includes account-level database servers, so use `claude mcp get <name>` instead.
+- **`.claude/settings.local.json` is not auto-ignored when created by hand.** It is listed in `.gitignore`.
+
+## 5. Configuration in this project
+
+| Scope | Location | Committed | What it holds |
+|---|---|---|---|
+| Project instructions | `CLAUDE.md` | Yes | Stage, sources of truth, rules, decisions, agents, MCP, Git, evidence |
+| Project rules | `.claude/rules/` | Yes | `design-baseline`, `documentation`, `ai-config` |
+| Project agents | `.claude/agents/` | Yes | Six advisory agents (AGENT_REGISTRY) |
+| Project skills | `.claude/skills/` | Yes | `team-review`, `tech-research`, `doc-update` |
+| Project settings | `.claude/settings.json` | Yes | Permission rules, bypass lock, MCP approval policy (AI_DEVELOPMENT_SECURITY §3) |
+| Project MCP | `.mcp.json` | Yes | Context7 (MCP_CONFIGURATION) |
+| Personal settings | `.claude/settings.local.json` | No (gitignored) | Blocks the owner's unrelated account-level MCP servers in this project; approves Context7 for this owner |
+| Auto memory | `~/.claude/projects/<project>/memory/` | No (outside the repository) | The assistant's notes about the owner's preferences. Project facts belong in `docs/` |
+
+**User scope (`~/.claude/`), outside the repository and not changed in Phase 4:**
+- **Plugin:** a harness-engineering plugin (`harness@harness-marketplace`, 2.1.0). It is a candidate tool for the later Agent Harness Engineering phase and is not used now.
+- **Personal and synced skills:** design and audit skills, among others. They are available only to this owner, so project files must not depend on them.
+- **MCP servers and claude.ai connectors** for other work, including database servers. The ones a project agent must never reach are blocked in this project by the personal settings file.
+- **Organization settings:** usage telemetry and session hooks.
+
+## 6. Repository tooling
+
+| Command | Purpose | Writes files? |
+|---|---|---|
+| `python design/tools/verify/verify_package.py --no-write` | Design baseline: 13 checks, including prototype checksums | No |
+| `node design/tools/preview/serve.js` | Local preview of the prototype at http://127.0.0.1:4173/ | No |
+| `node design/tools/preview/capture.js` | Re-render screenshots | Yes: screenshots and a manifest |
+| `node design/tools/verify/harness.js <dir>` | Fire every prototype handler | No (reports to the console) |
+| `python design/audit/build_report.py` | Regenerate `design/docs/AUDIT_REPORT.md` | Yes |
+| `python tools/docs/check_docs.py [paths]` | Docs check: relative links and anchors, private paths, email addresses, secret-like strings | No |
+
+`tools/docs/check_docs.py` was added in Phase 4. It uses only the Python standard library and needs no installation. It was tested against a sample with six planted problems and reported all six (§7).
+
+## 7. Validation record (Phase 4)
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | JSON files parse | PASS | `settings.json`, `settings.local.json` and `.mcp.json` parsed by a script |
+| 2 | Agent, skill and rule frontmatter | PASS | 6 agents (name matches file, description present, no `permissionMode`); 3 skills; 3 rules with `paths` |
+| 3 | Agents, skills and MCP load in a new session | PASS | After a restart, the session listed the 6 agents, the 3 skills and the Context7 tools |
+| 4 | Test delegation for each agent | PASS (6 of 6) | AGENT_REGISTRY §6 |
+| 5 | Deny rules block real calls | PASS | AI_DEVELOPMENT_SECURITY §8 |
+| 6 | Context7 answers | PASS | MCP_CONFIGURATION §5 |
+| 7 | New `.gitattributes` leaves stored files unchanged | PASS | `git ls-files --eol`: the only files stored with CRLF are the 10 prototype files, and they have the `-text` attribute |
+| 8 | No tracked file matches the new `.gitignore` | PASS | `git ls-files -ci --exclude-standard` printed nothing |
+| 9 | Design baseline intact | PASS | `verify_package.py --no-write`: exit 0, 13 of 13; `git diff --stat -- design/` empty |
+| 10 | Docs check | PASS | `check_docs.py`: 0 problems on the repository; 6 of 6 planted problems found in a test sample |
+
+**Not validated:**
+- That path-scoped rules load: this has no direct observable signal in this version, so it was not shown by a test.
+- Worktrees (not used).
+- Hooks (none).
+
+## 8. Known limitations
+
+- **Version lag:** Claude Code is 2.1.222, below several documented features (§3).
+- **Shell rules are guard rails, not a security boundary.** Command forms such as refspec deletion (`git push origin :branch`) cannot be written as a safe deny rule (AI_DEVELOPMENT_SECURITY §3.4).
+- **No `gh` CLI.** Pull requests are opened in the GitHub web interface.
+- **`core.autocrlf=true`** is set system-wide by Git for Windows. The root `.gitattributes` now fixes line endings in the repository.
+- **Account-level setup** loads in this project too. What is blocked and why is in AI_DEVELOPMENT_SECURITY §5.
+
+---
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-11 | Created in Phase 4 (AI development environment setup) |

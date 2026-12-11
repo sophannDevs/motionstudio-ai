@@ -85,6 +85,21 @@ Each experiment needs approval before it runs, because each one installs depende
 
 **Phase 4 (AI development environment setup) is not blocked** by any of these, as long as that phase installs nothing without approval. B-01 covers any tooling it needs.
 
+## 6. Status notes
+
+**Phase 4 (2026-12-11).** The table rows above keep their original text; these notes record what changed.
+- **B-04: resolved, as "public".**
+  - The owner confirmed from the GitHub page that the repository is public, and approved pushing to it.
+  - Both documentation branches and the `design-v2-baseline` tag were pushed on 2026-12-11.
+- **TR-15: realized, with low exposure.**
+  - The design, the documents and the commit metadata are public.
+  - What is exposed, and the recommended protections (GitHub rulesets, a noreply commit email), are in [AI_DEVELOPMENT_SECURITY.md](../06-quality/AI_DEVELOPMENT_SECURITY.md) §7.
+  - Owner action: confirm that public visibility is intended (DEC-006 note).
+- **TR-19: mitigated.**
+  - The root `.gitattributes` (`* text=auto eol=lf`) and `.gitignore` were added on `chore/ai-dev-environment`.
+  - `git ls-files --eol` confirms that no stored file changes. The prototype keeps `-text` through `design/.gitattributes`.
+- **B-01 and B-02: unchanged.** Phase 4 installed no dependency and downloaded no model. The one connector added, Context7, is a hosted service with nothing installed locally (DEC-011).
+
 ---
 
 ## Change history
@@ -92,3 +107,4 @@ Each experiment needs approval before it runs, because each one installs depende
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created during the prototype assessment |
+| 2026-12-11 | §6 added in Phase 4: B-04 resolved as public; TR-15 realized with low exposure; TR-19 mitigated |

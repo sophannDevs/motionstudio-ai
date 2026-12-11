@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+build/
+release/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Test output
+playwright-report/
+test-results/
+
+# Environment files and keys (never commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Claude Code: personal settings, personal notes, agent worktrees
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/worktrees/

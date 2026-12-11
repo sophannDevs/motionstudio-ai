@@ -27,10 +27,21 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-007](#dec-007--prototype-reuse-policy) | Prototype reuse policy | PROPOSED | Not yet reviewed | TE-01 |
 | [DEC-008](#dec-008--stage-renderer-chosen-by-experiment) | Stage renderer chosen by experiment | PROPOSED | Not yet reviewed | TE-03 |
 | [DEC-009](#dec-009--ai-runtime-integration-boundary) | AI runtime integration boundary | PROPOSED | Not yet reviewed | TE-04, TE-05, TE-06 |
+| [DEC-010](#dec-010--ai-development-environment) | AI development environment | PROPOSED | Approved for setup (2026-12-11) | Phase 4 validation; owner review |
+| [DEC-011](#dec-011--mcp-connector-policy) | MCP connector policy | PROPOSED | Approved for setup (2026-12-11) | Phase 4 validation; owner review |
+| [DEC-012](#dec-012--ai-development-permissions-and-security) | AI development permissions and security | PROPOSED | Approved for setup (2026-12-11) | Phase 4 validation; owner review |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
 **Assessment notes.** The prototype assessment (2026-12-11, [PROTOTYPE_ASSESSMENT.md](../02-design/PROTOTYPE_ASSESSMENT.md)) appended dated notes to DEC-001 to DEC-006. The original text of each entry is unchanged. Experiment IDs (TE-xx) and risk IDs (TR-xx) refer to [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md).
+
+**Phase 4 notes.** The AI development environment setup (2026-12-11, [DEVELOPMENT_ENVIRONMENT.md](../05-development/DEVELOPMENT_ENVIRONMENT.md)):
+- added DEC-010 to DEC-012;
+- appended a dated note to DEC-006.
+
+"Approved for setup" means the owner approved the Phase 4 plan, so the configuration could be created and validated. Acceptance still follows the owner's review of the Phase 4 report.
+
+**Follow-up for Phase 5.** DEC-008 and DEC-009 have no Consequences section. The system-architect agent found this during its validation run; the template expects one.
 
 ---
 
@@ -302,6 +313,18 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - The repository's visibility is still unconfirmed, so this branch is not pushed (blocker B-04).
 - A root `.gitattributes` and `.gitignore` are still to be added before scaffolding (TR-19).
 
+**Phase 4 notes (2026-12-11).** Status unchanged.
+- **The repository is public.** The owner confirmed this from the GitHub page and approved pushing to it.
+  - `docs/project-initialization`, `docs/prototype-assessment` and the `design-v2-baseline` tag were pushed on 2026-12-11.
+  - Blocker B-04 is closed as "public".
+  - Validation item 1 ("confirmed private") therefore cannot be met as written. The owner should confirm at review that public visibility is intended. AI_DEVELOPMENT_SECURITY §7 lists what that means.
+- **Root `.gitattributes` and `.gitignore` were added** on `chore/ai-dev-environment`.
+  - `git ls-files --eol` shows that the only files stored with CRLF are the 10 prototype files, which keep `-text`.
+  - No stored file changes. TR-19 is mitigated.
+- **The Git rules are now enforced** by permission rules (DEC-012): destructive forms are denied, and every commit and push asks.
+- **GitHub rulesets** for `main` and tags are recommended as server-side protection.
+- **Branch prefixes are used as proposed;** the experiment branch prefix stays `poc/`.
+
 ---
 
 ## DEC-007 · Prototype reuse policy
@@ -384,6 +407,127 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 ---
 
+## DEC-010 · AI development environment
+
+**Status:** PROPOSED (approved for setup, 2026-12-11) · **Date:** 2026-12-11 · **Related:** DEC-006, DEC-011, DEC-012; [AI_DEVELOPMENT_WORKFLOW.md](../05-development/AI_DEVELOPMENT_WORKFLOW.md), [AGENT_REGISTRY.md](../05-development/AGENT_REGISTRY.md), [DEVELOPMENT_ENVIRONMENT.md](../05-development/DEVELOPMENT_ENVIRONMENT.md), [CONTEXT_MANAGEMENT.md](../05-development/CONTEXT_MANAGEMENT.md)
+
+**Context.**
+- **The brief.** Phase 4 asks for an AI-assisted development environment built from Claude Code's own capabilities, kept minimal, secure and maintainable, before Phase 5 (project documentation).
+- **Starting point.** The repository had no `.claude/` configuration.
+- **Version gap.** Claude Code 2.1.222 is installed, while the documentation describes releases up to 2.1.345, and unknown configuration fields are ignored without an error.
+
+**Proposal.**
+- **The main Claude Code session orchestrates** and is the only one that edits files.
+- **Six project agents, advisory and read-only:**
+  - product-manager, system-architect, technical-researcher, ui-ux-reviewer, qa-engineer and security-reviewer;
+  - no `Agent` tool and no `permissionMode` in any of them;
+  - sonnet for analysis and review, the session model for architecture and security.
+  - 14 future agents are documented with their triggers, but not created.
+- **Three skills:** `team-review`, `tech-research` and `doc-update`. The other workflows are deferred, each with a trigger.
+- **Three path-scoped rules:** `design-baseline`, `documentation` and `ai-config`. Technology rules are deferred and marked PROVISIONAL.
+- **No hooks and no `AGENTS.md`.** `CLAUDE.md` is rewritten to under 100 lines and points to the documents.
+- **A docs check:** `tools/docs/check_docs.py`, standard library only.
+- **Version:** stay on 2.1.222 for Phase 4 (the owner's choice), and re-validate after any update.
+
+**Alternatives considered.**
+- *Writing agents for each role now*: concurrent edits and broader permissions before any code exists.
+- *A custom orchestration platform*: excluded by the brief; the Agent Harness Engineering phase comes later.
+- *`AGENTS.md` as the main instructions*: 2.1.222 does not read it natively, only Claude Code is used, and it would duplicate `CLAUDE.md`.
+- *Hooks for enforcement*: they add a process to every tool call, and the permission rules are enough for now.
+
+**Consequences.**
+- **All writes go through one session.** That is acceptable while the work is documentation.
+- **Agents and skills load at session start.** After a change, start a new session.
+- **The registry documents must stay in step** with the definition files (`ai-config` rule).
+
+**Validation required before acceptance.**
+- The Phase 4 validation (DEVELOPMENT_ENVIRONMENT §7; AGENT_REGISTRY §6): done on 2026-12-11.
+- Owner review of the Phase 4 report.
+- Re-validation after any Claude Code update.
+
+---
+
+## DEC-011 · MCP connector policy
+
+**Status:** PROPOSED (approved for setup, 2026-12-11) · **Date:** 2026-12-11 · **Related:** DEC-010, DEC-012; [MCP_CONFIGURATION.md](../05-development/MCP_CONFIGURATION.md)
+
+**Context.**
+- **The brief.** It asks for an evaluation of Context7, Playwright, GitHub, Chrome DevTools, Hugging Face and Figma MCP, and for no unnecessary connectors.
+- **The account.** The owner's account also brings unrelated servers and connectors into every session, some of them for production systems.
+
+**Proposal.**
+- **Configured:** Context7, in the project `.mcp.json`, as a remote HTTP server with no key.
+- **Deferred,** with install commands and security flags recorded:
+  - Playwright (TE-08);
+  - Chrome DevTools (TE-03, with telemetry off);
+  - Hugging Face (TE-04 and TE-05, anonymous).
+- **Rejected for now:**
+  - GitHub (the Git CLI suffices; it needs a token; issue text is an injection channel);
+  - Figma (the design is not in Figma).
+- **A custom MotionStudio MCP comes later,** after the engines exist.
+- **The account level:**
+  - unrelated servers are blocked in this project by the personal settings file;
+  - the publishing connectors (artifacts, Claude Docs) are limited by `CLAUDE.md`.
+- **Every new connector needs** the owner's approval, an update to MCP_CONFIGURATION and this entry, and a validation call.
+
+**Alternatives considered.**
+- *Install all the evaluated connectors now*: more tools in context, more data leaving the machine, little value before there is code.
+- *No MCP*: loses current library documentation.
+- *Context7 as a local stdio server*: needs `npx` on Windows, where launch failures are reported, and the queries still go to the hosted service.
+
+**Consequences.**
+- Library lookups send queries to a third party (Upstash). The free tier allows 1,000 calls a month.
+- Context7 content is a lead, not evidence, for decisions.
+
+**Validation required before acceptance.**
+- The Context7 tool call from the main session and from the researcher agent: done on 2026-12-11 (MCP_CONFIGURATION §5).
+- Owner review.
+- Re-evaluation at the named phases.
+
+---
+
+## DEC-012 · AI development permissions and security
+
+**Status:** PROPOSED (approved for setup, 2026-12-11) · **Date:** 2026-12-11 · **Related:** DEC-006, DEC-010, DEC-011, TR-07; [AI_DEVELOPMENT_SECURITY.md](../06-quality/AI_DEVELOPMENT_SECURITY.md)
+
+**Context.**
+- The repository is public.
+- AI sessions can run shell commands.
+- The owner's account reaches systems outside this project.
+- Phase 4 requires least privilege, no destructive or unauthorized actions, and no secrets in the repository.
+
+**Proposal.**
+- **Committed project settings:**
+  - deny edits to the prototype, the generated audit report and `.git/`;
+  - deny reading or writing env and key files, and the Claude credential and configuration files;
+  - deny destructive Git commands in both Bash and PowerShell;
+  - disable bypass mode;
+  - ask before configuration edits, Git state changes (commit, push, merge and similar, and any `git -C`), package installs, model pulls, downloads, Claude Code configuration commands and recursive deletes;
+  - allow read-only Git and the two checks;
+  - do not auto-approve project MCP servers.
+- **Personal settings,** not committed: block unrelated account-level servers by name.
+- **Agents:** least privilege as in DEC-010.
+- **Owner decisions recommended:**
+  - GitHub rulesets for `main` and tags;
+  - the GitHub "noreply" address for future commits;
+  - blocking the publishing connectors (SEC-03).
+
+**Alternatives considered.**
+- *Instructions only*: not enforced.
+- *A PreToolUse hook guard*: matches more reliably, but adds a process to every call and is complex in Windows shells. Deferred; to be used if the rules prove insufficient.
+- *Deny all network access*: would block the research the project needs.
+
+**Consequences.**
+- **More approval prompts** (commits, pushes, installs, configuration edits). Intended.
+- **Shell rules are guard rails, not a boundary.** Refspec deletion is covered only by the ask on every push.
+
+**Validation required before acceptance.**
+- The deny-rule tests and the security review: done on 2026-12-11 (AI_DEVELOPMENT_SECURITY §8, §9).
+- Not yet tested: the bypass lock and the ask prompts.
+- The owner's review and decision on SEC-03.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -391,3 +535,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-11 | Log created with DEC-001 to DEC-006, all PROPOSED |
 | 2026-12-11 | DEC-004 and DEC-006 updated for the GitHub remote and the `design-v2-baseline` tag; statuses unchanged |
 | 2026-12-11 | Prototype assessment: dated notes appended to DEC-001 to DEC-006 (original text unchanged; DEC-005 correction recorded as a note); DEC-007 to DEC-009 added. All decisions remain PROPOSED |
+| 2026-12-11 | Phase 4 (AI development environment): DEC-010 to DEC-012 added, PROPOSED and approved for setup; dated note on DEC-006 (repository public, B-04 closed, line-ending policy added); follow-up recorded for DEC-008 and DEC-009 (no Consequences section) |

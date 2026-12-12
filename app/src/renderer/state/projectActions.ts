@@ -50,6 +50,7 @@ async function closeCurrent(): Promise<boolean> {
     });
     if (choice === 'cancel') return false;
     if (choice === 'save' && !(await saveProject())) return false;
+    if (choice === 'discard') await call((a) => a.project.recovery.discard({ projectId }));
   }
   await call((a) => a.project.close({ projectId }));
   store().unload();

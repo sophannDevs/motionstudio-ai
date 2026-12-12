@@ -1,0 +1,42 @@
+// DEV-050: the request filter allows only the app's own schemes (and the dev server in development).
+import { describe, expect, it, vi } from 'vitest';
+import { createRequestFilter, decideRequest } from '../../src/main/network';
+
+describe('decideRequest', () => {
+  it.each(['app://motionstudio/index.html', 'ms-media://abcdefghijklmnop/asset/a1', 'data:image/png;base64,AA', 'blob:app://motionstudio/1', 'devtools://devtools/x'])(
+    'allows %s',
+    (url) => expect(decideRequest(url).allow).toBe(true),
+  );
+  it.each([
+    ['https://example.com/x?q=1', 'https://example.com'],
+    ['http://127.0.0.1:5173/', 'http://127.0.0.1:5173'],
+    ['ws://localhost:5173/', 'ws://localhost:5173'],
+    ['file:///Users/someone/secret.png', 'file:'],
+    ['ftp://example.com/', 'ftp://example.com'],
+    ['not a url', 'unparseable'],
+  ])('blocks %s and reports only %s', (url, origin) => expect(decideRequest(url)).toEqual({ allow: false, origin }));
+  it('allows the dev server and its WebSocket only when given', () => {
+    const dev = 'http://localhost:5173';
+    expect(decideRequest('http://localhost:5173/src/main.tsx', dev).allow).toBe(true);
+    expect(decideRequest('ws://localhost:5173/', dev).allow).toBe(true);
+    expect(decideRequest('http://localhost:5174/', dev).allow).toBe(false);
+    expect(decideRequest('https://localhost:5173/', dev).allow).toBe(false);
+  });
+});
+
+describe('createRequestFilter', () => {
+  it('cancels and logs a blocked request without its path', () => {
+    const warn = vi.fn();
+    const cb = vi.fn();
+    createRequestFilter({ warn })({ url: 'https://tracker.example/p?user=me', resourceType: 'image' }, cb);
+    expect(cb).toHaveBeenCalledWith({ cancel: true });
+    expect(warn).toHaveBeenCalledWith('network', 'blocked outbound request', { origin: 'https://tracker.example', resourceType: 'image' });
+  });
+  it('lets a local request through silently', () => {
+    const warn = vi.fn();
+    const cb = vi.fn();
+    createRequestFilter({ warn })({ url: 'app://motionstudio/index.html', resourceType: 'mainFrame' }, cb);
+    expect(cb).toHaveBeenCalledWith({ cancel: false });
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

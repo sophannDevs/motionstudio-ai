@@ -7,6 +7,7 @@ import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
 import { ProjectService } from './project/service';
+import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
 import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
 import { resolveLink } from './links';
@@ -30,6 +31,18 @@ let deletesFlushed = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
 const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
 const QUIT_ANSWER_MS = 10_000;
+
+/** True when the window's page still runs script within 3 s (a hung or crashed renderer does not). */
+function rendererAlive(win: BrowserWindow): Promise<boolean> {
+  if (win.webContents.isCrashed()) return Promise.resolve(false);
+  return Promise.race([
+    win.webContents.executeJavaScript('0').then(
+      () => true,
+      () => false,
+    ),
+    new Promise<boolean>((r) => setTimeout(() => r(false), 3000)),
+  ]);
+}
 
 function fatal(title: string, detail: string): never {
   log?.error('app', title, { detail });
@@ -103,6 +116,8 @@ async function start() {
   session.defaultSession.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
   session.defaultSession.setDevicePermissionHandler(() => false);
+  // DEV-050: no request leaves the machine; anything outside the app's schemes is cancelled and logged.
+  session.defaultSession.webRequest.onBeforeRequest(createRequestFilter(logger, devUrl ? new URL(devUrl).origin : undefined));
 
   const mainDir = __dirname;
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
@@ -247,7 +262,11 @@ async function start() {
         logger.error('app', 'renderer process gone', { reason });
         if (reason !== 'clean-exit' && crashReloads < 1 && editor && !editor.isDestroyed()) {
           crashReloads += 1;
-          editor.reload();
+          // The reloaded page starts with no project, so main lets go of it; its recovery snapshot stays.
+          const crashed = editor;
+          void projects.closeWindow(crashed.webContents.id).finally(() => {
+            if (!crashed.isDestroyed()) crashed.reload();
+          });
         }
       },
     });
@@ -256,13 +275,26 @@ async function start() {
     editor.on('close', (ev) => {
       const g = closeGuard.get(windowId);
       if (!g || g.allow || !projects.hasOpenProject(windowId)) return;
-      const now = Date.now();
-      if (g.askedAt !== 0 && now - g.askedAt > QUIT_ANSWER_MS) return; // the renderer did not answer: close anyway
       ev.preventDefault();
-      if (g.askedAt === 0) {
-        g.askedAt = now;
-        editor?.webContents.send(EV.beforeQuit, { reason: 'close' });
-      }
+      if (g.askedAt !== 0) return; // already asked; the renderer's prompt is open
+      const asked = (g.askedAt = Date.now());
+      const win = editor;
+      const waiting = () => win !== null && !win.isDestroyed() && !g.allow && g.askedAt === asked;
+      win?.webContents.send(EV.beforeQuit, { reason: 'close' });
+      // The user may take as long as they like to answer. Only a renderer that has stopped responding
+      // (hung or crashed) loses its say: then the window closes without saving [A].
+      const watch = () =>
+        setTimeout(() => {
+          if (!win || !waiting()) return;
+          void rendererAlive(win).then((alive) => {
+            if (!waiting()) return;
+            if (alive) return void watch();
+            logger.warn('app', 'renderer did not answer the quit prompt; closing');
+            g.allow = true;
+            win.close();
+          });
+        }, QUIT_ANSWER_MS);
+      watch();
     });
     editor.on('closed', () => {
       editor = null;

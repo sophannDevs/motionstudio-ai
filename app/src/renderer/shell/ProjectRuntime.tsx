@@ -141,6 +141,9 @@ export function ProjectRuntime() {
           ],
         });
         proceed = choice === 'discard' || (choice === 'save' && (await saveProject()));
+        // Changes the user chose not to save are not offered again as a recovery.
+        const projectId = useProjectStore.getState().projectId;
+        if (choice === 'discard' && projectId) await window.msApi?.project.recovery.discard({ projectId });
       }
       await window.msApi?.app.quit({ proceed });
     });

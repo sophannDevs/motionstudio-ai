@@ -146,6 +146,7 @@ describe('design system in the running app', () => {
     for (const label of labels) {
       await L.page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: new RegExp(`^${label}`) }).click();
       await L.page.getByRole('heading', { level: 1, name: label }).waitFor({ timeout: 5000 });
+      if (label === 'My Projects' || label === 'Asset Library') continue; // built in M1
       const text = await L.page.locator('main').innerText();
       expect(/not available yet|not part of the MVP/i.test(text)).toBe(true);
     }
@@ -154,7 +155,7 @@ describe('design system in the running app', () => {
   });
 
   it('disabled actions explain why and do nothing', async () => {
-    const btn = L.page.getByRole('button', { name: 'New Project', exact: true });
+    const btn = L.page.getByRole('button', { name: /Start guided workflow/ });
     expect(await btn.getAttribute('aria-disabled')).toBe('true');
     const describedBy = await btn.getAttribute('aria-describedby');
     expect(describedBy).toBeTruthy();

@@ -1,0 +1,46 @@
+{
+ "source": {
+  "en": "design/prototype/project/Voice.dc.html:362 (LINES0)",
+  "km": "design/prototype/project/AudioText.dc.html:299 (KM)",
+  "ko": "design/prototype/project/AudioText.dc.html:300 (KO)"
+ },
+ "en": [
+  "Hi! Today we're learning how Apache Kafka works.",
+  "What exactly is Apache Kafka?",
+  "It's a distributed event streaming platform.",
+  "Imagine dozens of apps sending data at once.",
+  "That sounds like a lot of traffic to manage.",
+  "Producers write events into topics.",
+  "Brokers store them in ordered partitions.",
+  "Consumers read messages at their own pace.",
+  "So nothing is lost if a consumer is slow?",
+  "Exactly — Kafka keeps a durable log.",
+  "Producers, topics, consumers. Got it!"
+ ],
+ "km": [
+  "សួស្តី! ថ្ងៃនេះយើងរៀនពីរបៀបដែល Apache Kafka ដំណើរការ។",
+  "តើ Apache Kafka ជាអ្វី?",
+  "វាជាវេទិកាចាក់ផ្សាយព្រឹត្តិការណ៍ដែលចែកចាយ។",
+  "ស្រមៃមើលកម្មវិធីរាប់សិបផ្ញើទិន្នន័យក្នុងពេលតែមួយ។",
+  "ស្តាប់ទៅដូចជាចរាចរណ៍ច្រើនណាស់។",
+  "Producer សរសេរព្រឹត្តិការណ៍ចូលក្នុង topic។",
+  "Broker រក្សាទុកពួកវាក្នុង partition តាមលំដាប់។",
+  "Consumer អានសារតាមល្បឿនរបស់ខ្លួន។",
+  "ដូច្នេះគ្មានអ្វីបាត់ទេ ប្រសិនបើ consumer យឺត?",
+  "ត្រឹមត្រូវ — Kafka រក្សា log ជាប់លាប់។",
+  "Producer, topic, consumer។ យល់ហើយ!"
+ ],
+ "ko": [
+  "안녕하세요! 오늘은 Apache Kafka의 작동 방식을 배워요.",
+  "Apache Kafka가 정확히 뭐예요?",
+  "분산 이벤트 스트리밍 플랫폼이에요.",
+  "수십 개의 앱이 동시에 데이터를 보낸다고 상상해 보세요.",
+  "관리할 트래픽이 정말 많겠네요.",
+  "프로듀서는 이벤트를 토픽에 기록해요.",
+  "브로커는 순서가 있는 파티션에 저장해요.",
+  "컨슈머는 자기 속도로 메시지를 읽어요.",
+  "그럼 컨슈머가 느려도 잃어버리는 게 없나요?",
+  "맞아요 — Kafka는 내구성 있는 로그를 유지해요.",
+  "프로듀서, 토픽, 컨슈머. 알겠어요!"
+ ]
+}

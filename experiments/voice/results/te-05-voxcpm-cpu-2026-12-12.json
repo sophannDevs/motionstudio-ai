@@ -1,0 +1,200 @@
+{
+ "engine": "voxcpm 2.0.3",
+ "weights": "openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd",
+ "device": "cpu",
+ "dtype": "torch.bfloat16",
+ "sampleRate": 48000,
+ "settings": {
+  "seed": 42,
+  "seedMethod": "torch.manual_seed before each line",
+  "cfg_value": 2.0,
+  "inference_timesteps": 10,
+  "retry_badcase": true,
+  "load_denoiser": false,
+  "optimize": false
+ },
+ "runtime": {
+  "python": "3.12.14",
+  "torch": "2.11.0",
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB"
+ },
+ "loadS": 12.76,
+ "peakRssBytes": 11237179392,
+ "mpsDriverAllocatedBytes": null,
+ "summary": {
+  "voxcpm/cpu/en": {
+   "lines": 3,
+   "ok": 3,
+   "wallS": {
+    "median": 14.888,
+    "max": 17.923
+   },
+   "rtf": {
+    "median": 4.454,
+    "max": 4.481
+   }
+  },
+  "voxcpm/cpu/km": {
+   "lines": 3,
+   "ok": 3,
+   "wallS": {
+    "median": 15.984,
+    "max": 23.356
+   },
+   "rtf": {
+    "median": 5.614,
+    "max": 5.877
+   }
+  },
+  "voxcpm/cpu/ko": {
+   "lines": 3,
+   "ok": 3,
+   "wallS": {
+    "median": 11.482,
+    "max": 25.588
+   },
+   "rtf": {
+    "median": 4.784,
+    "max": 4.811
+   }
+  }
+ },
+ "rows": [
+  {
+   "group": "voxcpm/cpu/en",
+   "lang": "en",
+   "line": 1,
+   "wallS": 17.923,
+   "rtf": 4.481,
+   "check": {
+    "sr": 48000,
+    "durationS": 4.0,
+    "peakDbfs": -0.18,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/en",
+   "lang": "en",
+   "line": 2,
+   "wallS": 14.888,
+   "rtf": 4.431,
+   "check": {
+    "sr": 48000,
+    "durationS": 3.36,
+    "peakDbfs": -0.11,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/en",
+   "lang": "en",
+   "line": 3,
+   "wallS": 14.253,
+   "rtf": 4.454,
+   "check": {
+    "sr": 48000,
+    "durationS": 3.2,
+    "peakDbfs": -1.02,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/km",
+   "lang": "km",
+   "line": 1,
+   "wallS": 23.356,
+   "rtf": 5.614,
+   "check": {
+    "sr": 48000,
+    "durationS": 4.16,
+    "peakDbfs": -3.07,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/km",
+   "lang": "km",
+   "line": 2,
+   "wallS": 8.646,
+   "rtf": 4.912,
+   "check": {
+    "sr": 48000,
+    "durationS": 1.76,
+    "peakDbfs": -10.59,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/km",
+   "lang": "km",
+   "line": 3,
+   "wallS": 15.984,
+   "rtf": 5.877,
+   "check": {
+    "sr": 48000,
+    "durationS": 2.72,
+    "peakDbfs": -4.37,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/ko",
+   "lang": "ko",
+   "line": 1,
+   "wallS": 25.588,
+   "rtf": 4.569,
+   "check": {
+    "sr": 48000,
+    "durationS": 5.6,
+    "peakDbfs": -5.1,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/ko",
+   "lang": "ko",
+   "line": 2,
+   "wallS": 6.927,
+   "rtf": 4.811,
+   "check": {
+    "sr": 48000,
+    "durationS": 1.44,
+    "peakDbfs": -3.56,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  },
+  {
+   "group": "voxcpm/cpu/ko",
+   "lang": "ko",
+   "line": 3,
+   "wallS": 11.482,
+   "rtf": 4.784,
+   "check": {
+    "sr": 48000,
+    "durationS": 2.4,
+    "peakDbfs": -9.1,
+    "clippedShare": 0.0,
+    "ok": true,
+    "reasons": []
+   }
+  }
+ ],
+ "determinism": []
+}

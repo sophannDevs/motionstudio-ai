@@ -9,9 +9,11 @@ const DEFAULTS: Record<Prop, number> = { x: 0, y: 0, rotation: 0, scaleX: 1, sca
 export type Clip = {
   id: string; layerId: string; name: string; start: number; duration: number; // ticks
   transition: string | null; fadeIn: number; fadeOut: number; trimIn: number;
+  sourceDuration?: number; // audio: length of the source media, in ticks
 };
 export type EdLayer = {
   id: string; name: string; locked: boolean; audio: boolean;
+  visible?: boolean; parentId?: string; // groups: a layer is drawn only if every group above it is visible
   base: Partial<Record<Prop, number>>; keys: Partial<Record<Prop, Key[]>>;
 };
 export type EdDoc = { fps: Rate; durationTicks: number; layers: EdLayer[]; clips: Clip[]; range: { in: number; out: number } | null };

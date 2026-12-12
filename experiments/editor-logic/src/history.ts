@@ -5,11 +5,12 @@ enablePatches();
 export const HISTORY_LIMIT = 100;
 export const MERGE_MS = 1500;
 
-type Entry = { label: string; patches: Patch[]; inverse: Patch[]; at: number };
+type Entry = { id: number; label: string; patches: Patch[]; inverse: Patch[]; at: number };
 
 export class History<T extends object> {
   undoStack: Entry[] = [];
   redoStack: Entry[] = [];
+  private nextId = 1;
   constructor(public doc: T, private now: () => number = () => Date.now()) {}
 
   /**
@@ -25,11 +26,21 @@ export class History<T extends object> {
       last.inverse = [...inverse, ...last.inverse];
       last.at = t;
     } else {
-      this.undoStack.push({ label, patches, inverse, at: t });
+      this.undoStack.push({ id: this.nextId++, label, patches, inverse, at: t });
       if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift();
     }
     this.doc = next;
     this.redoStack = [];
+    return true;
+  }
+
+  /** ID of the newest entry: what a toast shown now would announce (a merged edit keeps its entry's ID). */
+  get latestId(): number | null { return this.undoStack.at(-1)?.id ?? null; }
+
+  /** A toast's Undo (DECISION_LOG:135): reverts entry id only while it is the newest; otherwise changes nothing. */
+  undoIf(id: number): boolean {
+    if (this.latestId !== id) return false;
+    this.undo();
     return true;
   }
 

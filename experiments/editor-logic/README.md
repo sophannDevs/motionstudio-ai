@@ -1,4 +1,4 @@
-# editor-logic (TE-01 part 2: scenarios, history, split, range, time base)
+# editor-logic (TE-01 parts 2 and 3: scenarios, history, clip commands, time base)
 
 Experimental code. Not production code; to be rewritten, not merged (POC_PLAN §8).
 
@@ -53,12 +53,36 @@ The prototype's code was read but not copied (DEC-007). Expected values come fro
 - This part: 51 lines of history, 81 of timeline commands, and 193 of tests.
 - It reuses part 1's 192 lines (time base 18, easing 42, evaluator 132).
 
+## Part 3 result on 2026-12-12: clip commands, activity rule, toast-bound undo (9 more tests; 22 of 22 pass)
+
+Files: `src/clips.ts` (71 lines) and `test/clips.test.ts` (139 lines). `src/history.ts` gained entry IDs and `undoIf` (now 62 lines). Raw numbers: `results/te-01-part3-2026-12-12.json`.
+
+| Check | Result | Met |
+|---|---|---|
+| Activity rule 2 against the prototype | the prototype's 27 seeded clips on 7 layers (values from `design/prototype/project/Main.dc.html:742-754`): 12,607 layer-frames from 0 to 60 s, 0 mismatches with `s ≤ t < s + d` | yes |
+| Rules 1 and 3 | a hidden group or opacity 0 hides the layer; the camera is drawn without a clip; a gap between clips is not drawn | yes |
+| Move | changes `start`; refused on overlap and on a locked layer; keys keep their absolute times | yes |
+| Many clips | a two-clip move is one undo step; when one clip would overlap, neither moves; clips moving together may pass through each other's old spans | yes |
+| Trim | refused on overlap and under one frame. Audio: moving the start from 2 s to 1.5 s takes `trimIn` from 1 s to 0.5 s; refused when `trimIn` would go below 0 or past the 5 s source's end | yes |
+| Delete | the layer's keys stay; refused on a locked layer | yes |
+| Paste | new IDs, same row, offsets kept; refused when it would land on a clip | yes |
+| Nudge merge | three nudges of the same clip within 1.5 s are one step; a nudge of another clip is a new step | yes |
+| Toast-bound undo | after Split and then Move, the Split toast's Undo changes nothing; the Move toast's Undo reverts the move; then the Split toast's Undo works, because Split is the latest again | yes |
+
+**Differences from the prototype's `active()` (`design/prototype/project/Main.dc.html:833`), recorded for the owner's decision on ANIMATION_ENGINE §12:**
+- **Same:** rule 2, a clip span of `s ≤ t < s + d`, matches exactly.
+- **Different:**
+  - The engine adds group visibility (rule 1) and opacity above 0 (rule 3).
+  - The prototype also requires the clip's *track* to be visible; here a layer has one row (REQ-03).
+  - The prototype's camera has clips; here the camera has none and is always active.
+
 ## Not covered (so TE-01 stays IN_PROGRESS, at most PARTIAL_PASS)
 
 - **13 of the 19 scenarios are not ported:** UI rows, task-queue rows, and gap rows that a requirement changes (see `THRESHOLDS.md`). POC_PLAN §4.1's pass condition "all 19 scenarios pass" needs the owner to rescope it.
-- **Toast-bound undo** (ARC-05, REQ-06), selection restore, and nudge merging per clip set.
+- **Selection restore** on undo (ARC-05).
 - **Cut-out parts** (pivots, parenting of parts, part swaps): BLOCKED until the owner settles the part-animation schema (DEV-006).
-- **Clip rules** beyond split, such as the rule that clips decide when a layer is drawn, and trim and move.
+- **Snapping, ripple and overwrite edits, copy across rows, and audio-track rows** (TIMELINE_ENGINE §3 and §4).
+- **The owner's decision on the activity rule** (ANIMATION_ENGINE §12). This experiment only shows that rule 2 matches the prototype.
 - **The minimum tier:** benchmark numbers are from this machine only.
 
 ## Change history
@@ -66,3 +90,4 @@ The prototype's code was read but not copied (DEC-007). Expected values come fro
 | Date | Change |
 |---|---|
 | 2026-12-12 | First run recorded: 13 of 13 pass; 6 of 19 scenarios ported, 13 classified out of scope |
+| 2026-12-12 | Part 3: clip commands, activity rule against the prototype, toast-bound undo; 22 of 22 pass |

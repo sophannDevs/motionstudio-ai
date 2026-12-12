@@ -51,3 +51,18 @@ So 6 of the 19 are ported; the other 13 cannot pass as part of a logic port, and
 | Frames against ticks | computed: whether each supported frame rate and 44.1/48/96 kHz fall on whole units of a frame-count base and of the tick base; drift of float seconds after 1 h of frame steps | recorded; ticks must be exact for every rate (POC_PLAN §4.1 pass) |
 | Scale benchmark | evaluate a large document every frame, and run many history commits, with warm-up and repetitions | recorded only (no tier machine) |
 | Effort | line counts from `wc -l`; time not measured | recorded only |
+
+## Part 3 (added 2026-12-12, after part 2 was committed and before the part 3 run)
+
+Rules from TIMELINE_ENGINE §3 (`docs/04-engines/TIMELINE_ENGINE.md`, "Clip operations"), ANIMATION_ENGINE §5 (`docs/04-engines/ANIMATION_ENGINE.md:137-143`) and the history decision (`docs/08-decisions/DECISION_LOG.md:135`).
+
+| Check | Expected | Threshold |
+|---|---|---|
+| Activity rule against the prototype | The prototype's `active()` (`design/prototype/project/Main.dc.html:833`) requires a visible layer, a clip with `s ≤ t < s + d`, and a visible track. Rule 2 is the same span; rules 1 and 3 (groups, opacity) are recorded as differences, not failures | the engine's rule gives the same answer as the span test at every frame from 0 to 60 s for the seeded clips, including each clip's first and last frame and one frame after |
+| Move | changes `start`; refused on overlap with a clip of the same row and on a locked layer; keys keep absolute times | exact |
+| Trim | visual: `start` and `duration`; audio: also `trimIn`; minimum one frame; refused on overlap or past the audio source's start or end | exact |
+| Delete | removes clips; the layer's keys stay; refused on a locked layer | exact |
+| Many clips | a multi-clip move is one undo step; if any clip would be refused, none moves | exact |
+| Paste | copies get new IDs and land at the playhead on the same row; refused when no gap is free | exact |
+| Nudge merge | repeated nudges of the same clips within 1.5 s are one step; nudging other clips starts a new step | exact |
+| Toast-bound undo | a toast's Undo reverts the command it announced, and only while that command is the latest; otherwise it changes nothing | exact |

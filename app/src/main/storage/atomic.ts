@@ -9,7 +9,7 @@ import { basename, dirname, join } from 'node:path';
 export interface AtomicOptions {
   backup?: boolean;
   /** Fault injection for tests: called between steps. */
-  hook?: (step: 'written' | 'synced' | 'backedUp') => void | Promise<void>;
+  hook?: (step: 'written' | 'synced' | 'backupCopied' | 'backedUp') => void | Promise<void>;
 }
 
 const RENAME_RETRIES = 5; // Windows: a rename can fail briefly when another program holds the file (AA-07) [A]
@@ -39,9 +39,16 @@ export async function writeFileAtomic(target: string, data: string | Uint8Array,
     handle = undefined;
     await opts.hook?.('synced');
     if (opts.backup) {
+      // The backup is replaced by a rename too, so a kill during the copy cannot leave a partial .bak.
+      const bakTmp = `${target}.bak.tmp-${randomBytes(6).toString('hex')}`;
       try {
-        await copyFile(target, `${target}.bak`);
+        await copyFile(target, bakTmp);
+        const b = await open(bakTmp, 'r+');
+        await b.sync().finally(() => b.close());
+        await opts.hook?.('backupCopied');
+        await renameWithRetry(bakTmp, `${target}.bak`);
       } catch (e) {
+        await rm(bakTmp, { force: true }).catch(() => undefined);
         if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
       }
       await opts.hook?.('backedUp');

@@ -384,6 +384,29 @@ describe('assets (ASSET-01, ASSET-03, PROJ-05)', () => {
     await s.close(W, p.projectId);
     expect(await s.mediaPath(p.session, a!.id)).toBeNull(); // URLs stop working when the project closes
   });
+  it('a document may name only linked files main chose; a forged path is refused and never served', async () => {
+    const { s, p } = await withProject();
+    await writeFile(join(root, 'real.png'), png(2, 2));
+    await writeFile(join(root, 'secret.png'), png(2, 2));
+    const imp = await s.importFiles(W, p.projectId, [join(root, 'real.png')], 'link');
+    const real = imp.ok ? imp.value.assets[0]! : undefined;
+    const forged = { ...real!, id: 'a-forged', path: join(root, 'secret.png') };
+    const doc = structuredClone(p.document);
+    doc.entities.assets[forged.id] = forged;
+    for (const r of [await s.save(W, p.projectId, doc, 1), await s.snapshot(W, p.projectId, doc, 1)]) expect(!r.ok && r.error.code).toBe('E_INVALID');
+    expect(await s.mediaPath(p.session, forged.id)).toBeNull();
+    const moved = structuredClone(p.document);
+    moved.entities.assets[real!.id] = { ...real!, path: join(root, 'secret.png') }; // a known asset pointed elsewhere
+    expect((await s.save(W, p.projectId, moved, 2)).ok).toBe(false);
+
+    // Delete, save, then undo and save again: the path main issued stays acceptable.
+    const withReal = structuredClone(p.document);
+    withReal.entities.assets[real!.id] = real!;
+    expect((await s.save(W, p.projectId, withReal, 3)).ok).toBe(true);
+    expect((await s.save(W, p.projectId, p.document, 4)).ok).toBe(true);
+    expect((await s.save(W, p.projectId, withReal, 5)).ok).toBe(true);
+    expect(await s.mediaPath(p.session, real!.id)).toMatchObject({ path: join(root, 'real.png') });
+  });
 });
 
 describe('D2 authorization (IPC_SPEC §5, §6)', () => {

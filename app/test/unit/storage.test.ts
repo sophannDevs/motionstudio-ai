@@ -76,8 +76,20 @@ describe('writeFileAtomic (DATABASE_SCHEMA §4.1, PROJECT_SCHEMA §15)', () => {
         },
       }),
     ).rejects.toThrow('injected');
-    expect(seen).toEqual(['written:old', 'synced:old', 'backedUp:old']);
+    expect(seen).toEqual(['written:old', 'synced:old', 'backupCopied:old', 'backedUp:old']);
     expect(await readFile(f, 'utf8')).toBe('old');
+    expect((await readdir(dir)).filter((n) => n.includes('.tmp-'))).toEqual([]);
+  });
+  it('a failure while the backup is copied leaves the old .bak and the target whole', async () => {
+    const f = join(dir, 'project.json');
+    await writeFileAtomic(f, 'one', { backup: true });
+    await writeFileAtomic(f, 'two', { backup: true });
+    const hook = (step: string) => {
+      if (step === 'backupCopied') throw new Error('killed');
+    };
+    await expect(writeFileAtomic(f, 'three', { backup: true, hook })).rejects.toThrow('killed');
+    expect(await readFile(f, 'utf8')).toBe('two');
+    expect(await readFile(`${f}.bak`, 'utf8')).toBe('one');
     expect((await readdir(dir)).filter((n) => n.includes('.tmp-'))).toEqual([]);
   });
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a read-only folder fails with EACCES and changes nothing', async () => {

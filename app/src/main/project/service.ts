@@ -45,7 +45,19 @@ interface OpenEntry {
   session: string;
   /** The asset records main knows of: from the last open, save or snapshot, plus imports since. */
   assets: Map<string, Asset>;
+  /**
+   * Linked files main itself chose or read from disk, as "assetId\npath". A document from the renderer may
+   * name no other linked path, so a compromised page cannot point ms-media: at an arbitrary file.
+   */
+  linked: Set<string>;
   lockToken: string;
+}
+
+const linkKey = (a: Asset) => `${a.id}\n${a.path}`;
+/** Records an asset record that main produced or read from disk. */
+function trustAsset(entry: OpenEntry, a: Asset): void {
+  entry.assets.set(a.id, a);
+  if (a.storage === 'linked') entry.linked.add(linkKey(a));
 }
 
 const LOCK = '.msproj-lock';
@@ -188,7 +200,7 @@ export class ProjectService {
     return out;
   }
 
-  private async register(windowId: number, dir: string, doc: ProjectDocument, lockToken: string): Promise<OpenedProject> {
+  private async register(windowId: number, dir: string, doc: ProjectDocument, lockToken: string, carried?: Set<string>): Promise<OpenedProject> {
     for (const [pid, o] of this.open) if (o.windowId === windowId) await this.close(windowId, pid);
     const entry: OpenEntry = {
       projectId: doc.project.id,
@@ -196,6 +208,7 @@ export class ProjectService {
       windowId,
       session: randomBytes(12).toString('hex'),
       assets: new Map(Object.values(doc.entities.assets).map((a) => [a.id, a])),
+      linked: new Set([...(carried ?? []), ...Object.values(doc.entities.assets).filter((a) => a.storage === 'linked').map(linkKey)]),
       lockToken,
     };
     this.open.set(doc.project.id, entry);
@@ -301,6 +314,11 @@ export class ProjectService {
 
   private checkDocument(entry: OpenEntry, doc: ProjectDocument): AppError | null {
     if (doc.project.id !== entry.projectId) return appError('E_INVALID', { message: 'The document belongs to another project.' });
+    const foreign = Object.values(doc.entities.assets).filter((a) => a.storage === 'linked' && !entry.linked.has(linkKey(a)));
+    if (foreign.length > 0) {
+      this.d.log.warn('project', 'refused a linked path main did not issue', { assets: foreign.slice(0, 5).map((a) => a.id) });
+      return appError('E_INVALID', { message: 'The project names a linked file that was not chosen in this app. It was not saved.' });
+    }
     const v = validateProject(doc);
     if (!v.ok) {
       this.d.log.error('project', 'refused to write an invalid document', { problems: v.problems.slice(0, 5).map((p) => `${p.path}: ${p.message}`) });
@@ -388,7 +406,7 @@ export class ProjectService {
     const lock = await this.takeLock(dir);
     if (!lock.ok) return lock;
     await this.discardRecovery(projectId);
-    return ok(await this.register(windowId, dir, next, lock.value));
+    return ok(await this.register(windowId, dir, next, lock.value, entry.linked));
   }
 
   // ---------- recovery (DATABASE_SCHEMA §5.6) ----------
@@ -438,7 +456,8 @@ export class ProjectService {
         await this.setAsideRecovery(projectId);
         return fail('E_CORRUPT', { message: 'The recovered copy is damaged and was set aside.' });
       }
-      for (const a of Object.values(parsed.document.entities.assets)) entry.assets.set(a.id, a);
+      // The snapshot was checked when it was written; a damaged one is set aside above.
+      for (const a of Object.values(parsed.document.entities.assets)) trustAsset(entry, a);
       return ok({ document: parsed.document, revision: typeof meta.revision === 'number' ? meta.revision : 0, snapshotAt: meta.snapshotAt });
     } catch (e) {
       return (e as NodeJS.ErrnoException).code === 'ENOENT' ? fail('E_NOT_FOUND') : ioFail(e);
@@ -636,7 +655,7 @@ export class ProjectService {
         origin: { kind: 'import' },
         importedAt: this.iso(),
       };
-      entry.assets.set(assetId, asset);
+      trustAsset(entry, asset);
       assets.push(asset);
     }
     this.d.log.info('assets', 'import finished', { imported: assets.length, failed: failures.length });
@@ -668,7 +687,7 @@ export class ProjectService {
     const { info } = img.info;
     next = { ...next, mime: info.mime, image: { width: info.width, height: info.height, hasAlpha: info.hasAlpha } };
     delete next.placeholder;
-    entry.assets.set(assetId, next);
+    trustAsset(entry, next);
     return ok({ asset: next, match });
   }
 
@@ -702,7 +721,7 @@ export class ProjectService {
       importedAt: this.iso(),
     };
     delete next.placeholder;
-    entry.assets.set(assetId, next);
+    trustAsset(entry, next);
     return ok({ asset: next });
   }
 }

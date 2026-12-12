@@ -53,6 +53,8 @@ export interface RouterDeps<F> {
   sendHandlers: Partial<Record<ChannelName, SendHandler>>;
   /** D3: main shows its own confirmation; the renderer cannot confirm (IPC_SPEC §5). */
   confirmD3: (channel: ChannelName, input: unknown, sender: SenderInfo) => Promise<boolean>;
+  /** D2: every grant and open project the call names must belong to the sender (IPC_SPEC §5, §6). */
+  authorizeD2: (channel: ChannelName, input: unknown, sender: SenderInfo) => boolean;
   log: RouterLog;
   now?: () => number;
   /** Development builds also parse every response (step 5). */
@@ -120,7 +122,7 @@ export function createRouter<F>(deps: RouterDeps<F>) {
 
     inFlight.set(sender.windowId, flying + 1);
     try {
-      if (def.level === 'D2') return fail('E_DENIED'); // No D2 channel exists in M0; grants arrive with M1.
+      if ((def.level === 'D2' || def.level === 'D3') && !deps.authorizeD2(name, input, sender)) return fail('E_GRANT');
       if (def.level === 'D3' && !(await deps.confirmD3(name, input, sender))) return fail('E_DENIED');
       const result = await handler(input, sender);
       if (deps.checkResponses && result.ok && def.kind === 'invoke') {

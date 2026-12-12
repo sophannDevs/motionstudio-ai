@@ -6,18 +6,14 @@ import { routes } from '../../src/renderer/router';
 import { ErrorBoundary } from '../../src/renderer/ErrorBoundary';
 import { createUiStore, useUiStore } from '../../src/renderer/state/uiStore';
 import { App } from '../../src/renderer/App';
-import { appError, ok, type MsApi } from '../../src/shared/schema';
+import { appError, ok } from '../../src/shared/schema';
+import { INFO, fakeApi } from './fakeApi';
 
-const INFO = { appVersion: '0.1.0', contractVersion: 1, platform: 'darwin' as const, electron: '45.7.0', chrome: '1', node: '1' };
 let written: unknown[] = [];
 
 function installApi(info: unknown = ok(INFO)) {
   written = [];
-  const api: MsApi = {
-    app: { info: vi.fn(async () => info as never) },
-    shell: { openExternal: vi.fn(async () => ok(null)) },
-    log: { write: vi.fn((m) => void written.push(m)) },
-  };
+  const api = fakeApi({ info, write: (m) => void written.push(m) });
   Object.defineProperty(window, 'msApi', { value: api, configurable: true });
 }
 

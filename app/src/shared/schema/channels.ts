@@ -1,6 +1,31 @@
 // The single channel table (IPC_SPEC §4): every channel has a schema, a danger level and a window list.
 import { z } from 'zod';
 import { AppInfoSchema, LogWriteRequestSchema, OpenExternalRequestSchema } from './app';
+import { PROJECT_MAX_BYTES } from './project';
+import {
+  AssetFileRequestSchema,
+  AssetRelinkResponseSchema,
+  AssetReplaceResponseSchema,
+  AssetsImportRequestSchema,
+  AssetsImportResponseSchema,
+  ChooseFolderRequestSchema,
+  GrantSchema,
+  OpenFilesRequestSchema,
+  OpenedProjectSchema,
+  ProjectCreateRequestSchema,
+  ProjectIdRequestSchema,
+  ProjectOpenRequestSchema,
+  ProjectRenameRequestSchema,
+  ProjectSaveAsRequestSchema,
+  ProjectSaveRequestSchema,
+  ProjectSaveResponseSchema,
+  QuitRequestSchema,
+  RecentIdRequestSchema,
+  RecentViewSchema,
+  RestoreResponseSchema,
+  SnapshotRequestSchema,
+  SnapshotResponseSchema,
+} from './projectIpc';
 import { CH, type ChannelName } from './channelNames';
 
 export type DangerLevel = 'D0' | 'D1' | 'D2' | 'D3';
@@ -24,6 +49,15 @@ export interface SendChannel<Req extends z.ZodType = z.ZodType> extends ChannelB
 export type ChannelDef = InvokeChannel | SendChannel;
 
 const ONE_MB = 1024 * 1024;
+/** A whole document plus its envelope (IPC_SPEC §10: the project file size cap). */
+const DOC_BYTES = PROJECT_MAX_BYTES + 64 * 1024;
+const inv = <Req extends z.ZodType, Res extends z.ZodType>(
+  id: `IPC-${string}`,
+  level: DangerLevel,
+  request: Req,
+  response: Res,
+  maxBytes = ONE_MB,
+) => ({ id, kind: 'invoke' as const, level, windows: ['editor'] as const, request, response, maxBytes });
 
 export const CHANNELS = {
   [CH.appInfo]: {
@@ -52,6 +86,27 @@ export const CHANNELS = {
     request: LogWriteRequestSchema,
     maxBytes: 4096,
   },
+  [CH.appQuit]: inv('IPC-86', 'D1', QuitRequestSchema, z.null()),
+  [CH.dialogsOpenProject]: inv('IPC-50', 'D0', z.undefined(), GrantSchema.nullable()),
+  [CH.dialogsOpenFiles]: inv('IPC-51', 'D0', OpenFilesRequestSchema, z.array(GrantSchema).max(200)),
+  [CH.dialogsChooseFolder]: inv('IPC-52', 'D0', ChooseFolderRequestSchema, GrantSchema.nullable()),
+  [CH.projectCreate]: inv('IPC-10', 'D2', ProjectCreateRequestSchema, OpenedProjectSchema),
+  [CH.projectOpen]: inv('IPC-11', 'D2', ProjectOpenRequestSchema, OpenedProjectSchema),
+  [CH.projectSave]: inv('IPC-12', 'D2', ProjectSaveRequestSchema, ProjectSaveResponseSchema, DOC_BYTES),
+  [CH.projectSaveAs]: inv('IPC-13', 'D2', ProjectSaveAsRequestSchema, OpenedProjectSchema, DOC_BYTES),
+  [CH.projectClose]: inv('IPC-14', 'D1', ProjectIdRequestSchema, z.null()),
+  [CH.recoverySnapshot]: inv('IPC-15', 'D1', SnapshotRequestSchema, SnapshotResponseSchema, DOC_BYTES),
+  [CH.recoveryRestore]: inv('IPC-16', 'D1', ProjectIdRequestSchema, RestoreResponseSchema),
+  [CH.recoveryDiscard]: inv('IPC-17', 'D1', ProjectIdRequestSchema, z.null()),
+  [CH.projectRename]: inv('IPC-18', 'D2', ProjectRenameRequestSchema, RecentViewSchema),
+  [CH.projectDuplicate]: inv('IPC-18', 'D2', RecentIdRequestSchema, RecentViewSchema),
+  [CH.projectDelete]: inv('IPC-18', 'D3', RecentIdRequestSchema, z.null()),
+  [CH.projectUndoDelete]: inv('IPC-19', 'D1', RecentIdRequestSchema, z.null()),
+  [CH.recentList]: inv('IPC-74', 'D0', z.undefined(), z.array(RecentViewSchema).max(50)),
+  [CH.recentRemove]: inv('IPC-74', 'D1', RecentIdRequestSchema, z.null()),
+  [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
+  [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
+  [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),
 } as const satisfies Record<ChannelName, ChannelDef>;
 
 export type Channels = typeof CHANNELS;

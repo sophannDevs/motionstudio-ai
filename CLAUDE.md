@@ -4,11 +4,11 @@ Local-first desktop app for AI-assisted 2D animation, built from the approved v2
 
 ## Current stage
 
-Documentation and preparation. **No application code exists yet**; experiment code under `experiments/` is not production code.
+Phase 9, M0 implemented in `app/` and approved by the owner with conditions on 2026-12-12 (`docs/M0_PRODUCTION_FOUNDATION_REPORT.md`). Experiment code under `experiments/` is not production code.
 - Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4), complete project documentation (Phase 5; see `docs/DOCUMENTATION_READINESS_REPORT.md`), agent harness (Phase 6; see `docs/HARNESS_READINESS_REPORT.md`).
 - Phase 7 (technical proof of concept) is done; see `docs/POC_READINESS_REPORT.md`.
 - Phase 8 (architecture finalization) is done and merged; see `docs/ARCHITECTURE_READINESS_REPORT.md` (READY WITH CONDITIONS). The owner approved the baseline and settled DEV-035 on 2026-12-12. Decisions stay PROPOSED; the AI Director is Deferred; macOS joined Windows as an MVP platform.
-- Next: Phase 9, MVP production development, one milestone per prompt (`docs/05-development/ROADMAP.md` §6), starting with M0 (MS-02, DEV-040 to DEV-043), when the owner starts it. Each milestone meets the acceptance criteria of its requirements.
+- Phase 9, MVP production development, one milestone per prompt (`docs/05-development/ROADMAP.md` §6). M0 covered DEV-040 and the M0 parts of DEV-041, DEV-042 and DEV-055; DEV-043 moved to M1. App commands: `docs/05-development/DEVELOPMENT_ENVIRONMENT.md` §10. M1 starts only when the owner approves. Each milestone meets the acceptance criteria of its requirements.
 - Open conditions: DEV-032 before MS-06 (characters); DEV-033, DEV-034, B-05, B-06 and SR-51 before release.
 - Proposed stack, **not final** (every decision is PROPOSED; `docs/03-architecture/TECH_STACK.md` §15): Electron, React, TypeScript, Tailwind, Lucide icons, PixiJS on WebGL 2, Zustand with Immer patches, zod, FFmpeg (an LGPL build for release); pnpm. The MVP ships no Python runtime, no LLM and no model files.
 - Repository structure: one app in `app/` (`ARCHITECTURE.md` §15). Experiment code is reference, not production (`docs/05-development/EXPERIMENT_REUSE_PLAN.md`).

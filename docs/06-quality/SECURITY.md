@@ -74,6 +74,19 @@ frame-ancestors 'none'
 
   Any relaxation is recorded here with its reason; `'unsafe-eval'` for scripts is not accepted without the owner's approval.
 
+**M0 implementation note (2026-12-12).** The CSP as built in `app/src/main/protocol.ts`:
+- **Production**, sent as a header from `app://bundle`:
+  - drops the sources M0 does not use (`ms-media:`, `blob:`, `worker-src`);
+  - adds `object-src 'none'`.
+  - No `'unsafe-*'` and no remote host; a unit test checks this.
+- **Development only** (`pnpm dev`; the page comes from the Vite server on a loopback origin):
+  - `script-src` and `style-src` add `'unsafe-inline'` for the React Fast Refresh preamble and injected styles;
+  - `connect-src` adds the dev server's `ws:` origin for hot reload.
+  - The relaxation is never applied to the `app://` page, and the dev URL is accepted only on loopback http.
+- **Not tested:** the development CSP. Only the production CSP is tested (e2e: inline script blocked, remote fetch blocked).
+
+**M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
+
 ## 4. IPC
 
 The IPC rules are specified in [IPC_SPEC.md](../03-architecture/IPC_SPEC.md); these requirements make them mandatory.
@@ -260,3 +273,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-11 | Stage J: Q-04 answered by DEC-030 |
 | 2026-12-12 | Phase 8: §17 added, PF-01 to PF-09 assigned to controls, SR-40 to SR-48 (PROPOSED), macOS signing |
 | 2026-12-12 | Phase 8 security review: Status-now column; SR-47 relabelled policy plus test; SR-49 to SR-52 added (linked assets, Windows names, Authenticode and Windows release blocker, spawning) |
+| 2026-12-12 | M0 (Phase 9): §3 notes: CSP as built (production and development) and the M0 controls |

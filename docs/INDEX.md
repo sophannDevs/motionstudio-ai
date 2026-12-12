@@ -35,6 +35,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/harness/HARNESS_EVALUATION.md](05-development/harness/HARNESS_EVALUATION.md) | Scenarios, pass criteria and results | 6 · Harness | For owner review |
 | [05-development/harness/HARNESS_RUNBOOK.md](05-development/harness/HARNESS_RUNBOOK.md) | **Start here for the harness.** Daily use and the live checklist | 6 · Harness | For owner review |
 | [HARNESS_READINESS_REPORT.md](HARNESS_READINESS_REPORT.md) | Phase 6 readiness report | 6 · Harness | For owner review |
+| [M0_PRODUCTION_FOUNDATION_REPORT.md](M0_PRODUCTION_FOUNDATION_REPORT.md) | **Phase 9, M0.** Production foundation: what was built, the test and build evidence, the reviews, and the open items | 9 · M0 | Approved by the owner with conditions |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -203,3 +204,5 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-12 | Phase 7: EXPERIMENT_REGISTRY added |
 | 2026-12-12 | Phase 7, Stage I: nine poc documents and POC_READINESS_REPORT added; PF-xx prefix |
 | 2026-12-12 | Phase 8: ARCHITECTURE_READINESS_REPORT and EXPERIMENT_REUSE_PLAN added |
+| 2026-12-12 | M0 (Phase 9): M0_PRODUCTION_FOUNDATION_REPORT added |
+| 2026-12-12 | M0 report status: approved by the owner with conditions |

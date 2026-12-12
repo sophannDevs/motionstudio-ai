@@ -20,22 +20,27 @@ The packages, runtimes, binaries and models the proof of concept and the MVP wou
 
 | Package | T-ID | Purpose | Candidate version | Licence | Needed by | Status | Approved | Pinned |
 |---|---|---|---|---|---|---|---|---|
-| Electron | T-01 | Desktop shell; also the runtime for checks that must run in its Chromium | 45.7.0 | MIT | TE-02, TE-03, TE-08, TE-10, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| Vite | T-15 | Build tool | 8.4.2 | MIT | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| electron-vite | T-15 | Electron build integration | 6.0.0 | MIT | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
+| Electron | T-01 | Desktop shell; also the runtime for checks that must run in its Chromium | 45.7.0 | MIT | TE-02, TE-03, TE-08, TE-10, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 45.7.0 in `app/package.json` |
+| Vite | T-15 | Build tool | 8.4.2 | MIT | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 8.4.2 in `app/package.json` |
+| electron-vite | T-15 | Electron build integration | 6.0.0 | MIT | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 6.0.0 in `app/package.json` |
 | electron-builder | T-16 | Windows packaging (NSIS) | 26.18.0 | MIT | TE-08 | Not approved | — | — |
-| React | T-02 | User interface | 19.3.1 | MIT | TE-01, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| TypeScript | T-03 | Language, pinned to 6.0.x | 6.0.3 | Apache-2.0 | TE-01 and every code experiment | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| Tailwind CSS | T-17 | Styling | 4.3.5 | MIT | TE-08 | Not approved | — | — |
-| lucide-react | T-21 | Icons | 1.90.0 | ISC | TE-08 | Not approved | — | — |
-| React Router | T-20 | Routing (hash or memory history) | 8.5.4 | MIT | TE-08 | Not approved | — | — |
-| Zustand | T-05 | Store | 5.1.0 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
+| React | T-02 | User interface | 19.3.1 | MIT | TE-01, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 19.3.1 in `app/package.json` |
+| TypeScript | T-03 | Language, pinned to 6.0.x | 6.0.3 | Apache-2.0 | TE-01 and every code experiment | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 6.0.3 in `app/package.json` |
+| Tailwind CSS | T-17 | Styling | 4.3.5 | MIT | TE-08 | Not approved | Owner, 2026-12-12 (M0 plan) | 4.3.5 in `app/package.json` |
+| lucide-react | T-21 | Icons | 1.90.0 | ISC | TE-08 | Not approved | Owner, 2026-12-12 (M0 plan) | 1.90.0 in `app/package.json` |
+| React Router | T-20 | Routing (hash or memory history) | 8.5.4 | MIT | TE-08 | Not approved | Owner, 2026-12-12 (M0 plan) | 8.5.4 in `app/package.json` |
+| Zustand | T-05 | Store | 5.1.0 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.1.0 in `app/package.json` |
 | Immer | T-18 | Patches for undo | 11.2.14 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| zod | T-19 | Schemas and validation | 4.6.7 | MIT | TE-02, TE-04, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
+| zod | T-19 | Schemas and validation | 4.6.7 | MIT | TE-02, TE-04, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 4.6.7 in `app/package.json` |
 | PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | — | — |
-| @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.1, 5.3.1, 5.3.2 | OFL 1.1 | TE-03 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | — | — |
-| Vitest | T-13 | Unit and logic tests | 5.1.2 | MIT | TE-01, TE-02 and others | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| Playwright | T-14 | End-to-end tests (Electron support experimental) | 1.66.0 | Apache-2.0 | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
+| @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.1, 5.3.1, 5.3.2 | OFL 1.1 | TE-03 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.3.1, 5.3.1, 5.3.2 in `app/package.json` |
+| Vitest | T-13 | Unit and logic tests | 5.1.2 | MIT | TE-01, TE-02 and others | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.1.2 in `app/package.json` |
+| Playwright | T-14 | End-to-end tests (Electron support experimental) | 1.66.0 | Apache-2.0 | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 1.66.0 (`playwright` package, run by Vitest) in `app/package.json` |
+| @tailwindcss/vite | T-17 | Tailwind's Vite plugin | 4.3.5 | MIT | M0 | Installed in `app/` | Owner, 2026-12-12 (M0 plan) | 4.3.5 |
+| @vitejs/plugin-react | — | React support in Vite | 6.3.1 | MIT | M0 | Installed in `app/` | Owner, 2026-12-12 (M0 plan: React and test support) | 6.3.1 |
+| @testing-library/react, @testing-library/dom | — | Component tests | 16.3.3, 10.4.2 | MIT | M0 | Installed in `app/`. The DOM package is the peer that the React package needs; the plan did not list it by name | Owner, 2026-12-12 (M0 plan: test support) | 16.3.3, 10.4.2 |
+| jsdom | — | DOM for component tests | 31.2.0 | MIT | M0 | Installed in `app/` | Owner, 2026-12-12 (M0 plan) | 31.2.0 |
+| @types/react, @types/react-dom, @types/node | — | Type definitions | 19.3.3, 19.3.0, 26.6.12 | MIT | M0 | Installed in `app/`. `@types/node` was not listed in the plan by name; it is needed for main-process types | Owner, 2026-12-12 (M0 plan; `@types/node` to confirm) | 19.3.3, 19.3.0, 26.6.12 |
 | A linter (for example typescript-eslint) and a formatter | — | Code style ([CODING_STANDARDS.md](CODING_STANDARDS.md)) | Not researched | Not researched | TE-08 | Not approved; to be researched | — | — |
 
 **Alternatives kept for comparison, not installed unless an experiment needs them:** Electron Forge instead of electron-builder, and TanStack Router instead of React Router ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §11).
@@ -92,3 +97,4 @@ These need no install, or are already decided elsewhere:
 | 2026-12-12 | voxcpm 2.0.3, piper-tts 1.9.0, Python 3.12 and 3.13, the VoxCPM2 weights and the `en_US-ljspeech-high` Piper voice installed for TE-05 |
 | 2026-12-12 | FastAPI, uvicorn (newly approved) and ONNX Runtime installed for TE-06; U²-Net and u2netp downloaded for evaluation only (no documented weights licence) |
 | 2026-12-12 | Rhubarb Lip Sync 1.14.0 approved and downloaded for TE-13 (evaluation) |
+| 2026-12-12 | M0 (Phase 9): the M0 packages approved by the owner and pinned in `app/package.json` (licences read from the installed packages); support packages added. Immer, PixiJS, electron-builder and the linter are not installed |

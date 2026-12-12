@@ -117,8 +117,8 @@ The main differences: this roadmap exports a real MP4 in the first milestone (th
 
 | ID | Question | Recommendation | Owner |
 |---|---|---|---|
-| Q-01 | MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01. Build those parts in MS-01, or build MS-02 first? | Build MS-02 and MS-01 together, checking those four features' criteria in their own milestones | Owner |
-| Q-02 | This roadmap or the Phase 9 brief's M0 to M9? | Keep the MS-xx IDs (FEATURES already uses them); use the brief's mapping in §4 for planning prompts | Owner |
+| Q-01 | MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01. Build those parts in MS-01, or build MS-02 first? | Build MS-02 and MS-01 together, checking those four features' criteria in their own milestones | **Answered 2026-12-12 by the owner, as recommended** (M0 plan approval) |
+| Q-02 | This roadmap or the Phase 9 brief's M0 to M9? | Keep the MS-xx IDs (FEATURES already uses them); use the brief's mapping in §4 for planning prompts | **Answered 2026-12-12 by the owner, as recommended** (M0 plan approval) |
 | Q-03 | Where does the end-to-end scenario run between milestones? | Run the steps a milestone enables as part of its exit (§3 rule 2) | Owner |
 
 ## 6. Phase 8 revision (2026-12-12)
@@ -161,3 +161,4 @@ The MS-xx IDs stay (Q-02's recommendation). The owner's decisions of 2026-12-12 
 | 2026-12-12 | Phase 8: §6 added (MS-09 narrowed, gated milestones not built, MS-11 covers macOS, the brief's M0–M9 mapped) |
 | 2026-12-12 | Phase 8 review: §2 and §4 tables brought in line with §6 |
 | 2026-12-12 | Phase 8 architect review: MS-01 export checked with the development build; LGPL build gates release |
+| 2026-12-12 | M0 (Phase 9): Q-01 and Q-02 answered by the owner (as recommended) |

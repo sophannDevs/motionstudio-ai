@@ -32,8 +32,8 @@ The packages, runtimes, binaries and models the proof of concept and the MVP wou
 | Zustand | T-05 | Store | 5.1.0 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
 | Immer | T-18 | Patches for undo | 11.2.14 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
 | zod | T-19 | Schemas and validation | 4.6.7 | MIT | TE-02, TE-04, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
-| PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Not approved | — | — |
-| @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.x | OFL 1.1 | TE-03 | Not approved | — | — |
+| PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | — | — |
+| @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.1, 5.3.1, 5.3.2 | OFL 1.1 | TE-03 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | — | — |
 | Vitest | T-13 | Unit and logic tests | 5.1.2 | MIT | TE-01, TE-02 and others | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
 | Playwright | T-14 | End-to-end tests (Electron support experimental) | 1.66.0 | Apache-2.0 | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
 | A linter (for example typescript-eslint) and a formatter | — | Code style ([CODING_STANDARDS.md](CODING_STANDARDS.md)) | Not researched | Not researched | TE-08 | Not approved; to be researched | — | — |
@@ -57,7 +57,7 @@ Downloads, some of them large. Sizes are as TECH_STACK records them.
 | Item | T-ID | Purpose | Candidate version | Licence | Size noted | Needed by | Status |
 |---|---|---|---|---|---|---|---|
 | Python | T-07 | Sidecar runtime | 3.13 or 3.14 (3.15.3 is current); VoxCPM2 needs a version below 3.13 | PSF-2.0 | Embeddable package 13.1 MB | TE-05, TE-06 | Not approved |
-| FFmpeg, LGPL shared build | T-12 | Encoding and probing | 9.1 (BtbN lgpl-shared, which is LGPL v3; or a self-built LGPL 2.1) | LGPL; v3 obligations need legal review (PQ-16) | Zip 79.0 MiB | TE-07, TE-10, TE-11, TE-12 | Not approved |
+| FFmpeg, LGPL shared build | T-12 | Encoding and probing | 9.1 (BtbN lgpl-shared, which is LGPL v3; or a self-built LGPL 2.1) | LGPL; v3 obligations need legal review (PQ-16) | Zip 79.0 MiB | TE-07, TE-10, TE-11, TE-12 | Approved 2026-12-12 (Wave 2), not downloaded: BtbN publishes Linux and Windows builds only, none for macOS (https://github.com/BtbN/FFmpeg-Builds/releases, accessed 2026-12-12), so a licence-compatible encode on this Mac is BLOCKED |
 | FFmpeg, GPL build | T-12 | Reference comparison in TE-07 only; never shipped | 9.1 | GPL | Not recorded | TE-07 | Not approved |
 | Ollama | T-09 | Local LLM runtime | 0.40.21 | MIT | Installer 2.03 GB; zip 1.74 GB | TE-04 | Not approved; distribution is PQ-17 |
 | llama.cpp | T-23 | Alternative LLM runtime | b13171 | MIT | Not recorded | TE-04 (if Ollama fails) | Not approved |
@@ -85,3 +85,4 @@ These need no install, or are already decided elsewhere:
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage G: Node and Python packages, runtimes, binaries and models, each with its candidate version from TECH_STACK, licence, the experiment that needs it, and approval status |
 | 2026-12-12 | Phase 7, Wave 1: the owner approved Electron, Vite (as peer of electron-vite and Vitest), electron-vite, React (with react-dom), TypeScript, Zustand, Immer, zod, Vitest and Playwright, plus @types/react 19.3.3 and @types/node 26.6.12 (type definitions, not licence-checked); installed in the git-ignored `experiments/` workspace at the versions listed. Nothing else is approved |
+| 2026-12-12 | Phase 7, Wave 2: the owner approved PixiJS 8.23.0, the three @fontsource font packages and the BtbN LGPL FFmpeg 9.1 build. PixiJS and the fonts are installed in the ignored experiments workspace; the FFmpeg build was not downloaded because BtbN has no macOS build |

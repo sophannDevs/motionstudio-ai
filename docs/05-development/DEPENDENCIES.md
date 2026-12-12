@@ -68,7 +68,7 @@ Downloads, some of them large. Sizes are as TECH_STACK records them.
 | VoxCPM2 weights | T-11 | Voice, recommended tier | 2B parameters | Apache-2.0 | About 4.96 GB | TE-05 | Approved 2026-12-12 (Wave 3); downloaded 2026-12-12 at revision `7936080b41163874f38610f46f438e2c0757f9fd` (4,960,731,830 bytes per the Hub listing), into an ignored folder |
 | Piper voices (commercially cleared English only) | T-25 | Voice, minimum tier | Not chosen | Per voice; `lessac`, `ryan`, `hfc_*` and `kss` are excluded | Not recorded | TE-05 | One commercially cleared English voice approved 2026-12-12 (Wave 3); `en_US-ljspeech-high` chosen and downloaded 2026-12-12 (model card: public domain, https://huggingface.co/rhasspy/piper-voices/raw/main/en/en_US/ljspeech/high/MODEL_CARD, accessed 2026-12-12) |
 | MeloTTS Korean | — | Korean voice candidate, minimum tier | Not researched | MIT; training-data licence NV | Not recorded | TE-05 | Not approved |
-| Rhubarb Lip Sync | T-26 | Lip-sync cues | 1.14.0 | MIT, with bundled notices | Windows zip 87.4 MB | TE-13 | Not approved |
+| Rhubarb Lip Sync | T-26 | Lip-sync cues | 1.14.0 | MIT, with bundled notices (MIT, BSD, Boost; `LICENSE.md` in the zip, read 2026-12-12) | Windows zip 87.4 MB; macOS zip 86,870,942 bytes | TE-13 | Approved 2026-12-12 by the owner for evaluation; macOS zip downloaded 2026-12-12 into an ignored folder (SHA-256 `f991deacac6c973a14a4431a16a58b842f436531e120cfaea142c87c0d3ab4c5`; none published). The macOS binary is x86_64 and unsigned and runs through Rosetta 2 |
 | OpenVINO execution provider | — | Intel GPU inference, experiment only | Not researched | Not researched | 75.8 MB | TE-06 (optional) | Not approved |
 
 ## 5. Tools that are not installed
@@ -91,3 +91,4 @@ These need no install, or are already decided elsewhere:
 | 2026-12-12 | Ollama 0.40.21 and `qwen3.5:4b-q4_K_M` installed for TE-04 |
 | 2026-12-12 | voxcpm 2.0.3, piper-tts 1.9.0, Python 3.12 and 3.13, the VoxCPM2 weights and the `en_US-ljspeech-high` Piper voice installed for TE-05 |
 | 2026-12-12 | FastAPI, uvicorn (newly approved) and ONNX Runtime installed for TE-06; U²-Net and u2netp downloaded for evaluation only (no documented weights licence) |
+| 2026-12-12 | Rhubarb Lip Sync 1.14.0 approved and downloaded for TE-13 (evaluation) |

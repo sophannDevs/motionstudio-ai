@@ -69,6 +69,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Proposed |
 | [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Proposed |
 | [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Proposed |
+| [05-development/VOICE_SETUP.md](05-development/VOICE_SETUP.md) | Khmer voiceover with VoxCPM2: setup, configuration, use, troubleshooting (DEC-039) | 9 · M1 deviation | For owner review |
 | [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Proposed |
 | [05-development/EXPERIMENT_REUSE_PLAN.md](05-development/EXPERIMENT_REUSE_PLAN.md) | What production may take from the Phase 7 experiments (DEC-038) | 8 · Architecture | Proposed |
 | [05-development/poc/ENVIRONMENT_ASSESSMENT.md](05-development/poc/ENVIRONMENT_ASSESSMENT.md) | Phase 7 machine readings and classification | 7 · PoC | Proposed |
@@ -206,3 +207,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-12 | Phase 8: ARCHITECTURE_READINESS_REPORT and EXPERIMENT_REUSE_PLAN added |
 | 2026-12-12 | M0 (Phase 9): M0_PRODUCTION_FOUNDATION_REPORT added |
 | 2026-12-12 | M0 report status: approved by the owner with conditions |
+| 2026-12-12 | VOICE_SETUP.md added (DEV-141, DEC-039) |

@@ -3,6 +3,7 @@ import type { AppInfo, LinkId, LogWriteRequest } from './app';
 import type { CH } from './channelNames';
 import type { InvokeName, RequestOf, ResponseOf } from './channels';
 import type { BeforeQuitEvent } from './projectIpc';
+import type { VoiceProgressEvent } from './voiceIpc';
 import type { Result } from './errors';
 
 type Call<K extends InvokeName> = RequestOf<K> extends undefined
@@ -44,5 +45,12 @@ export interface MsApi {
     readonly import: Call<typeof CH.assetsImport>;
     readonly relink: Call<typeof CH.assetsRelink>;
     readonly replace: Call<typeof CH.assetsReplace>;
+  };
+  readonly voice: {
+    readonly status: Call<typeof CH.voiceStatus>;
+    readonly generate: Call<typeof CH.voiceGenerate>;
+    readonly cancel: Call<typeof CH.voiceCancel>;
+    /** Subscribes to generation progress; returns the unsubscribe function. */
+    readonly onProgress: (cb: (e: VoiceProgressEvent) => void) => () => void;
   };
 }

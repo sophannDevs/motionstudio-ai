@@ -7,6 +7,8 @@ import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
 import { ProjectService } from './project/service';
+import { VoiceService } from './voice/service';
+import { VoxcpmSidecar, resolveVoxcpmConfig } from './supervisor/voxcpm';
 import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
 import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
@@ -26,6 +28,7 @@ let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
 let service: ProjectService | undefined;
+let voice: VoiceService | undefined;
 let quitRequested = false;
 let deletesFlushed = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
@@ -134,6 +137,10 @@ async function start() {
   service = projects;
   await projects.init();
   protocol.handle(MEDIA_SCHEME, createMediaHandler(projects));
+  const voxcpm = resolveVoxcpmConfig({ appPath: app.getAppPath(), isPackaged: app.isPackaged, platform: process.platform, env: process.env });
+  if (!voxcpm.ok) logger.info('voice', 'voice engine unavailable', { reason: voxcpm.reason });
+  voice = new VoiceService(projects, voxcpm.ok ? new VoxcpmSidecar(voxcpm.config, logger) : null, voxcpm.ok ? '' : voxcpm.reason, logger);
+  const voiceService = voice;
   const grants = new GrantStore();
   const winOf = (windowId: number) => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.webContents.id === windowId);
   // Tests may shorten the autosave interval in unpackaged builds only.
@@ -163,6 +170,11 @@ async function start() {
     autosaveSeconds,
     grants,
     service: projects,
+    voice: voiceService,
+    sendTo: (windowId, channel, payload) => {
+      const w = winOf(windowId);
+      if (w && !w.webContents.isDestroyed()) w.webContents.send(channel, payload);
+    },
     dialogs: {
       chooseFolder: async (windowId, title) => {
         const w = winOf(windowId);
@@ -331,6 +343,7 @@ app.on('before-quit', (ev) => {
   log?.info('app', 'shutting down');
 });
 app.on('will-quit', () => {
+  voice?.stop();
   for (const name of Object.keys(CHANNELS)) {
     ipcMain.removeHandler(name);
     ipcMain.removeAllListeners(name);

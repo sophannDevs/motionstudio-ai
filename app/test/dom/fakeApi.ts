@@ -33,5 +33,11 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
     },
     recent: { list: vi.fn(async () => ok([]) as never), remove: none() },
     assets: { import: none(), relink: none(), replace: none() },
+    voice: {
+      status: vi.fn(async () => ok({ engine: 'voxcpm2', state: 'unavailable', reason: 'Not installed in tests.' }) as never),
+      generate: none(),
+      cancel: none(),
+      onProgress: vi.fn(() => () => undefined),
+    },
   };
 }

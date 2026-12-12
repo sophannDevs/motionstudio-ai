@@ -7,4 +7,5 @@ export * from './version';
 export * from './project';
 export * from './projectRules';
 export * from './projectIpc';
+export * from './voiceIpc';
 export type { MsApi } from './api';

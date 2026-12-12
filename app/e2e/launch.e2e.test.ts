@@ -45,7 +45,7 @@ describe('desktop launch', () => {
       };
     });
     expect(r).toMatchObject({ require: 'undefined', process: 'undefined', Buffer: 'undefined', ipcRenderer: 'undefined', electron: 'undefined', frozen: true });
-    expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'log', 'project', 'recent', 'shell']);
+    expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'log', 'project', 'recent', 'shell', 'voice']);
     expect(r.fns).toEqual({
       app: ['info', 'onBeforeQuit', 'quit'],
       assets: ['import', 'relink', 'replace'],
@@ -54,6 +54,7 @@ describe('desktop launch', () => {
       project: ['close', 'create', 'delete', 'duplicate', 'open', 'recovery', 'rename', 'save', 'saveAs', 'undoDelete'],
       recent: ['list', 'remove'],
       shell: ['openExternal'],
+      voice: ['cancel', 'generate', 'onProgress', 'status'], // DEV-141 (DEC-039)
     });
   });
 

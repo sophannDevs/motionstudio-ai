@@ -4,6 +4,7 @@ import { CHANNELS, CH, IPC_LIMITS, ok, type ChannelName } from '../../src/shared
 import { createRouter, hasForbiddenKey, type SenderInfo } from '../../src/main/ipc/router';
 import { createHandlers, makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { GrantStore } from '../../src/main/grants';
+import { VoiceService } from '../../src/main/voice/service';
 import { ProjectService } from '../../src/main/project/service';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -37,6 +38,8 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     autosaveSeconds: 120,
     grants,
     service,
+    voice: new VoiceService(service, null, 'not installed in tests', log),
+    sendTo: () => undefined,
     dialogs: { chooseFolder: async () => null, openImages: async () => [] },
     quit: () => undefined,
   });

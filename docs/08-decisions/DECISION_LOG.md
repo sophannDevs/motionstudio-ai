@@ -55,6 +55,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-036](#dec-036--sidecar-hardening-kept-for-gated-features) | Sidecar hardening, kept for gated features | PROPOSED | Not yet reviewed | First gated feature |
 | [DEC-037](#dec-037--production-repository-structure-one-app-module-folders) | Production repository structure: one app, module folders | PROPOSED | Not yet reviewed | M0 |
 | [DEC-038](#dec-038--experiment-code-is-reference-not-production) | Experiment code is reference, not production | PROPOSED | Not yet reviewed | Owner review |
+| [DEC-039](#dec-039--khmer-voiceover-with-voxcpm2-ahead-of-ms-10-deviation) | Khmer voiceover with VoxCPM2 ahead of MS-10 (deviation) | PROPOSED | Started by the owner (2026-12-12); gate TE-05 still open | Native listening test; licence check; sidecar packaging |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1376,6 +1377,39 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Validation required before acceptance.** The owner approves.
 
+## DEC-039 · Khmer voiceover with VoxCPM2 ahead of MS-10 (deviation)
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-009, DEC-020, DEC-025, DEC-027, DEC-036, DEC-038; VOICE-06; TE-05; DEV-141; [VOICE_SETUP.md](../05-development/VOICE_SETUP.md)
+
+**Context.** The owner asked for Khmer voiceover generated with VoxCPM2, using the community kit `chomroeun123/voxcpm2-khmer-tts-` (a Windows install script, a CLI and a video pipeline around the `voxcpm` package; no licence file in the ZIP the owner supplied). The roadmap puts voice in M6 (MS-10), behind gate TE-05, and MVP_SCOPE decision 8 keeps voice generation absent until the gate passes. On 2026-12-12, during M1, the owner chose to start now with: an engine interface and a minimal UI; the TE-05 environment and the `openbmb/VoxCPM2` weights already on the development machine (no new download or install); and a separate branch.
+
+**Proposal.**
+- A Python sidecar (`app/sidecars/voxcpm/voxcpm_sidecar.py`) speaks JSON-RPC 2.0 over stdio (DEC-020). It loads the pinned revision once, offline (`HF_HUB_OFFLINE=1`), without the denoiser (TE-05 finding 2), and passes the text with `normalize=False`.
+- `app/src/main/supervisor/voxcpm.ts` is the only code that spawns it (ARC-19): a minimal environment, `python -I`, one line at a time, cancel between chunks, restart after a crash.
+- Khmer text is cut in TypeScript (`app/src/shared/text/khmer.ts`) at sentence marks (។ ៕ ? !), then at ICU word boundaries, never inside a grapheme cluster. The characters are never changed; Latin digits only raise a warning.
+- Each line becomes a take: a 48 kHz PCM WAV under `assets/audio/`, an audio asset with `origin.kind = 'generated'`. The project schema's existing `voices`, `lines` and `takes` shapes (PROJECT_SCHEMA §7.15, §7.16) are filled instead of staying empty. "Sync to scenes" builds the Voiceover track of `audioClips`, which the later timeline and export read.
+- Voice consistency comes from one voice profile (style text, cfg, steps, a fixed seed applied before every chunk) and an optional reference take. The reference must be a take of this project's own synthetic voice; cloning a person stays Deferred (VOICE-08).
+- The `VoiceEngine` interface in `app/src/main/voice/service.ts` keeps other engines possible.
+
+**Alternatives considered.**
+- *Run the kit's `khmer_tts.py` as a separate tool and import its WAVs:* no app changes, but the owner wanted generation inside the app.
+- *A FastAPI service on loopback:* adds a listening port (DEC-036).
+- *The fine-tune `ravuthz/VoxCPM2-khmer`:* not downloaded. Its format, size and licence are NOT VERIFIED.
+
+**Consequences.**
+- A Khmer voice feature exists before its quality gate. The UI says that native listeners have not rated it.
+- The development build depends on a local Python environment (by default the TE-05 one). A release build has no sidecar packaging yet, so the voice engine reports "unavailable" there.
+- PROJECT_SCHEMA §15 (empty `voices`/`lines`/`takes`, import-only origin) no longer holds on this branch. Take files sit in `assets/audio/` rather than `audio/voice/<lineId>/`, so the existing purge-on-save rule (IPC_SPEC Q-02) covers them.
+- The `ms-media:` handler now answers byte-range requests (206, `Content-Length`), which audio elements need for duration and seeking.
+- IPC: `voice:status`, `voice:generate` (one line, synchronous, not the task-based IPC-96 shape) and `voice:cancel`, plus the `voice:progress` event. The CSP gains `media-src ms-media:`.
+
+**Validation required before acceptance.**
+1. Native Khmer listeners rate intelligibility and naturalness at an agreed threshold (TE-05, PQ-13, D-05).
+2. The `voxcpm` code licence and the weights' usage terms are verified for commercial use (TECH_STACK §15 marks the code licence NOT VERIFIED).
+3. Sidecar packaging and model management exist for release builds (MS-08), with DEC-036's checksum and containment rules.
+4. Windows is tested (only macOS on Apple silicon was run).
+5. The owner approves.
+
 ---
 
 ---
@@ -1396,3 +1430,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | DEC-032 context: the owner confirmed macOS is added, not swapped |
 | 2026-12-12 | Owner notes on DEC-001, DEC-017 and DEC-037 (DEV-035: pnpm, app-data recovery, `.msproj`) |
 | 2026-12-12 | M0 (Phase 9): dated note on DEC-037 (validation item 1 evidence) |
+| 2026-12-12 | DEC-039 added (PROPOSED): Khmer voiceover with VoxCPM2 ahead of MS-10, started by the owner as a deviation |

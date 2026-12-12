@@ -34,6 +34,9 @@ import {
   Pencil,
   Copy,
   Info,
+  Play,
+  Square,
+  Wand2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -72,6 +75,9 @@ const ICONS = {
   rename: Pencil,
   duplicate: Copy,
   info: Info,
+  play: Play,
+  stop: Square,
+  generate: Wand2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

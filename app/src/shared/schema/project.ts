@@ -62,7 +62,11 @@ export const AssetSchema = z.strictObject({
     .strictObject({ duration: Duration, sampleRate: z.number().int().positive(), channels: z.number().int().min(1).max(8) })
     .optional(),
   placeholder: z.boolean().optional(),
-  origin: z.strictObject({ kind: z.literal('import') }), // 'generated' returns with a gated AI feature (§15)
+  // 'generated' is a voice take written by a local engine (VOICE-06 deviation, DEV-141).
+  origin: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('import') }),
+    z.strictObject({ kind: z.literal('generated'), engine: z.string().min(1).max(40) }),
+  ]),
   importedAt: Iso,
 });
 export type Asset = z.infer<typeof AssetSchema>;
@@ -188,6 +192,64 @@ const ExportPresetSchema = z.strictObject({
   encoder: z.enum(['auto', 'hardware', 'software']),
   audio: z.strictObject({ include: z.boolean(), codec: z.literal('aac'), bitrateKbps: z.number().int().min(32).max(512) }),
 });
+// ---- Voice (PROJECT_SCHEMA §7.15, §7.16), filled by the Khmer voice deviation (DEV-141) ----
+export const VOICE_ENGINES = ['voxcpm2'] as const;
+export const VoiceParamsSchema = z.strictObject({
+  /** VoxCPM2 voice design text, sent in brackets before each chunk; English works best [VoxCPM2 README]. */
+  style: z.string().max(300),
+  cfgValue: z.number().min(0.5).max(5),
+  inferenceTimesteps: z.number().int().min(4).max(50),
+  seed: z.number().int().min(0).max(2_147_483_647),
+  pauseMs: z.number().int().min(0).max(3000),
+});
+export type VoiceParams = z.infer<typeof VoiceParamsSchema>;
+const VoiceProfileSchema = z.strictObject({
+  id: IdSchema,
+  name: Name,
+  engine: z.enum(VOICE_ENGINES),
+  modelId: z.string().min(1).max(120),
+  modelVersion: z.string().min(1).max(80),
+  languages: z.array(Language).min(1).max(3),
+  description: z.string().max(2000).optional(),
+  params: VoiceParamsSchema,
+  /** A take of this project's own synthetic voice used as the reference for every later line (voice consistency). Not a cloned person. */
+  anchorTakeId: IdSchema.optional(),
+});
+export type VoiceProfile = z.infer<typeof VoiceProfileSchema>;
+const DialogueLineSchema = z.strictObject({
+  id: IdSchema,
+  sceneId: IdSchema,
+  speakerId: IdSchema.optional(),
+  voiceId: IdSchema.optional(),
+  text: z.string().min(1).max(5000),
+  lang: Language,
+  emotion: z.string().max(60).optional(),
+  plannedStart: Ticks,
+  /** Script order (the derived order by plannedStart is used once the timeline exists). */
+  index: z.number().int().min(0),
+  approvedTakeId: IdSchema.optional(),
+});
+export type DialogueLine = z.infer<typeof DialogueLineSchema>;
+const TakeSchema = z.strictObject({
+  id: IdSchema,
+  lineId: IdSchema,
+  n: z.number().int().min(1),
+  audioAssetId: IdSchema,
+  duration: Duration,
+  voiceId: IdSchema,
+  engine: z.enum(VOICE_ENGINES),
+  modelVersion: z.string().min(1).max(80),
+  params: VoiceParamsSchema,
+  textSnapshot: z.string().min(1).max(5000),
+  /** The chunks the text was generated in, for review of cut or rushed takes. */
+  chunks: z.array(z.strictObject({ chars: z.number().int().min(0), seconds: z.number().min(0) })).max(200).optional(),
+  device: z.string().max(40).optional(),
+  /** The audio asset used as the voice reference, if any. */
+  referenceAssetId: IdSchema.optional(),
+  createdAt: Iso,
+});
+export type Take = z.infer<typeof TakeSchema>;
+
 /** Collections of gated, Could or Deferred features stay empty in the MVP (§15). */
 const MustBeEmpty = z.record(z.string(), z.never({ error: 'must be empty in the MVP' }));
 
@@ -213,9 +275,9 @@ export const ProjectDocumentSchema = z.strictObject({
     audioTracks: map(AudioTrackSchema),
     audioClips: map(AudioClipSchema),
     exportPresets: map(ExportPresetSchema),
-    voices: MustBeEmpty,
-    lines: MustBeEmpty,
-    takes: MustBeEmpty,
+    voices: map(VoiceProfileSchema),
+    lines: map(DialogueLineSchema),
+    takes: map(TakeSchema),
     lexicon: MustBeEmpty,
     cues: MustBeEmpty,
     notes: MustBeEmpty,

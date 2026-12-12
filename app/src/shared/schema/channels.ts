@@ -26,6 +26,7 @@ import {
   SnapshotRequestSchema,
   SnapshotResponseSchema,
 } from './projectIpc';
+import { VoiceCancelRequestSchema, VoiceGenerateRequestSchema, VoiceGenerateResponseSchema, VoiceStatusSchema } from './voiceIpc';
 import { CH, type ChannelName } from './channelNames';
 
 export type DangerLevel = 'D0' | 'D1' | 'D2' | 'D3';
@@ -107,6 +108,9 @@ export const CHANNELS = {
   [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
   [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),
+  [CH.voiceStatus]: inv('IPC-96', 'D0', z.undefined(), VoiceStatusSchema),
+  [CH.voiceGenerate]: inv('IPC-96', 'D2', VoiceGenerateRequestSchema, VoiceGenerateResponseSchema),
+  [CH.voiceCancel]: inv('IPC-96', 'D1', VoiceCancelRequestSchema, z.null()),
 } as const satisfies Record<ChannelName, ChannelDef>;
 
 export type Channels = typeof CHANNELS;

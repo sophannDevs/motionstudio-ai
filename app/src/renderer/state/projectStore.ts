@@ -197,5 +197,6 @@ export function assetUses(doc: ProjectDocument, id: string): string[] {
     for (const p of Object.values(c.rig?.parts ?? {})) if (p.assetId === id) uses.push(`${c.name} · ${p.name}`);
     for (const s of Object.values(c.rig?.swapSets ?? {})) if (s.variants.some((v) => v.assetId === id)) uses.push(`${c.name} · ${s.name}`);
   }
+  for (const t of Object.values(doc.entities.takes)) if (t.audioAssetId === id) uses.push(`Voice take ${t.n}`);
   return uses;
 }

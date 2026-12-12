@@ -104,6 +104,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-120 | Build MS-08: models (only if a gated feature needs it) | MS-08 | MODEL-01 to MODEL-03, SYS-09 | DEV-061, DEV-025 | ROADMAP §3 criteria hold | M | Blocked: no gated feature has passed |
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
+| DEV-141 | Khmer voiceover slice with VoxCPM2, ahead of MS-10 (owner deviation, DEC-039) | MS-10 | VOICE-06 (part), VOICE-02 (part) | DEV-043 | Script import, per-line generation, preview, regenerate and sync work in the app with the real model; tests pass; listening test still open | M | Implemented on `feat/req-09-khmer-tts`, awaiting owner review |
 | DEV-150 | Build MS-11: installers and updates (Windows and macOS) | MS-11 | SYS-11; PQ-05; DEC-032 | DEV-100, DEV-110, DEV-033, DEV-034 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | Not started |
 
 MS-12 (Could) and MS-13 (Deferred) get tasks only when the owner schedules them.
@@ -151,3 +152,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-12 | M0 (Phase 9): DEV-040, DEV-041, DEV-042, DEV-055 statuses (M0 parts implemented, awaiting approval); DEV-043 moved to M1; DEV-030 waiver for M0 noted |
 | 2026-12-12 | M0 approved by the owner: DEV-040 Done; DEV-041 and DEV-055 in progress |
 | 2026-12-12 | M1 plan approved: DEV-043 to DEV-045, DEV-050 and the DEV-070 subset scheduled; DEV-051 waived for the subset |
+| 2026-12-12 | DEV-141 added: Khmer voiceover slice (DEC-039), started by the owner ahead of MS-10 |

@@ -1122,6 +1122,8 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 
 **MVP subset of version 1.** With the gate outcomes of 2026-12-12 (MVP_SCOPE §5.1), these collections stay in the file but must be **empty** in the MVP: `voices`, `lines`, `takes`, `lexicon`, `cues`, `notes`, `presets` and `aiRecords`. An audio clip's source is an asset only, and an asset's origin is `import` only. A feature that passes its gate later fills its collection without a schema version change, because the shape already exists. Lip-sync data on a take (`Take.lipSync`, CHARACTER_ENGINE Q-01) is not added until LIP-01 passes its gate.
 
+**DEV-141 note (2026-12-12, DEC-039, PROPOSED).** On branch `feat/req-09-khmer-tts`, `voices`, `lines` and `takes` are filled for the Khmer voiceover deviation. `VoiceProfile` carries VoxCPM2 `params` (style, cfg, steps, seed, pause) and an optional `anchorTakeId` instead of `defaults`. `DialogueLine` adds `voiceId` and `index`. `Take` stores `params`, `chunks` and `device`. Take WAVs are audio assets under `assets/audio/`, with `origin: { kind: 'generated', engine }`. The schema version is unchanged (the shapes already existed). Source: `app/src/shared/schema/project.ts`.
+
 **Contract.** `experiments/contracts/` implements this subset in zod with the §9 rules and refuses 41 single-rule mutations of a valid cut-out fixture ([README](../../experiments/contracts/README.md)). It is a check of this document, not production code.
 
 **Still open** (from §14): track placement and lock (C-03, DQ-16), camera pan units. Recovery location (app data) and folder suffix (`.msproj`) were decided by the owner on 2026-12-12 (DEV-035). Time base (C-01) and keyed maps (C-02) keep their proposals; see the Phase 8 notes on DEC-013 and DEC-014. The folder suffix and the recovery location are needed before project creation (DEV-044) and are in DEV-035.
@@ -1141,3 +1143,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-12 | Phase 8: §15 added (PF-11, PF-12, PF-01, save sequence, MVP subset); `PropPath` gains part paths; evidence line names the contract |
 | 2026-12-12 | Phase 8 architect review: part scale multiplies; §10 save line points to the revision; seed fixture converted to the MVP subset; open items before DEV-044 |
 | 2026-12-12 | Recovery location and folder suffix decided by the owner (DEV-035) |
+| 2026-12-12 | DEV-141 note: voices, lines and takes filled for the Khmer voiceover deviation (DEC-039) |

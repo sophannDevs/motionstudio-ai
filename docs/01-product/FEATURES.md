@@ -104,8 +104,8 @@ Every product feature of MotionStudio AI, with a stable ID. For each feature the
 
 | ID | Feature | Description and user benefit | Tier | Depends on | REQ | Screens | Screen features | MS |
 |---|---|---|---|---|---|---|---|---|
-| AI-01 | AI Director plan | A prompt plus project context becomes a structured, validated command plan. Describe a change instead of keying it | Should | MODEL-03, TASK-01, ANIM-03 | REQ-08 | SCR-08 | F-EDI-15 | MS-09 |
-| AI-02 | Plan review and apply | Plan cards with blocked steps explained; apply is one undo step. Control over AI changes | Should | AI-01, TIME-05 | REQ-08 | SCR-08 | F-EDI-16 | MS-09 |
+| AI-01 | AI Director plan | A prompt plus project context becomes a structured, validated command plan. Describe a change instead of keying it | Deferred (owner, 2026-12-12) | MODEL-03, TASK-01, ANIM-03 | REQ-08 | SCR-08 | F-EDI-15 | MS-13 |
+| AI-02 | Plan review and apply | Plan cards with blocked steps explained; apply is one undo step. Control over AI changes | Deferred (owner, 2026-12-12) | AI-01, TIME-05 | REQ-08 | SCR-08 | F-EDI-16 | MS-13 |
 | AI-03 | Script-to-animation wizard | AI Studio's six steps, storyboard generation, AI start modes on Home | Deferred | AI-02, STORY-02, VOICE-02 | REQ-08 | SCR-05, SCR-06, SCR-01 | F-AIS-01, F-AIS-02, F-AIS-03, F-AIS-04, F-AIS-05, F-AIS-06, F-AIS-07, F-STB-03, F-HOM-04 (part) | MS-13 |
 | AI-04 | Image and video generation | Optional generators | Deferred | MODEL-03 | REQ-08 | SCR-12 | — | MS-13 |
 | SUB-01 | Manual subtitle cues and languages | Cue table; EN, KM and KO tracks; validation | Could | TIME-01, SYS-06 | REQ-01 | SCR-09 | F-AUD-07 | MS-12 |
@@ -143,7 +143,7 @@ Every product feature of MotionStudio AI, with a stable ID. For each feature the
 | SYS-08 | Workflow bar | Guided steps with completion from project data; unavailable steps disabled with a reason (DQ-13, DQ-25) | Must | SYS-02 | REQ-05 | SCR-15 | F-WFB-01, F-WFB-02 | MS-02 |
 | SYS-09 | First-run setup | Welcome flow: look, storage, hardware, models | Should† | SYS-05, MODEL-01 | REQ-08 | SCR-02 | F-WEL-01 (part), F-WEL-02 (part), F-WEL-03, F-WEL-04, F-WEL-05 (part), F-WEL-06 (part) | MS-08 |
 | SYS-10 | Interface language and light theme | Localized interface; light palette | Deferred† | SYS-05 | — | SCR-02, SCR-13 | F-WEL-01 (part), F-WEL-02 (part), F-SET-01 (part), F-SET-06 (part) | MS-13 |
-| SYS-11 | Windows installer and updates | Installer; update policy (PQ-04) | Must† | — | — | — | F-SET-06 (part) | MS-11 |
+| SYS-11 | Installers and updates (Windows; macOS added 2026-12-12) | Installer; update policy (PQ-04) | Must† | — | — | — | F-SET-06 (part) | MS-11 |
 
 ## 8. Acceptance criteria (Must and Should features)
 
@@ -249,19 +249,21 @@ Criteria reuse the requirement criteria where they exist (for example "REQ-10 AC
 | SYS-07 | 1. Every workspace in Settings' default-workspace list exists in the editor (REQ-04 AC5). 2. Panel sizes persist per workspace. |
 | SYS-08 | 1. Every step's completion comes from project data (DQ-25) and is shown with an icon and text. 2. Unavailable steps are disabled with a reason, and Back and Next skip them. |
 | SYS-09 | 1. First run sets the storage folders and look. 2. It shows the real hardware and the models that are compatible with it. |
-| SYS-11 | 1. The installer installs, updates and uninstalls on a clean Windows 11 machine. 2. User data and models survive an update ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §3). |
+| SYS-11 | 1. The installer installs, updates and uninstalls on a clean Windows 11 machine. 2. User data and models survive an update ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §3). 3. (Added 2026-12-12) The macOS build installs, opens without a Gatekeeper block and uninstalls on a clean Apple-silicon Mac; signing and notarization need an Apple developer account, which is the owner's decision (DEC-032). |
 
 ## 9. Coverage and counts
 
-Counted by a script over this file on 2026-12-11. The script reads the tier column of the tables in §2 to §7 and extracts the F-XXX-nn IDs. It compares them with the screen-feature IDs in [SCREEN_ASSESSMENT.md](../02-design/SCREEN_ASSESSMENT.md).
+Counted by a script over this file on 2026-12-11 and recounted on 2026-12-12 (note below the table). The script reads the tier column of the tables in §2 to §7 and extracts the F-XXX-nn IDs. It compares them with the screen-feature IDs in [SCREEN_ASSESSMENT.md](../02-design/SCREEN_ASSESSMENT.md).
 
 | Tier | Features |
 |---|---|
 | Must | 45 |
-| Should | 20 |
+| Should | 18 |
 | Could | 14 |
-| Deferred | 8 |
+| Deferred | 10 |
 | **Total** | **87** |
+
+Recounted by the same script on 2026-12-12, after the owner moved AI-01 and AI-02 to Deferred (TE-04 failed its gate; [MVP_SCOPE.md](MVP_SCOPE.md) §1 row 7). Their acceptance criteria in §8 are kept for the release that brings them back.
 
 - **Screen features covered:** 128 of 134. Every screen feature is mapped, apart from these 6:
   - F-DSY-01 to F-DSY-04: the design-system page, a development-only gallery unless DQ-09 decides it ships;
@@ -288,3 +290,4 @@ Counted by a script over this file on 2026-12-11. The script reads the tier colu
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-11 | Checkpoint 1: STORY-01 confirmed as Should; lead adjustments and DQ-13, DQ-14, DQ-17, PQ-07, PQ-10 marked as decided by the owner |
+| 2026-12-12 | Phase 8: AI-01 and AI-02 moved from Should to Deferred (owner, after TE-04 FAIL); §9 recounted; SYS-11 covers macOS (owner added macOS); AI-01, AI-02 milestone MS-13 (Phase 8 review) |

@@ -2,7 +2,7 @@
 
 This document sets what the first release contains, what it leaves out, and how a Should feature earns its place. It also defines the end-to-end scenario that proves the MVP works, and it lists the scope risks and the open product questions.
 
-- **Status:** DRAFT. The tier lists in §2 follow the owner's decision of 2026-12-11 (option A). Everything else is proposed.
+- **Status:** DRAFT. The tier lists in §2 follow the owner's decisions of 2026-12-11 (option A) and 2026-12-12 (rows 7 to 10). Everything else is proposed.
 - **Responsible role:** Product Manager · **Approver:** project owner · **Date:** 2026-12-11
 - **Related:**
   - [PRODUCT_VISION.md](PRODUCT_VISION.md) · [PRD.md](PRD.md) · [FEATURES.md](FEATURES.md)
@@ -20,18 +20,27 @@ This document sets what the first release contains, what it leaves out, and how 
 | 5 | **Process:** branch `docs/product-specification`; three checkpoint commits, each asked first | — |
 | 6 | **Checkpoint 1 (same day):** PQ-07, PQ-10 to PQ-14 and ten design questions decided as recommended (§7; `design/docs/DESIGN_DECISIONS.md` DD-01 to DD-13). Accessibility (FR-18) is Must. EXPORT-05 and SYS-08 are Must. Scene segments (STORY-01) are Should | §2, §7 |
 
+**Owner decisions of 2026-12-12 (Phase 8, after the proof of concept):**
+
+| # | Decision | Effect on scope |
+|---|---|---|
+| 7 | **AI Director deferred.** TE-04 failed its gate (37 of 72 valid plans, 51.4 % against 95 %). AI-01 and AI-02 move from Should to Deferred. The closed command schema and validator stay in the architecture, because manual edits and undo use the same command layer | §2; DEC-033 |
+| 8 | **Gate outcomes confirmed.** The §5 "If it fails" rules apply as written: voice generation (VOICE-01 to VOICE-06), background removal (CHAR-05), lip sync (LIP-01, LIP-02) and model management (MODEL-01 to MODEL-03) are absent until their gates pass. Fallbacks: imported audio, user-supplied transparent PNGs, hand-keyed mouth shapes | §5; [§5.1](#51-gate-status-after-phase-7-2026-12-12) |
+| 9 | **macOS added to the MVP platforms.** Every Phase 7 result is from macOS (Apple silicon). Windows stays in scope; its platform-specific decisions wait for the B-05 and B-06 machines. The owner confirmed on 2026-12-12 that macOS is added, not swapped for Windows | §2 "Not in the MVP"; FR-22; DEC-032 |
+| 10 | **Decisions stay PROPOSED** until tier validation exists; the owner's position is recorded in the decision log | DECISION_LOG |
+
 Whether an NVIDIA machine will be available for the proof of concept is open (PQ-01 in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11).
 
 ## 2. Scope by tier
 
-Counted by a script over [FEATURES.md](FEATURES.md) on 2026-12-11: 87 features. A dagger (†) marks a tier the product manager proposed, because the owner's lists do not name the item; each is open for review.
+Counted by a script over [FEATURES.md](FEATURES.md) on 2026-12-11: 87 features; recounted on 2026-12-12 after decision 7 (FEATURES §9). A dagger (†) marks a tier the product manager proposed, because the owner's lists do not name the item; each is open for review.
 
 | Tier | Count | Features |
 |---|---|---|
 | **Must** | 45 | PROJ-01 to PROJ-05 · ASSET-01 to ASSET-03 · CHAR-01, CHAR-02, CHAR-03, CHAR-07 · ANIM-01 to ANIM-05, ANIM-07 · CAM-01, CAM-02 · TIME-01 to TIME-06 · AUDIO-01, AUDIO-02 · EXPORT-01 to EXPORT-05 · MODEL-04† · TASK-01 to TASK-03 · SYS-01 to SYS-06, SYS-08, SYS-11† |
-| **Should** (gated) | 20 | CHAR-04†, CHAR-05, CHAR-06† · STORY-01 · AUDIO-03† · VOICE-01 to VOICE-06 · LIP-01, LIP-02 · AI-01, AI-02 · MODEL-01 to MODEL-03 · SYS-07†, SYS-09† |
+| **Should** (gated) | 18 | CHAR-04†, CHAR-05, CHAR-06† · STORY-01 · AUDIO-03† · VOICE-01 to VOICE-06 · LIP-01, LIP-02 · MODEL-01 to MODEL-03 · SYS-07†, SYS-09† |
 | **Could** | 14 | PROJ-06 · ASSET-04† · ANIM-06† · CAM-03† · TIME-07 · STORY-02 · AUDIO-04† · VOICE-07† · SUB-01 to SUB-03 · FX-01, FX-02 · EXPORT-06† |
-| **Deferred** | 8 | CHAR-08 · AUDIO-05† · VOICE-08 · AI-03, AI-04 · SUB-04 · MODEL-05 · SYS-10† |
+| **Deferred** | 10 | CHAR-08 · AUDIO-05† · VOICE-08 · AI-01, AI-02 (decision 7) · AI-03, AI-04 · SUB-04 · MODEL-05 · SYS-10† |
 
 **In plain terms, the MVP lets a user:**
 - create a project, import images and audio, and build static or cut-out characters;
@@ -40,7 +49,7 @@ Counted by a script over [FEATURES.md](FEATURES.md) on 2026-12-11: 87 features. 
 - save, autosave and recover, with undo for every edit;
 - use real task progress, notifications, shortcuts and navigation.
 
-If their gates pass, it adds local English voice, lip sync, background removal, the AI Director and model management.
+If their gates pass, it adds local English voice, lip sync, background removal and model management. The AI Director is Deferred (decision 7).
 
 **Not in the MVP:**
 - the script-to-animation wizard and image or video generation;
@@ -49,7 +58,7 @@ If their gates pass, it adds local English voice, lip sync, background removal, 
 - speech-to-subtitles and translation;
 - cloud AI;
 - light theme and interface translation;
-- macOS and Linux.
+- Linux. (macOS joined the MVP on 2026-12-12, decision 9.)
 
 ### 2.1 Rules that keep the scope honest
 
@@ -70,6 +79,9 @@ The requirement texts are not changed; this table records which criteria the MVP
 | REQ-07 | AC1 on the minimum tier | The criterion names the recommended hardware; minimum-tier targets come from TE-03 (RA-12) | [PERFORMANCE.md](../06-quality/PERFORMANCE.md) |
 | REQ-08 | AC5 (paid-request confirmation); the cloud, Whisper, MediaPipe and image-generation parts of the expected behaviour | Cloud and those runtimes are Deferred | MODEL-05, SUB-04, CHAR-08, AI-04 |
 | REQ-09 | AC2 (cloning with consent) | Cloning is Deferred | VOICE-08 |
+| REQ-08 | The AI Director and structured-plan part of the expected behaviour (line 195) | Deferred (decision 7, TE-04 FAIL) | AI-01, AI-02 |
+| REQ-08 | AC2 (background removal, line 201); AC4 and the model-manager behaviour (line 203); the voice and cutout parts of AC1 and AC3 | Gates not passed (decision 8); returns with CHAR-05 or MODEL-01 to MODEL-03 | CHAR-05, MODEL-01 to MODEL-03 |
+| REQ-09 | AC1 and AC3 (lines 222, 224) and AC4 for every language while no voice gate has passed | Gates not passed (decision 8); imported audio and hand-keyed mouths instead | VOICE-01 to VOICE-06, LIP-01, LIP-02 |
 | REQ-09 | AC4 for any language that fails TE-05 | Language gate | VOICE-06 |
 | REQ-10 | AC1, the subtitle, voice-take and review-note items | Those features are Could or Should; the criterion is re-run as each lands (RA-20) | SUB-01, VOICE-03, TIME-07 |
 | REQ-11 | AC1's burnt-in subtitles clause; AC2 (9:16 reframing); formats other than MP4 | Could (RA-18) | SUB-02, EXPORT-06 |
@@ -145,6 +157,21 @@ A Should feature enters the build only if its experiment passes ([POC_PLAN.md](.
 | MODEL-01 to MODEL-03 | Needed by any gated feature above | Hardware values match the operating system's own tools on both tiers. Download, resume and checksum tests pass | Shipped only with a gated feature that needs them |
 | CHAR-04, CHAR-06, STORY-01, AUDIO-03, SYS-07, SYS-09 | None (capacity) | The milestone has capacity after its Must work | Moved to Could |
 
+### 5.1 Gate status after Phase 7 (2026-12-12)
+
+Evidence: [POC_READINESS_REPORT.md](../POC_READINESS_REPORT.md). The owner confirmed these outcomes (decision 8).
+
+| Features | Gate result | Outcome now |
+|---|---|---|
+| AI-01, AI-02 | TE-04 FAIL (51.4 %) | Deferred (decision 7) |
+| CHAR-05 | TE-06 protocol passed; quality rated by no one; the U²-Net weights have no licence | Absent; users supply transparent PNGs |
+| VOICE-01 to VOICE-05 | TE-05 technical part passed; listening test NOT_RUN; no voice cleared for commercial use (Piper GPL-3.0, VoxCPM2 code licence NOT VERIFIED) | Absent; users import recorded audio |
+| VOICE-06 | Native listeners NOT_RUN | Absent; no Khmer or Korean voice is claimed |
+| LIP-01, LIP-02 | TE-13 technical part passed; accuracy NOT_RUN (DEV-009) | Absent; mouth shapes are keyed by hand |
+| MODEL-01 to MODEL-03 | Travel with a gated feature; none passed | Absent |
+
+A gate that passes later brings its feature back through the owner, as §2.1 requires.
+
 ## 6. Scope risks
 
 The product manager raised these risks against decision A. They are numbered MR-xx: the draft used "SR", which is the prefix for security requirements.
@@ -193,3 +220,6 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-11 | Checkpoint 1: owner decisions recorded (§1 row 6, §7 status); STORY-01 tier confirmed as Should |
+| 2026-12-12 | Phase 8: owner decisions 7 to 10 (AI Director deferred, gate outcomes confirmed, macOS added, decisions stay PROPOSED); §2 recounted; §5.1 added |
+| 2026-12-12 | Phase 8 review: §3 rows for REQ-08 and REQ-09 criteria outside the MVP after decisions 7 and 8; status line |
+| 2026-12-12 | Decision 9: the owner confirmed macOS is added, not swapped |

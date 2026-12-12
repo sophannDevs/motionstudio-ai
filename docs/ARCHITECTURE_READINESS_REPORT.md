@@ -2,10 +2,10 @@
 
 The final report of Phase 8, Architecture Finalization. It says whether the project is ready for **Phase 9, MVP Production Development**. It does not say that anything is implemented or ready for release. Each section links to its detail instead of repeating it.
 
-- **Status:** For owner review. **Classification: READY WITH CONDITIONS** (§1).
+- **Status:** Baseline approved by the owner, 2026-12-12. **Classification: READY WITH CONDITIONS** (§1). Decisions stay PROPOSED; DEV-035 is still open.
 - **Responsible role:** Lead orchestrator · **Approver:** project owner · **Date:** 2026-12-12
 - **Readers:** the owner, deciding whether to approve the architecture baseline and start Phase 9, and whoever writes the Phase 9 milestone prompts.
-- **Branch:** `docs/architecture-finalization`, from `b3939cb` (Phase 7 Stage I). Nothing is committed yet.
+- **Branch:** `docs/architecture-finalization`, from `b3939cb` (Phase 7 Stage I). Committed in `9f0aee4`, `3c0c568` and `af3ce2e`; not yet merged.
 
 ## 1. Executive summary
 
@@ -32,7 +32,7 @@ The final report of Phase 8, Architecture Finalization. It says whether the proj
    - DEV-034: the macOS hardware tier and the Apple developer account;
    - Windows-specific controls verified on B-05 (SR-51);
    - per-tier performance on B-05 and B-06.
-4. **The owner approves this baseline:** the stack (§4), the scope (§7), the structure (§23) and DEC-032 to DEC-038 as positions.
+4. **Met 2026-12-12.** The owner approves this baseline: the stack (§4), the scope (§7), the structure (§23) and DEC-032 to DEC-038 as positions.
 
 ## 2. Phase 7 readiness verification
 
@@ -331,3 +331,4 @@ Replace the "Current stage" bullets for Phase 7 and Next:
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created at the end of Phase 8 |
+| 2026-12-12 | Recorded the owner's approval of the baseline (condition 4); decisions stay PROPOSED |

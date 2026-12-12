@@ -7,7 +7,7 @@ The running status of each proof-of-concept experiment, with evidence. Scope, qu
 - **Readers:** the owner and whoever writes the PoC report.
 - **Related:** [POC_EXECUTION_PLAN.md](POC_EXECUTION_PLAN.md) · [ENVIRONMENT_ASSESSMENT.md](ENVIRONMENT_ASSESSMENT.md)
 
-**Machine for every result below:** macOS arm64, Apple M3 Pro, 18 GiB. It is neither POC_PLAN tier (B-05, B-06). Branch `poc/technical-poc`; Wave 1, TE-03, TE-07, TE-14, TE-11, TE-01 parts 2 and 3, TE-04, TE-05 and TE-06 committed locally; later results not yet committed.
+**Machine for every result below:** macOS arm64, Apple M3 Pro, 18 GiB. It is neither POC_PLAN tier (B-05, B-06). Branch `poc/technical-poc`; Wave 1, TE-03, TE-07, TE-14, TE-11, TE-01 parts 2 and 3, TE-04, TE-05, TE-06 and TE-13 committed locally; later results not yet committed.
 
 | ID | Brief | Status | What ran | Not covered | Evidence |
 |---|---|---|---|---|---|
@@ -26,6 +26,20 @@ The running status of each proof-of-concept experiment, with evidence. Scope, qu
 
 Statuses used: PLANNED, READY, IN_PROGRESS, PASS, PARTIAL_PASS, FAIL, BLOCKED, NOT_RUN, DEFERRED. PARTIAL_PASS is not a pass.
 
+## Integrated demonstration (Stage G, brief §27)
+
+Not an experiment ID. One document goes through every step: create, import, commands, a **fixture** plan, an edit with undo and redo, save, reopen, preview, export and verification. The MP4 is rendered from the reopened project.
+
+- **Status:** all 11 checks in `experiments/demo/THRESHOLDS.md` met on macOS. The demonstration as a whole is PARTIAL_PASS: its components are PARTIAL_PASS, the plan is a fixture (TE-04 FAILED), the voices have not been rated, and parent and child layers are not rigging (DEV-006).
+- **Results:**
+  - The reopened project deep-equals the saved one, and a deleted WAV is reported as missing.
+  - The preview and export windows give byte-identical frames (6 of 6).
+  - The MP4 is 1920 × 1080, 30/1, 450 frames, H.264 with AAC 48 kHz stereo, 15.000 s long. A cancelled export left 0 files.
+  - Sampled frames reach 44.7–46.0 dB PSNR with the best match at n. The margin is thin where motion is slow.
+  - The audio lag is 0 ms, and each voice starts within 0.1 ms of its clip.
+- **Phase 8 findings:** the TE-10 file has no camera, pivot, parent or swap fields, so they were kept in a separate validated file. The TE-04 planner's project shape differs from the saved project.
+- **Evidence:** `experiments/demo/README.md`, `results/stage-g-2026-12-12.json`.
+
 ## Change history
 
 | Date | Change |
@@ -43,3 +57,4 @@ Statuses used: PLANNED, READY, IN_PROGRESS, PASS, PARTIAL_PASS, FAIL, BLOCKED, N
 | 2026-12-12 | Added TE-05 (technical part, PARTIAL_PASS; quality not judged); commit note updated |
 | 2026-12-12 | Added TE-06 (macOS part, PARTIAL_PASS); commit note updated |
 | 2026-12-12 | Added TE-13 (technical part, PARTIAL_PASS; accuracy NOT_RUN); commit note updated |
+| 2026-12-12 | Added the Stage G integrated demonstration (11 of 11 checks met; overall PARTIAL_PASS); commit note updated |

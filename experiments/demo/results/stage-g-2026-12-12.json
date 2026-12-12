@@ -1,0 +1,405 @@
+{
+  "stage": "G",
+  "date": "2026-12-12",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M3 Pro",
+    "memGiB": 18
+  },
+  "versions": {
+    "electron": "45.7.0",
+    "chrome": "156.0.8078.129"
+  },
+  "imported": {
+    "bg": {
+      "path": "assets/images/bg.png",
+      "bytes": 8772,
+      "sha256": "d7b8c9797e805e4ef82fdc60ab4773b6d907d361bfeb896f866cbaa04d5bb341"
+    },
+    "alex": {
+      "path": "assets/images/alex.png",
+      "bytes": 3297,
+      "sha256": "d08baf80d935035cb57d01ca711ea23116a0a0d0f748192d11adcbeca1826aeb"
+    },
+    "mia": {
+      "path": "assets/images/mia.png",
+      "bytes": 3295,
+      "sha256": "c8254c686fb8a1b92ff4907571e6c160639a7f50523f43150160f474cab7318e"
+    },
+    "mouth-rest": {
+      "path": "assets/images/mouth-rest.png",
+      "bytes": 157,
+      "sha256": "40da5ac78768d8fc511e9c12ce20de7736c7939fcb5b2cf5238bf961819d04fe"
+    },
+    "mouth-MBP": {
+      "path": "assets/images/mouth-MBP.png",
+      "bytes": 199,
+      "sha256": "13c91022565f05a627d0708ede52351fbc4403406bee3a563dabd2cb82a15ecc"
+    },
+    "mouth-E": {
+      "path": "assets/images/mouth-E.png",
+      "bytes": 243,
+      "sha256": "d0030a9cdeb2a56506965e37b4dc971b0a5689ec8fcbee5d15833dd57d64eac6"
+    },
+    "mouth-AI": {
+      "path": "assets/images/mouth-AI.png",
+      "bytes": 303,
+      "sha256": "032b0b4b88fde16c48258385218fc9557813071ce243f48e83600e492637f7c6"
+    },
+    "mouth-O": {
+      "path": "assets/images/mouth-O.png",
+      "bytes": 303,
+      "sha256": "31260e5a519b5504570ee116f29f7130c029bb69404e161dd7fabd3bada9262a"
+    },
+    "mouth-U": {
+      "path": "assets/images/mouth-U.png",
+      "bytes": 258,
+      "sha256": "383b883d461dcc0eae1ada679fe6ffba5fd8bc78934cc0162d268fb6a7d3f7e4"
+    },
+    "mouth-FV": {
+      "path": "assets/images/mouth-FV.png",
+      "bytes": 247,
+      "sha256": "a60efc2a231fe4349aa4fbf4980e0b4e6e7424e946d19c4c69d8f21b0cebed95"
+    },
+    "voice-alex": {
+      "path": "assets/audio/voice-alex.wav",
+      "bytes": 322604,
+      "sha256": "a54939825094915842f948d2980f4ccdcf7c2a3ed083c68f10b1a4db107d5574"
+    },
+    "voice-mia": {
+      "path": "assets/audio/voice-mia.wav",
+      "bytes": 337964,
+      "sha256": "96270c02b0b59245d67b110fbabba1775773418f0c4d49772c82b62abbeed2ab"
+    }
+  },
+  "commands": [
+    "Import assets",
+    "Add background",
+    "Add character Mia",
+    "Add character Alex",
+    "Alex appears",
+    "Mia appears",
+    "Camera move",
+    "Add dialogue alex",
+    "Add dialogue mia",
+    "Lip sync alex",
+    "Lip sync mia"
+  ],
+  "plan": {
+    "fixtureLabel": "fixture, not AI output",
+    "fixtureValid": true,
+    "fixtureReasons": [],
+    "invalidRefused": true,
+    "invalidReasons": [
+      "step 0 (addKeys): unknown layer dragon",
+      "step 1 (addKeys): time 1411200007 is not on the frame grid"
+    ],
+    "documentUnchangedAfterInvalid": true,
+    "appliedAsOneUndoStep": true
+  },
+  "edit": {
+    "alexXBefore": 820,
+    "alexXAfter": 760,
+    "othersIdentical": true,
+    "afterUndo": 820,
+    "afterRedo": 760
+  },
+  "saveReopen": {
+    "saveMs": 18.6,
+    "openMs": 1.7,
+    "deepEqual": true,
+    "missingAssets": [],
+    "usedBackup": false
+  },
+  "missingAsset": {
+    "opened": true,
+    "reported": [
+      "voice-mia"
+    ]
+  },
+  "mouth": [
+    {
+      "t": 3245760000,
+      "alex": [
+        "AI",
+        "AI"
+      ],
+      "mia": [
+        "rest",
+        "rest"
+      ]
+    },
+    {
+      "t": 3669120000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "rest",
+        "rest"
+      ]
+    },
+    {
+      "t": 4233600000,
+      "alex": [
+        "E",
+        "E"
+      ],
+      "mia": [
+        "rest",
+        "rest"
+      ]
+    },
+    {
+      "t": 5009760000,
+      "alex": [
+        "E",
+        "E"
+      ],
+      "mia": [
+        "rest",
+        "rest"
+      ]
+    },
+    {
+      "t": 5574240000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "rest",
+        "rest"
+      ]
+    },
+    {
+      "t": 6138720000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "E",
+        "E"
+      ]
+    },
+    {
+      "t": 6703200000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "E",
+        "E"
+      ]
+    },
+    {
+      "t": 7338240000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "E",
+        "E"
+      ]
+    },
+    {
+      "t": 7973280000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "E",
+        "E"
+      ]
+    },
+    {
+      "t": 8820000000,
+      "alex": [
+        "rest",
+        "rest"
+      ],
+      "mia": [
+        "rest",
+        "rest"
+      ]
+    }
+  ],
+  "mouthAllEqual": true,
+  "buildMs": 51,
+  "projectFolder": "<out>/projects/MotionStudio AI Technical Demo.msproj",
+  "projectFiles": [
+    "assets/audio/voice-alex.wav",
+    "assets/audio/voice-mia.wav",
+    "assets/images/alex.png",
+    "assets/images/bg.png",
+    "assets/images/mia.png",
+    "assets/images/mouth-AI.png",
+    "assets/images/mouth-E.png",
+    "assets/images/mouth-FV.png",
+    "assets/images/mouth-MBP.png",
+    "assets/images/mouth-O.png",
+    "assets/images/mouth-U.png",
+    "assets/images/mouth-rest.png",
+    "demo-extensions.json",
+    "project.json"
+  ],
+  "preview": {
+    "ready": true,
+    "previewShown": true,
+    "exportHidden": true,
+    "frames": [
+      8,
+      40,
+      75,
+      150,
+      255,
+      400
+    ],
+    "randomOrder": [
+      150,
+      40,
+      255,
+      8,
+      400,
+      75
+    ],
+    "previewEqualsExport": true,
+    "randomEqualsSequential": true,
+    "hashes": {
+      "8": "97d8ec171002118fea6d00851aeaea76f7af02009d8de4fe7c096d61e3793353",
+      "40": "e92ee040685ca59fb1bef47d7242ccf86169a2b74e4667ed9a9d6ccddcea8d69",
+      "75": "d13591c648fe12a3abcfe6943204650f5d07b0a2418bb627e936c781364c46c4",
+      "150": "3abe8cf3a64b50c3532161a57413c35a25580b365dc0f6e5c0ff2b1c2648d67a",
+      "255": "250473470f2191fbf2ed7cc43c62d9e31dadb7a2879c95f8092a338bccb9e269",
+      "400": "3a6916272d1562842a5390fa6c21a0d9cd4840eb41212071fd355783d7907199"
+    }
+  },
+  "cancel": {
+    "ok": false,
+    "exitCode": null,
+    "framesReceived": 60,
+    "staleIgnored": 0,
+    "wallMs": 707,
+    "stderrTail": [],
+    "cancelled": true,
+    "filesLeft": []
+  },
+  "export": {
+    "ok": true,
+    "exitCode": 0,
+    "framesReceived": 450,
+    "staleIgnored": 0,
+    "wallMs": 3570,
+    "stderrTail": [],
+    "renderer": {
+      "renderMs": 3507
+    },
+    "exists": true,
+    "bytes": 1848513,
+    "ffmpeg": "ffmpeg version 9.0.1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "probe": {
+    "video": {
+      "codec": "h264",
+      "profile": "High",
+      "width": 1920,
+      "height": 1080,
+      "rate": "30/1",
+      "frames": 450,
+      "pixFmt": "yuv420p",
+      "colorSpace": "bt709"
+    },
+    "audio": {
+      "codec": "aac",
+      "sampleRate": 48000,
+      "channels": 2
+    },
+    "durationS": 15
+  },
+  "parity": {
+    "framesDecoded": 450,
+    "perFrame": {
+      "8": {
+        "maxDiff": 78,
+        "psnr": 45.58,
+        "psnrPrev": 44.08,
+        "psnrNext": 43.03,
+        "neighboursDiffer": true,
+        "bestIsSelf": true
+      },
+      "40": {
+        "maxDiff": 112,
+        "psnr": 44.88,
+        "psnrPrev": 43.09,
+        "psnrNext": 42.55,
+        "neighboursDiffer": true,
+        "bestIsSelf": true
+      },
+      "75": {
+        "maxDiff": 114,
+        "psnr": 44.66,
+        "psnrPrev": 34.23,
+        "psnrNext": 34.08,
+        "neighboursDiffer": true,
+        "bestIsSelf": true
+      },
+      "150": {
+        "maxDiff": 99,
+        "psnr": 45.96,
+        "psnrPrev": 45.68,
+        "psnrNext": 45.58,
+        "neighboursDiffer": true,
+        "bestIsSelf": true
+      },
+      "255": {
+        "maxDiff": 98,
+        "psnr": 45.91,
+        "psnrPrev": 44.41,
+        "psnrNext": 42.17,
+        "neighboursDiffer": true,
+        "bestIsSelf": true
+      },
+      "400": {
+        "maxDiff": 91,
+        "psnr": 45.85,
+        "psnrPrev": 45.83,
+        "psnrNext": 45.76,
+        "neighboursDiffer": true,
+        "bestIsSelf": true
+      }
+    }
+  },
+  "audioSync": {
+    "mixSamples": 720000,
+    "decodedSamples": 720000,
+    "window": "4.4 s to 12.2 s",
+    "lagSamples": 0,
+    "lagMs": 0,
+    "correlation": 0.9998
+  },
+  "placement": [
+    {
+      "id": "voice-alex",
+      "clipStartS": 4.5,
+      "takeOnsetMs": 12.94,
+      "expectedOnsetS": 4.5129,
+      "mp4OnsetS": 4.5129,
+      "errorMs": 0
+    },
+    {
+      "id": "voice-mia",
+      "clipStartS": 8.5,
+      "takeOnsetMs": 25.94,
+      "expectedOnsetS": 8.5259,
+      "mp4OnsetS": 8.5258,
+      "errorMs": -0.1
+    }
+  ],
+  "ok": true
+}

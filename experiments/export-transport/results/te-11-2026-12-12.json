@@ -1,0 +1,542 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB",
+  "exportWindowVisible": false,
+  "portCorrectness": {
+    "ok": true,
+    "exitCode": 0,
+    "received": 300,
+    "outOfOrder": 0,
+    "chunkCount": 0,
+    "staleIgnored": 0,
+    "wallMs": 2522,
+    "peakMainWorkingSetMB": 283,
+    "stderrTail": [],
+    "renderer": {
+      "renderAndReadbackMs": 1733,
+      "waitingForAcksMs": 281,
+      "totalMs": 2505,
+      "maxInFlight": 4
+    },
+    "mp4Frames": 300,
+    "mp4DurationS": 10,
+    "psnr": {
+      "0": 40.77,
+      "77": 42.11,
+      "150": 42.07,
+      "299": 42.98
+    }
+  },
+  "portValidation": {
+    "ok": false,
+    "error": "refused frame message at n=5",
+    "received": 5,
+    "filesLeft": []
+  },
+  "throughput": [
+    {
+      "sink": "null",
+      "k": 1,
+      "wallMs": 2539,
+      "fps": 118.2,
+      "renderAndReadbackMs": 1552,
+      "waitingForAcksMs": 611,
+      "maxInFlight": 1,
+      "peakMainWorkingSetMB": 242
+    },
+    {
+      "sink": "ffmpeg",
+      "encoder": "hardware",
+      "k": 1,
+      "wallMs": 3734,
+      "fps": 80.3,
+      "renderAndReadbackMs": 1590,
+      "waitingForAcksMs": 1748,
+      "maxInFlight": 1,
+      "peakMainWorkingSetMB": 249
+    },
+    {
+      "sink": "null",
+      "k": 2,
+      "wallMs": 2009,
+      "fps": 149.3,
+      "renderAndReadbackMs": 1568,
+      "waitingForAcksMs": 65,
+      "maxInFlight": 2,
+      "peakMainWorkingSetMB": 242
+    },
+    {
+      "sink": "ffmpeg",
+      "encoder": "hardware",
+      "k": 2,
+      "wallMs": 2482,
+      "fps": 120.9,
+      "renderAndReadbackMs": 1718,
+      "waitingForAcksMs": 318,
+      "maxInFlight": 2,
+      "peakMainWorkingSetMB": 250
+    },
+    {
+      "sink": "null",
+      "k": 4,
+      "wallMs": 1966,
+      "fps": 152.6,
+      "renderAndReadbackMs": 1548,
+      "waitingForAcksMs": 45,
+      "maxInFlight": 4,
+      "peakMainWorkingSetMB": 226
+    },
+    {
+      "sink": "ffmpeg",
+      "encoder": "hardware",
+      "k": 4,
+      "wallMs": 2334,
+      "fps": 128.5,
+      "renderAndReadbackMs": 1706,
+      "waitingForAcksMs": 198,
+      "maxInFlight": 4,
+      "peakMainWorkingSetMB": 242
+    },
+    {
+      "sink": "null",
+      "k": 8,
+      "wallMs": 1903,
+      "fps": 157.6,
+      "renderAndReadbackMs": 1511,
+      "waitingForAcksMs": 37,
+      "maxInFlight": 8,
+      "peakMainWorkingSetMB": 250
+    },
+    {
+      "sink": "ffmpeg",
+      "encoder": "hardware",
+      "k": 8,
+      "wallMs": 2288,
+      "fps": 131.1,
+      "renderAndReadbackMs": 1688,
+      "waitingForAcksMs": 176,
+      "maxInFlight": 8,
+      "peakMainWorkingSetMB": 250
+    },
+    {
+      "sink": "ffmpeg",
+      "encoder": "software",
+      "k": 4,
+      "wallMs": 2639,
+      "fps": 113.7,
+      "renderAndReadbackMs": 1640,
+      "waitingForAcksMs": 383,
+      "maxInFlight": 4,
+      "peakMainWorkingSetMB": 258
+    }
+  ],
+  "transferVariant": {
+    "ok": false,
+    "error": "unknown message type undefined (data is null)",
+    "received": 0
+  },
+  "export60": {
+    "hardware": {
+      "wallMs": 13094,
+      "realtimeFactor": 4.58,
+      "renderAndReadbackMs": 10111,
+      "waitingForAcksMs": 469,
+      "peakMainWorkingSetMB": 250
+    },
+    "software": {
+      "wallMs": 13463,
+      "realtimeFactor": 4.46,
+      "renderAndReadbackMs": 9815,
+      "waitingForAcksMs": 932,
+      "peakMainWorkingSetMB": 266
+    }
+  },
+  "webcodecs": {
+    "ok": true,
+    "chunks": 300,
+    "wallMs": 1599,
+    "renderer": {
+      "chunks": 300,
+      "bytes": 6037252,
+      "renderAndFrameMs": 43,
+      "totalMs": 1526,
+      "config": {
+        "alpha": "discard",
+        "avc": {
+          "format": "annexb"
+        },
+        "bitrate": 7200000,
+        "bitrateMode": "variable",
+        "codec": "avc1.640028",
+        "contentHint": "",
+        "framerate": 30,
+        "hardwareAcceleration": "prefer-hardware",
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920
+      }
+    },
+    "mp4": {
+      "durationS": 10,
+      "frames": 300,
+      "codec": "h264",
+      "profile": "High",
+      "w": 1920,
+      "h": 1080,
+      "fps": "30/1",
+      "pix": "yuv420p",
+      "matrix": "bt709",
+      "range": "tv",
+      "bytes": 6039398
+    },
+    "psnr": {
+      "0": 40.83,
+      "77": 42.14,
+      "150": 42.1,
+      "299": 43
+    }
+  },
+  "mixRules": [
+    {
+      "name": "clip gain -6 dB, pan 0",
+      "expect": [
+        0.177196,
+        0.177196
+      ],
+      "got": [
+        0.177196,
+        0.177196
+      ],
+      "maxErr": 1.759124443334592e-8
+    },
+    {
+      "name": "track gain -12 dB",
+      "expect": [
+        0.088809,
+        0.088809
+      ],
+      "got": [
+        0.088809,
+        0.088809
+      ],
+      "maxErr": 7.780939934032283e-9
+    },
+    {
+      "name": "pan -1",
+      "expect": [
+        0.5,
+        0
+      ],
+      "got": [
+        0.5,
+        0
+      ],
+      "maxErr": 0
+    },
+    {
+      "name": "pan +1",
+      "expect": [
+        0,
+        0.5
+      ],
+      "got": [
+        0,
+        0.5
+      ],
+      "maxErr": 3.0616171314629196e-17
+    },
+    {
+      "name": "two tracks sum",
+      "expect": [
+        0.53033,
+        0.53033
+      ],
+      "got": [
+        0.53033,
+        0.53033
+      ],
+      "maxErr": 2.397737408621481e-8
+    },
+    {
+      "name": "mute wins over solo",
+      "expect": [
+        0,
+        0
+      ],
+      "got": [
+        0,
+        0
+      ],
+      "maxErr": 0
+    },
+    {
+      "name": "solo: only soloed track",
+      "expect": [
+        0.176777,
+        0.176777
+      ],
+      "got": [
+        0.176777,
+        0.176777
+      ],
+      "maxErr": 3.025404288203859e-9
+    },
+    {
+      "name": "-70 dB is silence",
+      "expect": [
+        0,
+        0
+      ],
+      "got": [
+        0,
+        0
+      ],
+      "maxErr": 0
+    },
+    {
+      "name": "fade-in 0.5 s, halfway",
+      "expect": [
+        0.176777,
+        0.176777
+      ],
+      "got": [
+        0.176777,
+        0.176777
+      ],
+      "maxErr": 3.025404288203859e-9
+    },
+    {
+      "name": "before clip start is silent",
+      "expect": [
+        0,
+        0
+      ],
+      "got": [
+        0,
+        0
+      ],
+      "maxErr": 0
+    },
+    {
+      "name": "start 0.25 s, trim 0.5 s: reads source at 0.6 s",
+      "expect": [
+        0.424264,
+        0.424264
+      ],
+      "got": [
+        0.424264,
+        0.424264
+      ],
+      "maxErr": 4.659958696695554e-9
+    }
+  ],
+  "offlineVsLive": [
+    {
+      "capture": "AudioWorklet",
+      "capturedQuanta": 1406,
+      "missingQuanta": 0,
+      "missingAtSample": [],
+      "missingInCompared": 0,
+      "firstOverSample": -1,
+      "comparedSamples": 144000,
+      "comparedSeconds": 3,
+      "maxDiff": 0,
+      "maxDiffAtSample": -1,
+      "liveMarkerSample": 14400,
+      "offlineMarkerSample": 0,
+      "sampleRateLive": 48000
+    },
+    {
+      "capture": "AudioWorklet",
+      "capturedQuanta": 1416,
+      "missingQuanta": 3,
+      "missingAtSample": [
+        128,
+        256,
+        384
+      ],
+      "missingInCompared": 0,
+      "firstOverSample": -1,
+      "comparedSamples": 144000,
+      "comparedSeconds": 3,
+      "maxDiff": 0,
+      "maxDiffAtSample": -1,
+      "liveMarkerSample": 14784,
+      "offlineMarkerSample": 0,
+      "sampleRateLive": 48000
+    },
+    {
+      "capture": "AudioWorklet",
+      "capturedQuanta": 1416,
+      "missingQuanta": 3,
+      "missingAtSample": [
+        128,
+        256,
+        384
+      ],
+      "missingInCompared": 0,
+      "firstOverSample": -1,
+      "comparedSamples": 144000,
+      "comparedSeconds": 3,
+      "maxDiff": 0,
+      "maxDiffAtSample": -1,
+      "liveMarkerSample": 14784,
+      "offlineMarkerSample": 0,
+      "sampleRateLive": 48000
+    },
+    {
+      "capture": "AudioWorklet",
+      "capturedQuanta": 1416,
+      "missingQuanta": 3,
+      "missingAtSample": [
+        128,
+        256,
+        384
+      ],
+      "missingInCompared": 0,
+      "firstOverSample": -1,
+      "comparedSamples": 144000,
+      "comparedSeconds": 3,
+      "maxDiff": 0,
+      "maxDiffAtSample": -1,
+      "liveMarkerSample": 14784,
+      "offlineMarkerSample": 0,
+      "sampleRateLive": 48000
+    },
+    {
+      "capture": "AudioWorklet",
+      "capturedQuanta": 1416,
+      "missingQuanta": 3,
+      "missingAtSample": [
+        128,
+        256,
+        384
+      ],
+      "missingInCompared": 0,
+      "firstOverSample": -1,
+      "comparedSamples": 144000,
+      "comparedSeconds": 3,
+      "maxDiff": 0,
+      "maxDiffAtSample": -1,
+      "liveMarkerSample": 14784,
+      "offlineMarkerSample": 0,
+      "sampleRateLive": 48000
+    }
+  ],
+  "sync": {
+    "videoStart": 0,
+    "audioStart": 0,
+    "flashes": 9,
+    "clicks": 9,
+    "pairs": [
+      {
+        "flashFrame": 30,
+        "videoS": 1,
+        "audioS": 1,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 60,
+        "videoS": 2,
+        "audioS": 2,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 90,
+        "videoS": 3,
+        "audioS": 3,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 120,
+        "videoS": 4,
+        "audioS": 4,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 150,
+        "videoS": 5,
+        "audioS": 5,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 180,
+        "videoS": 6,
+        "audioS": 6,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 210,
+        "videoS": 7,
+        "audioS": 7,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 240,
+        "videoS": 8,
+        "audioS": 8,
+        "offsetMs": 0
+      },
+      {
+        "flashFrame": 270,
+        "videoS": 9,
+        "audioS": 9,
+        "offsetMs": 0
+      }
+    ],
+    "renderer": {
+      "renderAndReadbackMs": 1730,
+      "waitingForAcksMs": 244,
+      "totalMs": 2433,
+      "maxInFlight": 4
+    }
+  },
+  "clock": {
+    "outputLatencyS": 0.029,
+    "baseLatencyS": 0.0058125,
+    "state": "running",
+    "currentMinusContextMs": [
+      37.27,
+      36.13,
+      37.13,
+      35.44,
+      36.53,
+      35.81,
+      36.81,
+      35.16,
+      36.22,
+      37.24,
+      36.07,
+      37.05,
+      35.45,
+      36.45,
+      35.31,
+      36.33,
+      37.3,
+      35.69,
+      36.69,
+      35.06
+    ],
+    "nowMinusPerformanceTimeMs": [
+      1.7,
+      5.5,
+      4.3,
+      2.6,
+      0.9,
+      5.6,
+      5,
+      3.6,
+      2.4,
+      1.2,
+      5.2,
+      3.3,
+      2,
+      1,
+      5.5,
+      4.4,
+      3.5,
+      2.7,
+      1.9,
+      0.4
+    ]
+  }
+}

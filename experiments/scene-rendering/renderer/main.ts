@@ -215,18 +215,21 @@ function stressDoc(count: number): { doc: Doc; specs: LayerSpec[] } {
   },
   hitTest(x: number, y: number) { applyFrame(150); renderSync(); const b = app.renderer.events.rootBoundary; b.rootTarget = app.stage; const t = b.hitTest(x, y); return t?.label ?? null; },
   hitLayerCentre(id: string) { applyFrame(150); renderSync(); const bb = nodes.get(id)!.getBounds(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; const b = app.renderer.events.rootBoundary; b.rootTarget = app.stage; return { at: [Math.round(x), Math.round(y)], hit: b.hitTest(x, y)?.label ?? null }; },
-  /** TE-14: RGBA (top row first) of frame n at 1920x1080, read from the canvas or through extract; base64 for transport. */
-  async frameRGBA(n: number, method: "canvas" | "extract") {
+  /** TE-11: RGBA bytes (top row first) of frame n at 1920x1080, from the canvas or through extract. */
+  frameBytes(n: number, method: "canvas" | "extract" = "canvas"): Uint8Array {
     applyFrame(n); renderSync();
-    let px: Uint8Array;
-    if (method === "canvas") {
-      const g = gl(), w = app.canvas.width, h = app.canvas.height, raw = new Uint8Array(w * h * 4);
-      g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, raw); // default framebuffer, bottom row first
-      px = new Uint8Array(raw.length); const row = w * 4;
-      for (let y = 0; y < h; y++) px.set(raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
-    } else {
-      px = new Uint8Array(app.renderer.extract.pixels({ target: app.stage, frame: new Rectangle(0, 0, 1920, 1080) }).pixels.buffer);
-    }
+    if (method === "extract") return new Uint8Array(app.renderer.extract.pixels({ target: app.stage, frame: new Rectangle(0, 0, 1920, 1080) }).pixels.buffer);
+    const g = gl(), w = app.canvas.width, h = app.canvas.height, raw = new Uint8Array(w * h * 4);
+    g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, raw); // default framebuffer, bottom row first
+    const px = new Uint8Array(raw.length), row = w * 4;
+    for (let y = 0; y < h; y++) px.set(raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+    return px;
+  },
+  /** TE-11: render frame n and return the canvas (for a WebCodecs VideoFrame). */
+  renderOnly(n: number): HTMLCanvasElement { applyFrame(n); renderSync(); return app.canvas; },
+  /** TE-14: frameBytes as base64 for transport through Playwright. */
+  async frameRGBA(n: number, method: "canvas" | "extract") {
+    const px = (window as any).__poc.frameBytes(n, method) as Uint8Array;
     const url: string = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result as string); fr.readAsDataURL(new Blob([px as BlobPart])); });
     return { w: 1920, h: 1080, b64: url.slice(url.indexOf(",") + 1) };
   },

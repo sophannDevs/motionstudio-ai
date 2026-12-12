@@ -8,22 +8,22 @@
     "vendor": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)"
   },
   "memoryAfterLoadMB": {
-    "Browser": 183,
-    "GPU": 98,
-    "Utility": 47,
+    "Browser": 176,
+    "GPU": 96,
+    "Utility": 45,
     "Tab": 145
   },
   "scrub1080": {
     "pixi": {
       "median": 0.1,
       "p95": 0.2,
-      "worst": 0.7,
+      "worst": 0.6,
       "n": 200
     },
     "canvas2d": {
-      "median": 7.5,
-      "p95": 8.1,
-      "worst": 12.5,
+      "median": 7.3,
+      "p95": 8,
+      "worst": 15.3,
       "n": 200
     }
   },
@@ -32,8 +32,8 @@
     "dropped": 0,
     "rafIntervals": {
       "median": 8.3,
-      "p95": 9.1,
-      "worst": 9.4,
+      "p95": 9.8,
+      "worst": 10.4,
       "n": 1799
     },
     "backing": [
@@ -47,8 +47,8 @@
     "dropped": 0,
     "rafIntervals": {
       "median": 8.3,
-      "p95": 9,
-      "worst": 9.4,
+      "p95": 9.8,
+      "worst": 10.4,
       "n": 1799
     },
     "backing": [
@@ -83,28 +83,28 @@
   },
   "textures": {
     "load20x512": {
-      "median": 15.9,
-      "p95": 31.7,
-      "worst": 31.7,
+      "median": 15.5,
+      "p95": 30.8,
+      "worst": 30.8,
       "n": 10
     },
     "unload20": {
       "median": 0.3,
-      "p95": 0.7,
-      "worst": 0.7,
+      "p95": 0.9,
+      "worst": 0.9,
       "n": 10
     },
     "memoryBeforeMB": {
-      "Browser": 158,
-      "GPU": 102,
+      "Browser": 163,
+      "GPU": 108,
       "Utility": 41,
-      "Tab": 221
+      "Tab": 235
     },
     "memoryAfterMB": {
-      "Browser": 176,
-      "GPU": 120,
-      "Utility": 42,
-      "Tab": 325
+      "Browser": 182,
+      "GPU": 122,
+      "Utility": 41,
+      "Tab": 331
     }
   },
   "stress": {
@@ -112,27 +112,27 @@
       "pixi": {
         "median": 0.2,
         "p95": 0.3,
-        "worst": 0.4,
+        "worst": 1,
         "n": 50
       },
       "canvas2d": {
-        "median": 12.5,
-        "p95": 12.9,
+        "median": 12.6,
+        "p95": 13,
         "worst": 13.1,
         "n": 50
       }
     },
     "500": {
       "pixi": {
-        "median": 0.4,
-        "p95": 0.6,
-        "worst": 0.8,
+        "median": 0.5,
+        "p95": 0.7,
+        "worst": 0.7,
         "n": 50
       },
       "canvas2d": {
-        "median": 43.4,
+        "median": 42.9,
         "p95": 44.9,
-        "worst": 45.2,
+        "worst": 46.1,
         "n": 50
       }
     },
@@ -144,9 +144,9 @@
         "n": 50
       },
       "canvas2d": {
-        "median": 81.9,
-        "p95": 86.2,
-        "worst": 86.7,
+        "median": 81.7,
+        "p95": 85.1,
+        "worst": 87.3,
         "n": 50
       }
     },
@@ -154,22 +154,22 @@
       "pixi": {
         "median": 1.5,
         "p95": 2,
-        "worst": 2.5,
+        "worst": 2.1,
         "n": 50
       },
       "canvas2d": {
-        "median": 157.8,
-        "p95": 167.1,
-        "worst": 167.4,
+        "median": 157.6,
+        "p95": 167.4,
+        "worst": 168.2,
         "n": 50
       }
     }
   },
   "memoryAfterStressMB": {
-    "Browser": 176,
-    "GPU": 95,
-    "Utility": 42,
-    "Tab": 395
+    "Browser": 182,
+    "GPU": 101,
+    "Utility": 41,
+    "Tab": 399
   },
   "contextLoss": {
     "textBounds": {
@@ -193,28 +193,18 @@
       ]
     },
     "contextLost": false,
-    "maxDiff": 211,
+    "maxDiff": 0,
     "first": {
-      "maxDiff": 211,
-      "channelsOver2": 179150,
+      "maxDiff": 0,
+      "channelsOver2": 0,
       "channels": 9734400,
-      "diffBox": [
-        133,
-        102,
-        676,
-        627
-      ]
+      "diffBox": null
     },
     "laterRender": {
-      "maxDiff": 211,
-      "channelsOver2": 179150,
+      "maxDiff": 0,
+      "channelsOver2": 0,
       "channels": 9734400,
-      "diffBox": [
-        133,
-        102,
-        676,
-        627
-      ]
+      "diffBox": null
     },
     "restoredEventFired": true,
     "error": null,

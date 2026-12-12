@@ -18,7 +18,7 @@ export interface ExportResult {
   cancelled: boolean; output: string | null;
 }
 
-function attempt(args: string[], frames: number, frame: (n: number) => Buffer, signal?: AbortSignal) {
+function attempt(args: string[], frames: number, frame: (n: number) => Buffer | Promise<Buffer>, signal?: AbortSignal) {
   return new Promise<{ exitCode: number | null; stderrTail: string[]; cancelled: boolean }>((resolve) => {
     const child = spawn(FFMPEG, args, { stdio: ["pipe", "ignore", "pipe"], shell: false });
     const tail: string[] = []; let buf = "";
@@ -31,7 +31,8 @@ function attempt(args: string[], frames: number, frame: (n: number) => Buffer, s
     child.on("close", (code) => { closed = true; signal?.removeEventListener("abort", onAbort); if (buf) tail.push(buf); resolve({ exitCode: code, stderrTail: tail, cancelled }); });
     (async () => {
       for (let n = 0; n < frames && !closed && !cancelled; n++) {
-        if (!child.stdin.write(frame(n))) await new Promise<void>((r) => { const done = () => { child.stdin.off("drain", done); child.off("close", done); r(); }; child.stdin.once("drain", done); child.once("close", done); });
+        const buf = await frame(n); if (closed || cancelled) break;
+        if (!child.stdin.write(buf)) await new Promise<void>((r) => { const done = () => { child.stdin.off("drain", done); child.off("close", done); r(); }; child.stdin.once("drain", done); child.once("close", done); });
       }
       if (!closed) child.stdin.end();
     })();
@@ -39,7 +40,7 @@ function attempt(args: string[], frames: number, frame: (n: number) => Buffer, s
 }
 
 export async function runExport(cfg: ExportConfiguration, o: {
-  outFile: string; frames: number; frame: (n: number) => Buffer; audioWav?: string; signal?: AbortSignal;
+  outFile: string; frames: number; frame: (n: number) => Buffer | Promise<Buffer>; audioWav?: string; signal?: AbortSignal;
   encoderNames?: Partial<Record<EncoderKind, string>>; // test seam: force an encoder that cannot start
 }): Promise<ExportResult> {
   const order: EncoderKind[] = cfg.encoder === "auto" ? ["hardware", "software"] : [cfg.encoder];

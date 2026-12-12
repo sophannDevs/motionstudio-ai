@@ -4,7 +4,7 @@ import "./style.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/noto-sans-khmer/400.css";
 import "@fontsource/noto-sans-kr/400.css";
-import { Application, Assets, Container, Sprite, Text, Texture } from "pixi.js";
+import { Application, Assets, Container, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { evaluate, type Doc, type Key } from "../../animation-engine/src/evaluate.ts";
 import { TICKS_PER_SECOND as TPS, frameToTick, rate } from "../../animation-engine/src/time.ts";
 
@@ -191,14 +191,45 @@ function stressDoc(count: number): { doc: Doc; specs: LayerSpec[] } {
       kmWidthNotoVsMonospace: [+m("Noto Sans Khmer", TEXTS.km).toFixed(1), +((): number => { ctx.font = "64px monospace"; return ctx.measureText(TEXTS.km).width; })().toFixed(1)],
     };
   },
+  /** TE-14 diagnostic: a node's transforms and bounds, read only. */
+  nodeInfo(id: string) {
+    const n = nodes.get(id)! as any, wt = n.worldTransform, rgt = n.relativeGroupTransform, gt = n.groupTransform;
+    const m = (t: any) => t ? [t.a, t.b, t.c, t.d, t.tx, t.ty].map((v: number) => +v.toFixed(3)) : null;
+    const b = n.getBounds();
+    return { world: m(wt), relativeGroup: m(rgt), group: m(gt), bounds: [b.x, b.y, b.width, b.height].map((v: number) => Math.round(v)),
+      parent: n.parent?.label ?? n.parent?.constructor?.name, isRenderGroup: !!n.isRenderGroup, renderGroupOwner: n.renderGroup?.root?.label ?? null,
+      parentRenderGroup: n.parentRenderGroup?.root?.label ?? n.parentRenderGroup?.root?.constructor?.name ?? null };
+  },
+  /** TE-14 mitigation check: undo the render group that extract leaves behind. */
+  disableRenderGroup(id: string) { const n = nodes.get(id)! as any; const was = !!n.isRenderGroup; n.disableRenderGroup(); return { was, now: !!n.isRenderGroup }; },
+  /** TE-14: a bare extract of one node, with no clean-up, to show the side effect. */
+  rawExtract(id: string) { const r = app.renderer.extract.pixels({ target: nodes.get(id)! }); return [r.width, r.height]; },
   textCrop(id: string) {
     applyFrame(150); renderSync();
-    const node = nodes.get(id)!; const b = node.getBounds();
+    const node = nodes.get(id)!; const b = node.getBounds(); const wasGroup = !!(node as any).isRenderGroup;
     const { pixels, width, height } = app.renderer.extract.pixels({ target: node });
-    return { width, height, bounds: [b.x, b.y, b.width, b.height], png: app.renderer.extract.canvas({ target: node }).toDataURL!("image/png") };
+    const png = app.renderer.extract.canvas({ target: node }).toDataURL!("image/png");
+    // extract turns the target into a render group and leaves it so, which changes how the scene draws it (TE-14); undo that.
+    if (!wasGroup) (node as any).disableRenderGroup();
+    return { width, height, bounds: [b.x, b.y, b.width, b.height], png };
   },
   hitTest(x: number, y: number) { applyFrame(150); renderSync(); const b = app.renderer.events.rootBoundary; b.rootTarget = app.stage; const t = b.hitTest(x, y); return t?.label ?? null; },
   hitLayerCentre(id: string) { applyFrame(150); renderSync(); const bb = nodes.get(id)!.getBounds(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; const b = app.renderer.events.rootBoundary; b.rootTarget = app.stage; return { at: [Math.round(x), Math.round(y)], hit: b.hitTest(x, y)?.label ?? null }; },
+  /** TE-14: RGBA (top row first) of frame n at 1920x1080, read from the canvas or through extract; base64 for transport. */
+  async frameRGBA(n: number, method: "canvas" | "extract") {
+    applyFrame(n); renderSync();
+    let px: Uint8Array;
+    if (method === "canvas") {
+      const g = gl(), w = app.canvas.width, h = app.canvas.height, raw = new Uint8Array(w * h * 4);
+      g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, raw); // default framebuffer, bottom row first
+      px = new Uint8Array(raw.length); const row = w * 4;
+      for (let y = 0; y < h; y++) px.set(raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+    } else {
+      px = new Uint8Array(app.renderer.extract.pixels({ target: app.stage, frame: new Rectangle(0, 0, 1920, 1080) }).pixels.buffer);
+    }
+    const url: string = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result as string); fr.readAsDataURL(new Blob([px as BlobPart])); });
+    return { w: 1920, h: 1080, b64: url.slice(url.indexOf(",") + 1) };
+  },
   resize(w: number, h: number) { app.renderer.resize(w, h); world.scale.set(w / 1920); renderSync(); const r = [app.canvas.width, app.canvas.height]; app.renderer.resize(1920, 1080); renderSync(); return r; },
   async contextLoss() {
     const before = pixelsAt(150); const beforePng = app.renderer.extract.canvas(app.stage).toDataURL!("image/png");

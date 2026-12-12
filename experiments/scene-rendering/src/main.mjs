@@ -27,7 +27,15 @@ app.whenReady().then(() => {
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  win.loadURL("app://app/index.html");
-  globalThis.__poc = { win };
+  win.loadURL("app://app/index.html?role=preview");
+  // TE-14: a hidden export window running the same bundle (EXPORT_ENGINE §3), only when asked for.
+  let exportWin = null;
+  if (process.env.POC_EXPORT_WINDOW === "1") {
+    exportWin = new BrowserWindow({ width: 1100, height: 700, show: false,
+      webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false } });
+    exportWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    exportWin.loadURL("app://app/index.html?role=export");
+  }
+  globalThis.__poc = { win, exportWin };
 });
 app.on("window-all-closed", () => app.quit());

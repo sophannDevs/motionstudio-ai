@@ -44,10 +44,10 @@ The packages, runtimes, binaries and models the proof of concept and the MVP wou
 
 | Package | T-ID | Purpose | Candidate version | Licence | Needed by | Status | Approved | Pinned |
 |---|---|---|---|---|---|---|---|---|
-| FastAPI | T-08 | Loopback HTTP transport, compared with stdio | 0.167.0 | MIT | TE-06 | Not approved | — | — |
-| ONNX Runtime (CPU; CUDA on the recommended tier) | T-22 | Inference for background removal | 1.32.0 | MIT | TE-06 | Not approved | — | — |
-| voxcpm | T-11 | VoxCPM2 voice engine | 2.0.3 | Apache-2.0 | TE-05 | Not approved | — | — |
-| piper-tts | T-25 | English voice on the minimum tier | 1.9.0 | **GPL-3.0-or-later**; evaluation only until PQ-18 is answered | TE-05 | Not approved | — | — |
+| FastAPI | T-08 | Loopback HTTP transport, compared with stdio | 0.167.0 | MIT | TE-06 | Approved 2026-12-12 (Wave 3); not yet installed | — | — |
+| ONNX Runtime (CPU; CUDA on the recommended tier) | T-22 | Inference for background removal | 1.32.0 | MIT | TE-06 | Approved 2026-12-12 (Wave 3); not yet installed | — | — |
+| voxcpm | T-11 | VoxCPM2 voice engine | 2.0.3 | Apache-2.0 | TE-05 | Approved 2026-12-12 (Wave 3); not yet installed; its dependency tree is shown to the owner before install | — | — |
+| piper-tts | T-25 | English voice on the minimum tier | 1.9.0 | **GPL-3.0-or-later**; evaluation only until PQ-18 is answered | TE-05 | Approved 2026-12-12 (Wave 3); not yet installed; evaluation only | — | — |
 | A packager (PyInstaller, python-build-standalone or uv) | — | Shipping a sidecar | Not researched | PyInstaller GPL-2.0-or-later with an exception; python-build-standalone MPL-2.0; uv MIT or Apache-2.0 | TE-06 | Not approved; chosen in TE-06 | — | — |
 
 ## 4. Runtimes, binaries and models (B-02)
@@ -56,16 +56,16 @@ Downloads, some of them large. Sizes are as TECH_STACK records them.
 
 | Item | T-ID | Purpose | Candidate version | Licence | Size noted | Needed by | Status |
 |---|---|---|---|---|---|---|---|
-| Python | T-07 | Sidecar runtime | 3.13 or 3.14 (3.15.3 is current); VoxCPM2 needs a version below 3.13 | PSF-2.0 | Embeddable package 13.1 MB | TE-05, TE-06 | Not approved |
+| Python | T-07 | Sidecar runtime | 3.13 or 3.14 (3.15.3 is current); VoxCPM2 needs a version below 3.13 | PSF-2.0 | Embeddable package 13.1 MB | TE-05, TE-06 | Approved 2026-12-12 (Wave 3); not yet installed: 3.12 for VoxCPM2 and 3.13 for sidecars, through `uv` (python-build-standalone, MPL-2.0), in ignored virtual environments; this Mac already has Homebrew Python 3.15.2 |
 | FFmpeg, LGPL shared build | T-12 | Encoding and probing | 9.1 (BtbN lgpl-shared, which is LGPL v3; or a self-built LGPL 2.1) | LGPL; v3 obligations need legal review (PQ-16) | Zip 79.0 MiB | TE-07, TE-10, TE-11, TE-12 | Approved 2026-12-12 (Wave 2), not downloaded: BtbN publishes Linux and Windows builds only, none for macOS (https://github.com/BtbN/FFmpeg-Builds/releases, accessed 2026-12-12), so a licence-compatible encode on this Mac is BLOCKED |
 | FFmpeg, GPL build | T-12 | Reference comparison in TE-07 only; never shipped | 9.1 | GPL | Not recorded | TE-07 | Not approved |
-| Ollama | T-09 | Local LLM runtime | 0.40.21 | MIT | Installer 2.03 GB; zip 1.74 GB | TE-04 | Not approved; distribution is PQ-17 |
+| Ollama | T-09 | Local LLM runtime | 0.40.21 | MIT | Installer 2.03 GB; zip 1.74 GB | TE-04 | Approved 2026-12-12 (Wave 3); installed 2026-12-12 through Homebrew (not set to start at login); Homebrew formula `ollama` 0.40.21, MIT (checked with `brew info`, 2026-12-12); distribution is PQ-17 |
 | llama.cpp | T-23 | Alternative LLM runtime | b13171 | MIT | Not recorded | TE-04 (if Ollama fails) | Not approved |
-| Qwen3.5 4B (2B and 9B variants) | T-10 | AI Director model | Feb 2026 release | Apache-2.0 | 4B about 3.3–4.0 GB; 9B about 6.6–7.6 GB | TE-04 | Not approved |
+| Qwen3.5 4B (2B and 9B variants) | T-10 | AI Director model | Feb 2026 release | Apache-2.0 | 4B about 3.3–4.0 GB; 9B about 6.6–7.6 GB | TE-04 | 4B approved 2026-12-12 (Wave 3) and pulled 2026-12-12 as `qwen3.5:4b-q4_K_M` (ID `d8b0f5e9760c`; `ollama show --license` gives Apache License 2.0), 3.3 GB (https://ollama.com/library/qwen3.5/tags, accessed 2026-12-12); licence apache-2.0 on the model card (https://huggingface.co/Qwen/Qwen3.5-4B, accessed 2026-12-12); 2B and 9B not approved |
 | Gemma 4 E4B; Phi-4-mini | — | Models compared with Qwen3.5 in TE-04 | Not researched | Apache-2.0; MIT | Not recorded | TE-04 | Not approved |
-| U²-Net (u2netp), IS-Net, BiRefNet (and lite) | T-24 | Background removal | — | Code Apache-2.0 or MIT; **weights partly NV** | U²-Net 176 MB; u2netp 4.7 MB | TE-06 | Not approved; weights licences checked first |
-| VoxCPM2 weights | T-11 | Voice, recommended tier | 2B parameters | Apache-2.0 | About 4.96 GB | TE-05 | Not approved |
-| Piper voices (commercially cleared English only) | T-25 | Voice, minimum tier | Not chosen | Per voice; `lessac`, `ryan`, `hfc_*` and `kss` are excluded | Not recorded | TE-05 | Not approved |
+| U²-Net (u2netp), IS-Net, BiRefNet (and lite) | T-24 | Background removal | — | Code Apache-2.0 or MIT; **weights partly NV** | U²-Net 176 MB; u2netp 4.7 MB | TE-06 | U²-Net and u2netp approved 2026-12-12 (Wave 3), downloaded only after their weights licences are checked; IS-Net and BiRefNet not approved |
+| VoxCPM2 weights | T-11 | Voice, recommended tier | 2B parameters | Apache-2.0 | About 4.96 GB | TE-05 | Approved 2026-12-12 (Wave 3); not yet installed |
+| Piper voices (commercially cleared English only) | T-25 | Voice, minimum tier | Not chosen | Per voice; `lessac`, `ryan`, `hfc_*` and `kss` are excluded | Not recorded | TE-05 | One commercially cleared English voice approved 2026-12-12 (Wave 3); not yet chosen |
 | MeloTTS Korean | — | Korean voice candidate, minimum tier | Not researched | MIT; training-data licence NV | Not recorded | TE-05 | Not approved |
 | Rhubarb Lip Sync | T-26 | Lip-sync cues | 1.14.0 | MIT, with bundled notices | Windows zip 87.4 MB | TE-13 | Not approved |
 | OpenVINO execution provider | — | Intel GPU inference, experiment only | Not researched | Not researched | 75.8 MB | TE-06 (optional) | Not approved |
@@ -86,3 +86,5 @@ These need no install, or are already decided elsewhere:
 | 2026-12-11 | Written in Phase 5, Stage G: Node and Python packages, runtimes, binaries and models, each with its candidate version from TECH_STACK, licence, the experiment that needs it, and approval status |
 | 2026-12-12 | Phase 7, Wave 1: the owner approved Electron, Vite (as peer of electron-vite and Vitest), electron-vite, React (with react-dom), TypeScript, Zustand, Immer, zod, Vitest and Playwright, plus @types/react 19.3.3 and @types/node 26.6.12 (type definitions, not licence-checked); installed in the git-ignored `experiments/` workspace at the versions listed. Nothing else is approved |
 | 2026-12-12 | Phase 7, Wave 2: the owner approved PixiJS 8.23.0, the three @fontsource font packages and the BtbN LGPL FFmpeg 9.1 build. PixiJS and the fonts are installed in the ignored experiments workspace; the FFmpeg build was not downloaded because BtbN has no macOS build |
+| 2026-12-12 | Phase 7, Wave 3: the owner approved the required set: Ollama, Qwen3.5 4B, Python 3.12 and 3.13 through uv, voxcpm and the VoxCPM2 weights, piper-tts with one cleared English voice (evaluation only), FastAPI, ONNX Runtime (CPU), and the U²-Net and u2netp weights after a licence check. Optional models (Qwen3.5 2B and 9B, Gemma 4 E4B, Phi-4-mini, MeloTTS Korean, IS-Net, BiRefNet), llama.cpp and the packager are not approved |
+| 2026-12-12 | Ollama 0.40.21 and `qwen3.5:4b-q4_K_M` installed for TE-04 |

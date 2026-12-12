@@ -36,7 +36,7 @@ One task per experiment. Scope and pass criteria are in [POC_PLAN.md](POC_PLAN.m
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-010 | Run TE-01: logic port and time base | 7 | TR-01, TR-09; AA-01 | DEV-001, DEV-005, DEV-006 | POC_PLAN §4.1 answered; status PASS, PARTIAL_PASS or FAIL with evidence | M | In progress: TE-01 IN_PROGRESS, parts 1–2 PARTIAL_PASS (scenario rescope open, DEV-035) |
+| DEV-010 | Run TE-01: logic port and time base | 7 | TR-01, TR-09; AA-01 | DEV-001, DEV-005, DEV-006 | POC_PLAN §4.1 answered; status PASS, PARTIAL_PASS or FAIL with evidence | M | In progress: TE-01 IN_PROGRESS, parts 1–2 PARTIAL_PASS (scenario rescope settled by the owner, DEV-035) |
 | DEV-011 | Run TE-02: state store and undo | 7 | TR-02, TR-09; AA-02, AA-03 | DEV-001, DEV-005 | POC_PLAN §4.2 answered with evidence | M | In progress: TE-02 PARTIAL_PASS with evidence; awaiting owner sign-off |
 | DEV-012 | Run TE-03: stage renderer | 7 | TR-03, TR-12; AA-04 | DEV-001, DEV-002, DEV-003, DEV-005 | POC_PLAN §4.3 answered on both tiers | L | macOS part done (PARTIAL_PASS); tiers Blocked (B-05, B-06) |
 | DEV-013 | Run TE-04: local LLM plans | 7 | TR-04; AA-10, AA-12 | DEV-003, DEV-004, DEV-007 | POC_PLAN §4.4 answered on both tiers; AI gate decided | L | Blocked (B-05, B-06): TE-04 FAIL on macOS; AI gate decided (AI-01, AI-02 Deferred, 2026-12-12) |
@@ -62,7 +62,7 @@ One task per experiment. Scope and pass criteria are in [POC_PLAN.md](POC_PLAN.m
 | DEV-032 | Cut-out part animation check: part and swap keys through the evaluator and PixiJS, preview equals export | 8–9 (before MS-04 character work) | CHAR-02, CHAR-03; DEC-034; ARCHITECTURE §16.3 | — | Two characters with at least 5 parts each animate about their pivots; a parent rotation turns its children; preview and export frames identical; results in `experiments/` | M | Not started |
 | DEV-033 | Obtain or build an LGPL FFmpeg for each MVP platform, and get the legal review | 8–9 (before release) | PF-10, PQ-16, DEC-029 | — | An LGPL build encodes every Must preset with the platform encoder on macOS (and Windows with B-05); the legal review is recorded | Owner + M | Not started |
 | DEV-034 | Name the macOS minimum hardware, decide on an Apple developer account, and settle macOS shortcuts and the macOS scenario run | 8 | DEC-032, SR-48; SYS-03, REQ-04 (Ctrl versus Cmd); MVP_SCOPE §4 ("both tiers" and Ctrl shortcuts in steps 8 to 10) | — | The decisions recorded in MVP_SCOPE and DEC-032 | Owner | Not started |
-| DEV-035 | Confirm the open Phase 7 numbers and rules, and the inputs M0–M1 need | 8 | TE-02 and TE-11 thresholds; TE-01 scenario rescope; activity rule (ANIMATION_ENGINE §12); project folder suffix and recovery location (PROJECT_SCHEMA §14); package manager (DEC-037) | — | Each is decided and recorded in its experiment README and PERFORMANCE | Owner | Not started |
+| DEV-035 | Confirm the open Phase 7 numbers and rules, and the inputs M0–M1 need | 8 | TE-02 and TE-11 thresholds; TE-01 scenario rescope; activity rule (ANIMATION_ENGINE §12); project folder suffix and recovery location (PROJECT_SCHEMA §14); package manager (DEC-037) | — | Each is decided and recorded in its experiment README and PERFORMANCE | Owner | Done: owner decided 2026-12-12 (pnpm; `.msproj`; recovery in app data; TE-02 and TE-11 thresholds confirmed; clip-span activity rule; TE-01 rescoped) |
 
 ## 5. MS-01 and MS-02 in detail
 
@@ -147,3 +147,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-11 | Stage J: DEV-008 status updated |
 | 2026-12-12 | Phase 8: statuses of DEV-010 to DEV-025, DEV-030, DEV-031, DEV-120 to DEV-140 updated; DEV-032 to DEV-035 added; DEV-040, DEV-100, DEV-130, DEV-150 revised (macOS, AI Director deferred); §7.1 critical path recomputed by script; no task marked Done (statuses corrected after the Phase 8 review) |
 | 2026-12-12 | Phase 8 architect review: DEV-035 covers the M0–M1 owner inputs |
+| 2026-12-12 | DEV-035 Done: owner decisions recorded |

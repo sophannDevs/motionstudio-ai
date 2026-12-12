@@ -60,3 +60,4 @@ Not an experiment ID. One document goes through every step: create, import, comm
 | 2026-12-12 | Added the Stage G integrated demonstration (11 of 11 checks met; overall PARTIAL_PASS); commit note updated |
 | 2026-12-12 | Stage H review: commit note brought up to date; TE-10 evidence names its two results files |
 | 2026-12-12 | Stage I: related documents linked |
+| 2026-12-12 | Owner decisions (DEV-035): TE-02 and TE-11 thresholds confirmed; TE-01 rescoped to the 6 ported scenarios; clip-span activity rule confirmed. Row text above is unchanged |

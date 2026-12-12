@@ -2,7 +2,7 @@
 
 The final report of Phase 8, Architecture Finalization. It says whether the project is ready for **Phase 9, MVP Production Development**. It does not say that anything is implemented or ready for release. Each section links to its detail instead of repeating it.
 
-- **Status:** Baseline approved by the owner, 2026-12-12. **Classification: READY WITH CONDITIONS** (§1). Decisions stay PROPOSED; DEV-035 is still open.
+- **Status:** Baseline approved by the owner, 2026-12-12. **Classification: READY WITH CONDITIONS** (§1). Decisions stay PROPOSED. DEV-035 settled by the owner the same day.
 - **Responsible role:** Lead orchestrator · **Approver:** project owner · **Date:** 2026-12-12
 - **Readers:** the owner, deciding whether to approve the architecture baseline and start Phase 9, and whoever writes the Phase 9 milestone prompts.
 - **Branch:** `docs/architecture-finalization`, from `b3939cb` (Phase 7 Stage I). Committed in `9f0aee4`, `3c0c568` and `af3ce2e`; not yet merged.
@@ -20,7 +20,7 @@ The final report of Phase 8, Architecture Finalization. It says whether the proj
 - **Every decision stays PROPOSED,** by owner decision 10. "Approval" here means approving the baseline and the owner's positions, not ACCEPTED status.
 
 **Conditions:**
-1. **Before M0 starts:** the owner settles DEV-035, the inputs M0 and M1 need:
+1. **Met 2026-12-12** (pnpm, `.msproj`, app-data recovery, thresholds confirmed, clip-span rule, TE-01 rescoped). **Before M0 starts:** the owner settles DEV-035, the inputs M0 and M1 need:
    - the package manager;
    - the project folder suffix;
    - the recovery location;
@@ -72,7 +72,7 @@ The final report of Phase 8, Architecture Finalization. It says whether the proj
 |---|---|---|
 | DEC-001 to DEC-031 | PROPOSED, with Phase 7 and Phase 8 notes | Tier validation; owner approval |
 | DEC-032 to DEC-038 (new) | PROPOSED | As listed in each entry ([DECISION_LOG.md](08-decisions/DECISION_LOG.md)) |
-| DEC-037, package manager | Open | Owner (DEV-035) |
+| DEC-037, package manager | pnpm (owner, 2026-12-12) | Owner (DEV-035) |
 
 ## 7. Final MVP scope
 
@@ -332,3 +332,4 @@ Replace the "Current stage" bullets for Phase 7 and Next:
 |---|---|
 | 2026-12-12 | Created at the end of Phase 8 |
 | 2026-12-12 | Recorded the owner's approval of the baseline (condition 4); decisions stay PROPOSED |
+| 2026-12-12 | Condition 1 met: DEV-035 settled by the owner |

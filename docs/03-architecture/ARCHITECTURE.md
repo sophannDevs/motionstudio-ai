@@ -630,7 +630,7 @@ sequenceDiagram
 flowchart LR
   doc[Frozen document] --> ev["evaluate(doc, tick)"]
   t[tick] --> ev
-  ev --> act[Active layers<br/>clip span s ≤ t < s + d<br/>rule pending owner, DEV-035]
+  ev --> act[Active layers<br/>clip span s ≤ t < s + d<br/>rule confirmed by owner, DEV-035]
   act --> keys[Key tracks → values<br/>ease, hold, part and swap paths]
   keys --> tree[Layer tree and part hierarchy<br/>parent transforms × pivots]
   tree --> cam[Camera transform]
@@ -731,3 +731,4 @@ The full set: diagrams 1 to 10 in §3 to §9, diagram 11 in §15, diagrams 12 to
 | 2026-12-11 | Stage J: §12 lists the architecture decisions with the log's titles (the DEC-002 and DEC-003 row was wrong); DEC-030 added to ARC-01; the decision-log line citations in C-02 and C-07 updated to `:151` and `:153` |
 | 2026-12-12 | Phase 8: §15 production repository structure and dependency rules (DEC-037); §16 readiness by area, MVP build list, follow-up experiment, command layer, diagrams 11 to 17, AA results, macOS |
 | 2026-12-12 | Phase 8 architect review: import layers made scriptable; Immer allowed in shared/commands; ARC-26 and ARC-33 placed; export readiness split; activity rule marked pending; grouped-command semantics; child_process rule |
+| 2026-12-12 | Activity rule confirmed by the owner (DEV-035) |

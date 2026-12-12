@@ -86,7 +86,7 @@ These readings set no target and pass no tier. They show where each measure stan
 | PERF-05 | A 60 s 1080p export through the export window took 13.1 s with VideoToolbox (TE-11); the 15 s Stage G demo took 3.6 s | TESTED on macOS; GPL development build |
 | PERF-06 | Estimate accuracy not measured | NOT_RUN |
 | PERF-07 | Clicks 0 ms from flashes (TE-11); Stage G audio lag 0 ms | TESTED in the file; acoustic offset NOT_RUN |
-| PERF-08 | Edit and undo p95 0.07 ms at 10x (TE-02), against proposed, owner-unconfirmed thresholds | TESTED; target not agreed |
+| PERF-08 | Edit and undo p95 0.07 ms at 10x (TE-02), against the thresholds the owner confirmed on 2026-12-12 (DEV-035) | TESTED; target agreed |
 | PERF-09 | 1 MB project: save 10.7 ms, open 28.4 ms (median); 10.9 MB opened in 415.9 ms (TE-10) | TESTED on macOS |
 | PERF-10 | 50 of 50 forced kills recovered (TE-10); renderer crash not tested | Partly TESTED |
 | PERF-11 | Launch to ready 333 ms median, test app without screens (TE-08) | TESTED on macOS; no Home screen |
@@ -104,7 +104,7 @@ Targets in §4 stay as written; no tier value can be set without B-05 and B-06 (
 |---|---|---|
 | PERF-01, PERF-03, PERF-07, PERF-10 | Apply | The §4 recommended-tier value (no dropped frames; under 50 ms; ±1 frame; one autosave interval). These are hardware-independent pass marks and are checked on every MVP platform, macOS included |
 | PERF-02, PERF-04, PERF-05, PERF-06, PERF-09, PERF-11, PERF-16 | Apply | **Recorded** on macOS; tier pass marks after TE-12 (PQ-15). Phase 7 readings in §7 are the baseline a regression is measured from |
-| PERF-08 | Apply | Proposed 16 ms edit, 16 ms undo, 100 ms save work (TE-02 THRESHOLDS) until the owner confirms them |
+| PERF-08 | Apply | 16 ms edit p95, 16 ms undo p95, 100 ms median save work (TE-02 THRESHOLDS), confirmed by the owner on 2026-12-12 (DEV-035) |
 | PERF-12 to PERF-15 | **Not in the MVP** (features Deferred or gated) | None; they return with their feature |
 
 **Hardware profiles.**
@@ -125,3 +125,4 @@ Targets in §4 stay as written; no tier value can be set without B-05 and B-06 (
 | 2026-12-11 | Written in Phase 5, Stage H: definitions, workloads WL-01 to WL-05, PERF-01 to PERF-16 with sources, measurement rules and open questions. No new numeric target was introduced |
 | 2026-12-12 | §7 added in Phase 7, Stage I: macOS readings per PERF ID; no target changed |
 | 2026-12-12 | Phase 8: §8 added (MVP status of each PERF row, hardware profiles, degradation) |
+| 2026-12-12 | PERF-08 thresholds confirmed by the owner (DEV-035) |

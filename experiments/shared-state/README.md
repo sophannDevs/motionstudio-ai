@@ -12,7 +12,7 @@ Experimental code. Not production code.
 
 Numbers below are from the serial re-run (test files one at a time; see `vitest.config.ts`), which wrote `results/te-02-2026-12-12.json`. The first run, with files in parallel, gave edit p95 0.118 ms and undo p95 0.117 ms.
 
-**Against the thresholds in THRESHOLDS.md (proposed by the PoC runner, NOT yet confirmed by the owner):**
+**Against the thresholds in THRESHOLDS.md (proposed by the PoC runner; confirmed by the owner on 2026-12-12, DEV-035):**
 
 | Measure | Result | Threshold | Met |
 |---|---|---|---|
@@ -33,6 +33,6 @@ Numbers below are from the serial re-run (test files one at a time; see `vitest.
 - No React binding or rendered screens: "views" are selector functions on the vanilla store, so re-render cost is not measured. The six panels are not real UI.
 - Fixture is synthetic and generated, not the prototype's data. Job reports are interleaved synchronously, not concurrent.
 - Not run: parsing and validating in a worker (AA-03), patch-based saves, memory of decoded audio on the minimum tier, undo of "approve a voice take", the 19 prototype scenarios (TE-01), the minimum tier (B-05). One machine, one process, 500 repetitions.
-- Thresholds are the runner's proposal; PERF-08 stays open until the owner agrees the numbers.
+- Thresholds were the runner's proposal; the owner confirmed them on 2026-12-12 (DEV-035), so PERF-08's target is agreed. The status stays PARTIAL_PASS: nothing ran on B-05 or B-06.
 
 **Status: PARTIAL_PASS.** Recommended decision input for DEC-002 and DEC-014: the store and patch undo meet the proposed numbers on this machine with large margin; DEC-014 is not decided by performance.

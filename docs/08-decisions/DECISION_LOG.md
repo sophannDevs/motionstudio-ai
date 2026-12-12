@@ -1360,6 +1360,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Owner note (2026-12-12, DEV-035).** The open package-manager question is settled: **pnpm**. Status unchanged: PROPOSED.
 
+**M0 note (2026-12-12).** Validation item 1 now has evidence. M0 created `app/` with the four source folders, and `app/scripts/check-imports.mjs` fails on forbidden imports; its negative fixtures are in `app/test/unit/imports.test.ts` (TESTED, macOS). A separate type check of `src/shared` with no DOM or Node types guards the "no host globals" rule. `app/` is a standalone pnpm project with its own lockfile. Item 2 (owner approval) is open. Status unchanged: PROPOSED.
+
 ## DEC-038 · Experiment code is reference, not production
 
 **Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-007, DEC-037; [EXPERIMENT_REUSE_PLAN.md](../05-development/EXPERIMENT_REUSE_PLAN.md)
@@ -1393,3 +1395,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | Phase 8 architect review: dated note on DEC-013; DEC-033 validation milestone corrected; DEC-037 package-manager question |
 | 2026-12-12 | DEC-032 context: the owner confirmed macOS is added, not swapped |
 | 2026-12-12 | Owner notes on DEC-001, DEC-017 and DEC-037 (DEV-035: pnpm, app-data recovery, `.msproj`) |
+| 2026-12-12 | M0 (Phase 9): dated note on DEC-037 (validation item 1 evidence) |

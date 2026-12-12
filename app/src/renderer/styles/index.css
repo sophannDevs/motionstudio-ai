@@ -1,0 +1,122 @@
+/*
+ * The production theme module (DESIGN_SYSTEM.md §1, §2.2, §9).
+ * Colours come only from the tokens file, imported unchanged; nothing here retypes a colour value.
+ * Type, spacing, radius, elevation and z-index come from the design-system prose (DS:145-207).
+ */
+@import "tailwindcss";
+@import "../../../../design/assets/tokens/tokens.css";
+
+/* Remove Tailwind's default palette so only token colours can be used (REQ-12 AC1). */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --spacing: 1px;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+}
+
+@theme inline {
+  --color-app: var(--ms-bg-app);
+  --color-panel: var(--ms-bg-panel);
+  --color-card: var(--ms-bg-card);
+  --color-raised: var(--ms-bg-raised);
+  --color-selected: var(--ms-bg-selected);
+  --color-line-subtle: var(--ms-line-subtle);
+  --color-line: var(--ms-line-default);
+  --color-line-strong: var(--ms-line-strong);
+  --color-fg: var(--ms-text-primary);
+  --color-fg-2: var(--ms-text-secondary);
+  --color-fg-3: var(--ms-text-tertiary);
+  --color-fg-muted: var(--ms-text-muted);
+  --color-accent: var(--ms-accent-primary);
+  --color-accent-ui: var(--ms-accent-ui);
+  --color-accent-text: var(--ms-accent-text);
+  --color-teal: var(--ms-accent-teal);
+  --color-success: var(--ms-status-success);
+  --color-success-text: var(--ms-status-success-text);
+  --color-warning: var(--ms-status-warning);
+  --color-warning-text: var(--ms-status-warning-text);
+  --color-error: var(--ms-status-error);
+  --color-error-text: var(--ms-status-error-text);
+  --color-white: var(--ms-text-primary);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Inter first, then the bundled Khmer and Korean faces as fallbacks on every screen (REQ-12 AC1, SYS-06). */
+  --font-sans: "Inter", "Noto Sans Khmer", "Noto Sans KR", system-ui, sans-serif;
+
+  /* Type scale DS:145-153: size / line height. */
+  --text-display: 24px;
+  --text-display--line-height: 32px;
+  --text-h1: 18px;
+  --text-h1--line-height: 26px;
+  --text-h2: 15px;
+  --text-h2--line-height: 22px;
+  --text-body: 13px;
+  --text-body--line-height: 19px;
+  --text-label: 11.5px;
+  --text-label--line-height: 16px;
+  --text-ctl-sm: 12px;
+  --text-ctl-md: 12.5px;
+
+  /* Radius DS:194-204. */
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-full: 9999px;
+
+  /* Elevation DS:194-204. */
+  --shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* Z-index DS:207. */
+:root {
+  --z-menu: 30;
+  --z-drawer: 55;
+  --z-dialog: 60;
+  --z-palette: 65;
+  --z-toast: 70;
+  --disabled-opacity: 0.45; /* DS:267 */
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ms-bg-app);
+  color: var(--ms-text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 19px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Focus ring: 2 px accent text colour (DS:403). */
+:focus-visible {
+  outline: 2px solid var(--ms-accent-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dialog backdrop: the app background, not a new colour. */
+dialog::backdrop {
+  background: var(--ms-bg-app);
+  opacity: 0.7;
+}

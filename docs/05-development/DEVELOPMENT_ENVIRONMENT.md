@@ -173,6 +173,25 @@ Run by the assistant from [HARNESS_RUNBOOK.md](harness/HARNESS_RUNBOOK.md) §6. 
 
 The Phase 6 failures above came from a session whose root was not the repository; they did not recur here.
 
+## 10. The production app (M0, 2026-12-12)
+
+The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own lockfile, separate from `experiments/`. Tested on macOS with Node 24.13.1 and pnpm 12.23.0. Windows is not tested (B-05).
+
+| Task | Command (from `app/`) | What it does |
+|---|---|---|
+| Install | `pnpm install` | Installs the pinned packages. `pnpm-workspace.yaml` allows the build scripts of `electron` (downloads the Electron 45.7.0 binary) and `esbuild` |
+| Start (development) | `pnpm dev` | electron-vite starts the Vite server on a loopback port and launches Electron with hot reload. Logs go to the app data folder, in `logs/main.log` |
+| Type check | `pnpm typecheck` | Four checks: `src/shared` with no host globals, then main and preload, renderer, and e2e |
+| Import rules | `pnpm lint:imports` | `scripts/check-imports.mjs`: the ARCHITECTURE §15 dependency rules |
+| Unit and component tests | `pnpm test` | Vitest: the `unit` (Node) and `dom` (jsdom) projects |
+| All checks | `pnpm check` | Type check, import rules and tests in one command (DEV-040) |
+| Production build | `pnpm build` | Writes `out/main`, `out/preload` and `out/renderer` |
+| Desktop tests | `pnpm build && pnpm test:e2e` | Playwright launches the built app from `app/` in a throwaway user-data folder. Screenshots go to `test-results/screens/` |
+
+- Vite prints a warning about loading `vitest.config.mts` as CommonJS; set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to hide it. The warning is cosmetic.
+- No linter or formatter yet (owner decision, M0 plan); `tsc` and the import-rule script are the static checks.
+- Packaging (electron-builder) is not set up.
+
 ## Change history
 
 | Date | Change |
@@ -180,3 +199,4 @@ The Phase 6 failures above came from a session whose root was not the repository
 | 2026-12-11 | Created in Phase 4 (AI development environment setup) |
 | 2026-12-12 | Phase 6: §9 added, the second machine and the failed live checks |
 | 2026-12-12 | §9: live checklist result recorded (items 1, 3, 4, 5, 6 pass; item 2 not verified) |
+| 2026-12-12 | M0 (Phase 9): §10 added with the app's real commands |

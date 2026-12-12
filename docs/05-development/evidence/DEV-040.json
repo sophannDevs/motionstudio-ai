@@ -1,0 +1,151 @@
+{
+  "task": "DEV-040",
+  "requirements": [
+    "DEC-001",
+    "DEC-037"
+  ],
+  "date": "2026-12-12",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "95af635",
+    "branch": "feat/req-12-production-foundation",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 114 files, 1508 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 87 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm typecheck (app/)",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "pnpm lint:imports (app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 40 files checked, 0 problems"
+    },
+    {
+      "cmd": "pnpm build (app/)",
+      "exit_code": 0,
+      "summary": "\u2713 built in 14ms; \u2713 built in 5ms; \u2713 built in 254ms"
+    },
+    {
+      "cmd": "pnpm test (app/)",
+      "exit_code": 0,
+      "summary": "Test Files  9 passed (9); Tests  109 passed (109)"
+    },
+    {
+      "cmd": "pnpm test:e2e (app/, launches Electron 45.7.0 on macOS)",
+      "exit_code": 0,
+      "summary": "Test Files  2 passed (2); Tests  20 passed (20)"
+    },
+    {
+      "cmd": "pnpm audit (app/)",
+      "exit_code": 0,
+      "summary": "No known vulnerabilities found"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "note": "No formatter or linter: owner decision in the approved M0 plan (item 6); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        11,
+        12,
+        13
+      ],
+      "note": "macOS only; Windows launch BLOCKED by B-05 and recorded as a condition."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "system-architect agent, 2026-12-12 (re-review of the fixes)",
+        "summary": "Verdict: architecture compliance PASS, no violation found, conditional on the owner items in M0_PRODUCTION_FOUNDATION_REPORT \u00a731; DEC-037 and DEC-038 stay PROPOSED. F1 to F3 verified fixed by code reading (the agent ran no checks). Leftovers, PROPOSED and not violations: no drop-count line in the log rate limit; control characters vs the 4096-byte cap (since fixed in the renderer, with a test); F4 to F6 follow-ups."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

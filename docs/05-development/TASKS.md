@@ -57,7 +57,7 @@ One task per experiment. Scope and pass criteria are in [POC_PLAN.md](POC_PLAN.m
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-030 | Settle the PROPOSED decisions from the results | 8 | DEC-001 onward | DEV-025 | Each decision the experiments informed is accepted, replaced or rejected, with the owner's approval | M | In progress (Phase 8). Owner decision 2026-12-12: entries stay PROPOSED until tier validation; positions recorded |
+| DEV-030 | Settle the PROPOSED decisions from the results | 8 | DEC-001 onward | DEV-025 | Each decision the experiments informed is accepted, replaced or rejected, with the owner's approval | M | In progress (Phase 8). Owner decision 2026-12-12: entries stay PROPOSED until tier validation; positions recorded. Waived as a dependency of DEV-040 for M0 by the owner, 2026-12-12 |
 | DEV-031 | Set per-tier performance targets | 8 | PQ-15; PERFORMANCE.md | DEV-025 | Targets from the measurements are written and approved | S | Blocked (B-05, B-06); macOS readings recorded in PERFORMANCE §8 |
 | DEV-032 | Cut-out part animation check: part and swap keys through the evaluator and PixiJS, preview equals export | 8–9 (before MS-04 character work) | CHAR-02, CHAR-03; DEC-034; ARCHITECTURE §16.3 | — | Two characters with at least 5 parts each animate about their pivots; a parent rotation turns its children; preview and export frames identical; results in `experiments/` | M | Not started |
 | DEV-033 | Obtain or build an LGPL FFmpeg for each MVP platform, and get the legal review | 8–9 (before release) | PF-10, PQ-16, DEC-029 | — | An LGPL build encodes every Must preset with the platform encoder on macOS (and Windows with B-05); the legal review is recorded | Owner + M | Not started |
@@ -70,10 +70,10 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-040 | Production scaffold with the security baseline, build, lint and test tooling | MS-02 | SYS-01 (part); DEC-001 | DEV-030 | The empty app launches with the TE-08 settings on macOS, and on Windows once B-05 exists; checks run in one command; the import-rule script (DEC-037) fails on a forbidden import | M | Not started |
-| DEV-041 | Shared contracts: project schema, IPC schemas, results and errors | MS-01 | REQ-10; PROJECT_SCHEMA, IPC_SPEC | DEV-040 | Schemas compile and validate the seed fixture | M | Not started |
-| DEV-042 | IPC pipeline: sender check, strict validation, danger levels, grants | MS-01 | IPC_SPEC §4 to §6 | DEV-041 | The IPC_SPEC §13 tests for the channels in use pass | M | Not started |
-| DEV-043 | Project store with patch-based undo (the part Save needs) | MS-01 | TIME-05 (part) | DEV-041 | Edits produce patches; undo and redo work in tests | M | Not started |
+| DEV-040 | Production scaffold with the security baseline, build, lint and test tooling | MS-02 | SYS-01 (part); DEC-001 | DEV-030 | The empty app launches with the TE-08 settings on macOS, and on Windows once B-05 exists; checks run in one command; the import-rule script (DEC-037) fails on a forbidden import | M | Done (owner approved, 2026-12-12; M0 on macOS). Windows run blocked by B-05. Evidence: M0_PRODUCTION_FOUNDATION_REPORT |
+| DEV-041 | Shared contracts: project schema, IPC schemas, results and errors | MS-01 | REQ-10; PROJECT_SCHEMA, IPC_SPEC | DEV-040 | Schemas compile and validate the seed fixture | M | In progress. M0 part implemented (results, errors, IPC and config contracts); project schema and seed fixture wait for M1 |
+| DEV-042 | IPC pipeline: sender check, strict validation, danger levels, grants | MS-01 | IPC_SPEC §4 to §6 | DEV-041 | The IPC_SPEC §13 tests for the channels in use pass | M | M0 part implemented (router, sender check, strict validation, D0/D1/D3 policy; IPC-01, IPC-04, IPC-60); grants (D2) wait for M1 |
+| DEV-043 | Project store with patch-based undo (the part Save needs) | MS-01 | TIME-05 (part) | DEV-041 | Edits produce patches; undo and redo work in tests | M | Not started; moved to M1 by the owner (M0 plan, 2026-12-12) |
 | DEV-044 | Create and save projects with atomic writes | MS-01 | PROJ-01, PROJ-03 | DEV-042, DEV-043 | PROJ-01 and PROJ-03 criteria pass; the revised save sequence (PROJECT_SCHEMA §15) passes 50 forced kills with 0 corrupt files | M | Not started |
 | DEV-045 | Import images into the project, with the media scheme | MS-01 | ASSET-01 | DEV-044 | ASSET-01 criteria pass for images | M | Not started |
 | DEV-046 | Evaluator and stage renderer for image layers | MS-01 | ANIM-07, ANIM-01 (part) | DEV-043 | The ANIM-07 criteria that need only image layers pass | L | Not started |
@@ -82,7 +82,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on each MVP platform available, with the development FFmpeg build; the shippable LGPL build is DEV-033 and gates release, not this task | L | Not started |
 | DEV-050 | Local-only guarantee and its test | MS-01 | MODEL-04 | DEV-040 | No outbound request during the MS-01 checks | S | Not started |
 | DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started |
-| DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | Not started |
+| DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02 |
 | DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | Not started |
 | DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Not started |
 | DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Not started |
@@ -148,3 +148,5 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-12 | Phase 8: statuses of DEV-010 to DEV-025, DEV-030, DEV-031, DEV-120 to DEV-140 updated; DEV-032 to DEV-035 added; DEV-040, DEV-100, DEV-130, DEV-150 revised (macOS, AI Director deferred); §7.1 critical path recomputed by script; no task marked Done (statuses corrected after the Phase 8 review) |
 | 2026-12-12 | Phase 8 architect review: DEV-035 covers the M0–M1 owner inputs |
 | 2026-12-12 | DEV-035 Done: owner decisions recorded |
+| 2026-12-12 | M0 (Phase 9): DEV-040, DEV-041, DEV-042, DEV-055 statuses (M0 parts implemented, awaiting approval); DEV-043 moved to M1; DEV-030 waiver for M0 noted |
+| 2026-12-12 | M0 approved by the owner: DEV-040 Done; DEV-041 and DEV-055 in progress |

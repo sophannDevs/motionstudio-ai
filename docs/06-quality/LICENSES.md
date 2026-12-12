@@ -69,6 +69,27 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 | PQ-16 | Codec licensing and the LGPL v3 FFmpeg build | Legal review before release | Owner |
 | PQ-18 | Piper's GPL licence as a separate program | Legal review before shipping Piper | Owner |
 
+## 8. Phase 7 verification (Stage H, 2026-12-12)
+
+A technical-researcher review against official sources, accessed 2026-12-12. It is research, not legal advice. **Open source is not taken to mean commercially safe.** The rows above keep their original text; these notes add to them.
+
+| ID | Finding | Source (accessed 2026-12-12) | Status |
+|---|---|---|---|
+| LIC-04 | The LGPL compliance list is confirmed: no `--enable-gpl` or `--enable-nonfree`, dynamic linking, ship the source and configure line, attribution, and no reverse-engineering ban. FFmpeg states that it does not know whether it uses patented algorithms. **Every Phase 7 encode used the Homebrew GPL build, and no LGPL build was tested on macOS** (PF-10) | https://ffmpeg.org/legal.html | VERIFIED (conditions); build NOT TESTED |
+| LIC-07 | Piper's code is GPL-3.0 | https://github.com/OHF-Voice/piper1-gpl | VERIFIED; espeak-ng's licence NOT VERIFIED |
+| LIC-08 | Rhubarb is MIT. Bundled parts are under MIT, BSD and Boost licences, plus one WTFPL part. The macOS binary is x86_64 and unsigned; no checksum is published, so the locally computed SHA-256 is in DEPENDENCIES | https://raw.githubusercontent.com/DanielSWolf/rhubarb-lip-sync/master/LICENSE.md (master branch, not the 1.14.0 zip) | VERIFIED |
+| LIC-09 | Qwen3.5-4B is Apache-2.0, with no extra restriction on the model card | https://huggingface.co/Qwen/Qwen3.5-4B | VERIFIED; training-data provenance not stated |
+| LIC-11 | The VoxCPM2 weights are Apache-2.0, "free for commercial use". The card forbids impersonation, fraud and disinformation, asks that AI output be labelled, and names no training data. **The code licence is not stated on the card** | https://huggingface.co/openbmb/VoxCPM2 | Weights VERIFIED; code licence NOT VERIFIED; usage terms need legal review |
+| LIC-12 | The `en_US-ljspeech-high` card states that the dataset is public domain and sets no restriction; no separate model licence is stated | https://huggingface.co/rhasspy/piper-voices/raw/main/en/en_US/ljspeech/high/MODEL_CARD | VERIFIED (card) |
+| LIC-14 | The U²-Net repository is Apache-2.0, but **no licence is stated for the weights**, and the training data (DUTS) is "all rights reserved" per DEPENDENCIES. The weights used came from the rembg release mirror; that copy's authenticity is NOT VERIFIED (no upstream hash) | https://github.com/xuebinqin/U-2-Net | Evaluation only; **not shippable** |
+
+**Not verified at the source in Phase 7:**
+- the licences of Electron, PixiJS, FastAPI, uvicorn, onnxruntime and Ollama;
+- the 149 transitive packages of voxcpm;
+- the AAC patent position.
+
+**Owner decision:** a legal review before any shipping decision (PQ-16, PQ-18, LIC-11).
+
 ---
 
 ## Change history
@@ -77,3 +98,4 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: LIC-01 to LIC-16 by obligation, release checks and open questions; the missing project licence recorded as LIC-01 |
+| 2026-12-12 | §8 added in Phase 7, Stage I: licence verification from the Stage H review |

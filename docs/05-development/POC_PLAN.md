@@ -40,22 +40,24 @@ This Phase 5 session ran on macOS, and the machine used for earlier work is not 
 
 "Prompt 7" is the Phase 7 brief kept at the repository root. Its experiments A to Q map onto the existing IDs; no new experiment IDs are created for them.
 
+Statuses as of 2026-12-12 (Phase 7 Stage I); evidence and detail in [poc/EXPERIMENT_REGISTRY.md](poc/EXPERIMENT_REGISTRY.md). PARTIAL_PASS is not a pass.
+
 | ID | Experiment | Phase 7 group | Brief's experiments | Machine | Approvals | Status |
 |---|---|---|---|---|---|---|
-| TE-01 | Logic port and time base | 7B, 7D | E, F, N (cut-out part) | Any | B-01 | PLANNED |
-| TE-02 | State store and undo | 7A | B, F | Any; latency also on the minimum tier | B-01 | PLANNED |
-| TE-03 | Stage renderer | 7B | D | Both tiers | B-01, B-05, B-06 | PLANNED |
-| TE-04 | Local LLM plans | 7C | I, J, Q (in part) | Both tiers; CPU on the minimum tier | B-01, B-02, B-05, B-06 | PLANNED |
-| TE-05 | Text to speech | 7C | L | Both tiers | B-01, B-02, raters | PLANNED |
-| TE-06 | Sidecars and background removal | 7C | K, M | Both tiers | B-01, B-02 | PLANNED |
-| TE-07 | FFmpeg encoding | 7B | G | Both tiers, Windows | B-01, B-02, B-05 | PLANNED |
-| TE-08 | Electron baseline and security | 7A | A | Windows for packaging | B-01, B-05 | PLANNED |
-| TE-09 | Hands-on canvas walkthrough | — (assessment) | — | Owner's browser | Owner sign-in | PLANNED |
-| TE-10 | Persistence and media import | 7A | C | Windows (NTFS) | B-01, B-05 | PLANNED |
-| TE-11 | Export transport, audio sync, colour | 7B, 7D | H (transport), P | Both tiers | B-01, B-02 | PLANNED |
-| TE-12 | Minimum-hardware baseline | 7A, 7C | Q, hardware detection | Minimum tier | B-01, B-02, B-05 | PLANNED |
-| TE-13 | Lip sync | 7D | O | Any | B-01, B-02 | PLANNED |
-| TE-14 | Preview and export parity | 7B | H (parity) | Both tiers | B-01 | PLANNED |
+| TE-01 | Logic port and time base | 7B, 7D | E, F, N (cut-out part) | Any | B-01 | IN_PROGRESS; parts 1 and 2 PARTIAL_PASS (registry) |
+| TE-02 | State store and undo | 7A | B, F | Any; latency also on the minimum tier | B-01 | PARTIAL_PASS |
+| TE-03 | Stage renderer | 7B | D | Both tiers | B-01, B-05, B-06 | PARTIAL_PASS (macOS) |
+| TE-04 | Local LLM plans | 7C | I, J, Q (in part) | Both tiers; CPU on the minimum tier | B-01, B-02, B-05, B-06 | FAIL |
+| TE-05 | Text to speech | 7C | L | Both tiers | B-01, B-02, raters | PARTIAL_PASS (technical part) |
+| TE-06 | Sidecars and background removal | 7C | K, M | Both tiers | B-01, B-02 | PARTIAL_PASS (macOS) |
+| TE-07 | FFmpeg encoding | 7B | G | Both tiers, Windows | B-01, B-02, B-05 | PARTIAL_PASS (macOS development part) |
+| TE-08 | Electron baseline and security | 7A | A | Windows for packaging | B-01, B-05 | PARTIAL_PASS |
+| TE-09 | Hands-on canvas walkthrough | — (assessment) | — | Owner's browser | Owner sign-in | BLOCKED (owner sign-in) |
+| TE-10 | Persistence and media import | 7A | C | Windows (NTFS) | B-01, B-05 | PARTIAL_PASS (macOS) |
+| TE-11 | Export transport, audio sync, colour | 7B, 7D | H (transport), P | Both tiers | B-01, B-02 | PARTIAL_PASS (macOS) |
+| TE-12 | Minimum-hardware baseline | 7A, 7C | Q, hardware detection | Minimum tier | B-01, B-02, B-05 | BLOCKED (B-05) |
+| TE-13 | Lip sync | 7D | O | Any | B-01, B-02 | PARTIAL_PASS (technical part); accuracy NOT_RUN |
+| TE-14 | Preview and export parity | 7B | H (parity) | Both tiers | B-01 | PARTIAL_PASS (macOS) |
 
 **Where the brief and the approved scope differ:**
 - **Experiment N** asks for skeletal rigs with bones and joints. The MVP has cut-out characters only; skeletal rigs, IK and auto-rig are Deferred (DD-01, CHAR-08). N is therefore covered by TE-01's cut-out part, and the brief's bone tests are not run.
@@ -301,3 +303,4 @@ These numbers are open. Each is filled in, with the owner's approval and a date,
 | 2026-12-11 | Written in Phase 5, Stage G: rules, prerequisites, the scope of TE-01 to TE-14 gathered from the Phase 5 documents, the mapping of the Phase 7 brief's experiments A to Q, order, demonstration, numbers to agree, branches and evidence |
 | 2026-12-11 | Stage H: the performance-target reference points to the PERF-xx rows |
 | 2026-12-11 | Stage J: "planned" markers removed from the decision references, because DEC-013 to DEC-030 now exist |
+| 2026-12-12 | Phase 7, Stage I: experiment statuses updated from PLANNED to the registry's results; TE-09 and TE-12 BLOCKED |

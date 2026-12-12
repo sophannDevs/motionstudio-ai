@@ -139,6 +139,35 @@ Same columns as §3. "Informs" names assumptions (AA-xx, [ARCHITECTURE.md](ARCHI
 | B-05 | No Windows minimum-tier machine (Intel Core i7-1355U class, integrated graphics, 16 GB RAM) is confirmed for the experiments. This Phase 5 session ran on macOS; the machine used for earlier work is not recorded | TE-07, TE-10 (NTFS rename), TE-12, the Windows packaging part of TE-08, and every minimum-tier measurement | Owner confirms a machine and its exact specification |
 | B-06 | No recommended-tier machine (NVIDIA, 8 GB VRAM) is confirmed | Every recommended-tier measurement, the GPU paths of TE-04 to TE-07, and the end-to-end scenario, which runs on both tiers | Owner confirms a machine, or decides how the recommended tier is validated |
 
+## 8. Phase 7 evidence (Stage I, 2026-12-12)
+
+The original text above is unchanged. These notes record what the proof of concept found for each risk. All of it ran on one macOS M3 Pro, which is neither tier. Evidence: [poc/EXPERIMENT_REGISTRY.md](../05-development/poc/EXPERIMENT_REGISTRY.md); new findings PF-01 to PF-16: [poc/POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md).
+
+| Risk | Phase 7 evidence | Risk now |
+|---|---|---|
+| TR-02 (note) | TE-02: patch store fast at 10x; Stage G ran one document end to end | Reduced on macOS; React screens untested |
+| TR-03 (note) | TE-03, TE-14, Stage G: scrub well under 50 ms; preview and export byte-identical; 40.75 dB or better after encoding | Reduced on macOS; tiers open (B-05, B-06) |
+| TR-04 (note) | TE-04 FAILED (51.4 % valid plans against 95 %). Qwen 4B uses 3.15 GB and VoxCPM2 11.7 GB of GPU allocation on 18 GiB | **Realized for the AI Director**; open on tiers |
+| TR-05 (note) | TE-05: Khmer and Korean audio produced; nobody has listened; cloning and consent untested | Open |
+| TR-06 (note) | TE-06: stdio sidecar supervision passes every check; packaging and Windows untested | Reduced on macOS |
+| TR-07 (note) | Stage H security review: no blocker; eight carry-forward findings (PF-01 to PF-08) | Open, with named fixes |
+| TR-08 (note) | No LGPL macOS build tested (PF-10); every encode used the GPL development build | **Unchanged**; legal review (PQ-16) |
+| TR-12 (note) | TE-03: 0 missing glyphs, Khmer clusters shaped; native review not done | Reduced; review open (D-05) |
+| TR-13 (note) | TE-10: 50 of 50 forced kills recovered; Stage G reopen deep-equal; schema gaps PF-11 | Reduced on macOS; NTFS open |
+| TR-14 (note) | TE-09 BLOCKED (owner sign-in) | Unchanged |
+| TR-18 (note) | Nothing ran on Windows | Unchanged |
+| TR-20 (note) | TE-11: 128.5 fps at 1080p to VideoToolbox with four frames in flight; read-back is the bottleneck | Reduced on macOS; minimum tier open |
+| TR-21 (note) | TE-12 BLOCKED (B-05) | Unchanged |
+| TR-22 (note) | DEV-006 still BLOCKED; Stage G used parent and child layers, not rigging | Unchanged |
+| TR-23 (note) | Not tested | Unchanged |
+
+**New risks from Phase 7, kept as PF findings rather than TR rows:**
+- tick arithmetic by small models (PF-13);
+- the project schema missing camera, pivot, parent and swap fields (PF-11);
+- unlicensed background-removal weights;
+- Piper's GPL licence;
+- Rhubarb's unsigned x86_64 build (PF-09).
+
 ---
 
 ## Change history
@@ -149,3 +178,4 @@ Same columns as §3. "Informs" names assumptions (AA-xx, [ARCHITECTURE.md](ARCHI
 | 2026-12-11 | §6 added in Phase 4: B-04 resolved as public; TR-15 realized with low exposure; TR-19 mitigated |
 | 2026-12-11 | §7 added in Phase 5, Stage G: risks TR-20 to TR-23, experiments TE-11 to TE-14, blockers B-05 and B-06, and notes on TE-04, B-03 and the scope of the original experiments |
 | 2026-12-11 | Phase 5, Stage J: the "planned" marker on DEC-021 and DEC-022 removed; the entries now exist |
+| 2026-12-12 | §8 added in Phase 7, Stage I: evidence per risk from the proof of concept |

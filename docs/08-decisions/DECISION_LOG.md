@@ -61,6 +61,25 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Follow-up for Phase 5.** DEC-008 and DEC-009 have no Consequences section. The system-architect agent found this during its validation run; the template expects one.
 
+**Phase 7 notes (Stage I, 2026-12-12).** The proof of concept produced evidence for these entries, all on one macOS M3 Pro, which is neither tier. **No entry changes status.** Each stays PROPOSED until it has validation on the named tiers and the owner's approval. Detail: [EXPERIMENT_RESULTS.md](../05-development/poc/EXPERIMENT_RESULTS.md).
+- **Supported on macOS:**
+  - DEC-001 (TE-08);
+  - DEC-019 (TE-08), except link containment: symbolic links and junctions were not tested, and the PoC's containment checks follow links (PF-02);
+  - DEC-002 (TE-02, Stage G);
+  - DEC-008 (TE-03);
+  - DEC-013 (TE-01: exact for every tested rate);
+  - DEC-017 (TE-10);
+  - DEC-020 (TE-06);
+  - DEC-021 (TE-11, TE-14, Stage G).
+- **Weakened:** DEC-014. TE-02 found keyed maps no faster than arrays, so the entry must rest on other grounds.
+- **Not validated:**
+  - DEC-009 for the language model (TE-04 FAIL, 51.4 % against 95 %);
+  - DEC-022 (acoustic offset NOT_RUN);
+  - DEC-024 (TE-12 BLOCKED);
+  - DEC-028 (no packaging);
+  - DEC-029 (no LGPL build tested; PF-10).
+- **New material for Phase 8, recorded as findings rather than entries:** PF-01 to PF-16 in [POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md), including the project-schema gaps (PF-11, PF-12).
+
 **Phase 5 notes (Stage J, 2026-12-11).**
 - **New entries.** DEC-013 to DEC-030 were added, all PROPOSED.
   - DEC-013 to DEC-029 record the proposals that the Phase 5 documents already cited by number.
@@ -1186,3 +1205,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-11 | Phase 4 (AI development environment): DEC-010 to DEC-012 added, PROPOSED and approved for setup; dated note on DEC-006 (repository public, B-04 closed, line-ending policy added); follow-up recorded for DEC-008 and DEC-009 (no Consequences section) |
 | 2026-12-11 | Phase 5, Stage J: DEC-013 to DEC-030 added, all PROPOSED; dated notes on DEC-001, DEC-002, DEC-004, DEC-008 and DEC-009 (the last two close the Consequences follow-up); original text unchanged |
 | 2026-12-12 | Phase 6 (agent harness): DEC-031 added, PROPOSED; original text of earlier entries unchanged |
+| 2026-12-12 | Phase 7, Stage I: dated evidence notes added under the index; no entry changed status; original text unchanged |

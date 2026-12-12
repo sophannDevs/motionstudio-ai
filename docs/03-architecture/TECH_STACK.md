@@ -233,6 +233,13 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 | PQ-18 | Piper's GPL licence as a separate program | Legal review before shipping Piper; meanwhile TE-05 evaluates it only |
 | — | TypeScript 6.0.x pin; Python 3.13 or 3.14 | Accept as development defaults; revisit at each milestone |
 
+**Phase 7 evidence (2026-12-12).** The stack above is still a candidate list. The proof of concept tested most candidates on one macOS machine. The results and a recommendation per candidate are in [poc/TECHNOLOGY_DECISION_MATRIX.md](../05-development/poc/TECHNOLOGY_DECISION_MATRIX.md). Phase 8 reviews them, and nothing in this document changes until then. In short:
+- TE-04 failed with Qwen3.5 4B;
+- no LGPL FFmpeg build was tested;
+- the U²-Net weights have no licence;
+- Piper is GPL-3.0;
+- React was not exercised.
+
 ## 14. Sources (all accessed 2026-12-11)
 
 **Desktop stack**
@@ -291,3 +298,4 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage D, from four research runs |
 | 2026-12-11 | Phase 5, Stage J: "(new)" markers removed from §2, because DEC-014, DEC-018, DEC-020, DEC-028 and DEC-029 now exist; the decision range updated |
+| 2026-12-12 | Phase 7, Stage I: pointer to the technology decision matrix added before §14; no candidate changed |

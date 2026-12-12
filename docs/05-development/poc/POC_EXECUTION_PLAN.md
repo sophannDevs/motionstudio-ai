@@ -3,6 +3,7 @@
 The order, approvals and deliverables for running Phase 7 on the current machine. It does not restate scope: experiments TE-01 to TE-14, their questions and pass criteria live in [POC_PLAN.md](../POC_PLAN.md), and the brief's experiments A to Q map onto them there (§3).
 
 - **Status:** PROPOSED. Nothing in this plan is approved; no dependency is installed and no experiment has run.
+- **Note (2026-12-12, Stage I):** the owner approved Waves 1 to 5, which ran as recorded in the [registry](EXPERIMENT_REGISTRY.md); Wave 6 is the Stage H review and the Stage I documents. Wave 0 is still open: TE-09 is BLOCKED, and some thresholds are not confirmed by the owner; the status line above is the Stage A original. The LGPL FFmpeg build of Wave 2 was not obtained (no macOS build; PF-10).
 - **Responsible role:** Technical program manager · **Approver:** project owner · **Date:** 2026-12-12
 - **Readers:** the owner, who approves each wave below before it starts.
 - **Related:** [ENVIRONMENT_ASSESSMENT.md](ENVIRONMENT_ASSESSMENT.md) · [../DEPENDENCIES.md](../DEPENDENCIES.md) (versions, licences, sizes) · [../../03-architecture/INITIAL_TECHNICAL_RISKS.md](../../03-architecture/INITIAL_TECHNICAL_RISKS.md)
@@ -54,3 +55,4 @@ Brief experiments not run as written: **N** (skeletal rigs) is Deferred by the a
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created in Phase 7, Stage A |
+| 2026-12-12 | Stage I: dated note on execution added under the status line |

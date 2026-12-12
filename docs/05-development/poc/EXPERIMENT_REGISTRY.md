@@ -5,7 +5,7 @@ The running status of each proof-of-concept experiment, with evidence. Scope, qu
 - **Status:** TESTED for the rows below; every other TE row is PLANNED in POC_PLAN.
 - **Responsible role:** Technical program manager · **Approver:** project owner · **Date:** 2026-12-12
 - **Readers:** the owner and whoever writes the PoC report.
-- **Related:** [POC_EXECUTION_PLAN.md](POC_EXECUTION_PLAN.md) · [ENVIRONMENT_ASSESSMENT.md](ENVIRONMENT_ASSESSMENT.md)
+- **Related:** [POC_EXECUTION_PLAN.md](POC_EXECUTION_PLAN.md) · [ENVIRONMENT_ASSESSMENT.md](ENVIRONMENT_ASSESSMENT.md) · [EXPERIMENT_RESULTS.md](EXPERIMENT_RESULTS.md) (hypotheses, recommendations) · [POC_LIMITATIONS.md](POC_LIMITATIONS.md)
 
 **Machine for every result below:** macOS arm64, Apple M3 Pro, 18 GiB. It is neither POC_PLAN tier (B-05, B-06). Branch `poc/technical-poc`; Wave 1, TE-03, TE-07, TE-14, TE-11, TE-01 parts 2 and 3, TE-04, TE-05, TE-06, TE-13 and the Stage G demonstration committed locally; nothing pushed.
 
@@ -59,3 +59,4 @@ Not an experiment ID. One document goes through every step: create, import, comm
 | 2026-12-12 | Added TE-13 (technical part, PARTIAL_PASS; accuracy NOT_RUN); commit note updated |
 | 2026-12-12 | Added the Stage G integrated demonstration (11 of 11 checks met; overall PARTIAL_PASS); commit note updated |
 | 2026-12-12 | Stage H review: commit note brought up to date; TE-10 evidence names its two results files |
+| 2026-12-12 | Stage I: related documents linked |

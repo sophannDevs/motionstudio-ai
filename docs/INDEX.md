@@ -35,6 +35,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/harness/HARNESS_EVALUATION.md](05-development/harness/HARNESS_EVALUATION.md) | Scenarios, pass criteria and results | 6 · Harness | For owner review |
 | [05-development/harness/HARNESS_RUNBOOK.md](05-development/harness/HARNESS_RUNBOOK.md) | **Start here for the harness.** Daily use and the live checklist | 6 · Harness | For owner review |
 | [HARNESS_READINESS_REPORT.md](HARNESS_READINESS_REPORT.md) | Phase 6 readiness report | 6 · Harness | For owner review |
+| [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | **Start here for Phase 8.** Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
 | [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-030, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
@@ -70,6 +71,15 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/poc/ENVIRONMENT_ASSESSMENT.md](05-development/poc/ENVIRONMENT_ASSESSMENT.md) | Phase 7 machine readings and classification | 7 · PoC | Proposed |
 | [05-development/poc/POC_EXECUTION_PLAN.md](05-development/poc/POC_EXECUTION_PLAN.md) | Phase 7 waves, approvals and owner decisions | 7 · PoC | Proposed |
 | [05-development/poc/EXPERIMENT_REGISTRY.md](05-development/poc/EXPERIMENT_REGISTRY.md) | Phase 7 experiment statuses and evidence | 7 · PoC | Proposed |
+| [05-development/poc/EXPERIMENT_RESULTS.md](05-development/poc/EXPERIMENT_RESULTS.md) | Phase 7 hypothesis, related IDs and recommended decision per experiment | 7 · PoC | Proposed |
+| [05-development/poc/BENCHMARK_RESULTS.md](05-development/poc/BENCHMARK_RESULTS.md) | Phase 7 measured numbers by metric, cited to the results files | 7 · PoC | Proposed |
+| [05-development/poc/HARDWARE_COMPATIBILITY.md](05-development/poc/HARDWARE_COMPATIBILITY.md) | What ran on which hardware; memory per workload; tiers BLOCKED | 7 · PoC | Proposed |
+| [05-development/poc/AI_MODEL_EVALUATION.md](05-development/poc/AI_MODEL_EVALUATION.md) | Every local AI model run in Phase 7 and its result | 7 · PoC | Proposed |
+| [05-development/poc/VOICE_QUALITY_EVALUATION.md](05-development/poc/VOICE_QUALITY_EVALUATION.md) | Voice technical results; listening NOT_RUN | 7 · PoC | Proposed |
+| [05-development/poc/RENDERING_EVALUATION.md](05-development/poc/RENDERING_EVALUATION.md) | Evaluation, rendering, parity, transport and encoding results | 7 · PoC | Proposed |
+| [05-development/poc/INTEGRATION_DEMO_REPORT.md](05-development/poc/INTEGRATION_DEMO_REPORT.md) | Stage G end-to-end demonstration: what was and was not integrated | 7 · PoC | Proposed |
+| [05-development/poc/TECHNOLOGY_DECISION_MATRIX.md](05-development/poc/TECHNOLOGY_DECISION_MATRIX.md) | Phase 7 recommendation per candidate technology (proposal for Phase 8) | 7 · PoC | Proposed |
+| [05-development/poc/POC_LIMITATIONS.md](05-development/poc/POC_LIMITATIONS.md) | Limits of the PoC evidence and Phase 8 findings PF-01 to PF-16 | 7 · PoC | Proposed |
 | [06-quality/TEST_PLAN.md](06-quality/TEST_PLAN.md) | Test plan | 5 · Documentation | Proposed |
 | [06-quality/ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md) | Acceptance criteria and their tests | 5 · Documentation | Proposed |
 | [06-quality/PERFORMANCE.md](06-quality/PERFORMANCE.md) | Performance targets per hardware tier | 5 · Documentation | Proposed |
@@ -169,6 +179,7 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | SR-xx, LIC-xx | Application security requirement, licence obligation | SECURITY, LICENSES |
 | KI-xx | Known issue | KNOWN_ISSUES |
 | HD-xx | Harness demonstration task (not in TASKS) | `docs/05-development/tasks/` |
+| PF-xx | Phase 7 PoC finding for Phase 8 | `docs/05-development/poc/POC_LIMITATIONS.md` |
 | G1 to G7 | Quality gate | QUALITY_GATES |
 
 ---
@@ -188,3 +199,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-12 | Phase 6: eleven harness documents, AI_DIRECTOR_HARNESS and HARNESS_READINESS_REPORT added; harness configuration rows; HD-xx and G1 to G7 prefixes; decision log now DEC-001 to DEC-031 |
 | 2026-12-12 | Phase 7, Stage A: ENVIRONMENT_ASSESSMENT and POC_EXECUTION_PLAN added |
 | 2026-12-12 | Phase 7: EXPERIMENT_REGISTRY added |
+| 2026-12-12 | Phase 7, Stage I: nine poc documents and POC_READINESS_REPORT added; PF-xx prefix |

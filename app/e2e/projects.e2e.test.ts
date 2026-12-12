@@ -139,9 +139,12 @@ describe('projects and assets in the desktop app', () => {
   it('keeps unsaved changes in a recovery snapshot and offers them after a forced kill', async () => {
     const { page, app } = await start({ MS_AUTOSAVE_SECONDS: '5' });
     await openFilm(page);
+    const edited = Date.now();
     await renameFirst(page, 'Recovered cat');
     const snapshot = path.join(userData, 'recovery', readProject().project.id, 'snapshot.json');
     await until(() => existsSync(snapshot), 15_000);
+    // PROJ-04 AC2: the copy is at most one autosave interval (5 s here) behind the edit, plus timing slack.
+    expect(Date.now() - edited).toBeLessThan(5_000 + 3_000);
 
     app.process().kill('SIGKILL');
     await new Promise((r) => app.process().once('exit', r));

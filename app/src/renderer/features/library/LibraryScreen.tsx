@@ -9,14 +9,14 @@ import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { assetUses, commands, useProjectStore } from '../../state/projectStore';
-import { importImages, relinkAsset, replaceAsset, undo } from '../../state/projectActions';
+import { importImages, relinkAsset, replaceAsset, undoAction } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
 import type { Asset } from '../../../shared/schema';
 
 const LATER: { label: string; reason: string }[] = [
-  { label: 'Audio', reason: 'Audio import comes with the audio work (ASSET-02, M4).' },
-  { label: 'Video', reason: 'Video is not in the MVP (ASSET-04, Could).' },
-  { label: 'Fonts', reason: 'Fonts are not in the MVP (ASSET-04, Could).' },
+  { label: 'Audio', reason: 'Not available yet: audio import comes in a later version.' },
+  { label: 'Video', reason: 'Not part of the MVP.' },
+  { label: 'Fonts', reason: 'Not part of the MVP.' },
 ];
 
 function bytes(n: number): string {
@@ -72,7 +72,8 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
       return;
     }
     apply(`Delete ${asset.name}`, commands.deleteAsset(asset.id));
-    toast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'The file is removed when you save.', timeout: 10_000, action: { label: 'Undo', run: undo } });
+    toast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'Its file is removed when the project closes.', timeout: 10_000, action: { label: 'Undo', run: undoAction() } });
+    document.querySelector<HTMLElement>('ul[aria-label="Images"] button')?.focus();
   };
   const missing = availability === 'missing';
   return (
@@ -229,6 +230,11 @@ export function LibraryScreen() {
           <h2 className="text-h2 font-semibold">
             Images <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
           </h2>
+          {assets.length > 0 && shown.length === 0 ? (
+            <EmptyState icon="search" title="No images match">
+              No image name contains “{query}”.
+            </EmptyState>
+          ) : null}
           {assets.length === 0 ? (
             <EmptyState icon="assets" title="No images yet">
               Import PNG, JPEG or WebP images. They are copied into the project folder unless you choose to link them.

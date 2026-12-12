@@ -7,8 +7,8 @@ import type { Asset, OpenedProject, ProjectDocument } from '../../shared/schema'
 
 enablePatches();
 
-/** History depth kept in memory [A]; TIME-05 does not fix a number. */
-export const HISTORY_LIMIT = 200;
+/** Undo depth: DD-13 sets 100 by default (50–500 in Settings, which comes later). */
+export const HISTORY_LIMIT = 100;
 
 export interface HistoryEntry {
   label: string;

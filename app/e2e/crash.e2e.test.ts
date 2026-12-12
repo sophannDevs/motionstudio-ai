@@ -6,6 +6,10 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { launch, stubDialogs, tempDir } from './helpers';
 import { NEW_PROJECT_DEFAULTS, parseProjectText } from '../src/shared/schema';
+import { loadKafkaSeed } from '../test/seed/kafkaSeed';
+
+/** The converted demo project (5 scenes, 29 clips): a realistic size, so a kill can land inside a write. */
+const SEED = loadKafkaSeed().document;
 
 const KILLS = 50;
 const root = tempDir('ms-e2e-crash-');
@@ -40,14 +44,14 @@ describe('forced kills during saves', () => {
     const savesBeforeKill: number[] = [];
     for (let i = 0; i < KILLS; i++) {
       const L = await launch({ userData });
-      const opened = await L.page.evaluate(async () => {
+      const opened = await L.page.evaluate(async (seed) => {
         const list = await window.msApi.recent.list();
         if (!list.ok || !list.value[0]) return 'no recent entry';
         const o = await window.msApi.project.open({ source: { recentId: list.value[0].recentId } });
         if (!o.ok) return o.error.message;
         const w = window as Win;
         w.__saves = 0;
-        const doc = o.value.document;
+        const doc = { ...seed, project: { ...seed.project, id: o.value.projectId, name: 'Crash film' } };
         let rev = o.value.revision;
         void (async () => {
           for (;;) {
@@ -61,7 +65,7 @@ describe('forced kills during saves', () => {
           }
         })();
         return 'ok';
-      });
+      }, SEED);
       expect(opened).toBe('ok');
       await L.page.waitForFunction(() => ((window as Win).__saves ?? 0) >= 3, undefined, { timeout: 15_000 });
       await new Promise((r) => setTimeout(r, Math.floor(Math.random() * 250)));

@@ -1,6 +1,6 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
 import { createRouter } from './ipc/router';
@@ -214,8 +214,9 @@ async function start() {
             buttons: ['Move to Trash', 'Cancel'],
             defaultId: 1,
             cancelId: 1,
-            message: `Move “${entry.name}” to the Trash?`,
-            detail: 'You can undo this for 10 seconds.',
+            // The folder name comes from disk; the project name inside it can be set by the renderer.
+            message: `Move “${entry.name}” to the ${process.platform === 'win32' ? 'Recycle Bin' : 'Trash'}?`,
+            detail: `Folder: ${basename(entry.path)}\nYou can undo this for 10 seconds.`,
           };
           const r = parent ? await dialog.showMessageBox(parent, opts) : await dialog.showMessageBox(opts);
           return r.response === 0;
@@ -304,6 +305,9 @@ async function start() {
         if (quitRequested && process.platform === 'darwin') app.quit();
       });
     });
+    // DEV-050: WebRTC traffic does not pass the request filter. This stops UDP and local-address exposure;
+    // TCP to a peer is still possible (Electron web-contents.md, accessed 2026-12-12).
+    editor.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
     assertSecurePreferences(editor, logger);
   };
   openEditor();

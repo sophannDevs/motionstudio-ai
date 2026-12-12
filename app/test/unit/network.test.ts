@@ -1,5 +1,7 @@
 // DEV-050: the request filter allows only the app's own schemes (and the dev server in development).
 import { describe, expect, it, vi } from 'vitest';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRequestFilter, decideRequest } from '../../src/main/network';
 
 describe('decideRequest', () => {
@@ -38,5 +40,21 @@ describe('createRequestFilter', () => {
     createRequestFilter({ warn })({ url: 'app://motionstudio/index.html', resourceType: 'mainFrame' }, cb);
     expect(cb).toHaveBeenCalledWith({ cancel: false });
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('no network code in the app (MODEL-04 AC2)', () => {
+  // Static check: main and the renderer contain no updater, download or HTTP client call. Requests made
+  // by pages are covered by the filter above and by the e2e check.
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) => {
+      const p = join(dir, n);
+      return statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(n) ? [p] : [];
+    });
+  it('main, preload and renderer use no fetch, net, http(s), WebSocket or autoUpdater', () => {
+    const root = join(__dirname, '..', '..', 'src');
+    const bad = /\b(autoUpdater|net\.request|net\.fetch|require\(['"]https?['"]\)|from ['"]node:https?['"]|new WebSocket|XMLHttpRequest)\b|\bfetch\(/;
+    const hits = ['main', 'preload', 'renderer'].flatMap((d) => files(join(root, d))).filter((f) => bad.test(readFileSync(f, 'utf8')));
+    expect(hits).toEqual([]);
   });
 });

@@ -22,10 +22,10 @@ interface QuickStart {
 }
 
 const QUICK_STARTS: QuickStart[] = [
-  { id: 'workflow', icon: 'workflow', title: 'Start guided workflow', description: 'From new project to export', reason: 'Not available yet: the guided workflow comes later (SYS-08).', tone: 'accent' },
+  { id: 'workflow', icon: 'workflow', title: 'Start guided workflow', description: 'From new project to export', reason: 'Not available yet: the guided workflow comes in a later version.', tone: 'accent' },
   { id: 'ai', icon: 'aiStudio', title: 'Create with AI', description: 'Prompt → storyboard → edit', reason: AI, tone: 'teal' },
   { id: 'script', icon: 'script', title: 'Create from script', description: 'Paste dialogue, map characters', reason: 'Not part of the MVP: script mode is deferred.', tone: 'accent' },
-  { id: 'template', icon: 'templates', title: 'Start from a template', description: 'Lessons, stories, social', reason: 'Not available yet: templates come later (PROJ-06).', tone: 'neutral' },
+  { id: 'template', icon: 'templates', title: 'Start from a template', description: 'Lessons, stories, social', reason: 'Not available yet: templates come in a later version.', tone: 'neutral' },
 ];
 
 const TONE: Record<QuickStart['tone'], string> = {

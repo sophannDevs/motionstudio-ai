@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { HISTORY_LIMIT, assetUses, commands, createProjectStore, useProjectStore } from '../../src/renderer/state/projectStore';
-import { closeProject, importImages, saveProject } from '../../src/renderer/state/projectActions';
+import { autosaveTick, closeProject, importImages, saveProject, undoAction } from '../../src/renderer/state/projectActions';
+import { ProjectChip } from '../../src/renderer/shell/ProjectChip';
 import { useToastStore } from '../../src/renderer/state/toastStore';
 import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { NewProjectDialog } from '../../src/renderer/features/home/NewProjectDialog';
@@ -162,6 +163,72 @@ describe('save and close (DEV-044)', () => {
     expect(api.project.save).not.toHaveBeenCalled();
     expect(api.project.close).toHaveBeenCalledWith({ projectId: 'p1' });
     expect(useProjectStore.getState().projectId).toBeNull();
+  });
+});
+
+describe('save state in the header (PROJ-03 AC3)', () => {
+  it('shows Saved, Unsaved changes, Saving… and Save failed with Retry', async () => {
+    useProjectStore.getState().load(opened());
+    render(
+      <MemoryRouter>
+        <ProjectChip />
+      </MemoryRouter>,
+    );
+    const chip = () => document.querySelector('[data-save-state]')!;
+    expect(chip().getAttribute('data-save-state')).toBe('saved');
+    act(() => void useProjectStore.getState().apply('Import a', commands.addAssets([asset('a')])));
+    expect(chip().textContent).toMatch(/Unsaved/);
+    act(() => useProjectStore.getState().setSaving());
+    expect(chip().textContent).toMatch(/Saving/);
+    act(() => useProjectStore.getState().setSaveFailed('The disk is full.'));
+    expect(chip().textContent).toMatch(/failed/i);
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+  });
+  it('the project menu opens with focus inside, moves with arrows and closes with Esc', () => {
+    useProjectStore.getState().load(opened());
+    render(
+      <MemoryRouter>
+        <ProjectChip />
+      </MemoryRouter>,
+    );
+    const opener = screen.getByRole('button', { name: 'Project actions' });
+    opener.focus();
+    fireEvent.click(opener);
+    const items = screen.getAllByRole('menuitem');
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(items[0]!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[1]);
+    fireEvent.keyDown(items[1]!, { key: 'End' });
+    expect(document.activeElement).toBe(items.at(-1));
+    fireEvent.keyDown(items.at(-1)!, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+});
+
+describe('recovery offer (PROJ-04)', () => {
+  it('blocks Save and autosave until the user answers, so the offered copy is not lost', async () => {
+    useProjectStore.getState().load(opened({ recovery: { snapshotAt: NOW } }));
+    useProjectStore.getState().apply('Import a', commands.addAssets([asset('a')]));
+    expect(await saveProject()).toBe(false);
+    await autosaveTick();
+    expect(api.project.save).not.toHaveBeenCalled();
+    expect(api.project.recovery.snapshot).not.toHaveBeenCalled();
+    expect(toasts().at(-1)?.title).toBe('Answer the recovery question first');
+  });
+});
+
+describe('Undo in a toast', () => {
+  it('undoes its own command only while it is still the latest', () => {
+    useProjectStore.getState().load(opened());
+    useProjectStore.getState().apply('Import a', commands.addAssets([asset('a')]));
+    const undoImport = undoAction();
+    useProjectStore.getState().apply('Import b', commands.addAssets([asset('b')]));
+    undoImport();
+    expect(Object.keys(useProjectStore.getState().doc!.entities.assets).sort()).toEqual(['a', 'b']);
+    const undoB = undoAction();
+    undoB();
+    expect(Object.keys(useProjectStore.getState().doc!.entities.assets)).toEqual(['a']);
   });
 });
 

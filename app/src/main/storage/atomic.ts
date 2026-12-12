@@ -91,6 +91,11 @@ export class WriteQueue {
   private readonly tail = new Map<string, Promise<void>>();
   private readonly waiting = new Map<string, { run: () => Promise<void>; waiters: { ok: () => void; ko: (e: unknown) => void }[] }>();
 
+  /** Resolves when every write queued for this key so far has finished (failures included). */
+  async settled(key: string): Promise<void> {
+    await this.tail.get(key)?.catch(() => undefined);
+  }
+
   enqueue(key: string, run: () => Promise<void>): Promise<void> {
     return new Promise<void>((ok, ko) => {
       const pending = this.waiting.get(key);

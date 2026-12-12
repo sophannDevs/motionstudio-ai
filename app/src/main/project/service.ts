@@ -1,10 +1,11 @@
 // Persistence (ARC-07) and the asset service (ARC-08) for M1. No Electron import: trash and image
 // decoding are injected, so the whole service is unit-testable against a temporary folder.
 import { createHash, randomBytes } from 'node:crypto';
-import { cp, lstat, mkdir, readFile, readdir, rename, rm, stat } from 'node:fs/promises';
+import { cp, lstat, mkdir, open as openFile, readFile, readdir, realpath, rename, rm, stat, utimes } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
   PROJECT_FOLDER_SUFFIX,
+  PROJECT_MAX_BYTES,
   appError,
   fail,
   newProjectDocument,
@@ -141,7 +142,28 @@ export class ProjectService {
     try {
       const st = await lstat(candidate);
       if (!st.isFile() || st.isSymbolicLink()) return null;
-      return candidate;
+      // A copied file must really be inside the project: a symlinked folder on the way would lead out (SR-41).
+      const real = await realpath(candidate);
+      if (a.storage === 'copied' && !inside(await realpath(entry.dir), real)) return null;
+      return real;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The project's assets/<sub> folder, created if needed, only when it and assets/ are real folders inside
+   * the project. A crafted project could make them symlinks to elsewhere; writes and purges there are refused.
+   */
+  private async mediaFolder(entry: OpenEntry, sub: 'images' | 'audio', create: boolean): Promise<string | null> {
+    const folder = join(entry.dir, 'assets', sub);
+    try {
+      if (create) await mkdir(folder, { recursive: true });
+      for (const f of [join(entry.dir, 'assets'), folder]) {
+        const st = await lstat(f);
+        if (!st.isDirectory() || st.isSymbolicLink()) return null;
+      }
+      return inside(await realpath(entry.dir), await realpath(folder)) ? folder : null;
     } catch {
       return null;
     }
@@ -169,11 +191,28 @@ export class ProjectService {
       // no lock, or an unreadable one: treat as stale
     }
     const token = randomBytes(8).toString('hex');
-    try {
-      await writeFileAtomic(lockPath, JSON.stringify({ pid: process.pid, session: token, at: this.iso() }));
-    } catch (e) {
-      // A read-only project still opens; it just cannot be locked.
-      this.d.log.warn('project', 'lock not written', { reason: ioMessage(e) });
+    const body = JSON.stringify({ pid: process.pid, session: token, at: this.iso() });
+    // Create the lock exclusively, so two apps that both found it stale cannot both take it.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const h = await openFile(lockPath, 'wx', 0o600);
+        try {
+          await h.writeFile(body);
+        } finally {
+          await h.close();
+        }
+        return ok(token);
+      } catch (e) {
+        const code = (e as NodeJS.ErrnoException).code;
+        if (code === 'EEXIST' && attempt === 0) {
+          await rm(lockPath, { force: true }).catch(() => undefined); // the stale lock checked above
+          continue;
+        }
+        if (code === 'EEXIST') return fail('E_CONFLICT', { message: 'This project is already open in another window or app.' });
+        // A read-only project still opens; it just cannot be locked.
+        this.d.log.warn('project', 'lock not written', { reason: ioMessage(e) });
+        return ok(token);
+      }
     }
     return ok(token);
   }
@@ -288,6 +327,13 @@ export class ProjectService {
     }
     const lock = await this.takeLock(dir);
     if (!lock.ok) return lock;
+    // Opening a project that waits in its delete-Undo window cancels the delete.
+    for (const [rid, t] of [...this.pendingDelete]) {
+      if (this.recent.get(rid)?.path !== dir) continue;
+      clearTimeout(t);
+      this.pendingDelete.delete(rid);
+    }
+    await removeStaleTemps(dir).catch(() => 0);
     const opened = await this.register(windowId, dir, parsed.document, lock.value);
     return ok(fromBackup ? { ...opened, openedFromBackup: true } : opened);
   }
@@ -302,6 +348,8 @@ export class ProjectService {
     const entry = this.open.get(projectId);
     if (!entry || entry.windowId !== windowId) return ok(null);
     this.open.delete(projectId);
+    await this.writes.settled(join(entry.dir, 'project.json'));
+    await this.purgeOnClose(entry).catch((e: unknown) => this.d.log.warn('assets', 'unused files not removed', { reason: ioMessage(e) }));
     await this.releaseLock(entry);
     return ok(null);
   }
@@ -314,6 +362,8 @@ export class ProjectService {
 
   private checkDocument(entry: OpenEntry, doc: ProjectDocument): AppError | null {
     if (doc.project.id !== entry.projectId) return appError('E_INVALID', { message: 'The document belongs to another project.' });
+    if (Buffer.byteLength(serializeProject(doc)) > PROJECT_MAX_BYTES)
+      return appError('E_INVALID', { message: 'The project is larger than the 10 MB limit and was not saved.' });
     const foreign = Object.values(doc.entities.assets).filter((a) => a.storage === 'linked' && !entry.linked.has(linkKey(a)));
     if (foreign.length > 0) {
       this.d.log.warn('project', 'refused a linked path main did not issue', { assets: foreign.slice(0, 5).map((a) => a.id) });
@@ -339,18 +389,39 @@ export class ProjectService {
       this.d.log.warn('project', 'save failed', { reason: ioMessage(e) });
       return ioFail(e);
     }
-    entry.assets = new Map(Object.values(doc.entities.assets).map((a) => [a.id, a]));
+    // Main keeps every record it knew this session: an import still on its way to the document stays served.
+    for (const a of Object.values(doc.entities.assets)) entry.assets.set(a.id, a);
     await this.discardRecovery(projectId);
-    await this.purgeUnreferenced(entry, doc);
     await this.recent.touch(projectId, entry.dir, doc.project.name, this.iso());
     return ok({ savedRevision: revision, savedAt: this.iso() });
   }
 
-  /** IPC_SPEC Q-02 (owner, 2026-12-12): a removed asset's copied file is deleted at the next save. */
-  private async purgeUnreferenced(entry: OpenEntry, doc: ProjectDocument): Promise<void> {
-    const keep = new Set(Object.values(doc.entities.assets).filter((a) => a.storage === 'copied').map((a) => a.path));
-    for (const sub of ['images', 'audio']) {
-      const folder = join(entry.dir, 'assets', sub);
+  /**
+   * IPC_SPEC Q-02: a removed asset's copied file is deleted once nothing can bring it back. That is when the
+   * project closes, not at each save, because undo history outlives a save (PROJECT_SCHEMA §7.24) [A, owner to
+   * confirm]. Files named by the saved project or by this folder's recovery snapshot are kept.
+   */
+  private async purgeOnClose(entry: OpenEntry): Promise<void> {
+    const keep = new Set<string>();
+    const sources = [join(entry.dir, 'project.json')];
+    if (await this.recoveryFor(entry.projectId, entry.dir)) sources.push(join(this.recoveryDir(entry.projectId), 'snapshot.json'));
+    for (const f of sources) {
+      let text: string;
+      try {
+        text = await readFile(f, 'utf8');
+      } catch {
+        continue;
+      }
+      const parsed = parseProjectText(text);
+      if (!parsed.ok) {
+        if (f.endsWith('project.json')) return; // cannot tell what is in use: delete nothing
+        continue;
+      }
+      for (const a of Object.values(parsed.document.entities.assets)) if (a.storage === 'copied') keep.add(a.path);
+    }
+    for (const sub of ['images', 'audio'] as const) {
+      const folder = await this.mediaFolder(entry, sub, false);
+      if (!folder) continue; // absent, or not a real folder inside the project: never delete there
       let names: string[] = [];
       try {
         names = await readdir(folder);
@@ -360,6 +431,7 @@ export class ProjectService {
       for (const n of names) {
         if (!/^[A-Za-z0-9_-]{1,64}\.[a-z0-9]{1,5}$/.test(n)) continue; // only files the app named
         if (keep.has(`assets/${sub}/${n}`)) continue;
+        if (!(await lstat(join(folder, n)).then((st) => st.isFile() && !st.isSymbolicLink(), () => false))) continue;
         await rm(join(folder, n), { force: true }).catch((e: unknown) => this.d.log.warn('assets', 'unused file not removed', { reason: ioMessage(e) }));
       }
     }
@@ -450,7 +522,8 @@ export class ProjectService {
     const entry = this.open.get(projectId);
     if (!entry || entry.windowId !== windowId) return fail('E_NOT_FOUND');
     try {
-      const meta = JSON.parse(await readFile(join(this.recoveryDir(projectId), 'meta.json'), 'utf8')) as { snapshotAt?: unknown; revision?: unknown };
+      const meta = JSON.parse(await readFile(join(this.recoveryDir(projectId), 'meta.json'), 'utf8')) as { snapshotAt?: unknown; revision?: unknown; projectPath?: unknown };
+      if (meta.projectPath !== entry.dir) return fail('E_NOT_FOUND', { message: 'The recovered copy belongs to another copy of this project.' });
       const parsed = parseProjectText(await readFile(join(this.recoveryDir(projectId), 'snapshot.json'), 'utf8'));
       if (!parsed.ok || parsed.document.project.id !== projectId || typeof meta.snapshotAt !== 'string') {
         await this.setAsideRecovery(projectId);
@@ -469,9 +542,40 @@ export class ProjectService {
     await rename(dir, `${dir}.corrupt-${Date.now()}`).catch(() => undefined);
   }
 
+  /** Removes the snapshot only when it belongs to this folder: a copied project folder has the same ID. */
   async discardRecovery(projectId: string): Promise<Result<null>> {
+    const entry = this.open.get(projectId);
+    if (entry && !(await this.recoveryFor(projectId, entry.dir))) return ok(null);
     await rm(this.recoveryDir(projectId), { recursive: true, force: true }).catch(() => undefined);
     return ok(null);
+  }
+
+  /** Keeps a recovery snapshot with its project when the folder is renamed. */
+  private async moveRecovery(projectId: string, from: string, to: string, name: string): Promise<void> {
+    const file = join(this.recoveryDir(projectId), 'meta.json');
+    try {
+      const meta = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>;
+      if (meta['projectPath'] !== from) return;
+      const snap = join(this.recoveryDir(projectId), 'snapshot.json');
+      const parsed = parseProjectText(await readFile(snap, 'utf8'));
+      if (parsed.ok) {
+        parsed.document.project.name = name;
+        await writeFileAtomic(snap, serializeProject(parsed.document));
+      }
+      await writeFileAtomic(file, JSON.stringify({ ...meta, projectPath: to }, null, 2));
+    } catch {
+      // no snapshot
+    }
+  }
+
+  /** True when the snapshot's meta names this folder, or there is no readable meta to say otherwise. */
+  private async recoveryFor(projectId: string, dir: string): Promise<boolean> {
+    try {
+      const meta = JSON.parse(await readFile(join(this.recoveryDir(projectId), 'meta.json'), 'utf8')) as { projectPath?: unknown };
+      return meta.projectPath === dir;
+    } catch {
+      return true;
+    }
   }
 
   // ---------- recent projects: rename, duplicate, delete (PROJ-02) ----------
@@ -484,6 +588,7 @@ export class ProjectService {
     const e = this.recent.get(recentId);
     if (!e) return fail('E_NOT_FOUND');
     if (this.isOpenDir(e.path)) return fail('E_CONFLICT', { message: 'Close the project before renaming it.' });
+    if (this.pendingDelete.has(recentId)) return fail('E_NOT_FOUND');
     const problem = projectNameProblem(name);
     if (problem) return fail('E_INVALID', { message: problem, details: { field: 'name' } });
     const nfc = name.normalize('NFC');
@@ -503,10 +608,15 @@ export class ProjectService {
       const doc = parsed.document;
       doc.project.name = nfc;
       doc.project.modifiedAt = this.iso();
-      await writeFileAtomic(join(target, 'project.json'), serializeProject(doc), { backup: true });
+      const file = join(target, 'project.json');
+      const before = await stat(file);
+      await writeFileAtomic(file, serializeProject(doc), { backup: true });
+      // A rename is not an edit: keep the file time, so a recovery snapshot stays newer than the file.
+      await utimes(file, before.atime, before.mtime).catch(() => undefined);
     } catch (err) {
       return ioFail(err);
     }
+    await this.moveRecovery(e.projectId, e.path, target, nfc);
     const updated = await this.recent.update(recentId, { path: target, name: nfc });
     return updated ? ok(viewOf(updated)) : fail('E_NOT_FOUND');
   }
@@ -570,6 +680,10 @@ export class ProjectService {
     this.pendingDelete.delete(recentId);
     const e = this.recent.get(recentId);
     if (!e) return;
+    if (this.isOpenDir(e.path)) {
+      this.d.log.warn('project', 'delete skipped: the project was opened during the Undo window');
+      return;
+    }
     try {
       try {
         await stat(e.path);
@@ -635,8 +749,9 @@ export class ProjectService {
       const rel = `assets/images/${assetId}.${info.ext}`;
       if (mode === 'copy') {
         try {
-          await mkdir(join(entry.dir, 'assets', 'images'), { recursive: true });
-          await writeFileAtomic(join(entry.dir, 'assets', 'images', `${assetId}.${info.ext}`), img.bytes);
+          const folder = await this.mediaFolder(entry, 'images', true);
+          if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
+          await writeFileAtomic(join(folder, `${assetId}.${info.ext}`), img.bytes);
         } catch (e) {
           failures.push({ name, reason: ioMessage(e) });
           continue;
@@ -672,15 +787,16 @@ export class ProjectService {
     const match = hash === cur.sha256 ? 'same' : img.bytes.byteLength === cur.sizeBytes ? 'hashDiffers' : 'sizeDiffers';
     let next: Asset;
     if (cur.storage === 'copied') {
-      const to = join(entry.dir, ...cur.path.split('/'));
-      if (!inside(entry.dir, to)) return fail('E_DENIED');
+      // A new file name, so Undo can still return to the old record and its file (purged only at close).
+      const folder = await this.mediaFolder(entry, 'images', true);
+      if (!folder) return fail('E_DENIED', { message: 'The project’s media folder is not a normal folder.' });
+      const fileName = `${assetId.slice(0, 50)}-${randomBytes(4).toString('hex')}.${img.info.info.ext}`;
       try {
-        await mkdir(dirname(to), { recursive: true });
-        await writeFileAtomic(to, img.bytes);
+        await writeFileAtomic(join(folder, fileName), img.bytes);
       } catch (e) {
         return ioFail(e);
       }
-      next = { ...cur, sizeBytes: img.bytes.byteLength, sha256: hash };
+      next = { ...cur, path: `assets/images/${fileName}`, sizeBytes: img.bytes.byteLength, sha256: hash };
     } else {
       next = { ...cur, path: resolve(path), sizeBytes: img.bytes.byteLength, sha256: hash };
     }
@@ -705,8 +821,9 @@ export class ProjectService {
     const fileId = `${assetId.slice(0, 50)}-${randomBytes(4).toString('hex')}`;
     const rel = `assets/images/${fileId}.${info.ext}`;
     try {
-      await mkdir(join(entry.dir, 'assets', 'images'), { recursive: true });
-      await writeFileAtomic(join(entry.dir, 'assets', 'images', `${fileId}.${info.ext}`), img.bytes);
+      const folder = await this.mediaFolder(entry, 'images', true);
+      if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
+      await writeFileAtomic(join(folder, `${fileId}.${info.ext}`), img.bytes);
     } catch (e) {
       return ioFail(e);
     }

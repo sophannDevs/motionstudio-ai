@@ -3,6 +3,7 @@
 // working when the project closes. Copied assets are resolved inside the project folder only.
 import { readFile } from 'node:fs/promises';
 import { ID_PATTERN } from '../shared/schema';
+import { probeImage } from './assets/probe';
 
 export const MEDIA_SCHEME = 'ms-media';
 
@@ -26,6 +27,11 @@ export function createMediaHandler(resolver: MediaResolver) {
     if (!found) return new Response(null, { status: 404 });
     try {
       const body = await readFile(found.path);
+      // Only real images of the recorded type are served, so a linked path cannot expose another kind of file.
+      if (found.mime.startsWith('image/')) {
+        const probe = probeImage(body);
+        if (!probe.ok || probe.info.mime !== found.mime) return new Response(null, { status: 404 });
+      }
       return new Response(body, {
         status: 200,
         headers: { 'Content-Type': found.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' },

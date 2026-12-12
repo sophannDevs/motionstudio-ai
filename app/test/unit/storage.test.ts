@@ -162,6 +162,17 @@ describe('ms-media scheme (IPC_SPEC §11)', () => {
     expect((await h(new Request(`ms-media://${session}/file/a1`))).status).toBe(404);
     expect((await h(new Request(`ms-media://${session}/asset/a1`, { method: 'POST' }))).status).toBe(405);
   });
+  it('serves only a real image of the recorded type', async () => {
+    const text = join(dir, 'secret.txt');
+    await writeFile(text, 'password=hunter2');
+    const pngFile = join(dir, 'b.png');
+    await writeFile(pngFile, png(1, 1));
+    const h = createMediaHandler({
+      mediaPath: async (_s, id) => (id === 'txt' ? { path: text, mime: 'image/png' } : id === 'jpg' ? { path: pngFile, mime: 'image/jpeg' } : null),
+    });
+    expect((await h(new Request(`ms-media://${session}/asset/txt`))).status).toBe(404);
+    expect((await h(new Request(`ms-media://${session}/asset/jpg`))).status).toBe(404);
+  });
 });
 
 it('test images are real files the probe accepts', async () => {

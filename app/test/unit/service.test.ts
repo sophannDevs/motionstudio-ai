@@ -1,5 +1,5 @@
 // DEV-044, DEV-045, DEV-070 subset: the project service against a real temporary folder.
-import { mkdtemp, readFile, readdir, rm, stat, writeFile, chmod, utimes } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile, chmod, utimes, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -282,6 +282,43 @@ describe('recent projects (PROJ-02)', () => {
     expect((await s.listRecent()).map((r) => r.name)).toEqual(['Keep']);
     expect(s.undoDelete(gone!.recentId).ok).toBe(false); // too late
   });
+  it('opening a project in its delete window cancels the delete; rename waits too', async () => {
+    const s = makeService({ deleteDelayMs: 80 });
+    await s.init();
+    const p = await created(s, 'Busy');
+    await s.close(W, p.projectId);
+    const [entry] = await s.listRecent();
+    await s.scheduleDelete(entry!.recentId);
+    expect((await s.rename(entry!.recentId, 'Other')).ok).toBe(false);
+    expect((await s.openDir(W, join(projects, 'Busy.msproj'))).ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(trashed).toEqual([]);
+  });
+  it('a renamed project keeps its recovery snapshot', async () => {
+    const s = makeService();
+    await s.init();
+    const p = await created(s, 'Before');
+    const doc = structuredClone(p.document);
+    doc.project.description = 'unsaved';
+    await s.snapshot(W, p.projectId, doc, 1);
+    await s.close(W, p.projectId);
+    const old = new Date('2026-12-12T08:00:00Z'); // the service runs on a fake clock that starts at 09:00
+    await utimes(join(projects, 'Before.msproj', 'project.json'), old, old);
+    const [entry] = await s.listRecent();
+    expect((await s.rename(entry!.recentId, 'After')).ok).toBe(true);
+    const again = await s.openRecent(W, entry!.recentId);
+    expect(again.ok && again.value.recovery).toBeDefined();
+  });
+  it('refuses to save or snapshot a document over the size limit', async () => {
+    const s = makeService();
+    await s.init();
+    const p = await created(s);
+    const doc = structuredClone(p.document);
+    const scene = Object.values(doc.entities.scenes)[0]!;
+    for (let i = 0; i < 6000; i++) doc.entities.scenes[`s${i}`] = { ...scene, id: `s${i}`, name: 'x'.repeat(200), description: 'y'.repeat(1500) } as typeof scene;
+    const r = await s.save(W, p.projectId, doc, 1);
+    expect(!r.ok && r.error.message).toMatch(/10 MB/);
+  });
 });
 
 describe('assets (ASSET-01, ASSET-03, PROJ-05)', () => {
@@ -355,7 +392,7 @@ describe('assets (ASSET-01, ASSET-03, PROJ-05)', () => {
     const again = await s.openDir(W, moved);
     expect(again.ok && Object.values(again.value.availability)).toEqual(['ok']);
   });
-  it('replace accepts an image only; the old file is removed at the next save (Q-02)', async () => {
+  it('replace accepts an image only; old files stay while undo can reach them and go when the project closes (Q-02)', async () => {
     const { s, p } = await withProject();
     await writeFile(join(root, 'a.png'), png(2, 2));
     await writeFile(join(root, 'b.webp'), webpLossless(5, 5, false));
@@ -369,10 +406,28 @@ describe('assets (ASSET-01, ASSET-03, PROJ-05)', () => {
     const rep = await s.replace(W, p.projectId, first!.id, join(root, 'b.webp'));
     expect(rep.ok && rep.value.asset.id).toBe(first!.id);
     const files = () => readdir(join(projects, 'Demo.msproj', 'assets', 'images'));
-    expect(await files()).toHaveLength(2); // old file kept for Undo until the save
     doc.entities.assets[first!.id] = rep.ok ? rep.value.asset : first!;
     await s.save(W, p.projectId, doc, 2);
-    expect(await files()).toEqual([rep.ok ? rep.value.asset.path.split('/').pop() : '']);
+    expect(await files()).toHaveLength(2); // undo of the replace still finds the old file after the save
+    doc.entities.assets[first!.id] = first!; // undo, then save
+    expect((await s.save(W, p.projectId, doc, 3)).ok).toBe(true);
+    expect(await s.mediaPath(p.session, first!.id)).not.toBeNull();
+    await s.close(W, p.projectId);
+    expect(await files()).toEqual([first!.path.split('/').pop()]); // the replacement nobody uses is gone
+  });
+  it('an import that was never saved is removed at close, unless a recovery snapshot names it', async () => {
+    const { s, p } = await withProject();
+    await writeFile(join(root, 'a.png'), png(2, 2));
+    await writeFile(join(root, 'b.png'), png(3, 3));
+    const a = await s.importFiles(W, p.projectId, [join(root, 'a.png')], 'copy');
+    const b = await s.importFiles(W, p.projectId, [join(root, 'b.png')], 'copy');
+    const keep = a.ok ? a.value.assets[0]! : undefined;
+    const doc = structuredClone(p.document);
+    doc.entities.assets[keep!.id] = keep!;
+    await s.snapshot(W, p.projectId, doc, 1);
+    await s.close(W, p.projectId);
+    expect(await readdir(join(projects, 'Demo.msproj', 'assets', 'images'))).toEqual([keep!.path.split('/').pop()]);
+    expect(b.ok).toBe(true);
   });
   it('the media scheme resolves only assets of an open project, inside its folder', async () => {
     const { s, p } = await withProject();
@@ -405,7 +460,43 @@ describe('assets (ASSET-01, ASSET-03, PROJ-05)', () => {
     expect((await s.save(W, p.projectId, withReal, 3)).ok).toBe(true);
     expect((await s.save(W, p.projectId, p.document, 4)).ok).toBe(true);
     expect((await s.save(W, p.projectId, withReal, 5)).ok).toBe(true);
-    expect(await s.mediaPath(p.session, real!.id)).toMatchObject({ path: join(root, 'real.png') });
+    expect(await s.mediaPath(p.session, real!.id)).toMatchObject({ path: await realpath(join(root, 'real.png')) });
+  });
+  it.skipIf(process.platform === 'win32')('a symlinked assets folder is never written to, served from or purged (SR-41)', async () => {
+    const { s, p } = await withProject();
+    const outside = join(root, 'Documents');
+    await mkdir(outside);
+    await writeFile(join(outside, 'report.pdf'), 'keep me');
+    await writeFile(join(outside, 'a-1.png'), png(2, 2));
+    const dir = join(projects, 'Demo.msproj');
+    await rm(join(dir, 'assets', 'images'), { recursive: true, force: true });
+    await symlink(outside, join(dir, 'assets', 'images'));
+    expect((await s.save(W, p.projectId, p.document, 1)).ok).toBe(true);
+    expect((await readdir(outside)).sort()).toEqual(['a-1.png', 'report.pdf']);
+    await writeFile(join(root, 'new.png'), png(2, 2));
+    const imp = await s.importFiles(W, p.projectId, [join(root, 'new.png')], 'copy');
+    expect(imp.ok && imp.value.assets).toEqual([]);
+    expect((await readdir(outside)).length).toBe(2);
+    const doc = structuredClone(p.document);
+    const forged = { id: 'a-1', kind: 'image' as const, name: 'x', storage: 'copied' as const, path: 'assets/images/a-1.png', sizeBytes: 1, sha256: 'a'.repeat(64), mime: 'image/png', origin: { kind: 'import' as const }, importedAt: '2026-12-12T09:00:00.000Z' };
+    doc.entities.assets[forged.id] = forged;
+    await s.save(W, p.projectId, doc, 2);
+    expect(await s.mediaPath(p.session, 'a-1')).toBeNull();
+  });
+  it('a snapshot of another folder with the same project ID is neither restored nor discarded', async () => {
+    const { s, p } = await withProject();
+    const doc = structuredClone(p.document);
+    doc.project.description = 'edit';
+    expect((await s.snapshot(W, p.projectId, doc, 1)).ok).toBe(true);
+    await s.close(W, p.projectId);
+    const { cp } = await import('node:fs/promises');
+    await cp(join(projects, 'Demo.msproj'), join(projects, 'Copy.msproj'), { recursive: true });
+    await rm(join(projects, 'Copy.msproj', '.msproj-lock'), { force: true });
+    const copy = await s.openDir(W, join(projects, 'Copy.msproj'));
+    expect(copy.ok && copy.value.recovery).toBeUndefined();
+    expect((await s.restore(W, p.projectId)).ok).toBe(false);
+    await s.discardRecovery(p.projectId);
+    expect((await stat(join(appData, 'recovery', p.projectId, 'snapshot.json'))).isFile()).toBe(true);
   });
 });
 

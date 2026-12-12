@@ -1,11 +1,14 @@
 // Recent projects (PROJ-02): newest first after a relaunch, missing folders marked with Locate, search,
 // and rename, duplicate, delete (confirmed by main, then Undo for 10 s) and remove from the list.
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Dialog, EmptyState, Icon, IconButton } from '../../ui';
+import { Button, Dialog, EmptyState, Icon, IconButton, Menu } from '../../ui';
 import { cx } from '../../ui/cx';
 import { projectNameProblem, type RecentView } from '../../../shared/schema';
 import { errorText, openProjectFromDialog, openRecent } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
+
+/** The platform's name for the trash (SCR-01 says Recycle Bin on Windows). */
+const TRASH = typeof navigator !== 'undefined' && navigator.platform.startsWith('Win') ? 'Recycle Bin' : 'Trash';
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -63,6 +66,7 @@ export function RecentProjects({ query, onOpened, refreshKey }: { query: string;
   const [items, setItems] = useState<RecentView[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const [renaming, setRenaming] = useState<RecentView | null>(null);
 
   const load = useCallback(async () => {
@@ -98,9 +102,16 @@ export function RecentProjects({ query, onOpened, refreshKey }: { query: string;
       if (r.ok)
         toast({
           tone: 'info',
-          title: `“${e.name}” moved to the Trash`,
+          title: `“${e.name}” moved to the ${TRASH}`,
           timeout: 10_000,
-          action: { label: 'Undo', run: () => void a.project.undoDelete({ recentId: e.recentId }).then(() => load()) },
+          action: {
+            label: 'Undo',
+            run: () =>
+              void a.project.undoDelete({ recentId: e.recentId }).then((u) => {
+                if (!u.ok) toast({ tone: 'error', title: 'It could not be restored', detail: u.error.message });
+                void load();
+              }),
+          },
         });
       else if (r.error.code !== 'E_DENIED') toast({ tone: 'error', title: 'Delete failed', detail: errorText(r.error) });
     } else {
@@ -110,8 +121,18 @@ export function RecentProjects({ query, onOpened, refreshKey }: { query: string;
     void load();
   };
 
-  if (failed) return <EmptyState icon="warning" title="Recent projects could not be loaded">{failed}</EmptyState>;
-  if (items === null) return <p className="text-body text-fg-3">Loading recent projects…</p>;
+  if (failed)
+    return (
+      <EmptyState icon="warning" title="Recent projects could not be loaded" action={<Button onClick={() => void load()}>Retry</Button>}>
+        {failed}
+      </EmptyState>
+    );
+  if (items === null)
+    return (
+      <p role="status" className="text-body text-fg-3">
+        Loading recent projects…
+      </p>
+    );
   if (items.length === 0)
     return (
       <EmptyState icon="projects" title="No projects yet">
@@ -165,33 +186,22 @@ export function RecentProjects({ query, onOpened, refreshKey }: { query: string;
               </div>
             ) : null}
             {menu === e.recentId ? (
-              <ul role="menu" aria-label={`Actions for ${e.name}`} className="absolute bottom-44 right-8 z-30 w-200 rounded-lg border border-line-strong bg-card py-4 shadow-menu">
-                {(
-                  [
-                    ['Open', () => void open(e), e.status === 'missing'],
-                    ['Rename…', () => setRenaming(e), e.status === 'missing'],
-                    ['Duplicate', () => void act(e, 'duplicate'), e.status === 'missing'],
-                    ['Move to Trash…', () => void act(e, 'delete'), e.status === 'missing'],
-                    ['Remove from list', () => void act(e, 'remove'), false],
-                  ] as const
-                ).map(([label, run, off]) =>
-                  off ? null : (
-                    <li key={label} role="none">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="flex h-30 w-full items-center px-12 text-body text-fg-2 hover:bg-raised hover:text-fg"
-                        onClick={() => {
-                          setMenu(null);
-                          run();
-                        }}
-                      >
-                        {label}
-                      </button>
-                    </li>
-                  ),
-                )}
-              </ul>
+              <Menu
+                label={`Actions for ${e.name}`}
+                onClose={closeMenu}
+                className="absolute bottom-44 right-8"
+                items={[
+                  ...(e.status === 'missing'
+                    ? []
+                    : [
+                        { label: 'Open', run: () => void open(e) },
+                        { label: 'Rename…', run: () => setRenaming(e) },
+                        { label: 'Duplicate', run: () => void act(e, 'duplicate') },
+                        { label: `Move to ${TRASH}…`, run: () => void act(e, 'delete') },
+                      ]),
+                  { label: 'Remove from list', run: () => void act(e, 'remove') },
+                ]}
+              />
             ) : null}
           </li>
         ))}

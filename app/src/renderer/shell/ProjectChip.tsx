@@ -1,8 +1,8 @@
 // The project chip in the AppHeader of project screens: name, an honest save state (PROJ-03 AC3) and the
 // project actions. Save state: Unsaved changes → Saving… → Saved (time) → Save failed (reason, Retry).
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Dialog, Icon, IconButton } from '../ui';
+import { Button, Dialog, Icon, IconButton, Menu } from '../ui';
 import { cx } from '../ui/cx';
 import { useProjectStore, type SaveState } from '../state/projectStore';
 import { closeProject, errorText, redo, saveProject, saveProjectAs, undo } from '../state/projectActions';
@@ -77,6 +77,7 @@ export function ProjectChip() {
   const canUndo = useProjectStore((s) => s.past.length > 0);
   const canRedo = useProjectStore((s) => s.future.length > 0);
   const [menu, setMenu] = useState(false);
+  const closeMenu = useCallback(() => setMenu(false), []);
   const [saveAs, setSaveAs] = useState(false);
   const navigate = useNavigate();
   if (!name) return null;
@@ -88,7 +89,7 @@ export function ProjectChip() {
           {name}
         </span>
         <span role="status" aria-label={`Save state: ${saveLabel(save)}`} className={cx('flex items-center gap-4 text-label', tone)} data-save-state={save.kind}>
-          <Icon name={save.kind === 'saving' ? 'spinner' : save.kind === 'saved' ? 'success' : save.kind === 'failed' ? 'warning' : 'save'} size={12} className={save.kind === 'saving' ? 'animate-spin' : undefined} />
+          <Icon name={save.kind === 'saving' ? 'spinner' : save.kind === 'saved' ? 'success' : save.kind === 'failed' ? 'warning' : 'save'} size={12} className={save.kind === 'saving' ? 'motion-safe:animate-spin' : undefined} />
           {saveLabel(save)}
         </span>
         {save.kind === 'failed' ? (
@@ -98,40 +99,21 @@ export function ProjectChip() {
         ) : null}
         <IconButton icon="more" label="Project actions" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)} />
         {menu ? (
-          <ul role="menu" aria-label="Project actions" className="absolute right-0 top-32 z-40 w-200 rounded-lg border border-line-strong bg-card py-4 shadow-menu" onMouseLeave={() => setMenu(false)}>
-            {[
-              { label: 'Save', hint: 'Ctrl+S', run: () => void saveProject() },
-              { label: 'Save As…', hint: '', run: () => setSaveAs(true) },
-              {
-                label: 'Close project',
-                hint: '',
-                run: () =>
-                  void closeProject().then((closed) => {
-                    if (closed) navigate('/home');
-                  }),
-              },
-            ].map((i) => (
-              <li key={i.label} role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="flex h-30 w-full items-center justify-between px-12 text-body text-fg-2 hover:bg-raised hover:text-fg"
-                  onClick={() => {
-                    setMenu(false);
-                    i.run();
-                  }}
-                >
-                  {i.label}
-                  <span className="text-label text-fg-muted">{i.hint}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <Menu
+            label="Project actions"
+            onClose={closeMenu}
+            className="absolute right-0 top-32"
+            items={[
+              { label: 'Save', hint: navigator.platform.startsWith('Mac') ? '⌘S' : 'Ctrl+S', run: () => void saveProject() },
+              { label: 'Save As…', run: () => setSaveAs(true) },
+              { label: 'Close project', run: () => void closeProject().then((closed) => closed && navigate('/home')) },
+            ]}
+          />
         ) : null}
       </div>
       {save.kind === 'failed' ? <span className="max-w-280 truncate text-label text-error-text" title={save.reason}>{save.reason}</span> : null}
-      <IconButton icon="undo" label="Undo (Ctrl+Z)" onClick={undo} aria-disabled={!canUndo || undefined} />
-      <IconButton icon="redo" label="Redo (Ctrl+Shift+Z)" onClick={redo} aria-disabled={!canRedo || undefined} />
+      <IconButton icon="undo" label="Undo" onClick={() => canUndo && undo()} aria-disabled={!canUndo || undefined} />
+      <IconButton icon="redo" label="Redo" onClick={() => canRedo && redo()} aria-disabled={!canRedo || undefined} />
       {saveAs ? <SaveAsDialog open={saveAs} onClose={() => setSaveAs(false)} /> : null}
     </div>
   );

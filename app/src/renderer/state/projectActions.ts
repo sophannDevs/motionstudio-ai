@@ -84,12 +84,28 @@ export async function closeProject(): Promise<boolean> {
 
 let saving: Promise<boolean> | null = null;
 
+/** While the recovery offer is open, a save would throw the recovered copy away without asking. */
+function recoveryPending(): boolean {
+  if (store().recoveryAt === null) return false;
+  toast({ tone: 'warning', title: 'Answer the recovery question first', detail: 'Choose Recover or Discard, then save.' });
+  return true;
+}
+
+/** An Undo button for one command: it undoes that command only while it is still the latest one. */
+export function undoAction(): () => void {
+  const entry = store().past.at(-1);
+  return () => {
+    if (entry && store().past.at(-1) === entry) undo();
+    else toast({ tone: 'info', title: 'Other changes came after it', detail: 'Use Undo in the header to step back.' });
+  };
+}
+
 /** PROJ-03: Unsaved changes → Saving… → Saved (time) → Save failed (reason, Retry). */
 export async function saveProject(): Promise<boolean> {
   if (saving) return saving;
   const run = async () => {
     const { projectId } = store();
-    if (!projectId || !store().doc) return false;
+    if (!projectId || !store().doc || recoveryPending()) return false;
     const info = useUiStore.getState().appInfo;
     store().stamp(new Date().toISOString(), info?.appVersion ?? '0.0.0');
     const { doc, revision } = store();
@@ -127,14 +143,16 @@ export async function saveProjectAs(name: string): Promise<Result<OpenedProject>
 
 // ---------- autosave and recovery (PROJ-04) ----------
 
-let lastSnapshotRevision = -1;
+let lastSnapshot: { projectId: string; revision: number } | null = null;
 
 /** Writes a recovery snapshot when the document changed since the last save or snapshot. */
 export async function autosaveTick(): Promise<void> {
   const { projectId, doc, revision, savedRevision } = store();
-  if (!projectId || !doc || revision === savedRevision || revision === lastSnapshotRevision) return;
+  // No snapshot while the recovery offer is open: it would overwrite the copy being offered.
+  if (!projectId || !doc || store().recoveryAt !== null || revision === savedRevision) return;
+  if (lastSnapshot?.projectId === projectId && lastSnapshot.revision === revision) return;
   const r = await call((a) => a.project.recovery.snapshot({ projectId, document: doc, revision }));
-  if (r.ok) lastSnapshotRevision = revision;
+  if (r.ok) lastSnapshot = { projectId, revision };
 }
 
 export async function restoreRecovery(): Promise<boolean> {
@@ -226,5 +244,5 @@ export async function replaceAsset(assetId: string): Promise<void> {
   }
   store().apply(`Replace ${r.value.asset.name}`, commands.updateAsset(r.value.asset));
   store().setAvailability({ [assetId]: 'ok' });
-  toast({ tone: 'success', title: 'Asset replaced', action: { label: 'Undo', run: undo } });
+  toast({ tone: 'success', title: 'Asset replaced', action: { label: 'Undo', run: undoAction() } });
 }

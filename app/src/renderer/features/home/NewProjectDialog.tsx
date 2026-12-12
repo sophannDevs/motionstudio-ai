@@ -18,6 +18,7 @@ const RATIOS: { id: string; label: string; w: number; h: number; sizes: [number,
 ];
 /** Canvas colours shown in the design dialog. */
 const COLOURS = ['#111318', '#FFFFFF', '#0F2A44', '#1F3B2D', '#F2C48D'];
+const COLOUR_NAMES: Record<string, string> = { '#111318': 'Near black', '#FFFFFF': 'White', '#0F2A44': 'Navy', '#1F3B2D': 'Forest green', '#F2C48D': 'Sand' };
 const FPS = [24, 25, 30, 50, 60] as const;
 const RATES = [44100, 48000] as const;
 
@@ -25,7 +26,7 @@ const MODES: { id: string; icon: IconName; title: string; desc: string; reason?:
   { id: 'blank', icon: 'plus', title: 'Blank project', desc: 'Empty timeline' },
   { id: 'ai', icon: 'aiStudio', title: 'Create with AI prompt', desc: 'Describe it, get scenes', reason: 'Not part of the MVP: the AI Director is deferred.' },
   { id: 'script', icon: 'script', title: 'Create from script', desc: 'Paste or upload a script', reason: 'Not part of the MVP: script mode is deferred.' },
-  { id: 'tpl', icon: 'templates', title: 'Create from template', desc: 'Start from a layout', reason: 'Not available yet: templates come later (PROJ-06).' },
+  { id: 'tpl', icon: 'templates', title: 'Create from template', desc: 'Start from a layout', reason: 'Not available yet: templates come in a later version.' },
   { id: 'import', icon: 'upload', title: 'Import existing project', desc: 'Open a .msproj folder' },
 ];
 
@@ -94,12 +95,14 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
       open={open}
       title="New project"
       width={940}
-      onRequestClose={onClose}
+      onRequestClose={() => (busy ? false : onClose())}
       footer={
         <div className="flex w-full items-center justify-between">
           <p className="text-label text-fg-2">Creates the project, then opens the Asset Library so you can import images.</p>
           <div className="flex gap-8">
-            <Button onClick={onClose}>Cancel</Button>
+            <Button onClick={onClose} {...(busy ? { disabledReason: 'Creating the project…' } : {})}>
+              Cancel
+            </Button>
             <Button variant="primary" busy={busy} onClick={() => void submit()}>
               Create project
             </Button>
@@ -142,10 +145,13 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
           <h3 id="np-details" className="text-label font-semibold text-fg-2">
             Details
           </h3>
-          <label className="grid grid-cols-[120px_1fr] items-start gap-12 text-body text-fg-2">
-            <span className="pt-6">Project name</span>
+          <div className="grid grid-cols-[120px_1fr] items-start gap-12 text-body text-fg-2">
+            <label htmlFor="np-name" className="pt-6">
+              Project name
+            </label>
             <span className="flex flex-col gap-4">
               <input
+                id="np-name"
                 data-autofocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -157,19 +163,23 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
                 {errors.name}
               </span>
             </span>
-          </label>
+          </div>
           <label className="grid grid-cols-[120px_1fr] items-center gap-12 text-body text-fg-2">
             <span>Description</span>
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional" maxLength={2000} className={field} />
           </label>
           <div className="grid grid-cols-[120px_1fr] items-start gap-12 text-body text-fg-2">
-            <span className="pt-6">Storage</span>
+            <span id="np-storage" className="pt-6">
+              Storage
+            </span>
             <span className="flex flex-col gap-4">
               <span className="flex gap-8">
                 <span className={cx(field, 'flex flex-1 items-center truncate', !folder && 'text-fg-muted')} aria-live="polite">
                   {folder ? folder.displayName : 'No folder chosen'}
                 </span>
-                <Button onClick={() => void browse()}>Browse</Button>
+                <Button aria-describedby="np-storage" onClick={() => void browse()}>
+                  Browse
+                </Button>
               </span>
               <span role={errors.folder ? 'alert' : undefined} className="text-label text-error-text">
                 {errors.folder}
@@ -185,7 +195,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
                   type="button"
                   role="radio"
                   aria-checked={colour === c}
-                  aria-label={c}
+                  aria-label={COLOUR_NAMES[c] ?? c}
                   onClick={() => setColour(c)}
                   className={cx('h-24 w-24 rounded-md border', colour === c ? 'border-accent ring-2 ring-accent' : 'border-line-strong')}
                   style={{ background: c }}

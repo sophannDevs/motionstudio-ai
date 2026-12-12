@@ -1,6 +1,6 @@
 // App-wide pieces that work for the open project: toasts, confirmations, the recovery offer, the quit
 // guard (IPC-86), autosave (PROJ-04) and the M1 keyboard shortcuts (the full registry is DEV-057).
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Dialog, Icon, IconButton, type IconName } from '../ui';
 import { cx } from '../ui/cx';
@@ -20,15 +20,22 @@ const TONE: Record<ToastTone, { icon: IconName; cls: string }> = {
 function ToastItem({ id }: { id: number }) {
   const t = useToastStore((s) => s.toasts.find((x) => x.id === id));
   const dismiss = useToastStore((s) => s.dismiss);
+  // The countdown pauses while the pointer or keyboard focus is on the toast, so its action stays reachable.
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (!t || t.timeout === 0) return;
+    if (!t || t.timeout === 0 || held) return;
     const h = setTimeout(() => dismiss(id), t.timeout);
     return () => clearTimeout(h);
-  }, [t, id, dismiss]);
+  }, [t, id, dismiss, held]);
   if (!t) return null;
   const tone = TONE[t.tone];
   return (
-    <div role={t.tone === 'error' ? 'alert' : 'status'} className="flex w-360 items-start gap-10 rounded-lg border border-line-strong bg-card px-12 py-10 shadow-menu">
+    <div
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+      className="flex w-360 items-start gap-10 rounded-lg border border-line-strong bg-card px-12 py-10 shadow-menu">
       <Icon name={tone.icon} className={cx('mt-2 shrink-0', tone.cls)} />
       <div className="min-w-0 flex-1">
         <p className="text-body font-semibold text-fg">{t.title}</p>
@@ -53,7 +60,7 @@ function ToastItem({ id }: { id: number }) {
 function ToastHost() {
   const ids = useToastStore((s) => s.toasts.map((t) => t.id).join(','));
   return (
-    <div aria-live="polite" className="pointer-events-auto fixed bottom-16 right-16 z-50 flex flex-col gap-8">
+    <div role="region" aria-label="Notifications" aria-live="polite" className="pointer-events-auto fixed bottom-16 right-16 z-50 flex flex-col gap-8">
       {ids
         .split(',')
         .filter(Boolean)

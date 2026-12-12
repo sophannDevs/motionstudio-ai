@@ -67,6 +67,9 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Proposed |
 | [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Proposed |
 | [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Proposed |
+| [05-development/poc/ENVIRONMENT_ASSESSMENT.md](05-development/poc/ENVIRONMENT_ASSESSMENT.md) | Phase 7 machine readings and classification | 7 · PoC | Proposed |
+| [05-development/poc/POC_EXECUTION_PLAN.md](05-development/poc/POC_EXECUTION_PLAN.md) | Phase 7 waves, approvals and owner decisions | 7 · PoC | Proposed |
+| [05-development/poc/EXPERIMENT_REGISTRY.md](05-development/poc/EXPERIMENT_REGISTRY.md) | Phase 7 experiment statuses and evidence | 7 · PoC | Proposed |
 | [06-quality/TEST_PLAN.md](06-quality/TEST_PLAN.md) | Test plan | 5 · Documentation | Proposed |
 | [06-quality/ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md) | Acceptance criteria and their tests | 5 · Documentation | Proposed |
 | [06-quality/PERFORMANCE.md](06-quality/PERFORMANCE.md) | Performance targets per hardware tier | 5 · Documentation | Proposed |
@@ -183,3 +186,5 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-11 | Phase 5, Stage H: TEST_PLAN, ACCEPTANCE_CRITERIA, PERFORMANCE, SECURITY, LICENSES, TRACEABILITY_MATRIX and DEPLOYMENT marked Proposed; TC-xxx, PERF-xx, SR-xx and LIC-xx no longer planned; WL-xx added; KI-xx split out, still planned |
 | 2026-12-11 | Phase 5, Stage J: KNOWN_ISSUES and DOCUMENTATION_READINESS_REPORT written; decision log now DEC-001 to DEC-030; KI-xx no longer planned |
 | 2026-12-12 | Phase 6: eleven harness documents, AI_DIRECTOR_HARNESS and HARNESS_READINESS_REPORT added; harness configuration rows; HD-xx and G1 to G7 prefixes; decision log now DEC-001 to DEC-031 |
+| 2026-12-12 | Phase 7, Stage A: ENVIRONMENT_ASSESSMENT and POC_EXECUTION_PLAN added |
+| 2026-12-12 | Phase 7: EXPERIMENT_REGISTRY added |

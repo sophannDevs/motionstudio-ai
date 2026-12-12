@@ -82,6 +82,8 @@ The committed file is `.claude/settings.json`; the personal file is `.claude/set
 
 Read-only Git (`status`, `log`, `diff`, `show`, `ls-files`, `rev-parse`, `check-attr`, `branch --show-current`), the design check (`verify_package.py --no-write`) and the docs check (`check_docs.py`). **Phase 6 (DEC-031):** the same checks with `python3`, the harness scripts (`scripts/harness/*`) and the harness tests (`unittest discover -s tests/harness`), for Bash and PowerShell. They read the repository; `run_gates.py --write` writes only an evidence file. No deny or ask rule was changed.
 
+**Personal allow list (Phase 7, 2026-12-12, owner request).** The owner's git-ignored `.claude/settings.local.json` allows, with no prompt: the experiment workspace's own Vitest, Vite build and TypeScript checker run through `node node_modules/...`; read-only Git (`status`, `log`, `diff`, `check-ignore`, `branch --show-current`); `ffprobe`; and `npm view`. These run tools that are already installed and download nothing. The committed ask rules on `pnpm` and `npx` stay, so installs still prompt. The Electron download script was left off the list on purpose, because it fetches a runtime. The file is personal and not committed; this note records what it contains.
+
 **Shell guard hook (Phase 6).** `scripts/harness/hooks/guard-bash.js` runs before Bash and PowerShell commands and exits 2 on force pushes, history rewriting, tag and branch deletion, `reset --hard`, `clean`, `rm` on the root or home directory, and shell writes into `design/prototype/`. It fails open on unreadable input so it cannot stop all shell use. It is a pattern check that can be evaded; the permission rules remain the main control. Live loading is not yet verified (KI-17).
 
 ### 3.4 Limits (stated plainly)
@@ -196,3 +198,4 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 |---|---|
 | 2026-12-11 | Created in Phase 4, with the validation record and findings SEC-01 to SEC-03 |
 | 2026-12-12 | Phase 6: allow rules for the harness scripts and tests; the shell guard hook described in §3.3 (DEC-031) |
+| 2026-12-12 | Phase 7: §3.3 records the owner-requested personal allow list for the experiment workspace; no committed rule changed |

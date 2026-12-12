@@ -209,6 +209,48 @@ Both Electron pages link to the v45.7.0 sources, the version in TECH_STACK. They
 
 ---
 
+## 17. Phase 8: proof-of-concept findings and macOS (2026-12-12)
+
+The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF-01 to PF-09 ([POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md) §2). Each is assigned a control here.
+
+- **Kind** says how the control will work once built: **Enforced** means code or a test refuses the bad case; **Policy** means a rule that people and reviews keep.
+- **Status now** says what exists today: **Planned** (no code), **Contract-tested** (checked in `experiments/contracts/`, not production code) or **Gated** (applies only when a gated feature returns; not in the MVP build).
+- All SRs stay PROPOSED with the architecture.
+
+| Finding | Existing SR | Added requirement | Kind | Status now | Verified by |
+|---|---|---|---|---|---|
+| PF-01 IDs in paths | SR-21, SR-23 | **SR-40.** Every ID matches `^[A-Za-z0-9_-]{1,64}$` at parse time, and a copied asset's path is under `assets/` with no `.` or `..` segments ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §15) | Enforced | Contract-tested | Contract test, `experiments/contracts/` (TESTED: 51 of 51) |
+| PF-02 textual containment | SR-22 | **SR-41.** Containment is checked on `realpath` results, after `lstat` refuses symbolic links and junctions, in the `app:`/`ms-media:` handlers and in the sidecar result check | Enforced | Planned | Unit test with a link fixture (M0; Windows junctions need B-05) |
+| PF-03 unverified models | SR-33 | **SR-42.** Main verifies each model file's SHA-256 against the catalogue manifest before it sends `hello`; a mismatch disables the model | Enforced | Gated | Sidecar test with a tampered file |
+| PF-04 executables found through `PATH` | SR-26 | **SR-43.** FFmpeg, ffprobe, the Python runtime and any helper start only from an absolute path inside the app bundle, with a hash recorded at build time; `PATH` and environment overrides are ignored in release builds | Enforced | Planned | Packaging test |
+| PF-05, PF-06 export port | SR-09, SR-14 | **SR-44.** Every export-port message (frame and audio) is schema-checked; the preload hands the port to one listener through the context bridge, never `postMessage(..., "*")`; the export window denies navigation (SR-04) | Enforced | Planned | Export test with malformed messages |
+| PF-07 FFmpeg protocols | SR-26 | **SR-45.** FFmpeg runs with `-protocol_whitelist file,pipe`, and every path argument has the `file:` prefix | Enforced | Planned | Argument-builder unit test |
+| PF-08 test job kinds | — | **SR-46.** Fault-injection job kinds (`test.*`) are compiled out of release sidecars; a release check lists the registered kinds | Enforced | Gated | Release checklist script |
+| PF-09 voice and lip-sync tools | SR-32, SR-34 | **SR-47.** Sidecars run with no network access: a loader's download path is turned off, proxy variables are cleared, and a network-monitoring test runs them offline. Clearing proxy variables does not stop a direct socket, so this is a policy with a test, not an OS-level block; an OS-level block is not assumed. Voice cloning stays Deferred; a consent record is designed before it returns (REQ-09) | Policy + test (network); Policy (consent) | Gated | Network-monitoring test (DEC-025) |
+| macOS (owner decision 9) | SR-11 | **SR-48.** macOS release builds use the hardened runtime, are signed with a Developer ID and notarized, and every bundled executable is signed too. An unsigned or x86_64-only helper (Rhubarb 1.14.0) is not shipped. **Needs an Apple developer account: the owner's decision, not configured** | Enforced at release | Planned | Gatekeeper check on a clean Mac (SYS-11 criterion 3) |
+| Phase 8 review S-1: linked assets | SR-16, SR-21 | **SR-49.** A linked asset's absolute path read from a project file is not opened until the user grants it on this machine through an OS dialog (relink flow, PROJECT_SCHEMA §12); the grant is kept in app data per project. UNC and device paths (`\\server\…`, `//…`, `\\?\…`, `\\.\…`) are refused outright | Enforced | Planned; prefix refusal Contract-tested | Contract mutations; M1 test that a hostile project cannot read an ungranted file |
+| Phase 8 review S-5: Windows names | SR-21 | **SR-50.** Path segments with `:`, Windows reserved names (`CON`, `NUL`, `COM1`…), or a trailing dot or space are refused in copied paths | Enforced | Contract-tested | Contract mutations |
+| Phase 8 review S-4: Windows signing | SR-11 | **SR-51.** Windows installers and every bundled executable are Authenticode-signed; certificate choice is the owner's decision (PQ-05). Windows ships only after the Windows-specific controls (SR-22 junctions, SR-28 process trees, SR-41) are verified on B-05: **release blocker** | Enforced at release | Planned | Install test on a clean Windows 11 machine |
+| Phase 8 review S-6: spawning | SR-26 | **SR-52.** The import-rule script (DEC-037) allows `node:child_process` only in the process-supervisor module (ARC-19) | Enforced | Planned | Negative test of the import-rule script (M0) |
+
+**Threat model coverage.** The threats the brief asks for map to existing sections:
+- malicious project files: SR-14, SR-19, SR-40;
+- malicious imported assets: SR-20;
+- path traversal and unsafe file access: SR-16, SR-21, SR-22, SR-41;
+- unsafe IPC: SR-09, SR-12 to SR-18;
+- arbitrary command execution: SR-26 to SR-29, SR-43, SR-45;
+- untrusted AI output and prompt injection: SR-30, SR-31. The AI Director is Deferred, but the rules stay for its return. TE-04 showed that an injection in a layer name had no effect on the validator;
+- malicious model files: SR-33, SR-42;
+- supply chain: SR-37, SR-38;
+- unauthorized network access: SR-32, SR-34, SR-47;
+- sensitive voice recordings: SR-35, SR-47;
+- credentials: SR-36;
+- temporary file leakage: SR-27; export temporary files are removed on cancel (TE-07: 0 files left);
+- unsafe updates: SR-39;
+- corrupted project recovery: [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §9 to §11.
+
+**Not verified yet:** every Windows-specific control (junctions, NTFS, process trees), packaging fuses on a real build, and notarization. These need B-05 or a release build.
+
 ## Change history
 
 | Date | Change |
@@ -216,3 +258,5 @@ Both Electron pages link to the v45.7.0 sources, the version in TECH_STACK. They
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: threat model, SR-01 to SR-39, the proposed CSP, release items with proposed fuse values, and sources E-02, E-06, E-07 |
 | 2026-12-11 | Stage J: Q-04 answered by DEC-030 |
+| 2026-12-12 | Phase 8: §17 added, PF-01 to PF-09 assigned to controls, SR-40 to SR-48 (PROPOSED), macOS signing |
+| 2026-12-12 | Phase 8 security review: Status-now column; SR-47 relabelled policy plus test; SR-49 to SR-52 added (linked assets, Windows names, Authenticode and Windows release blocker, spawning) |

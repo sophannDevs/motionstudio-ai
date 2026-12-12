@@ -38,6 +38,25 @@ Each item says where it is tracked, and links there instead of copying the detai
 | KI-13 | **The Prompt 5 brief is not in the repository,** and no document records a Stage I | Completeness against the brief cannot be checked here. The readiness report checks against the Prompt 6 checklist instead | Stated in the readiness report | [DOCUMENTATION_READINESS_REPORT.md](../DOCUMENTATION_READINESS_REPORT.md) §1 | Owner confirms against the brief |
 | KI-15 | **A validation record cites stale lines.** It cites `DECISION_LOG.md:365` and `:383` for DEC-009's status and validation ([AGENT_REGISTRY.md](../05-development/AGENT_REGISTRY.md) §6). Neither the current file nor the Phase 4 commit `2f67690` has DEC-009's lines at those numbers | A reader following the citation lands on other text | Find DEC-009 by its heading | This page | Leave the historical record as written; cite by heading in future records |
 | KI-16 | **The traceability matrix has no committed generator.** The matrix says to regenerate it by script rather than edit it by hand, but no script is in `tools/`. Stage J updated its Decisions column with a reconstructed method, after checking that the method reproduced the existing rows | Nobody else can regenerate the matrix exactly | The method is described in [TRACEABILITY_MATRIX.md](../06-quality/TRACEABILITY_MATRIX.md) §1 | This page | Commit a generator under `tools/docs/` (a candidate for Phase 6) |
+| KI-17 | **The harness's live controls are not confirmed.** In the Phase 6 session the project hook, the deny rule for `design/prototype/`, the four new skills and the project agents were not seen working (HARNESS_ARCHITECTURE §4) | Permission and hook protection cannot be called operational. The baseline is still checked by script (G5) | A probe write was undone and the baseline re-verified; scripts and hook are tested without Claude Code | [HARNESS_RUNBOOK.md](../05-development/harness/HARNESS_RUNBOOK.md) §6; DEC-031 | Owner runs the live checklist in a session started in the repository |
+| KI-18 | **Two machines differ.** The docs describe Windows with Claude Code 2.1.222 and `python`; the Phase 6 session used macOS with 2.1.179 and `python3` (DEVELOPMENT_ENVIRONMENT §9). The harness tests were run only on the second | A Windows-only failure in the scripts or the hook would not have been seen | Scripts use the standard library; the hook is Node; both `python` forms are allowed | DEC-031 | Run `python -m unittest discover -s tests/harness` on the Windows machine |
+
+| KI-19 | **The AI Director has no validated model path.** TE-04 gave 51.4 % valid plans against a 95 % gate | AI-01 and AI-02 cannot be built on the current model and prompt design | Plans are validated and refused; Stage G used a fixture plan | [poc/POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md) PF-13 | Owner accepts an alternative, or defers the feature |
+| KI-20 | **The project file cannot hold a whole scene.** It has no camera track, pivot, parent link or swap track (PF-11), and the AI planner uses a different project shape (PF-12) | Stage G needed a side file and an adapter | Recorded for Phase 8 | [poc/POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md) | PROJECT_SCHEMA revision in Phase 8 |
+| KI-21 | **No quality has been judged by people:** voices (PQ-09, D-05), lip sync (DEV-009), background removal (CHAR-05) and AI plans | No quality gate for those features can pass | The local takes and cues are kept for review (ignored by Git) | [poc/VOICE_QUALITY_EVALUATION.md](../05-development/poc/VOICE_QUALITY_EVALUATION.md) | Owner names raters and scales |
+
+| KI-22 | **The MVP now has two platforms but evidence for one.** macOS joined the MVP (DEC-032); every result is macOS, and Windows has none | Windows-specific behaviour (NTFS, junctions, process trees, encoders, NSIS) is unverified | Windows decisions stay PROPOSED; macOS results recorded | DEC-032; PERFORMANCE §8 | B-05, B-06 |
+| KI-23 | **No macOS hardware tier is defined,** and no Apple developer account exists | macOS performance has no pass marks; a macOS build cannot be notarized | Values recorded, not passed | DEV-034 | Owner |
+| KI-24 | **Cut-out part animation is unproven end to end** | CHAR-02 and CHAR-03 rest on the schema contract and the design, not on rendered evidence | Part key paths added (DEC-034) | ARCHITECTURE §16.3 | DEV-032 |
+
+**Phase 8 notes (2026-12-12).** KI-19: AI-01 and AI-02 are Deferred by the owner, so the issue no longer affects the MVP. KI-20: resolved in the schema (PROJECT_SCHEMA §15, DEC-034; contract 51 of 51); it stays open until production saves one document (DEV-044). KI-01: DEC-031 to DEC-038 are PROPOSED too, by owner decision.
+
+**Phase 7 notes (2026-12-12).** The rows above keep their original text. These notes add to them:
+- **KI-01:** twelve of the fourteen experiments (TE-09 and TE-12 are BLOCKED) and the Stage G demonstration now have evidence ([poc/EXPERIMENT_REGISTRY.md](../05-development/poc/EXPERIMENT_REGISTRY.md)). No application code exists, and every decision is still PROPOSED.
+- **KI-02:** still open. Every Phase 7 result is from one macOS machine; TE-12 is BLOCKED.
+- **KI-03:** the owner approved the Wave 1 to Wave 4 lists in Phase 7 ([DEPENDENCIES.md](../05-development/DEPENDENCIES.md)). The issue no longer blocks the macOS experiments, but nothing is approved for shipping.
+- **KI-06:** TE-01 supports integer ticks, and TE-02 found keyed maps no faster than arrays. The owner decision is still open.
+- **KI-08:** confirmed by the Stage H licence review ([LICENSES.md](../06-quality/LICENSES.md) §8). No LGPL build was tested.
 
 ## 3. Resolved
 
@@ -62,3 +81,6 @@ Each item says where it is tracked, and links there instead of copying the detai
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage J: KI-01 to KI-16, documentation and planning issues only (no code exists) |
 | 2026-12-11 | KI-14 resolved: the owner approved the `CLAUDE.md` update |
+| 2026-12-12 | Phase 6: KI-17 and KI-18 added |
+| 2026-12-12 | Phase 7, Stage I: KI-19 to KI-21 added; dated notes on KI-01, KI-02, KI-03, KI-06 and KI-08 |
+| 2026-12-12 | Phase 8: KI-22 to KI-24 added; Phase 8 notes on KI-01, KI-19, KI-20 |

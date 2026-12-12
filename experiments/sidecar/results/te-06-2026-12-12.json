@@ -1,0 +1,363 @@
+{
+ "machine": "macOS arm64, Apple M3 Pro, 18 GiB",
+ "electron": "45.7.0",
+ "node": "24.23.0",
+ "coldStart": {
+  "readyMs": {
+   "n": 5,
+   "median": 48.3,
+   "p95": 62.1,
+   "max": 62.1
+  },
+  "helloMs": {
+   "n": 5,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.3
+  },
+  "shutdownMs": {
+   "n": 5,
+   "median": 0.9,
+   "p95": 1.4,
+   "max": 1.4
+  },
+  "allUnder30s": true
+ },
+ "removeBackground": {
+  "modelLoadMs": {
+   "u2net": 63,
+   "u2netp": 18
+  },
+  "perModel": {
+   "u2net": {
+    "jobs": 8,
+    "verified": 8,
+    "jobMs": {
+     "n": 8,
+     "median": 430,
+     "p95": 529,
+     "max": 529
+    },
+    "inferMs": {
+     "n": 8,
+     "median": 384.4,
+     "p95": 399,
+     "max": 399
+    },
+    "iou": {
+     "n": 8,
+     "median": 926.4,
+     "p95": 968.6,
+     "max": 968.6
+    }
+   },
+   "u2netp": {
+    "jobs": 8,
+    "verified": 8,
+    "jobMs": {
+     "n": 8,
+     "median": 187,
+     "p95": 264,
+     "max": 264
+    },
+    "inferMs": {
+     "n": 8,
+     "median": 141.2,
+     "p95": 155.6,
+     "max": 155.6
+    },
+    "iou": {
+     "n": 8,
+     "median": 940.2,
+     "p95": 985.8,
+     "max": 985.8
+    }
+   }
+  },
+  "negativeControlsAccepted": {
+   "traversal": false,
+   "absolute": false,
+   "wrongHash": false,
+   "unlisted": false,
+   "notPng": false
+  },
+  "rows": [
+   {
+    "model": "u2net",
+    "image": 1,
+    "ms": 433,
+    "inferS": 0.3887,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "ffbf694a2f6f63c5d15f51fdd1f8ab34a3a23acc8e8295162d178711d7b5bf22",
+    "iou": 0.9264
+   },
+   {
+    "model": "u2net",
+    "image": 2,
+    "ms": 436,
+    "inferS": 0.3928,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "754ca3d1beba8e7da98df572038c2b03d97ea1b30ed52a1f52b9d45baa7d2ebe",
+    "iou": 0.9437
+   },
+   {
+    "model": "u2net",
+    "image": 3,
+    "ms": 529,
+    "inferS": 0.399,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "a5bc2be5817e407231afae031e65144af61750c8261a7833f947cb741196e7fd",
+    "iou": 0.9686
+   },
+   {
+    "model": "u2net",
+    "image": 4,
+    "ms": 426,
+    "inferS": 0.3844,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "30050ebeb317172487e65736ffaa5d4659a0a1a09c774674087a5c895ef6c2fb",
+    "iou": 0.1914
+   },
+   {
+    "model": "u2net",
+    "image": 5,
+    "ms": 412,
+    "inferS": 0.3671,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "def4a8e59629190210f585af8ddbaeba3ee65a41699e63ac820a2bcadbebd019",
+    "iou": 0.9415
+   },
+   {
+    "model": "u2net",
+    "image": 6,
+    "ms": 485,
+    "inferS": 0.3722,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "da3c232c445f49f3a3641e86d0f86d6c7a975b32a15b01f5011bef1e100feadc",
+    "iou": 0.2524
+   },
+   {
+    "model": "u2net",
+    "image": 7,
+    "ms": 399,
+    "inferS": 0.3574,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "ffbf694a2f6f63c5d15f51fdd1f8ab34a3a23acc8e8295162d178711d7b5bf22",
+    "iou": 0.9264
+   },
+   {
+    "model": "u2net",
+    "image": 8,
+    "ms": 430,
+    "inferS": 0.3885,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "754ca3d1beba8e7da98df572038c2b03d97ea1b30ed52a1f52b9d45baa7d2ebe",
+    "iou": 0.9437
+   },
+   {
+    "model": "u2netp",
+    "image": 1,
+    "ms": 197,
+    "inferS": 0.1556,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "b1ecd428b55674551abdb474756abb74bf0ef8f661b1b4b83a965f605071bf70",
+    "iou": 0.9858
+   },
+   {
+    "model": "u2netp",
+    "image": 2,
+    "ms": 188,
+    "inferS": 0.1465,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "55f370b3507a2d3afc29185e23f4c7d4f308ddd577f26fa3c50d5f577f9b4b2e",
+    "iou": 0.9402
+   },
+   {
+    "model": "u2netp",
+    "image": 3,
+    "ms": 264,
+    "inferS": 0.1373,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "4de4007a9cd17e2a94f4083f756157740bda373af302eb43ca2e0d0cac79e2d9",
+    "iou": 0.9277
+   },
+   {
+    "model": "u2netp",
+    "image": 4,
+    "ms": 187,
+    "inferS": 0.1392,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "d91583cec566a5ba764e212a873454134e8045af90bc62bd38761523131c007f",
+    "iou": 0.1887
+   },
+   {
+    "model": "u2netp",
+    "image": 5,
+    "ms": 186,
+    "inferS": 0.1435,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "b60999fb3bebb3d2bf9173d0ff21d1a5bd677154665dd62878c6321b4f4af900",
+    "iou": 0.9707
+   },
+   {
+    "model": "u2netp",
+    "image": 6,
+    "ms": 253,
+    "inferS": 0.1437,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "379beb7f437d314428fb833db37d11945d8c5b930032a8cbdab1f485819edca0",
+    "iou": 0.9297
+   },
+   {
+    "model": "u2netp",
+    "image": 7,
+    "ms": 183,
+    "inferS": 0.1392,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "b1ecd428b55674551abdb474756abb74bf0ef8f661b1b4b83a965f605071bf70",
+    "iou": 0.9858
+   },
+   {
+    "model": "u2netp",
+    "image": 8,
+    "ms": 182,
+    "inferS": 0.1412,
+    "verified": true,
+    "reason": null,
+    "maskSha256": "55f370b3507a2d3afc29185e23f4c7d4f308ddd577f26fa3c50d5f577f9b4b2e",
+    "iou": 0.9402
+   }
+  ],
+  "firstVerified": "u2net-1",
+  "note": "iou stats are per mille (x1000)"
+ },
+ "oneJobAtATime": {
+  "secondStartError": 1002
+ },
+ "cancel": {
+  "runs": 10,
+  "allCode1100": true,
+  "allWithinGrace": true,
+  "allPingAfter": true,
+  "ms": {
+   "n": 10,
+   "median": 21,
+   "p95": 26,
+   "max": 26
+  }
+ },
+ "cancelIgnored": {
+  "endedAfterMs": 5002,
+  "error": "E_UNAVAILABLE",
+  "killReason": "cancel-grace",
+  "childAlive": false,
+  "grandchildSeen": true,
+  "grandchildAlive": false
+ },
+ "stdoutPollution": {
+  "corruptProtocolLines": 0,
+  "jobOk": true,
+  "stderrLines": 766,
+  "noiseSeenOnStderr": {
+   "pythonPrint": true,
+   "cPrintf": true,
+   "rawFd1": true,
+   "onnxRuntimeVerbose": true
+  }
+ },
+ "framing": {
+  "parseError": -32700,
+  "batch": -32600,
+  "inboundOver1MB": {
+   "code": 2,
+   "signal": null
+  },
+  "outboundOver1MB": {
+   "mainDetected": "line over 1 MB",
+   "killReason": "protocol"
+  }
+ },
+ "hang": {
+  "detectedAfterMs": 20006,
+  "killReason": "hung",
+  "processGone": true,
+  "pingMs": 5000
+ },
+ "crash": {
+  "taskErrors": [
+   "E_UNAVAILABLE",
+   "E_UNAVAILABLE",
+   "E_UNAVAILABLE",
+   "E_UNAVAILABLE"
+  ],
+  "restartDelaysMs": [
+   1002,
+   5001,
+   30001
+  ],
+  "disabledAfter4th": true,
+  "ensureRefusedWhenDisabled": true
+ },
+ "parentDeath": {
+  "stdio": {
+   "exitedOnItsOwn": true,
+   "ms": 11
+  },
+  "http": {
+   "exitedOnItsOwn": true,
+   "ms": 12
+  }
+ },
+ "http": {
+  "readyMs": 157,
+  "security": {
+   "noToken": 401,
+   "wrongToken": 401,
+   "withOrigin": 403,
+   "foreignHost": 421,
+   "lanAddressReachable": "ECONNREFUSED"
+  },
+  "pingMs": {
+   "http": {
+    "n": 100,
+    "median": 0.5,
+    "p95": 0.8,
+    "max": 0.9
+   },
+   "stdio": {
+    "n": 100,
+    "median": 0,
+    "p95": 0.1,
+    "max": 0.1
+   }
+  },
+  "cancel": {
+   "code": 1100,
+   "ms": 23
+  },
+  "removeBackgroundSameMaskAsStdio": true,
+  "processGoneAfterShutdown": true
+ },
+ "size": {
+  "pythonEnvBytes": 128430080,
+  "modelBytes": {
+   "u2net": 184631296,
+   "u2netp": 4575232
+  }
+ }
+}

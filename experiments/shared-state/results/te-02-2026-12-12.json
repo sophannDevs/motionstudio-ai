@@ -1,0 +1,171 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB",
+  "node": "v24.13.1",
+  "method": "50 warm-up then 500 timed repetitions per cell; ms; one process",
+  "keyedVsArrays": {
+    "1x": {
+      "keyed": {
+        "edit": {
+          "median": 0.005,
+          "p95": 0.0098,
+          "worst": 0.4604,
+          "n": 500
+        },
+        "undo": {
+          "median": 0.0032,
+          "p95": 0.0068,
+          "worst": 0.0266,
+          "n": 500
+        },
+        "patchBytes": 67
+      },
+      "arrays": {
+        "edit": {
+          "median": 0.0053,
+          "p95": 0.0088,
+          "worst": 0.0284,
+          "n": 500
+        },
+        "undo": {
+          "median": 0.0022,
+          "p95": 0.0032,
+          "worst": 0.4418,
+          "n": 500
+        },
+        "patchBytes": 64
+      }
+    },
+    "10x": {
+      "keyed": {
+        "edit": {
+          "median": 0.0241,
+          "p95": 0.03,
+          "worst": 0.2327,
+          "n": 500
+        },
+        "undo": {
+          "median": 0.0052,
+          "p95": 0.0069,
+          "worst": 0.0896,
+          "n": 500
+        },
+        "patchBytes": 67
+      },
+      "arrays": {
+        "edit": {
+          "median": 0.0189,
+          "p95": 0.0309,
+          "worst": 0.1447,
+          "n": 500
+        },
+        "undo": {
+          "median": 0.0022,
+          "p95": 0.0028,
+          "worst": 0.0233,
+          "n": 500
+        },
+        "patchBytes": 64
+      }
+    },
+    "100x": {
+      "keyed": {
+        "edit": {
+          "median": 0.164,
+          "p95": 0.2471,
+          "worst": 0.6194,
+          "n": 500
+        },
+        "undo": {
+          "median": 0.1596,
+          "p95": 0.1882,
+          "worst": 0.3566,
+          "n": 500
+        },
+        "patchBytes": 67
+      },
+      "arrays": {
+        "edit": {
+          "median": 0.0612,
+          "p95": 0.0974,
+          "worst": 0.2325,
+          "n": 500
+        },
+        "undo": {
+          "median": 0.0026,
+          "p95": 0.0033,
+          "worst": 0.0915,
+          "n": 500
+        },
+        "patchBytes": 64
+      }
+    }
+  },
+  "wl04": {
+    "edit": {
+      "median": 0.0605,
+      "p95": 0.0736,
+      "worst": 0.2449,
+      "n": 500
+    },
+    "undo": {
+      "median": 0.0587,
+      "p95": 0.0693,
+      "worst": 0.2643,
+      "n": 500
+    },
+    "redo": {
+      "median": 0.0584,
+      "p95": 0.0708,
+      "worst": 0.2409,
+      "n": 500
+    }
+  },
+  "save": {
+    "1x": {
+      "bytes": 8348,
+      "stringifyPlusValidate": {
+        "median": 0.1461,
+        "p95": 0.2441,
+        "worst": 0.2441,
+        "n": 20
+      },
+      "validateOnly": {
+        "median": 0.1205,
+        "p95": 0.2056,
+        "worst": 0.2056,
+        "n": 20
+      }
+    },
+    "10x": {
+      "bytes": 85095,
+      "stringifyPlusValidate": {
+        "median": 0.9949,
+        "p95": 2.2993,
+        "worst": 2.2993,
+        "n": 20
+      },
+      "validateOnly": {
+        "median": 0.7889,
+        "p95": 2.0708,
+        "worst": 2.0708,
+        "n": 20
+      }
+    },
+    "100x": {
+      "bytes": 882366,
+      "stringifyPlusValidate": {
+        "median": 11.6903,
+        "p95": 18.3968,
+        "worst": 18.3968,
+        "n": 20
+      },
+      "validateOnly": {
+        "median": 9.4208,
+        "p95": 13.7155,
+        "worst": 13.7155,
+        "n": 20
+      }
+    }
+  },
+  "thresholds": "see THRESHOLDS.md (proposed, written before the run)"
+}

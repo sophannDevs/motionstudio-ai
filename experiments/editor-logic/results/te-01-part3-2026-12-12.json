@@ -1,0 +1,25 @@
+{
+  "activity": {
+    "layers": 7,
+    "clips": 27,
+    "framesChecked": 12607,
+    "mismatches": [],
+    "differencesFromPrototype": [
+      "rule 1 adds group visibility (the prototype has no groups)",
+      "rule 3 adds opacity above 0",
+      "the prototype also requires the clip's track to be visible; here a layer has one row",
+      "the prototype's camera has clips; here the camera has none and is always active"
+    ]
+  },
+  "trim": {
+    "audioAfter": {
+      "start": 1058400000,
+      "duration": 3175200000,
+      "trimIn": 352800000
+    }
+  },
+  "toastUndo": {
+    "stale": "no change",
+    "latest": "reverted"
+  }
+}

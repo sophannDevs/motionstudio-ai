@@ -222,6 +222,10 @@ Given a range [t0, t1) on a layer:
 | Rotation interpolation | Plain numbers (prototype) or shortest path | Owner; default keeps the prototype |
 | Renderer | PixiJS on WebGL or Canvas 2D | TE-03 (DEC-008) |
 
+## Phase 8 note (2026-12-12)
+
+TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequential evaluation). The evaluator gains part and swap paths (DEC-034). The activity rule (§12) and the rescoping of the 19 prototype scenarios wait for the owner (DEV-035).
+
 ---
 
 ## Change history
@@ -231,3 +235,4 @@ Given a range [t0, t1) on a layer:
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: coordinate spaces, transform order, parenting and camera (§3), key evaluation and bezier solving, the evaluator and display list, the StageRenderer interface, text, preset baking, performance, determinism, tests |
 | 2026-12-11 | Stage H: the frame budget points to PERF-01 to PERF-04 |
+| 2026-12-12 | Phase 8 note added |

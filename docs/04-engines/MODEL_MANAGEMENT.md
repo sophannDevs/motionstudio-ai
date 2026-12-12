@@ -132,6 +132,10 @@ Each entry is compared with the hardware profile ([DATABASE_SCHEMA.md](../03-arc
 | Q-03 | Installing models into Ollama without its own pull | To be found in TE-04 | TE-04, PQ-10, PQ-17 |
 | Q-04 | How runtimes (Python, Ollama) are installed | On first use from the catalogue (proposed), or in the installer | TE-06, PQ-17, owner |
 
+## Phase 8 note (2026-12-12)
+
+Not built in the MVP: no gated feature has passed (MS-08, ROADMAP §6). ARC-21 builds only the encoder and memory probe export needs (ARCHITECTURE §16.2).
+
 ---
 
 ## Change history
@@ -141,3 +145,4 @@ Each entry is compared with the hardware profile ([DATABASE_SCHEMA.md](../03-arc
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: a catalogue built into the app, the licence gate, compatibility badges, verified and resumable downloads, installation, test, removal, updates, hardware detection, tests, open questions |
 | 2026-12-11 | Stage H: the licence record points to LICENSES §4 |
+| 2026-12-12 | Phase 8 note added |

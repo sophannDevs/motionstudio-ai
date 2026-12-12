@@ -154,6 +154,10 @@ All accessed 2026-12-11. The MDN browser-compatibility tables did not load, so n
 | W-04 | https://developer.mozilla.org/en-US/docs/Web/API/OfflineAudioContext/startRendering | The promise and the rendered buffer |
 | W-05 | https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/setSinkId | Experimental, limited availability, may need permission |
 
+## Phase 8 note (2026-12-12)
+
+Voice generation is absent in the MVP; dialogue is imported audio on the Voiceover track. TE-11 and Stage G support one mix graph for live and offline (lag 0 ms in the file); the acoustic output offset is NOT_RUN.
+
 ---
 
 ## Change history
@@ -163,3 +167,4 @@ All accessed 2026-12-11. The MDN browser-compatibility tables did not load, so n
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: decoding, one mix graph for live and offline, the audio clock and picture sync (§4), the offline export mix, the output device, voice generation per line and per tier, takes, meters, tests |
 | 2026-12-11 | Stage J: DEC-022 now exists in the decision log |
+| 2026-12-12 | Phase 8 note added |

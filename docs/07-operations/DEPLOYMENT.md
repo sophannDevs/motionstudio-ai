@@ -9,7 +9,7 @@ How MotionStudio AI is packaged, installed, updated, signed and removed on Windo
 
 ## 1. Scope
 
-- **Platform:** Windows 11 x64 (NFR-01). macOS and Linux are not in the MVP ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §2); this document does not plan them.
+- **Platform:** Windows 11 x64 (NFR-01) and, since 2026-12-12, macOS on Apple silicon (DEC-032; §13). Linux is not in the MVP ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §2).
 - **What ships in the installer:** the Electron app, the LGPL FFmpeg build, the bundled fonts, and the third-party notices.
 - **What does not ship in the installer:** AI runtimes (Python sidecars, Ollama) and models. They are optional, downloaded only when the user asks, from the in-app catalogue (§7).
 - **Verification status:** the facts about Electron paths come from Electron's documentation (E-07, §12). Every packaging and updater behaviour in this document is **NV**: the electron-builder documentation pages could not be read on 2026-12-11 (one returned an empty page, one was not found). They are confirmed in TE-08 and by the install tests (§10) before anything is relied on.
@@ -100,6 +100,16 @@ Part of the test plan ([TEST_PLAN.md](../06-quality/TEST_PLAN.md), TC-004) and t
 
 The electron-builder pages for NSIS and auto-update could not be read on 2026-12-11; nothing in this document relies on them.
 
+## 13. Phase 8: macOS (2026-12-12)
+
+macOS on Apple silicon joined the MVP (DEC-032).
+- **Package:** an app bundle in a DMG, built by electron-builder (DEC-028).
+- **Signing:** Developer ID, hardened runtime and notarization; every bundled executable is signed and arm64 (SR-48).
+- **Owner decisions:** an Apple developer account (a paid programme) is the owner's decision (DEV-034). Nothing is configured.
+- **Folders:** app data follows Electron's `userData` on macOS; projects live where the user chooses (C-12).
+- **Updates:** user-started checks as on Windows (§5).
+- **Not tested:** nothing was packaged in Phase 7.
+
 ---
 
 ## Change history
@@ -109,3 +119,5 @@ The electron-builder pages for NSIS and auto-update could not be read on 2026-12
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: packaging, installation, folders (§4), updates (§5), signing, optional runtimes, uninstall, install tests and open questions; the conflict between models in `userData` and Electron's advice raised as Q-01 |
 | 2026-12-11 | Stage J: DEC-028 now exists in the decision log |
+| 2026-12-12 | Phase 8: §13 macOS packaging and signing |
+| 2026-12-12 | Phase 8 review: §1 platform line updated for macOS |

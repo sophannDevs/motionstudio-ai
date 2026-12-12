@@ -106,6 +106,10 @@ Product principle 7 ([PRODUCT_VISION.md](../01-product/PRODUCT_VISION.md) §6) a
 | Duplicate imports | Offer reuse (proposed), or always copy | Owner |
 | Purge timing | IPC_SPEC Q-02 | Owner |
 
+## Phase 8 note (2026-12-12)
+
+Copied asset paths are confined to `assets/` at parse time (SR-40) and checked on real paths at I/O (SR-41). Background removal (CHAR-05) is absent: users import transparent PNGs.
+
 ---
 
 ## Change history
@@ -114,3 +118,4 @@ Product principle 7 ([PRODUCT_VISION.md](../01-product/PRODUCT_VISION.md) §6) a
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: supported formats, the import pipeline, copy and link, non-destructive editing (§5), delete and replace, availability and relinking, the cache, tests, open questions |
+| 2026-12-12 | Phase 8 note added |

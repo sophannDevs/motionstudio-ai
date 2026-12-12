@@ -1,0 +1,4 @@
+# Virtual environments, model weights and generated audio stay local
+.venv-*/
+models/
+audio/

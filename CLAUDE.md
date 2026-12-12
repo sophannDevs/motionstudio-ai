@@ -4,11 +4,12 @@ Local-first desktop app for AI-assisted 2D animation, built from the approved v2
 
 ## Current stage
 
-Documentation and preparation. **No application code exists yet.**
-- Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4), complete project documentation (Phase 5; see `docs/DOCUMENTATION_READINESS_REPORT.md`).
-- Next: Phase 6, agent harness engineering. Then the technical proof of concept (experiments TE-01 to TE-14), architecture finalization and production development.
+Documentation and preparation. **No application code exists yet**; experiment code under `experiments/` is not production code.
+- Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4), complete project documentation (Phase 5; see `docs/DOCUMENTATION_READINESS_REPORT.md`), agent harness (Phase 6; see `docs/HARNESS_READINESS_REPORT.md`).
+- Phase 7 (technical proof of concept) is done on branch `poc/technical-poc`; see `docs/POC_READINESS_REPORT.md` (READY WITH CONDITIONS).
+- Next: Phase 8, architecture finalization, after the owner settles the report's conditions; then production development.
 - Production work, when the owner starts it: one requirement (REQ-xx) at a time, meeting its acceptance criteria. Suggested order: REQ-01 → REQ-10 → REQ-07 → REQ-12/06/05/04 → REQ-03 → REQ-11 → REQ-02 → REQ-08 → REQ-09.
-- Candidate stack, **not final** (decisions DEC-001 to DEC-030 are PROPOSED): Electron, React, TypeScript, Tailwind, Lucide icons; local AI through Ollama and Python sidecars; FFmpeg.
+- Candidate stack, **not final** (decisions DEC-001 to DEC-031 are PROPOSED): Electron, React, TypeScript, Tailwind, Lucide icons; local AI through Ollama and Python sidecars; FFmpeg.
 
 ## Sources of truth
 
@@ -57,7 +58,8 @@ Load only what the task needs. Start from `docs/INDEX.md`, which lists every doc
 - **Skills:**
   - `team-review` for reviews that need several specialists;
   - `tech-research` before stating any technical fact;
-  - `doc-update` for every documentation change.
+  - `doc-update` for every documentation change;
+  - `task-plan`, `task-complete`, `session-handoff`, `docs-consistency` for the task workflow (`docs/05-development/harness/HARNESS_RUNBOOK.md`). A task is complete only when `python3 scripts/harness/check_completion.py` agrees and the owner approves.
 - **When agents disagree, this order wins:**
   1. approved requirements and design;
   2. accepted decisions;

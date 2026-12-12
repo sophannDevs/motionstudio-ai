@@ -1,0 +1,381 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB",
+  "ffmpeg": "ffmpeg version 9.0.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffmpegLicence": "GPL build (development only)",
+  "presets_hardware": {
+    "YouTube": {
+      "ms": 1654.5,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 637931,
+      "kbps": 510,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "YouTube Shorts": {
+      "ms": 1635.5,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 564958,
+      "kbps": 452,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "TikTok": {
+      "ms": 1639.6,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 564958,
+      "kbps": 452,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "Facebook": {
+      "ms": 1634.6,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 637931,
+      "kbps": 510,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "Instagram Reels": {
+      "ms": 1639.5,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 564958,
+      "kbps": 452,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "Instagram Feed": {
+      "ms": 1270.4,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 765272,
+      "kbps": 612,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1350,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    }
+  },
+  "presets_software": {
+    "YouTube": {
+      "ms": 1486.9,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 824725,
+      "kbps": 660,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "YouTube Shorts": {
+      "ms": 1403.8,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 916739,
+      "kbps": 733,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "TikTok": {
+      "ms": 1408.2,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 916739,
+      "kbps": 733,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "Facebook": {
+      "ms": 1431.6,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 824725,
+      "kbps": 660,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "Instagram Reels": {
+      "ms": 1374.8,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 916739,
+      "kbps": 733,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    },
+    "Instagram Feed": {
+      "ms": 1057.5,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationS": 10,
+      "bytes": 765786,
+      "kbps": 613,
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1350,
+        "fps": "30/1",
+        "frames": 300,
+        "pix": "yuv420p",
+        "matrix": "bt709",
+        "range": "tv"
+      },
+      "audio": {
+        "codec": "aac",
+        "rate": 48000,
+        "channels": 2
+      }
+    }
+  },
+  "quality": {
+    "hardware/draft": {
+      "ms": 1640.9,
+      "bytes": 538319,
+      "kbps": 431
+    },
+    "hardware/standard": {
+      "ms": 1641.9,
+      "bytes": 642237,
+      "kbps": 514
+    },
+    "hardware/high": {
+      "ms": 1642.7,
+      "bytes": 637931,
+      "kbps": 510
+    },
+    "hardware/maximum": {
+      "ms": 1644.2,
+      "bytes": 877780,
+      "kbps": 702
+    },
+    "software/draft": {
+      "ms": 1351.7,
+      "bytes": 540937,
+      "kbps": 433
+    },
+    "software/standard": {
+      "ms": 1407.6,
+      "bytes": 733563,
+      "kbps": 587
+    },
+    "software/high": {
+      "ms": 1410.6,
+      "bytes": 824725,
+      "kbps": 660
+    },
+    "software/maximum": {
+      "ms": 1393.4,
+      "bytes": 1008657,
+      "kbps": 807
+    }
+  },
+  "cancel": {
+    "cancelled": true,
+    "ok": false,
+    "filesLeft": []
+  },
+  "failure": {
+    "ok": false,
+    "attempts": [
+      {
+        "kind": "hardware",
+        "exitCode": 8,
+        "stderrTail": [
+          "[vost#0:0 @ 0x779ac68000] Unknown encoder 'h264_not_present'",
+          "[vost#0:0 @ 0x779ac68000] Error selecting an encoder",
+          "Error opening output file <output folder>/.fail.mp4.partial.",
+          "Error opening output files: Encoder not found"
+        ]
+      }
+    ],
+    "filesLeft": []
+  },
+  "fallback": {
+    "ok": true,
+    "encoderUsed": "software",
+    "attempts": [
+      {
+        "kind": "hardware",
+        "exitCode": 8,
+        "ms": 53.9
+      },
+      {
+        "kind": "software",
+        "exitCode": 0,
+        "ms": 1421.5
+      }
+    ]
+  },
+  "export60": {
+    "frameGenerationOnlyMs": 454,
+    "hardware": {
+      "wallMs": 8825,
+      "realtimeFactor": 6.8,
+      "bytes": 4175813,
+      "frames": 1800,
+      "outputBytes": 4175813
+    },
+    "software": {
+      "wallMs": 8039,
+      "realtimeFactor": 7.46,
+      "bytes": 4993602,
+      "frames": 1800,
+      "outputBytes": 4993602
+    }
+  }
+}

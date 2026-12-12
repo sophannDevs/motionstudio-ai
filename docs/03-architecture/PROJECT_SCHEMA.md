@@ -15,7 +15,7 @@ Everything here is **PROPOSED**. It changes the design's data model in `design/d
   - the interaction rules, `design/docs/INTERACTION_SPEC.md` (cited as IS);
   - the demo fixture, `design/assets/mock-data/`;
   - the system-architect analysis of 2026-12-11.
-- **Evidence status:** no part of this schema has been implemented or tested. The arithmetic in §4 was computed with a script.
+- **Evidence status:** no part of this schema has been implemented in production. The arithmetic in §4 was computed with a script. **Phase 8:** the MVP subset is checked by an isolated contract, `experiments/contracts/` (51 of 51 tests, with a negative control; §15).
 
 ## 1. How to read this document
 
@@ -444,7 +444,9 @@ interface Bone {
 ```ts
 type LayerKind = 'background' | 'character' | 'object' | 'text' | 'subtitle' | 'effect' | 'camera' | 'group';
 type PropName = 'x' | 'y' | 'scaleX' | 'scaleY' | 'rotation' | 'opacity' | 'anchorX' | 'anchorY' | 'zoom';
-type PropPath = PropName | `swap.${string}`;   // swap.<swapSetId>, a discrete property
+type PartProp = 'x' | 'y' | 'rotation' | 'scaleX' | 'scaleY';
+type PropPath = PropName | `swap.${string}`    // swap.<swapSetId>, a discrete property
+  | `part.${string}.${PartProp}`;              // part.<partId>.<prop> (Phase 8, §15): x, y, rotation are added to the rest pose; scaleX, scaleY multiply it
 
 interface Layer {
   id: ID;
@@ -1036,7 +1038,7 @@ App data (per user)
 ```
 
 - **Stored file names** use the asset ID plus the original extension. That avoids name clashes and Windows reserved names such as `CON` or `NUL`; the original name is kept in `Asset.name`.
-- **Saving** is atomic: write a temporary file, flush it, move the current file to `.bak`, then rename the new file into place. New media is written before the document that references it ([DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §4).
+- **Saving** is atomic: write a temporary file, flush it, move the current file to `.bak`, then rename the new file into place. *Revised in Phase 8 (§15): copy, not move, the current file to `.bak`, so `project.json` is never absent; the revised sequence must pass the TE-10 kill test before DEV-044.* New media is written before the document that references it ([DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §4).
 - **Recovery snapshots** live in app data, not in the project. Recovery then still works when the project's disk is full or read-only. This is a proposal (§14).
 - **Exports** go to the folder the user chooses, not into the project.
 - The `.msproj` folder suffix is a proposal; the owner decides the final name.
@@ -1107,6 +1109,25 @@ The seed loader (ARC-33) converts the design fixture into a version 1 project. I
 | Copy linked media into the project | Add a command, or keep relinking only | Owner; not in the MVP |
 | Folder suffix | `.msproj` or another name | Owner |
 
+## 15. Phase 8 revision (2026-12-12)
+
+The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md) §2). This section records how schema version 1 closes them. Status stays PROPOSED (owner decision 10 in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1).
+
+| Finding | What the evidence showed | Resolution in version 1 |
+|---|---|---|
+| PF-11 | The TE-10 file had no camera, pivot, parent or swap fields, so Stage G kept them in a side file | This document already defines them: the camera layer (§7.14), parts with `parentId`, `pivot` and `rest` (§7.6) and swap keys (§7.11). The real gap was **part animation**: `PropPath` now includes `part.<partId>.<prop>` (§7.8), which answers [CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) Q-01 for keys. **Rule:** production implements this schema as one document; there are no side files |
+| PF-12 | The TE-04 planner used another project shape, joined by an adapter | The AI Director is Deferred (MVP_SCOPE decision 7). When it returns, its context is a **read-only projection** computed from this document, with times converted to frames at that boundary (TE-04 finding 2). No second stored shape |
+| PF-01 | IDs reached file paths without a pattern check | §3.1 already requires `^[A-Za-z0-9_-]{1,64}$`. Added: a copied asset's `path` must start with `assets/`, use forward slashes and have no `.`, `..` or empty segments. Code that turns a path into a file still checks containment on the **real** path (PF-02; [SECURITY.md](../06-quality/SECURITY.md) §17) |
+| TE-10 finding | `project.json` is briefly absent between the two renames of a save (§10) | The save keeps `project.json` present at all times: write `project.json.tmp`, flush, copy the old file to `.bak`, then one rename over `project.json`. Open still falls back to `.bak` ([DEC-017](../08-decisions/DECISION_LOG.md#dec-017--atomic-saves-autosave-snapshots-and-recovery) Phase 8 note) |
+
+**MVP subset of version 1.** With the gate outcomes of 2026-12-12 (MVP_SCOPE §5.1), these collections stay in the file but must be **empty** in the MVP: `voices`, `lines`, `takes`, `lexicon`, `cues`, `notes`, `presets` and `aiRecords`. An audio clip's source is an asset only, and an asset's origin is `import` only. A feature that passes its gate later fills its collection without a schema version change, because the shape already exists. Lip-sync data on a take (`Take.lipSync`, CHARACTER_ENGINE Q-01) is not added until LIP-01 passes its gate.
+
+**Contract.** `experiments/contracts/` implements this subset in zod with the §9 rules and refuses 41 single-rule mutations of a valid cut-out fixture ([README](../../experiments/contracts/README.md)). It is a check of this document, not production code.
+
+**Still open** (from §14): track placement and lock (C-03, DQ-16), camera pan units, recovery location, the folder suffix. Time base (C-01) and keyed maps (C-02) keep their proposals; see the Phase 8 notes on DEC-013 and DEC-014. The folder suffix and the recovery location are needed before project creation (DEV-044) and are in DEV-035.
+
+**Seed fixture.** The design fixture has voices and dialogue lines (`design/docs/MOCK_DATA_SPEC.md:140`). The seed loader (ARC-33) converts it to the **MVP subset**: those collections are left empty and the lines are dropped, so DEV-041's "validate the seed fixture" means the converted seed. A development-only flag to keep them is not proposed.
+
 ---
 
 ## Change history
@@ -1117,3 +1138,5 @@ The seed loader (ARC-33) converts the design fixture into a version 1 project. I
 | 2026-12-11 | Written in Phase 5, Stage E: 24 entities, time base, coordinates, state ownership, validation, folder layout, versioning, missing media |
 | 2026-12-11 | Stage E: the lip-sync link now points to CHARACTER_ENGINE (no LIP_SYNC_ENGINE document is planned) |
 | 2026-12-11 | Stage J: the decision-log line citation in §2 updated to `:151` (the log grew above it) |
+| 2026-12-12 | Phase 8: §15 added (PF-11, PF-12, PF-01, save sequence, MVP subset); `PropPath` gains part paths; evidence line names the contract |
+| 2026-12-12 | Phase 8 architect review: part scale multiplies; §10 save line points to the revision; seed fixture converted to the MVP subset; open items before DEV-044 |

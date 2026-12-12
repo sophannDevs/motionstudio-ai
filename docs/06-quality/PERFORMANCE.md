@@ -73,6 +73,48 @@ The performance tests (PERF-xx), the workload each one measures, and its target 
 | Q-02 | Autosave interval default and range | 120 s, 30–600 s, as proposed in DATABASE_SCHEMA Q-02 | Owner |
 | Q-03 | Minimum-tier targets (PQ-15) | Set from TE-03, TE-07 and TE-12 results in Phase 8 | Owner |
 
+## 7. Phase 7 readings (macOS M3 Pro, not a tier)
+
+These readings set no target and pass no tier. They show where each measure stands after the proof of concept. Values and their sources are in [poc/BENCHMARK_RESULTS.md](../05-development/poc/BENCHMARK_RESULTS.md).
+
+| ID | Phase 7 reading | Status |
+|---|---|---|
+| PERF-01 | 450 frames played at ½ resolution with 0 dropped, on a 120 Hz display (TE-03) | TESTED on macOS; tiers BLOCKED |
+| PERF-02 | Not run (TE-12) | BLOCKED (B-05) |
+| PERF-03 | Scrub worst 0.6 ms at 1080p (TE-03) | TESTED on macOS |
+| PERF-04 | Not run | NOT_RUN |
+| PERF-05 | A 60 s 1080p export through the export window took 13.1 s with VideoToolbox (TE-11); the 15 s Stage G demo took 3.6 s | TESTED on macOS; GPL development build |
+| PERF-06 | Estimate accuracy not measured | NOT_RUN |
+| PERF-07 | Clicks 0 ms from flashes (TE-11); Stage G audio lag 0 ms | TESTED in the file; acoustic offset NOT_RUN |
+| PERF-08 | Edit and undo p95 0.07 ms at 10x (TE-02), against proposed, owner-unconfirmed thresholds | TESTED; target not agreed |
+| PERF-09 | 1 MB project: save 10.7 ms, open 28.4 ms (median); 10.9 MB opened in 415.9 ms (TE-10) | TESTED on macOS |
+| PERF-10 | 50 of 50 forced kills recovered (TE-10); renderer crash not tested | Partly TESTED |
+| PERF-11 | Launch to ready 333 ms median, test app without screens (TE-08) | TESTED on macOS; no Home screen |
+| PERF-12 | Plan time median 4.7 s, but the plans failed their validity gate (TE-04) | TESTED; gate FAILED |
+| PERF-13 | VoxCPM2 real-time factor about 2.5 (GPU) and 4.5–5.6 (CPU); Piper 0.14 (TE-05) | TESTED on macOS; no target agreed |
+| PERF-14 | U²-Net 430 ms, u2netp 187 ms per job (TE-06) | TESTED on macOS |
+| PERF-15 | Rhubarb real-time factor 1.3–1.9 (English), 0.27–0.44 (phonetic) (TE-13) | TESTED on macOS, under Rosetta 2 |
+| PERF-16 | Readings per process in [poc/HARDWARE_COMPATIBILITY.md](../05-development/poc/HARDWARE_COMPATIBILITY.md) §3; the 16 GB check was not run | Partly TESTED; TE-12 BLOCKED |
+
+## 8. Phase 8: requirements for the MVP (2026-12-12)
+
+Targets in §4 stay as written; no tier value can be set without B-05 and B-06 (owner decision 10 keeps the decisions PROPOSED). This section says, for each row, whether it applies to the MVP after the gate outcomes ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §5.1) and what it is measured against.
+
+| Rows | MVP status | Pass mark now |
+|---|---|---|
+| PERF-01, PERF-03, PERF-07, PERF-10 | Apply | The §4 recommended-tier value (no dropped frames; under 50 ms; ±1 frame; one autosave interval). These are hardware-independent pass marks and are checked on every MVP platform, macOS included |
+| PERF-02, PERF-04, PERF-05, PERF-06, PERF-09, PERF-11, PERF-16 | Apply | **Recorded** on macOS; tier pass marks after TE-12 (PQ-15). Phase 7 readings in §7 are the baseline a regression is measured from |
+| PERF-08 | Apply | Proposed 16 ms edit, 16 ms undo, 100 ms save work (TE-02 THRESHOLDS) until the owner confirms them |
+| PERF-12 to PERF-15 | **Not in the MVP** (features Deferred or gated) | None; they return with their feature |
+
+**Hardware profiles.**
+- **Measured:** macOS arm64, Apple M3 Pro, 18 GiB ([HARDWARE_COMPATIBILITY.md](../05-development/poc/HARDWARE_COMPATIBILITY.md)). Not a tier.
+- **Minimum and recommended (Windows):** as decided on 2026-12-11; unmeasured (B-05, B-06).
+- **macOS minimum:** not defined; the owner names it (ARCHITECTURE §16.7).
+- **Because the MVP ships no AI model, its memory need is the editor and export only:** about 0.4 GB idle plus 0.25 GB for the export main process, measured on macOS (HARDWARE_COMPATIBILITY §3). Texture memory for real artwork is unmeasured.
+
+**Graceful degradation** (applies on every platform): preview resolution drops to ½ or ¼ before frames are dropped (TIME-03); export falls back from the hardware encoder to the shipped software encoder when one is cleared (EXPORT-02, PQ-16), otherwise it reports the missing encoder; export and preview never run AI work in the MVP.
+
 ---
 
 ## Change history
@@ -81,3 +123,5 @@ The performance tests (PERF-xx), the workload each one measures, and its target 
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: definitions, workloads WL-01 to WL-05, PERF-01 to PERF-16 with sources, measurement rules and open questions. No new numeric target was introduced |
+| 2026-12-12 | §7 added in Phase 7, Stage I: macOS readings per PERF ID; no target changed |
+| 2026-12-12 | Phase 8: §8 added (MVP status of each PERF row, hardware profiles, degradation) |

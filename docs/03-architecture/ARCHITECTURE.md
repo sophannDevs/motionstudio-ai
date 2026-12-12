@@ -1,4 +1,4 @@
-# Architecture (proposed)
+# Architecture (proposed; Phase 8 finalization in §15–§16)
 
 The proposed architecture of MotionStudio AI. It covers:
 - the processes and the modules in each one;
@@ -476,6 +476,249 @@ The proof of concept (Phase 7) must confirm or replace each of these. None has b
 | AA-12 | Hardware detection reports GPU, VRAM and encoders reliably on Windows | Scheduling (DEC-024) | TE-04, TE-12 |
 | AA-13 | The preview and the export produce the same frames for the same tick | REQ-07 AC2 | TE-14 |
 
+## 15. Production repository structure (Phase 8)
+
+**Proposal (DEC-037):** one Electron application and the existing support folders, not a multi-package monorepo. Module boundaries are folders inside the app, checked by an import rule. A solo developer keeps one build, one test runner and one version, and the folders can still be split into packages later if a second consumer appears.
+
+```text
+motionstudio-ai/
+  app/                         created in M0 (DEV-040); nothing is created in Phase 8
+    package.json               the only production package
+    src/main/                  ARC-01, 07, 08, 09, 16, 17, 19, 21, 25, 29, 31
+    src/preload/               ARC-02
+    src/renderer/              ARC-04, 05, 06, 13, 14, 15, 27, 28 and the screens
+      features/<screen>/       one folder per screen (SCR-xx)
+      ui/                      design-system components (DESIGN_SYSTEM.md)
+    src/shared/                pure TypeScript, no Node or DOM APIs
+      schema/                  ARC-03: project, IPC and export contracts (zod)
+      commands/                command registry and command handlers (§16.4)
+      time/                    ticks, frames, timecode (DEC-013)
+      evaluator/               ARC-10
+      timeline/                ARC-11
+      character/               ARC-12
+      text/                    ARC-32
+      shortcuts/               ARC-26: action and key registry (shared by renderer and main menus)
+    test/                      unit and contract tests (Vitest); seed/ holds the ARC-33 seed loader and fixtures (development and tests only)
+    e2e/                       Playwright against the built app
+  sidecars/                    not created in the MVP: every Python feature is gated (§16.1)
+  design/ docs/ experiments/ scripts/ tools/ tests/harness/ .claude/   unchanged
+```
+
+| Illustrative package in the brief | Where it lives | Why not a package |
+|---|---|---|
+| `project-schema`, `ai-contracts` | `src/shared/schema/` | One consumer (the app); AI contracts wait for the AI Director |
+| `project-core`, `command-engine` | `src/shared/commands/` and ARC-04, ARC-05 | The store is renderer state; commands are pure functions over the document |
+| `animation-engine`, `scene-engine` | `src/shared/evaluator/`, ARC-13 | The evaluator is pure and shared; the renderer adapter is renderer code |
+| `timeline-engine`, `audio-engine` | `src/shared/timeline/`, ARC-14, ARC-15 | Web Audio runs only in a renderer |
+| `export-engine` | ARC-17 in `src/main/` plus the export window | Spans two processes |
+| `ui` | `src/renderer/ui/` | One app |
+| `services/ai-worker` | `sidecars/` when a gated feature returns | No MVP consumer |
+
+**Dependency rules (diagram 11).** Checked by an import-rule script in M0 (DEV-040); no lint plugin is assumed.
+
+```mermaid
+flowchart TB
+  renderer[src/renderer] --> shared[src/shared]
+  main[src/main] --> shared
+  preload[src/preload] --> sharedSchema[src/shared/schema]
+  renderer -. msApi only .-> preload
+  exportwin[export window<br/>same renderer bundle] --> shared
+  shared --> zod[(zod)]
+  renderer --> pixi[(PixiJS, React, Zustand, Immer)]
+  main --> node[(Node and Electron APIs)]
+```
+
+| Folder | May import | Must not import |
+|---|---|---|
+| `src/shared/` | zod everywhere; Immer in `commands/` only. Shared folders are in layers: (1) `schema`; (2) `time`, `text`; (3) `timeline`, `character`; (4) `evaluator`; (5) `commands`, `shortcuts`. A folder imports only from **lower-numbered** layers (for example `evaluator` may import `timeline` for the clip-span rule; `timeline` may not import `evaluator`). Folders in the same layer do not import each other | Anything from `main`, `preload` or `renderer`; Node (`Buffer`, `fs`, `path`), DOM, Electron, PixiJS |
+| `src/renderer/` | `src/shared/`, the `msApi` type | `src/main/`, Node APIs, `electron` |
+| `src/preload/` | `electron` (contextBridge, ipcRenderer), `src/shared/schema/` | Anything else |
+| `src/main/` | `src/shared/`, Node, Electron; `node:child_process` only in the supervisor module, ARC-19 (SR-52) | `src/renderer/` |
+
+No cycles are allowed between `src/shared/` folders; the script fails the build on a cycle.
+
+## 16. Phase 8 finalization (2026-12-12)
+
+This section turns the Phase 7 evidence into the production architecture. Sections 1 to 14 stay as written; where they disagree with this section, this section is newer. Every decision stays **PROPOSED** (owner decision 10, [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1). Evidence: [POC_READINESS_REPORT.md](../POC_READINESS_REPORT.md).
+
+### 16.1 Readiness by architecture area
+
+VALIDATED means validated on a target tier; nothing is, so the best grade is VALIDATED WITH CONDITIONS (macOS only).
+
+| Area | Readiness | Evidence | Condition or next step |
+|---|---|---|---|
+| Desktop runtime (Electron 45) | VALIDATED WITH CONDITIONS | TE-08 24 of 24 | Packaging and Windows untested |
+| Frontend (React 19, design system) | INSUFFICIENT EVIDENCE | No screens built in Phase 7 | First M0 screen (DEV-055) is the check; low risk, conventional |
+| Shared state and undo | VALIDATED WITH CONDITIONS | TE-02 36 of 36; TE-01 part 2 | Owner confirms TE-02 thresholds |
+| Project storage (JSON, atomic) | VALIDATED WITH CONDITIONS | TE-10 50 of 50 kills; contract 51 of 51 | Save-sequence fix (PROJECT_SCHEMA §15); NTFS on B-05 |
+| Rendering (PixiJS 8) | VALIDATED WITH CONDITIONS | TE-03, TE-14 | Never call `extract` on a live node |
+| Animation evaluation | VALIDATED WITH CONDITIONS | TE-01 part 1 28 of 28 | — |
+| Timeline | VALIDATED WITH CONDITIONS | TE-01 parts 2, 3 | Owner rescopes the 19 scenarios; activity rule |
+| Character engine (cut-out parts) | INSUFFICIENT EVIDENCE | Parent and child layers only (Stage G); part animation was BLOCKED on the schema (DEV-006), now settled by DEC-034 | **Focused follow-up:** DEV-032, part keys through the evaluator and renderer (§16.3) |
+| Audio | VALIDATED WITH CONDITIONS | TE-11, Stage G (lag 0 ms) | Acoustic output offset NOT_RUN; live playback not integrated |
+| Export pipeline (window, transport, FFmpeg process) | VALIDATED WITH CONDITIONS on macOS | TE-07, TE-11, Stage G (with a GPL development build) | — |
+| Shippable encoder (LGPL FFmpeg) | INSUFFICIENT EVIDENCE | None (PF-10) | DEV-033; legal review PQ-16; matches TECH_STACK §15 |
+| Python worker boundary | VALIDATED WITH CONDITIONS, **not needed in the MVP** | TE-06 | Returns with the first gated feature that passes |
+| AI Director, local LLM | FAILED → DEFERRED | TE-04 51.4 % | MVP_SCOPE decision 7 |
+| Voice, background removal, lip sync | DEFERRED (gates not passed) | TE-05, TE-06, TE-13 | MVP_SCOPE §5.1 |
+| Security | VALIDATED WITH CONDITIONS | TE-08; Stage H review | SR-40 to SR-48 ([SECURITY.md](../06-quality/SECURITY.md) §17) |
+| Packaging and distribution | INSUFFICIENT EVIDENCE | None | DEC-028, DEC-032; Apple developer account is the owner's decision |
+| Performance tiers | INSUFFICIENT EVIDENCE | macOS numbers only | B-05, B-06, TE-12; macOS tier definition open (§16.7) |
+
+### 16.2 What the MVP builds, and what waits
+
+| Module | Phase 5 tier | Phase 8 | Reason |
+|---|---|---|---|
+| ARC-01 to ARC-17, ARC-19, ARC-21, ARC-25 to ARC-29, ARC-31, ARC-32 | Must | **Build** | Core workflow; evidence in §16.1 |
+| ARC-19 Process supervisor | Must | **Build, for one-shot processes only** (FFmpeg, ffprobe) | No long-lived sidecar in the MVP |
+| ARC-18 Model manager | Should | **Not built** | Travels with a gated feature (MR-04) |
+| ARC-20 AI Director | Should | **Deferred** | TE-04 FAIL. The command registry (§16.4) is built anyway; ARC-20 becomes one more caller of it later |
+| ARC-22 Voice, ARC-23 Lip sync, ARC-24 Background removal | Should | **Not built** | Gates not passed |
+| ARC-21 Hardware detection | Must/Should | **Build the encoder and memory probe only** | Export needs the encoder list; the model display waits |
+| ARC-33 Seed loader | Development | Build | Tests and demo |
+
+The MVP therefore ships **no Python runtime, no Ollama and no model files**. That removes PQ-17, the Python distribution question and most of DEC-024 from the MVP's critical path. The interfaces stay documented so a gated feature can return without a redesign.
+
+### 16.3 Focused follow-up experiment
+
+One Must area lacks evidence: **cut-out part animation** (CHAR-02, CHAR-03). Stage G used parent and child layers, not rig parts, and TE-01 evaluated layer parenting only. Proposed check (DEV-032): a two-character fixture with at least 5 parts each; part keys (`part.<id>.rotation`) and swap keys through the shared evaluator; PixiJS draws parts about their pivots in `drawOrder`; preview and export frames identical; a parent rotation turns its children. It runs at the start of M2, before any character UI. It does not repeat TE-01 or TE-14.
+
+### 16.4 Command layer
+
+Every document change goes through one registry, whether a screen, a shortcut or (later) the AI Director starts it. Detail: [TIMELINE_ENGINE.md](../04-engines/TIMELINE_ENGINE.md) and [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6; the command list is in [IPC_SPEC.md](IPC_SPEC.md) where a command crosses processes.
+
+```ts
+interface CommandDef<I> {
+  id: CommandId;                       // e.g. 'layer.update', 'key.add', 'clip.trim'
+  input: z.ZodType<I>;                 // strict schema
+  scope: 'project' | 'scene' | 'layer' | 'timeRange';
+  validate(doc: ProjectFile, input: I): Problem[];   // invariants (PROJECT_SCHEMA §9) before any change
+  apply(draft: ProjectFile, input: I): void;         // Immer draft; patches give undo
+  label(input: I): string;             // History panel and toast text
+  mergeKey?(input: I): string;         // 1.5 s merge (DD-13)
+}
+```
+
+- **One transaction per user action.** A command group (for example deleting an asset with its uses) runs in one Immer `produce`, so its patches form one undo step. The commands run in order, and each `validate` sees the state left by the commands before it (the current draft). If any `validate` fails, the whole group is discarded and nothing changes.
+- **Release builds** run each command's `validate` (the invariants it can break) on every edit, and the whole-document validation on save; a save failure is therefore a defect, never a normal path.
+- **Development builds re-validate** the whole document after each command (PROJECT_SCHEMA §9); release builds validate on save.
+- **Undo** applies inverse patches; history holds 100 steps (DD-13) and is not saved.
+- **Manual and AI edits share the path.** A future AI plan is a list of `{ id, input }` steps checked by the same `validate`; the plan cannot reach `apply` without passing (SR-30).
+
+### 16.5 Added diagrams (12 to 17)
+
+**Diagram 12: project creation.**
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant R as Renderer
+  participant M as Main (ARC-07)
+  U->>R: New project (name, size, fps, rate)
+  R->>R: validate input (schema)
+  R->>M: project.create(request)
+  M->>M: OS dialog grant → folder; refuse reserved names
+  M->>M: build v1 document (camera, one scene)
+  M->>M: atomic write project.json; add to recent (ARC-31)
+  M-->>R: document + revision
+  R->>R: load into store; header shows Saved
+```
+
+**Diagram 13: animation evaluation.** Pure; the same call serves preview and export (DEC-021).
+
+```mermaid
+flowchart LR
+  doc[Frozen document] --> ev["evaluate(doc, tick)"]
+  t[tick] --> ev
+  ev --> act[Active layers<br/>clip span s ≤ t < s + d<br/>rule pending owner, DEV-035]
+  act --> keys[Key tracks → values<br/>ease, hold, part and swap paths]
+  keys --> tree[Layer tree and part hierarchy<br/>parent transforms × pivots]
+  tree --> cam[Camera transform]
+  cam --> dl[Display list<br/>draw order, transforms, opacity, textures]
+```
+
+**Diagram 14: timeline playback.**
+
+```mermaid
+sequenceDiagram
+  participant T as Transport (ARC-14)
+  participant A as Audio engine (ARC-15)
+  participant E as Evaluator
+  participant S as Stage (ARC-13)
+  T->>A: start(at tick, range, loop)
+  loop each animation frame
+    T->>A: read output clock
+    A-->>T: playback time
+    T->>T: tick = clock → ticks, snapped to frame
+    T->>E: evaluate(doc, tick)
+    E-->>S: display list
+    S->>S: draw
+  end
+  T->>A: stop or loop to range in
+```
+
+**Diagram 15: character preparation (MVP, manual).**
+
+```mermaid
+flowchart LR
+  png[User-supplied part PNGs<br/>transparent] --> imp[Import, copy to assets/]
+  imp --> parts[Body parts: name, parent, pivot]
+  parts --> swaps[Swap sets: mouths, expressions]
+  swaps --> ready[Readiness check<br/>CHAR-06]
+  ready --> layer[Character layer in the scene]
+  bg[Background removal<br/>CHAR-05] -. gated, absent .-> png
+```
+
+**Diagram 16: voice generation (gated; absent in the MVP).** Shown so the interface stays stable; imported audio is the MVP path.
+
+```mermaid
+flowchart LR
+  line[Dialogue line] --> job[Task service<br/>resource class]
+  job --> sup[Supervisor] --> sc[Voice sidecar<br/>stdio JSON-RPC]
+  sc --> stg[Staging WAV] --> ver[Main verifies<br/>schema, checksum, type]
+  ver --> take[Take asset] --> cmd[Command: approve take] --> clip[Voiceover clip]
+  wav[Imported WAV<br/>MVP path] --> clip
+```
+
+**Diagram 17: packaging and distribution.**
+
+```mermaid
+flowchart LR
+  src[app/ source] --> build[electron-vite build]
+  ff[LGPL FFmpeg + ffprobe<br/>PF-10, PQ-16] --> pkg
+  build --> pkg[electron-builder]
+  pkg --> win[Windows NSIS installer<br/>DEC-028, B-05]
+  pkg --> mac[macOS app, DMG<br/>signed + notarized, DEC-032]
+  win --> rel[Release checklist<br/>RELEASE_PROCESS.md]
+  mac --> rel
+```
+
+The full set: diagrams 1 to 10 in §3 to §9, diagram 11 in §15, diagrams 12 to 17 here. Data relationships are in [PROJECT_SCHEMA.md](PROJECT_SCHEMA.md) §3.2 and the audio graph in [AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md).
+
+### 16.6 Results for the Phase 7 assumptions (§14)
+
+| ID | Result | Evidence |
+|---|---|---|
+| AA-01 | Supported (macOS; hardware-independent arithmetic) | TE-01 |
+| AA-02 | Supported; keyed maps were not faster than arrays | TE-02 |
+| AA-03 | Not tested (no worker validation) | TE-02 not covered |
+| AA-04 | Supported on macOS; tiers untested | TE-03 |
+| AA-05 | Supported on macOS (128.5 fps at *k* = 4) | TE-11 |
+| AA-06 | Offline equals live supported; output clock stability NOT_RUN acoustically | TE-11 |
+| AA-07 | macOS only; Windows untested | TE-10 |
+| AA-08 | Supported | TE-06 |
+| AA-09 | Supported, except links and junctions (PF-02) | TE-08 |
+| AA-10 | **Failed** | TE-04 |
+| AA-11 | Not tested (no LGPL build) | PF-10 |
+| AA-12 | Not tested | TE-12 BLOCKED |
+| AA-13 | Supported (byte-identical before encoding) | TE-14, Stage G |
+
+### 16.7 macOS as an MVP platform
+
+- **What changes:** the encoder path on macOS is VideoToolbox through FFmpeg (TE-07); the media and app protocols, atomic saves and the supervisor ran on macOS in Phase 7; signing and notarization are SR-48.
+- **What does not change:** the architecture. Every module in §5 is platform-neutral except ARC-21 (hardware probe) and the packaging step.
+- **Open (owner):** the macOS hardware tier. The only measured Mac is an M3 Pro with 18 GiB; it is not proposed as a minimum. Until the owner names a minimum Mac, macOS performance targets are recorded as measured values, not pass marks ([PERFORMANCE.md](../06-quality/PERFORMANCE.md) §8).
+
 ---
 
 ## Change history
@@ -486,3 +729,5 @@ The proof of concept (Phase 7) must confirm or replace each of these. None has b
 | 2026-12-11 | Written in Phase 5, Stage E, from the system-architect analysis |
 | 2026-12-11 | Stage F: diagram 9 moves the offline audio mix from main to the export renderer, which has Web Audio ([AUDIO_ENGINE.md](../04-engines/AUDIO_ENGINE.md) §5) |
 | 2026-12-11 | Stage J: §12 lists the architecture decisions with the log's titles (the DEC-002 and DEC-003 row was wrong); DEC-030 added to ARC-01; the decision-log line citations in C-02 and C-07 updated to `:151` and `:153` |
+| 2026-12-12 | Phase 8: §15 production repository structure and dependency rules (DEC-037); §16 readiness by area, MVP build list, follow-up experiment, command layer, diagrams 11 to 17, AA results, macOS |
+| 2026-12-12 | Phase 8 architect review: import layers made scriptable; Immer allowed in shared/commands; ARC-26 and ARC-33 placed; export readiness split; activity rule marked pending; grouped-command semantics; child_process rule |

@@ -233,6 +233,13 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 | PQ-18 | Piper's GPL licence as a separate program | Legal review before shipping Piper; meanwhile TE-05 evaluates it only |
 | — | TypeScript 6.0.x pin; Python 3.13 or 3.14 | Accept as development defaults; revisit at each milestone |
 
+**Phase 7 evidence (2026-12-12).** The stack above is still a candidate list. The proof of concept tested most candidates on one macOS machine. The results and a recommendation per candidate are in [poc/TECHNOLOGY_DECISION_MATRIX.md](../05-development/poc/TECHNOLOGY_DECISION_MATRIX.md). Phase 8 reviews them, and nothing in this document changes until then. In short:
+- TE-04 failed with Qwen3.5 4B;
+- no LGPL FFmpeg build was tested;
+- the U²-Net weights have no licence;
+- Piper is GPL-3.0;
+- React was not exercised.
+
 ## 14. Sources (all accessed 2026-12-11)
 
 **Desktop stack**
@@ -282,6 +289,34 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 - the Windows HEVC encoder being in the box;
 - whether the owner qualifies for Azure Artifact Signing.
 
+## 15. Phase 8: proposed production stack (2026-12-12)
+
+Statuses: **PROPOSED FOR APPROVAL** (evidence supports it; owner approves), **WITH CONDITIONS** (named condition first), **DEFERRED**, **REJECTED**, **INSUFFICIENT EVIDENCE**. Every row stays PROPOSED in the decision log (owner decision 10). Versions are the ones Phase 7 tested; production pins them in [DEPENDENCIES.md](../05-development/DEPENDENCIES.md) after the owner approves each dependency.
+
+| Purpose | Technology (tested version) | Evidence | Status | Licence | Condition, limitation or replacement |
+|---|---|---|---|---|---|
+| Desktop shell | Electron 45.7.0 | TE-08 | WITH CONDITIONS | MIT | Packaging and Windows untested; re-test PF-14 on upgrade |
+| Build | electron-vite 6.0.0, Vite 8.4.2, TypeScript 6.0.3 | Used by every TE | PROPOSED FOR APPROVAL | MIT; Apache-2.0 (TS) | — |
+| UI | React 19.3.1, design tokens, Tailwind, Lucide | No screens built | INSUFFICIENT EVIDENCE (low risk) | MIT; ISC (Lucide) | Checked by DEV-055; Tailwind and Lucide versions not yet pinned |
+| State and undo | Zustand 5.1.0 + Immer 11.2.14 patches | TE-02, TE-01 | WITH CONDITIONS | MIT | TE-02 thresholds (DEV-035) |
+| Schemas | zod 4.6.7 | TE-02, TE-04, TE-10, contract | PROPOSED FOR APPROVAL | MIT | JSON-schema output changes by version |
+| Time base | Integer ticks, 705,600,000/s | TE-01 | PROPOSED FOR APPROVAL | — | Frames at any AI boundary |
+| Project storage | JSON + atomic save; no database (DEC-018) | TE-10, contract | WITH CONDITIONS | — | Save-sequence fix; NTFS |
+| Renderer | PixiJS 8.23.0, WebGL 2 | TE-03, TE-14 | WITH CONDITIONS | MIT | No `extract` on live nodes; tiers |
+| Export transport | Hidden window + `MessageChannelMain`, copied frames | TE-11, Stage G | WITH CONDITIONS | — | DEC-035 |
+| Audio | Web Audio, one mix graph | TE-11, Stage G | WITH CONDITIONS | Built in | Acoustic offset NOT_RUN |
+| Encoding | FFmpeg **LGPL build**, VideoToolbox (macOS), platform encoders (Windows) | TE-07 used a GPL build only | INSUFFICIENT EVIDENCE | LGPL-2.1+ | DEV-033 and legal review (PQ-16); fallback WebCodecs + muxer, unevaluated |
+| Encoding (development only) | Homebrew FFmpeg (GPL), libx264 | TE-07 | REJECTED for shipping | GPL | Measurement only |
+| Tests | Vitest 5.1.2, Playwright 1.66.0 | Every TE | PROPOSED FOR APPROVAL | MIT; Apache-2.0 | Windows runs need B-05 |
+| Packaging | electron-builder (NSIS; DMG for macOS) | Not run | INSUFFICIENT EVIDENCE | MIT (not re-verified) | DEC-028, DEC-032 |
+| AI worker boundary | Python sidecar (stdio JSON-RPC), ONNX Runtime | TE-06 | DEFERRED (no MVP consumer) | — | Returns with a gated feature |
+| Local LLM | Ollama 0.40.21 + Qwen3.5 4B | TE-04 FAIL | DEFERRED (AI Director Deferred) | MIT (Ollama, not re-verified); Apache-2.0 | New gate run before return |
+| Voice | VoxCPM2, Piper | TE-05 | DEFERRED | VoxCPM2 weights Apache-2.0 with restrictions, code NOT VERIFIED; Piper GPL-3.0 | Listening test and licence clearance |
+| Background removal | U²-Net weights | TE-06 | REJECTED for shipping | No weight licence | A model with licensed weights (not researched) |
+| Lip sync | Rhubarb 1.14.0 | TE-13 | DEFERRED | MIT | Accuracy NOT_RUN; arm64 signed build |
+
+**Not adopted:** shadcn/ui (not evaluated; the design system's own components are built from the tokens, DESIGN_SYSTEM.md); SQLite (DEC-018).
+
 ---
 
 ## Change history
@@ -291,3 +326,5 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage D, from four research runs |
 | 2026-12-11 | Phase 5, Stage J: "(new)" markers removed from §2, because DEC-014, DEC-018, DEC-020, DEC-028 and DEC-029 now exist; the decision range updated |
+| 2026-12-12 | Phase 7, Stage I: pointer to the technology decision matrix added before §14; no candidate changed |
+| 2026-12-12 | Phase 8: §15 proposed production stack with statuses from Phase 7 evidence |

@@ -6,6 +6,16 @@ A record of notable changes to the MotionStudio AI repository, grouped by phase.
 - **Source of truth:** the Git history (`git log --all`). Every entry here cites its commit, and the counts come from `git show --stat`.
 - **Related:** [DECISION_LOG.md](DECISION_LOG.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [INDEX.md](../INDEX.md)
 
+## Unreleased: Phase 6, agent harness engineering
+
+Branch `chore/agent-harness`, created from `main` at `2b18413`. Not committed yet; the owner decides when.
+
+- **Scripts and tests:** `scripts/harness/` (ID, index, task-record, gate, completion and handoff checks, and the shell guard hook) and `tests/harness/`.
+- **Configuration:** four skills; one `PreToolUse` hook and allow rules in `.claude/settings.json`; an optional pull-request workflow.
+- **Documents:** eleven documents in `docs/05-development/harness/`, `AI_DIRECTOR_HARNESS.md`, `HARNESS_READINESS_REPORT.md`; DEC-031; KI-17 and KI-18.
+- **Records:** templates in `templates/`; demonstration records HD-01 (success) in `docs/05-development/tasks/` and its evidence.
+- **Unchanged:** `design/` (verified against `design-v2-baseline`), the deny and ask rules, the agents.
+
 ## Unreleased: Phase 5, complete project documentation
 
 Branch `docs/product-specification`, created from `chore/ai-dev-environment` at `2f67690`. Committed in owner-approved checkpoints. Pushed, and fast-forwarded into `main` at `abbcf1d` with the owner's approval on 2026-12-11.

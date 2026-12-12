@@ -207,8 +207,34 @@
       "PowerShell(git check-attr *)",
       "PowerShell(git branch --show-current)",
       "PowerShell(python design/tools/verify/verify_package.py --no-write)",
-      "PowerShell(python tools/docs/check_docs.py *)"
+      "PowerShell(python tools/docs/check_docs.py *)",
+      "Bash(python scripts/harness/*)",
+      "Bash(python -m unittest discover -s tests/harness*)",
+      "Bash(python3 tools/docs/check_docs.py *)",
+      "Bash(python3 design/tools/verify/verify_package.py --no-write)",
+      "Bash(python3 scripts/harness/*)",
+      "Bash(python3 -m unittest discover -s tests/harness*)",
+      "PowerShell(python scripts/harness/*)",
+      "PowerShell(python -m unittest discover -s tests/harness*)",
+      "PowerShell(python3 tools/docs/check_docs.py *)",
+      "PowerShell(python3 design/tools/verify/verify_package.py --no-write)",
+      "PowerShell(python3 scripts/harness/*)",
+      "PowerShell(python3 -m unittest discover -s tests/harness*)"
     ]
   },
-  "enableAllProjectMcpServers": false
+  "enableAllProjectMcpServers": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/harness/hooks/guard-bash.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
 }

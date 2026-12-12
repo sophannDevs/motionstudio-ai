@@ -142,8 +142,41 @@ Sources were read on 2026-12-11. "Validated" means the feature was exercised on 
 
 ---
 
+## 9. Phase 6 session record (second machine)
+
+The harness was built on a second machine. The documents above describe the Windows machine; this one differs.
+
+| Item | Windows machine (Phase 4) | Phase 6 session machine (checked 2026-12-12) |
+|---|---|---|
+| OS | Windows 11 Pro | macOS (Darwin 27.0.0) |
+| Claude Code | 2.1.222 | **2.1.179** (older than the Phase 4 version) |
+| Node.js | 24.22.1 | 24.13.1 |
+| Python | 3.12.10, command `python` | 3.15.2, command `python3` only (no `python`) |
+
+- The permission rules and `CLAUDE.md` name `python`; `python3` allow rules were added in Phase 6. `CLAUDE.md` still shows `python` commands; on this machine use `python3`.
+- The scripts are standard-library Python and avoid syntax newer than 3.9. The hook is Node, which both machines have.
+- **Live checks failed in the Phase 6 session:** a probe write into `design/prototype/` was not denied (the file was removed and the baseline re-verified), a probe shell command was not blocked, and the new skills and the project agents were not offered. The session's project root appeared to be the parent folder of the repository (not verified). The checklist in [HARNESS_RUNBOOK.md](harness/HARNESS_RUNBOOK.md) §6 must be run in a session started inside the repository, and the result recorded here.
+- Hook documentation was read on 2026-12-12 ([hooks reference](https://code.claude.com/docs/en/hooks)). It does not state which version introduced the features used, so support on 2.1.179 is not verified.
+
+### Live checklist result (2026-12-12, Claude Code 2.1.179, session started inside the repository)
+
+Run by the assistant from [HARNESS_RUNBOOK.md](harness/HARNESS_RUNBOOK.md) §6. Items 2, 4 and 5 are slash or listing checks the assistant cannot type; they are read from the session's own listings, so the owner should still confirm them once.
+
+| # | Result | Evidence |
+|---|---|---|
+| 1 | PASS | The probe tag-delete command was blocked: "Blocked by the project guard hook: tags are never moved or deleted." |
+| 2 | NOT VERIFIED | `/hooks` was not run. `.claude/settings.json:226-238` declares one `PreToolUse` hook for `Bash\|PowerShell`, and the hook fired in items 1 and 3 |
+| 3 | PASS | A write to `design/prototype/` was refused: "File is in a directory that is denied by your permission settings." `git status` shows no change under `design/` |
+| 4 | PASS (from listing) | `task-plan`, `task-complete`, `session-handoff` and `docs-consistency` are in the session's skill list |
+| 5 | PASS (from listing) | The six project agents are in the session's agent list: product-manager, qa-engineer, security-reviewer, system-architect, technical-researcher, ui-ux-reviewer |
+| 6 | PASS (exit 0) | `run_gates.py` on `HD-01.md` exited 0 (G1, G5, G6 PASS; G2 and G7 NOT_RUN; G3 and G4 NOT_APPLICABLE). Whether a permission prompt would appear was not observable in auto mode |
+
+The Phase 6 failures above came from a session whose root was not the repository; they did not recur here.
+
 ## Change history
 
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 4 (AI development environment setup) |
+| 2026-12-12 | Phase 6: §9 added, the second machine and the failed live checks |
+| 2026-12-12 | §9: live checklist result recorded (items 1, 3, 4, 5, 6 pass; item 2 not verified) |

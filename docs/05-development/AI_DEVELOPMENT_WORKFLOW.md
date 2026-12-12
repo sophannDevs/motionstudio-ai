@@ -85,8 +85,14 @@ Each skill file is authoritative; this table summarises it.
 | `team-review` | A task needs more than one specialist view | Question, artifacts, IDs | Frame → select agents → order → brief → consolidate → present → apply after approval | Agent, Read, Grep | Consolidated report for the owner | Every claim sourced or marked; conflicts resolved or escalated | Re-brief once, then NOT VERIFIED; stop on install or push requests | The owner has a decision-ready report |
 | `tech-research` | Before stating any technical fact | Question, IDs, depth | Check recorded research → official sources → Context7 for APIs → claim table → experiments | Read, WebFetch, WebSearch, Context7 | Claim table, licence and hardware notes, experiments | Each VERIFIED claim has a source and date | NOT VERIFIED or CONFLICTING; never fill gaps from memory | Every question sourced or marked |
 | `doc-update` | Any change to `docs/` or the AI configuration documents | The change and its authoritative document | Locate → route decisions → edit → decision-log rules → change history → INDEX → `check_docs.py` → design check if needed → report | Read, Edit, Write, Bash (checks) | Updated documents, check output | `check_docs.py` passes | Fix and re-run; never commit with failures | Index and change history updated; check passes |
+| `task-plan` | A task is assigned, or "plan DEV-xxx" | Task ID | Find task → record → load context → readiness (G1) → plan → AWAITING_APPROVAL | Read, Grep, scripts | Task record and plan | `validate_task.py` | Missing criteria or dependency: BLOCKED, ask | Plan approved by the owner |
+| `task-complete` | Work on a task is finished | Task record | Gates → review → evidence → completion check → report | scripts, advisory agents | Evidence file, completion report | `run_gates.py`, `check_completion.py` | Two attempts per cause, then BLOCKED | Owner approves |
+| `session-handoff` | End of a session, or resuming | Task record | Write from `git status` / verify with `check_handoff.py` | Bash (read-only), scripts | Handoff file | `check_handoff.py` | Differences are listed, not resolved silently | Handoff matches the repository |
+| `docs-consistency` | Before committing docs; after harness changes | Changed documents | Run the three doc scripts → report | scripts | Command table and findings | The scripts' exit codes | Fix only files in scope | All exit 0 |
 
 ### 6.2 Deferred workflows
+
+Phase 6 created `task-plan`, `task-complete`, `session-handoff` and `docs-consistency` (DEC-031). Everything in the table below stays deferred; the harness documents prepare, but do not activate, the experiment and code workflows ([EXECUTION_WORKFLOW.md](harness/EXECUTION_WORKFLOW.md) §2).
 
 These are created when their trigger arrives, with the owner's approval, an update to this table and a validation run.
 
@@ -123,7 +129,9 @@ Git workflow rules are in `CLAUDE.md` (they always apply) and in §8.
 
 ### 6.4 Hooks
 
-There are no project hooks in Phase 4:
+**Phase 6 update (DEC-031):** one `PreToolUse` hook (`scripts/harness/hooks/guard-bash.js`, matcher `Bash|PowerShell`) blocks destructive Git forms and shell writes to `design/prototype/`. It is a pattern check, not a sandbox. Configured and tested as a script; **not yet confirmed to load in a live session** ([HARNESS_RUNBOOK.md](harness/HARNESS_RUNBOOK.md) §6).
+
+There were no project hooks in Phase 4:
 - the permission rules do the enforcing;
 - hooks add a shell process to every matching tool call;
 - the owner's account already runs its own hooks.
@@ -195,3 +203,4 @@ This builds on DEC-006.
 | 2026-12-11 | §9: Sonnet as the default session model, Opus by need through `opusplan`; added short-session and short-output guidance |
 | 2026-12-11 | §9: default session model changed from Sonnet to `opusplan` |
 | 2026-12-11 | `team-review` briefs now set a 400-word report limit |
+| 2026-12-12 | Phase 6: four skills added (§6.1); §6.2 and §6.4 updated for the harness (DEC-031) |

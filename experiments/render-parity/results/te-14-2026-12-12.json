@@ -1,0 +1,353 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB",
+  "exportWindowVisible": false,
+  "windowParity": {
+    "1": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "10": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "25": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "40": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "55": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "70": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "85": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "100": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "115": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "130": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "140": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    },
+    "148": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    }
+  },
+  "readbackPath": {
+    "10": {
+      "maxDiff": 1,
+      "psnr": 107.04,
+      "over8Share": 0
+    },
+    "70": {
+      "maxDiff": 1,
+      "psnr": 85.8,
+      "over8Share": 0
+    },
+    "140": {
+      "maxDiff": 1,
+      "psnr": 96.11,
+      "over8Share": 0
+    }
+  },
+  "textExtractSideEffect": {
+    "maxDiff": 211,
+    "psnr": 25.01,
+    "over8Share": 0.00984,
+    "isRenderGroupAfterExtract": true,
+    "groupTransformAfterExtract": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "disableRenderGroup": {
+      "was": true,
+      "now": false
+    },
+    "afterMitigation": {
+      "maxDiff": 0,
+      "psnr": null,
+      "over8Share": 0
+    }
+  },
+  "conversionOnly": {
+    "10": {
+      "maxDiff": 102,
+      "psnr": 43.91,
+      "over8Share": 0.003021
+    },
+    "70": {
+      "maxDiff": 154,
+      "psnr": 42.81,
+      "over8Share": 0.003618
+    },
+    "140": {
+      "maxDiff": 148,
+      "psnr": 42.79,
+      "over8Share": 0.004171
+    }
+  },
+  "codec": {
+    "software": {
+      "framesDecoded": 150,
+      "transportAndEncodeMs": 22802,
+      "perFrame": {
+        "1": {
+          "maxDiff": 122,
+          "psnr": 43.04,
+          "over8Share": 0.004148,
+          "psnrPrev": 35.5,
+          "psnrNext": 36.54,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "10": {
+          "maxDiff": 112,
+          "psnr": 42.45,
+          "over8Share": 0.005462,
+          "psnrPrev": 34.74,
+          "psnrNext": 34.45,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "25": {
+          "maxDiff": 110,
+          "psnr": 41.58,
+          "over8Share": 0.006461,
+          "psnrPrev": 33.21,
+          "psnrNext": 33.22,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "40": {
+          "maxDiff": 167,
+          "psnr": 41.9,
+          "over8Share": 0.005756,
+          "psnrPrev": 32.97,
+          "psnrNext": 32.93,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "55": {
+          "maxDiff": 159,
+          "psnr": 41.51,
+          "over8Share": 0.006562,
+          "psnrPrev": 33.02,
+          "psnrNext": 33,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "70": {
+          "maxDiff": 135,
+          "psnr": 41.61,
+          "over8Share": 0.006232,
+          "psnrPrev": 32.86,
+          "psnrNext": 32.9,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "85": {
+          "maxDiff": 120,
+          "psnr": 41.39,
+          "over8Share": 0.006799,
+          "psnrPrev": 32.98,
+          "psnrNext": 33.04,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "100": {
+          "maxDiff": 116,
+          "psnr": 41.92,
+          "over8Share": 0.006009,
+          "psnrPrev": 32.93,
+          "psnrNext": 32.93,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "115": {
+          "maxDiff": 104,
+          "psnr": 41.37,
+          "over8Share": 0.00704,
+          "psnrPrev": 32.9,
+          "psnrNext": 32.94,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "130": {
+          "maxDiff": 144,
+          "psnr": 41.32,
+          "over8Share": 0.007383,
+          "psnrPrev": 34.93,
+          "psnrNext": 34.91,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "140": {
+          "maxDiff": 139,
+          "psnr": 41.46,
+          "over8Share": 0.007516,
+          "psnrPrev": 34.25,
+          "psnrNext": 34.18,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "148": {
+          "maxDiff": 134,
+          "psnr": 40.75,
+          "over8Share": 0.009322,
+          "psnrPrev": 33.65,
+          "psnrNext": 33.51,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        }
+      }
+    },
+    "hardware": {
+      "framesDecoded": 150,
+      "transportAndEncodeMs": 22738,
+      "perFrame": {
+        "1": {
+          "maxDiff": 113,
+          "psnr": 42.83,
+          "over8Share": 0.004461,
+          "psnrPrev": 35.01,
+          "psnrNext": 36.62,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "10": {
+          "maxDiff": 109,
+          "psnr": 42.57,
+          "over8Share": 0.00515,
+          "psnrPrev": 34.72,
+          "psnrNext": 34.34,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "25": {
+          "maxDiff": 102,
+          "psnr": 41.96,
+          "over8Share": 0.005369,
+          "psnrPrev": 33.12,
+          "psnrNext": 33.08,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "40": {
+          "maxDiff": 160,
+          "psnr": 41.71,
+          "over8Share": 0.00581,
+          "psnrPrev": 32.95,
+          "psnrNext": 32.93,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "55": {
+          "maxDiff": 164,
+          "psnr": 42.21,
+          "over8Share": 0.004934,
+          "psnrPrev": 32.94,
+          "psnrNext": 32.93,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "70": {
+          "maxDiff": 150,
+          "psnr": 42.19,
+          "over8Share": 0.004888,
+          "psnrPrev": 32.79,
+          "psnrNext": 32.87,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "85": {
+          "maxDiff": 98,
+          "psnr": 42.03,
+          "over8Share": 0.005472,
+          "psnrPrev": 32.93,
+          "psnrNext": 32.94,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "100": {
+          "maxDiff": 100,
+          "psnr": 42.1,
+          "over8Share": 0.005552,
+          "psnrPrev": 32.93,
+          "psnrNext": 32.91,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "115": {
+          "maxDiff": 107,
+          "psnr": 42.35,
+          "over8Share": 0.004785,
+          "psnrPrev": 32.83,
+          "psnrNext": 32.86,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "130": {
+          "maxDiff": 166,
+          "psnr": 42.24,
+          "over8Share": 0.005352,
+          "psnrPrev": 34.97,
+          "psnrNext": 34.86,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "140": {
+          "maxDiff": 144,
+          "psnr": 42.26,
+          "over8Share": 0.005238,
+          "psnrPrev": 34.29,
+          "psnrNext": 34.25,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        },
+        "148": {
+          "maxDiff": 139,
+          "psnr": 42.14,
+          "over8Share": 0.00535,
+          "psnrPrev": 33.73,
+          "psnrNext": 33.57,
+          "neighboursDiffer": true,
+          "closestIsSelf": true
+        }
+      }
+    }
+  }
+}

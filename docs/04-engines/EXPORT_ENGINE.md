@@ -118,6 +118,10 @@ Blockers disable both submit buttons and are listed by name (IS:473). The **esti
 | "Export now" while another export runs | Queue behind (proposed) or jump ahead | DQ-22, owner |
 | Presets whose aspect differs from the project before reframing exists | Disabled with a reason (proposed, INTERACTION_SPEC §1 rule 7) or letterbox as a stopgap | Owner |
 
+## Phase 8 note (2026-12-12)
+
+Export hardening from Phase 7 is DEC-035: copied frames over the port (PF-14), bundled FFmpeg with a protocol allow-list (SR-43, SR-45), validated port messages (SR-44), no `extract` on live nodes. The shippable LGPL build is DEV-033. On macOS the encoder is VideoToolbox (TE-07).
+
 ---
 
 ## Change history
@@ -126,3 +130,4 @@ Blockers disable both submit buttons and are listed by name (IS:473). The **esti
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: presets and where they live, the pre-flight check (§2), frame rendering in the export window (§3), encoding and encoder fallback, the queue, pause, cancel and failure, output files, tests |
+| 2026-12-12 | Phase 8 note added |

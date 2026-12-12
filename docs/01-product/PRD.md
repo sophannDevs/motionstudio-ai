@@ -55,7 +55,7 @@ The requirement priorities (P0, P1) come from `design/docs/PRODUCTION_HANDOFF_RE
 | REQ-05 | Routing and deep links | P1 | Must | AC3 reworded (RA-10) | SYS-02, SYS-08, TASK-03 |
 | REQ-06 | One notification system | P1 | Must | Durations decided by DQ-05 | SYS-04 |
 | REQ-07 | Animation engine | P0 | Must | No skeletal rigs or IK; AC4 outside the MVP (owner decision 3, RA-14) | ANIM-01 to ANIM-07, CAM-01, CAM-02, CHAR-02, CHAR-03, TIME-02, TIME-03, TIME-06, AUDIO-01 |
-| REQ-08 | Local AI models | P1 | Should | AC1 is Must (MODEL-04). Cloud, Whisper, auto-rig and image generation are Deferred | AI-01, AI-02, MODEL-01 to MODEL-04, CHAR-05 |
+| REQ-08 | Local AI models | P1 | Should | AC1 is Must (MODEL-04). Cloud, Whisper, auto-rig and image generation are Deferred; the AI Director (AI-01, AI-02) is Deferred since 2026-12-12 | AI-01, AI-02 (Deferred), MODEL-01 to MODEL-04, CHAR-05 |
 | REQ-09 | Voice and lip sync | P1 | Should | English first. Khmer and Korean gated by TE-05. Cloning Deferred | VOICE-01 to VOICE-06, LIP-01, LIP-02 |
 | REQ-10 | Project persistence | P0 | Must | Import defaults to copy (RA-17) | PROJ-01 to PROJ-05, ASSET-01 to ASSET-03 |
 | REQ-11 | Rendering and export | P0 | Must | MP4 (H.264) only; other formats, 9:16 reframing and burn-in are Could | EXPORT-01 to EXPORT-05 |
@@ -90,7 +90,7 @@ The approved requirements were written to close prototype findings, not to descr
 | FR-19 | Network policy: AI makes no network call. Model downloads and update checks happen only when the user starts them | `design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md:6`, `:197` | Must† | MODEL-04 |
 | FR-20 | Hardware-tier gating: the minimum tier shows an AI feature only where its gate passed on the CPU | Owner decision 2; `design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md:193` | Should† | MODEL-01 |
 | FR-21 | Windows installer and update policy | `design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md:5` | Must† | SYS-11 |
-| FR-22 | macOS and Linux | Owner: Windows 11 first | Deferred† | — |
+| FR-22 | macOS and Linux | Owner: Windows 11 first; owner 2026-12-12 added macOS ([MVP_SCOPE.md](MVP_SCOPE.md) §1 row 9) | macOS: Must (Apple silicon, the only platform with Phase 7 evidence); Linux: Deferred† | SYS-11 |
 
 **Why FR-18 is Must (proposed by the lead, accepted by the owner on 2026-12-11).** The design states accessibility as a principle (`design/docs/DESIGN_OVERVIEW.md:26`). Two approved criteria already test it: REQ-12 AC2 (dialog keyboard checks) and REQ-06 AC3 (screen-reader announcements). The open question is only the depth of manual testing ([TEST_PLAN.md](../06-quality/TEST_PLAN.md)).
 
@@ -184,3 +184,5 @@ The MVP is releasable when all of these hold:
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-11 | Checkpoint 1: FR-18 Must and RA-01, RA-02, RA-09 (shuttle keys) and RA-17 decided by the owner |
+| 2026-12-12 | Phase 8: FR-22 split; macOS joins the MVP (owner decision), Linux stays Deferred |
+| 2026-12-12 | Phase 8 review: REQ-08 row notes the AI Director deferral |

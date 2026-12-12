@@ -139,6 +139,12 @@ The line count stays under the rule's limit of about 100.
 | `python design/tools/verify/verify_package.py --no-write` (the prototype is byte-identical) | 13 of 13 checks passed (exit code 0) in four runs. One other run exited 1, and its output was not kept, so the cause is unknown. `git status` shows no change under `design/` |
 | Decision cross-reference script: every DEC ID cited in `docs/` exists; no "planned for Stage J" marker remains; the ARCHITECTURE §12 titles match the log; every `DECISION_LOG.md:<line>` citation in the Phase 5 documents lands on its intended text | Passed. The one exception is the historical citation recorded as KI-15 |
 
+## 7. Update at the start of Phase 6 (2026-12-12)
+
+- **Owner approval of Phase 5.** At the start of Phase 6 the owner chose "Approve Phase 5" when asked in the Phase 6 session, which closes condition 1 and checklist item 14 (the review of the whole of Phase 5). The approval is recorded here from the owner's answer in that session; no separate signed record exists.
+- **Stage J is committed and merged.** The table row in §6 that says "Not yet committed" is out of date: `4dbdc75` is on `main` through pull request 1. The row is left as written; this note supersedes it.
+- **Branch.** Phase 6 work is on `chore/agent-harness`, created from `main` at `2b18413`. Nothing was committed, pushed or merged by the harness work.
+
 ---
 
 ## Change history
@@ -148,3 +154,4 @@ The line count stays under the rule's limit of about 100.
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage J: verdict, the Prompt 6 checklist with evidence, open items by phase, open-question counts, the proposed `CLAUDE.md` edit, and the stage record |
 | 2026-12-11 | §5: the `CLAUDE.md` edit applied with the owner's approval |
+| 2026-12-12 | §7 added: Phase 5 approval recorded from the owner's answer at the start of Phase 6; the Stage J row in §6 marked as superseded |

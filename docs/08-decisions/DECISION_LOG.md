@@ -48,6 +48,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-028](#dec-028--packaging-with-electron-builder-and-nsis) | Packaging with electron-builder and NSIS | PROPOSED | Not yet reviewed | TE-08 |
 | [DEC-029](#dec-029--lgpl-ffmpeg-build) | LGPL FFmpeg build | PROPOSED | Not yet reviewed | TE-07, TE-12; legal review |
 | [DEC-030](#dec-030--app-pages-served-from-a-custom-app-protocol) | App pages served from a custom app protocol | PROPOSED | Not yet reviewed | TE-08 |
+| [DEC-032](#dec-032--macos-apple-silicon-as-an-mvp-platform) | macOS (Apple silicon) as an MVP platform | PROPOSED | Platform added (owner, 2026-12-12) | Signed build; macOS tier named |
+| [DEC-033](#dec-033--ai-director-deferred-one-command-layer-kept-for-every-edit) | AI Director deferred; one command layer kept | PROPOSED | Deferral decided (owner, 2026-12-12) | M3 command tests |
+| [DEC-034](#dec-034--project-schema-version-1-closes-pf-11-and-pf-12) | Project schema version 1 closes PF-11 and PF-12 | PROPOSED | Not yet reviewed | Contract tests; DEV-032 |
+| [DEC-035](#dec-035--export-path-hardening-from-the-proof-of-concept) | Export path hardening from the proof of concept | PROPOSED | Not yet reviewed | Export tests per platform |
+| [DEC-036](#dec-036--sidecar-hardening-kept-for-gated-features) | Sidecar hardening, kept for gated features | PROPOSED | Not yet reviewed | First gated feature |
+| [DEC-037](#dec-037--production-repository-structure-one-app-module-folders) | Production repository structure: one app, module folders | PROPOSED | Not yet reviewed | M0 |
+| [DEC-038](#dec-038--experiment-code-is-reference-not-production) | Experiment code is reference, not production | PROPOSED | Not yet reviewed | Owner review |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -60,6 +67,27 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 "Approved for setup" means the owner approved the Phase 4 plan, so the configuration could be created and validated. Acceptance still follows the owner's review of the Phase 4 report.
 
 **Follow-up for Phase 5.** DEC-008 and DEC-009 have no Consequences section. The system-architect agent found this during its validation run; the template expects one.
+
+**Phase 7 notes (Stage I, 2026-12-12).** The proof of concept produced evidence for these entries, all on one macOS M3 Pro, which is neither tier. **No entry changes status.** Each stays PROPOSED until it has validation on the named tiers and the owner's approval. Detail: [EXPERIMENT_RESULTS.md](../05-development/poc/EXPERIMENT_RESULTS.md).
+- **Supported on macOS:**
+  - DEC-001 (TE-08);
+  - DEC-019 (TE-08), except link containment: symbolic links and junctions were not tested, and the PoC's containment checks follow links (PF-02);
+  - DEC-002 (TE-02, Stage G);
+  - DEC-008 (TE-03);
+  - DEC-013 (TE-01: exact for every tested rate);
+  - DEC-017 (TE-10);
+  - DEC-020 (TE-06);
+  - DEC-021 (TE-11, TE-14, Stage G).
+- **Weakened:** DEC-014. TE-02 found keyed maps no faster than arrays, so the entry must rest on other grounds.
+- **Not validated:**
+  - DEC-009 for the language model (TE-04 FAIL, 51.4 % against 95 %);
+  - DEC-022 (acoustic offset NOT_RUN);
+  - DEC-024 (TE-12 BLOCKED);
+  - DEC-028 (no packaging);
+  - DEC-029 (no LGPL build tested; PF-10).
+- **New material for Phase 8, recorded as findings rather than entries:** PF-01 to PF-16 in [POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md), including the project-schema gaps (PF-11, PF-12).
+
+**Phase 8 notes (2026-12-12).** Owner decisions of 2026-12-12 ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1 rows 7 to 10): macOS added to the MVP, AI Director deferred, gate outcomes confirmed, and **every entry stays PROPOSED** until tier validation exists; the owner's position is recorded in the index. Added DEC-032 to DEC-038. Dated notes on DEC-009, DEC-013, DEC-014, DEC-017, DEC-024, DEC-028 and DEC-029; original text unchanged. Where the brief says APPROVED, this log says ACCEPTED, which still needs the listed validation.
 
 **Phase 5 notes (Stage J, 2026-12-11).**
 - **New entries.** DEC-013 to DEC-030 were added, all PROPOSED.
@@ -465,6 +493,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - **Admission:** by resource class and memory, as the owner decided in DD-05 (DEC-024).
 - **Still open:** how the Python runtime ships ([API_SPEC.md](../03-architecture/API_SPEC.md) Q-03); whether the app runs its own Ollama (PQ-17).
 
+**Phase 8 note (2026-12-12).** The AI Director is Deferred (owner, after TE-04 FAIL) and every Python feature is gated, so the MVP has no AI runtime boundary in use. The boundary design stays for the first gated feature that returns (ARCHITECTURE §16.2).
+
 ---
 
 ## DEC-010 · AI development environment
@@ -618,6 +648,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. TE-01 (AA-01): exactness across rates and repeated edits, compared with integer frames.
 2. The owner chooses between ticks and frames (PROJECT_SCHEMA §14).
 
+**Phase 8 note (2026-12-12).** TE-01 found ticks exact for 8 of 8 frame rates and 3 of 3 sample rates, while frame counts were inexact for 8 of 24 rate pairs. TE-04 showed a language model cannot do tick arithmetic, so any AI boundary uses frames and converts in the app (DEC-033). The proposal stands; owner review pending.
+
 ---
 
 ## DEC-014 · Project document as keyed maps with order lists
@@ -646,6 +678,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 **Validation required before acceptance.**
 1. TE-02 (AA-02) measures both shapes on the demo project and on one 10× larger.
 2. The owner decides (PROJECT_SCHEMA §14).
+
+**Phase 8 note (2026-12-12).** TE-02 found keyed maps **no faster** than arrays, so speed is not a ground. The proposal is kept on other grounds: Immer patch paths name entities by ID and stay valid when order changes (undo of a reorder does not shift other patches); references resolve without a search; per-collection uniqueness is checked by the map key. The contract in `experiments/contracts/` enforces key = id and order-list consistency (51 of 51). Owner decides with DEC-002.
 
 ---
 
@@ -740,6 +774,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 **Validation required before acceptance.**
 1. TE-10 (AA-07): atomic rename on NTFS, including with antivirus scanning. It needs a Windows machine (B-05).
 2. The owner decides the recovery location (PROJECT_SCHEMA §14) and the autosave interval.
+
+**Phase 8 note (2026-12-12).** TE-10 recovered 50 of 50 forced kills, but found `project.json` briefly absent between the two renames. Revised sequence: write `project.json.tmp` and flush, copy the current file to `.bak`, then one rename over `project.json` (PROJECT_SCHEMA §15). NTFS and antivirus remain untested (B-05).
 
 ---
 
@@ -958,6 +994,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. TE-04 and TE-12 test detection and admission on both tiers. This needs machines for both tiers (B-05, B-06).
 2. The owner approves the limits.
 
+**Phase 8 note (2026-12-12).** No AI job runs in the MVP (gate outcomes, MVP_SCOPE §5.1). The task service still schedules exports and imports; per-resource limits for AI wait for TE-12 and the first gated feature.
+
 ---
 
 ## DEC-025 · Local-only AI in the MVP
@@ -1074,6 +1112,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. The Windows packaging part of TE-08. It needs a Windows machine (B-05).
 2. The owner approves.
 
+**Phase 8 note (2026-12-12).** macOS joined the MVP (owner, 2026-12-12). electron-builder also produces the macOS app and DMG; signing and notarization are SR-48 and need an Apple developer account, which is the owner's decision. Nothing was packaged in Phase 7; see DEC-032.
+
 ---
 
 ## DEC-029 · LGPL FFmpeg build
@@ -1106,6 +1146,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. TE-07 and TE-12 (AA-11): every Must preset encodes on both tiers.
 2. A legal review.
 3. The owner approves.
+
+**Phase 8 note (2026-12-12).** No LGPL build was tested (PF-10); no ready-made macOS LGPL build was found in Phase 7, so one may have to be built from source with the encoder list limited to platform encoders (VideoToolbox on macOS). A fallback that avoids shipping FFmpeg for encoding is WebCodecs in the export window, which TE-11 ran as an alternative, plus an MP4 muxer; it is not evaluated for licence or quality. Legal review (PQ-16) is still required before release.
 
 ---
 
@@ -1141,6 +1183,193 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
    - the app still works with the fuse off.
 2. The owner approves.
 
+## DEC-031 · A lightweight, repository-based development harness
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-006, DEC-010, DEC-011, DEC-012, KI-17, KI-18; [HARNESS_ARCHITECTURE.md](../05-development/harness/HARNESS_ARCHITECTURE.md), [TASK_LIFECYCLE.md](../05-development/harness/TASK_LIFECYCLE.md), [QUALITY_GATES.md](../05-development/harness/QUALITY_GATES.md)
+
+**Context.**
+- Phase 6 asks for a controlled workflow for Claude Code and the advisory agents: task tracking, quality gates, evidence, session recovery and approvals.
+- No application code exists, so code gates (type check, build, app tests) cannot run yet.
+
+**Proposal.**
+- **Native first:** Claude Code rules, skills, permission rules and one `PreToolUse` hook, plus standard-library Python scripts in `scripts/harness/` with `unittest` tests in `tests/harness/`. No orchestration framework and no new agents.
+- **Task records** in `docs/05-development/tasks/` carry an eleven-status lifecycle and reuse the DEV IDs; [TASKS.md](../05-development/TASKS.md) keeps its four statuses and stays the only inventory. `HD-nn` IDs are for harness demonstrations only.
+- **Seven gates** (G1 to G7). A task is complete only when every mandatory gate is PASS (or NOT_APPLICABLE with a reason), the evidence file backs it, and the owner approves. An unexecuted check is never PASS.
+- **Four new skills:** `task-plan`, `task-complete`, `session-handoff`, `docs-consistency`. Other workflows stay deferred (AI_DEVELOPMENT_WORKFLOW §6.2).
+- **Scripts support both machines:** `python` and `python3` allow rules; the hook is written in Node.
+- **One optional GitHub Actions workflow** runs the checks on pull requests; it has not run.
+
+**Alternatives considered.**
+- *An agent framework (LangGraph, CrewAI, AutoGen):* more moving parts than the problem needs; no demonstrated requirement.
+- *Extending TASKS.md to eleven statuses:* a large table would carry per-task detail it was not built for.
+- *Instructions only:* cheap, but nothing would stop a false "done".
+
+**Consequences.**
+- Part of the harness is ADVISORY by nature (agent choice, context loading). The scripts check records and evidence afterwards, not the model's behaviour.
+- A task record is one more file per active task.
+- Live loading of the hook, the deny rules, the skills and the agents is not yet confirmed (KI-17).
+
+**Validation required before acceptance.**
+1. The live checklist in [HARNESS_RUNBOOK.md](../05-development/harness/HARNESS_RUNBOOK.md) §6 passes in a session started inside the repository.
+2. The harness tests pass on the Windows machine (KI-18).
+3. The owner approves.
+
+
+## DEC-032 · macOS (Apple silicon) as an MVP platform
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** FR-22, SYS-11, DEC-028, DEC-029, SR-48, B-05, B-06; [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1 row 9; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §16.7
+
+**Context.**
+- The MVP named Windows 11 only (FR-22 Deferred), with Windows minimum and recommended tiers.
+- Every Phase 7 result came from one macOS M3 Pro; no Windows machine was available (B-05, B-06).
+- The owner added macOS to the MVP on 2026-12-12. The owner confirmed the same day: added, not swapped for Windows.
+
+**Proposal.**
+- **Two MVP platforms:** Windows 11 x64 and macOS on Apple silicon (arm64). Linux stays Deferred.
+- **macOS builds** are produced by electron-builder (DEC-028), signed with a Developer ID, hardened runtime, notarized (SR-48). Bundled executables are arm64 and signed.
+- **Encoders:** VideoToolbox H.264 on macOS through the LGPL FFmpeg build (DEC-029).
+- **Hardware tier for macOS** is named by the owner; until then macOS performance is recorded, not passed (PERFORMANCE §8).
+
+**Alternatives considered.**
+- *Windows only (status quo):* every platform-specific decision would wait for B-05 with no evidence.
+- *macOS only:* contradicts the Windows-first requirement in the design handoff (`design/docs/PRODUCTION_HANDOFF_REQUIREMENTS.md:5`).
+
+**Consequences.**
+- Release needs an Apple developer account (cost; owner's decision) and a notarization step in the release checklist.
+- Tests run on both platforms before release; Windows-specific checks (NTFS, junctions, process trees, Quick Sync) still need B-05.
+- The handoff's Windows paths (`D:\MotionStudio`) are already replaced by first-run folder choice (C-12).
+
+**Validation required before acceptance.**
+1. A signed, notarized build opens on a clean Apple-silicon Mac without a Gatekeeper block (SYS-11 criterion 3).
+2. The owner names the macOS minimum hardware.
+3. The owner approves.
+
+## DEC-033 · AI Director deferred; one command layer kept for every edit
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** AI-01, AI-02, REQ-08, TE-04, PF-12, PF-13, DEC-009, DEC-027, SR-30; [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1 row 7; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §16.4
+
+**Context.**
+- TE-04: 37 of 72 plans valid (51.4 %) against a 95 % gate with Qwen3.5 4B through Ollama. Times in frames reached 76.4 % in a recorded variant. The validator refused every invalid plan.
+- The owner deferred AI-01 and AI-02 on 2026-12-12.
+
+**Proposal.**
+- **The AI Director is not built in the MVP.** No LLM runtime, model or prompt UI ships. The design's AI controls are hidden or disabled with a reason (MVP_SCOPE §2.1).
+- **The command registry is built anyway** (ARCHITECTURE §16.4): every manual edit is a named command with a strict input schema, a `validate` step against project invariants and Immer patches for undo.
+- **When the AI Director returns,** it produces a list of `{ id, input }` steps for the same registry, uses a read-only projection of the document as context with times in frames (PF-12, TE-04 finding 2), and must pass a new gate run.
+
+**Alternatives considered.**
+- *Frames as the model's time unit plus validator-driven repair:* untested under a gate; 76.4 % is the best recorded value.
+- *Another or larger model:* not approved; heavier on the minimum tier.
+
+**Consequences.**
+- No AI runtime, model download or model manager in the MVP; DEC-024 and PQ-17 leave the critical path.
+- REQ-08 criteria for the Director are recorded as outside the MVP.
+- The command layer costs no extra work: undo, history labels and invariants need it regardless.
+
+**Validation required before acceptance.**
+1. The command registry passes its unit tests with DEV-043 (MS-01) and the TIME-05 undo criteria in MS-02.
+2. The owner approves.
+
+## DEC-034 · Project schema version 1 closes PF-11 and PF-12
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** PF-01, PF-11, PF-12, DEC-014, DEC-017, CHAR-02, CHAR-03; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §15; `experiments/contracts/`
+
+**Context.**
+- Stage G kept the camera, pivots, parents and swap tracks in a side file, because the TE-10 experiment file had no fields for them (PF-11). The planner's shape differed from the document (PF-12).
+- PROJECT_SCHEMA already defines those fields; part-level key paths were missing (CHARACTER_ENGINE Q-01).
+
+**Proposal.**
+- Add `part.<partId>.<x|y|rotation|scaleX|scaleY>` key paths.
+- Production implements the full schema as **one** document; no side files.
+- Any AI context is a computed projection, never a second stored shape.
+- Copied asset paths are confined to `assets/` (PF-01).
+- Gated, Could and Deferred collections stay in the file and are empty in the MVP.
+
+**Alternatives considered.**
+- *Animate parts only through swap sets:* no smooth arm movement; fails the design's character motion.
+- *A side file per character:* two saves for one document; Stage G showed the cost.
+
+**Consequences.**
+- The evaluator must apply part keys on top of each part's rest pose (DEV-032 follow-up, ARCHITECTURE §16.3).
+- No schema version change is needed when a gated feature fills its collection.
+
+**Validation required before acceptance.**
+1. The contract tests pass (TESTED 2026-12-12: 51 of 51, negative control 34 fail).
+2. DEV-032 shows part keys evaluated and rendered identically in preview and export.
+3. The owner approves.
+
+## DEC-035 · Export path hardening from the proof of concept
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-021, DEC-029, PF-04, PF-05, PF-06, PF-07, PF-14, PF-16, SR-43 to SR-45; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md)
+
+**Context.** TE-07, TE-11, TE-14 and Stage G showed the hidden export window and FFmpeg path working on macOS, with byte-identical preview and export frames, and found six issues.
+
+**Proposal.**
+- Frames are **copied** over `MessageChannelMain` (a transferred ArrayBuffer arrives as null in Electron 45.7.0, PF-14), with at most four frames in flight.
+- FFmpeg and ffprobe start from bundled absolute paths (SR-43) with `-protocol_whitelist file,pipe` and `file:` paths (SR-45); colour tags are set explicitly; error output is redacted.
+- Frame and audio messages are schema-checked; the port goes to one listener through the context bridge (SR-44).
+- Never call PixiJS `extract` on a live scene node; read back the whole frame.
+- Parity tests use fast-motion frames or a stronger measure (PF-16).
+
+**Alternatives considered.**
+- *WebCodecs in the export window* (TE-11 alternative): no bundled encoder licence question for video, but needs an MP4 muxer and an audio encoder path; not evaluated for licence or quality.
+
+**Consequences.** One copy per frame; TE-11 measured 128.5 fps on macOS with copying, above the 30 fps export need. Each Electron upgrade re-tests PF-14.
+
+**Validation required before acceptance.**
+1. The export tests pass on each MVP platform with the shipped FFmpeg build.
+2. The owner approves.
+
+## DEC-036 · Sidecar hardening, kept for gated features
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-020, PF-02, PF-03, PF-08, PF-09, SR-41, SR-42, SR-46, SR-47; [API_SPEC.md](../03-architecture/API_SPEC.md) §3
+
+**Context.** TE-06 passed every protocol check for a stdio JSON-RPC sidecar. The review found four gaps. No sidecar ships in the MVP (DEC-033, MVP_SCOPE §5.1).
+
+**Proposal.** When the first sidecar returns: model checksums verified by main before `hello`; containment on real paths with links refused; no network for sidecar processes; `test.*` job kinds compiled out of release builds; a consent record before any voice cloning.
+
+**Alternatives considered.** *FastAPI on loopback:* works (TE-06) but adds a listening port to defend; kept as a fallback only.
+
+**Consequences.** None for the MVP build; the rules are ready for the first gated feature.
+
+**Validation required before acceptance.**
+1. The sidecar tests cover each rule.
+2. The owner approves.
+
+## DEC-037 · Production repository structure: one app, module folders
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-006, DEC-031, ARC-01 to ARC-33; [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §15
+
+**Context.** The Phase 8 brief illustrates a monorepo with about ten packages. The project has one developer, one application and no second consumer of any module.
+
+**Proposal.** One Electron application in `app/` with `src/main`, `src/preload`, `src/renderer` and `src/shared` (pure modules), dependency rules checked by a script, no empty folders created before M0. `sidecars/` appears only when a gated feature returns.
+
+**Alternatives considered.**
+- *A pnpm monorepo with packages per engine:* clearer boundaries, but more build configuration, versioning and tooling for one consumer.
+- *Everything in the renderer:* breaks the evaluator's purity and the main-process authority.
+
+**Consequences.** Boundaries depend on the import-rule script; splitting a folder into a package later is a mechanical move. **Open:** the package manager. DEC-001's Phase 5 text says npm; Phase 7's experiments used pnpm (`experiments/pnpm-lock.yaml`). The owner chooses before M0 (DEV-035).
+
+**Validation required before acceptance.**
+1. M0 creates the structure with the import-rule script failing on a forbidden import (negative test).
+2. The owner approves.
+
+## DEC-038 · Experiment code is reference, not production
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-007, DEC-037; [EXPERIMENT_REUSE_PLAN.md](../05-development/EXPERIMENT_REUSE_PLAN.md)
+
+**Context.** Phase 7 left about 160 files of experiment code under `experiments/`. Some is close to production shape (the time base, the evaluator, the persistence functions); none was written to production standards.
+
+**Proposal.** No file is copied from `experiments/` into `app/` unchanged. Each component is classified (REUSE DIRECTLY is not used; REFACTOR BEFORE REUSE, REIMPLEMENT, RETAIN AS FIXTURE, RETAIN AS REFERENCE, DISCARD, DEFER) in the reuse plan. Code ported from an experiment brings its tests and cites the experiment in the commit. `experiments/` stays runnable for reproduction.
+
+**Alternatives considered.** *Promote experiment folders to packages:* fastest, but carries test-only shortcuts (for example `test.*` job kinds, PATH lookups) into production.
+
+**Consequences.** Some re-typing; in exchange, every production module passes the coding standards and security rules from the start.
+
+**Validation required before acceptance.** The owner approves.
+
+---
+
 ---
 
 ## Change history
@@ -1152,3 +1381,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-11 | Prototype assessment: dated notes appended to DEC-001 to DEC-006 (original text unchanged; DEC-005 correction recorded as a note); DEC-007 to DEC-009 added. All decisions remain PROPOSED |
 | 2026-12-11 | Phase 4 (AI development environment): DEC-010 to DEC-012 added, PROPOSED and approved for setup; dated note on DEC-006 (repository public, B-04 closed, line-ending policy added); follow-up recorded for DEC-008 and DEC-009 (no Consequences section) |
 | 2026-12-11 | Phase 5, Stage J: DEC-013 to DEC-030 added, all PROPOSED; dated notes on DEC-001, DEC-002, DEC-004, DEC-008 and DEC-009 (the last two close the Consequences follow-up); original text unchanged |
+| 2026-12-12 | Phase 6 (agent harness): DEC-031 added, PROPOSED; original text of earlier entries unchanged |
+| 2026-12-12 | Phase 7, Stage I: dated evidence notes added under the index; no entry changed status; original text unchanged |
+| 2026-12-12 | Phase 8: DEC-032 to DEC-038 added (PROPOSED); dated notes on DEC-009, DEC-014, DEC-017, DEC-024, DEC-028, DEC-029; Phase 8 notes block; original text unchanged |
+| 2026-12-12 | Phase 8 architect review: dated note on DEC-013; DEC-033 validation milestone corrected; DEC-037 package-manager question |
+| 2026-12-12 | DEC-032 context: the owner confirmed macOS is added, not swapped |

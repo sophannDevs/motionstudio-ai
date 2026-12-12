@@ -1,0 +1,118 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB, internal SSD (APFS)",
+  "node": "v24.13.1",
+  "sizes": {
+    "1x": {
+      "bytes": 10223,
+      "layers": 13,
+      "clips": 59,
+      "save": {
+        "median": 7.36,
+        "worst": 9.498,
+        "n": 5
+      },
+      "open": {
+        "median": 0.503,
+        "worst": 0.624,
+        "n": 5
+      }
+    },
+    "10x": {
+      "bytes": 102990,
+      "layers": 130,
+      "clips": 590,
+      "save": {
+        "median": 8.187,
+        "worst": 8.75,
+        "n": 5
+      },
+      "open": {
+        "median": 2.915,
+        "worst": 3.327,
+        "n": 5
+      }
+    },
+    "100x": {
+      "bytes": 1061361,
+      "layers": 1300,
+      "clips": 5900,
+      "save": {
+        "median": 10.679,
+        "worst": 11.255,
+        "n": 5
+      },
+      "open": {
+        "median": 28.413,
+        "worst": 30.706,
+        "n": 5
+      }
+    },
+    "1000x": {
+      "bytes": 10945970,
+      "layers": 13000,
+      "clips": 59000,
+      "save": {
+        "median": 51.248,
+        "worst": 63.569,
+        "n": 5
+      },
+      "open": {
+        "median": 415.858,
+        "worst": 422.302,
+        "n": 5
+      }
+    }
+  },
+  "hashing": {
+    "1MB": {
+      "sha256": {
+        "median": 0.914,
+        "worst": 2.98,
+        "n": 5
+      },
+      "sizePlusDate": {
+        "median": 0.006,
+        "worst": 0.028,
+        "n": 5
+      }
+    },
+    "10MB": {
+      "sha256": {
+        "median": 5.749,
+        "worst": 9.152,
+        "n": 5
+      },
+      "sizePlusDate": {
+        "median": 0.003,
+        "worst": 0.049,
+        "n": 5
+      }
+    },
+    "100MB": {
+      "sha256": {
+        "median": 55.719,
+        "worst": 66.045,
+        "n": 5
+      },
+      "sizePlusDate": {
+        "median": 0.003,
+        "worst": 0.049,
+        "n": 5
+      }
+    }
+  },
+  "appStore": {
+    "json": {
+      "median": 0.117,
+      "worst": 0.141,
+      "n": 20
+    },
+    "sqlite": {
+      "median": 0.291,
+      "worst": 0.322,
+      "n": 20
+    },
+    "jsonBytes": 70811,
+    "sqliteBytes": 94208
+  }
+}

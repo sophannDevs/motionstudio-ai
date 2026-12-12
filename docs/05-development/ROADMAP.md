@@ -34,7 +34,7 @@ The features of each milestone are the rows of [FEATURES.md](../01-product/FEATU
 | MS-06 | **Characters:** records, cut-out parts, expression and mouth sets, readiness, adding to a scene | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | 6 | 4 Must, 2 Should† | REQ-01, REQ-07, REQ-09 | Should items by capacity |
 | MS-07 | **Export and tasks:** presets, range, queue, pre-flight, scheduling, Task center | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | 6 | 6 Must | REQ-01, REQ-02, REQ-05, REQ-11 | — |
 | MS-08 | **Models:** hardware detection, catalogue, downloads, first-run setup | MODEL-01 to MODEL-03, SYS-09 | 4 | 3 Should, 1 Should† | REQ-08 | Ships only with a gated feature that needs it (MR-04) |
-| MS-09 | **AI:** background removal and the AI Director | CHAR-05, AI-01, AI-02 | 3 | 3 Should | REQ-08 | TE-06 (CHAR-05), TE-04 (AI-01, AI-02) |
+| MS-09 | **AI:** background removal (the AI Director moved to MS-13 on 2026-12-12, §6) | CHAR-05 | 1 | 1 Should | REQ-08 | TE-06 (CHAR-05), TE-04 (AI-01, AI-02) |
 | MS-10 | **Voice and lip sync** | VOICE-01 to VOICE-06, LIP-01, LIP-02 | 8 | 8 Should | REQ-01, REQ-09 | TE-05 (voice, per language), TE-13 (lip sync) |
 | MS-11 | **Installer and updates** | SYS-11 | 1 | 1 Must† | — | PQ-05 (code signing) |
 | MS-12 | **Could features,** only with owner approval after every Must feature meets its criteria | PROJ-06, ASSET-04, ANIM-06, CAM-03, TIME-07, STORY-02, AUDIO-04, VOICE-07, SUB-01 to SUB-03, FX-01, FX-02, EXPORT-06 | 14 | 8 Could, 6 Could† | REQ-01, REQ-07, REQ-09, REQ-11 | Owner approval |
@@ -107,7 +107,7 @@ The internal-alpha gate in [RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS
 | M4 Audio and export | Add audio and export a real video | MS-05 (audio), MS-01 (EXPORT-01), MS-07 |
 | M5 Local AI models | Manage and run local models | MS-08 |
 | M6 Voices and characters | Generate voices and animate characters | MS-06, MS-10 |
-| M7 AI animation | Editable changes from prompts | MS-09 |
+| M7 AI animation | Editable changes from prompts | MS-13 since 2026-12-12 (§6) |
 | M8 Full workflow | The complete MVP workflow | The scenario in MVP_SCOPE §4 |
 | M9 Distribution | Prepare for distribution | MS-11 |
 
@@ -121,6 +121,35 @@ The main differences: this roadmap exports a real MP4 in the first milestone (th
 | Q-02 | This roadmap or the Phase 9 brief's M0 to M9? | Keep the MS-xx IDs (FEATURES already uses them); use the brief's mapping in §4 for planning prompts | Owner |
 | Q-03 | Where does the end-to-end scenario run between milestones? | Run the steps a milestone enables as part of its exit (§3 rule 2) | Owner |
 
+## 6. Phase 8 revision (2026-12-12)
+
+The MS-xx IDs stay (Q-02's recommendation). The owner's decisions of 2026-12-12 ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §1 rows 7 to 10) change three milestones:
+
+| MS | Change | Reason |
+|---|---|---|
+| MS-09 | AI-01 and AI-02 leave for MS-13; only CHAR-05 remains, still gated | TE-04 FAIL; AI Director Deferred |
+| MS-08, MS-09, MS-10 | Not built in the MVP unless a gate passes later | Gate outcomes (MVP_SCOPE §5.1) |
+| MS-11 | Installers for Windows **and macOS** | macOS added (DEC-032) |
+
+**The brief's M0 to M9 after Phase 8.** Each milestone gets its own implementation prompt, acceptance criteria, verification and Git checkpoint.
+
+| Brief | Milestones here | In the MVP build |
+|---|---|---|
+| M0 Production foundation | MS-02 (with DEV-040 to DEV-043) | Yes |
+| M1 Projects and assets | MS-01, MS-03 | Yes |
+| M2 Scene editor | MS-04 (layers, canvas), MS-06 (characters, after DEV-032) | Yes |
+| M3 Timeline and animation | MS-04, MS-05 | Yes |
+| M4 Audio and export | MS-05 (audio), MS-01 (EXPORT-01), MS-07 | Yes |
+| M5 Local AI infrastructure | MS-08 | **No** (no gated feature has passed) |
+| M6 Character and voice | MS-06 (Must character work); MS-10 | MS-06 yes; MS-10 no |
+| M7 AI Director | MS-13 | **No** (Deferred) |
+| M8 MVP integration | The MVP_SCOPE §4 scenario, with its documented fallbacks (imported audio, hand-keyed mouths) | Yes |
+| M9 Release readiness | MS-11 plus RELEASE_PROCESS | Yes; needs DEV-033 and DEV-034 |
+
+**MS-01 keeps its real MP4 export** (the vertical slice, §2): it is checked with the development FFmpeg build on the platforms available; the shippable LGPL build (DEV-033) is a release gate (MS-11), not an MS-01 gate. DEV-040 is tagged MS-02 but MS-01 tasks depend on it, because MS-02 and MS-01 are built together (§2.2, Q-01).
+
+**Order unchanged:** MS-02 with MS-01, then MS-03, MS-04, MS-05, MS-06, MS-07, then MS-11. The critical path is in [TASKS.md](TASKS.md) §7.1. **Exit criterion change:** "both tiers" in §3 reads "each MVP platform and tier available"; a tier result stays required before release (B-05, B-06).
+
 ---
 
 ## Change history
@@ -129,3 +158,6 @@ The main differences: this roadmap exports a real MP4 in the first milestone (th
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage G: phases 5 to 10, milestones MS-01 to MS-13 from FEATURES (counted by script), dependencies between milestones, exit criteria, and the mapping to the requirement order and the Phase 9 brief |
+| 2026-12-12 | Phase 8: §6 added (MS-09 narrowed, gated milestones not built, MS-11 covers macOS, the brief's M0–M9 mapped) |
+| 2026-12-12 | Phase 8 review: §2 and §4 tables brought in line with §6 |
+| 2026-12-12 | Phase 8 architect review: MS-01 export checked with the development build; LGPL build gates release |

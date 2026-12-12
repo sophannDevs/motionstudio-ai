@@ -1,0 +1,55 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro (14-core GPU), 18 GiB",
+  "electron": "45.7.0",
+  "pixi": "8.23.0",
+  "gpu": {
+    "renderer": "webgl",
+    "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)"
+  },
+  "memoryAfterLoadMB": {
+    "Browser": 183,
+    "GPU": 89,
+    "Utility": 47,
+    "Tab": 146
+  },
+  "contextLoss": {
+    "textBounds": {
+      "textEn": [
+        7,
+        42,
+        352,
+        127
+      ],
+      "textKm": [
+        7,
+        128,
+        358,
+        210
+      ],
+      "textKo": [
+        7,
+        237,
+        510,
+        324
+      ]
+    },
+    "contextLost": false,
+    "maxDiff": 0,
+    "first": {
+      "maxDiff": 0,
+      "channelsOver2": 0,
+      "channels": 9734400,
+      "diffBox": null
+    },
+    "laterRender": {
+      "maxDiff": 0,
+      "channelsOver2": 0,
+      "channels": 9734400,
+      "diffBox": null
+    },
+    "restoredEventFired": true,
+    "error": null,
+    "sameSize": true
+  }
+}

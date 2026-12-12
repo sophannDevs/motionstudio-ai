@@ -1,0 +1,11 @@
+{
+  "machine": "macOS arm64, Apple M3 Pro, 18 GiB",
+  "versions": { "electron": "45.7.0", "node_in_electron": "24.23.0", "playwright": "1.66.0", "vitest": "5.1.2" },
+  "method": "5 cold launches via Playwright; window hidden; idle = 3 s after ready; IPC = 1000 sequential appInfo round trips in launch 1; working set summed over all Electron processes (app.getAppMetrics)",
+  "launchToReadyMs": { "median": 332.8, "worst": 347.4, "best": 315.8, "n": 5 },
+  "mainLoadedMs": { "median": 162.0, "worst": 179.9, "best": 159.2, "n": 5 },
+  "idleWorkingSetMB": { "median": 397.5, "worst": 400.6, "best": 390.9, "n": 5 },
+  "ipcRoundTripMs": { "median": 0.1, "worst": 2, "note": "performance.now resolution in the renderer is coarse; 1000 samples", "n": 1000 },
+  "shutdownMs": 41,
+  "thresholds": "none set before the run; values are informational"
+}

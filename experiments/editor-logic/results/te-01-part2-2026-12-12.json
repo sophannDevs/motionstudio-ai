@@ -1,0 +1,196 @@
+{
+  "main04": {
+    "at24": 11,
+    "at27": 22,
+    "at25_5": 16.5,
+    "before": 11
+  },
+  "main05": {
+    "before": 4,
+    "afterSplit": 5,
+    "afterUndo": 4
+  },
+  "main06": {
+    "before": 2,
+    "after": 8,
+    "added": [
+      "x",
+      "y",
+      "rotation",
+      "scaleX",
+      "scaleY",
+      "opacity"
+    ],
+    "prototype": "2 → 7 with 5 properties (x, y, sc, r, o)"
+  },
+  "main07": {
+    "history": 100,
+    "redo": 0
+  },
+  "timebase": {
+    "rows": [
+      {
+        "fps": "23.976",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 1839.3375,
+          "48000": 2002,
+          "96000": 4004
+        },
+        "samplesPerFrameWhole": {
+          "44100": false,
+          "48000": true,
+          "96000": true
+        }
+      },
+      {
+        "fps": "24",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 1837.5,
+          "48000": 2000,
+          "96000": 4000
+        },
+        "samplesPerFrameWhole": {
+          "44100": false,
+          "48000": true,
+          "96000": true
+        }
+      },
+      {
+        "fps": "25",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 1764,
+          "48000": 1920,
+          "96000": 3840
+        },
+        "samplesPerFrameWhole": {
+          "44100": true,
+          "48000": true,
+          "96000": true
+        }
+      },
+      {
+        "fps": "29.97",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 1471.47,
+          "48000": 1601.6,
+          "96000": 3203.2
+        },
+        "samplesPerFrameWhole": {
+          "44100": false,
+          "48000": false,
+          "96000": false
+        }
+      },
+      {
+        "fps": "30",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 1470,
+          "48000": 1600,
+          "96000": 3200
+        },
+        "samplesPerFrameWhole": {
+          "44100": true,
+          "48000": true,
+          "96000": true
+        }
+      },
+      {
+        "fps": "50",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 882,
+          "48000": 960,
+          "96000": 1920
+        },
+        "samplesPerFrameWhole": {
+          "44100": true,
+          "48000": true,
+          "96000": true
+        }
+      },
+      {
+        "fps": "59.94",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 735.735,
+          "48000": 800.8,
+          "96000": 1601.6
+        },
+        "samplesPerFrameWhole": {
+          "44100": false,
+          "48000": false,
+          "96000": false
+        }
+      },
+      {
+        "fps": "60",
+        "ticksPerFrameExact": true,
+        "samplesPerFrame": {
+          "44100": 735,
+          "48000": 800,
+          "96000": 1600
+        },
+        "samplesPerFrameWhole": {
+          "44100": true,
+          "48000": true,
+          "96000": true
+        }
+      }
+    ],
+    "audioExact": [
+      {
+        "sr": 44100,
+        "ticksPerSampleExact": true
+      },
+      {
+        "sr": 48000,
+        "ticksPerSampleExact": true
+      },
+      {
+        "sr": 96000,
+        "ticksPerSampleExact": true
+      }
+    ],
+    "pairs": 24,
+    "fractionalSamplePairs": 8,
+    "floatSeconds": {
+      "frames": 107892,
+      "driftSeconds": 1.8844730220735073e-9,
+      "framesLookedUpWrong": 47113
+    }
+  },
+  "bench": {
+    "evaluate": {
+      "layers": 500,
+      "keysPerProperty": 20,
+      "properties": 6,
+      "frames": 1800,
+      "repsMs": [
+        1537.1,
+        1562.5,
+        1546.1,
+        1547.5,
+        1577.6
+      ],
+      "medianMsPerFrame": 0.8597
+    },
+    "history": {
+      "layers": 500,
+      "clips": 5000,
+      "commitMedianMs": 0.005,
+      "commitMaxMs": 0.022,
+      "splitMedianMs": 3.414,
+      "splitMaxMs": 8.818,
+      "undoAll": {
+        "steps": 100,
+        "ms": 465.7
+      }
+    },
+    "node": "24.13.1"
+  }
+}

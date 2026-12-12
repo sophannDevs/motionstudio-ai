@@ -61,6 +61,14 @@ A release candidate becomes a release only when every item passes and the eviden
 | PQ-05 | Code-signing certificate: who holds it, and which signing service? |
 | PQ-06 | Where are release binaries published (GitHub Releases or elsewhere)? |
 
+## 6. Phase 8 additions (2026-12-12)
+
+The release checklist (§3) gains these items for the MVP:
+- notarization on macOS (SR-48);
+- the LGPL FFmpeg build and its legal review (DEV-033);
+- the release check that lists sidecar job kinds (SR-46), once a sidecar ships;
+- every check on each MVP platform (DEC-032).
+
 ---
 
 ## Change history
@@ -68,3 +76,4 @@ A release candidate becomes a release only when every item passes and the eviden
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
+| 2026-12-12 | Phase 8: §6 release checklist additions |

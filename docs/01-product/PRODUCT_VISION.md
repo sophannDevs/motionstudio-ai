@@ -114,7 +114,7 @@ Owner decision, 2026-12-11 ([MVP_SCOPE.md](MVP_SCOPE.md)):
 - Script-to-animation generation, storyboard generation, multi-character dialogue with consented voice cloning, speech-to-subtitles and translation.
 - Skeletal character rigs with inverse kinematics, and assisted rigging.
 - Optional cloud providers, with confirmation and spending limits.
-- macOS and Linux builds (a proposed requirement; [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md)).
+- Linux builds (a proposed requirement; [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md)). macOS joined the MVP on 2026-12-12 ([MVP_SCOPE.md](MVP_SCOPE.md) §1 row 9).
 
 ## 9. Product boundaries
 
@@ -175,3 +175,4 @@ All targets are **PROPOSED**. They are confirmed or adjusted after the proof of 
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
+| 2026-12-12 | Phase 8 review: macOS no longer listed as outside the MVP |

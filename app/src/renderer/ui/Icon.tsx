@@ -23,6 +23,17 @@ import {
   X,
   Cpu,
   Folder,
+  Save,
+  Undo2,
+  Redo2,
+  MoreHorizontal,
+  Upload,
+  Link2,
+  RefreshCw,
+  Trash2,
+  Pencil,
+  Copy,
+  Info,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -50,11 +61,22 @@ const ICONS = {
   success: CheckCircle2,
   neutral: Circle,
   spinner: Loader2,
+  save: Save,
+  undo: Undo2,
+  redo: Redo2,
+  more: MoreHorizontal,
+  upload: Upload,
+  link: Link2,
+  relink: RefreshCw,
+  trash: Trash2,
+  rename: Pencil,
+  duplicate: Copy,
+  info: Info,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 15, className, label }: { name: IconName; size?: number; className?: string; label?: string }) {
+export function Icon({ name, size = 15, className, label }: { name: IconName; size?: number; className?: string | undefined; label?: string }) {
   const C = ICONS[name];
   return label ? (
     <C size={size} strokeWidth={1.8} className={className} role="img" aria-label={label} />

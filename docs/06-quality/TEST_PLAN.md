@@ -92,6 +92,28 @@ The repository is public, so test data contains no personal data, and every file
 | Q-02 | Who are the native Khmer and Korean readers and listeners (TC-003, TC-008)? | Name them before TE-03 and TE-05 | Owner |
 | Q-03 | Which network capture tool is used for TC-005? | Choose with the tooling dependencies (not researched) | Developer, with owner approval |
 
+## 10. Phase 8: testing architecture for production (2026-12-12)
+
+| Level | Tool | Owner of the tests | Starts in | Evidence |
+|---|---|---|---|---|
+| Unit (pure `src/shared/`) | Vitest | The task that writes the module | M0 | Test output in the task's evidence file |
+| Schema and contract | Vitest + zod; fixtures from `experiments/contracts/` | DEV-041 | M0 | Valid fixtures pass; each mutation fails for its rule; a negative control proves the tests can fail |
+| IPC security | Vitest (handlers) + Playwright (Electron) | DEV-042 | M0 | IPC_SPEC §13 list; sender, schema and grant refusals |
+| Persistence, migration, recovery | Vitest with forced kills (TE-10 harness) | DEV-044, DEV-070 | M1 | 50 forced kills, 0 corrupt files, per platform |
+| Animation determinism | Vitest: random, reverse and repeated seeks equal sequential evaluation (TE-01) | DEV-046 | M1 | Equality, not tolerance |
+| Renderer and parity | Playwright: preview window and export window frames identical; fast-motion frames (PF-16) | DEV-049 | M1 | Pixel difference 0 before encoding |
+| Audio sync | Click and flash track in the MP4 (TE-11) | DEV-047, DEV-049 | M1 | Within ±1 frame (PERF-07) |
+| Export verification | ffprobe on the output: size, rate, frames, codecs, duration | DEV-049 | M1 | Probe JSON saved with the evidence |
+| UI and end-to-end | Playwright; screenshot comparison with `design/screenshots/` | DEV-055 onward | M0 | Screens compared; accessibility pass (FR-18) |
+| Performance | The PERFORMANCE §5 method | Each milestone exit | M1 | Recorded values per platform (PERFORMANCE §8) |
+| Packaging | Clean install, update, uninstall; Gatekeeper on macOS | DEV-150 | M9 | Per platform |
+
+- **Mocked versus real AI:** no AI runs in the MVP. When a gated feature returns, mocked-provider tests check mechanics and a separate gate run with the real model checks quality; the two are never reported as one result.
+- **Human review:** voice and lip-sync quality (when they return), Khmer and Korean text rendering (a native reader, scenario step 4) and subtitle readability.
+- **Quality gates:** the harness gates G1 to G7 ([QUALITY_GATES.md](../05-development/harness/QUALITY_GATES.md)) plus, from M0, type check, lint, unit and contract tests, the import-rule script (DEC-037), `check_docs.py` and `verify_package.py --no-write`.
+- **Regression policy:** a fixed defect gets a test that failed before the fix; Phase 7 readings are the performance baseline.
+- **Not possible until production code exists:** build, packaging, end-to-end and every per-tier test. Phase 8 ran only the contract tests.
+
 ---
 
 ## Change history
@@ -101,3 +123,4 @@ The repository is public, so test data contains no personal data, and every file
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: principles, test levels, environments, test data, TC-001 to TC-010, entry and exit, evidence, defects and open questions |
 | 2026-12-11 | Stage J: KNOWN_ISSUES linked |
+| 2026-12-12 | Phase 8: §10 testing architecture for production |

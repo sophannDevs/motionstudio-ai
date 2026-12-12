@@ -96,6 +96,25 @@ These readings set no target and pass no tier. They show where each measure stan
 | PERF-15 | Rhubarb real-time factor 1.3–1.9 (English), 0.27–0.44 (phonetic) (TE-13) | TESTED on macOS, under Rosetta 2 |
 | PERF-16 | Readings per process in [poc/HARDWARE_COMPATIBILITY.md](../05-development/poc/HARDWARE_COMPATIBILITY.md) §3; the 16 GB check was not run | Partly TESTED; TE-12 BLOCKED |
 
+## 8. Phase 8: requirements for the MVP (2026-12-12)
+
+Targets in §4 stay as written; no tier value can be set without B-05 and B-06 (owner decision 10 keeps the decisions PROPOSED). This section says, for each row, whether it applies to the MVP after the gate outcomes ([MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §5.1) and what it is measured against.
+
+| Rows | MVP status | Pass mark now |
+|---|---|---|
+| PERF-01, PERF-03, PERF-07, PERF-10 | Apply | The §4 recommended-tier value (no dropped frames; under 50 ms; ±1 frame; one autosave interval). These are hardware-independent pass marks and are checked on every MVP platform, macOS included |
+| PERF-02, PERF-04, PERF-05, PERF-06, PERF-09, PERF-11, PERF-16 | Apply | **Recorded** on macOS; tier pass marks after TE-12 (PQ-15). Phase 7 readings in §7 are the baseline a regression is measured from |
+| PERF-08 | Apply | Proposed 16 ms edit, 16 ms undo, 100 ms save work (TE-02 THRESHOLDS) until the owner confirms them |
+| PERF-12 to PERF-15 | **Not in the MVP** (features Deferred or gated) | None; they return with their feature |
+
+**Hardware profiles.**
+- **Measured:** macOS arm64, Apple M3 Pro, 18 GiB ([HARDWARE_COMPATIBILITY.md](../05-development/poc/HARDWARE_COMPATIBILITY.md)). Not a tier.
+- **Minimum and recommended (Windows):** as decided on 2026-12-11; unmeasured (B-05, B-06).
+- **macOS minimum:** not defined; the owner names it (ARCHITECTURE §16.7).
+- **Because the MVP ships no AI model, its memory need is the editor and export only:** about 0.4 GB idle plus 0.25 GB for the export main process, measured on macOS (HARDWARE_COMPATIBILITY §3). Texture memory for real artwork is unmeasured.
+
+**Graceful degradation** (applies on every platform): preview resolution drops to ½ or ¼ before frames are dropped (TIME-03); export falls back from the hardware encoder to the shipped software encoder when one is cleared (EXPORT-02, PQ-16), otherwise it reports the missing encoder; export and preview never run AI work in the MVP.
+
 ---
 
 ## Change history
@@ -105,3 +124,4 @@ These readings set no target and pass no tier. They show where each measure stan
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: definitions, workloads WL-01 to WL-05, PERF-01 to PERF-16 with sources, measurement rules and open questions. No new numeric target was introduced |
 | 2026-12-12 | §7 added in Phase 7, Stage I: macOS readings per PERF ID; no target changed |
+| 2026-12-12 | Phase 8: §8 added (MVP status of each PERF row, hardware profiles, degradation) |

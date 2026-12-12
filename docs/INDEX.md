@@ -35,7 +35,8 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/harness/HARNESS_EVALUATION.md](05-development/harness/HARNESS_EVALUATION.md) | Scenarios, pass criteria and results | 6 · Harness | For owner review |
 | [05-development/harness/HARNESS_RUNBOOK.md](05-development/harness/HARNESS_RUNBOOK.md) | **Start here for the harness.** Daily use and the live checklist | 6 · Harness | For owner review |
 | [HARNESS_READINESS_REPORT.md](HARNESS_READINESS_REPORT.md) | Phase 6 readiness report | 6 · Harness | For owner review |
-| [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | **Start here for Phase 8.** Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
+| [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
+| [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
 | [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-030, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
@@ -68,6 +69,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Proposed |
 | [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Proposed |
 | [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Proposed |
+| [05-development/EXPERIMENT_REUSE_PLAN.md](05-development/EXPERIMENT_REUSE_PLAN.md) | What production may take from the Phase 7 experiments (DEC-038) | 8 · Architecture | Proposed |
 | [05-development/poc/ENVIRONMENT_ASSESSMENT.md](05-development/poc/ENVIRONMENT_ASSESSMENT.md) | Phase 7 machine readings and classification | 7 · PoC | Proposed |
 | [05-development/poc/POC_EXECUTION_PLAN.md](05-development/poc/POC_EXECUTION_PLAN.md) | Phase 7 waves, approvals and owner decisions | 7 · PoC | Proposed |
 | [05-development/poc/EXPERIMENT_REGISTRY.md](05-development/poc/EXPERIMENT_REGISTRY.md) | Phase 7 experiment statuses and evidence | 7 · PoC | Proposed |
@@ -200,3 +202,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-12 | Phase 7, Stage A: ENVIRONMENT_ASSESSMENT and POC_EXECUTION_PLAN added |
 | 2026-12-12 | Phase 7: EXPERIMENT_REGISTRY added |
 | 2026-12-12 | Phase 7, Stage I: nine poc documents and POC_READINESS_REPORT added; PF-xx prefix |
+| 2026-12-12 | Phase 8: ARCHITECTURE_READINESS_REPORT and EXPERIMENT_REUSE_PLAN added |

@@ -2,7 +2,7 @@
 
 The task inventory (DEV-xxx) from the end of Phase 5 to the MVP: preparation for the proof of concept, one task per experiment, Phase 8, the first two milestones in detail, and later milestones as single tasks broken down when they start.
 
-- **Status:** PROPOSED. Written in Phase 5, Stage G. No task has started.
+- **Status:** PROPOSED. Written in Phase 5, Stage G. Phase 7 and Phase 8 statuses updated on 2026-12-12.
 - **Responsible role:** Product Manager · **Approver:** project owner · **Date:** 2026-12-11
 - **Readers:** the owner, and whoever plans and tracks the work. Phase 6 reuses these IDs in its task template, so this is the only task inventory.
 - **Related:** [ROADMAP.md](ROADMAP.md) · [POC_PLAN.md](POC_PLAN.md) · [FEATURES.md](../01-product/FEATURES.md) · [DEPENDENCIES.md](DEPENDENCIES.md)
@@ -36,29 +36,33 @@ One task per experiment. Scope and pass criteria are in [POC_PLAN.md](POC_PLAN.m
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-010 | Run TE-01: logic port and time base | 7 | TR-01, TR-09; AA-01 | DEV-001, DEV-005, DEV-006 | POC_PLAN §4.1 answered; status PASS, PARTIAL_PASS or FAIL with evidence | M | Not started |
-| DEV-011 | Run TE-02: state store and undo | 7 | TR-02, TR-09; AA-02, AA-03 | DEV-001, DEV-005 | POC_PLAN §4.2 answered with evidence | M | Not started |
-| DEV-012 | Run TE-03: stage renderer | 7 | TR-03, TR-12; AA-04 | DEV-001, DEV-002, DEV-003, DEV-005 | POC_PLAN §4.3 answered on both tiers | L | Not started |
-| DEV-013 | Run TE-04: local LLM plans | 7 | TR-04; AA-10, AA-12 | DEV-003, DEV-004, DEV-007 | POC_PLAN §4.4 answered on both tiers; AI gate decided | L | Not started |
-| DEV-014 | Run TE-05: text to speech | 7 | TR-05; PQ-09, PQ-13, PQ-18 | DEV-002, DEV-003, DEV-004, DEV-015 | POC_PLAN §4.5 answered; voice gates decided per language | L | Not started |
-| DEV-015 | Run TE-06: sidecars and background removal | 7 | TR-06, TR-07; AA-08 | DEV-003, DEV-004, DEV-007, DEV-017 | POC_PLAN §4.6 answered; transport chosen; CHAR-05 gate decided | L | Not started |
-| DEV-016 | Run TE-07: FFmpeg encoding | 7 | TR-08; AA-11 | DEV-004, DEV-003 | POC_PLAN §4.7 answered on both tiers | M | Not started |
-| DEV-017 | Run TE-08: Electron baseline and security | 7 | TR-07, TR-11; AA-09 | DEV-001, DEV-003 | POC_PLAN §4.8 answered; packaging works on Windows | L | Not started |
-| DEV-018 | Run TE-09: hands-on canvas walkthrough | 7 | TR-14 | — | Differences listed or parity confirmed | Owner | Not started |
-| DEV-019 | Run TE-10: persistence and media import | 7 | TR-13, TR-23; AA-07 | DEV-001, DEV-003, DEV-017 | POC_PLAN §4.10 answered on Windows | M | Not started |
-| DEV-020 | Run TE-11: export transport, audio sync and colour | 7 | TR-20; AA-05, AA-06 | DEV-012, DEV-016 | POC_PLAN §4.11 answered on both tiers | L | Not started |
-| DEV-021 | Run TE-12: minimum-hardware baseline | 7 | TR-21; AA-12; PQ-15 | DEV-012, DEV-016, DEV-013 | POC_PLAN §4.12 answered; values proposed as targets | M | Not started |
-| DEV-022 | Run TE-13: lip sync | 7 | LIP gate | DEV-004, DEV-009 | POC_PLAN §4.13 answered; lip-sync gate decided | M | Not started |
-| DEV-023 | Run TE-14: preview and export parity | 7 | TR-03; AA-13 | DEV-012, DEV-016 | POC_PLAN §4.14 answered | M | Not started |
-| DEV-024 | Run the end-to-end demonstration | 7 | MVP_SCOPE §4 | DEV-010 to DEV-023 | The scenario runs on both tiers with real or documented-fallback components; results reported per area | L | Not started |
-| DEV-025 | Report the Phase 7 results and confirm the gates | 7 | Should gates | DEV-024 | Results recorded; the owner confirms each gate | Owner | Not started |
+| DEV-010 | Run TE-01: logic port and time base | 7 | TR-01, TR-09; AA-01 | DEV-001, DEV-005, DEV-006 | POC_PLAN §4.1 answered; status PASS, PARTIAL_PASS or FAIL with evidence | M | In progress: TE-01 IN_PROGRESS, parts 1–2 PARTIAL_PASS (scenario rescope open, DEV-035) |
+| DEV-011 | Run TE-02: state store and undo | 7 | TR-02, TR-09; AA-02, AA-03 | DEV-001, DEV-005 | POC_PLAN §4.2 answered with evidence | M | In progress: TE-02 PARTIAL_PASS with evidence; awaiting owner sign-off |
+| DEV-012 | Run TE-03: stage renderer | 7 | TR-03, TR-12; AA-04 | DEV-001, DEV-002, DEV-003, DEV-005 | POC_PLAN §4.3 answered on both tiers | L | macOS part done (PARTIAL_PASS); tiers Blocked (B-05, B-06) |
+| DEV-013 | Run TE-04: local LLM plans | 7 | TR-04; AA-10, AA-12 | DEV-003, DEV-004, DEV-007 | POC_PLAN §4.4 answered on both tiers; AI gate decided | L | Blocked (B-05, B-06): TE-04 FAIL on macOS; AI gate decided (AI-01, AI-02 Deferred, 2026-12-12) |
+| DEV-014 | Run TE-05: text to speech | 7 | TR-05; PQ-09, PQ-13, PQ-18 | DEV-002, DEV-003, DEV-004, DEV-015 | POC_PLAN §4.5 answered; voice gates decided per language | L | Technical part done (PARTIAL_PASS); listening Blocked (PQ-09) |
+| DEV-015 | Run TE-06: sidecars and background removal | 7 | TR-06, TR-07; AA-08 | DEV-003, DEV-004, DEV-007, DEV-017 | POC_PLAN §4.6 answered; transport chosen; CHAR-05 gate decided | L | macOS part done (PARTIAL_PASS); CHAR-05 gate not passed (weights unlicensed) |
+| DEV-016 | Run TE-07: FFmpeg encoding | 7 | TR-08; AA-11 | DEV-004, DEV-003 | POC_PLAN §4.7 answered on both tiers | M | macOS development part done (PARTIAL_PASS); LGPL build not tested (DEV-033) |
+| DEV-017 | Run TE-08: Electron baseline and security | 7 | TR-07, TR-11; AA-09 | DEV-001, DEV-003 | POC_PLAN §4.8 answered; packaging works on Windows | L | macOS part done (PARTIAL_PASS); packaging and Windows Blocked |
+| DEV-018 | Run TE-09: hands-on canvas walkthrough | 7 | TR-14 | — | Differences listed or parity confirmed | Owner | Blocked (owner sign-in) |
+| DEV-019 | Run TE-10: persistence and media import | 7 | TR-13, TR-23; AA-07 | DEV-001, DEV-003, DEV-017 | POC_PLAN §4.10 answered on Windows | M | macOS part done (PARTIAL_PASS); Windows Blocked (B-05) |
+| DEV-020 | Run TE-11: export transport, audio sync and colour | 7 | TR-20; AA-05, AA-06 | DEV-012, DEV-016 | POC_PLAN §4.11 answered on both tiers | L | macOS part done (PARTIAL_PASS) |
+| DEV-021 | Run TE-12: minimum-hardware baseline | 7 | TR-21; AA-12; PQ-15 | DEV-012, DEV-016, DEV-013 | POC_PLAN §4.12 answered; values proposed as targets | M | Blocked (B-05) |
+| DEV-022 | Run TE-13: lip sync | 7 | LIP gate | DEV-004, DEV-009 | POC_PLAN §4.13 answered; lip-sync gate decided | M | Technical part done (PARTIAL_PASS); accuracy Blocked (DEV-009) |
+| DEV-023 | Run TE-14: preview and export parity | 7 | TR-03; AA-13 | DEV-012, DEV-016 | POC_PLAN §4.14 answered | M | macOS part done (PARTIAL_PASS) |
+| DEV-024 | Run the end-to-end demonstration | 7 | MVP_SCOPE §4 | DEV-010 to DEV-023 | The scenario runs on both tiers with real or documented-fallback components; results reported per area | L | Blocked (B-05, B-06): macOS run 11 of 11 checks, PARTIAL_PASS |
+| DEV-025 | Report the Phase 7 results and confirm the gates | 7 | Should gates | DEV-024 | Results recorded; the owner confirms each gate | Owner | In progress: results recorded in POC_READINESS_REPORT; gates confirmed by the owner 2026-12-12; awaiting owner sign-off |
 
 ## 4. Architecture finalization (Phase 8)
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-030 | Settle the PROPOSED decisions from the results | 8 | DEC-001 onward | DEV-025 | Each decision the experiments informed is accepted, replaced or rejected, with the owner's approval | M | Not started |
-| DEV-031 | Set per-tier performance targets | 8 | PQ-15; PERFORMANCE.md | DEV-025 | Targets from the measurements are written and approved | S | Not started |
+| DEV-030 | Settle the PROPOSED decisions from the results | 8 | DEC-001 onward | DEV-025 | Each decision the experiments informed is accepted, replaced or rejected, with the owner's approval | M | In progress (Phase 8). Owner decision 2026-12-12: entries stay PROPOSED until tier validation; positions recorded |
+| DEV-031 | Set per-tier performance targets | 8 | PQ-15; PERFORMANCE.md | DEV-025 | Targets from the measurements are written and approved | S | Blocked (B-05, B-06); macOS readings recorded in PERFORMANCE §8 |
+| DEV-032 | Cut-out part animation check: part and swap keys through the evaluator and PixiJS, preview equals export | 8–9 (before MS-04 character work) | CHAR-02, CHAR-03; DEC-034; ARCHITECTURE §16.3 | — | Two characters with at least 5 parts each animate about their pivots; a parent rotation turns its children; preview and export frames identical; results in `experiments/` | M | Not started |
+| DEV-033 | Obtain or build an LGPL FFmpeg for each MVP platform, and get the legal review | 8–9 (before release) | PF-10, PQ-16, DEC-029 | — | An LGPL build encodes every Must preset with the platform encoder on macOS (and Windows with B-05); the legal review is recorded | Owner + M | Not started |
+| DEV-034 | Name the macOS minimum hardware, decide on an Apple developer account, and settle macOS shortcuts and the macOS scenario run | 8 | DEC-032, SR-48; SYS-03, REQ-04 (Ctrl versus Cmd); MVP_SCOPE §4 ("both tiers" and Ctrl shortcuts in steps 8 to 10) | — | The decisions recorded in MVP_SCOPE and DEC-032 | Owner | Not started |
+| DEV-035 | Confirm the open Phase 7 numbers and rules, and the inputs M0–M1 need | 8 | TE-02 and TE-11 thresholds; TE-01 scenario rescope; activity rule (ANIMATION_ENGINE §12); project folder suffix and recovery location (PROJECT_SCHEMA §14); package manager (DEC-037) | — | Each is decided and recorded in its experiment README and PERFORMANCE | Owner | Not started |
 
 ## 5. MS-01 and MS-02 in detail
 
@@ -66,16 +70,16 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-040 | Production scaffold with the security baseline, build, lint and test tooling | MS-02 | SYS-01 (part); DEC-001 | DEV-030 | The empty app launches on Windows with the TE-08 settings; checks run in one command | M | Not started |
+| DEV-040 | Production scaffold with the security baseline, build, lint and test tooling | MS-02 | SYS-01 (part); DEC-001 | DEV-030 | The empty app launches with the TE-08 settings on macOS, and on Windows once B-05 exists; checks run in one command; the import-rule script (DEC-037) fails on a forbidden import | M | Not started |
 | DEV-041 | Shared contracts: project schema, IPC schemas, results and errors | MS-01 | REQ-10; PROJECT_SCHEMA, IPC_SPEC | DEV-040 | Schemas compile and validate the seed fixture | M | Not started |
 | DEV-042 | IPC pipeline: sender check, strict validation, danger levels, grants | MS-01 | IPC_SPEC §4 to §6 | DEV-041 | The IPC_SPEC §13 tests for the channels in use pass | M | Not started |
 | DEV-043 | Project store with patch-based undo (the part Save needs) | MS-01 | TIME-05 (part) | DEV-041 | Edits produce patches; undo and redo work in tests | M | Not started |
-| DEV-044 | Create and save projects with atomic writes | MS-01 | PROJ-01, PROJ-03 | DEV-042, DEV-043 | PROJ-01 and PROJ-03 criteria pass | M | Not started |
+| DEV-044 | Create and save projects with atomic writes | MS-01 | PROJ-01, PROJ-03 | DEV-042, DEV-043 | PROJ-01 and PROJ-03 criteria pass; the revised save sequence (PROJECT_SCHEMA §15) passes 50 forced kills with 0 corrupt files | M | Not started |
 | DEV-045 | Import images into the project, with the media scheme | MS-01 | ASSET-01 | DEV-044 | ASSET-01 criteria pass for images | M | Not started |
 | DEV-046 | Evaluator and stage renderer for image layers | MS-01 | ANIM-07, ANIM-01 (part) | DEV-043 | The ANIM-07 criteria that need only image layers pass | L | Not started |
 | DEV-047 | Playback transport with the audio clock | MS-01 | TIME-03, AUDIO-01 (part) | DEV-046 | TIME-03 criteria pass | M | Not started |
 | DEV-048 | Task service with progress, cancel and history | MS-01 | TASK-01 | DEV-042 | TASK-01 criteria pass | M | Not started |
-| DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on both tiers | L | Not started |
+| DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on each MVP platform available, with the development FFmpeg build; the shippable LGPL build is DEV-033 and gates release, not this task | L | Not started |
 | DEV-050 | Local-only guarantee and its test | MS-01 | MODEL-04 | DEV-040 | No outbound request during the MS-01 checks | S | Not started |
 | DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started |
 | DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | Not started |
@@ -95,12 +99,12 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-070 | Build MS-03: projects and assets | MS-03 | PROJ-02, PROJ-04, PROJ-05, ASSET-02, ASSET-03 | DEV-051 | ROADMAP §3 criteria hold | L | Not started |
 | DEV-080 | Build MS-04: animate | MS-04 | ANIM-01 to ANIM-05, CAM-01, CAM-02, SYS-06 | DEV-051, DEV-006 | ROADMAP §3 criteria hold | L | Not started |
 | DEV-090 | Build MS-05: timeline and audio | MS-05 | TIME-01, TIME-02, TIME-04, TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07 | DEV-061, DEV-070, DEV-080 | ROADMAP §3 criteria hold | L | Not started |
-| DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080 | ROADMAP §3 criteria hold | L | Not started |
+| DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Not started |
 | DEV-110 | Build MS-07: export and tasks | MS-07 | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | DEV-061, DEV-070, DEV-090 | ROADMAP §3 criteria hold | L | Not started |
-| DEV-120 | Build MS-08: models (only if a gated feature needs it) | MS-08 | MODEL-01 to MODEL-03, SYS-09 | DEV-061, DEV-025 | ROADMAP §3 criteria hold | M | Not started |
-| DEV-130 | Build MS-09: background removal and AI Director (gated) | MS-09 | CHAR-05, AI-01, AI-02 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Not started |
-| DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Not started |
-| DEV-150 | Build MS-11: installer and updates | MS-11 | SYS-11; PQ-05 | DEV-100, DEV-110 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | Not started |
+| DEV-120 | Build MS-08: models (only if a gated feature needs it) | MS-08 | MODEL-01 to MODEL-03, SYS-09 | DEV-061, DEV-025 | ROADMAP §3 criteria hold | M | Blocked: no gated feature has passed |
+| DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
+| DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
+| DEV-150 | Build MS-11: installers and updates (Windows and macOS) | MS-11 | SYS-11; PQ-05; DEC-032 | DEV-100, DEV-110, DEV-033, DEV-034 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | Not started |
 
 MS-12 (Could) and MS-13 (Deferred) get tasks only when the owner schedules them.
 
@@ -120,6 +124,18 @@ In words: the owner's approvals and machines come first; in Phase 7 the voice, e
 
 **Off the critical path:** the gated milestones (DEV-120 to DEV-140) run in parallel with the Must milestones, so a failed gate removes features without delaying the Must work. The AI experiments are on it only because Phase 7 closes with all gates decided together (DEV-024, DEV-025).
 
+### 7.1 Recomputed in Phase 8 (2026-12-12)
+
+The same script, run over the updated table (59 tasks; **none** has the status Done, because none has met its "done when" with the owner's sign-off), gives a longest chain of **18 tasks**, as in Phase 5:
+
+DEV-001 → DEV-004 → DEV-016 → DEV-023 → DEV-024 → DEV-025 → DEV-030 → DEV-040 → DEV-041 → DEV-043 → DEV-046 → DEV-047 → DEV-049 → DEV-051 → DEV-070 → DEV-090 → DEV-110 → DEV-150
+
+Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DEV-020, DEV-021, DEV-023, DEV-024, DEV-025, DEV-030, DEV-040, DEV-041, DEV-043, DEV-046, DEV-047, DEV-049, DEV-051, DEV-070, DEV-080, DEV-090, DEV-110, DEV-150.
+
+- **Why it is still 18.** The Phase 7 tasks name "both tiers" in their "done when", so they stay Blocked on B-05 and B-06, and DEV-025 and DEV-030 depend on them. The preparation tasks DEV-001 to DEV-009 were not re-checked here and keep their recorded status.
+- **The path from Phase 9's start:** if the owner signs off DEV-025 and DEV-030 on the macOS evidence, with the tier parts carried as release conditions, the remaining chain is the 12 tasks DEV-030 → DEV-040 → DEV-041 → DEV-043 → DEV-046 → DEV-047 → DEV-049 → DEV-051 → DEV-080 → DEV-090 → DEV-110 → DEV-150. Source of this figure: an earlier run of the same script on 2026-12-12, when DEV-010, DEV-011, DEV-013, DEV-024 and DEV-025 were briefly marked Done (corrected since). Because DEV-030 depends only on DEV-025, the chain from DEV-030 onward does not change.
+- **Off the chain but before release:** DEV-032 (part animation, before MS-06), DEV-033 (LGPL FFmpeg and legal review) and DEV-034 (macOS hardware, Apple account, shortcut mapping) feed DEV-150.
+
 ---
 
 ## Change history
@@ -129,3 +145,5 @@ In words: the owner's approvals and machines come first; in Phase 7 the voice, e
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage G: preparation tasks (including the fixture pack, MR-10), one task per experiment, Phase 8, MS-01 and MS-02 in detail, later milestones, and the critical path computed by script |
 | 2026-12-11 | Stage J: DEV-008 status updated |
+| 2026-12-12 | Phase 8: statuses of DEV-010 to DEV-025, DEV-030, DEV-031, DEV-120 to DEV-140 updated; DEV-032 to DEV-035 added; DEV-040, DEV-100, DEV-130, DEV-150 revised (macOS, AI Director deferred); §7.1 critical path recomputed by script; no task marked Done (statuses corrected after the Phase 8 review) |
+| 2026-12-12 | Phase 8 architect review: DEV-035 covers the M0–M1 owner inputs |

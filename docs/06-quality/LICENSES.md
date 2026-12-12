@@ -90,6 +90,27 @@ A technical-researcher review against official sources, accessed 2026-12-12. It 
 
 **Owner decision:** a legal review before any shipping decision (PQ-16, PQ-18, LIC-11).
 
+## 9. Phase 8: distribution status for the MVP (2026-12-12)
+
+Nothing is declared commercially safe until the release legal review (§6). "Ship" means bundled in the installer.
+
+| Component | Develop with | Ship in the MVP | Status |
+|---|---|---|---|
+| Electron, React, PixiJS, Zustand, Immer, zod | Yes | Yes, with notices | Licences from DEPENDENCIES; Electron and PixiJS not re-verified at source |
+| FFmpeg, LGPL build | Yes | Yes, if DEV-033 and the legal review pass | §8; no build tested |
+| FFmpeg, GPL build; libx264 | Measurement only | **No** | GPL |
+| H.264 and AAC via platform encoders | Yes | Pending patent position (PQ-16) | Open legal question |
+| Fonts: Inter, Noto Sans Khmer, Noto Sans KR | Yes | Yes, with the OFL notice | As §3 (not re-verified in Phase 8) |
+| Lucide icons | Yes | Yes, with notice | Not re-verified |
+| Qwen3.5 4B, Ollama | Evaluation | **No** (AI Director Deferred) | — |
+| VoxCPM2 | Evaluation | **No** (gate not passed) | Code licence NOT VERIFIED; usage restrictions |
+| Piper | Evaluation | **No** | GPL-3.0 (PQ-18) |
+| U²-Net weights | Evaluation | **No** | No licence |
+| Rhubarb | Evaluation | **No** (gate not passed) | MIT plus bundled notices |
+| Demo and fixture art, voice samples | Tests | Only if licensed for it (DEV-002) | Fixture pack not yet created |
+
+**Unresolved legal questions:** PQ-16 (FFmpeg build, H.264 and AAC patents), PQ-18 (Piper), VoxCPM2 terms and training data. They block release, not architecture.
+
 ---
 
 ## Change history
@@ -99,3 +120,4 @@ A technical-researcher review against official sources, accessed 2026-12-12. It 
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage H: LIC-01 to LIC-16 by obligation, release checks and open questions; the missing project licence recorded as LIC-01 |
 | 2026-12-12 | §8 added in Phase 7, Stage I: licence verification from the Stage H review |
+| 2026-12-12 | Phase 8: §9 distribution status for the MVP |

@@ -45,6 +45,12 @@ Each item says where it is tracked, and links there instead of copying the detai
 | KI-20 | **The project file cannot hold a whole scene.** It has no camera track, pivot, parent link or swap track (PF-11), and the AI planner uses a different project shape (PF-12) | Stage G needed a side file and an adapter | Recorded for Phase 8 | [poc/POC_LIMITATIONS.md](../05-development/poc/POC_LIMITATIONS.md) | PROJECT_SCHEMA revision in Phase 8 |
 | KI-21 | **No quality has been judged by people:** voices (PQ-09, D-05), lip sync (DEV-009), background removal (CHAR-05) and AI plans | No quality gate for those features can pass | The local takes and cues are kept for review (ignored by Git) | [poc/VOICE_QUALITY_EVALUATION.md](../05-development/poc/VOICE_QUALITY_EVALUATION.md) | Owner names raters and scales |
 
+| KI-22 | **The MVP now has two platforms but evidence for one.** macOS joined the MVP (DEC-032); every result is macOS, and Windows has none | Windows-specific behaviour (NTFS, junctions, process trees, encoders, NSIS) is unverified | Windows decisions stay PROPOSED; macOS results recorded | DEC-032; PERFORMANCE §8 | B-05, B-06 |
+| KI-23 | **No macOS hardware tier is defined,** and no Apple developer account exists | macOS performance has no pass marks; a macOS build cannot be notarized | Values recorded, not passed | DEV-034 | Owner |
+| KI-24 | **Cut-out part animation is unproven end to end** | CHAR-02 and CHAR-03 rest on the schema contract and the design, not on rendered evidence | Part key paths added (DEC-034) | ARCHITECTURE §16.3 | DEV-032 |
+
+**Phase 8 notes (2026-12-12).** KI-19: AI-01 and AI-02 are Deferred by the owner, so the issue no longer affects the MVP. KI-20: resolved in the schema (PROJECT_SCHEMA §15, DEC-034; contract 51 of 51); it stays open until production saves one document (DEV-044). KI-01: DEC-031 to DEC-038 are PROPOSED too, by owner decision.
+
 **Phase 7 notes (2026-12-12).** The rows above keep their original text. These notes add to them:
 - **KI-01:** twelve of the fourteen experiments (TE-09 and TE-12 are BLOCKED) and the Stage G demonstration now have evidence ([poc/EXPERIMENT_REGISTRY.md](../05-development/poc/EXPERIMENT_REGISTRY.md)). No application code exists, and every decision is still PROPOSED.
 - **KI-02:** still open. Every Phase 7 result is from one macOS machine; TE-12 is BLOCKED.
@@ -77,3 +83,4 @@ Each item says where it is tracked, and links there instead of copying the detai
 | 2026-12-11 | KI-14 resolved: the owner approved the `CLAUDE.md` update |
 | 2026-12-12 | Phase 6: KI-17 and KI-18 added |
 | 2026-12-12 | Phase 7, Stage I: KI-19 to KI-21 added; dated notes on KI-01, KI-02, KI-03, KI-06 and KI-08 |
+| 2026-12-12 | Phase 8: KI-22 to KI-24 added; Phase 8 notes on KI-01, KI-19, KI-20 |

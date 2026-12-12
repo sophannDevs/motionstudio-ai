@@ -298,7 +298,7 @@ Statuses: **PROPOSED FOR APPROVAL** (evidence supports it; owner approves), **WI
 | Desktop shell | Electron 45.7.0 | TE-08 | WITH CONDITIONS | MIT | Packaging and Windows untested; re-test PF-14 on upgrade |
 | Build | electron-vite 6.0.0, Vite 8.4.2, TypeScript 6.0.3 | Used by every TE | PROPOSED FOR APPROVAL | MIT; Apache-2.0 (TS) | — |
 | UI | React 19.3.1, design tokens, Tailwind, Lucide | No screens built | INSUFFICIENT EVIDENCE (low risk) | MIT; ISC (Lucide) | Checked by DEV-055; Tailwind and Lucide versions not yet pinned |
-| State and undo | Zustand 5.1.0 + Immer 11.2.14 patches | TE-02, TE-01 | WITH CONDITIONS | MIT | TE-02 thresholds (DEV-035) |
+| State and undo | Zustand 5.1.0 + Immer 11.2.14 patches | TE-02, TE-01 | WITH CONDITIONS | MIT | TE-02 thresholds confirmed by the owner (DEV-035, 2026-12-12) |
 | Schemas | zod 4.6.7 | TE-02, TE-04, TE-10, contract | PROPOSED FOR APPROVAL | MIT | JSON-schema output changes by version |
 | Time base | Integer ticks, 705,600,000/s | TE-01 | PROPOSED FOR APPROVAL | — | Frames at any AI boundary |
 | Project storage | JSON + atomic save; no database (DEC-018) | TE-10, contract | WITH CONDITIONS | — | Save-sequence fix; NTFS |
@@ -328,3 +328,4 @@ Statuses: **PROPOSED FOR APPROVAL** (evidence supports it; owner approves), **WI
 | 2026-12-11 | Phase 5, Stage J: "(new)" markers removed from §2, because DEC-014, DEC-018, DEC-020, DEC-028 and DEC-029 now exist; the decision range updated |
 | 2026-12-12 | Phase 7, Stage I: pointer to the technology decision matrix added before §14; no candidate changed |
 | 2026-12-12 | Phase 8: §15 proposed production stack with statuses from Phase 7 evidence |
+| 2026-12-12 | TE-02 thresholds confirmed (DEV-035) |

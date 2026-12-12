@@ -149,6 +149,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - **Open question "packaging tool":** now proposed as electron-builder with NSIS (DEC-028). The single-package-or-workspaces question is still open.
 - **The security baseline is detailed** as SR-01 to SR-39 in [SECURITY.md](../06-quality/SECURITY.md), with the proposed CSP (§3) and fuse settings (§14). Serving the CSP as a header needs the app's pages on a custom protocol, proposed as DEC-030.
 
+**Owner note (2026-12-12, DEV-035).** The package manager is **pnpm**, as used by the Phase 7 experiments (`experiments/pnpm-lock.yaml`), not npm as this entry's original text says. See DEC-037. Status unchanged: PROPOSED.
+
 ---
 
 ## DEC-002 · Shared application state
@@ -777,6 +779,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Phase 8 note (2026-12-12).** TE-10 recovered 50 of 50 forced kills, but found `project.json` briefly absent between the two renames. Revised sequence: write `project.json.tmp` and flush, copy the current file to `.bak`, then one rename over `project.json` (PROJECT_SCHEMA §15). NTFS and antivirus remain untested (B-05).
 
+**Owner note (2026-12-12, DEV-035).** Recovery snapshots are stored in app data (`recovery/<projectId>/`), as proposed; the project folder suffix is `.msproj` (PROJECT_SCHEMA §10, §14). Status unchanged: PROPOSED.
+
 ---
 
 ## DEC-018 · App data in JSON files, with no database in the MVP
@@ -1354,6 +1358,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. M0 creates the structure with the import-rule script failing on a forbidden import (negative test).
 2. The owner approves.
 
+**Owner note (2026-12-12, DEV-035).** The open package-manager question is settled: **pnpm**. Status unchanged: PROPOSED.
+
 ## DEC-038 · Experiment code is reference, not production
 
 **Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-007, DEC-037; [EXPERIMENT_REUSE_PLAN.md](../05-development/EXPERIMENT_REUSE_PLAN.md)
@@ -1386,3 +1392,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | Phase 8: DEC-032 to DEC-038 added (PROPOSED); dated notes on DEC-009, DEC-014, DEC-017, DEC-024, DEC-028, DEC-029; Phase 8 notes block; original text unchanged |
 | 2026-12-12 | Phase 8 architect review: dated note on DEC-013; DEC-033 validation milestone corrected; DEC-037 package-manager question |
 | 2026-12-12 | DEC-032 context: the owner confirmed macOS is added, not swapped |
+| 2026-12-12 | Owner notes on DEC-001, DEC-017 and DEC-037 (DEV-035: pnpm, app-data recovery, `.msproj`) |

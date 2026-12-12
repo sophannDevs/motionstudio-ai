@@ -78,7 +78,7 @@ Files: `src/clips.ts` (71 lines) and `test/clips.test.ts` (139 lines). `src/hist
 
 ## Not covered (so TE-01 stays IN_PROGRESS, at most PARTIAL_PASS)
 
-- **13 of the 19 scenarios are not ported:** UI rows, task-queue rows, and gap rows that a requirement changes (see `THRESHOLDS.md`). POC_PLAN §4.1's pass condition "all 19 scenarios pass" needs the owner to rescope it.
+- **13 of the 19 scenarios are not ported:** UI rows, task-queue rows, and gap rows that a requirement changes (see `THRESHOLDS.md`). **Owner decision (2026-12-12, DEV-035):** POC_PLAN §4.1's "all 19 scenarios pass" is rescoped to the 6 ported scenarios. The other 13 are checked by the acceptance tests of the requirements that change them (REQ-01, REQ-03, REQ-06) or are UI rows, as `THRESHOLDS.md` lists. The clip-span activity rule (ANIMATION_ENGINE §12) is confirmed.
 - **Selection restore** on undo (ARC-05).
 - **Cut-out parts** (pivots, parenting of parts, part swaps): BLOCKED until the owner settles the part-animation schema (DEV-006).
 - **Snapping, ripple and overwrite edits, copy across rows, and audio-track rows** (TIMELINE_ENGINE §3 and §4).
@@ -91,3 +91,4 @@ Files: `src/clips.ts` (71 lines) and `test/clips.test.ts` (139 lines). `src/hist
 |---|---|
 | 2026-12-12 | First run recorded: 13 of 13 pass; 6 of 19 scenarios ported, 13 classified out of scope |
 | 2026-12-12 | Part 3: clip commands, activity rule against the prototype, toast-bound undo; 22 of 22 pass |
+| 2026-12-12 | TE-01 scenario rescope and activity rule decided by the owner (DEV-035) |

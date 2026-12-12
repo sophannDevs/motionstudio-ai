@@ -1039,9 +1039,9 @@ App data (per user)
 
 - **Stored file names** use the asset ID plus the original extension. That avoids name clashes and Windows reserved names such as `CON` or `NUL`; the original name is kept in `Asset.name`.
 - **Saving** is atomic: write a temporary file, flush it, move the current file to `.bak`, then rename the new file into place. *Revised in Phase 8 (§15): copy, not move, the current file to `.bak`, so `project.json` is never absent; the revised sequence must pass the TE-10 kill test before DEV-044.* New media is written before the document that references it ([DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §4).
-- **Recovery snapshots** live in app data, not in the project. Recovery then still works when the project's disk is full or read-only. This is a proposal (§14).
+- **Recovery snapshots** live in app data, not in the project. Recovery then still works when the project's disk is full or read-only. The owner decided this on 2026-12-12 (DEV-035).
 - **Exports** go to the folder the user chooses, not into the project.
-- The `.msproj` folder suffix is a proposal; the owner decides the final name.
+- The `.msproj` folder suffix was decided by the owner on 2026-12-12 (DEV-035).
 
 ## 11. Versioning, migration and backward compatibility
 
@@ -1104,10 +1104,10 @@ The seed loader (ARC-33) converts the design fixture into a version 1 project. I
 | Subtitle model (C-09) | One cue with text per language (proposed) or separate lists | Owner, when SUB-01 is scheduled |
 | Camera pan units | Map the prototype's −30 to 30 to pixels, or redefine pan in pixels | Design decision (`design/docs/`) |
 | Scene status | Define `SceneStatus`, or drop it from the MVP | Design decision; Storyboard is Could |
-| Recovery location | App data (proposed) or the project folder | Owner, with DEC-017 |
+| Recovery location | **Decided: app data** (owner, 2026-12-12, DEV-035) | Owner, with DEC-017 |
 | Prompts in AI records | Keep (proposed, user's own project) or keep only a hash | Owner, with DEC-027 |
 | Copy linked media into the project | Add a command, or keep relinking only | Owner; not in the MVP |
-| Folder suffix | `.msproj` or another name | Owner |
+| Folder suffix | **Decided: `.msproj`** (owner, 2026-12-12, DEV-035) | Owner |
 
 ## 15. Phase 8 revision (2026-12-12)
 
@@ -1124,7 +1124,7 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 
 **Contract.** `experiments/contracts/` implements this subset in zod with the §9 rules and refuses 41 single-rule mutations of a valid cut-out fixture ([README](../../experiments/contracts/README.md)). It is a check of this document, not production code.
 
-**Still open** (from §14): track placement and lock (C-03, DQ-16), camera pan units, recovery location, the folder suffix. Time base (C-01) and keyed maps (C-02) keep their proposals; see the Phase 8 notes on DEC-013 and DEC-014. The folder suffix and the recovery location are needed before project creation (DEV-044) and are in DEV-035.
+**Still open** (from §14): track placement and lock (C-03, DQ-16), camera pan units. Recovery location (app data) and folder suffix (`.msproj`) were decided by the owner on 2026-12-12 (DEV-035). Time base (C-01) and keyed maps (C-02) keep their proposals; see the Phase 8 notes on DEC-013 and DEC-014. The folder suffix and the recovery location are needed before project creation (DEV-044) and are in DEV-035.
 
 **Seed fixture.** The design fixture has voices and dialogue lines (`design/docs/MOCK_DATA_SPEC.md:140`). The seed loader (ARC-33) converts it to the **MVP subset**: those collections are left empty and the lines are dropped, so DEV-041's "validate the seed fixture" means the converted seed. A development-only flag to keep them is not proposed.
 
@@ -1140,3 +1140,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-11 | Stage J: the decision-log line citation in §2 updated to `:151` (the log grew above it) |
 | 2026-12-12 | Phase 8: §15 added (PF-11, PF-12, PF-01, save sequence, MVP subset); `PropPath` gains part paths; evidence line names the contract |
 | 2026-12-12 | Phase 8 architect review: part scale multiplies; §10 save line points to the revision; seed fixture converted to the MVP subset; open items before DEV-044 |
+| 2026-12-12 | Recovery location and folder suffix decided by the owner (DEV-035) |

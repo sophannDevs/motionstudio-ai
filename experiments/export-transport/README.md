@@ -72,10 +72,11 @@ Experimental code. Not production code.
 - **Acoustic offset** of live playback (needs capture hardware).
 - **Colour on the port path** was not re-measured here. It uses the TE-07 arguments, whose BT.709 limited-range tagging and conversion loss were checked in TE-07 and TE-14. For WebCodecs only the stream's colour tags were recorded.
 - **Sync measures the export pipeline, not perception.** Clicks and flashes are both placed from the frame index, so the check shows that muxing keeps them aligned, not that a viewer perceives sync.
-- **The offline-against-live threshold (0.001)** is the runner's proposal and needs the owner's confirmation.
+- **The offline-against-live threshold (0.001)** was the runner's proposal; the owner confirmed it, with the other thresholds above, on 2026-12-12 (DEV-035).
 
 ## Change history
 
 | Date | Change |
 |---|---|
 | 2026-12-12 | First run recorded: 9 of 9 pass; MessagePort transfer finding; PARTIAL_PASS. Figures are from the last full-suite run, which `results/` holds |
+| 2026-12-12 | Thresholds confirmed by the owner (DEV-035) |

@@ -226,6 +226,8 @@ Given a range [t0, t1) on a layer:
 
 TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequential evaluation). The evaluator gains part and swap paths (DEC-034). The activity rule (§12) and the rescoping of the 19 prototype scenarios wait for the owner (DEV-035).
 
+**Owner decision (2026-12-12, DEV-035).** Rule 2 is confirmed: clips decide when a layer is active (clip span s ≤ t < s + d). TE-01 part 3 matched the prototype on 12,607 layer-frames with 0 mismatches. TE-01's pass condition is rescoped to the 6 ported scenarios (`experiments/editor-logic/README.md`).
+
 ---
 
 ## Change history
@@ -236,3 +238,4 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-11 | Written in Phase 5, Stage F: coordinate spaces, transform order, parenting and camera (§3), key evaluation and bezier solving, the evaluator and display list, the StageRenderer interface, text, preset baking, performance, determinism, tests |
 | 2026-12-11 | Stage H: the frame budget points to PERF-01 to PERF-04 |
 | 2026-12-12 | Phase 8 note added |
+| 2026-12-12 | Owner decision on the activity rule and TE-01 rescope (DEV-035) |

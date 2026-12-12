@@ -6,10 +6,12 @@ Local-first desktop app for AI-assisted 2D animation, built from the approved v2
 
 Documentation and preparation. **No application code exists yet**; experiment code under `experiments/` is not production code.
 - Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4), complete project documentation (Phase 5; see `docs/DOCUMENTATION_READINESS_REPORT.md`), agent harness (Phase 6; see `docs/HARNESS_READINESS_REPORT.md`).
-- Phase 7 (technical proof of concept) is done on branch `poc/technical-poc`; see `docs/POC_READINESS_REPORT.md` (READY WITH CONDITIONS).
-- Next: Phase 8, architecture finalization, after the owner settles the report's conditions; then production development.
-- Production work, when the owner starts it: one requirement (REQ-xx) at a time, meeting its acceptance criteria. Suggested order: REQ-01 → REQ-10 → REQ-07 → REQ-12/06/05/04 → REQ-03 → REQ-11 → REQ-02 → REQ-08 → REQ-09.
-- Candidate stack, **not final** (decisions DEC-001 to DEC-031 are PROPOSED): Electron, React, TypeScript, Tailwind, Lucide icons; local AI through Ollama and Python sidecars; FFmpeg.
+- Phase 7 (technical proof of concept) is done; see `docs/POC_READINESS_REPORT.md`.
+- Phase 8 (architecture finalization) is done and merged; see `docs/ARCHITECTURE_READINESS_REPORT.md` (READY WITH CONDITIONS). The owner approved the baseline and settled DEV-035 on 2026-12-12. Decisions stay PROPOSED; the AI Director is Deferred; macOS joined Windows as an MVP platform.
+- Next: Phase 9, MVP production development, one milestone per prompt (`docs/05-development/ROADMAP.md` §6), starting with M0 (MS-02, DEV-040 to DEV-043), when the owner starts it. Each milestone meets the acceptance criteria of its requirements.
+- Open conditions: DEV-032 before MS-06 (characters); DEV-033, DEV-034, B-05, B-06 and SR-51 before release.
+- Proposed stack, **not final** (every decision is PROPOSED; `docs/03-architecture/TECH_STACK.md` §15): Electron, React, TypeScript, Tailwind, Lucide icons, PixiJS on WebGL 2, Zustand with Immer patches, zod, FFmpeg (an LGPL build for release); pnpm. The MVP ships no Python runtime, no LLM and no model files.
+- Repository structure: one app in `app/` (`ARCHITECTURE.md` §15). Experiment code is reference, not production (`docs/05-development/EXPERIMENT_REUSE_PLAN.md`).
 
 ## Sources of truth
 

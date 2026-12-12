@@ -64,6 +64,10 @@ The AI Director must not run arbitrary generated code; receive unrestricted shel
 
 Plan schema size versus model reliability; whether the repair loop is worth its latency; the cap on plan size; how history is stored and pruned; whether a cloud option ships in the MVP (currently Deferred).
 
+## Phase 8 note (2026-12-12)
+
+The AI Director is **Deferred** (owner, 2026-12-12, after TE-04 FAIL; DEC-033). This design stays for its return. What is built now is the command registry it will call (ARCHITECTURE §16.4); its context will be a projection of the document with times in frames (PF-12).
+
 ---
 
 ## Change history
@@ -71,3 +75,4 @@ Plan schema size versus model reliability; whether the repair loop is worth its 
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created in Phase 6 as a preliminary specification (PROPOSED) |
+| 2026-12-12 | Phase 8 note added |

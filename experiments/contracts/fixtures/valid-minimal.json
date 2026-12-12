@@ -1,0 +1,111 @@
+{
+  "format": "motionstudio.project",
+  "schemaVersion": 1,
+  "timebase": 705600000,
+  "appVersion": "0.0.0-contract",
+  "project": {
+    "id": "p-minimal",
+    "name": "minimal",
+    "createdAt": "2026-12-12T09:00:00Z",
+    "modifiedAt": "2026-12-12T09:00:00Z"
+  },
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "sampleRate": 48000,
+    "background": "#101418",
+    "languages": {
+      "source": "en",
+      "content": [
+        "en",
+        "km",
+        "ko"
+      ]
+    }
+  },
+  "entities": {
+    "scenes": {
+      "s1": {
+        "id": "s1",
+        "title": "Scene 1",
+        "duration": 3528000000
+      }
+    },
+    "assets": {
+      "a-bg": {
+        "id": "a-bg",
+        "kind": "image",
+        "name": "a-bg.png",
+        "storage": "copied",
+        "path": "assets/images/a-bg.png",
+        "sizeBytes": 1000,
+        "sha256": "78353e3c464b9eb819d96b9815b5b697eea9470077dd5727892a11a7de833506",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 1920,
+          "height": 1080,
+          "hasAlpha": false
+        }
+      }
+    },
+    "characters": {},
+    "layers": {
+      "cam": {
+        "id": "cam",
+        "name": "Camera",
+        "kind": "camera",
+        "visible": true,
+        "locked": false,
+        "base": {
+          "x": 960,
+          "y": 540,
+          "zoom": 1,
+          "rotation": 0
+        },
+        "anim": {},
+        "blendMode": "normal"
+      },
+      "bg": {
+        "id": "bg",
+        "name": "Background",
+        "kind": "background",
+        "assetId": "a-bg",
+        "visible": true,
+        "locked": false,
+        "base": {
+          "x": 960,
+          "y": 540
+        },
+        "anim": {},
+        "blendMode": "normal"
+      }
+    },
+    "clips": {},
+    "audioTracks": {},
+    "audioClips": {},
+    "exportPresets": {},
+    "voices": {},
+    "lines": {},
+    "takes": {},
+    "lexicon": {},
+    "cues": {},
+    "notes": {},
+    "presets": {},
+    "aiRecords": {}
+  },
+  "order": {
+    "scenes": [
+      "s1"
+    ],
+    "visualRoot": [
+      "cam",
+      "bg"
+    ],
+    "audioTracks": []
+  }
+}

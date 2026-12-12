@@ -1,0 +1,557 @@
+{
+  "format": "motionstudio.project",
+  "schemaVersion": 1,
+  "timebase": 705600000,
+  "appVersion": "0.0.0-contract",
+  "project": {
+    "id": "p-cutout-demo",
+    "name": "cutout-demo",
+    "createdAt": "2026-12-12T09:00:00Z",
+    "modifiedAt": "2026-12-12T09:00:00Z"
+  },
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "sampleRate": 48000,
+    "background": "#101418",
+    "languages": {
+      "source": "en",
+      "content": [
+        "en",
+        "km",
+        "ko"
+      ]
+    }
+  },
+  "entities": {
+    "scenes": {
+      "s1": {
+        "id": "s1",
+        "title": "Scene 1",
+        "duration": 10584000000
+      }
+    },
+    "assets": {
+      "a-bg": {
+        "id": "a-bg",
+        "kind": "image",
+        "name": "a-bg.png",
+        "storage": "copied",
+        "path": "assets/images/a-bg.png",
+        "sizeBytes": 1000,
+        "sha256": "78353e3c464b9eb819d96b9815b5b697eea9470077dd5727892a11a7de833506",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 1920,
+          "height": 1080,
+          "hasAlpha": false
+        }
+      },
+      "a-torso": {
+        "id": "a-torso",
+        "kind": "image",
+        "name": "a-torso.png",
+        "storage": "copied",
+        "path": "assets/images/a-torso.png",
+        "sizeBytes": 1000,
+        "sha256": "1b4aeeacf27825ddef7c80392a6c14a8f1d00a4cc6e479f7173262c694180339",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 512,
+          "height": 512,
+          "hasAlpha": true
+        }
+      },
+      "a-head": {
+        "id": "a-head",
+        "kind": "image",
+        "name": "a-head.png",
+        "storage": "copied",
+        "path": "assets/images/a-head.png",
+        "sizeBytes": 1000,
+        "sha256": "9de2c4612bab9b4a68630cf8d14e5c9de81270a6d8a272a208dc0dae63dd2a00",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 512,
+          "height": 512,
+          "hasAlpha": true
+        }
+      },
+      "a-arm": {
+        "id": "a-arm",
+        "kind": "image",
+        "name": "a-arm.png",
+        "storage": "copied",
+        "path": "assets/images/a-arm.png",
+        "sizeBytes": 1000,
+        "sha256": "30390eabfab5ee4bf4932715a29e1c9fbb38181b2030c1de0972b1617e1a017d",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 512,
+          "height": 512,
+          "hasAlpha": true
+        }
+      },
+      "a-mouth-rest": {
+        "id": "a-mouth-rest",
+        "kind": "image",
+        "name": "a-mouth-rest.png",
+        "storage": "copied",
+        "path": "assets/images/a-mouth-rest.png",
+        "sizeBytes": 1000,
+        "sha256": "72e77477b41fc0203b6e0053cfeab2665ca976a091ce96a5aed3ebc8554328c0",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 512,
+          "height": 512,
+          "hasAlpha": true
+        }
+      },
+      "a-mouth-o": {
+        "id": "a-mouth-o",
+        "kind": "image",
+        "name": "a-mouth-o.png",
+        "storage": "copied",
+        "path": "assets/images/a-mouth-o.png",
+        "sizeBytes": 1000,
+        "sha256": "361bdd7812ca800dc68b52b9f99b348a5e34db5cba99312ea059b10952593466",
+        "mime": "image/png",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "image": {
+          "width": 512,
+          "height": 512,
+          "hasAlpha": true
+        }
+      },
+      "a-vo1": {
+        "id": "a-vo1",
+        "kind": "audio",
+        "name": "a-vo1.wav",
+        "storage": "copied",
+        "path": "assets/audio/a-vo1.wav",
+        "sizeBytes": 1000,
+        "sha256": "d01d8ec7092a1e246391fca8b3d5a25b82e6484a5550f1a5967e6d1343b49e28",
+        "mime": "audio/wav",
+        "origin": {
+          "kind": "import"
+        },
+        "importedAt": "2026-12-12T09:00:00Z",
+        "audio": {
+          "duration": 2116800000,
+          "sampleRate": 48000,
+          "channels": 1
+        }
+      }
+    },
+    "characters": {
+      "alex": {
+        "id": "alex",
+        "name": "Alex",
+        "kind": "cutout",
+        "speakerColor": "#9DB8FF",
+        "rig": {
+          "parts": {
+            "torso": {
+              "id": "torso",
+              "name": "Torso",
+              "assetId": "a-torso",
+              "pivot": {
+                "x": 128,
+                "y": 40
+              },
+              "rest": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1
+              }
+            },
+            "head": {
+              "id": "head",
+              "name": "Head",
+              "parentId": "torso",
+              "assetId": "a-head",
+              "pivot": {
+                "x": 256,
+                "y": 470
+              },
+              "rest": {
+                "x": 0,
+                "y": -180,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1
+              },
+              "rotationLimits": {
+                "min": -30,
+                "max": 30
+              }
+            },
+            "arm": {
+              "id": "arm",
+              "name": "Right arm",
+              "parentId": "torso",
+              "assetId": "a-arm",
+              "pivot": {
+                "x": 20,
+                "y": 20
+              },
+              "rest": {
+                "x": 90,
+                "y": -120,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1
+              }
+            },
+            "mouth": {
+              "id": "mouth",
+              "name": "Mouth",
+              "parentId": "head",
+              "swapSetId": "ss-mouth",
+              "pivot": {
+                "x": 32,
+                "y": 16
+              },
+              "rest": {
+                "x": 0,
+                "y": 60,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1
+              }
+            }
+          },
+          "drawOrder": [
+            "arm",
+            "torso",
+            "head",
+            "mouth"
+          ],
+          "swapSets": {
+            "ss-mouth": {
+              "id": "ss-mouth",
+              "slot": "mouth",
+              "name": "Mouth",
+              "defaultVariantId": "m-rest",
+              "variants": [
+                {
+                  "id": "m-rest",
+                  "name": "Rest",
+                  "assetId": "a-mouth-rest",
+                  "mouthShape": "rest"
+                },
+                {
+                  "id": "m-o",
+                  "name": "O",
+                  "assetId": "a-mouth-o",
+                  "mouthShape": "O"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "layers": {
+      "cam": {
+        "id": "cam",
+        "name": "Camera",
+        "kind": "camera",
+        "visible": true,
+        "locked": false,
+        "base": {
+          "x": 960,
+          "y": 540,
+          "zoom": 1,
+          "rotation": 0
+        },
+        "anim": {
+          "zoom": {
+            "keys": [
+              {
+                "id": "k1",
+                "t": 0,
+                "value": 1,
+                "ease": "inOut"
+              },
+              {
+                "id": "k2",
+                "t": 2116800000,
+                "value": 1.5,
+                "ease": "inOut"
+              }
+            ]
+          },
+          "rotation": {
+            "keys": [
+              {
+                "id": "k3",
+                "t": 0,
+                "value": 0,
+                "ease": "inOut"
+              },
+              {
+                "id": "k4",
+                "t": 2116800000,
+                "value": 10,
+                "ease": "inOut"
+              }
+            ]
+          }
+        },
+        "blendMode": "normal"
+      },
+      "bg": {
+        "id": "bg",
+        "name": "Background",
+        "kind": "background",
+        "assetId": "a-bg",
+        "visible": true,
+        "locked": false,
+        "base": {
+          "x": 960,
+          "y": 540
+        },
+        "anim": {},
+        "blendMode": "normal"
+      },
+      "alex": {
+        "id": "alex",
+        "name": "Alex",
+        "kind": "character",
+        "characterId": "alex",
+        "visible": true,
+        "locked": false,
+        "base": {
+          "x": 820,
+          "y": 700,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "anim": {
+          "x": {
+            "keys": [
+              {
+                "id": "k5",
+                "t": 0,
+                "value": 820,
+                "ease": "inOut"
+              },
+              {
+                "id": "k6",
+                "t": 1411200000,
+                "value": 760,
+                "ease": "inOut"
+              },
+              {
+                "id": "k7",
+                "t": 2822400000,
+                "value": 900,
+                "ease": "inOut"
+              }
+            ]
+          },
+          "part.arm.rotation": {
+            "keys": [
+              {
+                "id": "k8",
+                "t": 705600000,
+                "value": 0,
+                "ease": "inOut"
+              },
+              {
+                "id": "k9",
+                "t": 1058400000,
+                "value": -40,
+                "ease": "inOut"
+              },
+              {
+                "id": "k10",
+                "t": 1411200000,
+                "value": 0,
+                "ease": "inOut"
+              }
+            ]
+          },
+          "swap.ss-mouth": {
+            "keys": [
+              {
+                "id": "k11",
+                "t": 0,
+                "value": "m-rest",
+                "ease": "hold"
+              },
+              {
+                "id": "k12",
+                "t": 705600000,
+                "value": "m-o",
+                "ease": "hold"
+              },
+              {
+                "id": "k13",
+                "t": 882000000,
+                "value": "m-rest",
+                "ease": "hold"
+              }
+            ]
+          }
+        },
+        "blendMode": "normal"
+      },
+      "title": {
+        "id": "title",
+        "name": "Title",
+        "kind": "text",
+        "visible": true,
+        "locked": false,
+        "text": {
+          "value": "សួស្តី · 안녕하세요 · Hello",
+          "fontFamily": "Noto Sans Khmer",
+          "fontSize": 72,
+          "color": "#FFFFFF",
+          "align": "center"
+        },
+        "base": {
+          "x": 960,
+          "y": 120,
+          "opacity": 1
+        },
+        "anim": {},
+        "blendMode": "normal"
+      },
+      "grp": {
+        "id": "grp",
+        "name": "Cast",
+        "kind": "group",
+        "children": [
+          "alex"
+        ],
+        "visible": true,
+        "locked": false,
+        "base": {},
+        "anim": {},
+        "blendMode": "normal"
+      }
+    },
+    "clips": {
+      "c-bg": {
+        "id": "c-bg",
+        "layerId": "bg",
+        "start": 0,
+        "duration": 10584000000
+      },
+      "c-alex": {
+        "id": "c-alex",
+        "layerId": "alex",
+        "start": 0,
+        "duration": 10584000000
+      },
+      "c-title": {
+        "id": "c-title",
+        "layerId": "title",
+        "start": 0,
+        "duration": 10584000000
+      }
+    },
+    "audioTracks": {
+      "vo": {
+        "id": "vo",
+        "name": "Voiceover",
+        "kind": "voiceover",
+        "muted": false,
+        "solo": false,
+        "locked": false,
+        "gainDb": 0,
+        "pan": 0
+      }
+    },
+    "audioClips": {
+      "ac1": {
+        "id": "ac1",
+        "audioTrackId": "vo",
+        "start": 705600000,
+        "duration": 2116800000,
+        "source": {
+          "kind": "asset",
+          "assetId": "a-vo1"
+        },
+        "trimIn": 0,
+        "gainDb": 0,
+        "fadeIn": 0,
+        "fadeOut": 0
+      }
+    },
+    "exportPresets": {
+      "ep-1080": {
+        "id": "ep-1080",
+        "name": "YouTube 1080p",
+        "platform": "YouTube",
+        "container": "mp4",
+        "videoCodec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "quality": "high",
+        "rateControl": "quality",
+        "encoder": "auto",
+        "audio": {
+          "include": true,
+          "codec": "aac",
+          "bitrateKbps": 192
+        }
+      }
+    },
+    "voices": {},
+    "lines": {},
+    "takes": {},
+    "lexicon": {},
+    "cues": {},
+    "notes": {},
+    "presets": {},
+    "aiRecords": {}
+  },
+  "order": {
+    "scenes": [
+      "s1"
+    ],
+    "visualRoot": [
+      "cam",
+      "title",
+      "grp",
+      "bg"
+    ],
+    "audioTracks": [
+      "vo"
+    ]
+  },
+  "range": {
+    "in": 2116800000,
+    "out": 8467200000
+  }
+}

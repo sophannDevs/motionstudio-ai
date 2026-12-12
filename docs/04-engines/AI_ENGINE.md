@@ -184,6 +184,10 @@ None of these affects the project.
 | Prompts in AI records | Keep (proposed) or hash only | Owner (PROJECT_SCHEMA §14) |
 | Model per tier | As in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §10 | TE-04 |
 
+## Phase 8 note (2026-12-12)
+
+No AI feature is in the MVP build (MVP_SCOPE §5.1; DEC-033). The §6 plan validation rules become the command registry's `validate` step for manual edits (ARCHITECTURE §16.4). The provider interfaces stay documented for the first gated feature.
+
 ---
 
 ## Change history
@@ -192,3 +196,4 @@ None of these affects the project.
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: the AI Director pipeline, the model context and request, the command-plan schema with validation on arrival and at Apply, and applying as one command (§6), plan statuses, failures, local only, provenance, tests |
+| 2026-12-12 | Phase 8 note added |

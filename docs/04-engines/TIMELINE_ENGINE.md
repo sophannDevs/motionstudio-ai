@@ -109,6 +109,10 @@ Every operation is a **command**: a named function from (document, arguments) to
 | Range | REQ-02 AC1 to AC4 with the project duration |
 | Clock | With a fake audio clock, the playhead tick matches the audio time within one frame (AUDIO-01) |
 
+## Phase 8 note (2026-12-12)
+
+Clip commands, history and range ran in TE-01 parts 2 and 3 (22 of 22). Timeline edits are commands in the registry (ARCHITECTURE §16.4). DQ-16 (track placement and lock) is still open.
+
 ---
 
 ## Change history
@@ -117,3 +121,4 @@ Every operation is a **command**: a named function from (document, arguments) to
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: derived track rows, clip commands and refusals, snapping, scenes and duration, the shared range, the transport with the audio clock as master, open questions, tests |
+| 2026-12-12 | Phase 8 note added |

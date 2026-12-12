@@ -142,6 +142,10 @@ One command creates a `character` layer above the selected layer, a clip coverin
 |---|---|---|---|
 | RL-01 | Rhubarb Lip Sync README, https://github.com/DanielSWolf/rhubarb-lip-sync | 2026-12-11 | Mouth shapes A–H and X and which are extended; recognisers; dialog file; JSON and other output formats; WAV and Ogg input. Release 1.14.0 and its licence are recorded in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.5 |
 
+## Phase 8 note (2026-12-12)
+
+Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJECT_SCHEMA §7.8 (DEC-034). `Take.lipSync` waits for LIP-01's gate. Lip sync is absent in the MVP; mouth shapes are keyed by hand through `swap.*`. Part animation is checked by DEV-032 before MS-06.
+
 ---
 
 ## Change history
@@ -150,3 +154,4 @@ One command creates a `character` layer above the selected layer, a clip coverin
 |---|---|
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: character kinds, cut-out rig evaluation (§3), swap sets, lip sync with the 9-to-7 mapping, offset and smoothing, non-destructive background removal and mask editor, readiness for the MVP kinds, adding to a scene, open questions |
+| 2026-12-12 | Phase 8 note added |

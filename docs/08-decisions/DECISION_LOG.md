@@ -55,6 +55,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-036](#dec-036--sidecar-hardening-kept-for-gated-features) | Sidecar hardening, kept for gated features | PROPOSED | Not yet reviewed | First gated feature |
 | [DEC-037](#dec-037--production-repository-structure-one-app-module-folders) | Production repository structure: one app, module folders | PROPOSED | Not yet reviewed | M0 |
 | [DEC-038](#dec-038--experiment-code-is-reference-not-production) | Experiment code is reference, not production | PROPOSED | Not yet reviewed | Owner review |
+| [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Not yet reviewed | Owner review of M1 |
+| [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Not yet reviewed | Owner confirms the Q-02 timing |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1378,6 +1380,47 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 ---
 
+## DEC-040 · M1 project and asset interfaces as built
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-014, DEC-017, DEC-019; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7, §8; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.24, §15; [M1 report](../M1_PROJECTS_ASSETS_REPORT.md). The number DEC-039 is used on the voice branch (`feat/req-09-khmer-tts`), so this entry starts at DEC-040.
+
+**Context.** M1 built the project and asset channels before the task service (DEV-048) and the event layer exist. Some IPC_SPEC shapes assume both.
+
+**Proposal.**
+- `assets:import` (IPC-20) and `assets:replace` (IPC-22) return their result directly, not `{ taskId }`, until DEV-048 builds the task service.
+- The renderer derives the save state from the store's revisions; there is no `project:saveState` event (IPC-80) and no `assets:availability` watcher (IPC-85). Availability is computed at open and after relink.
+- New channel IPC-19 `project:undoDelete` (D1). `project:delete` waits 10 s before the move to the trash, and pending deletes run at quit.
+- `project:open` (IPC-18) has no `lock` field: a held lock returns `E_CONFLICT`.
+- Save As gives the copy a new project ID. Undo and redo raise the revision, so undoing back to the saved state shows "Unsaved changes".
+- Schema version 1 leaves out `Asset.folder` and `tags`, `Character.voiceId`, `Scene.status` and `prompt`, `subtitles`, and the subtitle and effect layer kinds. Adding them back needs a schema version bump (PROJECT_SCHEMA §15).
+- Main accepts in a saved document only linked paths it chose itself or read from disk.
+
+**Alternatives considered.** *Build the task service first:* delays M1 by DEV-048. *Restore the omitted fields as optional now:* avoids a later bump but writes fields nothing reads yet.
+
+**Consequences.** IPC-20 and IPC-22 change shape when DEV-048 lands. History entries have no `mergeKey` yet; M2 needs one before timeline drags.
+
+**Validation required before acceptance.** DEV-048 replaces the synchronous results; the owner approves.
+
+---
+
+## DEC-041 · Unused copied media is removed when the project closes
+
+**Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-017, DEC-040; IPC_SPEC Q-02; PROJECT_SCHEMA §7.24.
+
+**Context.** The owner chose on 2026-12-12 that a removed asset's file is deleted at the next save (Q-02). The M1 architecture review found that undo history outlives a save (PROJECT_SCHEMA §7.24): delete an asset, save, then Undo would restore a record whose file is gone. Replace, Relink and Import followed by Undo had the same gap, and an import racing a save could lose its new file.
+
+**Proposal.** Main removes copied files under `assets/` that nothing uses when the project closes, when undo history ends. It keeps every file named by the saved `project.json` and by this folder's recovery snapshot, and deletes nothing when `project.json` cannot be read. Relinking a copied asset writes a new file instead of overwriting the old one. Folders under `assets/` that are symbolic links are never purged.
+
+**Alternatives considered.**
+- *At save, but keep files undo can reach:* the renderer would have to send main the asset IDs in its history.
+- *Only on an explicit "Remove unused media" action:* no surprise deletions, but files pile up.
+
+**Consequences.** Unused files stay on disk while the project is open. A crash leaves them until the next close.
+
+**Validation required before acceptance.** The owner confirms this timing for Q-02.
+
+---
+
 ---
 
 ## Change history
@@ -1396,3 +1439,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | DEC-032 context: the owner confirmed macOS is added, not swapped |
 | 2026-12-12 | Owner notes on DEC-001, DEC-017 and DEC-037 (DEV-035: pnpm, app-data recovery, `.msproj`) |
 | 2026-12-12 | M0 (Phase 9): dated note on DEC-037 (validation item 1 evidence) |
+| 2026-12-12 | M1: DEC-040 and DEC-041 added (PROPOSED); DEC-039 is used on the voice branch |

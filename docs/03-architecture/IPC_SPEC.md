@@ -235,6 +235,14 @@ The dialogs themselves only produce grants; the channel that uses a grant carrie
 - AI results arrive as a finished task with a `resultRef` (PS §7.22). The renderer fetches and applies them as one command; a plan is applied only after the user reviews it (AI-02), and only if its revision still matches (ARCHITECTURE §8.2).
 - `models:download` takes only a catalogue ID. The renderer cannot supply a URL. Downloads go through the model manager, never through Ollama's own pull (C-14, PQ-10).
 
+**M1 note (2026-12-12, DEC-040, PROPOSED).** The project and asset channels are built in `app/src/main/ipc/handlers.ts` with these differences from the tables above:
+- IPC-20 `assets:import` and IPC-22 `assets:replace` return their result (`{ assets, failures }` and `{ asset }`) instead of `{ taskId }` until the task service (DEV-048) exists.
+- New IPC-19 `project:undoDelete` `{ recentId }` → `null`, D1: `project:delete` (D3) moves the folder to the trash 10 s after the native confirmation, and Undo cancels it in that window.
+- IPC-18 `project:open` has no `lock` field; a lock held by a live process returns `E_CONFLICT`.
+- IPC-24 is not a channel: unused copied files are removed when the project closes (DEC-041, Q-02 timing).
+- IPC-80 and IPC-85 are not sent: the renderer derives the save state, and availability is computed at open and after relink.
+- IPC-86 `app:beforeQuit`: main waits for the answer as long as the page responds, and closes without saving only when the page stops answering.
+
 ## 8. Main → renderer
 
 ### 8.1 Events
@@ -373,3 +381,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-11 | Stage F: export-preset storage settled (§7.5, Q-05) |
 | 2026-12-11 | Stage H: the CSP reference points to SECURITY §3; Q-01 notes SR-06 and SR-15 |
 | 2026-12-11 | Stage J: DEC-019 now exists in the decision log |
+| 2026-12-12 | M1 note (DEC-040): IPC-18, IPC-19, IPC-20, IPC-22, IPC-24, IPC-80, IPC-85 and IPC-86 as built |

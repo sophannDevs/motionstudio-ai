@@ -4,7 +4,7 @@ Local-first desktop app for AI-assisted 2D animation, built from the approved v2
 
 ## Current stage
 
-Phase 9, M0 implemented in `app/` and approved by the owner with conditions on 2026-12-12 (`docs/M0_PRODUCTION_FOUNDATION_REPORT.md`). Experiment code under `experiments/` is not production code.
+Phase 9, M0 implemented in `app/` and approved by the owner with conditions on 2026-12-12 (`docs/M0_PRODUCTION_FOUNDATION_REPORT.md`). M1 (projects and assets) is implemented and waits for the owner's review (`docs/M1_PROJECTS_ASSETS_REPORT.md`). Experiment code under `experiments/` is not production code.
 - Done: design handoff, initialization (Phase 2), prototype assessment (Phase 3), AI development environment (Phase 4), complete project documentation (Phase 5; see `docs/DOCUMENTATION_READINESS_REPORT.md`), agent harness (Phase 6; see `docs/HARNESS_READINESS_REPORT.md`).
 - Phase 7 (technical proof of concept) is done; see `docs/POC_READINESS_REPORT.md`.
 - Phase 8 (architecture finalization) is done and merged; see `docs/ARCHITECTURE_READINESS_REPORT.md` (READY WITH CONDITIONS). The owner approved the baseline and settled DEV-035 on 2026-12-12. Decisions stay PROPOSED; the AI Director is Deferred; macOS joined Windows as an MVP platform.

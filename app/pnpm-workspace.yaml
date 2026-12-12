@@ -1,0 +1,6 @@
+# Standalone pnpm project for the production app (DEC-037). Not linked to experiments/.
+packages:
+  - "."
+onlyBuiltDependencies:
+  - electron
+  - esbuild

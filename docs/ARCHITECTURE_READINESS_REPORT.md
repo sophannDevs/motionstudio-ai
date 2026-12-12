@@ -319,7 +319,7 @@ The brief names documents such as COMPONENT_ARCHITECTURE and SECURITY_ARCHITECTU
 | `python3 scripts/harness/check_index.py` | `INDEX.md lists 86 documents, all exist and none is unlisted`; exit 0 |
 | `python3 design/tools/verify/verify_package.py --no-write` | 13 of 13 pass; exit 0; `git status` shows no change under `design/` |
 
-## 37. Proposed CLAUDE.md update (not applied)
+## 37. Proposed CLAUDE.md update (applied 2026-12-12, updated for the merge and DEV-035)
 
 Replace the "Current stage" bullets for Phase 7 and Next:
 - Phase 7 (technical proof of concept) is done; see `docs/POC_READINESS_REPORT.md`.
@@ -333,3 +333,4 @@ Replace the "Current stage" bullets for Phase 7 and Next:
 | 2026-12-12 | Created at the end of Phase 8 |
 | 2026-12-12 | Recorded the owner's approval of the baseline (condition 4); decisions stay PROPOSED |
 | 2026-12-12 | Condition 1 met: DEV-035 settled by the owner |
+| 2026-12-12 | §37: CLAUDE.md update applied, owner-approved |

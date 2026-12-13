@@ -2,26 +2,13 @@
 // project store records it as one undo step. IDs come from the caller, so the recipes stay pure.
 import type { Draft } from 'immer';
 import type { Asset, Layer, ProjectDocument } from '../schema';
-import { PROP_DEFAULTS, type LayerProp } from '../evaluator';
+import { PROP_DEFAULTS, clampProp, type LayerProp } from '../evaluator';
+
+export { PROP_LIMITS, clampProp } from '../evaluator';
 
 type Doc = Draft<ProjectDocument>;
 type Recipe = (d: Doc) => void;
 
-/** Ranges from PROJECT_SCHEMA §5; the inspector shows scale and opacity as %. */
-export const PROP_LIMITS: Record<Exclude<LayerProp, 'x' | 'y' | 'rotation'>, { min: number; max: number }> = {
-  scaleX: { min: 0.01, max: 10 },
-  scaleY: { min: 0.01, max: 10 },
-  opacity: { min: 0, max: 1 },
-  anchorX: { min: 0, max: 1 },
-  anchorY: { min: 0, max: 1 },
-  zoom: { min: 0.1, max: 10 },
-};
-
-export function clampProp(prop: LayerProp, value: number): number {
-  if (!Number.isFinite(value)) return PROP_DEFAULTS[prop];
-  const lim = (PROP_LIMITS as Partial<Record<LayerProp, { min: number; max: number }>>)[prop];
-  return lim ? Math.min(lim.max, Math.max(lim.min, value)) : value;
-}
 
 // ---------- tree helpers ----------
 
@@ -85,6 +72,8 @@ export interface AddImageLayer {
   asset: Asset;
   /** The span the layer is shown for: clips decide when a layer is drawn (owner decision, 2026-12-12). */
   span: { start: number; duration: number };
+  /** The selected layer: the new layer goes directly in front of it, never in front of the camera (DD-17). */
+  above?: string | null;
 }
 
 /** Backgrounds cover the canvas and go to the back; objects fit half the canvas and go to the front. */
@@ -109,7 +98,11 @@ export function addImageLayer(input: AddImageLayer): Recipe {
     d.entities.layers[input.id] = layer as Draft<Layer>;
     d.entities.clips[input.clipId] = { id: input.clipId, layerId: input.id, start: input.span.start, duration: input.span.duration };
     // Index 0 of the root is the camera (PROJECT_SCHEMA §7.14).
-    if (input.kind === 'background') d.order.visualRoot.push(input.id);
+    const anchor = input.above ? d.entities.layers[input.above] : undefined;
+    if (anchor && anchor.kind !== 'camera') {
+      const list = siblings(d, parentOf(d as ProjectDocument, anchor.id));
+      list.splice(list.indexOf(anchor.id), 0, input.id);
+    } else if (input.kind === 'background' && !anchor) d.order.visualRoot.push(input.id);
     else d.order.visualRoot.splice(Math.min(1, d.order.visualRoot.length), 0, input.id);
   };
 }
@@ -288,4 +281,20 @@ export const ungroup = (groupId: string): Recipe => (d) => {
   siblings(d, parentId).splice(index, 0, ...children);
   delete d.entities.layers[groupId];
   for (const [cid, c] of Object.entries(d.entities.clips)) if (c.layerId === groupId) delete d.entities.clips[cid];
+};
+
+/**
+ * Moves one layer to an index among its siblings (a track dragged in the timeline, REQ-03 AC2). The camera
+ * stays first in the root, and nothing moves in front of it (REQ-03 AC4).
+ */
+export const moveLayerTo = (id: string, index: number): Recipe => (d) => {
+  const l = d.entities.layers[id];
+  if (!l || l.kind === 'camera') return;
+  const parentId = parentOf(d as ProjectDocument, id);
+  const list = siblings(d, parentId);
+  const from = list.indexOf(id);
+  if (from < 0) return;
+  list.splice(from, 1);
+  const floor = parentId === null && d.entities.layers[list[0] ?? '']?.kind === 'camera' ? 1 : 0;
+  list.splice(Math.max(floor, Math.min(list.length, index)), 0, id);
 };

@@ -58,6 +58,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Approved as built for M1 (owner, 2026-12-13) | DEV-048 replaces the synchronous results |
 | [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Q-02 timing confirmed (owner, 2026-12-13) | none left; acceptance is the owner's call |
 | [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
+| [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -936,6 +937,9 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. TE-11 measures the real sound-to-picture offset on both tiers.
 2. TE-11 compares the offline mix with the live mix (AA-06).
 
+
+**Note (2026-12-13).** M3 has no audio, so the owner approved a system-timer clock behind a clock interface for M3 playback (M3 plan). The audio clock replaces it when audio arrives in M4; this entry is unchanged and stays PROPOSED.
+
 ---
 
 ## DEC-023 · One settings service in the main process
@@ -1458,6 +1462,39 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 ---
 
+## DEC-043 · M3 key, timeline and playback rules as built
+
+**Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** DEC-022, DEC-042; ANIMATION_ENGINE §4, §6; INTERACTION_SPEC §4; DD-08, DD-16, DD-17; [M3 report](../M3_TIMELINE_ANIMATION_REPORT.md).
+
+**Context.** M3 added keys, the camera, the timeline, the in/out range and playback (DEV-047, DEV-062 part, DEV-081, DEV-090). The specifications leave some rules open, and the architecture review of 2026-12-13 found cases where an edit could land on the wrong frame or a value could leave its range.
+
+**Proposal.**
+1. **Keyed edits.** An edit to a property that has keys writes a key; a property without keys keeps writing its `base` value (DEC-042). The key goes on the frame where the gesture or the typing began, not where the playhead is when it ends. A drag, a seek or a step stops playback first. A new key's ease is linear **[A]**. Removing a property's last key keeps the value it had there as the `base` value, so nothing jumps.
+2. **Limits hold during interpolation.** `propAt` clamps an interpolated value to the property's limits, and the camera's roll to ±15°, so a custom curve that overshoots cannot leave the range (ANIMATION_ENGINE §4).
+3. **Drags check the document they started from.** Previews apply to the gesture's base document (DEC-042), so key and clip drags check overlap and order against that document too.
+4. **Saved files sort every object's keys,** not only the entity maps (extends DEC-042 item 4), so an undo that puts a deleted property back gives the same bytes (TIME-05 AC1).
+5. **Clip rules.** A clip starts at or after 0, lasts at least one frame and ends by the project's end; clips on one track do not overlap. A refused drag keeps the last allowed position and shows the reason. Times always snap to frames; with snapping on, also to 0, the end, the playhead, scene edges, the range and other clips' edges within 6 screen px; Alt turns snapping off for one drag.
+6. **Range.** I sets the in point at the playhead, O sets the out point at the end of the playhead's frame. An inverted or out-of-project range is corrected (swapped or clamped), with a message saying what changed.
+7. **Playback clock.** The transport reads a `Clock` interface (`now()` in seconds). In M3 it is the system timer; the audio output clock replaces it in M4 (DEC-022 note). Each frame snaps the tick to a frame start, so what is shown is always evaluated from the document. Looping with a range plays the range; Alt+L and Alt+J double the speed in that direction up to 4× (DD-08).
+8. **Values no specification sets, marked [A] in the code:** a new key's ease (linear), the Stage view at 75 % zoom, safe areas at 93 % and 90 %, timeline zoom 10 to 600 px per second (80 at first), at most 2000 ruler labels.
+
+**Alternatives considered.**
+- *Key at the playhead when the edit ends:* simpler, but a value typed before a seek landed on the wrong frame (review finding).
+- *Clamp overshoot only when saving or exporting:* the canvas would show values that export cannot; rejected.
+- *Leave overshoot unclamped:* allowed by the custom-curve range, but it breaks CAM-01 AC1 and the scale and opacity limits; rejected pending the owner's view.
+- *Audio clock now:* no audio until M4; the interface keeps the change local.
+
+**Consequences.**
+- `Clock.now()` is too thin for the audio clock: M4 needs output latency and a start offset, so the interface will grow (architecture review).
+- Reverse and fast playback have no audio rule yet; M4 must decide (silence is the usual choice) before audio plays.
+- `PROP_LIMITS` and the camera roll limit moved into the evaluator; commands re-export them.
+
+**Validation required before acceptance.** M4: playback against the audio clock stays frame-accurate (TIME-03), and export matches preview with keys and the camera (ANIM-07 AC2, TE-14). The owner's review.
+
+**Note (2026-12-13).** The owner approved these rules as built for M3 ("Approve M3 and all six decisions as recommended"), including clamping overshooting curves and, for M4, no audio at fast or reverse speeds. The status stays PROPOSED until M4 gives the validation above.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1478,3 +1515,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-13 | Owner approval notes on DEC-040 and DEC-041; statuses unchanged |
 | 2026-12-13 | M2: DEC-042 added (PROPOSED) |
 | 2026-12-13 | Owner approval note on DEC-042; status unchanged |
+| 2026-12-13 | M3: note on DEC-022 (timer clock until audio in M4) |
+| 2026-12-13 | M3: DEC-043 added (PROPOSED) |
+| 2026-12-13 | DEC-043 item 8: list of [A] values matched to the code |
+| 2026-12-13 | Owner approval note on DEC-043; status unchanged |

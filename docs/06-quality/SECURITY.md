@@ -99,6 +99,12 @@ Evidence: [M1 report](../M1_PROJECTS_ASSETS_REPORT.md).
 - PixiJS's accessibility and event extensions are not loaded (`skipExtensionImports`); the editor owns input and focus.
 Evidence: [M2 report](../M2_SCENE_EDITOR_REPORT.md).
 
+**M3 note (2026-12-13).** The timeline, keys and playback add no IPC channel, file access, network request or dependency; the CSP is unchanged. A crafted project could make the timeline slow, so:
+- the ruler draws at most 2000 labels, however long the project (`app/src/renderer/features/editor/Timeline.tsx`, `MAX_LABELS`);
+- clips and keys are grouped once per document change, and playback re-renders only the playhead;
+- interpolated values are clamped to each property's limits, so no curve can produce a value outside them (DEC-043).
+Evidence: [M3 report](../M3_TIMELINE_ANIMATION_REPORT.md).
+
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
 ## 4. IPC
@@ -290,3 +296,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-12 | M0 (Phase 9): §3 notes: CSP as built (production and development) and the M0 controls |
 | 2026-12-12 | M1: §3 note on the CSP `img-src`, the request filter, WebRTC policy and media containment |
 | 2026-12-13 | M2: §3 note on PixiJS without `unsafe-eval`, origin-limited CORS on `ms-media:` and the text-size cap |
+| 2026-12-13 | M3: §3 note on the timeline's denial-of-service limits |

@@ -99,9 +99,9 @@ describe('editor (SCR-08, DD-15)', () => {
   it('Shift+L locks and unlocks the selection (DD-08)', async () => {
     await addDesk();
     const row = screen.getByRole('treeitem', { name: /desk/ });
-    fireEvent.keyDown(row, { key: 'L', shiftKey: true });
+    fireEvent.keyDown(row, { key: 'L', code: 'KeyL', shiftKey: true });
     expect(Object.values(doc().entities.layers).find((l) => l.kind === 'object')!.locked).toBe(true);
-    fireEvent.keyDown(row, { key: 'L', shiftKey: true });
+    fireEvent.keyDown(row, { key: 'L', code: 'KeyL', shiftKey: true });
     expect(Object.values(doc().entities.layers).find((l) => l.kind === 'object')!.locked).toBe(false);
   });
 

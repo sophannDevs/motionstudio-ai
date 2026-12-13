@@ -1,0 +1,151 @@
+{
+  "task": "DEV-090",
+  "requirements": [
+    "REQ-03",
+    "REQ-07",
+    "REQ-02"
+  ],
+  "date": "2026-12-13",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "a53b098",
+    "branch": "feat/req-07-timeline-animation",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 132 files, 1604 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 90 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm -C app typecheck",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors"
+    },
+    {
+      "cmd": "pnpm -C app lint:imports",
+      "exit_code": 0,
+      "summary": "import-rule: 85 files checked, 0 problems"
+    },
+    {
+      "cmd": "pnpm -C app test",
+      "exit_code": 0,
+      "summary": "Test Files  20 passed (20) Tests  350 passed (350)"
+    },
+    {
+      "cmd": "pnpm -C app build",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "pnpm -C app test:e2e",
+      "exit_code": 0,
+      "summary": "Test Files  6 passed (6) Tests  49 passed (49); no Electron process left running"
+    },
+    {
+      "cmd": "pnpm -C app audit --prod",
+      "exit_code": 0,
+      "summary": "No known vulnerabilities found"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "note": "App checks run at commit a53b098 (the docs commit changes no code). macOS only; Windows not run (B-05); Intel tier not run (B-06)."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer, system-architect, ui-ux-reviewer and qa-engineer agents, 2026-12-13",
+        "summary": "Architecture: the key drag checked the previewed document but applied to the gesture base (high), keyed edits on the wrong frame, seeks snapping back during playback, overshoot past limits, saved key order after undo and a misleading comment, all fixed in a53b098 with tests; the thin Clock for the M4 audio clock recorded in DEC-043 (PROPOSED). Security: risk MEDIUM, denial of service only; ruler label cap, memoized key groups, playhead in its own component, clip grouping without copies and guarded key drag (M3-1 to M3-4) fixed; no network, eval or file access added. UI: key diamonds keyboard-operable and 24 px, keyboard seeks announced, selected track aria-pressed and bold, grip title, eye and lock aria, empty-timeline hint fixed. QA: shuttle, camera delete, layers-panel hide and lock on the track, key diamond keyboard, typed-value frame and ruler cap tests added; PARTIAL and NOT COVERED criteria listed in docs/M3_TIMELINE_ANIMATION_REPORT.md section 8. Details: report section 7. The main session ran every command listed here."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

@@ -12,13 +12,14 @@ import {
   renameLayer,
   reorderLayers,
   setLocked,
-  setProps,
   setVisible,
   topLevel,
   ungroup,
+  writeProps,
   type Reorder,
 } from '../../../shared/commands';
-import { applyLinear, invert, layerFrames, sceneStarts, type EvalContext, type LayerProp } from '../../../shared/evaluator';
+import { applyLinear, invert, layerFrames, propAt, sceneStarts, type EvalContext, type LayerProp } from '../../../shared/evaluator';
+import { projectDuration } from '../../../shared/time';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { undoAction } from '../../state/projectActions';
@@ -29,10 +30,11 @@ const editor = () => useEditorStore.getState();
 
 export const newId = (prefix: string): string => `${prefix}-${crypto.randomUUID()}`;
 
-/** The scene being arranged: the chosen one, or the first. */
+/** The scene under the playhead (scenes follow each other on one timeline, DD-03). */
 export function currentScene(doc: ProjectDocument): { id: string; start: number; duration: number; title: string } | null {
   const scenes = sceneStarts(doc);
-  return scenes.find((s) => s.id === editor().sceneId) ?? scenes[0] ?? null;
+  const t = editor().playhead;
+  return scenes.find((s) => s.start <= t && t < s.start + s.duration) ?? scenes.at(-1) ?? null;
 }
 
 export function layerName(doc: ProjectDocument, id: string): string {
@@ -61,13 +63,15 @@ export function addAssetToScene(assetId: string, kind: 'background' | 'object'):
   const doc = project().doc;
   const asset = doc?.entities.assets[assetId];
   if (!doc || !asset || asset.kind !== 'image') return null;
-  // One clip over the whole project (M2_PLAN, conflict 5): with no timeline yet, a layer shows in every scene.
-  const duration = sceneStarts(doc).reduce((n, s) => n + s.duration, 0);
+  // One clip over the whole project (M2_PLAN, conflict 5); the timeline trims it. A new layer goes in front of
+  // the selected one (DD-17).
+  const duration = projectDuration(doc);
   if (duration <= 0) return null;
   const id = newId('layer');
+  const above = editor().selection.find((x) => doc.entities.layers[x]) ?? null;
   const ok = project().apply(
     `Add “${asset.name}” as ${kind === 'background' ? 'background' : 'object'}`,
-    addImageLayer({ id, clipId: newId('clip'), kind, asset, span: { start: 0, duration } }),
+    addImageLayer({ id, clipId: newId('clip'), kind, asset, span: { start: 0, duration }, above }),
   );
   if (!ok) return null;
   editor().select([id]);
@@ -164,11 +168,12 @@ export function renameLayerTo(id: string, name: string): boolean {
   return project().apply(`Rename “${layerName(doc, id)}” to “${n.slice(0, 120)}”`, renameLayer(id, n));
 }
 
-/** Inspector edits: one step per field change. */
-export function setLayerProps(id: string, props: Partial<Record<LayerProp, number>>, label: string): void {
+/** Inspector edits: one step per field change. A keyed property gets a key at the playhead (DEC-042). */
+/** Sets properties; a keyed property gets a key at the tick (by default the playhead). */
+export function setLayerProps(id: string, props: Partial<Record<LayerProp, number>>, label: string, tick = editor().playhead): void {
   const doc = project().doc;
   if (!doc || refuseLocked(doc, [id])) return;
-  project().apply(label, setProps({ [id]: props }));
+  project().apply(label, writeProps({ [id]: props }, tick, () => newId('key')));
 }
 
 /**
@@ -187,9 +192,9 @@ export function nudgeSelection(dx: number, dy: number, ctx: EvalContext, tick: n
     const l = s.doc.entities.layers[id]!;
     const inv = f ? invert(f.parentWorld) : null;
     const d = inv ? applyLinear(inv, dx, dy) : { x: dx, y: dy };
-    changes[id] = { x: round((l.base.x ?? 0) + d.x), y: round((l.base.y ?? 0) + d.y) };
+    changes[id] = { x: round(propAt(l, 'x', tick) + d.x), y: round(propAt(l, 'y', tick) + d.y) };
   }
-  project().apply(labelFor('Nudge', s.doc, ids), setProps(changes), { mergeKey: `nudge:${ids.join(',')}` });
+  project().apply(labelFor('Nudge', s.doc, ids), writeProps(changes, tick, () => newId('key')), { mergeKey: `nudge:${ids.join(',')}@${tick}` });
   const first = changes[ids[0]!]!;
   editor().announce(ids.length === 1 ? `X ${first.x}, Y ${first.y}` : `Moved ${ids.length} layers`);
 }

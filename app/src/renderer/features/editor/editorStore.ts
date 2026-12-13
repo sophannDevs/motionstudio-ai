@@ -1,37 +1,87 @@
-// Editor view state (not saved): the selection and the scene being arranged. Document edits go through
+// Editor view state (not saved): selection, playhead, transport and view options. Document edits go through
 // the project store; this store holds only what the editor shows.
 import { create } from 'zustand';
+import type { KeyRef } from '../../../shared/commands';
 
 export type RailTab = 'media' | 'backgrounds' | 'objects';
+export type CanvasMode = 'camera' | 'stage';
+
+/** Timeline zoom limits in screen pixels per second. 10, 600 and the initial 80 are assumptions [A]. */
+export const ZOOM = { min: 10, max: 600, initial: 80 } as const;
 
 interface EditorState {
   projectId: string | null;
   selection: string[];
-  sceneId: string | null;
+  /** Clips selected in the timeline. */
+  clips: string[];
+  /** Keys selected in the timeline. */
+  keys: KeyRef[];
   rail: RailTab;
   /** Shown on the canvas while a drag snaps: stage x or y values. */
   guides: { x: number[]; y: number[] };
-  /** Read by screen readers after canvas edits (polite live region). */
+  /** Read by screen readers after edits (polite live region). */
   message: string;
+  /** The playhead, in ticks; always on a frame start. */
+  playhead: number;
+  playing: boolean;
+  /** Playback speed and direction (shuttle): 1, 2, 4 forwards, −1, −2, −4 backwards. */
+  rate: number;
+  loop: boolean;
+  snap: boolean;
+  /** Camera view shows the exported framing; Stage view shows the whole stage with the camera frame (CAM-02). */
+  mode: CanvasMode;
+  safeAreas: boolean;
+  /** Timeline zoom in screen pixels per second. */
+  zoom: number;
   announce: (m: string) => void;
   reset: (projectId: string | null) => void;
   select: (ids: string[]) => void;
-  setScene: (id: string) => void;
+  selectClips: (ids: string[]) => void;
+  selectKeys: (keys: KeyRef[]) => void;
   setRail: (tab: RailTab) => void;
   setGuides: (g: { x: number[]; y: number[] }) => void;
+  setPlayhead: (tick: number) => void;
+  setPlaying: (playing: boolean, rate?: number) => void;
+  setLoop: (loop: boolean) => void;
+  setSnap: (snap: boolean) => void;
+  setMode: (mode: CanvasMode) => void;
+  setSafeAreas: (on: boolean) => void;
+  setZoom: (pxPerSecond: number) => void;
 }
+
+const initial = {
+  selection: [] as string[],
+  clips: [] as string[],
+  keys: [] as KeyRef[],
+  guides: { x: [] as number[], y: [] as number[] },
+  playhead: 0,
+  playing: false,
+  rate: 1,
+};
 
 export const useEditorStore = create<EditorState>()((set) => ({
   projectId: null,
-  selection: [],
-  sceneId: null,
+  ...initial,
   rail: 'media',
-  guides: { x: [], y: [] },
   message: '',
+  loop: false,
+  snap: true,
+  mode: 'camera',
+  safeAreas: false,
+  zoom: ZOOM.initial,
   announce: (message) => set({ message }),
-  reset: (projectId) => set({ projectId, selection: [], sceneId: null, guides: { x: [], y: [] } }),
-  select: (ids) => set({ selection: [...new Set(ids)] }),
-  setScene: (id) => set({ sceneId: id }),
+  reset: (projectId) => set({ projectId, ...initial }),
+  // Choosing layers clears the clip and key selection, so S and Delete act on what was chosen last.
+  select: (ids) => set({ selection: [...new Set(ids)], clips: [], keys: [] }),
+  selectClips: (ids) => set({ clips: [...new Set(ids)] }),
+  selectKeys: (keys) => set({ keys }),
   setRail: (rail) => set({ rail }),
   setGuides: (guides) => set({ guides }),
+  setPlayhead: (playhead) => set({ playhead: Math.max(0, Math.round(playhead)) }),
+  setPlaying: (playing, rate) => set((s) => ({ playing, rate: rate ?? (playing ? s.rate : 1) })),
+  setLoop: (loop) => set({ loop }),
+  setSnap: (snap) => set({ snap }),
+  setMode: (mode) => set({ mode }),
+  setSafeAreas: (safeAreas) => set({ safeAreas }),
+  setZoom: (zoom) => set({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) }),
 }));

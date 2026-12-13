@@ -12,6 +12,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActions';
 import { addKeyAtPlayhead, removeKeyAtPlayhead, setEaseFor } from './timelineActions';
 import { AudioInspector } from './AudioInspector';
+import { CharacterInspector } from './CharacterInspector';
 
 interface FieldDef {
   prop: LayerProp;
@@ -182,6 +183,7 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
           </div>
         </fieldset>
       ))}
+      {layer.kind === 'character' ? <CharacterInspector doc={doc} layer={layer} tick={tick} readOnly={locked} /> : null}
       <AnimationSection doc={doc} layer={layer} tick={tick} readOnly={locked} />
     </div>
   );
@@ -198,8 +200,9 @@ const EASES: { value: string; label: string }[] = [
 
 /** Keys at the playhead: their ease, which shapes the motion to the next key (ANIMATION_ENGINE §4). */
 function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument; layer: Layer; tick: number; readOnly: boolean }) {
+  // Swap keys are always hold keys, so they have no ease to choose.
   const keys: KeyRef[] = keysOf(doc, [layer.id])
-    .filter((k) => k.t === tick)
+    .filter((k) => k.t === tick && !k.prop.startsWith('swap.'))
     .map(({ layerId, prop, keyId }) => ({ layerId, prop, keyId }));
   const animated = Object.keys(layer.anim).length > 0;
   const eases = keys.map((r) => layer.anim[r.prop]!.keys.find((k) => k.id === r.keyId)!.ease);

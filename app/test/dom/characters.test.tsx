@@ -12,6 +12,7 @@ import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
 import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { NEW_PROJECT_DEFAULTS, newProjectDocument, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
+import { addPart, addSwapSet, updatePart } from '../../src/shared/commands';
 import { fakeApi } from './fakeApi';
 
 const NOW = '2026-12-13T10:00:00.000Z';
@@ -274,6 +275,56 @@ describe('readiness and add to scene (CHAR-06, CHAR-07)', () => {
     expect(store().past.at(-1)!.label).toBe('Add “alex” to Scene 1');
     store().undo();
     expect(Object.values(doc().entities.layers).filter((l) => l.kind === 'character')).toHaveLength(0);
+    valid();
+  });
+});
+
+describe('character layers in the editor (CHAR-02, CHAR-03, CHAR-07)', () => {
+  /** Alex: a body with an arm (limits −90..120) and a two-shape mouth, already in Scene 1. */
+  async function inEditor() {
+    load();
+    const router = open();
+    await create('Cut-out');
+    const id = cast()[0]!.id;
+    const body = doc().entities.characters[id]!.rig!.drawOrder[0]!;
+    store().apply('Arm', addPart(id, { id: 'arm', name: 'Arm', asset: doc().entities.assets.arm!, parentId: body }));
+    store().apply('Limits', updatePart(id, 'arm', { rotationLimits: { min: -90, max: 120 } }));
+    store().apply('Mouth', addSwapSet(id, { set: { id: 'mouth', slot: 'mouth', name: 'Mouth shapes' }, variants: [{ id: 'rest', name: 'Rest', assetId: 'mouthRest', mouthShape: 'rest' }, { id: 'ai', name: 'AI', assetId: 'mouthAI', mouthShape: 'AI' }], part: { id: 'mouthPart', name: 'Mouth', parentId: body } }, doc().entities.assets));
+    await act(async () => router.navigate('/editor'));
+    fireEvent.click(screen.getByRole('button', { name: 'Characters' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add alex to the scene' })));
+    const layer = Object.values(doc().entities.layers).find((l) => l.kind === 'character')!;
+    expect(useEditorStore.getState().selection).toEqual([layer.id]);
+    return { id, layer: layer.id };
+  }
+
+  it('edits a part at the playhead as keys, clamping rotation to its limits with a message (AC3)', async () => {
+    const { layer } = await inEditor();
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    fireEvent.change(within(inspector).getByRole('combobox', { name: 'Part' }), { target: { value: 'arm' } });
+    expect(useEditorStore.getState().part).toBe('arm');
+    const rot = within(inspector).getByLabelText('Part rotation') as HTMLInputElement;
+    fireEvent.change(rot, { target: { value: '200' } });
+    fireEvent.blur(rot);
+    expect(doc().entities.layers[layer]!.anim['part.arm.rotation']!.keys).toMatchObject([{ t: 0, value: 120 }]);
+    expect(within(inspector).getByText('“Arm” turns only from -90° to 120°.')).toBeTruthy();
+    expect(rot.value).toBe('120');
+    // The key button removes it again; the part returns to rest.
+    fireEvent.click(within(inspector).getByRole('button', { name: 'Remove part rotation keyframe at the playhead' }));
+    expect(doc().entities.layers[layer]!.anim['part.arm.rotation']).toBeUndefined();
+    valid();
+  });
+
+  it('sets the mouth at the playhead as a hold key, shown on a labelled timeline row (CHAR-03 AC1)', async () => {
+    const { layer } = await inEditor();
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    fireEvent.change(within(inspector).getByRole('combobox', { name: /Mouth · Mouth shapes/ }), { target: { value: 'ai' } });
+    expect(doc().entities.layers[layer]!.anim['swap.mouth']!.keys).toMatchObject([{ t: 0, value: 'ai', ease: 'hold' }]);
+    const row = document.querySelector('[data-subtrack="swap.mouth"]')!;
+    expect(row.textContent).toContain('Mouth shapes');
+    expect(within(row as HTMLElement).getByRole('button', { name: /Mouth shapes keyframe of “alex” at 00:00:00:00: AI/ })).toBeTruthy();
+    // The ease menu ignores swap keys: with only a swap key here, there is nothing to ease.
+    expect(within(inspector).queryByRole('combobox', { name: /Ease/ })).toBeNull();
     valid();
   });
 });

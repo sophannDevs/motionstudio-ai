@@ -1,5 +1,5 @@
-// The editor's left rail and asset panel (SCR-08, DD-15): Media, Backgrounds and Objects. M2 shows the
-// project's images in each; adding one creates a background or object layer in the current scene.
+// The editor's left rail and asset panel (SCR-08, DD-15): Media, Characters, Backgrounds, Objects and Audio.
+// Images add a background or object layer in the current scene; characters add a character layer (CHAR-07).
 import { useMemo, useState } from 'react';
 import type { Asset, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
@@ -12,15 +12,19 @@ import { useProjectStore } from '../../state/projectStore';
 import { importImages } from '../../state/projectActions';
 import { useEditorStore, type RailTab } from './editorStore';
 import { addAssetToScene } from './editorActions';
+import { useNavigate } from 'react-router';
+import { characterReadiness, readinessLabel } from '../../../shared/character';
+import { addCharacterToScene } from '../characters/characterActions';
 
 const TABS: { id: RailTab; label: string; icon: IconName }[] = [
   { id: 'media', label: 'Media', icon: 'media' },
+  { id: 'characters', label: 'Characters', icon: 'characters' },
   { id: 'backgrounds', label: 'BGs', icon: 'background' },
   { id: 'objects', label: 'Objects', icon: 'object' },
   { id: 'audio', label: 'Audio', icon: 'audio' },
 ];
 
-const TITLES: Record<RailTab, string> = { media: 'Media', backgrounds: 'Backgrounds', objects: 'Objects', audio: 'Audio' };
+const TITLES: Record<RailTab, string> = { media: 'Media', characters: 'Characters', backgrounds: 'Backgrounds', objects: 'Objects', audio: 'Audio' };
 
 export function Rail() {
   const rail = useEditorStore((s) => s.rail);
@@ -46,8 +50,59 @@ export function Rail() {
   );
 }
 
+/** The cast, each with "Add to scene" (the scene at the playhead) and its readiness (CHAR-06, CHAR-07). */
+function CharacterPanel({ doc, session }: { doc: ProjectDocument; session: string }) {
+  const navigate = useNavigate();
+  const cast = Object.values(doc.entities.characters)
+    .filter((c) => c.kind !== 'voiceOnly')
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <section aria-labelledby="assets-title" className="flex max-h-[45%] min-h-160 shrink-0 flex-col border-b border-line-subtle">
+      <div className="flex h-36 shrink-0 items-center gap-6 px-12">
+        <h2 id="assets-title" className="flex-1 text-body font-semibold text-fg">
+          Characters
+        </h2>
+        <Button size="sm" icon="characters" onClick={() => navigate('/characters')}>
+          Character Studio
+        </Button>
+      </div>
+      <p className="px-12 pb-6 text-label text-fg-3">Added to the scene at the playhead, at the centre.</p>
+      {cast.length === 0 ? (
+        <p className="px-12 py-8 text-label text-fg-3">No characters yet. Create one in Character Studio from an imported image.</p>
+      ) : (
+        <ul aria-label="Characters" className="flex min-h-0 flex-col gap-6 overflow-y-auto px-12 pb-10">
+          {cast.map((c) => {
+            const r = characterReadiness(doc, c);
+            return (
+              <li key={c.id} className="flex items-center gap-8 rounded-lg border border-line-subtle bg-card p-6">
+                <span className="checker flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-md">
+                  {c.imageAssetId ? <img src={`ms-media://${session}/asset/${encodeURIComponent(c.imageAssetId)}`} alt="" className="h-full w-full object-contain" /> : null}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-label font-semibold text-fg">{c.name}</span>
+                  <span className={cx('block text-[11px]', r.ready ? 'text-success-text' : 'text-fg-3')}>
+                    {c.kind === 'cutout' ? 'Cut-out' : 'Static'} · {readinessLabel(r)}
+                  </span>
+                </span>
+                <Button size="sm" icon="plus" aria-label={`Add ${c.name} to the scene`} onClick={() => addCharacterToScene(c.id)} {...(r.ready ? {} : { disabledReason: r.blockers.join(' ') })}>
+                  Add
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: string }) {
   const rail = useEditorStore((s) => s.rail);
+  if (rail === 'characters') return <CharacterPanel doc={doc} session={session} />;
+  return <ImagePanel doc={doc} session={session} rail={rail} />;
+}
+
+function ImagePanel({ doc, session, rail }: { doc: ProjectDocument; session: string; rail: RailTab }) {
   const availability = useProjectStore((s) => s.availability);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);

@@ -102,4 +102,40 @@ describe('Character Studio (DEV-100)', () => {
     await page.getByRole('region', { name: 'Timeline' }).getByText('Alex').first().waitFor();
     await shot('m6-editor-character');
   });
+
+  it('turns a part on the canvas about its pivot, clamped to its limits with a message, as one undo step (CHAR-02 AC3)', async () => {
+    const { page } = L!;
+    const inspector = page.getByRole('complementary', { name: 'Inspector' });
+    // A click on the selected character picks the part under the pointer.
+    const overlay = page.getByTestId('stage-overlay');
+    const box = (await overlay.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect.poll(() => inspector.getByRole('combobox', { name: 'Part' }).inputValue()).not.toBe('');
+    await inspector.getByRole('combobox', { name: 'Part' }).selectOption({ label: 'arm' });
+    const handle = page.locator('[data-handle="part-rotate"]');
+    const pivotEl = page.locator('[data-part-overlay] circle').nth(0);
+    const h = (await handle.boundingBox())!;
+    const pv = (await pivotEl.boundingBox())!;
+    const c = { x: pv.x + pv.width / 2, y: pv.y + pv.height / 2 };
+    const r = Math.hypot(h.x + h.width / 2 - c.x, h.y + h.height / 2 - c.y);
+    const a0 = Math.atan2(h.y + h.height / 2 - c.y, h.x + h.width / 2 - c.x);
+    const before = await page.evaluate(() => document.querySelectorAll('[data-subtrack]').length);
+    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+    await page.mouse.down();
+    // Clockwise on screen is a positive rotation; go to +170° in steps, past the 120° limit.
+    for (const deg of [30, 60, 90, 120, 150, 170]) {
+      const a = a0 + (deg * Math.PI) / 180;
+      await page.mouse.move(c.x + r * Math.cos(a), c.y + r * Math.sin(a));
+    }
+    await page.mouse.up();
+    await page.getByText('Rotation limited').waitFor();
+    await page.getByText('“arm” turns only from -90° to 120°.').first().waitFor();
+    expect(await inspector.getByLabel('Part rotation', { exact: true }).inputValue()).toBe('120');
+    await page.locator('[data-subtrack^="part."]').first().waitFor();
+    expect(await page.evaluate(() => document.querySelectorAll('[data-subtrack]').length)).toBe(before + 1);
+    await shot('m6-editor-part');
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+    await expect.poll(() => inspector.getByLabel('Part rotation', { exact: true }).inputValue()).toBe('0');
+    expect(await page.evaluate(() => document.querySelectorAll('[data-subtrack]').length)).toBe(before);
+  });
 });

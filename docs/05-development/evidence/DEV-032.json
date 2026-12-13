@@ -126,7 +126,7 @@
         11,
         12
       ],
-      "note": "App checks run on the code at 5a873bb, with node instead of pnpm (CLAUDE.md). The DEV-032 tests are app/test/unit/rig.test.ts and app/e2e/characters.e2e.test.ts (3 tests; they use the development FFmpeg, DEC-044, and are skipped without it). Preview is compared with the export by part identity, the export by value within +-40 per channel (approved tolerance). macOS only; Windows (B-05) and the minimum tier (B-06) not run."
+      "note": "App checks run on the code at 2bb3015, with node instead of pnpm (CLAUDE.md). The DEV-032 tests are app/test/unit/rig.test.ts and app/e2e/characters.e2e.test.ts (3 tests; they use the development FFmpeg, DEC-044, and are skipped without it). Preview is compared with the export by part identity, the export by value within +-40 per channel (approved tolerance). macOS only; Windows (B-05) and the minimum tier (B-06) not run."
     },
     "G2": {
       "status": "PASS",

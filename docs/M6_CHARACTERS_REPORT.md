@@ -21,7 +21,7 @@ M6 adds characters.
   - on the canvas, a click selects a part and a drag turns it about its pivot, clamped to its limits with a message, as one undo step;
   - the timeline shows part and swap rows under a selected character, with swap keys labelled by image name.
 - **Results** (macOS, 2026-12-13): the type check (four projects), the import rules (123 files), 448 unit and component tests in 30 files and 68 end-to-end tests in 10 files pass. The design baseline check passes (§6).
-- **Reviews:** the security, architecture, UI and QA agents reviewed the branch. Their findings are fixed in `5a873bb`, except those in §8 and §10.
+- **Reviews:** the security, architecture, UI and QA agents reviewed the branch. Their findings are fixed in `5a873bb` and `2bb3015`, except those in §8 and §10.
 
 ## 2. Scope delivered
 
@@ -38,7 +38,7 @@ Criteria from FEATURES §8 (`docs/01-product/FEATURES.md:181-187`). Paths are un
 | CHAR-02 | AC4 re-parenting undoable | PASS | `characters.test.ts` (and cycles refused), `characters.test.tsx` |
 | CHAR-03 | AC1 hold key swaps at exactly its frame | PASS | `rig.test.ts` (mouth), `characters.test.ts` (expression set), `characters.test.tsx` (mouth at the playhead, timeline row) |
 | CHAR-03 | AC2 preview and export show the same set at the same frame | PARTIAL | Mouth swap: `characters.e2e` compares the export and Preview at frames 9, 10 and 20. Expression sets: the same evaluator function, shown by the editor and export display lists in `characters.test.ts`, but no e2e exports an expression swap. Preview is compared by part identity, not by value (colour management) |
-| CHAR-04 | AC1 pose set swaps by key, frame-accurately | PASS (unit level) | `characters.test.ts` ("a pose set swaps the whole image at exactly its key frame, and export lists every pose"); no e2e |
+| CHAR-04 | AC1 pose set swaps by key, frame-accurately | PARTIAL | `characters.test.ts` ("a pose set swaps the whole image at exactly its key frame, and export lists every pose"). ACCEPTANCE_CRITERIA asks for Unit and E2E; there is no e2e |
 | CHAR-06 | AC1 blockers for static and cut-out, no rig step | PASS | `characters.test.ts` (readiness); `characters.test.tsx` |
 | CHAR-06 | AC2 "Add to scene" explains any blocker | PASS | `characters.test.tsx` (a cut-out with no parts: the checklist and the toast explain) |
 | CHAR-07 | AC1 one layer at the playhead's scene, canvas and timeline, one undo step | PASS | `characters.test.ts`, `characters.test.tsx` (Scene 2 under the playhead), `characterStudio.e2e` (layer on the timeline; part colours counted at the canvas centre) |
@@ -53,7 +53,8 @@ Criteria from FEATURES §8 (`docs/01-product/FEATURES.md:181-187`). Paths are un
 | `deb1351` | The reduced Character Studio |
 | `b40b2e3` | Character parts and swaps in the editor |
 | `5a873bb` | Review fixes |
-| (this commit) | Documents and records |
+| `334299d` | Documents and records |
+| `2bb3015` | Inherited part names refused in key paths (M6-S1, completed) |
 
 ## 4. Deviations and values chosen
 
@@ -76,16 +77,17 @@ Values chosen in M6 that no specification sets, marked [A] in the code:
 Details in [SECURITY.md](06-quality/SECURITY.md) §3, M6 note.
 - **No new IPC, file access, network request or dependency:** `git diff --stat c940fb6..HEAD -- app/src/main app/src/preload app/src/shared/ipc app/package.json app/pnpm-lock.yaml` is empty. Images come only from Library assets, through the existing import path.
 - **Crafted projects** (security review M6-S1 to M6-S3):
-  - an ID may not name an `Object.prototype` member such as `toString`, as a value or a key (`isId`, `app/src/shared/schema/project.ts`);
+  - an ID may not name an `Object.prototype` member such as `toString`, as a value or a key (`isId`, `app/src/shared/schema/project.ts`), and key paths such as `part.<id>.x` name only a rig's own parts and swap sets (`Object.hasOwn`);
   - a rig over the limits is refused without running the per-part checks, which are quadratic;
   - swap sets hold at most 64 images, and numbers are bounded to ±1e9, so matrix products stay finite;
-  - cycles in the part tree are refused on open and cannot loop the evaluator.
+  - cycles in the part tree are refused on open and cannot loop the evaluator;
+  - these rules make schema version 1 stricter for every project, with no version change ([PROJECT_SCHEMA](03-architecture/PROJECT_SCHEMA.md) §9 note).
 - **Media URL:** the session is URL-encoded in the Character Studio image URL (M6-S4).
 - **Dependencies:** none added (`app/package.json` and the lock file are unchanged since `c940fb6`). `pnpm audit` was not run, because AI sessions do not run pnpm.
 
 ## 6. Test evidence
 
-Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on the code at `5a873bb`. Evidence files: `docs/05-development/evidence/DEV-032.json` and `DEV-100.json`.
+Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on the code at `2bb3015`. Evidence files: `docs/05-development/evidence/DEV-032.json` and `DEV-100.json`.
 
 | Check | Result |
 |---|---|
@@ -102,7 +104,7 @@ Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on t
 
 | Reviewer | Finding | Done |
 |---|---|---|
-| Security | M6-S1 (MEDIUM): `toString` and similar IDs passed the checks and crashed evaluation | Fixed: `isId` refuses them; test |
+| Security | M6-S1 (MEDIUM): `toString` and similar IDs passed the checks and crashed evaluation | Fixed: `isId` refuses them, and key paths use `Object.hasOwn` (`5a873bb`, completed in `2bb3015`); tests |
 | Security | M6-S2 (MEDIUM): quadratic open check on a huge rig; no limit on swap images | Fixed: oversized rigs skip the per-part checks; 64 images per set; test (20,000 parts refused in under 2 s) |
 | Security | M6-S3 (LOW): unbounded numbers; M6-S4 (LOW): session not encoded | Fixed |
 | Architecture | Removing a swap set deleted the part that showed it | Fixed: the part stays, showing the set's default image |
@@ -116,7 +118,7 @@ Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on t
 ## 8. Known limitations
 
 - **CHAR-03 AC2:** only mouth swaps are compared in an exported file; expression swaps share the code path but are not exported in a test.
-- **CHAR-04 AC1:** tested at unit level only.
+- **CHAR-04 AC1 is PARTIAL:** tested at unit level only; no e2e.
 - **The pivot warning** ("Every pivot is still at 0, 0") rarely fires, because new pivots start at the image centre.
 - **The `editor` and `characters` feature folders import each other.** There is no module cycle, but the boundary is loose.
 - **Not run:** Windows (B-05) and the minimum tier (B-06).
@@ -145,3 +147,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | Date | Change |
 |---|---|
 | 2026-12-13 | Created at the end of M6 |
+| 2026-12-13 | M6-S1 completed in `2bb3015`; CHAR-04 AC1 marked PARTIAL; checks re-run |

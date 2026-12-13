@@ -127,13 +127,13 @@
         11,
         12
       ],
-      "note": "App checks run on the code at 5a873bb, with node instead of pnpm (CLAUDE.md). The DEV-100 tests are app/test/unit/characters.test.ts, app/test/dom/characters.test.tsx and app/e2e/characterStudio.e2e.test.ts (4 tests). CHAR-03 AC2 is PARTIAL (expression swaps are not exported in a test); CHAR-04 AC1 is tested at unit level only. macOS only; Windows (B-05) and the minimum tier (B-06) not run. No dependency changed since c940fb6; pnpm audit not run."
+      "note": "App checks run on the code at 2bb3015, with node instead of pnpm (CLAUDE.md). The DEV-100 tests are app/test/unit/characters.test.ts, app/test/dom/characters.test.tsx and app/e2e/characterStudio.e2e.test.ts (4 tests). PARTIAL: CHAR-03 AC2 (expression swaps are not exported in a test) and CHAR-04 AC1 (unit test only, no e2e). macOS only; Windows (B-05) and the minimum tier (B-06) not run. No dependency changed since c940fb6; pnpm audit not run."
     },
     "G2": {
       "status": "PASS",
       "review": {
         "by": "security-reviewer, system-architect, ui-ux-reviewer and qa-engineer agents, 2026-12-13",
-        "summary": "Security: risk MEDIUM; M6-S1 (prototype-named IDs) and M6-S2 (quadratic open check, no limit on swap images) fixed in 5a873bb, with M6-S3 (bounded numbers) and M6-S4 (encoded session); no new IPC, file access, network or dependency. Architecture: no defects; removeSwapSet now keeps the part, clamping by the key button and by narrowed limits now shows a message, rig bounds cached, duplicate copies named fields; re-parenting without compensation recorded as DEC-045 (PROPOSED) for the owner; the editor and characters folders import each other (open). UI: field spacing, checklist grid, truncation, blocked border, token colours, list roles, button names, empty states and labels fixed. QA: no defects; tests added for the editor cast panel, pose and expression swaps, Scene 2 and canvas pixels; CHAR-03 AC2 for expressions stays PARTIAL. Details: M6 report sections 7 and 8. The main session ran every command listed here."
+        "summary": "Security: risk MEDIUM; M6-S1 (prototype-named IDs; completed for key paths in 2bb3015) and M6-S2 (quadratic open check, no limit on swap images) fixed in 5a873bb, with M6-S3 (bounded numbers) and M6-S4 (encoded session); no new IPC, file access, network or dependency. Architecture: no defects; removeSwapSet now keeps the part, clamping by the key button and by narrowed limits now shows a message, rig bounds cached, duplicate copies named fields; re-parenting without compensation recorded as DEC-045 (PROPOSED) for the owner; the editor and characters folders import each other (open). UI: field spacing, checklist grid, truncation, blocked border, token colours, list roles, button names, empty states and labels fixed. QA: no defects; tests added for the editor cast panel, pose and expression swaps, Scene 2 and canvas pixels; CHAR-03 AC2 for expressions stays PARTIAL. Details: M6 report sections 7 and 8. The main session ran every command listed here."
       }
     },
     "G7": {

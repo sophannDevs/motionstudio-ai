@@ -124,7 +124,7 @@ Evidence: [M3 report](../M3_TIMELINE_ANIMATION_REPORT.md).
 Evidence: [M4 report](../M4_AUDIO_EXPORT_REPORT.md).
 
 **M6 note (2026-12-13).** Characters add no IPC channel, file access, network request or dependency; part images come only from Library assets. A crafted `project.json` could crash or freeze the app through a rig, so the open check (`app/src/shared/schema/`):
-- refuses IDs that name an `Object.prototype` member such as `toString`, as values and as keys (`isId`);
+- refuses IDs that name an `Object.prototype` member such as `toString`, as values and as keys (`isId`), and key paths that name anything but a rig's own parts and swap sets (`Object.hasOwn`);
 - refuses rigs over 64 parts or 64 swap sets without running the quadratic per-part checks, and swap sets over 64 images;
 - bounds every number to ±1e9, so rig matrices stay finite;
 - refuses cycles in the part tree; the evaluator also follows each parent chain at most once.

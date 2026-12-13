@@ -50,6 +50,7 @@ M4 adds sound and the first real output: an MP4 file.
 | `6511bd6` | Preview screen |
 | `ff68fb2` | Failure and Retry e2e |
 | `a140689` | Review fixes |
+| `91d3432` | Documents, and the FFmpeg version in the log |
 
 ## 4. Deviations from the specifications
 
@@ -101,7 +102,7 @@ Details in [SECURITY.md](06-quality/SECURITY.md) §3, M4 note.
 
 ## 6. Test evidence
 
-Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on the code at `a140689`:
+Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on the code at `91d3432` (the docs commit, which also logs the FFmpeg version). Evidence files: `docs/05-development/evidence/DEV-048.json`, `DEV-049.json`, `DEV-071.json`, `DEV-091.json` and `DEV-110.json`:
 
 | Check | Result |
 |---|---|

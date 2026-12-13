@@ -174,6 +174,8 @@ This builds on DEC-006.
 
 ## 9. Cost and resource management
 
+**App commands.** AI sessions run the app checks with `node` directly, one command at a time, not through `pnpm`, because the project asks the owner before any `pnpm` command. The list is in `CLAUDE.md` under "Testing and evidence". Keep it in step with the scripts in `app/package.json`.
+
 **Claude Code usage**, the development cost: the owner's Claude subscription or API usage, spent while building the app.
 - **Delegate only when it pays.** An agent costs a fresh context. Use one for broad reading (its context stays separate) or a distinct responsibility, not for lookups the orchestrator can do in a few calls.
 - **Pick the model by need.** The session default is `opusplan` at medium effort: Opus in plan mode for architecture, security and design decisions; Sonnet for implementation, analysis, research, review and QA. Switch to `/model opus` only when Sonnet fails twice on the same clear prompt.
@@ -204,3 +206,4 @@ This builds on DEC-006.
 | 2026-12-11 | §9: default session model changed from Sonnet to `opusplan` |
 | 2026-12-11 | `team-review` briefs now set a 400-word report limit |
 | 2026-12-12 | Phase 6: four skills added (§6.1); §6.2 and §6.4 updated for the harness (DEC-031) |
+| 2026-12-13 | §9: AI sessions run app checks with `node`, not `pnpm`; command list added to `CLAUDE.md` (owner approved) |

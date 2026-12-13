@@ -29,8 +29,8 @@ export function Rail() {
           aria-pressed={rail === t.id}
           onClick={() => setRail(t.id)}
           className={cx(
-            'flex h-48 w-52 flex-col items-center justify-center gap-2 rounded-lg text-[11px]',
-            rail === t.id ? 'bg-selected text-fg' : 'text-fg-3 hover:bg-raised hover:text-fg',
+            'flex h-48 w-52 flex-col items-center justify-center gap-2 rounded-lg border-l-2 text-[11px]',
+            rail === t.id ? 'border-accent bg-selected text-fg' : 'border-transparent text-fg-3 hover:bg-raised hover:text-fg',
           )}
         >
           <Icon name={t.icon} size={17} />
@@ -83,7 +83,7 @@ export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: st
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${TITLES[rail].toLowerCase()}`}
           aria-label={`Search ${TITLES[rail].toLowerCase()}`}
-          className="h-26 w-full rounded-md border border-line bg-panel px-8 text-label text-fg outline-none placeholder:text-fg-muted focus:border-accent"
+          className="h-26 w-full rounded-md border border-line bg-panel px-8 text-label text-fg placeholder:text-fg-muted focus:border-accent"
         />
       </div>
       <p className="px-12 pb-6 text-label text-fg-3">

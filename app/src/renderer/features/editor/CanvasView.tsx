@@ -6,7 +6,7 @@ import type { ProjectDocument } from '../../../shared/schema';
 import { apply, applyLinear, corners, evaluate, invert, layerFrames, type DisplayList, type EvalContext, type LayerFrame, type LayerProp, type Matrix2x3 } from '../../../shared/evaluator';
 import { setProps, subtree, topLevel } from '../../../shared/commands';
 import { useProjectStore } from '../../state/projectStore';
-import { ErrorState, Spinner } from '../../ui';
+import { Button, ErrorState, Spinner } from '../../ui';
 import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
 import { useEditorStore } from './editorStore';
 import { labelFor, refuseLocked, round } from './editorActions';
@@ -69,7 +69,8 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
   const stage = useRef<StageRenderer | null>(null);
   const lastList = useRef<DisplayList | null>(null);
   const drag = useRef<Drag | null>(null);
-  const [status, setStatus] = useState<'starting' | 'ready' | 'failed'>('starting');
+  const [status, setStatus] = useState<'starting' | 'ready' | 'lost' | 'failed'>('starting');
+  const [attempt, setAttempt] = useState(0);
   const selection = useEditorStore((s) => s.selection);
   const guides = useEditorStore((s) => s.guides);
   const { w: availW, h: availH } = useSize(wrap);
@@ -92,6 +93,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     let r: StageRenderer | null = null;
     let offTexture: (() => void) | undefined;
     let offLost: (() => void) | undefined;
+    let offRestored: (() => void) | undefined;
     void stageFactory()((assetId) => `ms-media://${session}/asset/${encodeURIComponent(assetId)}`)
       .then(async (renderer) => {
         r = renderer;
@@ -99,7 +101,8 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         if (!live) return renderer.dispose();
         stage.current = renderer;
         offTexture = renderer.onTexture(() => lastList.current && renderer.render(lastList.current));
-        offLost = renderer.onContextLost(() => setStatus('starting'));
+        offLost = renderer.onContextLost(() => live && setStatus('lost'));
+        offRestored = renderer.onContextRestored(() => live && setStatus('ready'));
         setStatus('ready');
         if (lastList.current) renderer.render(lastList.current);
       })
@@ -108,12 +111,13 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
       live = false;
       offTexture?.();
       offLost?.();
+      offRestored?.();
       stage.current = null;
       r?.dispose();
     };
     // Quality changes resize the renderer below instead of recreating it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, W, H]);
+  }, [session, W, H, attempt]);
 
   useEffect(() => {
     stage.current?.resize({ width: W, height: H, quality });
@@ -270,7 +274,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     const d = drag.current;
     drag.current = null;
     useEditorStore.getState().setGuides({ x: [], y: [] });
-    if (d?.started) project().commit();
+    if (d?.started && project().commit()) useEditorStore.getState().announce(project().past.at(-1)?.label ?? '');
   }
 
   // Esc during a drag puts everything back.
@@ -382,9 +386,12 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
           <div className="absolute inset-0 flex items-center justify-center bg-app/80">
             {status === 'starting' ? (
               <Spinner label="Starting the canvas" />
+            ) : status === 'lost' ? (
+              <Spinner label="The graphics were reset. Redrawing the canvas…" />
             ) : (
-              <div className="w-360">
+              <div className="flex w-360 flex-col items-center gap-12">
                 <ErrorState title="The canvas could not start">This computer’s graphics (WebGL) are not available, so layers cannot be drawn. Layers and the inspector still work.</ErrorState>
+                <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
               </div>
             )}
           </div>

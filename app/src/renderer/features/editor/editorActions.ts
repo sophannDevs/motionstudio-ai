@@ -61,12 +61,13 @@ export function addAssetToScene(assetId: string, kind: 'background' | 'object'):
   const doc = project().doc;
   const asset = doc?.entities.assets[assetId];
   if (!doc || !asset || asset.kind !== 'image') return null;
-  const scene = currentScene(doc);
-  if (!scene) return null;
+  // One clip over the whole project (M2_PLAN, conflict 5): with no timeline yet, a layer shows in every scene.
+  const duration = sceneStarts(doc).reduce((n, s) => n + s.duration, 0);
+  if (duration <= 0) return null;
   const id = newId('layer');
   const ok = project().apply(
     `Add “${asset.name}” as ${kind === 'background' ? 'background' : 'object'}`,
-    addImageLayer({ id, clipId: newId('clip'), kind, asset, span: { start: scene.start, duration: scene.duration } }),
+    addImageLayer({ id, clipId: newId('clip'), kind, asset, span: { start: 0, duration } }),
   );
   if (!ok) return null;
   editor().select([id]);
@@ -189,6 +190,8 @@ export function nudgeSelection(dx: number, dy: number, ctx: EvalContext, tick: n
     changes[id] = { x: round((l.base.x ?? 0) + d.x), y: round((l.base.y ?? 0) + d.y) };
   }
   project().apply(labelFor('Nudge', s.doc, ids), setProps(changes), { mergeKey: `nudge:${ids.join(',')}` });
+  const first = changes[ids[0]!]!;
+  editor().announce(ids.length === 1 ? `X ${first.x}, Y ${first.y}` : `Moved ${ids.length} layers`);
 }
 
 export const round = (v: number, places = 2): number => {

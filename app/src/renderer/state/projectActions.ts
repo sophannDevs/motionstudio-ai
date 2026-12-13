@@ -129,6 +129,7 @@ export async function saveProject(): Promise<boolean> {
 }
 
 export async function saveProjectAs(name: string): Promise<Result<OpenedProject> | null> {
+  store().commit(); // a drag in progress is part of what is saved
   const { projectId, doc, revision } = store();
   if (!projectId || !doc) return null;
   const g = await call((a) => a.dialogs.chooseFolder({ purpose: 'project' }));

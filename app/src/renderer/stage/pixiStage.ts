@@ -9,6 +9,9 @@ import type { ImageUrl, StageOptions, StageRenderer } from './StageRenderer';
 
 type Entry = { state: 'loading' } | { state: 'ok'; texture: Texture } | { state: 'failed' };
 
+const MAX_TEXT_PX = 8192;
+const MAX_TEXT_AREA = 4096 * 4096;
+
 const toMatrix = (m: readonly number[]) => new Matrix(m[0], m[1], m[2], m[3], m[4], m[5]);
 
 export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
@@ -19,6 +22,7 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
   const nodes = new Map<string, Container>();
   const textureHandlers = new Set<() => void>();
   const lostHandlers = new Set<() => void>();
+  const restoredHandlers = new Set<() => void>();
   let disposed = false;
   let last: DisplayList | null = null;
 
@@ -26,8 +30,11 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
     e.preventDefault();
     for (const h of lostHandlers) h();
   };
+  // Textures are reloaded after a context loss (ARCHITECTURE §9), then the last frame is drawn again.
   const onRestored = () => {
+    api.invalidate();
     if (last) api.render(last);
+    for (const h of restoredHandlers) h();
   };
 
   function load(assetId: string): Entry {
@@ -88,6 +95,9 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
         node = new Container();
         node.addChild(s);
       } else node = placeholder(c.width, c.height, e.state === 'failed' ? 'Image could not be loaded' : '');
+    } else if (c.kind === 'text' && (c.box.width > MAX_TEXT_PX || c.box.height > MAX_TEXT_PX || c.box.width * c.box.height > MAX_TEXT_AREA)) {
+      // A text texture this large could exhaust GPU memory (security review M2-S1).
+      node = placeholder(Math.min(c.box.width, MAX_TEXT_PX), Math.min(c.box.height, MAX_TEXT_PX), 'Text too large to draw');
     } else if (c.kind === 'text') {
       node = new Container();
       node.addChild(
@@ -155,6 +165,10 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
     onContextLost(h) {
       lostHandlers.add(h);
       return () => lostHandlers.delete(h);
+    },
+    onContextRestored(h) {
+      restoredHandlers.add(h);
+      return () => restoredHandlers.delete(h);
     },
 
     invalidate(assetIds) {

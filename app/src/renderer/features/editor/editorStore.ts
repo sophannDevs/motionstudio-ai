@@ -11,6 +11,9 @@ interface EditorState {
   rail: RailTab;
   /** Shown on the canvas while a drag snaps: stage x or y values. */
   guides: { x: number[]; y: number[] };
+  /** Read by screen readers after canvas edits (polite live region). */
+  message: string;
+  announce: (m: string) => void;
   reset: (projectId: string | null) => void;
   select: (ids: string[]) => void;
   setScene: (id: string) => void;
@@ -24,6 +27,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
   sceneId: null,
   rail: 'media',
   guides: { x: [], y: [] },
+  message: '',
+  announce: (message) => set({ message }),
   reset: (projectId) => set({ projectId, selection: [], sceneId: null, guides: { x: [], y: [] } }),
   select: (ids) => set({ selection: [...new Set(ids)] }),
   setScene: (id) => set({ sceneId: id }),

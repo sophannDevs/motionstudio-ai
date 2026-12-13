@@ -20,7 +20,7 @@ export interface HistoryEntry {
 }
 
 /** Repeated edits with one merge key this close together are one undo step. */
-export const MERGE_WINDOW_MS = 1000;
+export const MERGE_WINDOW_MS = 1500; // PROJECT_SCHEMA §7.24, INTERACTION_SPEC §4
 
 /** A gesture in progress (a drag): previews change the document; commit makes one undo step. */
 interface Gesture {

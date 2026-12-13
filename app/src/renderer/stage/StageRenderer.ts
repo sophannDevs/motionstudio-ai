@@ -21,6 +21,8 @@ export interface StageRenderer {
   /** Called after a texture finishes loading or fails, so the caller can draw again. */
   onTexture(handler: () => void): () => void;
   onContextLost(handler: () => void): () => void;
+  /** Called after the GPU context comes back and the last frame was drawn again with reloaded textures. */
+  onContextRestored(handler: () => void): () => void;
   /** Forgets cached textures, for example after Relink or Replace changed an asset's file. */
   invalidate(assetIds?: readonly string[]): void;
   dispose(): void;

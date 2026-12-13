@@ -150,6 +150,17 @@ describe('layer commands (ANIM-01 AC1)', () => {
     expect(after.opacity).toBeCloseTo(before.opacity, 6);
   });
 
+  it('ungroup also removes a clip that belonged to the group', () => {
+    const { s, valid } = withLayers();
+    s().apply('Group', groupLayers(['L-a'], 'G1', 'Group 1'));
+    s().apply('Group clip', (d) => {
+      d.entities.clips.CG = { id: 'CG', layerId: 'G1', start: 0, duration: span.duration };
+    });
+    s().apply('Ungroup', ungroup('G1'));
+    expect(s().doc!.entities.clips.CG).toBeUndefined();
+    valid();
+  });
+
   it('clamps values to their ranges and keeps zoom for the camera', () => {
     const { s } = withLayers();
     s().apply('Edit', setProps({ 'L-a': { scaleX: 50, opacity: -1, zoom: 3 } }));

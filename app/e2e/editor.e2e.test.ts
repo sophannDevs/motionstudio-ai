@@ -120,6 +120,36 @@ describe('the scene editor in the desktop app', () => {
     await page.keyboard.press('Control+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
     await until(async () => near(await pixel(0.5, 0.5), BLUE));
+    await page.keyboard.press('Control+Shift+z');
+    await expect.poll(() => field(page, 'X').inputValue()).toBe(String(x));
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
+  });
+
+  it('snaps to the canvas centre with a guide while dragging; Alt turns snapping off', async () => {
+    const { page } = L!;
+    const b = await canvasBox(page);
+    const cx = b.x + b.width / 2;
+    const cy = b.y + b.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 20, cy, { steps: 4 });
+    await page.mouse.move(cx + 3, cy, { steps: 2 }); // within 6 screen px of the centre
+    expect(await page.locator('[data-testid="stage-overlay"] line').count()).toBeGreaterThan(0);
+    await page.mouse.up();
+    expect(await field(page, 'X').inputValue()).toBe('960');
+    expect(await page.locator('[data-testid="stage-overlay"] line').count()).toBe(0);
+    await page.keyboard.down('Alt');
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 20, cy, { steps: 4 });
+    await page.mouse.move(cx + 3, cy, { steps: 2 });
+    await page.mouse.up();
+    await page.keyboard.up('Alt');
+    expect(Number(await field(page, 'X').inputValue())).toBeGreaterThan(960);
+    await page.getByRole('application', { name: /Canvas/ }).focus();
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
   });
 
   it('arrow keys nudge by 1 px and Shift+arrow by 10 px; a run of nudges is one undo step', async () => {
@@ -132,6 +162,41 @@ describe('the scene editor in the desktop app', () => {
     await page.keyboard.press('Control+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
     await expect.poll(() => field(page, 'Y').inputValue()).toBe('540');
+  });
+
+  it('the corner handle scales evenly about the anchor, the top handle rotates; each drag is one undo step', async () => {
+    const { page } = L!;
+    const centre = async (sel: string) => {
+      const b = await page.locator(sel).boundingBox();
+      return { x: b!.x + b!.width / 2, y: b!.y + b!.height / 2 };
+    };
+    const se = await centre('[data-handle="se"]');
+    const mid = await centre('[data-outline]');
+    // Drag the corner to twice its distance from the centre: scale 100 % → about 200 %.
+    await page.mouse.move(se.x, se.y);
+    await page.mouse.down();
+    await page.mouse.move(mid.x + (se.x - mid.x) * 2, mid.y + (se.y - mid.y) * 2, { steps: 8 });
+    await page.mouse.up();
+    const w = Number(await field(page, 'Width').inputValue());
+    expect(Math.abs(w - 200)).toBeLessThan(8);
+    expect(await field(page, 'Height').inputValue()).toBe(await field(page, 'Width').inputValue());
+    expect(await field(page, 'X').inputValue()).toBe('960');
+    await page.getByRole('application', { name: /Canvas/ }).focus();
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => field(page, 'Width').inputValue()).toBe('100');
+
+    // Rotate a quarter turn clockwise around the centre, with Shift for 15° steps.
+    const rot = await centre('[data-handle="rotate"]');
+    const r = Math.hypot(rot.x - mid.x, rot.y - mid.y);
+    await page.keyboard.down('Shift');
+    await page.mouse.move(rot.x, rot.y);
+    await page.mouse.down();
+    await page.mouse.move(mid.x + r, mid.y, { steps: 8 });
+    await page.mouse.up();
+    await page.keyboard.up('Shift');
+    await expect.poll(() => field(page, 'Rotation').inputValue()).toBe('90');
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => field(page, 'Rotation').inputValue()).toBe('0');
   });
 
   it('inspector fields edit the same value, and out-of-range input is corrected with a message', async () => {

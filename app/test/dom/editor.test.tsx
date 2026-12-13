@@ -58,6 +58,7 @@ beforeEach(() => {
     resize: vi.fn(),
     onTexture: () => () => undefined,
     onContextLost: () => () => undefined,
+    onContextRestored: () => () => undefined,
     invalidate: vi.fn(),
     dispose: vi.fn(),
   }));
@@ -84,6 +85,24 @@ describe('editor (SCR-08, DD-15)', () => {
     expect(useEditorStore.getState().selection).toEqual([layer.id]);
     await waitFor(() => expect(rendered.at(-1)?.items.map((i) => i.layerId)).toEqual([layer.id]));
     expect(screen.getByRole('treeitem', { name: /desk/ }).getAttribute('aria-selected')).toBe('true');
+    // With no timeline yet, the layer's clip covers the whole project (M2_PLAN, conflict 5).
+    expect(Object.values(doc().entities.clips)).toEqual([expect.objectContaining({ layerId: layer.id, start: 0, duration: doc().entities.scenes.s1!.duration })]);
+  });
+
+  it('shows a missing file on the layer row and in the inspector', async () => {
+    await addDesk();
+    act(() => useProjectStore.getState().setAvailability({ desk: 'missing' }));
+    expect(screen.getByText('(file missing)')).toBeTruthy();
+    expect(screen.getByText('The file is missing. Relink it in the Asset Library.')).toBeTruthy();
+  });
+
+  it('Shift+L locks and unlocks the selection (DD-08)', async () => {
+    await addDesk();
+    const row = screen.getByRole('treeitem', { name: /desk/ });
+    fireEvent.keyDown(row, { key: 'L', shiftKey: true });
+    expect(Object.values(doc().entities.layers).find((l) => l.kind === 'object')!.locked).toBe(true);
+    fireEvent.keyDown(row, { key: 'L', shiftKey: true });
+    expect(Object.values(doc().entities.layers).find((l) => l.kind === 'object')!.locked).toBe(false);
   });
 
   it('inspector fields write document units and name the undo step', async () => {

@@ -7,6 +7,7 @@ import { propValue, type LayerProp } from '../../../shared/evaluator';
 import { Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
+import { useProjectStore } from '../../state/projectStore';
 import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActions';
 
 interface FieldDef {
@@ -113,6 +114,7 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
   const locked = isLocked(doc, layer.id);
   const camera = layer.kind === 'camera';
   const asset = layer.assetId ? doc.entities.assets[layer.assetId] : undefined;
+  const missing = useProjectStore((s) => (layer.assetId ? s.availability[layer.assetId] === 'missing' : false));
   return (
     <div className="flex flex-col gap-14">
       <div>
@@ -123,6 +125,12 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
           {KIND_LABEL[layer.kind]}
           {asset?.image ? ` · ${asset.image.width} × ${asset.image.height} px` : ''}
         </p>
+        {asset && missing ? (
+          <p className="mt-4 flex items-center gap-6 text-label text-warning-text">
+            <Icon name="warning" size={13} />
+            The file is missing. Relink it in the Asset Library.
+          </p>
+        ) : null}
       </div>
       <Toggles camera={camera} visible={layer.visible} locked={layer.locked} onVisible={(v) => setVisibleFor([layer.id], v)} onLocked={(v) => setLockedFor([layer.id], v)} />
       {locked ? (
@@ -190,7 +198,7 @@ function NumberField({ layer, def, readOnly, animated }: { layer: Layer; def: Fi
           value={text}
           readOnly={disabled}
           aria-readonly={disabled || undefined}
-          aria-describedby={message || animated ? `${id}-msg` : undefined}
+          aria-describedby={`${id}-msg`}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => !disabled && text !== stored && commit(text)}
           onKeyDown={(e) => {
@@ -205,15 +213,14 @@ function NumberField({ layer, def, readOnly, animated }: { layer: Layer; def: Fi
               commit(String(Number(stored) + step));
             }
           }}
-          className={cx('w-full min-w-0 bg-transparent text-body tabular-nums outline-none', disabled ? 'text-fg-3' : 'text-fg')}
+          className={cx('w-full min-w-0 bg-transparent text-body tabular-nums', disabled ? 'text-fg-3' : 'text-fg')}
         />
         <span className="pl-4 text-label text-fg-muted">{def.unit}</span>
       </div>
-      {message || animated ? (
-        <p id={`${id}-msg`} role={message ? 'status' : undefined} className={cx('text-[11px]', message ? 'text-warning-text' : 'text-fg-3')}>
-          {message ?? 'Animated: edited with keyframes.'}
-        </p>
-      ) : null}
+      {/* Always mounted, so screen readers announce a new message (role=status). */}
+      <p id={`${id}-msg`} role="status" className={cx('text-[11px]', message ? 'text-warning-text' : 'text-fg-3', !message && !animated && 'sr-only')}>
+        {message ?? (animated ? 'Animated: edited with keyframes.' : '')}
+      </p>
     </div>
   );
 }

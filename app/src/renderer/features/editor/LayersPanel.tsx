@@ -7,6 +7,7 @@ import { walkLayers } from '../../../shared/evaluator';
 import { Icon, IconButton, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
+import { useProjectStore } from '../../state/projectStore';
 import {
   deleteSelection,
   duplicateSelection,
@@ -48,6 +49,8 @@ function rowsOf(doc: ProjectDocument, collapsed: ReadonlySet<string>): Row[] {
 
 export function LayersPanel({ doc }: { doc: ProjectDocument }) {
   const selection = useEditorStore((s) => s.selection);
+  const availability = useProjectStore((s) => s.availability);
+  const missing = new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k));
   const select = useEditorStore((s) => s.select);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -142,7 +145,7 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter layers"
           aria-label="Filter layers"
-          className="h-26 min-w-0 flex-1 rounded-md border border-line bg-panel px-8 text-label text-fg outline-none placeholder:text-fg-muted focus:border-accent"
+          className="h-26 min-w-0 flex-1 rounded-md border border-line bg-panel px-8 text-label text-fg placeholder:text-fg-muted focus:border-accent"
         />
         <IconButton icon="forward" label="Bring forward (Alt+↑)" disabled={!nonCamera} onClick={() => reorderSelection('forward')} />
         <IconButton icon="backward" label="Send backward (Alt+↓)" disabled={!nonCamera} onClick={() => reorderSelection('backward')} />
@@ -172,8 +175,9 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
               onClick={(e) => click(layer.id, e)}
               onDoubleClick={() => !isCamera && setRenaming(layer.id)}
               className={cx(
-                'group flex h-30 cursor-default items-center gap-6 rounded-md pr-4 text-label outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                selected ? 'bg-selected text-fg' : 'text-fg-2 hover:bg-raised',
+                'group flex h-30 cursor-default items-center gap-6 rounded-md border-l-2 pr-4 text-label outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                // DD-07: selection is shown by a bar as well as the tint.
+                selected ? 'border-accent bg-selected text-fg' : 'border-transparent text-fg-2 hover:bg-raised',
                 !layer.visible && 'opacity-60',
               )}
               style={{ paddingLeft: 6 + depth * 14 }}
@@ -183,7 +187,7 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
                   type="button"
                   tabIndex={-1}
                   aria-label={collapsed.has(layer.id) ? `Expand ${layer.name}` : `Collapse ${layer.name}`}
-                  className="flex h-18 w-18 items-center justify-center rounded-sm text-fg-3 hover:text-fg"
+                  className="flex h-24 w-24 items-center justify-center rounded-sm text-fg-3 hover:text-fg"
                   onClick={(e) => {
                     e.stopPropagation();
                     setCollapsed((c) => (c.has(layer.id) ? new Set([...c].filter((x) => x !== layer.id)) : new Set([...c, layer.id])));
@@ -192,7 +196,7 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
                   <Icon name={collapsed.has(layer.id) ? 'expand' : 'collapse'} size={13} />
                 </button>
               ) : (
-                <span className="w-18" />
+                <span className="w-24" />
               )}
               <Icon name={KIND_ICON[layer.kind]} size={13} className="shrink-0 text-fg-3" />
               {renaming === layer.id ? (
@@ -205,7 +209,10 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
                   }}
                 />
               ) : (
-                <span className="min-w-0 flex-1 truncate">{layer.name}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {layer.name}
+                  {layer.assetId && missing.has(layer.assetId) ? <span className="ml-6 text-warning-text">(file missing)</span> : null}
+                </span>
               )}
               {!isCamera ? (
                 <button
@@ -218,7 +225,7 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
                     e.stopPropagation();
                     setVisibleFor(selection.includes(layer.id) ? sel : [layer.id], !layer.visible);
                   }}
-                  className={cx('flex h-22 w-22 items-center justify-center rounded-sm hover:bg-raised', layer.visible ? 'text-fg-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100' : 'text-fg-2')}
+                  className={cx('flex h-24 w-24 items-center justify-center rounded-sm hover:bg-raised', layer.visible ? 'text-fg-3' : 'text-fg-2')}
                 >
                   <Icon name={layer.visible ? 'visible' : 'hidden'} size={13} />
                 </button>
@@ -226,14 +233,14 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label={`Lock ${layer.name}`}
+                aria-label={!layer.locked && lockedHere ? `Lock ${layer.name} (locked by its group)` : `Lock ${layer.name}`}
                 aria-pressed={layer.locked}
                 title={layer.locked ? 'Unlock' : lockedHere ? 'Locked by its group' : 'Lock'}
                 onClick={(e) => {
                   e.stopPropagation();
                   setLockedFor(selection.includes(layer.id) ? sel : [layer.id], !layer.locked);
                 }}
-                className={cx('flex h-22 w-22 items-center justify-center rounded-sm hover:bg-raised', layer.locked ? 'text-warning-text' : lockedHere ? 'text-fg-3' : 'text-fg-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100')}
+                className={cx('flex h-24 w-24 items-center justify-center rounded-sm hover:bg-raised', layer.locked ? 'text-warning-text' : 'text-fg-3')}
               >
                 <Icon name={layer.locked || lockedHere ? 'lock' : 'unlock'} size={13} />
               </button>

@@ -11,7 +11,7 @@ import { LayersPanel } from './LayersPanel';
 import { Inspector } from './Inspector';
 import { CanvasView } from './CanvasView';
 import { editorContext } from './stageContext';
-import { currentScene, deleteSelection, duplicateSelection, groupSelection, nudgeSelection, reorderSelection, ungroupSelection } from './editorActions';
+import { currentScene, setLockedFor, deleteSelection, duplicateSelection, groupSelection, nudgeSelection, reorderSelection, ungroupSelection } from './editorActions';
 import { sceneStarts } from '../../../shared/evaluator';
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
@@ -21,6 +21,7 @@ export function EditorScreen() {
   const session = useProjectStore((s) => s.session);
   const projectId = useProjectStore((s) => s.projectId);
   const availability = useProjectStore((s) => s.availability);
+  const message = useEditorStore((s) => s.message);
   // Re-render when the scene changes; currentScene() reads it.
   useEditorStore((s) => s.sceneId);
   const navigate = useNavigate();
@@ -54,6 +55,9 @@ export function EditorScreen() {
     const mod = e.metaKey || e.ctrlKey;
     const k = e.key;
     const onCanvas = (e.target as HTMLElement).dataset['canvas'] === 'true';
+    // Layer shortcuts act only where layers have focus, never on a focused button or panel.
+    const onLayers = onCanvas || (e.target as HTMLElement).getAttribute('role') === 'treeitem';
+    if (!onLayers) return;
     if (onCanvas && !mod && k.startsWith('Arrow')) {
       e.preventDefault();
       const step = e.shiftKey ? 10 : 1;
@@ -62,6 +66,11 @@ export function EditorScreen() {
     } else if (!mod && (k === 'Delete' || k === 'Backspace')) {
       e.preventDefault();
       deleteSelection();
+    } else if (!mod && e.shiftKey && k.toLowerCase() === 'l') {
+      // DD-08: Shift+L locks or unlocks the layer.
+      e.preventDefault();
+      const sel = useEditorStore.getState().selection.filter((id) => doc.entities.layers[id]);
+      if (sel.length > 0) setLockedFor(sel, !sel.every((id) => doc.entities.layers[id]!.locked));
     } else if (!mod && k === 'Escape') {
       useEditorStore.getState().select([]);
     } else if (mod && k.toLowerCase() === 'd') {
@@ -99,7 +108,7 @@ export function EditorScreen() {
                   useEditorStore.getState().setScene(e.target.value);
                   useEditorStore.getState().select([]);
                 }}
-                className="h-28 rounded-md border border-line bg-panel px-8 text-body text-fg outline-none focus:border-accent"
+                className="h-28 rounded-md border border-line bg-panel px-8 text-body text-fg focus:border-accent"
               >
                 {scenes.map((s, i) => (
                   <option key={s.id} value={s.id}>
@@ -108,7 +117,7 @@ export function EditorScreen() {
                 ))}
               </select>
             </label>
-            <span className="text-label text-fg-3">Drag to move · handles resize and rotate · Shift keeps 15° steps · Alt turns off snapping</span>
+            <span className="min-w-0 truncate text-label text-fg-3">Drag to move · handles resize and rotate · Shift keeps 15° steps · Alt turns off snapping</span>
           </div>
           <div
             data-canvas="true"
@@ -123,6 +132,9 @@ export function EditorScreen() {
         </main>
         <Inspector doc={doc} />
       </div>
+      <p className="sr-only" aria-live="polite">
+        {message}
+      </p>
       <footer className="flex h-24 shrink-0 items-center gap-16 border-t border-line-subtle bg-panel px-12 text-[11px] text-fg-3" aria-label="Status">
         <span>
           Scene {scenes.findIndex((s) => s.id === scene?.id) + 1}/{scenes.length} · {scene?.title}

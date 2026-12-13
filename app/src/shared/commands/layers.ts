@@ -49,11 +49,15 @@ function detach(d: Doc, id: string): { parentId: string | null; index: number } 
 /** The layer and every layer inside it. */
 export function subtree(doc: ProjectDocument, id: string): string[] {
   const out: string[] = [];
-  const walk = (x: string) => {
+  const seen = new Set<string>();
+  // Guarded like walkLayers: opened documents are checked for cycles and depth, but commands must not rely on it.
+  const walk = (x: string, depth: number) => {
+    if (seen.has(x) || depth > 64) return;
+    seen.add(x);
     out.push(x);
-    for (const c of doc.entities.layers[x]?.children ?? []) walk(c);
+    for (const c of doc.entities.layers[x]?.children ?? []) walk(c, depth + 1);
   };
-  walk(id);
+  walk(id, 0);
   return out;
 }
 
@@ -283,4 +287,5 @@ export const ungroup = (groupId: string): Recipe => (d) => {
   const { parentId, index } = detach(d, groupId);
   siblings(d, parentId).splice(index, 0, ...children);
   delete d.entities.layers[groupId];
+  for (const [cid, c] of Object.entries(d.entities.clips)) if (c.layerId === groupId) delete d.entities.clips[cid];
 };

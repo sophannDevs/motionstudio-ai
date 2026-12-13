@@ -76,7 +76,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-043 | Project store with patch-based undo (the part Save needs) | MS-01 | TIME-05 (part) | DEV-041 | Edits produce patches; undo and redo work in tests | M | Done (owner approved M1, 2026-12-13). `mergeKey` follows in M2 |
 | DEV-044 | Create and save projects with atomic writes | MS-01 | PROJ-01, PROJ-03 | DEV-042, DEV-043 | PROJ-01 and PROJ-03 criteria pass; the revised save sequence (PROJECT_SCHEMA §15) passes 50 forced kills with 0 corrupt files | M | Done (owner approved M1, 2026-12-13; macOS). 50 forced kills, 0 corrupt files (three runs) |
 | DEV-045 | Import images into the project, with the media scheme | MS-01 | ASSET-01 | DEV-044 | ASSET-01 criteria pass for images | M | Done (owner approved M1, 2026-12-13; images, macOS) |
-| DEV-046 | Evaluator and stage renderer for image layers | MS-01 | ANIM-07, ANIM-01 (part) | DEV-043 | The ANIM-07 criteria that need only image layers pass | L | Not started |
+| DEV-046 | Evaluator and stage renderer for image layers | MS-01 | ANIM-07, ANIM-01 (part) | DEV-043 | The ANIM-07 criteria that need only image layers pass | L | In progress (M2, approved 2026-12-13) |
 | DEV-047 | Playback transport with the audio clock | MS-01 | TIME-03, AUDIO-01 (part) | DEV-046 | TIME-03 criteria pass | M | Not started |
 | DEV-048 | Task service with progress, cancel and history | MS-01 | TASK-01 | DEV-042 | TASK-01 criteria pass | M | Not started |
 | DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on each MVP platform available, with the development FFmpeg build; the shippable LGPL build is DEV-033 and gates release, not this task | L | Not started |
@@ -87,7 +87,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Not started |
 | DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Not started |
 | DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | Not started |
-| DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | Not started |
+| DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | In progress (M2, approved 2026-12-13) |
 | DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Not started |
 
 ## 6. Later milestones
@@ -97,7 +97,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-070 | Build MS-03: projects and assets | MS-03 | PROJ-02, PROJ-04, PROJ-05, ASSET-02, ASSET-03 | DEV-051 | ROADMAP §3 criteria hold | L | M1 subset Done (owner approved, 2026-12-13: PROJ-02, PROJ-04, PROJ-05 AC1-2, ASSET-03; DEV-051 waived for it). ASSET-02 in M4 |
-| DEV-080 | Build MS-04: animate | MS-04 | ANIM-01 to ANIM-05, CAM-01, CAM-02, SYS-06 | DEV-051, DEV-006 | ROADMAP §3 criteria hold | L | Not started |
+| DEV-080 | Build MS-04: animate | MS-04 | ANIM-01 to ANIM-05, CAM-01, CAM-02, SYS-06 | DEV-051, DEV-006 | ROADMAP §3 criteria hold | L | In progress (M2, approved 2026-12-13) |
 | DEV-090 | Build MS-05: timeline and audio | MS-05 | TIME-01, TIME-02, TIME-04, TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07 | DEV-061, DEV-070, DEV-080 | ROADMAP §3 criteria hold | L | Not started |
 | DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Not started |
 | DEV-110 | Build MS-07: export and tasks | MS-07 | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | DEV-061, DEV-070, DEV-090 | ROADMAP §3 criteria hold | L | Not started |
@@ -151,5 +151,6 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-12 | M0 (Phase 9): DEV-040, DEV-041, DEV-042, DEV-055 statuses (M0 parts implemented, awaiting approval); DEV-043 moved to M1; DEV-030 waiver for M0 noted |
 | 2026-12-12 | M0 approved by the owner: DEV-040 Done; DEV-041 and DEV-055 in progress |
 | 2026-12-13 | M1 approved by the owner: DEV-041 to DEV-045 and DEV-050 Done; the DEV-070 M1 subset Done |
+| 2026-12-13 | M2 planned and approved: DEV-046, DEV-060 (part) and DEV-080 (subset) in progress |
 | 2026-12-12 | M1 plan approved: DEV-043 to DEV-045, DEV-050 and the DEV-070 subset scheduled; DEV-051 waived for the subset |
 | 2026-12-12 | M1 implemented: DEV-041, DEV-050 and the DEV-070 subset ready for approval; DEV-042 to DEV-045 implemented, records waiting on their dependencies (M1 report) |

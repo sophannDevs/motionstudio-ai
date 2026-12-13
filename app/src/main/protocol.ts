@@ -6,12 +6,12 @@ export const APP_SCHEME = 'app';
 export const APP_HOST = 'bundle';
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
-/** SECURITY.md §3 policy, minus sources M0 does not use (ms-media:, blob:). */
+/** SECURITY.md §3 policy, minus sources the app does not use yet (media-src, blob:). M1 adds ms-media: images. */
 export const PRODUCTION_CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
-  "img-src 'self'",
+  "img-src 'self' ms-media:",
   "font-src 'self'",
   "connect-src 'self'",
   "base-uri 'none'",

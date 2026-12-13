@@ -19,6 +19,7 @@
     "@fontsource/inter": "5.3.1",
     "@fontsource/noto-sans-khmer": "5.3.1",
     "@fontsource/noto-sans-kr": "5.3.2",
+    "immer": "11.2.14",
     "lucide-react": "1.90.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

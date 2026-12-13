@@ -1,0 +1,37 @@
+// A fake msApi for component tests: every function exists and returns a plausible Result.
+import { vi } from 'vitest';
+import { ok, type MsApi } from '../../src/shared/schema';
+
+export const INFO = {
+  appVersion: '0.1.0',
+  contractVersion: 1,
+  platform: 'darwin' as const,
+  electron: '45.7.0',
+  chrome: '1',
+  node: '1',
+  autosaveSeconds: 120,
+};
+
+export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } = {}): MsApi {
+  const none = () => vi.fn(async () => ok(null) as never);
+  return {
+    app: { info: vi.fn(async () => (over.info ?? ok(INFO)) as never), quit: none(), onBeforeQuit: vi.fn(() => () => undefined) },
+    shell: { openExternal: vi.fn(async () => ok(null)) },
+    log: { write: vi.fn((m) => over.write?.(m)) },
+    dialogs: { openProject: none(), openFiles: vi.fn(async () => ok([]) as never), chooseFolder: none() },
+    project: {
+      create: none(),
+      open: none(),
+      save: none(),
+      saveAs: none(),
+      close: none(),
+      rename: none(),
+      duplicate: none(),
+      delete: none(),
+      undoDelete: none(),
+      recovery: { snapshot: none(), restore: none(), discard: none() },
+    },
+    recent: { list: vi.fn(async () => ok([]) as never), remove: none() },
+    assets: { import: none(), relink: none(), replace: none() },
+  };
+}

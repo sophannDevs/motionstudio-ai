@@ -6,18 +6,15 @@ import { routes } from '../../src/renderer/router';
 import { ErrorBoundary } from '../../src/renderer/ErrorBoundary';
 import { createUiStore, useUiStore } from '../../src/renderer/state/uiStore';
 import { App } from '../../src/renderer/App';
-import { appError, ok, type MsApi } from '../../src/shared/schema';
+import { SCREENS } from '../../src/renderer/shell/screens';
+import { appError, ok } from '../../src/shared/schema';
+import { INFO, fakeApi } from './fakeApi';
 
-const INFO = { appVersion: '0.1.0', contractVersion: 1, platform: 'darwin' as const, electron: '45.7.0', chrome: '1', node: '1' };
 let written: unknown[] = [];
 
 function installApi(info: unknown = ok(INFO)) {
   written = [];
-  const api: MsApi = {
-    app: { info: vi.fn(async () => info as never) },
-    shell: { openExternal: vi.fn(async () => ok(null)) },
-    log: { write: vi.fn((m) => void written.push(m)) },
-  };
+  const api = fakeApi({ info, write: (m) => void written.push(m) });
   Object.defineProperty(window, 'msApi', { value: api, configurable: true });
 }
 
@@ -42,23 +39,26 @@ describe('ui store', () => {
 });
 
 describe('navigation', () => {
-  it('starts at Home and shows no fake projects', () => {
+  it('starts at Home and shows no fake projects', async () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/'] });
     render(<RouterProvider router={router} />);
     expect(router.state.location.pathname).toBe('/home');
-    expect(screen.getByText('No projects yet')).toBeTruthy();
+    expect(await screen.findByText('No projects yet')).toBeTruthy();
     expect(screen.queryByText(/Opens demo data|Kafka/)).toBeNull();
   });
-  it('every sidebar link reaches a screen; unbuilt screens are labelled', () => {
+  it('every sidebar link reaches a screen; unbuilt screens are labelled', async () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/home'] });
     render(<RouterProvider router={router} />);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const links = Array.from(nav.querySelectorAll('a'));
     expect(links.length).toBe(10);
+    const built = new Set(SCREENS.filter((s) => s.availability.kind === 'built').map((s) => s.path));
     for (const a of links.slice(1)) {
-      fireEvent.click(a);
+      await act(async () => {
+        fireEvent.click(a);
+      });
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(a.textContent?.replace('(not available yet)', '').trim());
-      expect(screen.getByRole('main').textContent).toMatch(/not available yet|not part of the MVP/i);
+      if (!built.has(a.getAttribute('href') ?? '')) expect(screen.getByRole('main').textContent).toMatch(/not available yet|not part of the MVP/i);
     }
   });
   it('an unknown path shows Page not found', () => {

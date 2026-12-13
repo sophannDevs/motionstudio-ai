@@ -10,6 +10,8 @@ export const AppInfoSchema = z.strictObject({
   electron: z.string().max(50),
   chrome: z.string().max(50),
   node: z.string().max(50),
+  /** PROJ-04 autosave interval. Settings (SYS-05) will own it; 120 s is illustrative (DATABASE_SCHEMA §5.1). */
+  autosaveSeconds: z.number().int().min(5).max(3600),
 });
 export type AppInfo = z.infer<typeof AppInfoSchema>;
 

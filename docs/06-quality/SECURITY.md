@@ -85,6 +85,13 @@ frame-ancestors 'none'
   - The relaxation is never applied to the `app://` page, and the dev URL is accepted only on loopback http.
 - **Not tested:** the development CSP. Only the production CSP is tested (e2e: inline script blocked, remote fetch blocked).
 
+**M1 note (2026-12-12).** The production CSP adds `img-src 'self' ms-media:` for asset thumbnails; `media-src` and `blob:` are still left out. M1 also adds, in `app/src/main/`:
+- a request filter on the default session (`network.ts`): every request outside `app:`, `ms-media:`, `data:`, `blob:` and `devtools:` is cancelled and logged by origin only (SR-32, DEV-050); the dev server is allowed only in development;
+- the WebRTC IP handling policy `disable_non_proxied_udp` on the editor window, because WebRTC traffic does not pass the request filter. TCP to a peer is still possible; **not verified** by a test;
+- containment for project media (SR-41, SR-49): `ms-media:` serves only an asset of an open project, a copied file only by its real path inside the project, and only a file whose header is an image of the recorded type; `assets/` folders that are symbolic links are never written to, served from or purged;
+- main accepts in a saved document only the linked paths it chose itself or read from disk.
+Evidence: [M1 report](../M1_PROJECTS_ASSETS_REPORT.md).
+
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
 ## 4. IPC
@@ -274,3 +281,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-12 | Phase 8: §17 added, PF-01 to PF-09 assigned to controls, SR-40 to SR-48 (PROPOSED), macOS signing |
 | 2026-12-12 | Phase 8 security review: Status-now column; SR-47 relabelled policy plus test; SR-49 to SR-52 added (linked assets, Windows names, Authenticode and Windows release blocker, spawning) |
 | 2026-12-12 | M0 (Phase 9): §3 notes: CSP as built (production and development) and the M0 controls |
+| 2026-12-12 | M1: §3 note on the CSP `img-src`, the request filter, WebRTC policy and media containment |

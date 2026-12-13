@@ -27,7 +27,7 @@ describe('desktop launch', () => {
     expect(p).toMatchObject({ contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false });
   });
 
-  it('exposes no Node, Electron or ipcRenderer to the renderer; msApi is frozen with three namespaces (SR-09)', async () => {
+  it('exposes no Node, Electron or ipcRenderer to the renderer; msApi is frozen, with only the listed functions (SR-09)', async () => {
     const r = await L.page.evaluate(() => {
       const w = window as unknown as Record<string, unknown>;
       const api = w['msApi'] as Record<string, Record<string, unknown>>;
@@ -39,12 +39,22 @@ describe('desktop launch', () => {
         electron: typeof w['electron'],
         keys: Object.keys(api).sort(),
         fns: Object.fromEntries(Object.entries(api).map(([k, v]) => [k, Object.keys(v).sort()])),
-        frozen: Object.isFrozen(api) && Object.values(api).every((v) => Object.isFrozen(v)),
+        frozen: (function deep(o: unknown): boolean {
+          return typeof o !== 'object' || o === null || (Object.isFrozen(o) && Object.values(o).every(deep));
+        })(api),
       };
     });
     expect(r).toMatchObject({ require: 'undefined', process: 'undefined', Buffer: 'undefined', ipcRenderer: 'undefined', electron: 'undefined', frozen: true });
-    expect(r.keys).toEqual(['app', 'log', 'shell']);
-    expect(r.fns).toEqual({ app: ['info'], log: ['write'], shell: ['openExternal'] });
+    expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'log', 'project', 'recent', 'shell']);
+    expect(r.fns).toEqual({
+      app: ['info', 'onBeforeQuit', 'quit'],
+      assets: ['import', 'relink', 'replace'],
+      dialogs: ['chooseFolder', 'openFiles', 'openProject'],
+      log: ['write'],
+      project: ['close', 'create', 'delete', 'duplicate', 'open', 'recovery', 'rename', 'save', 'saveAs', 'undoDelete'],
+      recent: ['list', 'remove'],
+      shell: ['openExternal'],
+    });
   });
 
   it('serves the page with the CSP header and blocks inline script and remote fetch (SR-13)', async () => {

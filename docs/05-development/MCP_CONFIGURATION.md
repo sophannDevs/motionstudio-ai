@@ -2,7 +2,7 @@
 
 Which MCP connectors MotionStudio AI uses, defers or rejects, and why. For each one: the verified installation and security facts, and how it was validated. It is written for the project owner and for whoever proposes adding a connector.
 
-- **Date:** 2026-12-11. Facts were verified from official sources on this date (§7).
+- **Date:** 2026-12-11. Facts were verified from official sources on this date (§7). Playwright MCP was re-evaluated on 2026-12-12 (§3.2.1).
 - **Decision:** DEC-011 (PROPOSED).
 - **Related:** [DEVELOPMENT_ENVIRONMENT.md](DEVELOPMENT_ENVIRONMENT.md), [AI_DEVELOPMENT_SECURITY.md](../06-quality/AI_DEVELOPMENT_SECURITY.md)
 
@@ -11,7 +11,7 @@ Which MCP connectors MotionStudio AI uses, defers or rejects, and why. For each 
 | Connector | Status | Phase to revisit |
 |---|---|---|
 | Context7 | **CONFIGURED**: project `.mcp.json`, remote HTTP, no API key | — |
-| Playwright MCP | DEFERRED | TE-08 (Electron baseline) or the first screen build |
+| Playwright MCP | DEFERRED (re-evaluated 2026-12-12, §3.2.1) | Official Electron support, or a stable Playwright dependency and a need the e2e tests cannot meet |
 | Chrome DevTools MCP | DEFERRED | TE-03 (renderer performance) |
 | Hugging Face MCP | DEFERRED | TE-04 and TE-05 (local model research) |
 | GitHub MCP | REJECTED for now | When pull-request and issue volume grows; try the `gh` CLI first |
@@ -61,6 +61,30 @@ Which MCP connectors MotionStudio AI uses, defers or rejects, and why. For each 
 | Electron | Drives browsers only. A packaged Electron app needs the Playwright library's experimental Electron API instead (TECHNOLOGY_COMPATIBILITY, T-14) |
 | Why deferred | Phase 3's own tools (`harness.js`, `capture.js`) already drive the prototype; the release is pre-1.0 on an alpha dependency; there is no app to test yet |
 | Revisit | TE-08 or the first screen build |
+
+#### 3.2.1 Re-evaluation for the Electron app: still DEFERRED (2026-12-12)
+
+M0 built the app in `app/`, which met the "first screen build" trigger. The question was whether Playwright MCP can drive that app. Nothing was installed or run; every claim below comes from the sources in §7, accessed 2026-12-12.
+
+| Claim | Status | Source |
+|---|---|---|
+| Latest release is still 0.0.87 (2026-12-10). It depends on `playwright` and `playwright-core` `1.66.0-alpha-2026-12-10`, an alpha build. The app's tests pin `playwright` 1.66.0 (`app/package.json:41`) | VERIFIED | npm registry; GitHub releases |
+| The README does not mention Electron. `--browser` accepts chrome, firefox, webkit and msedge only | VERIFIED | README |
+| The only way to reach a running app is `--cdp-endpoint` (Chrome DevTools Protocol attach) | VERIFIED | README |
+| Attaching to the app needs it started with Electron's `--remote-debugging-port`, which "enables remote debugging over HTTP on the specified port". CDP reaches renderer pages only, not the main process | NOT VERIFIED: inferred from Electron's switch documentation and third-party reports, not stated by an official source | Electron command-line switches |
+| The app's main process sets no remote-debugging switch | VERIFIED | `app/src/main/` (searched 2026-12-12) |
+| The e2e tests already launch the real app with the library's `_electron.launch`, which needs no debugging port. That API is experimental and supports Electron v32 and later | VERIFIED | `app/e2e/helpers.ts:21`; Playwright Electron API |
+| The README says it "is not a security boundary". `--allowed-origins` allows every origin by default and is not a boundary either. File access is limited to the workspace roots by default | VERIFIED | README |
+| Licence: Apache-2.0, Microsoft | VERIFIED | repository LICENSE; npm `license` field |
+| Open issue #1899 reports clicks hanging when attached through `--cdp-endpoint` | NOT VERIFIED: the issue was not opened directly | issue #1899 |
+
+**Decision: stays DEFERRED.** Driving the app would mean opening a debugging port, which weakens the security baseline. [SECURITY.md](../06-quality/SECURITY.md) §14 already limits debugging access (the `nodeCliInspect` fuse) to test builds. The package is pre-1.0 on an alpha dependency. The e2e tests already cover the app.
+
+**Revisit when** the server supports Electron officially, or it depends on a stable Playwright release and live interactive inspection is needed that the e2e tests cannot give.
+
+**Optional experiment (needs the owner's approval, because it installs `@playwright/mcp`):** attach to a development-only build whose debugging port listens on localhost only, with `--isolated` and `--headless` and no extra `--caps`. It passes if renderer snapshots can be read and no packaged build exposes the port.
+
+**Not verified:** the full issue tracker and the full 0.0.87 release notes were not read.
 
 ### 3.3 GitHub MCP: REJECTED for now
 
@@ -145,6 +169,7 @@ The owner's account adds MCP servers and claude.ai connectors to every session, 
 - Claude Code: [MCP](https://code.claude.com/docs/en/mcp.md), [permissions](https://code.claude.com/docs/en/permissions.md), [settings](https://code.claude.com/docs/en/settings.md)
 - Context7: [repository](https://github.com/upstash/context7), [npm](https://registry.npmjs.org/@upstash/context7-mcp/latest), [plans](https://context7.com/plans), [clients](https://context7.com/docs/resources/all-clients)
 - Playwright MCP: [repository](https://github.com/microsoft/playwright-mcp), [npm](https://registry.npmjs.org/@playwright/mcp/latest), [Playwright Electron API](https://playwright.dev/docs/api/class-electron)
+- Playwright MCP re-evaluation (accessed 2026-12-12): [README](https://github.com/microsoft/playwright-mcp/blob/main/README.md), [LICENSE](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE), [releases](https://github.com/microsoft/playwright-mcp/releases), [npm](https://registry.npmjs.org/@playwright/mcp/latest), [issue #1899](https://github.com/microsoft/playwright-mcp/issues/1899), [Electron command-line switches](https://www.electronjs.org/docs/latest/api/command-line-switches), [Playwright Electron API](https://playwright.dev/docs/api/class-electron)
 - GitHub MCP: [repository](https://github.com/github/github-mcp-server), [Claude install guide](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md)
 - Chrome DevTools MCP: [repository](https://github.com/ChromeDevTools/chrome-devtools-mcp), [npm](https://registry.npmjs.org/chrome-devtools-mcp/latest)
 - Hugging Face MCP: [documentation](https://huggingface.co/docs/hub/hf-mcp-server), [repository](https://github.com/huggingface/hf-mcp-server), [rate limits](https://huggingface.co/docs/hub/rate-limits)
@@ -157,3 +182,4 @@ The owner's account adds MCP servers and claude.ai connectors to every session, 
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 4: Context7 configured and validated; five connectors deferred or rejected; account-level connectors blocked in this project |
+| 2026-12-12 | Playwright MCP re-evaluated for the Electron app (§3.2.1): stays DEFERRED; §1 revisit trigger updated; sources added to §7 |

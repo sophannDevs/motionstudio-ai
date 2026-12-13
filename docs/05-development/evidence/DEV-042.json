@@ -1,0 +1,143 @@
+{
+  "task": "DEV-042",
+  "requirements": [
+    "REQ-10"
+  ],
+  "date": "2026-12-12",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "73d7233",
+    "branch": "feat/req-10-projects-assets",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 121 files, 1554 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 88 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm -C app typecheck",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors"
+    },
+    {
+      "cmd": "pnpm -C app lint:imports",
+      "exit_code": 0,
+      "summary": "import-rule: 60 files checked, 0 problems"
+    },
+    {
+      "cmd": "pnpm -C app test",
+      "exit_code": 0,
+      "summary": "Test Files  14 passed (14) Tests  271 passed (271)"
+    },
+    {
+      "cmd": "pnpm -C app build",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "pnpm -C app test:e2e",
+      "exit_code": 0,
+      "summary": "Test Files  4 passed (4) Tests  29 passed (29) {\"kills\":50,\"problems\":0,\"minSavesBeforeKill\":3,\"totalSavesSeen\":600,\"finalBytes\":23963,\"finalValid\":true}"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11,
+        12
+      ],
+      "note": "macOS only; Windows not run (B-05)."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer, system-architect, ui-ux-reviewer and qa-engineer agents, 2026-12-12",
+        "summary": "Architecture: three data-loss paths (undo after purge, recovery lost on save or rename, delete of a project opened in the Undo window), size cap, relink overwrite, DD-13 depth; all fixed with tests in 73d7233; mergeKey and Save As cp open for M2. Security: one HIGH (symlinked assets folder purge) and two MEDIUM (media path containment, forged linked paths) fixed with tests; crafted-project linked paths mitigated (image-only serving) and WebRTC over TCP open (M1 report section 9). UI: menus, toasts, labels and wording fixed; reduced Home and Library layouts go to the owner. QA: requested tests added. Details: docs/M1_PROJECTS_ASSETS_REPORT.md section 7. The agents ran no e2e; the main session ran every command listed here."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

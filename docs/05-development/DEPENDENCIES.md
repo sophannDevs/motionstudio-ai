@@ -30,7 +30,7 @@ The packages, runtimes, binaries and models the proof of concept and the MVP wou
 | lucide-react | T-21 | Icons | 1.90.0 | ISC | TE-08 | Not approved | Owner, 2026-12-12 (M0 plan) | 1.90.0 in `app/package.json` |
 | React Router | T-20 | Routing (hash or memory history) | 8.5.4 | MIT | TE-08 | Not approved | Owner, 2026-12-12 (M0 plan) | 8.5.4 in `app/package.json` |
 | Zustand | T-05 | Store | 5.1.0 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.1.0 in `app/package.json` |
-| Immer | T-18 | Patches for undo | 11.2.14 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | — | — |
+| Immer | T-18 | Patches for undo | 11.2.14 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace. Approved for `app/` by the owner, 2026-12-12 (M1 plan); pinned in `app/package.json`; licence MIT read from the registry | — | — |
 | zod | T-19 | Schemas and validation | 4.6.7 | MIT | TE-02, TE-04, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 4.6.7 in `app/package.json` |
 | PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | — | — |
 | @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.1, 5.3.1, 5.3.2 | OFL 1.1 | TE-03 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.3.1, 5.3.1, 5.3.2 in `app/package.json` |
@@ -98,3 +98,4 @@ These need no install, or are already decided elsewhere:
 | 2026-12-12 | FastAPI, uvicorn (newly approved) and ONNX Runtime installed for TE-06; U²-Net and u2netp downloaded for evaluation only (no documented weights licence) |
 | 2026-12-12 | Rhubarb Lip Sync 1.14.0 approved and downloaded for TE-13 (evaluation) |
 | 2026-12-12 | M0 (Phase 9): the M0 packages approved by the owner and pinned in `app/package.json` (licences read from the installed packages); support packages added. Immer, PixiJS, electron-builder and the linter are not installed |
+| 2026-12-12 | M1 (Phase 9): Immer 11.2.14 approved by the owner and pinned in `app/` |

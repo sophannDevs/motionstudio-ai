@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { Sidebar } from './Sidebar';
 import { HelpDialog } from './HelpDialog';
+import { ProjectRuntime } from './ProjectRuntime';
 
 export function AppShell() {
   return (
@@ -10,6 +11,7 @@ export function AppShell() {
         <Outlet />
       </main>
       <HelpDialog />
+      <ProjectRuntime />
     </div>
   );
 }

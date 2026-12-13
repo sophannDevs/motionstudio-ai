@@ -1,11 +1,15 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
-import { app, BrowserWindow, dialog, ipcMain, protocol, session, shell } from 'electron';
-import { join } from 'node:path';
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
+import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
 import { createRouter } from './ipc/router';
-import { createHandlers } from './ipc/handlers';
-import { CHANNELS, CH, type ChannelName, type OpenExternalRequest } from '../shared/schema';
+import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
+import { GrantStore } from './grants';
+import { ProjectService } from './project/service';
+import { createRequestFilter } from './network';
+import { MEDIA_SCHEME, createMediaHandler } from './media';
+import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
 import { resolveLink } from './links';
 import { APP_ORIGIN, APP_SCHEME, PRODUCTION_CSP, createAppProtocolHandler, rendererDirFrom, rendererIndexUrl } from './protocol';
 import { assertSecurePreferences, createEditorWindow, makeSenderResolver, preloadPathFrom } from './windows';
@@ -13,6 +17,7 @@ import { assertSecurePreferences, createEditorWindow, makeSenderResolver, preloa
 // Must run before 'ready' (E-05). bypassCSP is not set.
 protocol.registerSchemesAsPrivileged([
   { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
 const devUrl = !app.isPackaged ? loopbackDevUrl(process.env['ELECTRON_RENDERER_URL']) : undefined;
@@ -20,6 +25,24 @@ let log: Logger | undefined;
 let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
+let service: ProjectService | undefined;
+let quitRequested = false;
+let deletesFlushed = false;
+/** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
+const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
+const QUIT_ANSWER_MS = 10_000;
+
+/** True when the window's page still runs script within 3 s (a hung or crashed renderer does not). */
+function rendererAlive(win: BrowserWindow): Promise<boolean> {
+  if (win.webContents.isCrashed()) return Promise.resolve(false);
+  return Promise.race([
+    win.webContents.executeJavaScript('0').then(
+      () => true,
+      () => false,
+    ),
+    new Promise<boolean>((r) => setTimeout(() => r(false), 3000)),
+  ]);
+}
 
 function fatal(title: string, detail: string): never {
   log?.error('app', title, { detail });
@@ -93,9 +116,29 @@ async function start() {
   session.defaultSession.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
   session.defaultSession.setDevicePermissionHandler(() => false);
+  // DEV-050: no request leaves the machine; anything outside the app's schemes is cancelled and logged.
+  session.defaultSession.webRequest.onBeforeRequest(createRequestFilter(logger, devUrl ? new URL(devUrl).origin : undefined));
 
   const mainDir = __dirname;
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
+
+  const projects = new ProjectService({
+    appDataDir: app.getPath('userData'),
+    appVersion: config.appVersion,
+    now: () => new Date(),
+    trash: (p) => shell.trashItem(p),
+    // nativeImage decodes PNG and JPEG on every platform; WebP is checked by its header only.
+    decodes: (bytes, mime) => (mime === 'image/webp' ? null : !nativeImage.createFromBuffer(Buffer.from(bytes)).isEmpty()),
+    log: logger,
+  });
+  service = projects;
+  await projects.init();
+  protocol.handle(MEDIA_SCHEME, createMediaHandler(projects));
+  const grants = new GrantStore();
+  const winOf = (windowId: number) => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.webContents.id === windowId);
+  // Tests may shorten the autosave interval in unpackaged builds only.
+  const autosaveEnv = Number(process.env['MS_AUTOSAVE_SECONDS']);
+  const autosaveSeconds = !app.isPackaged && Number.isInteger(autosaveEnv) && autosaveEnv >= 5 ? autosaveEnv : 120;
 
   if (devUrl) {
     // Development only: Vite serves the page, so the CSP is added as a header here. React Fast Refresh
@@ -117,6 +160,38 @@ async function start() {
     platform: process.platform,
     openExternal: (url) => shell.openExternal(url),
     log: logger,
+    autosaveSeconds,
+    grants,
+    service: projects,
+    dialogs: {
+      chooseFolder: async (windowId, title) => {
+        const w = winOf(windowId);
+        const opts = { title, properties: ['openDirectory' as const, 'createDirectory' as const] };
+        const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
+        return r.canceled ? null : (r.filePaths[0] ?? null);
+      },
+      openImages: async (windowId, multiple) => {
+        const w = winOf(windowId);
+        const opts = {
+          title: multiple ? 'Import images' : 'Choose an image',
+          filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+          properties: multiple ? ['openFile' as const, 'multiSelections' as const] : ['openFile' as const],
+        };
+        const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
+        return r.canceled ? [] : r.filePaths;
+      },
+    },
+    quit: (windowId, proceed) => {
+      const g = closeGuard.get(windowId);
+      if (!g) return;
+      if (!proceed) {
+        g.askedAt = 0;
+        quitRequested = false;
+        return;
+      }
+      g.allow = true;
+      winOf(windowId)?.close();
+    },
   });
   const router = createRouter({
     resolveSender: makeSenderResolver(allowedOrigin),
@@ -124,7 +199,31 @@ async function start() {
     sendHandlers: handlers.send,
     checkResponses: config.mode === 'development',
     log: logger,
+    authorizeD2: makeAuthorizeD2(grants, projects),
     confirmD3: async (channel: ChannelName, input, sender) => {
+      if (channel === CH.projectDelete) {
+        const entry = projects.recent.get((input as { recentId: string }).recentId);
+        if (!entry) return false;
+        const key = `${sender.windowId}:${channel}`;
+        if (pendingConfirm.has(key)) return false;
+        pendingConfirm.add(key);
+        try {
+          const parent = winOf(sender.windowId);
+          const opts = {
+            type: 'warning' as const,
+            buttons: ['Move to Trash', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1,
+            // The folder name comes from disk; the project name inside it can be set by the renderer.
+            message: `Move “${entry.name}” to the ${process.platform === 'win32' ? 'Recycle Bin' : 'Trash'}?`,
+            detail: `Folder: ${basename(entry.path)}\nYou can undo this for 10 seconds.`,
+          };
+          const r = parent ? await dialog.showMessageBox(parent, opts) : await dialog.showMessageBox(opts);
+          return r.response === 0;
+        } finally {
+          pendingConfirm.delete(key);
+        }
+      }
       if (channel !== CH.shellOpenExternal) return false;
       // One native confirmation at a time per window and channel (security review F2).
       const key = `${sender.windowId}:${channel}`;
@@ -164,13 +263,51 @@ async function start() {
         logger.error('app', 'renderer process gone', { reason });
         if (reason !== 'clean-exit' && crashReloads < 1 && editor && !editor.isDestroyed()) {
           crashReloads += 1;
-          editor.reload();
+          // The reloaded page starts with no project, so main lets go of it; its recovery snapshot stays.
+          const crashed = editor;
+          void projects.closeWindow(crashed.webContents.id).finally(() => {
+            if (!crashed.isDestroyed()) crashed.reload();
+          });
         }
       },
     });
+    const windowId = editor.webContents.id;
+    closeGuard.set(windowId, { allow: false, askedAt: 0 });
+    editor.on('close', (ev) => {
+      const g = closeGuard.get(windowId);
+      if (!g || g.allow || !projects.hasOpenProject(windowId)) return;
+      ev.preventDefault();
+      if (g.askedAt !== 0) return; // already asked; the renderer's prompt is open
+      const asked = (g.askedAt = Date.now());
+      const win = editor;
+      const waiting = () => win !== null && !win.isDestroyed() && !g.allow && g.askedAt === asked;
+      win?.webContents.send(EV.beforeQuit, { reason: 'close' });
+      // The user may take as long as they like to answer. Only a renderer that has stopped responding
+      // (hung or crashed) loses its say: then the window closes without saving [A].
+      const watch = () =>
+        setTimeout(() => {
+          if (!win || !waiting()) return;
+          void rendererAlive(win).then((alive) => {
+            if (!waiting()) return;
+            if (alive) return void watch();
+            logger.warn('app', 'renderer did not answer the quit prompt; closing');
+            g.allow = true;
+            win.close();
+          });
+        }, QUIT_ANSWER_MS);
+      watch();
+    });
     editor.on('closed', () => {
       editor = null;
+      closeGuard.delete(windowId);
+      grants.dropWindow(windowId);
+      void projects.closeWindow(windowId).then(() => {
+        if (quitRequested && process.platform === 'darwin') app.quit();
+      });
     });
+    // DEV-050: WebRTC traffic does not pass the request filter. This stops UDP and local-address exposure;
+    // TCP to a peer is still possible (Electron web-contents.md, accessed 2026-12-12).
+    editor.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
     assertSecurePreferences(editor, logger);
   };
   openEditor();
@@ -186,7 +323,17 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-app.on('before-quit', () => log?.info('app', 'shutting down'));
+app.on('before-quit', (ev) => {
+  quitRequested = true;
+  // Deletions still inside their Undo window are carried out before the app exits.
+  if (service && !deletesFlushed) {
+    ev.preventDefault();
+    deletesFlushed = true;
+    void service.flushDeletes().finally(() => app.quit());
+    return;
+  }
+  log?.info('app', 'shutting down');
+});
 app.on('will-quit', () => {
   for (const name of Object.keys(CHANNELS)) {
     ipcMain.removeHandler(name);

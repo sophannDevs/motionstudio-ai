@@ -2,7 +2,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CHANNELS, CH, IPC_LIMITS, ok, type ChannelName } from '../../src/shared/schema';
 import { createRouter, hasForbiddenKey, type SenderInfo } from '../../src/main/ipc/router';
-import { createHandlers } from '../../src/main/ipc/handlers';
+import { createHandlers, makeAuthorizeD2 } from '../../src/main/ipc/handlers';
+import { GrantStore } from '../../src/main/grants';
+import { ProjectService } from '../../src/main/project/service';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 type Frame = { id: 'editor' | 'export' | 'stranger' };
 const resolve = (f: Frame): SenderInfo | null => (f.id === 'stranger' ? null : { windowId: f.id === 'editor' ? 1 : 2, role: f.id });
@@ -13,6 +17,15 @@ const STRANGER: Frame = { id: 'stranger' };
 function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
   const log = { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn(), file: 'x' };
   const opened: string[] = [];
+  const grants = new GrantStore();
+  const service = new ProjectService({
+    appDataDir: join(tmpdir(), 'ms-router-test-unused'),
+    appVersion: '0.1.0',
+    now: () => new Date(),
+    trash: async () => undefined,
+    decodes: () => null,
+    log,
+  });
   const h = createHandlers({
     appVersion: '0.1.0',
     versions: { electron: '45.7.0', chrome: '1', node: '1' },
@@ -21,6 +34,11 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
       opened.push(u);
     },
     log,
+    autosaveSeconds: 120,
+    grants,
+    service,
+    dialogs: { chooseFolder: async () => null, openImages: async () => [] },
+    quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);
   const router = createRouter<Frame>({
@@ -28,6 +46,7 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     invokeHandlers: h.invoke,
     sendHandlers: h.send,
     confirmD3,
+    authorizeD2: makeAuthorizeD2(grants, service),
     log,
     checkResponses: true,
     ...over,

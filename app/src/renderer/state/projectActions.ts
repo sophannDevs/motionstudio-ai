@@ -1,0 +1,248 @@
+// Project workflows in the renderer: create, open, save, Save As, close, autosave, recovery, assets.
+// Every call goes through window.msApi and handles both Result branches (IPC_SPEC §9).
+import { appError, type AppError, type Grant, type MsApi, type OpenedProject, type ProjectSettings, type Result } from '../../shared/schema';
+import { commands, useProjectStore } from './projectStore';
+import { toast } from './toastStore';
+import { ask } from './confirmStore';
+import { useUiStore } from './uiStore';
+
+function api(): MsApi | undefined {
+  return typeof window !== 'undefined' ? window.msApi : undefined;
+}
+async function call<T>(f: (a: MsApi) => Promise<Result<T>>): Promise<Result<T>> {
+  const a = api();
+  if (!a) return { ok: false, error: appError('E_UNAVAILABLE', { message: 'The desktop bridge is not available.' }) };
+  try {
+    return await f(a);
+  } catch {
+    return { ok: false, error: appError('E_INTERNAL') };
+  }
+}
+const store = () => useProjectStore.getState();
+export const errorText = (e: AppError) => (e.details?.problems?.length ? `${e.message} ${e.details.problems[0]}` : e.message);
+
+// ---------- open and close ----------
+
+async function adopt(r: Result<OpenedProject>): Promise<Result<OpenedProject>> {
+  if (r.ok) {
+    store().load(r.value);
+    if (r.value.openedFromBackup)
+      toast({ tone: 'warning', title: 'Opened from the backup', detail: 'project.json was damaged, so the previous save was opened.' });
+    const missing = Object.values(r.value.availability).filter((v) => v === 'missing').length;
+    if (missing > 0) toast({ tone: 'warning', title: `${missing} media file${missing === 1 ? ' is' : 's are'} missing`, detail: 'Relink them in the Asset Library.' });
+  }
+  return r;
+}
+
+/** Closes the current project first; returns false when the user keeps it open. */
+async function closeCurrent(): Promise<boolean> {
+  const { projectId } = store();
+  if (!projectId) return true;
+  if (store().save.kind === 'unsaved' || store().save.kind === 'failed') {
+    const choice = await ask({
+      title: 'Save changes first?',
+      body: 'The open project has unsaved changes.',
+      buttons: [
+        { label: 'Cancel', value: 'cancel', variant: 'ghost' },
+        { label: "Don't save", value: 'discard' },
+        { label: 'Save', value: 'save', variant: 'primary' },
+      ],
+    });
+    if (choice === 'cancel') return false;
+    if (choice === 'save' && !(await saveProject())) return false;
+    if (choice === 'discard') await call((a) => a.project.recovery.discard({ projectId }));
+  }
+  await call((a) => a.project.close({ projectId }));
+  store().unload();
+  return true;
+}
+
+export async function createProject(input: { folder: Grant; name: string; description?: string; settings: ProjectSettings }): Promise<Result<OpenedProject>> {
+  if (!(await closeCurrent())) return { ok: false, error: appError('E_DENIED', { message: 'The open project was kept.' }) };
+  return adopt(await call((a) => a.project.create({ ...input, ...(input.description ? { description: input.description } : {}) })));
+}
+
+export async function openProjectFromDialog(): Promise<Result<OpenedProject> | null> {
+  const g = await call((a) => a.dialogs.openProject());
+  if (!g.ok) return g;
+  if (!g.value) return null;
+  const grant = g.value;
+  if (!(await closeCurrent())) return null;
+  return adopt(await call((a) => a.project.open({ source: { grant } })));
+}
+
+export async function openRecent(recentId: string): Promise<Result<OpenedProject> | null> {
+  if (!(await closeCurrent())) return null;
+  return adopt(await call((a) => a.project.open({ source: { recentId } })));
+}
+
+export async function closeProject(): Promise<boolean> {
+  return closeCurrent();
+}
+
+// ---------- save ----------
+
+let saving: Promise<boolean> | null = null;
+
+/** While the recovery offer is open, a save would throw the recovered copy away without asking. */
+function recoveryPending(): boolean {
+  if (store().recoveryAt === null) return false;
+  toast({ tone: 'warning', title: 'Answer the recovery question first', detail: 'Choose Recover or Discard, then save.' });
+  return true;
+}
+
+/** An Undo button for one command: it undoes that command only while it is still the latest one. */
+export function undoAction(): () => void {
+  const entry = store().past.at(-1);
+  return () => {
+    if (entry && store().past.at(-1) === entry) undo();
+    else toast({ tone: 'info', title: 'Other changes came after it', detail: 'Use Undo in the header to step back.' });
+  };
+}
+
+/** PROJ-03: Unsaved changes → Saving… → Saved (time) → Save failed (reason, Retry). */
+export async function saveProject(): Promise<boolean> {
+  if (saving) return saving;
+  const run = async () => {
+    const { projectId } = store();
+    if (!projectId || !store().doc || recoveryPending()) return false;
+    const info = useUiStore.getState().appInfo;
+    store().stamp(new Date().toISOString(), info?.appVersion ?? '0.0.0');
+    const { doc, revision } = store();
+    if (!doc) return false;
+    store().setSaving();
+    const r = await call((a) => a.project.save({ projectId, document: doc, revision }));
+    if (r.ok) {
+      store().setSaved(r.value.savedRevision, r.value.savedAt);
+      return true;
+    }
+    store().setSaveFailed(r.error.message);
+    toast({ tone: 'error', title: 'Save failed', detail: r.error.message, action: { label: 'Retry', run: () => void saveProject() } });
+    return false;
+  };
+  saving = run().finally(() => {
+    saving = null;
+  });
+  return saving;
+}
+
+export async function saveProjectAs(name: string): Promise<Result<OpenedProject> | null> {
+  const { projectId, doc, revision } = store();
+  if (!projectId || !doc) return null;
+  const g = await call((a) => a.dialogs.chooseFolder({ purpose: 'project' }));
+  if (!g.ok) return g;
+  if (!g.value) return null;
+  const folder = g.value;
+  const r = await call((a) => a.project.saveAs({ projectId, folder, name, document: doc, revision }));
+  if (r.ok) {
+    store().load(r.value);
+    toast({ tone: 'success', title: `Saved as “${r.value.displayName}”` });
+  }
+  return r;
+}
+
+// ---------- autosave and recovery (PROJ-04) ----------
+
+let lastSnapshot: { projectId: string; revision: number } | null = null;
+
+/** Writes a recovery snapshot when the document changed since the last save or snapshot. */
+export async function autosaveTick(): Promise<void> {
+  const { projectId, doc, revision, savedRevision } = store();
+  // No snapshot while the recovery offer is open: it would overwrite the copy being offered.
+  if (!projectId || !doc || store().recoveryAt !== null || revision === savedRevision) return;
+  if (lastSnapshot?.projectId === projectId && lastSnapshot.revision === revision) return;
+  const r = await call((a) => a.project.recovery.snapshot({ projectId, document: doc, revision }));
+  if (r.ok) lastSnapshot = { projectId, revision };
+}
+
+export async function restoreRecovery(): Promise<boolean> {
+  const { projectId } = store();
+  if (!projectId) return false;
+  const r = await call((a) => a.project.recovery.restore({ projectId }));
+  store().clearRecovery();
+  if (!r.ok) {
+    toast({ tone: 'error', title: 'Recovery failed', detail: r.error.message });
+    return false;
+  }
+  store().replaceDocument(r.value.document, r.value.revision);
+  toast({ tone: 'success', title: 'Unsaved changes recovered', detail: 'Save to keep them.' });
+  return true;
+}
+
+export async function discardRecovery(): Promise<void> {
+  const { projectId } = store();
+  store().clearRecovery();
+  if (projectId) await call((a) => a.project.recovery.discard({ projectId }));
+}
+
+// ---------- undo and redo ----------
+
+export function undo(): void {
+  const label = store().undo();
+  if (label) toast({ tone: 'info', title: `Undid “${label}”`, timeout: 2500 });
+}
+export function redo(): void {
+  const label = store().redo();
+  if (label) toast({ tone: 'info', title: `Redid “${label}”`, timeout: 2500 });
+}
+
+// ---------- assets (ASSET-01, ASSET-03, PROJ-05) ----------
+
+export async function importImages(mode: 'copy' | 'link'): Promise<void> {
+  const { projectId } = store();
+  if (!projectId) return;
+  const g = await call((a) => a.dialogs.openFiles({ purpose: 'import', filters: 'images' }));
+  if (!g.ok || g.value.length === 0) return;
+  const files = g.value;
+  const r = await call((a) => a.assets.import({ projectId, files, mode }));
+  if (!r.ok) {
+    toast({ tone: 'error', title: 'Import failed', detail: r.error.message });
+    return;
+  }
+  const { assets, failures } = r.value;
+  if (assets.length > 0) {
+    store().apply(assets.length === 1 ? `Import ${assets[0]!.name}` : `Import ${assets.length} images`, commands.addAssets(assets));
+    store().setAvailability(Object.fromEntries(assets.map((a) => [a.id, 'ok' as const])));
+  }
+  if (failures.length === 0) toast({ tone: 'success', title: `Imported ${assets.length} image${assets.length === 1 ? '' : 's'}` });
+  else
+    toast({
+      tone: assets.length > 0 ? 'warning' : 'error',
+      title: `Imported ${assets.length} of ${assets.length + failures.length}`,
+      detail: failures.map((f) => `${f.name}: ${f.reason}`).join('\n'),
+    });
+}
+
+async function pickOne(purpose: 'relink' | 'import'): Promise<Grant | null> {
+  const g = await call((a) => a.dialogs.openFiles({ purpose, filters: 'images' }));
+  return g.ok ? (g.value[0] ?? null) : null;
+}
+
+export async function relinkAsset(assetId: string): Promise<void> {
+  const { projectId } = store();
+  const file = projectId ? await pickOne('relink') : null;
+  if (!projectId || !file) return;
+  const r = await call((a) => a.assets.relink({ projectId, assetId, file }));
+  if (!r.ok) {
+    toast({ tone: 'error', title: 'Relink failed', detail: r.error.message });
+    return;
+  }
+  store().apply(`Relink ${r.value.asset.name}`, commands.updateAsset(r.value.asset));
+  store().setAvailability({ [assetId]: 'ok' });
+  const note = r.value.match === 'same' ? undefined : 'The new file is not identical to the original.';
+  toast({ tone: note ? 'warning' : 'success', title: 'Media relinked', ...(note ? { detail: note } : {}) });
+}
+
+export async function replaceAsset(assetId: string): Promise<void> {
+  const { projectId } = store();
+  const file = projectId ? await pickOne('relink') : null;
+  if (!projectId || !file) return;
+  const r = await call((a) => a.assets.replace({ projectId, assetId, file }));
+  if (!r.ok) {
+    toast({ tone: 'error', title: 'Replace failed', detail: r.error.message });
+    return;
+  }
+  store().apply(`Replace ${r.value.asset.name}`, commands.updateAsset(r.value.asset));
+  store().setAvailability({ [assetId]: 'ok' });
+  toast({ tone: 'success', title: 'Asset replaced', action: { label: 'Undo', run: undoAction() } });
+}

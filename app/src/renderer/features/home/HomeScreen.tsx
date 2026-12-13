@@ -1,10 +1,15 @@
-// SCR-01 Home, M0 foundation. Project creation, the recent-projects index and search arrive in M1
-// (PROJ-01, PROJ-02); until then they are disabled with a reason. No demo projects are shown.
-import { Button, EmptyState, Icon, Tooltip, type IconName } from '../../ui';
+// SCR-01 Home (M1): New project and Open, the recent-projects list with search, and the quick starts.
+// Ctrl+N and Ctrl+O arrive here as ?new=1 and ?open=1 (IS:528: they must act, not only open the palette).
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { Button, Icon, type IconName } from '../../ui';
 import { AppHeader } from '../../shell/AppHeader';
 import { cx } from '../../ui/cx';
+import { NewProjectDialog } from './NewProjectDialog';
+import { RecentProjects } from './RecentProjects';
+import { errorText, openProjectFromDialog } from '../../state/projectActions';
+import { toast } from '../../state/toastStore';
 
-const M1 = 'Not available yet: project creation comes in the next milestone.';
 const AI = 'Not part of the MVP: the AI Director is deferred.';
 
 interface QuickStart {
@@ -12,15 +17,15 @@ interface QuickStart {
   icon: IconName;
   title: string;
   description: string;
-  reason: string;
+  reason?: string;
   tone: 'accent' | 'teal' | 'neutral';
 }
 
 const QUICK_STARTS: QuickStart[] = [
-  { id: 'workflow', icon: 'workflow', title: 'Start guided workflow', description: 'From new project to export', reason: M1, tone: 'accent' },
+  { id: 'workflow', icon: 'workflow', title: 'Start guided workflow', description: 'From new project to export', reason: 'Not available yet: the guided workflow comes in a later version.', tone: 'accent' },
   { id: 'ai', icon: 'aiStudio', title: 'Create with AI', description: 'Prompt → storyboard → edit', reason: AI, tone: 'teal' },
   { id: 'script', icon: 'script', title: 'Create from script', description: 'Paste dialogue, map characters', reason: 'Not part of the MVP: script mode is deferred.', tone: 'accent' },
-  { id: 'template', icon: 'templates', title: 'Start from a template', description: 'Lessons, stories, social', reason: 'Not available yet: templates come later (PROJ-06).', tone: 'neutral' },
+  { id: 'template', icon: 'templates', title: 'Start from a template', description: 'Lessons, stories, social', reason: 'Not available yet: templates come in a later version.', tone: 'neutral' },
 ];
 
 const TONE: Record<QuickStart['tone'], string> = {
@@ -52,60 +57,88 @@ function QuickStartCard({ q }: { q: QuickStart }) {
   );
 }
 
-export function HomeScreen() {
+export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
+  const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const toLibrary = () => navigate('/library');
+
+  const openFromDisk = async () => {
+    const r = await openProjectFromDialog();
+    if (r?.ok) toLibrary();
+    else if (r) toast({ tone: 'error', title: 'The project could not be opened', detail: errorText(r.error) });
+    setRefresh((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (params.get('new') === '1') setCreating(true);
+    if (params.get('open') === '1') void openFromDisk();
+    if (params.has('new') || params.has('open')) setParams({}, { replace: true });
+  }, [params]);
+
   return (
     <>
       <AppHeader
+        {...(listOnly ? { title: 'My Projects' } : {})}
         leading={
-          <Tooltip text="Search is not available until projects exist.">
-            <label className="flex h-30 w-420 items-center gap-8 rounded-md border border-line bg-panel px-10 text-fg-muted">
-              <Icon name="search" />
-              <input
-                type="search"
-                readOnly
-                aria-disabled="true"
-                aria-label="Search projects by name"
-                aria-description="Search is not available until projects exist."
-                placeholder="Search projects by name"
-                className="w-full cursor-not-allowed bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
-              />
-            </label>
-          </Tooltip>
+          <label className="flex h-30 w-420 items-center gap-8 rounded-md border border-line bg-panel px-10 text-fg-muted">
+            <Icon name="search" />
+            <input
+              type="search"
+              aria-label="Search projects by name"
+              placeholder="Search projects by name"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
+            />
+          </label>
         }
         actions={
           <>
-            <Button icon="open" disabledReason="Not available yet: opening projects comes in the next milestone.">
+            <Button icon="open" onClick={() => void openFromDisk()}>
               Open Project
             </Button>
             <Button icon="aiStudio" variant="teal" disabledReason={AI}>
               Create with AI
             </Button>
-            <Button icon="plus" variant="primary" disabledReason={M1}>
+            <Button icon="plus" variant="primary" onClick={() => setCreating(true)}>
               New Project
             </Button>
           </>
         }
       />
       <div className="flex-1 overflow-y-auto px-24 py-22">
-        <section aria-labelledby="quick-start" className="mb-28">
-          <h2 id="quick-start" className="sr-only">
-            Quick start
-          </h2>
-          <div className="grid grid-cols-4 gap-12">
-            {QUICK_STARTS.map((q) => (
-              <QuickStartCard key={q.id} q={q} />
-            ))}
-          </div>
-        </section>
+        {listOnly ? null : (
+          <section aria-labelledby="quick-start" className="mb-28">
+            <h2 id="quick-start" className="sr-only">
+              Quick start
+            </h2>
+            <div className="grid grid-cols-4 gap-12">
+              {QUICK_STARTS.map((q) => (
+                <QuickStartCard key={q.id} q={q} />
+              ))}
+            </div>
+          </section>
+        )}
         <section aria-labelledby="recent-projects">
           <h2 id="recent-projects" className="mb-12 text-h1 font-semibold">
             Recent projects
           </h2>
-          <EmptyState icon="projects" title="No projects yet">
-            Projects you create or open will appear here. Creating and opening projects comes in the next milestone.
-          </EmptyState>
+          <RecentProjects query={query} onOpened={toLibrary} refreshKey={refresh} />
         </section>
       </div>
+      {creating ? (
+        <NewProjectDialog
+          open={creating}
+          onClose={() => setCreating(false)}
+          onCreated={() => {
+            setCreating(false);
+            toLibrary();
+          }}
+        />
+      ) : null}
     </>
   );
 }

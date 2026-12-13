@@ -77,6 +77,7 @@ Every file the app writes, in app data **and** in project folders, goes through 
 6. On any error: delete the temporary file, leave the current file and its backup as they were, and report `E_IO` with the reason.
 
 - **Startup clean-up:** leftover `*.tmp-*` files older than one hour are deleted; they are writes that never finished.
+- **M1 note (2026-12-12).** As built in `app/src/main/storage/atomic.ts`, step 4 copies the current file to a temporary file, flushes it and renames it to `<name>.bak`, so the current file is never absent and a crash during the backup cannot leave a partial `.bak`. A kill test found a partial `.bak` in 1 of 50 kills when the copy went straight to `<name>.bak`. Evidence: [M1 report](../M1_PROJECTS_ASSETS_REPORT.md). Stale temporary files are also removed from a project folder when it opens.
 - **Windows:** whether a rename over an existing file is atomic on NTFS, and whether antivirus scanning or a file opened by another program makes it fail, is AA-07, tested in TE-10. If renames fail transiently, the function retries with a short backoff before reporting `E_IO` **[A]**.
 
 ### 4.2 Write order for a project save
@@ -358,3 +359,4 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 |---|---|
 | 2026-12-11 | Created in Phase 5, Stage E: app data layout, the atomic-write protocol and save order (§4), eight stores, corruption handling, migration, the case against a database in the MVP, privacy |
 | 2026-12-11 | Stage F: export-preset storage settled (Q-04) |
+| 2026-12-12 | M1 note on §4.1 step 4 as built (copy, flush, rename to `.bak`) |

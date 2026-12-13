@@ -33,7 +33,7 @@ describe('results and errors (IPC_SPEC §9)', () => {
   it('ok and fail build Results that the result schema accepts', () => {
     const s = resultSchema(AppInfoSchema);
     expect(s.safeParse(fail('E_IO')).success).toBe(true);
-    expect(s.safeParse(ok({ appVersion: '0.1.0', contractVersion: IPC_CONTRACT_VERSION, platform: 'darwin', electron: '45.7.0', chrome: '1', node: '1' })).success).toBe(true);
+    expect(s.safeParse(ok({ appVersion: '0.1.0', contractVersion: IPC_CONTRACT_VERSION, platform: 'darwin', electron: '45.7.0', chrome: '1', node: '1', autosaveSeconds: 120 })).success).toBe(true);
     expect(s.safeParse({ ok: true, value: { appVersion: '0.1.0' } }).success).toBe(false);
     expect(s.safeParse({ ok: false, error: { code: 'E_NOPE', message: 'x', retryable: false } }).success).toBe(false);
   });

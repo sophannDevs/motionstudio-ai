@@ -1,0 +1,119 @@
+// Contracts for the M1 channels: grants and dialogs (IPC_SPEC §6, §7.6), projects (§7.2), assets (§7.3),
+// recent projects (§7.8) and the quit guard (§8.1). The renderer never receives an absolute project path.
+import { z } from 'zod';
+import { AssetSchema, IdSchema, ProjectDocumentSchema, ProjectSettingsSchema } from './project';
+
+// ---- Grants (§6) ----
+export const GRANT_PURPOSES = ['project', 'import', 'relink'] as const; // the M1 subset of §6
+export const GrantSchema = z.strictObject({
+  token: z.string().regex(/^[A-Za-z0-9_-]{22}$/), // 128 bits, base64url
+  kind: z.enum(['openFile', 'saveFile', 'folder']),
+  displayName: z.string().min(1).max(255),
+  purpose: z.enum(GRANT_PURPOSES),
+});
+export type Grant = z.infer<typeof GrantSchema>;
+
+export const OpenFilesRequestSchema = z.strictObject({
+  purpose: z.enum(['import', 'relink']),
+  filters: z.literal('images'), // audio, media and json arrive with their features
+});
+export const ChooseFolderRequestSchema = z.strictObject({ purpose: z.literal('project') });
+
+// ---- Project names (PROJ-01 AC2) ----
+export const PROJECT_FOLDER_SUFFIX = '.msproj';
+const ILLEGAL = /[<>:"/\\|?*\u0000-\u001f\u007f]/;
+const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+
+/** Plain-language reason a project name cannot be used, or null. The name is used as the folder name. */
+export function projectNameProblem(raw: string): string | null {
+  const name = raw.normalize('NFC');
+  if (name.trim() === '') return 'Enter a project name.';
+  if (name !== name.trim()) return 'The name cannot start or end with a space.';
+  if (name.length > 120) return 'The name is longer than 120 characters.';
+  if (ILLEGAL.test(name)) return 'The name cannot contain < > : " / \\ | ? * or control characters.';
+  if (/\.$/.test(name)) return 'The name cannot end with a dot.';
+  if (RESERVED.test(name)) return 'That name is reserved by Windows. Choose another name.';
+  return null;
+}
+export const ProjectNameInputSchema = z
+  .string()
+  .max(240)
+  .refine((n) => projectNameProblem(n) === null, 'invalid project name');
+
+// ---- Projects (§7.2) ----
+export const AvailabilitySchema = z.enum(['ok', 'missing', 'changed']);
+export const OpenedProjectSchema = z.strictObject({
+  projectId: IdSchema,
+  displayName: z.string().max(255),
+  /** Random per open project; names ms-media: URLs, which stop working when the project closes (§11). */
+  session: z.string().regex(/^[a-z0-9]{16,32}$/),
+  document: ProjectDocumentSchema,
+  revision: z.number().int().min(0),
+  availability: z.record(z.string(), AvailabilitySchema),
+  recovery: z.strictObject({ snapshotAt: z.iso.datetime() }).optional(),
+  openedFromBackup: z.boolean().optional(),
+});
+export type OpenedProject = z.infer<typeof OpenedProjectSchema>;
+
+const Revision = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+export const ProjectCreateRequestSchema = z.strictObject({
+  folder: GrantSchema,
+  name: ProjectNameInputSchema,
+  description: z.string().max(2000).optional(),
+  settings: ProjectSettingsSchema,
+});
+export const ProjectOpenRequestSchema = z.strictObject({
+  source: z.union([z.strictObject({ grant: GrantSchema }), z.strictObject({ recentId: IdSchema })]),
+});
+export const ProjectSaveRequestSchema = z.strictObject({ projectId: IdSchema, document: ProjectDocumentSchema, revision: Revision });
+export const ProjectSaveResponseSchema = z.strictObject({ savedRevision: Revision, savedAt: z.iso.datetime() });
+export const ProjectSaveAsRequestSchema = z.strictObject({
+  projectId: IdSchema,
+  folder: GrantSchema,
+  name: ProjectNameInputSchema,
+  document: ProjectDocumentSchema,
+  revision: Revision,
+});
+export const ProjectIdRequestSchema = z.strictObject({ projectId: IdSchema });
+export const SnapshotRequestSchema = ProjectSaveRequestSchema;
+export const SnapshotResponseSchema = z.strictObject({ snapshotAt: z.iso.datetime() });
+export const RestoreResponseSchema = z.strictObject({ document: ProjectDocumentSchema, revision: Revision, snapshotAt: z.iso.datetime() });
+
+// ---- Recent projects (§7.8, DATABASE_SCHEMA §5.2), as the renderer sees them ----
+export const RecentViewSchema = z.strictObject({
+  recentId: IdSchema,
+  projectId: IdSchema,
+  name: z.string().max(255),
+  folderName: z.string().max(255),
+  openedAt: z.iso.datetime(),
+  status: z.enum(['ok', 'missing']),
+});
+export type RecentView = z.infer<typeof RecentViewSchema>;
+export const RecentIdRequestSchema = z.strictObject({ recentId: IdSchema });
+export const ProjectRenameRequestSchema = z.strictObject({ recentId: IdSchema, name: ProjectNameInputSchema });
+
+// ---- Assets (§7.3) ----
+export const ImportFailureSchema = z.strictObject({ name: z.string().max(255), reason: z.string().max(300) });
+export const AssetsImportRequestSchema = z.strictObject({
+  projectId: IdSchema,
+  files: z.array(GrantSchema).min(1).max(200),
+  mode: z.enum(['copy', 'link']),
+});
+export const AssetsImportResponseSchema = z.strictObject({
+  assets: z.array(AssetSchema).max(200),
+  failures: z.array(ImportFailureSchema).max(200),
+});
+export const AssetFileRequestSchema = z.strictObject({ projectId: IdSchema, assetId: IdSchema, file: GrantSchema });
+export const AssetRelinkResponseSchema = z.strictObject({
+  asset: AssetSchema,
+  match: z.enum(['same', 'sizeDiffers', 'hashDiffers']),
+});
+export const AssetReplaceResponseSchema = z.strictObject({ asset: AssetSchema });
+
+// ---- Quit guard (IPC-86) ----
+export const QuitRequestSchema = z.strictObject({ proceed: z.boolean() });
+export const BeforeQuitEventSchema = z.strictObject({ reason: z.enum(['close']) });
+export type BeforeQuitEvent = z.infer<typeof BeforeQuitEventSchema>;
+
+/** The supported image formats (ASSET_ENGINE §1). */
+export const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'] as const;

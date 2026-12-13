@@ -4,4 +4,7 @@ export * from './config';
 export * from './channels';
 export * from './channelNames';
 export * from './version';
+export * from './project';
+export * from './projectRules';
+export * from './projectIpc';
 export type { MsApi } from './api';

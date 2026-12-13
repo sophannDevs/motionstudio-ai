@@ -14,6 +14,20 @@ export interface HistoryEntry {
   label: string;
   patches: Patch[];
   inverse: Patch[];
+  /** Edits with the same key within MERGE_WINDOW_MS join this entry (a run of nudges, DEV-060). */
+  mergeKey?: string;
+  at: number;
+}
+
+/** Repeated edits with one merge key this close together are one undo step. */
+export const MERGE_WINDOW_MS = 1000;
+
+/** A gesture in progress (a drag): previews change the document; commit makes one undo step. */
+interface Gesture {
+  label: string;
+  base: ProjectDocument;
+  patches: Patch[];
+  inverse: Patch[];
 }
 
 export type SaveState =
@@ -37,11 +51,20 @@ export interface ProjectState {
   /** A recovery snapshot newer than the file was found at open (PROJ-04). */
   recoveryAt: string | null;
   openedFromBackup: boolean;
+  gesture: Gesture | null;
 
   load: (p: OpenedProject) => void;
   unload: () => void;
   /** Applies a named command. Returns false when nothing changed. */
-  apply: (label: string, recipe: (d: Draft<ProjectDocument>) => void) => boolean;
+  apply: (label: string, recipe: (d: Draft<ProjectDocument>) => void, opts?: { mergeKey?: string }) => boolean;
+  /** Starts a gesture: later previews are applied to the document as it is now. */
+  begin: (label: string) => void;
+  /** Replaces the gesture's change with this recipe, applied to the document at begin(). */
+  preview: (recipe: (d: Draft<ProjectDocument>) => void) => void;
+  /** Ends the gesture as one undo step. Returns false when nothing changed. */
+  commit: () => boolean;
+  /** Ends the gesture and restores the document from before it. */
+  cancel: () => void;
   undo: () => string | null;
   redo: () => string | null;
   /** Replaces the whole document (recovery restore, Save As): history starts again; the result is unsaved. */
@@ -67,6 +90,7 @@ const EMPTY = {
   future: [],
   recoveryAt: null,
   openedFromBackup: false,
+  gesture: null,
 };
 
 function saveStateAfterEdit(revision: number, savedRevision: number, prev: SaveState): SaveState {
@@ -74,7 +98,7 @@ function saveStateAfterEdit(revision: number, savedRevision: number, prev: SaveS
   return prev.kind === 'saving' ? prev : { kind: 'unsaved' };
 }
 
-export const createProjectStore = () =>
+export const createProjectStore = (now: () => number = Date.now) =>
   create<ProjectState>()((set, get) => ({
     ...EMPTY,
 
@@ -94,23 +118,68 @@ export const createProjectStore = () =>
 
     unload: () => set({ ...EMPTY }),
 
-    apply: (label, recipe) => {
+    apply: (label, recipe, opts) => {
+      if (get().gesture) get().commit();
       const { doc, revision, past, savedRevision, save } = get();
       if (!doc) return false;
       const [next, patches, inverse] = produceWithPatches(doc, recipe);
       if (patches.length === 0) return false;
       const rev = revision + 1;
+      const at = now();
+      const last = past[past.length - 1];
+      const merge = opts?.mergeKey !== undefined && last?.mergeKey === opts.mergeKey && get().future.length === 0 && at - last.at <= MERGE_WINDOW_MS;
+      const entry: HistoryEntry = merge
+        ? { label: last.label, patches: [...last.patches, ...patches], inverse: [...inverse, ...last.inverse], mergeKey: last.mergeKey!, at }
+        : { label, patches, inverse, ...(opts?.mergeKey !== undefined ? { mergeKey: opts.mergeKey } : {}), at };
       set({
         doc: next,
         revision: rev,
-        past: [...past, { label, patches, inverse }].slice(-HISTORY_LIMIT),
+        past: (merge ? [...past.slice(0, -1), entry] : [...past, entry]).slice(-HISTORY_LIMIT),
         future: [],
         save: saveStateAfterEdit(rev, savedRevision, save),
       });
       return true;
     },
 
+    begin: (label) => {
+      const { doc, gesture } = get();
+      if (gesture) get().commit();
+      if (!doc) return;
+      set({ gesture: { label, base: get().doc!, patches: [], inverse: [] } });
+    },
+
+    preview: (recipe) => {
+      const { gesture } = get();
+      if (!gesture) return;
+      const [next, patches, inverse] = produceWithPatches(gesture.base, recipe);
+      set({ doc: next, gesture: { ...gesture, patches, inverse } });
+    },
+
+    commit: () => {
+      const { gesture, revision, past, savedRevision, save } = get();
+      if (!gesture) return false;
+      if (gesture.patches.length === 0) {
+        set({ gesture: null, doc: gesture.base });
+        return false;
+      }
+      const rev = revision + 1;
+      set({
+        gesture: null,
+        revision: rev,
+        past: [...past, { label: gesture.label, patches: gesture.patches, inverse: gesture.inverse, at: now() }].slice(-HISTORY_LIMIT),
+        future: [],
+        save: saveStateAfterEdit(rev, savedRevision, save),
+      });
+      return true;
+    },
+
+    cancel: () => {
+      const { gesture } = get();
+      if (gesture) set({ gesture: null, doc: gesture.base });
+    },
+
     undo: () => {
+      get().cancel();
       const { doc, past, future, revision, savedRevision, save } = get();
       const entry = past[past.length - 1];
       if (!doc || !entry) return null;
@@ -126,6 +195,7 @@ export const createProjectStore = () =>
     },
 
     redo: () => {
+      get().cancel();
       const { doc, past, future, revision, savedRevision, save } = get();
       const entry = future[0];
       if (!doc || !entry) return null;
@@ -141,7 +211,7 @@ export const createProjectStore = () =>
     },
 
     replaceDocument: (doc, revision) =>
-      set((s) => ({ doc, revision: Math.max(revision, s.revision) + 1, past: [], future: [], save: { kind: 'unsaved' } })),
+      set((s) => ({ doc, revision: Math.max(revision, s.revision) + 1, past: [], future: [], gesture: null, save: { kind: 'unsaved' } })),
 
     stamp: (at, appVersion) =>
       set((s) =>

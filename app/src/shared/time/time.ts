@@ -53,3 +53,17 @@ export function parseTimecode(text: string, fps: number): number | null {
   if (f >= fpsInt || s >= 60 || m >= 60) return null;
   return frameToTick((h * 3600 + m * 60 + s) * fpsInt + f, fps);
 }
+
+/** The scene that contains the tick (the last scene from its end on), with its start: CHAR-07 adds to it. */
+export function sceneAt(doc: ProjectDocument, tick: number): { id: string; start: number; duration: number } | null {
+  let start = 0;
+  let last: { id: string; start: number; duration: number } | null = null;
+  for (const id of doc.order.scenes) {
+    const duration = doc.entities.scenes[id]?.duration ?? 0;
+    if (duration <= 0) continue;
+    last = { id, start, duration };
+    if (tick < start + duration) return last;
+    start += duration;
+  }
+  return last;
+}

@@ -1,6 +1,6 @@
 # Plan · M3 Timeline and animation
 
-- **Status:** APPROVED by the owner, 2026-12-13 ("Approve M3 as recommended": option A, DEV-081 and DEV-062, the DEV-061 waiver, DQ-16 as REQ-03, the timer clock, DD-16, commits on this branch) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-timeline-animation` (from `main` at `30df908`)
+- **Status:** APPROVED by the owner, 2026-12-13 ("Approve M3 as recommended": option A, DEV-081 and DEV-062, the DEV-061 waiver, DQ-16 as REQ-03, the timer clock, DD-16, commits on this branch) · **Implementation:** ready for approval, see [M3_TIMELINE_ANIMATION_REPORT.md](../../M3_TIMELINE_ANIMATION_REPORT.md) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-timeline-animation` (from `main` at `30df908`)
 - **Records:** [DEV-047](DEV-047.md), [DEV-090](DEV-090.md); [DEV-081](DEV-081.md), [DEV-062](DEV-062.md).
 - **Brief:** "M3 — Timeline and Animation": animate objects with editable keyframes (`Prompt 9.md`, §9). ROADMAP §6 maps it to MS-04 and MS-05, with MS-05's audio in M4.
 - **Context loaded:**
@@ -141,3 +141,4 @@ None. The bezier solver is written from ANIMATION_ENGINE §4; the reference code
 |---|---|
 | 2026-12-13 | Created (M3, Stage A) |
 | 2026-12-13 | Approved by the owner as recommended (option A) |
+| 2026-12-13 | Implementation ready for approval (M3 report) |

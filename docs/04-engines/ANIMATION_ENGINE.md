@@ -92,7 +92,7 @@ For one property at tick t, with its keys sorted by time (PROJECT_SCHEMA §7.11)
 
 These are the prototype's rules (IS:171-172) and REQ-07's clamping (ANIM-03 criterion 2).
 
-**Eases.** Each named ease is a cubic bezier from (0, 0) to (1, 1): in = (0.42, 0, 1, 1), out = (0, 0, 0.58, 1), inOut = (0.42, 0, 0.58, 1) (PROJECT_SCHEMA §7.11); linear is the identity. Custom curves keep x1, x2 in 0–1 and allow y from −0.5 to 1.5 (IS:188), so values can overshoot.
+**Eases.** Each named ease is a cubic bezier from (0, 0) to (1, 1): in = (0.42, 0, 1, 1), out = (0, 0, 0.58, 1), inOut = (0.42, 0, 0.58, 1) (PROJECT_SCHEMA §7.11); linear is the identity. Custom curves keep x1, x2 in 0–1 and allow y from −0.5 to 1.5 (IS:188), so values can overshoot. The result is then clamped to the property's limits, and the camera's roll to ±15° (CAM-01 AC1), so an overshooting curve cannot leave the allowed range (DEC-043, PROPOSED; `app/src/shared/evaluator/evaluate.ts`, `propAt`).
 
 **Solving a bezier.** Given u, find the curve parameter s with x(s) = u, then return y(s):
 - Newton's method from s = u, for at most 8 steps, stopping when |x(s) − u| < 1e-7; then bisection on [0, 1] for at most 30 steps if Newton did not converge **[A]**.
@@ -148,17 +148,25 @@ Rule 2 makes clips decide when a layer appears, as on the prototype's timeline. 
 
 ## 6. The stage renderer
 
+The interface as built in M2 (`app/src/renderer/stage/StageRenderer.ts`; DEC-042, PROPOSED):
+
 ```ts
 interface StageRenderer {
-  init(target: HTMLCanvasElement | OffscreenCanvas, opts: { width: number; height: number; quality: 1 | 0.5 | 0.25 }): Promise<void>;
-  render(list: DisplayList): void;                 // draws one frame
-  readPixels(): Promise<Uint8Array>;               // RGBA, top-down; export only
+  init(target: HTMLCanvasElement, opts: { width: number; height: number; quality: 1 | 0.5 | 0.25 }): Promise<void>;
+  render(list: DisplayList): void;                 // draws one frame; textures still loading draw on a later frame
   resize(opts: { width: number; height: number; quality: 1 | 0.5 | 0.25 }): void;
-  textures: TextureCache;                          // keyed by assetId; §9
-  onContextLost(handler: () => void): Unsubscribe;
+  onTexture(handler: () => void): () => void;      // a texture finished loading or failed: draw again
+  onContextLost(handler: () => void): () => void;
+  onContextRestored(handler: () => void): () => void; // the context is back and the last frame was redrawn
+  invalidate(assetIds?: readonly string[]): void;  // forget cached textures after Relink or Replace
   dispose(): void;
 }
 ```
+
+Differences from the first design of this section:
+- **No `textures` member.** The renderer loads textures itself, by asset ID through the media scheme, and caches them; callers never handle textures.
+- **Added `onTexture`, `onContextRestored` and `invalidate`,** for asynchronous loading, recovery after a lost context, and changed files.
+- **Not built yet, needed for export (M4, TE-14):** `readPixels()` (RGBA, top-down), a wait until every texture of a frame is ready, and an `OffscreenCanvas` target.
 
 - **Candidate:** PixiJS 8 on WebGL, with a Canvas 2D baseline for comparison (TE-03, DEC-008). PixiJS documents automatic WebGL context restore ([TECH_STACK.md](../03-architecture/TECH_STACK.md) §4); the renderer reloads textures after a loss (ARCHITECTURE §9).
 - **One implementation for preview and export.** The export window runs the same renderer at quality 1 (DEC-021; AA-13, TE-14).
@@ -239,3 +247,4 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-11 | Stage H: the frame budget points to PERF-01 to PERF-04 |
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-12 | Owner decision on the activity rule and TE-01 rescope (DEV-035) |
+| 2026-12-13 | M3: §6 matches the stage renderer as built (DEC-042); §4 notes the overshoot clamp (DEC-043) |

@@ -141,6 +141,10 @@ async function start() {
   if (tools.ffmpeg) {
     const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
     encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'));
+    // The tool's version, from its first line only (DEC-044 item 5; API_SPEC §5).
+    const v = await runTool(tools.ffmpeg, ['-version'], { timeoutMs: 15_000, maxStdout: 64 * 1024 });
+    const version = /^ffmpeg version (\S{1,40})/.exec(v.stdout.toString('utf8'))?.[1] ?? 'unknown';
+    logger.info('tools', 'ffmpeg version', { version });
   }
   logger.info('tools', 'export encoders', { available: encoderOk });
   const projects = new ProjectService({

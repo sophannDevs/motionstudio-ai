@@ -1494,6 +1494,18 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Note (2026-12-13).** The owner approved these rules as built for M3 ("Approve M3 and all six decisions as recommended"), including clamping overshooting curves and, for M4, no audio at fast or reverse speeds. The status stays PROPOSED until M4 gives the validation above.
 
+**Note (2026-12-13, M4).** The audio clock as built:
+- **The clock is supplied by the audio engine.** `TransportTarget.clockFor(tick, rate)` returns the audio engine's output clock after scheduling the sound. The clock reads `getOutputTimestamp()`, or `currentTime` minus `outputLatency`.
+- **The thin `Clock` stayed thin.** It is not extended with latency or a start time.
+- **Fallback:** if the context is not running 0.3 s after play **[A]**, that play keeps time with the system timer.
+- **Speeds:** fast and reverse playback stays silent on the timer.
+
+Validation so far:
+- The export matches the preview pipeline: the same evaluator and mix graph, with the decoded sound within one frame (M4 report §2).
+- Frame accuracy of live playback against the audio clock is NOT VERIFIED (M4 report §8).
+
+The status stays PROPOSED.
+
 ---
 
 ## DEC-044 · Development FFmpeg from a fixed path list, VideoToolbox only
@@ -1522,6 +1534,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Note (2026-12-13).** The owner approved this rule for development with the M4 plan ("Approve M4 as recommended"). The status stays PROPOSED.
 
+**Note (2026-12-13, as built).** `findTools` in `app/src/main/supervisor/tools.ts` follows items 1 and 2. The encoders are checked once at startup, and the version's first line is logged. The arguments select only `h264_videotoolbox` and `aac`, and a unit test runs a real encode checked with ffprobe (`app/test/unit/exportEncode.test.ts`). The status stays PROPOSED.
+
 ---
 
 ## Change history
@@ -1549,3 +1563,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-13 | DEC-043 item 8: list of [A] values matched to the code |
 | 2026-12-13 | Owner approval note on DEC-043; status unchanged |
 | 2026-12-13 | M4: DEC-044 added (PROPOSED; approved for development by the owner) |
+| 2026-12-13 | M4 as built: notes on DEC-043 (audio clock) and DEC-044; statuses unchanged |

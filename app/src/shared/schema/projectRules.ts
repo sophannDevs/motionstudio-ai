@@ -180,7 +180,7 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
         variants = set ? new Set(set.variants.map((v) => v.id)) : undefined;
         if (!variants) add(pat, "swap path names no swap set of this layer's character");
       } else if (segs[0] === 'part' && segs.length === 3) {
-        if (!rig?.parts[segs[1] ?? '']) add(pat, "part path names no part of this layer's character rig");
+        if (!rig || !Object.hasOwn(rig.parts, segs[1] ?? '')) add(pat, "part path names no part of this layer's character rig");
         if (!(PART_PROPS as readonly string[]).includes(segs[2] ?? '')) add(pat, `unknown part property ${segs[2] ?? ''}`);
       } else {
         add(pat, 'unknown property path');

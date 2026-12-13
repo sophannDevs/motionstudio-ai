@@ -384,6 +384,13 @@ describe('crafted rigs (M6 security review)', () => {
       k.entities.characters[name] = { ...k.entities.characters.alex!, id: name };
       expect(validateProject(k).ok).toBe(false);
     }
+    // Key paths name parts and sets too: an inherited name is not a part.
+    t.run('Add', addCharacterLayer({ id: 'L1', clipId: 'C1', character: t.doc().entities.characters.alex!, size: { width: 200, height: 400 }, span: { start: 0, duration: secondsToTicks(10) } }));
+    for (const path of ['part.toString.x', 'swap.constructor']) {
+      const a = structuredClone(t.doc());
+      a.entities.layers.L1!.anim[path] = { keys: [{ id: 'kx', t: 0, value: path.startsWith('swap') ? 'v' : 1, ease: 'hold' }] };
+      expect(validateProject(a).ok).toBe(false);
+    }
   });
 
   it('refuses an oversized rig quickly, without the quadratic checks (M6-S2)', () => {

@@ -7,7 +7,7 @@ import { TIMEBASE } from '../../shared/schema';
 import type { RangeChoice } from '../../shared/export';
 import type { ExportConfig, PreflightProblemSchema } from '../../shared/schema';
 import type { z } from 'zod';
-import type { TaskService } from '../tasks/service';
+import { TaskFailure, type TaskService } from '../tasks/service';
 import { exportJob, type ExportJobDeps } from './job';
 
 type Problem = z.infer<typeof PreflightProblemSchema>;
@@ -66,10 +66,18 @@ export function createExportService(d: ExportServiceDeps) {
         sampleRate: req.document.settings.sampleRate,
         audioEnd: c.range.start + Math.round((c.frames * TIMEBASE) / fps),
       };
-      const taskId = d.tasks.submit(
-        { kind: 'export', name: `Export · ${'name' in name ? name.name : 'video'}`, projectId: req.projectId, resourceClass: 'gpu' },
-        exportJob(deps, { job, width: c.preset.width, height: c.preset.height, videoKbps: videoKbps(req.config.quality, c.preset.width, c.preset.height, fps), audioKbps: AUDIO_KBPS, outputPath }),
-      );
+      const encode = exportJob(deps, { job, width: c.preset.width, height: c.preset.height, videoKbps: videoKbps(req.config.quality, c.preset.width, c.preset.height, fps), audioKbps: AUDIO_KBPS, outputPath });
+      let first = true;
+      const taskId = d.tasks.submit({ kind: 'export', name: `Export · ${'name' in name ? name.name : 'video'}`, projectId: req.projectId, resourceClass: 'gpu' }, async (run) => {
+        // Retry runs the same job: check again that the project is still open in this session and nothing is missing.
+        if (!first) {
+          const again = await check(windowId, req);
+          if (!again || again.session !== c.session || again.problems.some((p) => p.kind === 'blocker'))
+            throw new TaskFailure({ code: 'E_CONFLICT', message: 'The project changed since this export started. Start the export again from the Export dialog.', retryable: false });
+        }
+        first = false;
+        return encode(run);
+      });
       return ok({ taskId });
     },
   };

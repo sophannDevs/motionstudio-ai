@@ -7,6 +7,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/noto-sans-khmer/400.css';
 import '@fontsource/noto-sans-kr/400.css';
 import { encodeWavFloat } from '../shared/audio';
+import { usedAssets } from '../shared/export';
 import { evaluate } from '../shared/evaluator';
 import { TIMEBASE, type ExportJob, type FramePortMessage, type FramePortReply } from '../shared/schema';
 import { renderOfflineMix } from './audio/engine';
@@ -31,12 +32,9 @@ function waitForPort(): Promise<MessagePort> {
   });
 }
 
-/** Image assets the job draws: layer images and clip images. */
+/** Image assets the job draws: the same set the export check looked at, so a passed check cannot fail here. */
 function imageAssets(job: ExportJob): string[] {
-  const ids = new Set<string>();
-  for (const l of Object.values(job.document.entities.layers)) if (l.assetId) ids.add(l.assetId);
-  for (const c of Object.values(job.document.entities.clips)) if (c.assetId) ids.add(c.assetId);
-  return [...ids].filter((id) => job.document.entities.assets[id]?.kind === 'image');
+  return [...usedAssets(job.document, job.start, job.audioEnd)].filter((id) => job.document.entities.assets[id]?.kind === 'image');
 }
 
 async function run(): Promise<void> {

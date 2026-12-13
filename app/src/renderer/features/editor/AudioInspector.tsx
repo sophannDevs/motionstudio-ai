@@ -54,6 +54,7 @@ export function AudioInspector({ doc, clipIds, trackId }: { doc: ProjectDocument
             </button>
           </div>
           <DbField label="Track gain" value={track.gainDb} readOnly={track.locked} onCommit={(v) => setTrackGain(track.id, v)} />
+          {track.locked ? <p className="text-label text-fg-3">The track is locked. Unlock it to change its clips or gain.</p> : null}
         </section>
       ) : null}
     </div>

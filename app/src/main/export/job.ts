@@ -52,6 +52,15 @@ const asBytes = (x: unknown): Uint8Array | null =>
 
 const fail = (code: string, message: string, retryable = true): TaskFailure => new TaskFailure({ code, message, retryable });
 
+/** Frames the export window may send before the first is acknowledged; the window uses the same number. */
+export const IN_FLIGHT = 3;
+
+/** A RIFF/WAVE header, so FFmpeg is only ever given a WAV file to read (security review F3). */
+function isWav(b: Uint8Array): boolean {
+  const tag = (at: number) => String.fromCharCode(b[at]!, b[at + 1]!, b[at + 2]!, b[at + 3]!);
+  return b.byteLength >= 44 && tag(0) === 'RIFF' && tag(8) === 'WAVE';
+}
+
 export function exportJob(deps: ExportJobDeps, plan: ExportPlan): TaskJob {
   return async (run) => {
     const { job } = plan;
@@ -90,7 +99,12 @@ export function exportJob(deps: ExportJobDeps, plan: ExportPlan): TaskJob {
       win.webContents.once('did-finish-load', () => win?.webContents.postMessage(EV.exportPort, null, [port2]));
 
       let nextFrame = 0;
+      let unacked = 0;
       let audioDone = false;
+      // A window that never sends its audio would hold the only export slot (security review F6) [A: 2 minutes].
+      const startDeadline = setTimeout(() => !audioDone && stop(fail('E_RENDER', 'The export window did not start rendering in time.')), 120_000);
+      run.signal.addEventListener('abort', () => clearTimeout(startDeadline), { once: true });
+      void finished.then(() => clearTimeout(startDeadline));
       port1.on('message', (e) => {
         void (async () => {
           const m = e.data as { type?: unknown; n?: unknown; bytes?: unknown; pixels?: unknown };
@@ -98,8 +112,12 @@ export function exportJob(deps: ExportJobDeps, plan: ExportPlan): TaskJob {
           if (m.type === 'audio' && !audioDone) {
             const bytes = asBytes(m.bytes);
             if (!bytes || bytes.byteLength > wavBytes(audioFrames, 2)) return stop(fail('E_RENDER', 'The export window sent audio of the wrong size.', false));
+            if (!isWav(bytes)) return stop(fail('E_RENDER', 'The export window sent audio that is not a WAV file.', false));
             audioDone = true;
+            clearTimeout(startDeadline);
             await writeFile(mixPath, bytes);
+            // Cancelled or failed while writing: do not start the encoder (security review F5).
+            if (failure || run.signal.aborted) return;
             run.progress(0.01, 'Rendering');
             const encoder = (proc.encoder = runTool(deps.ffmpeg, ffmpegArgs({ srcWidth: srcW, srcHeight: srcH, width: plan.width, height: plan.height, fps: job.fps, frames: job.frames, sampleRate: job.sampleRate, videoKbps: plan.videoKbps, audioKbps: plan.audioKbps, audioPath: mixPath, outputPath: temp }), {
               cwd: staging,
@@ -122,11 +140,16 @@ export function exportJob(deps: ExportJobDeps, plan: ExportPlan): TaskJob {
           const child = proc.child;
           if (m.type === 'frame' && audioDone && child) {
             const px = asBytes(m.pixels);
-            if (m.n !== nextFrame || !px || px.byteLength !== frameBytes) return stop(fail('E_RENDER', 'The export window sent a frame out of order or of the wrong size.', false));
+            if (m.n !== nextFrame || nextFrame >= job.frames || !px || px.byteLength !== frameBytes) return stop(fail('E_RENDER', 'The export window sent a frame out of order or of the wrong size.', false));
+            // Main enforces the window's in-flight limit, so a misbehaving window cannot fill memory (security review F1).
+            if (unacked >= IN_FLIGHT) return stop(fail('E_RENDER', 'The export window sent frames faster than they were acknowledged.', false));
             const n = nextFrame++;
+            unacked++;
             // Acknowledge only once FFmpeg has taken the frame (back-pressure).
             child.stdin?.write(px, (err) => {
-              if (err) return stop(fail('E_ENCODER', 'The encoder stopped reading frames.'));
+              unacked--;
+              // FFmpeg ended: its own result, with the reason from its output, ends the job (architecture review 6).
+              if (err) return;
               run.progress(0.01 + 0.97 * ((n + 1) / job.frames), 'Rendering');
               port1.postMessage({ type: 'ack', n });
             });

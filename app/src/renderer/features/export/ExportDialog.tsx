@@ -38,7 +38,11 @@ export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: (
     setBusy(true);
     try {
       const g = await window.msApi!.dialogs.saveFile({ purpose: 'exportOutput', suggestedName: fileName.trim().replace(/\.mp4$/i, '') + '.mp4' });
-      if (!g.ok || !g.value) return;
+      if (!g.ok) {
+        toast({ tone: 'error', title: 'The save dialog could not open', detail: g.error.message });
+        return;
+      }
+      if (!g.value) return; // the person cancelled
       const r = await window.msApi!.export.start({ projectId, document: doc, config, range, output: g.value });
       if (!r.ok) {
         toast({ tone: 'error', title: 'The export could not start', detail: r.error.message });

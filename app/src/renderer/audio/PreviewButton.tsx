@@ -15,6 +15,7 @@ export function PreviewButton({ assetId, name, sampleRate, disabled }: { assetId
       icon={playing ? 'stop' : 'play'}
       label={label}
       aria-pressed={playing}
+      {...(audioEngine.available ? {} : { title: 'Not available: the app has no audio output on this computer' })}
       disabled={disabled || busy || !audioEngine.available}
       onClick={async () => {
         if (playing) return audioEngine.stopPreview();

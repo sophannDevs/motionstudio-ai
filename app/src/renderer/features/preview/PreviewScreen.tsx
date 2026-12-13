@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { evaluate, sceneStarts } from '../../../shared/evaluator';
+import { BUILTIN_PRESETS } from '../../../shared/export';
 import type { ProjectDocument } from '../../../shared/schema';
 import { lastFrameTick, projectDuration, snapTick, timecode } from '../../../shared/time';
 import { audioEngine } from '../../audio/engine';
@@ -336,7 +337,7 @@ function Controls(props: {
             ))}
           </select>
         </label>
-        <IconButton icon={props.muted ? 'mute' : 'sfx'} label={props.muted ? 'Unmute (M)' : 'Mute (M)'} aria-pressed={props.muted} onClick={() => props.setMuted(!props.muted)} className={props.muted ? 'text-accent-text' : undefined} />
+        <IconButton icon={props.muted ? 'mute' : 'sfx'} label="Mute (M)" aria-pressed={props.muted} onClick={() => props.setMuted(!props.muted)} className={props.muted ? 'text-accent-text' : undefined} />
         <span className="text-label text-fg-3" data-testid="preview-range">
           {doc.range ? `Range ${timecode(doc.range.in, fps)} – ${timecode(doc.range.out, fps)}${loop ? ', looping' : ''}` : 'No in/out range: set one in the editor with I and O.'}
         </span>
@@ -350,6 +351,7 @@ function Controls(props: {
 /** The Export check aside (preview-export-check.png): the same check as the Export dialog, for its default export. */
 function ExportCheckAside({ doc, onExport }: { doc: ProjectDocument; onExport: () => void }) {
   const config = useMemo(() => defaultConfig(doc), [doc]);
+  const preset = BUILTIN_PRESETS.find((p) => p.id === config.presetId);
   const problems = usePreflight(doc, config, doc.range ? { kind: 'inout' } : { kind: 'project' });
   const blockers = problems?.filter((p) => p.kind === 'blocker').length ?? 0;
   const count = problems?.length ?? 0;
@@ -366,7 +368,7 @@ function ExportCheckAside({ doc, onExport }: { doc: ProjectDocument; onExport: (
         </div>
       ) : null}
       <p className="text-label text-fg-3">
-        {doc.range ? 'For the in/out range' : 'For the whole project'} at {doc.settings.width}×{doc.settings.height}, {doc.settings.fps} fps.
+        {doc.range ? 'For the in/out range' : 'For the whole project'} as {preset ? `${preset.name}, ${preset.width}×${preset.height} at ${preset.fps} fps` : 'MP4'}.
       </p>
       <ExportCheckList problems={problems} />
       <div>

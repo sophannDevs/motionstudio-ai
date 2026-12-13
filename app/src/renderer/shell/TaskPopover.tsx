@@ -103,7 +103,7 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
                   </div>
                   <div className="flex items-center gap-8 text-[11px] text-fg-3">
                     <span className="flex-1">
-                      {t.stage ?? (t.status === 'queued' ? 'Waiting for the running export to finish' : '')} · {Math.floor(t.progress * 100)}%
+                      {[t.stage ?? (t.status === 'queued' ? 'Waiting for the running export to finish' : ''), `${Math.floor(t.progress * 100)}%`].filter(Boolean).join(' · ')}
                     </span>
                     <Button size="sm" variant="ghost" onClick={() => void cancelTask(t.id)} {...(t.stage === 'Cancelling' ? { disabledReason: 'Cancelling…' } : {})}>
                       Cancel
@@ -113,7 +113,7 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
               ) : null}
               {t.status === 'failed' && t.error ? (
                 <>
-                  <p className="text-[11px] text-error-text" role="status">
+                  <p className="text-[11px] text-error-text" role="alert">
                     {t.error.message}
                   </p>
                   <div className="flex gap-6">

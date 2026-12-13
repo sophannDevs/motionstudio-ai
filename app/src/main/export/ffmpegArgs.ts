@@ -50,6 +50,9 @@ export function ffmpegArgs(s: EncodeSpec): string[] {
     // Input 1: the mix, a file in the job's staging folder.
     '-protocol_whitelist',
     'file',
+    // Only the WAV demuxer reads it, whatever its bytes say (security review F3).
+    '-f',
+    'wav',
     '-i',
     `file:${s.audioPath}`,
     '-map',

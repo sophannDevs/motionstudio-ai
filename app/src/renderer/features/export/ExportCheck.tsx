@@ -27,9 +27,13 @@ export function usePreflight(doc: ProjectDocument, config: ExportConfig, range: 
     let live = true;
     setProblems(null);
     const t = setTimeout(() => {
-      void window.msApi?.export.preflight({ projectId, document: doc, config: { presetId, quality, fileName }, range: JSON.parse(rangeKey) as RangeChoice }).then((r) => {
-        if (live) setProblems(r.ok ? r.value.problems : [{ kind: 'blocker', code: 'error', message: r.error.message }]);
-      });
+      const failed = (message: string): Problem[] => [{ kind: 'blocker', code: 'error', message }];
+      const api = window.msApi;
+      if (!api) return setProblems(failed('The export check is not available in this window.'));
+      api.export
+        .preflight({ projectId, document: doc, config: { presetId, quality, fileName }, range: JSON.parse(rangeKey) as RangeChoice })
+        .then((r) => live && setProblems(r.ok ? r.value.problems : failed(r.error.message)))
+        .catch(() => live && setProblems(failed('The export check could not run. Try again; if it keeps failing, check the log.')));
     }, 150);
     return () => {
       live = false;
@@ -41,6 +45,14 @@ export function usePreflight(doc: ProjectDocument, config: ExportConfig, range: 
 
 /** The check's result: "Checking…", "Ready to export." or the problems, blockers first, each with its fix. */
 export function ExportCheckList({ problems }: { problems: Problem[] | null }) {
+  return (
+    <div aria-live="polite">
+      <CheckResult problems={problems} />
+    </div>
+  );
+}
+
+function CheckResult({ problems }: { problems: Problem[] | null }) {
   if (problems === null) return <p className="text-label text-fg-3">Checking…</p>;
   if (problems.length === 0)
     return (

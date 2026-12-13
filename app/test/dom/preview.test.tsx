@@ -106,7 +106,7 @@ describe('Preview (TIME-06)', () => {
     expect(ed().playhead).toBe(0);
     fireEvent.keyDown(bar, { key: 'm' });
     expect(audioEngine.muted).toBe(true);
-    expect(within(root()).getByRole('button', { name: 'Unmute (M)' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(root()).getByRole('button', { name: 'Mute (M)' }).getAttribute('aria-pressed')).toBe('true');
     unmount();
     expect(audioEngine.muted).toBe(false);
   });

@@ -213,7 +213,7 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     const failed = page.locator('[data-status="failed"]');
     if (!(await failed.isVisible())) await page.getByRole('button', { name: /^Tasks/ }).click();
     await failed.waitFor({ timeout: 60_000 });
-    const message = await failed.getByRole('status').innerText();
+    const message = await failed.getByRole('alert').innerText();
     expect(message.length).toBeGreaterThan(10);
     for (const secret of [root, goneDir, '/var/folders', '/private/', '/Users/']) expect(message, message).not.toContain(secret);
     mkdirSync(goneDir);

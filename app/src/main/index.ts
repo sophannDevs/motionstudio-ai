@@ -2,6 +2,8 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
 import { findTools, runTool } from './supervisor/tools';
 import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
+import { existsSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
@@ -35,6 +37,7 @@ let service: ProjectService | undefined;
 let tasks: TaskService;
 let quitRequested = false;
 let deletesFlushed = false;
+let tasksStopped = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
 const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
 const QUIT_ANSWER_MS = 10_000;
@@ -191,6 +194,8 @@ async function start() {
   }, 250);
   tasks = createTaskService({ newId: () => randomUUID(), changed: sendSnapshot, log: logger });
   const pageBase = devUrl ? devUrl.replace(/\/?$/, '/') : `${APP_ORIGIN}/`;
+  // Staging left by an export that did not finish (a crash or a forced quit) is removed at start (security review F2).
+  void rm(join(app.getPath('userData'), 'staging'), { recursive: true, force: true }).catch(() => undefined);
   const exports = createExportService({
     tasks,
     encoder: () => encoderOk,
@@ -250,7 +255,15 @@ async function start() {
         };
         const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
         if (r.canceled || !r.filePath) return null;
-        return r.filePath.toLowerCase().endsWith('.mp4') ? r.filePath : `${r.filePath}.mp4`;
+        if (r.filePath.toLowerCase().endsWith('.mp4')) return r.filePath;
+        // The dialog confirmed the name without .mp4; a file with the extension is replaced only if confirmed (security review F4).
+        const withExt = `${r.filePath}.mp4`;
+        if (existsSync(withExt)) {
+          const box = { type: 'question' as const, buttons: ['Replace', 'Cancel'], defaultId: 1, cancelId: 1, message: `“${basename(withExt)}” already exists. Do you want to replace it?` };
+          const c = w ? await dialog.showMessageBox(w, box) : await dialog.showMessageBox(box);
+          if (c.response !== 0) return null;
+        }
+        return withExt;
       },
     },
     quit: (windowId, proceed) => {
@@ -366,6 +379,7 @@ async function start() {
             if (alive) return void watch();
             logger.warn('app', 'renderer did not answer the quit prompt; closing');
             g.allow = true;
+            tasks.cancelAll();
             win.close();
           });
         }, QUIT_ANSWER_MS);
@@ -399,6 +413,19 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', (ev) => {
   quitRequested = true;
+  // Running tasks are cancelled and given a moment to clean up, so no partial export is left behind (security review F2).
+  if (tasks && !tasksStopped && tasks.activeCount() > 0) {
+    ev.preventDefault();
+    tasksStopped = true;
+    tasks.cancelAll();
+    const until = Date.now() + 10_000;
+    const wait = (): void => {
+      if (tasks.activeCount() === 0 || Date.now() > until) return app.quit();
+      setTimeout(wait, 100);
+    };
+    wait();
+    return;
+  }
   // Deletions still inside their Undo window are carried out before the app exits.
   if (service && !deletesFlushed) {
     ev.preventDefault();

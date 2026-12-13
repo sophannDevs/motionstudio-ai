@@ -58,7 +58,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Approved as built for M1 (owner, 2026-12-13) | DEV-048 replaces the synchronous results |
 | [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Q-02 timing confirmed (owner, 2026-12-13) | none left; acceptance is the owner's call |
 | [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
-| [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Not yet reviewed | M4 (audio clock, export) |
+| [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1491,6 +1491,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Validation required before acceptance.** M4: playback against the audio clock stays frame-accurate (TIME-03), and export matches preview with keys and the camera (ANIM-07 AC2, TE-14). The owner's review.
 
+**Note (2026-12-13).** The owner approved these rules as built for M3 ("Approve M3 and all six decisions as recommended"), including clamping overshooting curves and, for M4, no audio at fast or reverse speeds. The status stays PROPOSED until M4 gives the validation above.
+
 ---
 
 ## Change history
@@ -1516,3 +1518,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-13 | M3: note on DEC-022 (timer clock until audio in M4) |
 | 2026-12-13 | M3: DEC-043 added (PROPOSED) |
 | 2026-12-13 | DEC-043 item 8: list of [A] values matched to the code |
+| 2026-12-13 | Owner approval note on DEC-043; status unchanged |

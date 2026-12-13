@@ -1,6 +1,6 @@
 # M3 timeline and animation report (Phase 9)
 
-- **Status:** Ready for the owner's review · **Date:** 2026-12-13 · **Branch:** `feat/req-07-timeline-animation` (from `main` at `30df908`)
+- **Status:** APPROVED by the owner, 2026-12-13 (§10) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-timeline-animation` (from `main` at `30df908`)
 - **Plan:** [M3_PLAN.md](05-development/tasks/M3_PLAN.md), approved by the owner on 2026-12-13 ("Approve M3 as recommended").
 - **Tasks:** [DEV-047](05-development/tasks/DEV-047.md), [DEV-062](05-development/tasks/DEV-062.md) (TIME-05 AC1), [DEV-081](05-development/tasks/DEV-081.md) (ANIM-03, CAM-01, CAM-02), [DEV-090](05-development/tasks/DEV-090.md) (M3 subset).
 - **Decisions:** [DEC-043](08-decisions/DECISION_LOG.md#dec-043--m3-key-timeline-and-playback-rules-as-built), PROPOSED; design decisions DD-16 (reduced timeline) and DD-17 (DQ-16 settled as REQ-03), approved with the plan.
@@ -130,6 +130,8 @@ Per-task evidence: `docs/05-development/evidence/DEV-047.json`, `DEV-062.json`, 
 5. **The PARTIAL and NOT COVERED criteria** in §8 move to later milestones. Recommended: accept.
 6. **What closes on approval.** As with DEV-060 and DEV-080 in M2, only the M3 parts close: DEV-062 and DEV-081 in full, the M3 part of DEV-047 (the audio clock stays for M4) and the M3 subset of DEV-090 (TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07, TIME-01 AC3 and the Export parts of TIME-04 stay open). Recommended: accept; M4 planning picks up the rest.
 
+**Owner response (2026-12-13).** "Approve M3 and all six decisions as recommended; I'll merge PR #8." Recorded as: DEV-062 and DEV-081 COMPLETED, the DEV-047 M3 part and the DEV-090 M3 subset COMPLETED (the rest stays for M4 and later); a note on DEC-043 (still PROPOSED); overshooting curves stay clamped; M4 plays no audio at fast or reverse speeds; the PARTIAL and NOT COVERED criteria move to later milestones.
+
 ## 11. Next milestone
 
 M4 (audio, the Preview screen and export) starts only when the owner approves.
@@ -140,3 +142,4 @@ M4 (audio, the Preview screen and export) starts only when the owner approves.
 |---|---|
 | 2026-12-13 | Created at the end of M3 |
 | 2026-12-13 | [A] values corrected in §4; §10 item 6 on what closes on approval |
+| 2026-12-13 | Owner approval recorded in §10 |

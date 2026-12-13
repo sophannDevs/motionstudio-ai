@@ -142,3 +142,4 @@ None. The bezier solver is written from ANIMATION_ENGINE §4; the reference code
 | 2026-12-13 | Created (M3, Stage A) |
 | 2026-12-13 | Approved by the owner as recommended (option A) |
 | 2026-12-13 | Implementation ready for approval (M3 report) |
+| 2026-12-13 | M3 approved by the owner |

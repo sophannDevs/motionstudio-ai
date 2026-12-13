@@ -46,6 +46,29 @@ export function createEditorWindow(opts: WindowOptions): BrowserWindow {
   return win;
 }
 
+/**
+ * A hidden window for one export job (EXPORT_ENGINE §3). Same secure preferences; not throttled while hidden,
+ * so timers keep running (Electron web-preferences, backgroundThrottling). Its role allows only the export
+ * channels (IPC_SPEC §7.5).
+ */
+export function createExportWindow(opts: { preloadPath: string; url: string; width: number; height: number; onGone: (reason: string) => void }): BrowserWindow {
+  const win = new BrowserWindow({
+    width: Math.min(opts.width, 1920),
+    height: Math.min(opts.height, 1080),
+    show: false,
+    useContentSize: true,
+    title: 'MotionStudio AI export',
+    webPreferences: { ...SECURE_WEB_PREFERENCES, preload: opts.preloadPath, backgroundThrottling: false },
+  });
+  const id = win.webContents.id;
+  registry.set(id, 'export');
+  win.on('closed', () => registry.delete(id));
+  win.webContents.on('render-process-gone', (_e, details) => opts.onGone(details.reason));
+  win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  void win.loadURL(opts.url);
+  return win;
+}
+
 /** Step 1 of the IPC pipeline: main frame of a window the app created, with the app's own origin. */
 export function makeSenderResolver(allowedOrigin: string) {
   return (frame: WebFrameMain | null): SenderInfo | null => {

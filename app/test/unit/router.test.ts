@@ -6,6 +6,7 @@ import { createHandlers, makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { GrantStore } from '../../src/main/grants';
 import { ProjectService } from '../../src/main/project/service';
 import { createTaskService } from '../../src/main/tasks/service';
+import { createExportService } from '../../src/main/export/service';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -38,8 +39,9 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     autosaveSeconds: 120,
     grants,
     service,
-    dialogs: { chooseFolder: async () => null, openImages: async () => [] },
+    dialogs: { chooseFolder: async () => null, openImages: async () => [], saveVideo: async () => null },
     tasks: createTaskService({ newId: () => 'task1' }),
+    exports: createExportService({ tasks: createTaskService({ newId: () => 'task2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
     quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);

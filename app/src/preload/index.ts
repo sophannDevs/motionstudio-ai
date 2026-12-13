@@ -31,6 +31,12 @@ const api: MsApi = {
     openProject: none(CH.dialogsOpenProject),
     openFiles: call(CH.dialogsOpenFiles),
     chooseFolder: call(CH.dialogsChooseFolder),
+    saveFile: call(CH.dialogsSaveFile),
+  }),
+  export: Object.freeze({
+    preflight: call(CH.exportPreflight),
+    start: call(CH.exportStart),
+    window: Object.freeze({ ready: call(CH.exportWindowReady), failed: call(CH.exportWindowFailed) }),
   }),
   project: Object.freeze({
     create: call(CH.projectCreate),
@@ -69,3 +75,19 @@ const api: MsApi = {
 };
 
 contextBridge.exposeInMainWorld('msApi', Object.freeze(api));
+
+// The export window's frame port (IPC_SPEC §8.2). contextBridge cannot carry a MessagePort, so the preload
+// hands it to the page with window.postMessage, to this page's own origin only (Electron message-ports
+// tutorial, "context-isolated page"). Main sends it only to an export window it created.
+// The preload is compiled without the DOM library, so the few window members it needs are typed here.
+const page = globalThis as unknown as {
+  addEventListener: (type: 'load', fn: () => void, opts: { once: boolean }) => void;
+  postMessage: (data: unknown, targetOrigin: string, transfer: unknown[]) => void;
+  location: { origin: string };
+};
+if (typeof page.addEventListener === 'function') {
+  const loaded = new Promise<void>((resolve) => page.addEventListener('load', () => resolve(), { once: true }));
+  ipcRenderer.on(EV.exportPort, (e) => {
+    void loaded.then(() => page.postMessage({ type: 'ms-export-port' }, page.location.origin, [...e.ports]));
+  });
+}

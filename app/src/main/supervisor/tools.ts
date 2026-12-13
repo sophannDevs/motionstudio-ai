@@ -7,6 +7,8 @@ import { access, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export type ToolId = 'ffmpeg' | 'ffprobe';
+/** A running tool, for callers outside the supervisor that write to its input (SR-52 keeps child_process here). */
+export type ToolProcess = ChildProcess;
 export type ToolTable = Partial<Record<ToolId, string>>;
 
 /**

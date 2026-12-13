@@ -27,6 +27,11 @@ export const CH = {
   tasksList: 'tasks:list', // IPC-30
   tasksCancel: 'tasks:cancel', // IPC-31
   tasksRetry: 'tasks:retry', // IPC-33
+  exportPreflight: 'export:preflight', // IPC-40
+  exportStart: 'export:start', // IPC-41
+  dialogsSaveFile: 'dialogs:saveFile', // IPC-53
+  exportWindowReady: 'export.window:ready', // IPC-44 `exportWindow:ready` (export window only)
+  exportWindowFailed: 'export.window:failed', // IPC-45 `exportWindow:failed` (export window only)
 } as const;
 export type ChannelName = (typeof CH)[keyof typeof CH];
 
@@ -34,5 +39,6 @@ export type ChannelName = (typeof CH)[keyof typeof CH];
 export const EV = {
   beforeQuit: 'app:beforeQuit', // IPC-86
   tasksSnapshot: 'tasks:snapshot', // IPC-81
+  exportPort: 'export.window:port', // IPC_SPEC §8.2: carries the frame port to the export window
 } as const;
 export type EventName = (typeof EV)[keyof typeof EV];

@@ -297,11 +297,15 @@ export const audioEngine = new AudioEngine();
  * Renders the mix of [start, end) offline (AUDIO_ENGINE §5): the same plan and graph as live playback, in an
  * OfflineAudioContext at the project's sample rate, stereo.
  */
-export async function renderOfflineMix(doc: ProjectDocument, start: number, end: number, buffers: ReadonlyMap<string, AudioBuffer>): Promise<AudioBuffer> {
+export async function renderOfflineMix(doc: ProjectDocument, start: number, end: number, bytesOf: (assetId: string) => Promise<ArrayBuffer>): Promise<AudioBuffer> {
   const rate = doc.settings.sampleRate;
   const frames = Math.max(1, Math.round(((end - start) / TIMEBASE) * rate));
   const Offline = (globalThis as unknown as { OfflineAudioContext: typeof OfflineAudioContext }).OfflineAudioContext;
   const ctx = new Offline({ numberOfChannels: 2, length: frames, sampleRate: rate });
-  buildMixGraph(ctx, mixPlan(doc, start, end), buffers, 0, ctx.destination);
+  const plan = mixPlan(doc, start, end);
+  // Decoded by this context, so every buffer is at the project's sample rate.
+  const buffers = new Map<string, AudioBuffer>();
+  for (const id of new Set(plan.map((p) => p.assetId))) buffers.set(id, await ctx.decodeAudioData(await bytesOf(id)));
+  buildMixGraph(ctx, plan, buffers, 0, ctx.destination);
   return ctx.startRendering();
 }

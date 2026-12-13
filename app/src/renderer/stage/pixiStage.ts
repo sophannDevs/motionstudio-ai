@@ -37,6 +37,8 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
     for (const h of restoredHandlers) h();
   };
 
+  const settled = new Map<string, Promise<void>>();
+
   function load(assetId: string): Entry {
     const hit = textures.get(assetId);
     if (hit) return hit;
@@ -45,7 +47,7 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.src = imageUrl(assetId);
-    img
+    const done = img
       .decode()
       .then(() => {
         if (disposed || textures.get(assetId) !== entry) return;
@@ -55,8 +57,10 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
         if (!disposed && textures.get(assetId) === entry) textures.set(assetId, { state: 'failed' });
       })
       .finally(() => {
+        settled.delete(assetId);
         if (!disposed) for (const h of textureHandlers) h();
       });
+    settled.set(assetId, done);
     return entry;
   }
 
@@ -156,6 +160,24 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
 
     resize(opts) {
       renderer?.resize(opts.width, opts.height, opts.quality);
+    },
+
+    async preload(assetIds) {
+      for (const id of assetIds) load(id);
+      await Promise.all(assetIds.map((id) => settled.get(id)));
+      return assetIds.filter((id) => textures.get(id)?.state !== 'ok');
+    },
+
+    readPixels() {
+      // The drawing buffer is still intact right after render() in the same task, so no preserveDrawingBuffer.
+      const gl = (renderer as unknown as { gl?: WebGL2RenderingContext } | null)?.gl;
+      if (!gl) throw new Error('The stage has no WebGL context.');
+      const width = gl.drawingBufferWidth;
+      const height = gl.drawingBufferHeight;
+      const pixels = new Uint8Array(width * height * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      return { width, height, pixels };
     },
 
     onTexture(h) {

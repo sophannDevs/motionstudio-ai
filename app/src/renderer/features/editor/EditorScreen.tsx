@@ -1,6 +1,7 @@
 // The editor (SCR-08), reduced by DD-15 and DD-16: header, rail and asset panel, project layers, canvas with
 // the Camera and Stage views, transport, timeline, Properties inspector and status bar.
-import { useEffect, useMemo, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { ExportDialog } from '../export/ExportDialog';
 import { NavLink, useNavigate } from 'react-router';
 import { useProjectStore } from '../../state/projectStore';
 import { Button, EmptyState, Icon } from '../../ui';
@@ -53,6 +54,7 @@ export function EditorScreen() {
   const mode = useEditorStore((s) => s.mode);
   const safeAreas = useEditorStore((s) => s.safeAreas);
   const navigate = useNavigate();
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     if (useEditorStore.getState().projectId !== projectId) {
@@ -107,6 +109,12 @@ export function EditorScreen() {
     const mod = e.metaKey || e.ctrlKey;
     const k = e.key;
     const code = e.code;
+    // Ctrl+E (⌘E) opens Export (IS:528-533).
+    if (mod && !e.shiftKey && !e.altKey && k.toLowerCase() === 'e') {
+      e.preventDefault();
+      setExportOpen(true);
+      return;
+    }
     const ed = useEditorStore.getState();
     const onCanvas = target.dataset['canvas'] === 'true';
     const onTree = target.getAttribute('role') === 'treeitem';
@@ -181,7 +189,8 @@ export function EditorScreen() {
   const toggle = 'flex h-28 items-center gap-6 px-10 text-label';
   return (
     <div className="flex h-full flex-col bg-app" onKeyDown={onKeyDown}>
-      <EditorHeader />
+      <EditorHeader onExport={() => setExportOpen(true)} />
+      {exportOpen ? <ExportDialog open onClose={() => setExportOpen(false)} doc={doc} /> : null}
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1">
@@ -246,7 +255,7 @@ export function EditorScreen() {
   );
 }
 
-function EditorHeader() {
+function EditorHeader({ onExport }: { onExport?: () => void }) {
   return (
     <header className="flex h-44 shrink-0 items-center gap-12 border-b border-line-subtle bg-app px-12" data-component="AppHeader">
       <NavLink to="/home" className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
@@ -262,6 +271,11 @@ function EditorHeader() {
         <Icon name="assets" size={13} />
         Asset Library
       </NavLink>
+      {onExport ? (
+        <Button size="sm" variant="primary" icon="export" onClick={onExport}>
+          Export
+        </Button>
+      ) : null}
     </header>
   );
 }

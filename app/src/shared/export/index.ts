@@ -78,7 +78,7 @@ export function outputName(raw: string): { name: string } | { problem: string } 
 
 export interface PreflightProblem {
   kind: 'blocker' | 'warning';
-  code: 'missingMedia' | 'placeholder' | 'emptyRange' | 'badName' | 'noEncoder' | 'rangeCut';
+  code: 'missingMedia' | 'placeholder' | 'emptyRange' | 'badName' | 'noEncoder' | 'rangeCut' | 'preset';
   message: string;
   fix?: { label: string; route: string };
 }

@@ -9,6 +9,8 @@ import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
 import { coalesce, createTaskService, type TaskService } from './tasks/service';
+import { createExportService } from './export/service';
+import { hasExportEncoders } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
 import { createRequestFilter } from './network';
@@ -16,7 +18,7 @@ import { MEDIA_SCHEME, createMediaHandler } from './media';
 import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
 import { resolveLink } from './links';
 import { APP_ORIGIN, APP_SCHEME, PRODUCTION_CSP, createAppProtocolHandler, rendererDirFrom, rendererIndexUrl } from './protocol';
-import { assertSecurePreferences, createEditorWindow, makeSenderResolver, preloadPathFrom } from './windows';
+import { assertSecurePreferences, createEditorWindow, createExportWindow, makeSenderResolver, preloadPathFrom } from './windows';
 
 // Must run before 'ready' (E-05). bypassCSP is not set.
 protocol.registerSchemesAsPrivileged([
@@ -131,6 +133,13 @@ async function start() {
   const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform });
   logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
   const ffprobe = tools.ffprobe;
+  // The export encoders are checked once (EXPORT-05 "no encoder"); the result is logged without paths.
+  let encoderOk = false;
+  if (tools.ffmpeg) {
+    const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
+    encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'));
+  }
+  logger.info('tools', 'export encoders', { available: encoderOk });
   const projects = new ProjectService({
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
@@ -181,8 +190,29 @@ async function start() {
     win.webContents.send(EV.tasksSnapshot, { tasks: mine.slice(-200), seq: ++snapshotSeq });
   }, 250);
   tasks = createTaskService({ newId: () => randomUUID(), changed: sendSnapshot, log: logger });
+  const pageBase = devUrl ? devUrl.replace(/\/?$/, '/') : `${APP_ORIGIN}/`;
+  const exports = createExportService({
+    tasks,
+    encoder: () => encoderOk,
+    context: (projectId, windowId, ids) => projects.exportContext(projectId, windowId, ids),
+    jobDeps: () =>
+      tools.ffmpeg && encoderOk
+        ? {
+            ffmpeg: tools.ffmpeg,
+            stagingRoot: join(app.getPath('userData'), 'staging'),
+            log: logger,
+            openWindow: (jobId, onGone) => {
+              const { width, height } = { width: 1920, height: 1080 };
+              const win = createExportWindow({ preloadPath: preloadPathFrom(mainDir), url: `${pageBase}export.html?job=${encodeURIComponent(jobId)}`, width, height, onGone });
+              assertSecurePreferences(win, logger);
+              return win;
+            },
+          }
+        : null,
+  });
   const handlers = createHandlers({
     tasks,
+    exports,
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,
@@ -209,6 +239,18 @@ async function start() {
         };
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
         return r.canceled ? [] : r.filePaths;
+      },
+      saveVideo: async (windowId, suggestedName) => {
+        const w = winOf(windowId);
+        const opts = {
+          title: 'Export video',
+          defaultPath: join(app.getPath('videos'), basename(suggestedName) || 'Export.mp4'),
+          filters: [{ name: 'MP4 video', extensions: ['mp4'] }],
+          properties: ['createDirectory' as const, 'showOverwriteConfirmation' as const],
+        };
+        const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
+        if (r.canceled || !r.filePath) return null;
+        return r.filePath.toLowerCase().endsWith('.mp4') ? r.filePath : `${r.filePath}.mp4`;
       },
     },
     quit: (windowId, proceed) => {

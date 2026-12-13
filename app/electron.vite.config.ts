@@ -20,7 +20,8 @@ export default defineConfig({
   },
   renderer: {
     root: resolve(__dirname, 'src/renderer'),
-    build: { rollupOptions: { input: { index: resolve(__dirname, 'src/renderer/index.html') } } },
+    // The editor page, and the hidden export window's page (DEV-049, EXPORT_ENGINE §3).
+    build: { rollupOptions: { input: { index: resolve(__dirname, 'src/renderer/index.html'), export: resolve(__dirname, 'src/renderer/export.html') } } },
     plugins: [react(), tailwindcss()],
   },
 });

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { AssetSchema, IdSchema, ProjectDocumentSchema, ProjectSettingsSchema } from './project';
 
 // ---- Grants (§6) ----
-export const GRANT_PURPOSES = ['project', 'import', 'relink'] as const; // the M1 subset of §6
+export const GRANT_PURPOSES = ['project', 'import', 'relink', 'exportOutput'] as const; // the M1 and M4 subset of §6
 export const GrantSchema = z.strictObject({
   token: z.string().regex(/^[A-Za-z0-9_-]{22}$/), // 128 bits, base64url
   kind: z.enum(['openFile', 'saveFile', 'folder']),

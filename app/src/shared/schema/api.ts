@@ -23,6 +23,16 @@ export interface MsApi {
     readonly openProject: Call<typeof CH.dialogsOpenProject>;
     readonly openFiles: Call<typeof CH.dialogsOpenFiles>;
     readonly chooseFolder: Call<typeof CH.dialogsChooseFolder>;
+    readonly saveFile: Call<typeof CH.dialogsSaveFile>;
+  };
+  readonly export: {
+    readonly preflight: Call<typeof CH.exportPreflight>;
+    readonly start: Call<typeof CH.exportStart>;
+    /** The export window's channels; main refuses them from any other window (IPC_SPEC §7.5). */
+    readonly window: {
+      readonly ready: Call<typeof CH.exportWindowReady>;
+      readonly failed: Call<typeof CH.exportWindowFailed>;
+    };
   };
   readonly project: {
     readonly create: Call<typeof CH.projectCreate>;

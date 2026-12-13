@@ -145,6 +145,21 @@ export class ProjectService {
     return file ? { path: file, mime: asset.mime } : null;
   }
 
+  /**
+   * For export (EXPORT-05): the project's media session, and which of these assets main cannot serve (not
+   * imported through main, or their file is missing). Null when the project is not open in this window.
+   */
+  async exportContext(projectId: string, windowId: number, assetIds: Iterable<string>): Promise<{ session: string; missing: Set<string> } | null> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) return null;
+    const missing = new Set<string>();
+    for (const id of assetIds) {
+      const a = entry.assets.get(id);
+      if (!a || !(await this.assetFile(entry, a))) missing.add(id);
+    }
+    return { session: entry.session, missing };
+  }
+
   private async assetFile(entry: OpenEntry, a: Asset): Promise<string | null> {
     const candidate = a.storage === 'copied' ? resolve(entry.dir, ...a.path.split('/')) : a.path;
     if (a.storage === 'copied' && !inside(entry.dir, candidate)) return null;

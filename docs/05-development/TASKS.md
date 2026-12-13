@@ -78,8 +78,8 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-045 | Import images into the project, with the media scheme | MS-01 | ASSET-01 | DEV-044 | ASSET-01 criteria pass for images | M | Done (owner approved M1, 2026-12-13; images, macOS) |
 | DEV-046 | Evaluator and stage renderer for image layers | MS-01 | ANIM-07, ANIM-01 (part) | DEV-043 | The ANIM-07 criteria that need only image layers pass | L | Done (M2 part, approved 2026-12-13) |
 | DEV-047 | Playback transport with the audio clock | MS-01 | TIME-03, AUDIO-01 (part) | DEV-046 | TIME-03 criteria pass | M | Done (M3 part, approved 2026-12-13) |
-| DEV-048 | Task service with progress, cancel and history | MS-01 | TASK-01 | DEV-042 | TASK-01 criteria pass | M | Ready for approval (M4 report, 2026-12-13) |
-| DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on each MVP platform available, with the development FFmpeg build; the shippable LGPL build is DEV-033 and gates release, not this task | L | Ready for approval (M4 report, 2026-12-13) |
+| DEV-048 | Task service with progress, cancel and history | MS-01 | TASK-01 | DEV-042 | TASK-01 criteria pass | M | Done (M4, approved 2026-12-13) |
+| DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on each MVP platform available, with the development FFmpeg build; the shippable LGPL build is DEV-033 and gates release, not this task | L | Done for macOS (M4, approved 2026-12-13; Windows under B-05, LGPL build DEV-033) |
 | DEV-050 | Local-only guarantee and its test | MS-01 | MODEL-04 | DEV-040 | No outbound request during the MS-01 checks | S | Done (owner approved M1, 2026-12-13). WebRTC over TCP open (M1 report §9) |
 | DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started |
 | DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02 |
@@ -98,13 +98,13 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-070 | Build MS-03: projects and assets | MS-03 | PROJ-02, PROJ-04, PROJ-05, ASSET-02, ASSET-03 | DEV-051 | ROADMAP §3 criteria hold | L | M1 subset Done (owner approved, 2026-12-13: PROJ-02, PROJ-04, PROJ-05 AC1-2, ASSET-03; DEV-051 waived for it). ASSET-02 in M4 |
-| DEV-071 | Import audio (the rest of DEV-070) | MS-03 | ASSET-02 | DEV-070 | ASSET-02 criteria pass | M | Ready for approval (M4 report, 2026-12-13) |
+| DEV-071 | Import audio (the rest of DEV-070) | MS-03 | ASSET-02 | DEV-070 | ASSET-02 criteria pass | M | Done (M4, approved 2026-12-13) |
 | DEV-080 | Build MS-04: animate | MS-04 | ANIM-01 to ANIM-05, CAM-01, CAM-02, SYS-06 | DEV-051, DEV-006 | ROADMAP §3 criteria hold | L | Done (M2 part, approved 2026-12-13) |
 | DEV-081 | MS-04 in M3: keyframes and camera | MS-04 | ANIM-03, CAM-01, CAM-02 | DEV-046 | Their criteria pass | L | Done (M3 part, approved 2026-12-13) |
 | DEV-090 | Build MS-05: timeline and audio | MS-05 | TIME-01, TIME-02, TIME-04, TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07 | DEV-061, DEV-070, DEV-080 | ROADMAP §3 criteria hold | L | Done (M3 part, approved 2026-12-13) |
-| DEV-091 | Audio playback, audio clips and Preview (M4 part of MS-05) | MS-05 | AUDIO-01, AUDIO-02, TIME-01 (AC3), TIME-06 | DEV-047, DEV-071 | Their criteria pass | L | Ready for approval (M4 report, 2026-12-13) |
+| DEV-091 | Audio playback, audio clips and Preview (M4 part of MS-05) | MS-05 | AUDIO-01, AUDIO-02, TIME-01 (AC3), TIME-06 | DEV-047, DEV-071 | Their criteria pass | L | Done (M4 part, approved 2026-12-13) |
 | DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Not started |
-| DEV-110 | Build MS-07: export and tasks | MS-07 | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | DEV-061, DEV-070, DEV-090 | ROADMAP §3 criteria hold | L | Ready for approval (M4 report, 2026-12-13) |
+| DEV-110 | Build MS-07: export and tasks | MS-07 | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | DEV-061, DEV-070, DEV-090 | ROADMAP §3 criteria hold | L | Done (M4 subset, approved 2026-12-13) |
 | DEV-120 | Build MS-08: models (only if a gated feature needs it) | MS-08 | MODEL-01 to MODEL-03, SYS-09 | DEV-061, DEV-025 | ROADMAP §3 criteria hold | M | Blocked: no gated feature has passed |
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
@@ -167,3 +167,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-13 | M4 planned: DEV-048, DEV-049 and DEV-110 (subset) awaiting approval; DEV-071 and DEV-091 proposed |
 | 2026-12-13 | M4 approved by the owner: DEV-071 and DEV-091 added; DEV-048, DEV-049, DEV-071, DEV-091 and the DEV-110 subset in progress; DEV-061 waived for DEV-091 and DEV-110 |
 | 2026-12-13 | M4 ready for approval: DEV-048, DEV-049, DEV-071, the DEV-091 M4 part and the DEV-110 subset (M4 report) |
+| 2026-12-13 | M4 approved by the owner: DEV-048 and DEV-071 Done; DEV-049 Done for macOS; the DEV-091 M4 part and the DEV-110 subset Done; the rest stays for later milestones |

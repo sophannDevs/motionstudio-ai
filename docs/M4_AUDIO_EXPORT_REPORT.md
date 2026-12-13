@@ -1,6 +1,6 @@
 # M4 audio and export report (Phase 9)
 
-- **Status:** READY FOR APPROVAL · **Date:** 2026-12-13 · **Branch:** `feat/req-11-audio-export` (from `main` at `5c29380`)
+- **Status:** APPROVED by the owner, 2026-12-13 (§10) · **Date:** 2026-12-13 · **Branch:** `feat/req-11-audio-export` (from `main` at `5c29380`)
 - **Plan:** [M4_PLAN.md](05-development/tasks/M4_PLAN.md), approved by the owner on 2026-12-13 ("Approve M4 as recommended": option A).
 - **Tasks:** [DEV-048](05-development/tasks/DEV-048.md) (TASK-01), [DEV-049](05-development/tasks/DEV-049.md) (EXPORT-01), [DEV-071](05-development/tasks/DEV-071.md) (ASSET-02), [DEV-091](05-development/tasks/DEV-091.md) (AUDIO-01, AUDIO-02, TIME-01 AC3, TIME-06), [DEV-110](05-development/tasks/DEV-110.md) (subset: EXPORT-03, EXPORT-04 AC1, EXPORT-05).
 - **Decisions:** [DEC-044](08-decisions/DECISION_LOG.md) (development FFmpeg, PROPOSED); design decisions DD-18 (reduced Preview and Export) and DD-19 (export queue, presets of another aspect), approved with the plan.
@@ -171,6 +171,14 @@ Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on t
    - the M4 part of DEV-091 closes (STORY-01, SYS-07 and AUDIO-03 stay open);
    - the M4 subset of DEV-110 closes (EXPORT-02, EXPORT-04 AC2, TASK-02 and TASK-03 stay open).
 
+**Owner response (2026-12-13).** "Approve M4 and all four decisions as recommended; I'll merge PR #9." Recorded as:
+- DEV-048 and DEV-071 COMPLETED;
+- DEV-049 COMPLETED for macOS, with Windows under B-05 and the LGPL build under DEV-033;
+- the DEV-091 M4 part and the DEV-110 subset COMPLETED, with the rest left for later milestones;
+- the design deviations in §4 added to DD-18;
+- Retry stays as built;
+- the PARTIAL and NOT VERIFIED criteria move to later milestones, with the live sync measurement first.
+
 ## 11. Next milestone
 
 The next milestone starts only when the owner approves (ROADMAP §6).
@@ -180,3 +188,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | Date | Change |
 |---|---|
 | 2026-12-13 | Created at the end of M4 |
+| 2026-12-13 | Owner approval recorded in §10 |

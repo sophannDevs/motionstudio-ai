@@ -143,3 +143,5 @@ None from npm. WAV writing, peaks and the mix are written from AUDIO_ENGINE; the
 |---|---|
 | 2026-12-13 | Created (M4, Stage A) |
 | 2026-12-13 | Approved by the owner as recommended (option A) |
+| 2026-12-13 | Implementation ready for approval (M4 report) |
+| 2026-12-13 | M4 approved by the owner |

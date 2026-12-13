@@ -1310,6 +1310,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 2. DEV-032 shows part keys evaluated and rendered identically in preview and export.
 3. The owner approves.
 
+**Note (2026-12-13).** The owner approved building M6 on this decision ("Approve M6 and all nine decisions as recommended"). DEV-032 runs first in M6 and provides validation item 2. The status stays PROPOSED.
+
 ## DEC-035 · Export path hardening from the proof of concept
 
 **Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-021, DEC-029, PF-04, PF-05, PF-06, PF-07, PF-14, PF-16, SR-43 to SR-45; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md)
@@ -1564,3 +1566,4 @@ The status stays PROPOSED.
 | 2026-12-13 | Owner approval note on DEC-043; status unchanged |
 | 2026-12-13 | M4: DEC-044 added (PROPOSED; approved for development by the owner) |
 | 2026-12-13 | M4 as built: notes on DEC-043 (audio clock) and DEC-044; statuses unchanged |
+| 2026-12-13 | M6 plan: note on DEC-034 (build on it; DEV-032 validates item 2); status unchanged |

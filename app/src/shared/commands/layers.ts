@@ -85,6 +85,8 @@ export interface AddImageLayer {
   asset: Asset;
   /** The span the layer is shown for: clips decide when a layer is drawn (owner decision, 2026-12-12). */
   span: { start: number; duration: number };
+  /** The selected layer: the new layer goes directly in front of it, never in front of the camera (DD-17). */
+  above?: string | null;
 }
 
 /** Backgrounds cover the canvas and go to the back; objects fit half the canvas and go to the front. */
@@ -109,7 +111,11 @@ export function addImageLayer(input: AddImageLayer): Recipe {
     d.entities.layers[input.id] = layer as Draft<Layer>;
     d.entities.clips[input.clipId] = { id: input.clipId, layerId: input.id, start: input.span.start, duration: input.span.duration };
     // Index 0 of the root is the camera (PROJECT_SCHEMA §7.14).
-    if (input.kind === 'background') d.order.visualRoot.push(input.id);
+    const anchor = input.above ? d.entities.layers[input.above] : undefined;
+    if (anchor && anchor.kind !== 'camera') {
+      const list = siblings(d, parentOf(d as ProjectDocument, anchor.id));
+      list.splice(list.indexOf(anchor.id), 0, input.id);
+    } else if (input.kind === 'background' && !anchor) d.order.visualRoot.push(input.id);
     else d.order.visualRoot.splice(Math.min(1, d.order.visualRoot.length), 0, input.id);
   };
 }

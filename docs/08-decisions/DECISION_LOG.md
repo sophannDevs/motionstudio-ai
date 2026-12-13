@@ -59,6 +59,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Q-02 timing confirmed (owner, 2026-12-13) | none left; acceptance is the owner's call |
 | [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
 | [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
+| [DEC-044](#dec-044--development-ffmpeg-from-a-fixed-path-list-videotoolbox-only) | Development FFmpeg from a fixed path list, VideoToolbox only | PROPOSED | Approved for development (owner, 2026-12-13, M4 plan) | DEV-033 (LGPL build) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1495,6 +1496,34 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 ---
 
+## DEC-044 · Development FFmpeg from a fixed path list, VideoToolbox only
+
+**Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** DEC-029, DEC-035; API_SPEC §2.2, §4; EXPORT_ENGINE §4; DEV-033, DEV-049; [M4 plan](../05-development/tasks/M4_PLAN.md).
+
+**Context.** M4 needs FFmpeg and ffprobe for audio probing and MP4 export. The shippable LGPL build (DEV-033) does not exist yet. The only build on the development Mac is Homebrew's `ffmpeg version 9.0.1`, configured with `--enable-gpl --enable-libx264 --enable-videotoolbox` (`ffmpeg -buildconf`, 2026-12-13). API_SPEC §2.2 allows executables only by absolute path from a fixed table, never from a project, a setting or the renderer.
+
+**Proposal.**
+1. **Development builds** (not packaged) look for `ffmpeg` and `ffprobe` in a fixed list of absolute paths: `/opt/homebrew/bin` and `/usr/local/bin` **[A]**. Nothing is read from `PATH`, the environment, a setting or a project.
+2. **Packaged builds** look only in their own unpacked resources. Until DEV-033 ships a binary there, ffprobe-based audio import and export are unavailable, and the pre-export check blocks with "No H.264 encoder is available".
+3. **Encoders:** video only `h264_videotoolbox`, audio only FFmpeg's native `aac`. libx264 and other GPL components are never selected.
+4. **The binary is never bundled, copied or committed.**
+5. The tool's version is recorded at startup (API_SPEC §5).
+
+**Alternatives considered.**
+- *Read `FFMPEG` from the environment:* convenient, but any process that sets it chooses what the app runs; rejected.
+- *Bundle the Homebrew build:* GPL; cannot ship (DEC-029); rejected.
+- *Wait for DEV-033:* blocks M4 on a legal review; rejected for development.
+
+**Consequences.**
+- Development exports work only on Macs with Homebrew FFmpeg in one of the listed folders; Windows needs DEV-033 or a later entry.
+- EXPORT-01 AC2 (software encoder on the minimum tier) stays PARTIAL until DEV-033.
+
+**Validation required before acceptance.** DEV-033 replaces the development lookup with the bundled LGPL build, and the legal review is recorded. The owner's review.
+
+**Note (2026-12-13).** The owner approved this rule for development with the M4 plan ("Approve M4 as recommended"). The status stays PROPOSED.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1519,3 +1548,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-13 | M3: DEC-043 added (PROPOSED) |
 | 2026-12-13 | DEC-043 item 8: list of [A] values matched to the code |
 | 2026-12-13 | Owner approval note on DEC-043; status unchanged |
+| 2026-12-13 | M4: DEC-044 added (PROPOSED; approved for development by the owner) |

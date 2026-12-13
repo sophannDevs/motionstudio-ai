@@ -138,7 +138,7 @@ Voice cloning and consent records (VOICE-08) are Deferred: they hold personal da
 | Question | Options | Decided by |
 |---|---|---|
 | Where the offline mix runs | Export window (proposed) or a worker | TE-11 |
-| Speed changes pitch | Yes in the MVP (proposed), pitch-preserving later | Owner |
+| Speed changes pitch | **Decided (owner, 2026-12-13, M4 plan):** yes in the MVP; pitch-preserving later | Owner |
 | Output device choice | System default (proposed); `setSinkId` later | TE-08 |
 | English voice on the minimum tier | Piper, if PQ-18's legal review clears it | Owner, PQ-18 |
 
@@ -168,3 +168,4 @@ Voice generation is absent in the MVP; dialogue is imported audio on the Voiceov
 | 2026-12-11 | Written in Phase 5, Stage F: decoding, one mix graph for live and offline, the audio clock and picture sync (§4), the offline export mix, the output device, voice generation per line and per tier, takes, meters, tests |
 | 2026-12-11 | Stage J: DEC-022 now exists in the decision log |
 | 2026-12-12 | Phase 8 note added |
+| 2026-12-13 | M4 plan approval: speed changes pitch in the MVP |

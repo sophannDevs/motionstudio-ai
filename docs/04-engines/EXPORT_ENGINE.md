@@ -115,8 +115,8 @@ Blockers disable both submit buttons and are listed by name (IS:473). The **esti
 | Question | Options | Decided by |
 |---|---|---|
 | Software H.264 encoder | Media Foundation (proposed); OpenH264 after legal review | TE-07, PQ-16 |
-| "Export now" while another export runs | Queue behind (proposed) or jump ahead | DQ-22, owner |
-| Presets whose aspect differs from the project before reframing exists | Disabled with a reason (proposed, INTERACTION_SPEC §1 rule 7) or letterbox as a stopgap | Owner |
+| "Export now" while another export runs | **Decided (owner, 2026-12-13; DD-19):** queue behind | DQ-22, owner |
+| Presets whose aspect differs from the project before reframing exists | **Decided (owner, 2026-12-13; DD-19):** disabled with a reason | Owner |
 
 ## Phase 8 note (2026-12-12)
 
@@ -131,3 +131,4 @@ Export hardening from Phase 7 is DEC-035: copied frames over the port (PF-14), b
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: presets and where they live, the pre-flight check (§2), frame rendering in the export window (§3), encoding and encoder fallback, the queue, pause, cancel and failure, output files, tests |
 | 2026-12-12 | Phase 8 note added |
+| 2026-12-13 | M4 plan approval: §9 aspect and queue questions decided (DD-19) |

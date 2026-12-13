@@ -119,6 +119,17 @@ export function propAt(layer: Layer, prop: LayerProp, tick: number): number {
 /** Placeholder size when nothing better is known. */
 const FALLBACK = { width: 200, height: 200 };
 
+/**
+ * A character's content size as the evaluator draws it: its image, or its rig's parts box at rest
+ * (CHARACTER_ENGINE §3.2). "Add to scene" fits this box to the stage (CHAR-07).
+ */
+export function characterContentSize(doc: ProjectDocument, characterId: string, ctx: EvalContext): { width: number; height: number } {
+  const layer: Layer = { id: '_', name: '', kind: 'character', visible: true, locked: false, characterId, base: {}, anim: {}, blendMode: 'normal' };
+  const c = contentOf(doc, layer, ctx, 0);
+  if (!c) return FALLBACK;
+  return c.kind === 'text' ? c.box : { width: c.width, height: c.height };
+}
+
 function contentOf(doc: ProjectDocument, layer: Layer, ctx: EvalContext, tick: number, clipAsset?: string): LayerContent | null {
   const imageOf = (assetId: string | undefined, label: string): DisplayContent => {
     const asset = assetId ? doc.entities.assets[assetId] : undefined;

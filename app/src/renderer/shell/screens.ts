@@ -1,4 +1,4 @@
-// Screen inventory for navigation (SCREEN_SPECIFICATIONS.md; SCREEN_INVENTORY.md NAV). M1 builds Home, My Projects and the Asset Library.
+// Screen inventory for navigation (SCREEN_SPECIFICATIONS.md; SCREEN_INVENTORY.md NAV). M1 builds Home, My Projects and the Asset Library; M6 the reduced Character Studio (DD-20).
 import type { IconName } from '../ui';
 
 export type Availability =
@@ -24,7 +24,7 @@ export const SCREENS: readonly ScreenDef[] = [
   { id: 'ai-studio', path: '/ai-studio', label: 'AI Studio', icon: 'aiStudio', group: 'main', screen: 'SCR-05', availability: { kind: 'deferred', note: 'The AI Director is deferred; it is not part of the MVP.' } },
   { id: 'templates', path: '/templates', label: 'Templates', icon: 'templates', group: 'main', screen: 'SCR-03', availability: planned('Start from a template.') },
   { id: 'library', path: '/library', label: 'Asset Library', icon: 'assets', group: 'main', screen: 'SCR-03', availability: { kind: 'built' } },
-  { id: 'characters', path: '/characters', label: 'Character Library', icon: 'characters', group: 'main', screen: 'SCR-04', availability: planned('Characters (reduced scope in the MVP).') },
+  { id: 'characters', path: '/characters', label: 'Character Library', icon: 'characters', group: 'main', screen: 'SCR-04', availability: { kind: 'built' } },
   { id: 'voice', path: '/voice', label: 'Voice Library', icon: 'voice', group: 'main', screen: 'SCR-07', availability: { kind: 'deferred', note: 'Voice is not part of the MVP: it ships no voice model.' } },
   { id: 'export', path: '/export', label: 'Export Manager', icon: 'export', group: 'system', screen: 'SCR-11', availability: planned('Video export.') },
   { id: 'models', path: '/models', label: 'AI Model Manager', icon: 'models', group: 'system', screen: 'SCR-12', availability: planned('A task center for long jobs.') },

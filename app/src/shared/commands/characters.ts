@@ -100,12 +100,20 @@ export const createCharacter =
     d.entities.characters[input.id] = c as Draft<Character>;
   };
 
+/** Why a character cannot take this name, or null: names are not empty and are unique (SCR-04). */
+export function characterNameProblem(doc: ProjectDocument, id: string, name: string): string | null {
+  const n = cleanName(name);
+  if (!n) return 'A character name cannot be empty.';
+  if (Object.values(doc.entities.characters).some((c) => c.id !== id && c.name.toLowerCase() === n.toLowerCase())) return `Another character is already called “${n}”.`;
+  return null;
+}
+
+/** Renames a character; an empty or taken name is refused (the caller shows characterNameProblem). */
 export const renameCharacter =
   (id: string, name: string): Recipe =>
   (d) => {
     const c = d.entities.characters[id];
-    const n = cleanName(name);
-    if (c && n) c.name = n;
+    if (c && !characterNameProblem(d as ProjectDocument, id, name)) c.name = cleanName(name);
   };
 
 export const setCharacterDescription =

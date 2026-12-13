@@ -9,6 +9,7 @@ import {
   addPartProblem,
   addSwapSet,
   addVariant,
+  characterNameProblem,
   characterScenes,
   convertToCutout,
   createCharacter,
@@ -35,8 +36,12 @@ import {
   MOUTH_SHAPES,
 } from '../../src/shared/commands';
 import { characterReadiness, readinessLabel } from '../../src/shared/character';
-import { evaluate, type EvalContext } from '../../src/shared/evaluator';
-import { sceneAt } from '../../src/shared/time';
+import { characterContentSize, evaluate, sceneStarts, type EvalContext } from '../../src/shared/evaluator';
+
+const sceneAt = (doc: ProjectDocument, t: number) => {
+  const s = sceneStarts(doc).find((x) => x.start <= t && t < x.start + x.duration)!;
+  return { id: s.id, start: s.start, duration: s.duration };
+};
 import { createProjectStore } from '../../src/renderer/state/projectStore';
 
 const FRAME = TIMEBASE / 30;
@@ -111,12 +116,16 @@ describe('character records (CHAR-01)', () => {
     expect(uniqueCharacterName(t.doc(), 'alex')).toBe('alex 2');
     t.run('Rename', renameCharacter('alex', 'Alexa'));
     t.noop(renameCharacter('alex', '   ')); // refused: the name stays
+    t.run('Kim', createCharacter({ id: 'kim', name: uniqueCharacterName(t.doc(), 'Alexa'), kind: 'static', asset: t.doc().entities.assets.head!, speakerColor: '#36CFC0', rootPartId: 'x' }));
+    expect(t.doc().entities.characters.kim!.name).toBe('Alexa 2');
+    expect(characterNameProblem(t.doc(), 'kim', 'ALEXA')).toMatch(/already called/);
+    t.noop(renameCharacter('kim', 'alexa')); // refused: names are unique
     expect(t.doc().entities.characters.alex!.name).toBe('Alexa');
     t.run('Duplicate', duplicateCharacter('alex', 'alex2', 'Alexa copy'));
     expect(t.doc().entities.characters.alex2!.rig).toEqual(t.doc().entities.characters.alex!.rig);
     t.run('Delete', deleteCharacter('alex'));
     expect(t.doc().entities.characters.alex).toBeUndefined();
-    for (let i = 0; i < 3; i++) t.s().undo();
+    for (let i = 0; i < 4; i++) t.s().undo();
     expect(serializeProject(t.doc())).toBe(start);
   });
 
@@ -285,7 +294,10 @@ describe('add to scene (CHAR-07)', () => {
     const t = withAlex();
     const before = serializeProject(t.doc());
     const span = sceneAt(t.doc(), 0)!;
-    t.run('Add Alex', addCharacterLayer({ id: 'L1', clipId: 'C1', character: t.doc().entities.characters.alex!, size: { width: 200, height: 1080 }, span }));
+    // The rig's box at rest: body 200×400 at 0,0; arm and head hang from its pivot (100, 200).
+    const size = characterContentSize(t.doc(), 'alex', ctx);
+    expect(size).toEqual({ width: 200, height: 400 });
+    t.run('Add Alex', addCharacterLayer({ id: 'L1', clipId: 'C1', character: t.doc().entities.characters.alex!, size: { width: size.width, height: size.height * 2.7 }, span }));
     const l = t.doc().entities.layers.L1!;
     expect(l).toMatchObject({ kind: 'character', characterId: 'alex', name: 'Alex', base: { x: 960, y: 540, scaleX: 0.5, scaleY: 0.5 } });
     expect(t.doc().entities.clips.C1).toEqual({ id: 'C1', layerId: 'L1', start: 0, duration: secondsToTicks(10) });

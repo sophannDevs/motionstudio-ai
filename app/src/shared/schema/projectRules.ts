@@ -3,6 +3,7 @@ import {
   ID_PATTERN,
   LAYER_PROPS,
   PART_PROPS,
+  MAX_RIG_PARTS,
   PROJECT_FORMAT,
   PROJECT_MAX_BYTES,
   ProjectDocumentSchema,
@@ -118,6 +119,7 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
     if (c.kind !== 'cutout' && c.rig) add(at, 'only cut-out characters have a rig');
     if (!c.rig) continue;
     const { parts, swapSets, drawOrder } = c.rig;
+    if (Object.keys(parts).length > MAX_RIG_PARTS) add(`${at}.rig.parts`, `a rig has at most ${MAX_RIG_PARTS} parts`);
     for (const [key, set] of Object.entries(swapSets)) {
       const sat = `${at}.rig.swapSets.${key}`;
       if (key !== set.id) add(sat, 'map key does not equal the entity id');

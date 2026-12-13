@@ -79,15 +79,19 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
     return c;
   }
 
+  /** A cut-out character draws one node per part. */
+  const nodeId = (item: DisplayItem) => (item.partId === undefined ? item.layerId : `${item.layerId}#${item.partId}`);
+
   function nodeFor(item: DisplayItem): Container {
     const c = item.content;
+    const id = nodeId(item);
     const key =
       c.kind === 'image'
-        ? `${item.layerId}|img|${c.assetId}|${textures.get(c.assetId)?.state ?? 'none'}`
+        ? `${id}|img|${c.assetId}|${textures.get(c.assetId)?.state ?? 'none'}`
         : c.kind === 'text'
-          ? `${item.layerId}|text|${JSON.stringify(c.text)}`
-          : `${item.layerId}|ph|${c.width}x${c.height}|${c.label}`;
-    const old = nodes.get(item.layerId);
+          ? `${id}|text|${JSON.stringify(c.text)}`
+          : `${id}|ph|${c.width}x${c.height}|${c.label}`;
+    const old = nodes.get(id);
     if (old && old.label === key) return old;
     old?.destroy({ children: true });
     let node: Container;
@@ -109,7 +113,7 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
       );
     } else node = placeholder(c.width, c.height, c.label);
     node.label = key;
-    nodes.set(item.layerId, node);
+    nodes.set(id, node);
     return node;
   }
 
@@ -142,7 +146,7 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
         node.alpha = item.opacity;
         node.blendMode = item.blendMode === 'overlay' ? 'overlay' : item.blendMode;
         root.addChild(node);
-        seen.add(item.layerId);
+        seen.add(nodeId(item));
       }
       for (const [id, node] of nodes)
         if (!seen.has(id)) {

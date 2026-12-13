@@ -93,6 +93,13 @@ export function usedAssets(doc: ProjectDocument, start: number, end: number): Se
     if (!layer || !layer.visible) continue;
     const id = c.assetId ?? layer.assetId;
     if (id) used.add(id);
+    // A character draws its image, or every part and swap variant it may show (DEV-032).
+    const ch = layer.characterId !== undefined ? doc.entities.characters[layer.characterId] : undefined;
+    if (ch?.imageAssetId) used.add(ch.imageAssetId);
+    if (ch?.rig) {
+      for (const p of Object.values(ch.rig.parts)) if (p.assetId) used.add(p.assetId);
+      for (const set of Object.values(ch.rig.swapSets)) for (const v of set.variants) used.add(v.assetId);
+    }
   }
   const heard = audibleTracks(doc);
   for (const c of Object.values(doc.entities.audioClips)) if (heard.has(c.audioTrackId) && overlaps(c.start, c.duration)) used.add(c.source.assetId);

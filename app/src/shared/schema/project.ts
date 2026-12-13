@@ -117,6 +117,8 @@ const KeyframeSchema = z.strictObject({ id: IdSchema, t: Ticks, value: z.union([
 
 export const LAYER_PROPS = ['x', 'y', 'scaleX', 'scaleY', 'rotation', 'opacity', 'anchorX', 'anchorY', 'zoom'] as const;
 export const PART_PROPS = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const;
+/** At most this many parts per rig (M6 plan, owner 2026-12-13) [A]. */
+export const MAX_RIG_PARTS = 64;
 export const LAYER_KINDS = ['background', 'character', 'object', 'text', 'camera', 'group'] as const; // subtitle, effect: Could
 
 const LayerSchema = z.strictObject({

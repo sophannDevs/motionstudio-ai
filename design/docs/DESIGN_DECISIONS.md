@@ -27,16 +27,18 @@ The owner accepted each recommendation below as written.
 | DD-12 | One custom canvas size limit applies everywhere: **Export's 16–7680 × 16–4320 px** | Home's New project dialog (was 16–8192) | DQ-15 |
 | DD-13 | The undo depth defaults to **100**; the Settings range stays 50–500 | Settings default (was 200) | DQ-04 |
 
-Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-16 (new-track placement and lock meaning), DQ-21 (motion presets), DQ-22 (exports and GPU slots), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
+Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-21 (motion presets), DQ-22 (exports and GPU slots), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
 
-## Decisions of 2026-12-13 (M1 review and M2 plan)
+## Decisions of 2026-12-13 (M1 review, M2 and M3 plans)
 
-The owner accepted the recommendations in the M1 report §10 ("Approve M1 and all four decisions as recommended") and in the M2 plan ("Approve M2 as recommended").
+The owner accepted the recommendations in the M1 report §10 ("Approve M1 and all four decisions as recommended") in the M2 plan ("Approve M2 as recommended") and in the M3 plan ("Approve M3 as recommended").
 
 | ID | Decision | What changes in the design | Answers |
 |---|---|---|---|
 | DD-14 | Home and the Asset Library ship **reduced in M1**. Each part left out arrives with the feature behind it: project thumbnails and favourites, filter chips, sort and the grid/list toggle, the "Jump into a workspace" row, the Library's workflow bar (with SYS-08), asset tags, folders and favourites, drop-to-import, and the "Step 1 of 9" header of the New project dialog. No placeholders are built | Home (`01-home.png`) and Library (`03-library.png`) differ from their screenshots until those features land; the screenshots stay the target | M1 report §10, item 3 |
 | DD-15 | The editor (SCR-08) ships **reduced in M2**: header, left rail with Media, Backgrounds and Objects, the asset panel, the layers panel, the canvas with fit-to-window and the selection overlay, the Properties inspector and the status bar. Left out until their features arrive: timeline and playback bar, Animation and Effects tabs, Camera and Stage toggle, workflow bar, AI Director, task indicator, the other rail items, "Preview & review" and "Export". No placeholders are built | The editor differs from `08-main-editor.png` until M3 and M4; the screenshot stays the target | M2_PLAN "Reduced editor layout" (owner, 2026-12-13) |
+| DD-16 | The timeline ships **reduced in M3**: the transport bar under the canvas, the timeline panel (toolbar with split, delete, snap and zoom; ruler with scene segments; playhead; in/out range; one track per visual layer with clips and key diamonds), the Camera and Stage toggle, and an Animation section for keys in the inspector. Left out until their features arrive: Overwrite and Insert, "+ Track", audio tracks, the workflow bar, the menus, Preview and Export, the AI Director | SCR-08 timeline and transport | M3 plan |
+| DD-17 | **Tracks follow REQ-03:** a new track goes directly above the selected track and never above the camera; lock blocks every edit (canvas, inspector, clips, keys); clips do not move between tracks in the MVP | INTERACTION_SPEC §4 | DQ-16 |
 
 ---
 
@@ -47,3 +49,4 @@ The owner accepted the recommendations in the M1 report §10 ("Approve M1 and al
 | 2026-12-11 | Created with decisions DD-01 to DD-13 from Phase 5, checkpoint 1 |
 | 2026-12-13 | DD-14 added: reduced Home and Library in M1 (owner, M1 review) |
 | 2026-12-13 | DD-15 added: reduced editor in M2 (owner, M2 plan approval) |
+| 2026-12-13 | DD-16 (reduced timeline in M3) and DD-17 (DQ-16 settled as REQ-03) added (owner, M3 plan approval) |

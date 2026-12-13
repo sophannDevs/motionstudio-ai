@@ -97,9 +97,9 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
   - groups move as one;
   - undo restores both views in one step (REQ-03 criterion 3).
 - **Camera stays pinned at the top** of the visual tracks. No track is ever created above Camera (REQ-03 criterion 4).
-- **Where a new track goes:** directly above the selected track (RQ:83). This conflicts with the design spec, where a new track goes after the last track of its kind (IS:148); REQ-03 wins under the precedence rule. **Open: DQ-16.**
+- **Where a new track goes:** directly above the selected track (RQ:83). This conflicts with the design spec, where a new track goes after the last track of its kind (IS:148); REQ-03 wins under the precedence rule. **Decided (DQ-16, owner, 2026-12-13; DD-17):** as REQ-03.
 - **Visibility and lock are one property each,** shared by the layer and its track (RQ:84).
-  - **Recommended meaning of lock** (open in DQ-16): it blocks every edit path, including canvas, inspector, clips and AI plans (IS:218). That is the stricter of the two existing rules (IS:145).
+  - **Meaning of lock** (decided, DQ-16, DD-17): it blocks every edit path, including canvas, inspector, clips and AI plans (IS:218). That is the stricter of the two existing rules (IS:145).
 - **Group collapse** is view state.
 - **Re-parenting** a layer or a character part is an undoable command. It has no undo in the prototype's Character Studio (`docs/02-design/SCREEN_ASSESSMENT.md`, SCR-04).
 
@@ -309,3 +309,4 @@ DQ-01 to DQ-12 are in [DESIGN_GAP_ANALYSIS.md](DESIGN_GAP_ANALYSIS.md) §7. DQ-1
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-11 | §1 rule 5 corrected: the Simulated badge stays in AppHeader (REQ-12 AC5) and shows only while something is simulated |
 | 2026-12-11 | Checkpoint 1: DQ-04, DQ-13, DQ-17 and DQ-18 marked as decided; §16 updated |
+| 2026-12-13 | DQ-16 decided by the owner (DD-17): new tracks above the selected one, lock blocks every edit, clips stay on their track |

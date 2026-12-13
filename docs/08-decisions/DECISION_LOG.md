@@ -936,6 +936,9 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. TE-11 measures the real sound-to-picture offset on both tiers.
 2. TE-11 compares the offline mix with the live mix (AA-06).
 
+
+**Note (2026-12-13).** M3 has no audio, so the owner approved a system-timer clock behind a clock interface for M3 playback (M3 plan). The audio clock replaces it when audio arrives in M4; this entry is unchanged and stays PROPOSED.
+
 ---
 
 ## DEC-023 · One settings service in the main process
@@ -1478,3 +1481,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-13 | Owner approval notes on DEC-040 and DEC-041; statuses unchanged |
 | 2026-12-13 | M2: DEC-042 added (PROPOSED) |
 | 2026-12-13 | Owner approval note on DEC-042; status unchanged |
+| 2026-12-13 | M3: note on DEC-022 (timer clock until audio in M4) |

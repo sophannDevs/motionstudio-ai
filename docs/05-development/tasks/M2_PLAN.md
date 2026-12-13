@@ -1,6 +1,6 @@
 # Plan · M2 Scene Editor (DEV-046, DEV-060 part, DEV-080 subset)
 
-- **Status:** APPROVED by the owner, 2026-12-13 ("Approve M2 as recommended": scope without characters, PixiJS 8.23.0, the DEV-080 waiver, the reduced editor layout as DD-15, commits on this branch) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-scene-editor` (from `main` at `2deaf5e`)
+- **Status:** APPROVED by the owner, 2026-12-13; built, report in [M2_SCENE_EDITOR_REPORT.md](../../M2_SCENE_EDITOR_REPORT.md) ("Approve M2 as recommended": scope without characters, PixiJS 8.23.0, the DEV-080 waiver, the reduced editor layout as DD-15, commits on this branch) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-scene-editor` (from `main` at `2deaf5e`)
 - **Records:** [DEV-046](DEV-046.md), [DEV-060](DEV-060.md), [DEV-080](DEV-080.md).
 - **Brief:** "Arrange backgrounds, characters and objects on a canvas" (`Prompt 9.md`, §9). ROADMAP §6 maps the brief's M2 to MS-04 (layers, canvas) and MS-06 (characters, after DEV-032).
 - **Context loaded:**
@@ -114,3 +114,4 @@ Nothing else. The install is done inside this worktree with its own `node_module
 |---|---|
 | 2026-12-13 | Created (M2, Stage A) |
 | 2026-12-13 | Approved by the owner as recommended |
+| 2026-12-13 | Built; see the [M2 report](../../M2_SCENE_EDITOR_REPORT.md) |

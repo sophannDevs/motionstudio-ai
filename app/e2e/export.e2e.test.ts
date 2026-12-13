@@ -196,6 +196,34 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     expect(existsSync(outLong)).toBe(false);
   });
 
+  it('a failed export shows a message without paths, and Retry finishes it (EXPORT-04 AC1)', async () => {
+    const { page } = L!;
+    // The chosen folder is gone by the time the export writes (for example, a removed drive).
+    const goneDir = path.join(root, 'gone');
+    const retried = path.join(goneDir, 'Retried film.mp4');
+    await stubSave(retried);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export video' });
+    await dialog.getByLabel('Range').selectOption('inout');
+    await dialog.getByLabel('File name').fill('Retried film');
+    await dialog.getByText('Ready to export.').waitFor();
+    await dialog.getByRole('button', { name: 'Export now' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    const failed = page.locator('[data-status="failed"]');
+    if (!(await failed.isVisible())) await page.getByRole('button', { name: /^Tasks/ }).click();
+    await failed.waitFor({ timeout: 60_000 });
+    const message = await failed.getByRole('status').innerText();
+    expect(message.length).toBeGreaterThan(10);
+    for (const secret of [root, goneDir, '/var/folders', '/private/', '/Users/']) expect(message, message).not.toContain(secret);
+    mkdirSync(goneDir);
+    await failed.getByRole('button', { name: 'Retry' }).click();
+    await until(() => existsSync(retried), 60_000);
+    await page.locator('[data-status="done"]').first().waitFor();
+    await until(() => readdirSync(goneDir).length === 1);
+    expect(readdirSync(goneDir)).toEqual(['Retried film.mp4']);
+  });
+
   it('made no request outside the app, from the editor or the export window', () => {
     expect(requests.filter((u) => !/^(app|ms-media|devtools|data|blob):/.test(u))).toEqual([]);
   });

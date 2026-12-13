@@ -37,7 +37,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [HARNESS_READINESS_REPORT.md](HARNESS_READINESS_REPORT.md) | Phase 6 readiness report | 6 · Harness | For owner review |
 | [M0_PRODUCTION_FOUNDATION_REPORT.md](M0_PRODUCTION_FOUNDATION_REPORT.md) | **Phase 9, M0.** Production foundation: what was built, the test and build evidence, the reviews, and the open items | 9 · M0 | Approved by the owner with conditions |
 | [M1_PROJECTS_ASSETS_REPORT.md](M1_PROJECTS_ASSETS_REPORT.md) | **Phase 9, M1.** Projects and assets: what was built, the test evidence (including 50 forced kills), the reviews, and the owner decisions needed | 9 · M1 | Ready for the owner's review |
-| [M2_SCENE_EDITOR_REPORT.md](M2_SCENE_EDITOR_REPORT.md) | **Phase 9, M2.** Scene editor: the evaluator and PixiJS stage, layers, canvas and inspector, one undo step per gesture; test evidence, reviews and the owner decisions needed | 9 · M2 | Ready for the owner's review |
+| [M2_SCENE_EDITOR_REPORT.md](M2_SCENE_EDITOR_REPORT.md) | **Phase 9, M2.** Scene editor: the evaluator and PixiJS stage, layers, canvas and inspector, one undo step per gesture; test evidence, reviews and the owner decisions needed | 9 · M2 | Approved by the owner |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -210,3 +210,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-12 | M0 report status: approved by the owner with conditions |
 | 2026-12-12 | M1 (Phase 9): M1_PROJECTS_ASSETS_REPORT added |
 | 2026-12-13 | M2 (Phase 9): M2_SCENE_EDITOR_REPORT added |
+| 2026-12-13 | M2 report status: approved by the owner |

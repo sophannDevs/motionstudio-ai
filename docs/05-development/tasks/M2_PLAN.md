@@ -115,3 +115,4 @@ Nothing else. The install is done inside this worktree with its own `node_module
 | 2026-12-13 | Created (M2, Stage A) |
 | 2026-12-13 | Approved by the owner as recommended |
 | 2026-12-13 | Built; see the [M2 report](../../M2_SCENE_EDITOR_REPORT.md) |
+| 2026-12-13 | M2 approved by the owner |

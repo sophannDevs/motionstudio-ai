@@ -57,7 +57,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-038](#dec-038--experiment-code-is-reference-not-production) | Experiment code is reference, not production | PROPOSED | Not yet reviewed | Owner review |
 | [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Approved as built for M1 (owner, 2026-12-13) | DEV-048 replaces the synchronous results |
 | [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Q-02 timing confirmed (owner, 2026-12-13) | none left; acceptance is the owner's call |
-| [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Not yet reviewed | M3 (keys, timeline) and M4 (export, TE-14) |
+| [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1452,6 +1452,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Validation required before acceptance.** M3: keys and the timeline work with these gesture rules (TIME-05 AC1 across three editors). M4: export draws through the same renderer and matches preview (ANIM-07 AC2, TE-14). The owner's review.
 
+**Note (2026-12-13).** The owner approved these rules as built for M2 ("Approve M2 and all four decisions as recommended"). The status stays PROPOSED until M3 and M4 give the validation above.
+
 ---
 
 ---
@@ -1475,3 +1477,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | M1: DEC-040 and DEC-041 added (PROPOSED); DEC-039 is used on the voice branch |
 | 2026-12-13 | Owner approval notes on DEC-040 and DEC-041; statuses unchanged |
 | 2026-12-13 | M2: DEC-042 added (PROPOSED) |
+| 2026-12-13 | Owner approval note on DEC-042; status unchanged |

@@ -1,6 +1,6 @@
 # M2 scene editor report (Phase 9)
 
-- **Status:** READY FOR THE OWNER'S REVIEW · **Date:** 2026-12-13 · **Branch:** `feat/req-07-scene-editor` (from `main` at `2deaf5e`)
+- **Status:** APPROVED by the owner, 2026-12-13 (§10) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-scene-editor` (from `main` at `2deaf5e`)
 - **Plan:** [M2_PLAN.md](05-development/tasks/M2_PLAN.md), approved by the owner on 2026-12-13 ("Approve M2 as recommended").
 - **Tasks:** [DEV-046](05-development/tasks/DEV-046.md), [DEV-060](05-development/tasks/DEV-060.md) (M2 part), [DEV-080](05-development/tasks/DEV-080.md) (M2 subset).
 - **Decisions:** [DEC-042](08-decisions/DECISION_LOG.md#dec-042--m2-scene-editor-rules-and-interfaces-as-built), PROPOSED; design decision DD-15 (reduced editor layout, approved with the plan).
@@ -122,6 +122,8 @@ Per-task evidence: `docs/05-development/evidence/DEV-046.json`, `DEV-060.json` a
 3. **PixiJS's bundled agent skill:** keep it unapproved. Recommended: yes.
 4. **The PARTIAL criteria** in §8 move to M3 and M4. Recommended: accept.
 
+**Owner response (2026-12-13).** "Approve M2 and all four decisions as recommended; I'll merge PR #7." Recorded as: DEV-046 COMPLETED, the DEV-060 M2 part and the DEV-080 subset COMPLETED; a note on DEC-042 (still PROPOSED); the PixiJS agent skill stays unapproved; the PARTIAL criteria move to M3 and M4.
+
 ## 11. Next milestone
 
 M3 (keys, presets, text, camera, timeline and playback) starts only when the owner approves.
@@ -131,3 +133,4 @@ M3 (keys, presets, text, camera, timeline and playback) starts only when the own
 | Date | Change |
 |---|---|
 | 2026-12-13 | Created at the end of M2 |
+| 2026-12-13 | Owner approval recorded in §10 |

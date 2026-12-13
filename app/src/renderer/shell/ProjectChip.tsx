@@ -74,8 +74,10 @@ function SaveAsDialog({ open, onClose }: { open: boolean; onClose: () => void })
 export function ProjectChip() {
   const name = useProjectStore((s) => s.doc?.project.name);
   const save = useProjectStore((s) => s.save);
-  const canUndo = useProjectStore((s) => s.past.length > 0);
-  const canRedo = useProjectStore((s) => s.future.length > 0);
+  const undoLabel = useProjectStore((s) => s.past.at(-1)?.label);
+  const redoLabel = useProjectStore((s) => s.future[0]?.label);
+  const canUndo = undoLabel !== undefined;
+  const canRedo = redoLabel !== undefined;
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
   const [saveAs, setSaveAs] = useState(false);
@@ -112,8 +114,8 @@ export function ProjectChip() {
         ) : null}
       </div>
       {save.kind === 'failed' ? <span className="max-w-280 truncate text-label text-error-text" title={save.reason}>{save.reason}</span> : null}
-      <IconButton icon="undo" label="Undo" onClick={() => canUndo && undo()} aria-disabled={!canUndo || undefined} />
-      <IconButton icon="redo" label="Redo" onClick={() => canRedo && redo()} aria-disabled={!canRedo || undefined} />
+      <IconButton icon="undo" label={undoLabel ? `Undo ${undoLabel}` : 'Undo'} onClick={() => canUndo && undo()} aria-disabled={!canUndo || undefined} />
+      <IconButton icon="redo" label={redoLabel ? `Redo ${redoLabel}` : 'Redo'} onClick={() => canRedo && redo()} aria-disabled={!canRedo || undefined} />
       {saveAs ? <SaveAsDialog open={saveAs} onClose={() => setSaveAs(false)} /> : null}
     </div>
   );

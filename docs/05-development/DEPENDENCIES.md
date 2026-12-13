@@ -32,7 +32,7 @@ The packages, runtimes, binaries and models the proof of concept and the MVP wou
 | Zustand | T-05 | Store | 5.1.0 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.1.0 in `app/package.json` |
 | Immer | T-18 | Patches for undo | 11.2.14 | MIT | TE-02 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace. Approved for `app/` by the owner, 2026-12-12 (M1 plan); pinned in `app/package.json`; licence MIT read from the registry | — | — |
 | zod | T-19 | Schemas and validation | 4.6.7 | MIT | TE-02, TE-04, TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 4.6.7 in `app/package.json` |
-| PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | — | — |
+| PixiJS | T-04 | Stage renderer | 8.23.0 | MIT | TE-03, TE-11, TE-12, TE-14 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace. Approved for `app/` by the owner, 2026-12-13 (M2 plan); pinned in `app/package.json`; licence MIT read from the installed package; its bundled agent skill is not approved | — | — |
 | @fontsource Inter, Noto Sans Khmer, Noto Sans KR | T-27 | Bundled fonts | 5.3.1, 5.3.1, 5.3.2 | OFL 1.1 | TE-03 | Approved 2026-12-12 (Wave 2); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.3.1, 5.3.1, 5.3.2 in `app/package.json` |
 | Vitest | T-13 | Unit and logic tests | 5.1.2 | MIT | TE-01, TE-02 and others | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 5.1.2 in `app/package.json` |
 | Playwright | T-14 | End-to-end tests (Electron support experimental) | 1.66.0 | Apache-2.0 | TE-08 | Approved 2026-12-12 (Wave 1); installed in the ignored experiments workspace | Owner, 2026-12-12 (M0 plan) | 1.66.0 (`playwright` package, run by Vitest) in `app/package.json` |
@@ -99,3 +99,4 @@ These need no install, or are already decided elsewhere:
 | 2026-12-12 | Rhubarb Lip Sync 1.14.0 approved and downloaded for TE-13 (evaluation) |
 | 2026-12-12 | M0 (Phase 9): the M0 packages approved by the owner and pinned in `app/package.json` (licences read from the installed packages); support packages added. Immer, PixiJS, electron-builder and the linter are not installed |
 | 2026-12-12 | M1 (Phase 9): Immer 11.2.14 approved by the owner and pinned in `app/` |
+| 2026-12-13 | M2 (Phase 9): PixiJS 8.23.0 approved by the owner and pinned in `app/` |

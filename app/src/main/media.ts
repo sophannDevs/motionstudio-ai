@@ -11,7 +11,11 @@ export interface MediaResolver {
   mediaPath: (session: string, assetId: string) => Promise<{ path: string; mime: string } | null>;
 }
 
-export function createMediaHandler(resolver: MediaResolver) {
+/**
+ * `allowedOrigin` is the app's own page origin. Only that origin gets a CORS header, which WebGL needs to
+ * upload an image from this scheme as a texture (M2 stage renderer); any other origin gets none.
+ */
+export function createMediaHandler(resolver: MediaResolver, allowedOrigin?: string) {
   return async (request: Request): Promise<Response> => {
     if (request.method !== 'GET') return new Response(null, { status: 405 });
     let url: URL;
@@ -34,7 +38,13 @@ export function createMediaHandler(resolver: MediaResolver) {
       }
       return new Response(body, {
         status: 200,
-        headers: { 'Content-Type': found.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' },
+        headers: {
+          'Content-Type': found.mime,
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-store',
+          Vary: 'Origin',
+          ...(allowedOrigin && request.headers.get('Origin') === allowedOrigin ? { 'Access-Control-Allow-Origin': allowedOrigin } : {}),
+        },
       });
     } catch {
       return new Response(null, { status: 404 });

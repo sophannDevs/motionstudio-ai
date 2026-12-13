@@ -11,6 +11,7 @@ import { ProjectChip } from '../../shell/ProjectChip';
 import { assetUses, commands, useProjectStore } from '../../state/projectStore';
 import { importImages, relinkAsset, replaceAsset, undoAction } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
+import { addAssetToScene } from '../editor/editorActions';
 import type { Asset } from '../../../shared/schema';
 
 const LATER: { label: string; reason: string }[] = [
@@ -50,6 +51,7 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
   const availability = useProjectStore((s) => s.availability[asset.id] ?? 'ok');
   const doc = useProjectStore((s) => s.doc);
   const apply = useProjectStore((s) => s.apply);
+  const navigate = useNavigate();
   const [name, setName] = useState(asset.name);
   const [error, setError] = useState<string | null>(null);
   // Undo and redo change the name from outside this field.
@@ -115,6 +117,16 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
         <dd className={missing ? 'text-warning-text' : 'text-success-text'}>{missing ? 'Missing' : availability === 'changed' ? 'Changed on disk' : 'Available'}</dd>
       </dl>
       <div className="flex flex-wrap gap-8">
+        {!missing ? (
+          <>
+            <Button icon="plus" variant="primary" onClick={() => addAssetToScene(asset.id, 'object') && navigate('/editor')}>
+              Add to scene
+            </Button>
+            <Button icon="background" onClick={() => addAssetToScene(asset.id, 'background') && navigate('/editor')}>
+              Add as background
+            </Button>
+          </>
+        ) : null}
         {missing ? (
           <Button icon="relink" variant="primary" onClick={() => void relinkAsset(asset.id)}>
             Relink…

@@ -272,7 +272,13 @@ export function parseProjectText(text: string, maxBytes: number = PROJECT_MAX_BY
   return validateProject(raw);
 }
 
-/** Stable text form for writing: two-space JSON with a trailing newline. */
+/**
+ * Stable text form for writing: two-space JSON with a trailing newline. Entity maps are written in ID order,
+ * so the same document always gives the same bytes, however its edits and undos ordered the keys (TIME-05 AC1).
+ */
 export function serializeProject(doc: ProjectDocument): string {
-  return `${JSON.stringify(doc, null, 2)}\n`;
+  const entities = Object.fromEntries(
+    Object.entries(doc.entities).map(([k, map]) => [k, Object.fromEntries(Object.entries(map as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))]),
+  );
+  return `${JSON.stringify({ ...doc, entities }, null, 2)}\n`;
 }

@@ -57,6 +57,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-038](#dec-038--experiment-code-is-reference-not-production) | Experiment code is reference, not production | PROPOSED | Not yet reviewed | Owner review |
 | [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Approved as built for M1 (owner, 2026-12-13) | DEV-048 replaces the synchronous results |
 | [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Q-02 timing confirmed (owner, 2026-12-13) | none left; acceptance is the owner's call |
+| [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1425,6 +1426,36 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 ---
 
+## DEC-042 · M2 scene editor rules and interfaces as built
+
+**Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** DEC-008, DEC-015, DEC-021, DEC-033; ANIMATION_ENGINE §3, §5, §6; PROJECT_SCHEMA §7.24; [M2 report](../M2_SCENE_EDITOR_REPORT.md).
+
+**Context.** M2 built the evaluator, the PixiJS stage and the editor for image layers (DEV-046, DEV-060 part, DEV-080 subset). The architecture review of 2026-12-13 found choices that the specifications leave open, and changes to the `StageRenderer` interface of ANIMATION_ENGINE §6.
+
+**Proposal.**
+1. **Groups and the camera are always active.** Clips decide when a background or object layer is drawn; a group draws its children whenever they are active. A new layer gets one clip from tick 0 to the end of the project.
+2. **`StageRenderer` as built** (`app/src/renderer/stage/StageRenderer.ts`): `init`, `render`, `resize`, `onTexture`, `onContextLost`, `onContextRestored`, `invalidate` and `dispose`. The `textures` member of §6 is dropped; textures load inside the renderer by asset ID through `ms-media:`. `readPixels`, a "frame ready" wait and an OffscreenCanvas path are still needed before export (M4, TE-14).
+3. **One undo step per gesture.** The project store has `begin`, `preview`, `commit` and `cancel` for drags, and a merge key for repeated edits (nudges, typed values) within 1.5 s. Autosave skips while a gesture is open; Save and Save As commit it first.
+4. **Saved files sort entity keys**, so undo restores the same bytes.
+5. **Ungroup bakes the group's transform into its children.** The result is exact for uniform scale; with non-uniform group scale and rotated children, or values at a limit, it is approximate.
+6. **History entries carry a label but no ID or selection.** Undo does not restore the selection.
+
+**Alternatives considered.**
+- *Clips on groups too:* more control, but nothing in M2 can edit them; possible in M3 with the timeline.
+- *Textures passed in by the caller (§6 as written):* the renderer would depend on the asset service; rejected for M2.
+- *A transaction object instead of begin/commit:* equivalent; the store functions were simpler to test.
+
+**Consequences.**
+- Edit paths read and write `base` values. When keys arrive in M3, a drag on an animated property must write a key instead, or the inspector must stay read-only for it (it is read-only now).
+- The clip `assetId` override of PROJECT_SCHEMA is not applied by the evaluator yet.
+- ANIMATION_ENGINE §6 must be updated to match, or this entry superseded, before M4.
+
+**Validation required before acceptance.** M3: keys and the timeline work with these gesture rules (TIME-05 AC1 across three editors). M4: export draws through the same renderer and matches preview (ANIM-07 AC2, TE-14). The owner's review.
+
+**Note (2026-12-13).** The owner approved these rules as built for M2 ("Approve M2 and all four decisions as recommended"). The status stays PROPOSED until M3 and M4 give the validation above.
+
+---
+
 ---
 
 ## Change history
@@ -1445,3 +1476,5 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | M0 (Phase 9): dated note on DEC-037 (validation item 1 evidence) |
 | 2026-12-12 | M1: DEC-040 and DEC-041 added (PROPOSED); DEC-039 is used on the voice branch |
 | 2026-12-13 | Owner approval notes on DEC-040 and DEC-041; statuses unchanged |
+| 2026-12-13 | M2: DEC-042 added (PROPOSED) |
+| 2026-12-13 | Owner approval note on DEC-042; status unchanged |

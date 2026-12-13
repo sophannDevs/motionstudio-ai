@@ -162,6 +162,16 @@ describe('ms-media scheme (IPC_SPEC §11)', () => {
     expect((await h(new Request(`ms-media://${session}/file/a1`))).status).toBe(404);
     expect((await h(new Request(`ms-media://${session}/asset/a1`, { method: 'POST' }))).status).toBe(405);
   });
+  it('sends a CORS header to the app origin only (WebGL textures), never to another origin', async () => {
+    const file = join(dir, 'c.png');
+    await writeFile(file, png(1, 1));
+    const h = createMediaHandler({ mediaPath: async () => ({ path: file, mime: 'image/png' }) }, 'app://bundle');
+    const get = (origin?: string) => h(new Request(`ms-media://${session}/asset/a1`, origin ? { headers: { Origin: origin } } : {}));
+    expect((await get('app://bundle')).headers.get('Access-Control-Allow-Origin')).toBe('app://bundle');
+    expect((await get('https://evil.example')).headers.get('Access-Control-Allow-Origin')).toBeNull();
+    expect((await get('null')).headers.get('Access-Control-Allow-Origin')).toBeNull();
+    expect((await get()).headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
   it('serves only a real image of the recorded type', async () => {
     const text = join(dir, 'secret.txt');
     await writeFile(text, 'password=hunter2');

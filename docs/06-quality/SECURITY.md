@@ -92,6 +92,13 @@ frame-ancestors 'none'
 - main accepts in a saved document only the linked paths it chose itself or read from disk.
 Evidence: [M1 report](../M1_PROJECTS_ASSETS_REPORT.md).
 
+**M2 note (2026-12-13).** The editor draws with PixiJS 8.23.0 on WebGL. The CSP is unchanged:
+- PixiJS is loaded with its `pixi.js/unsafe-eval` module, which replaces the code PixiJS would otherwise build at run time with `new Function`, so the CSP still has no `'unsafe-eval'` (`app/src/renderer/stage/pixiStage.ts:1-4`);
+- `ms-media:` now answers CORS requests, because WebGL textures need them. It sends `Access-Control-Allow-Origin` only when the request's origin is the app's own origin (or the development server in development), with `Vary: Origin`; every other origin gets no header. Unit test in `app/test/unit/storage.test.ts`;
+- text layers already in a project (M2 cannot create them) are drawn only up to 8192 px a side and 4096 × 4096 px in area; larger text draws as a placeholder that says so;
+- PixiJS's accessibility and event extensions are not loaded (`skipExtensionImports`); the editor owns input and focus.
+Evidence: [M2 report](../M2_SCENE_EDITOR_REPORT.md).
+
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
 ## 4. IPC
@@ -282,3 +289,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-12 | Phase 8 security review: Status-now column; SR-47 relabelled policy plus test; SR-49 to SR-52 added (linked assets, Windows names, Authenticode and Windows release blocker, spawning) |
 | 2026-12-12 | M0 (Phase 9): §3 notes: CSP as built (production and development) and the M0 controls |
 | 2026-12-12 | M1: §3 note on the CSP `img-src`, the request filter, WebRTC policy and media containment |
+| 2026-12-13 | M2: §3 note on PixiJS without `unsafe-eval`, origin-limited CORS on `ms-media:` and the text-size cap |

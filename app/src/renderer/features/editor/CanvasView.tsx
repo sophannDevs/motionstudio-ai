@@ -1,0 +1,402 @@
+// The editor canvas (SCR-08, ANIM-02): the stage drawn by the renderer from the evaluator's display list,
+// with an SVG overlay for selection, handles and guides, which never reaches an exported frame
+// (ANIMATION_ENGINE §5). Geometry is edited in document units; the view only scales it to fit.
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import type { ProjectDocument } from '../../../shared/schema';
+import { apply, applyLinear, corners, evaluate, invert, layerFrames, type DisplayList, type EvalContext, type LayerFrame, type LayerProp, type Matrix2x3 } from '../../../shared/evaluator';
+import { setProps, subtree, topLevel } from '../../../shared/commands';
+import { useProjectStore } from '../../state/projectStore';
+import { Button, ErrorState, Spinner } from '../../ui';
+import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
+import { useEditorStore } from './editorStore';
+import { labelFor, refuseLocked, round } from './editorActions';
+import { stageFactory } from './stageContext';
+
+type Pt = { x: number; y: number };
+type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate';
+
+interface Drag {
+  kind: 'move' | 'resize' | 'rotate';
+  startView: Pt;
+  ids: string[];
+  handle?: Handle;
+  started: boolean;
+  refused: boolean;
+  frames: Map<string, LayerFrame>;
+  doc: ProjectDocument;
+}
+
+const SNAP_PX = 6;
+const HANDLE_PX = 9;
+const ROTATE_OFFSET_PX = 26;
+
+/** Corners of a layer's content in view space (camera framing applied). */
+function viewCorners(view: Matrix2x3, f: LayerFrame): Pt[] {
+  return corners(f.world, f.width, f.height).map((p) => apply(view, p.x, p.y));
+}
+
+/** Axis-aligned bounds in view space of the layers (and everything inside groups) with content. */
+function viewBounds(doc: ProjectDocument, view: Matrix2x3, frames: Map<string, LayerFrame>, ids: readonly string[]): { x0: number; y0: number; x1: number; y1: number } | null {
+  let b: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  for (const id of ids)
+    for (const x of subtree(doc, id)) {
+      const f = frames.get(x);
+      if (!f || !f.content || f.width === 0) continue;
+      for (const p of viewCorners(view, f))
+        b = b ? { x0: Math.min(b.x0, p.x), y0: Math.min(b.y0, p.y), x1: Math.max(b.x1, p.x), y1: Math.max(b.y1, p.y) } : { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+    }
+  return b;
+}
+
+function useSize(ref: React.RefObject<HTMLElement | null>): { w: number; h: number } {
+  const [size, setSize] = useState({ w: 800, h: 450 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => {
+      if (e) setSize({ w: e.contentRect.width, h: e.contentRect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return size;
+}
+
+export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; session: string; tick: number; ctx: EvalContext }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const stage = useRef<StageRenderer | null>(null);
+  const lastList = useRef<DisplayList | null>(null);
+  const drag = useRef<Drag | null>(null);
+  const [status, setStatus] = useState<'starting' | 'ready' | 'lost' | 'failed'>('starting');
+  const [attempt, setAttempt] = useState(0);
+  const selection = useEditorStore((s) => s.selection);
+  const guides = useEditorStore((s) => s.guides);
+  const { w: availW, h: availH } = useSize(wrap);
+  const W = doc.settings.width;
+  const H = doc.settings.height;
+  const fit = Math.max(0.05, Math.min((availW - 32) / W, (availH - 32) / H));
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const quality = qualityFor(fit * dpr);
+
+  const list = useMemo(() => evaluate(doc, tick, ctx), [doc, tick, ctx]);
+  const frames = useMemo(() => layerFrames(doc, tick, ctx), [doc, tick, ctx]);
+  lastList.current = list;
+
+  // Renderer lifecycle: one per project session and canvas size.
+  useEffect(() => {
+    let live = true;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    setStatus('starting');
+    let r: StageRenderer | null = null;
+    let offTexture: (() => void) | undefined;
+    let offLost: (() => void) | undefined;
+    let offRestored: (() => void) | undefined;
+    void stageFactory()((assetId) => `ms-media://${session}/asset/${encodeURIComponent(assetId)}`)
+      .then(async (renderer) => {
+        r = renderer;
+        await renderer.init(canvas, { width: W, height: H, quality });
+        if (!live) return renderer.dispose();
+        stage.current = renderer;
+        offTexture = renderer.onTexture(() => lastList.current && renderer.render(lastList.current));
+        offLost = renderer.onContextLost(() => live && setStatus('lost'));
+        offRestored = renderer.onContextRestored(() => live && setStatus('ready'));
+        setStatus('ready');
+        if (lastList.current) renderer.render(lastList.current);
+      })
+      .catch(() => live && setStatus('failed'));
+    return () => {
+      live = false;
+      offTexture?.();
+      offLost?.();
+      offRestored?.();
+      stage.current = null;
+      r?.dispose();
+    };
+    // Quality changes resize the renderer below instead of recreating it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, W, H, attempt]);
+
+  useEffect(() => {
+    stage.current?.resize({ width: W, height: H, quality });
+    if (lastList.current) stage.current?.render(lastList.current);
+  }, [quality, W, H]);
+
+  useEffect(() => {
+    if (status === 'ready') stage.current?.render(list);
+  }, [list, status]);
+
+  const view = list.view;
+  const inverseView = useMemo(() => invert(view), [view]);
+
+  const toView = (e: { clientX: number; clientY: number }): Pt => {
+    const r = svgRef.current!.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / fit, y: (e.clientY - r.top) / fit };
+  };
+  const toStage = (p: Pt): Pt => (inverseView ? apply(inverseView, p.x, p.y) : p);
+
+  function hitTest(p: Pt): string | null {
+    const s = toStage(p);
+    for (let i = list.items.length - 1; i >= 0; i--) {
+      const item = list.items[i]!;
+      const f = frames.get(item.layerId);
+      const inv = f ? invert(f.world) : null;
+      if (!f || !inv) continue;
+      const q = apply(inv, s.x, s.y);
+      if (q.x >= 0 && q.y >= 0 && q.x <= f.width && q.y <= f.height) return item.layerId;
+    }
+    return null;
+  }
+
+  const project = () => useProjectStore.getState();
+  const select = (ids: string[]) => useEditorStore.getState().select(ids);
+
+  function onPointerDown(e: ReactPointerEvent<SVGSVGElement>) {
+    if (e.button !== 0) return;
+    wrap.current?.focus();
+    const p = toView(e);
+    const handle = (e.target as Element).getAttribute('data-handle') as Handle | null;
+    let ids = useEditorStore.getState().selection;
+    if (!handle) {
+      const hit = hitTest(p);
+      if (!hit) {
+        if (!e.shiftKey) select([]);
+        return;
+      }
+      if (e.shiftKey) {
+        select(ids.includes(hit) ? ids.filter((x) => x !== hit) : [...ids, hit]);
+        return;
+      }
+      if (!ids.includes(hit)) {
+        ids = [hit];
+        select(ids);
+      }
+    }
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = {
+      kind: handle === 'rotate' ? 'rotate' : handle ? 'resize' : 'move',
+      startView: p,
+      ids: topLevel(doc, ids).filter((id) => doc.entities.layers[id]?.kind !== 'camera'),
+      ...(handle ? { handle } : {}),
+      started: false,
+      refused: false,
+      frames,
+      doc,
+    };
+  }
+
+  function onPointerMove(e: ReactPointerEvent<SVGSVGElement>) {
+    const d = drag.current;
+    if (!d || d.refused) return;
+    const p = toView(e);
+    if (!d.started) {
+      if (Math.hypot(p.x - d.startView.x, p.y - d.startView.y) * fit < 3) return;
+      if (d.ids.length === 0 || refuseLocked(d.doc, d.ids)) {
+        d.refused = true;
+        return;
+      }
+      const verb = d.kind === 'move' ? 'Move' : d.kind === 'resize' ? 'Resize' : 'Rotate';
+      project().begin(labelFor(verb, d.doc, d.ids));
+      d.started = true;
+    }
+    const changes: Record<string, Partial<Record<LayerProp, number>>> = {};
+    if (d.kind === 'move') {
+      let dx = p.x - d.startView.x;
+      let dy = p.y - d.startView.y;
+      const gx: number[] = [];
+      const gy: number[] = [];
+      const b = viewBounds(d.doc, view, d.frames, d.ids);
+      if (b && !e.altKey) {
+        const snap = (edges: number[], targets: number[], delta: number, out: number[]): number => {
+          let best: { diff: number; t: number } | null = null;
+          for (const edge of edges)
+            for (const t of targets) {
+              const diff = t - (edge + delta);
+              if (Math.abs(diff) * fit <= SNAP_PX && (!best || Math.abs(diff) < Math.abs(best.diff))) best = { diff, t };
+            }
+          if (!best) return delta;
+          out.push(best.t);
+          return delta + best.diff;
+        };
+        dx = snap([b.x0, (b.x0 + b.x1) / 2, b.x1], [0, W / 2, W], dx, gx);
+        dy = snap([b.y0, (b.y0 + b.y1) / 2, b.y1], [0, H / 2, H], dy, gy);
+      }
+      useEditorStore.getState().setGuides({ x: gx, y: gy });
+      const ds = inverseView ? applyLinear(inverseView, dx, dy) : { x: dx, y: dy };
+      for (const id of d.ids) {
+        const f = d.frames.get(id);
+        const l = d.doc.entities.layers[id]!;
+        const inv = f ? invert(f.parentWorld) : null;
+        const local = inv ? applyLinear(inv, ds.x, ds.y) : ds;
+        changes[id] = { x: round((l.base.x ?? 0) + local.x), y: round((l.base.y ?? 0) + local.y) };
+      }
+    } else {
+      const id = d.ids[0];
+      const f = id ? d.frames.get(id) : undefined;
+      const l = id ? d.doc.entities.layers[id] : undefined;
+      const inv = f ? invert(f.world) : null;
+      if (!id || !f || !l || !inv) return;
+      const ax = (l.base.anchorX ?? 0.5) * f.width;
+      const ay = (l.base.anchorY ?? 0.5) * f.height;
+      const s0 = toStage(d.startView);
+      const s1 = toStage(p);
+      if (d.kind === 'rotate') {
+        const c = apply(f.world, ax, ay);
+        const a0 = Math.atan2(s0.y - c.y, s0.x - c.x);
+        const a1 = Math.atan2(s1.y - c.y, s1.x - c.x);
+        let r = (l.base.rotation ?? 0) + ((a1 - a0) * 180) / Math.PI;
+        if (e.shiftKey) r = Math.round(r / 15) * 15;
+        changes[id] = { rotation: round(r) };
+      } else {
+        const q0 = apply(inv, s0.x, s0.y);
+        const q1 = apply(inv, s1.x, s1.y);
+        const u0 = { x: q0.x - ax, y: q0.y - ay };
+        const u1 = { x: q1.x - ax, y: q1.y - ay };
+        const sx0 = l.base.scaleX ?? 1;
+        const sy0 = l.base.scaleY ?? 1;
+        const h = d.handle!;
+        const ratio = (a: number, b: number) => (Math.abs(a) < 1e-6 ? 1 : b / a);
+        if (h === 'e' || h === 'w') changes[id] = { scaleX: round(sx0 * ratio(u0.x, u1.x), 4) };
+        else if (h === 'n' || h === 's') changes[id] = { scaleY: round(sy0 * ratio(u0.y, u1.y), 4) };
+        else if (e.shiftKey) changes[id] = { scaleX: round(sx0 * ratio(u0.x, u1.x), 4), scaleY: round(sy0 * ratio(u0.y, u1.y), 4) };
+        else {
+          const k = (u0.x * u0.x + u0.y * u0.y) < 1e-9 ? 1 : (u1.x * u0.x + u1.y * u0.y) / (u0.x * u0.x + u0.y * u0.y);
+          changes[id] = { scaleX: round(sx0 * k, 4), scaleY: round(sy0 * k, 4) };
+        }
+      }
+    }
+    project().preview(setProps(changes));
+  }
+
+  function onPointerUp() {
+    const d = drag.current;
+    drag.current = null;
+    useEditorStore.getState().setGuides({ x: [], y: [] });
+    if (d?.started && project().commit()) useEditorStore.getState().announce(project().past.at(-1)?.label ?? '');
+  }
+
+  // Esc during a drag puts everything back.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && drag.current?.started) {
+        drag.current = null;
+        useEditorStore.getState().setGuides({ x: [], y: [] });
+        project().cancel();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+
+  // ---- overlay ----
+  const px = (n: number) => n / fit;
+  const selected = selection.filter((id) => doc.entities.layers[id]);
+  const single = selected.length === 1 ? selected[0]! : null;
+  const singleFrame = single ? frames.get(single) : undefined;
+  const showHandles = !!single && !!singleFrame?.content && singleFrame.width > 0 && doc.entities.layers[single]?.kind !== 'camera' && !drag.current?.refused;
+
+  const handles: { id: Handle; at: Pt }[] = [];
+  if (showHandles && singleFrame) {
+    const [tl, tr, br, bl] = viewCorners(view, singleFrame) as [Pt, Pt, Pt, Pt];
+    const mid = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const top = mid(tl, tr);
+    const bottom = mid(bl, br);
+    const len = Math.hypot(top.x - bottom.x, top.y - bottom.y) || 1;
+    handles.push(
+      { id: 'nw', at: tl },
+      { id: 'n', at: top },
+      { id: 'ne', at: tr },
+      { id: 'e', at: mid(tr, br) },
+      { id: 'se', at: br },
+      { id: 's', at: bottom },
+      { id: 'sw', at: bl },
+      { id: 'w', at: mid(tl, bl) },
+      { id: 'rotate', at: { x: top.x + ((top.x - bottom.x) / len) * px(ROTATE_OFFSET_PX), y: top.y + ((top.y - bottom.y) / len) * px(ROTATE_OFFSET_PX) } },
+    );
+  }
+
+  const outlines = selected.flatMap((id) => {
+    const f = frames.get(id);
+    if (!f) return [];
+    if (f.content && f.width > 0) return [{ id, points: viewCorners(view, f), locked: !!doc.entities.layers[id]?.locked }];
+    const b = viewBounds(doc, view, frames, [id]);
+    return b ? [{ id, points: [{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y0 }, { x: b.x1, y: b.y1 }, { x: b.x0, y: b.y1 }], locked: !!doc.entities.layers[id]?.locked }] : [];
+  });
+
+  const dispW = Math.round(W * fit);
+  const dispH = Math.round(H * fit);
+  return (
+    <div ref={wrap} className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-app">
+      <div className="relative" style={{ width: dispW, height: dispH }}>
+        <canvas ref={canvasRef} data-testid="stage-canvas" className="absolute inset-0 h-full w-full" style={{ width: dispW, height: dispH }} aria-hidden="true" />
+        <svg
+          ref={svgRef}
+          data-testid="stage-overlay"
+          className="absolute inset-0 h-full w-full touch-none"
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <rect x={0} y={0} width={W} height={H} fill="none" stroke="var(--color-line)" strokeWidth={px(1)} pointerEvents="none" />
+          {guides.x.map((x) => (
+            <line key={`gx${x}`} x1={x} x2={x} y1={0} y2={H} stroke="var(--color-accent)" strokeWidth={px(1)} strokeDasharray={`${px(4)} ${px(3)}`} pointerEvents="none" />
+          ))}
+          {guides.y.map((y) => (
+            <line key={`gy${y}`} y1={y} y2={y} x1={0} x2={W} stroke="var(--color-accent)" strokeWidth={px(1)} strokeDasharray={`${px(4)} ${px(3)}`} pointerEvents="none" />
+          ))}
+          {outlines.map((o) => (
+            <polygon
+              key={o.id}
+              data-outline={o.id}
+              points={o.points.map((p) => `${p.x},${p.y}`).join(' ')}
+              fill="none"
+              stroke={o.locked ? 'var(--color-warning-text)' : 'var(--color-accent)'}
+              strokeWidth={px(1.5)}
+              strokeDasharray={o.locked ? `${px(5)} ${px(4)}` : undefined}
+              pointerEvents="none"
+            />
+          ))}
+          {handles.map((h) =>
+            h.id === 'rotate' ? (
+              <circle key={h.id} data-handle={h.id} cx={h.at.x} cy={h.at.y} r={px(HANDLE_PX / 2 + 1)} fill="var(--color-panel)" stroke="var(--color-accent)" strokeWidth={px(1.5)} className="cursor-grab" />
+            ) : (
+              <rect
+                key={h.id}
+                data-handle={h.id}
+                x={h.at.x - px(HANDLE_PX / 2)}
+                y={h.at.y - px(HANDLE_PX / 2)}
+                width={px(HANDLE_PX)}
+                height={px(HANDLE_PX)}
+                fill="var(--color-panel)"
+                stroke="var(--color-accent)"
+                strokeWidth={px(1.5)}
+                className={h.id === 'n' || h.id === 's' ? 'cursor-ns-resize' : h.id === 'e' || h.id === 'w' ? 'cursor-ew-resize' : h.id === 'nw' || h.id === 'se' ? 'cursor-nwse-resize' : 'cursor-nesw-resize'}
+              />
+            ),
+          )}
+        </svg>
+        {status !== 'ready' ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-app/80">
+            {status === 'starting' ? (
+              <Spinner label="Starting the canvas" />
+            ) : status === 'lost' ? (
+              <Spinner label="The graphics were reset. Redrawing the canvas…" />
+            ) : (
+              <div className="flex w-360 flex-col items-center gap-12">
+                <ErrorState title="The canvas could not start">This computer’s graphics (WebGL) are not available, so layers cannot be drawn. Layers and the inspector still work.</ErrorState>
+                <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+              </div>
+            )}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

@@ -106,6 +106,8 @@ export async function saveProject(): Promise<boolean> {
   const run = async () => {
     const { projectId } = store();
     if (!projectId || !store().doc || recoveryPending()) return false;
+    // A drag in progress is not a saved state yet.
+    store().commit();
     const info = useUiStore.getState().appInfo;
     store().stamp(new Date().toISOString(), info?.appVersion ?? '0.0.0');
     const { doc, revision } = store();
@@ -127,6 +129,7 @@ export async function saveProject(): Promise<boolean> {
 }
 
 export async function saveProjectAs(name: string): Promise<Result<OpenedProject> | null> {
+  store().commit(); // a drag in progress is part of what is saved
   const { projectId, doc, revision } = store();
   if (!projectId || !doc) return null;
   const g = await call((a) => a.dialogs.chooseFolder({ purpose: 'project' }));
@@ -149,7 +152,7 @@ let lastSnapshot: { projectId: string; revision: number } | null = null;
 export async function autosaveTick(): Promise<void> {
   const { projectId, doc, revision, savedRevision } = store();
   // No snapshot while the recovery offer is open: it would overwrite the copy being offered.
-  if (!projectId || !doc || store().recoveryAt !== null || revision === savedRevision) return;
+  if (!projectId || !doc || store().recoveryAt !== null || store().gesture !== null || revision === savedRevision) return;
   if (lastSnapshot?.projectId === projectId && lastSnapshot.revision === revision) return;
   const r = await call((a) => a.project.recovery.snapshot({ projectId, document: doc, revision }));
   if (r.ok) lastSnapshot = { projectId, revision };

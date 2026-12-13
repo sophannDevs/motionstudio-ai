@@ -4,6 +4,7 @@ import type { CH } from './channelNames';
 import type { InvokeName, RequestOf, ResponseOf } from './channels';
 import type { BeforeQuitEvent } from './projectIpc';
 import type { Result } from './errors';
+import type { TaskSnapshot } from './tasks';
 
 type Call<K extends InvokeName> = RequestOf<K> extends undefined
   ? () => Promise<Result<ResponseOf<K>>>
@@ -44,5 +45,12 @@ export interface MsApi {
     readonly import: Call<typeof CH.assetsImport>;
     readonly relink: Call<typeof CH.assetsRelink>;
     readonly replace: Call<typeof CH.assetsReplace>;
+  };
+  readonly tasks: {
+    readonly list: Call<typeof CH.tasksList>;
+    readonly cancel: Call<typeof CH.tasksCancel>;
+    readonly retry: Call<typeof CH.tasksRetry>;
+    /** Subscribes to task snapshots (IPC-81); returns the unsubscribe function. */
+    readonly onSnapshot: (cb: (s: TaskSnapshot) => void) => () => void;
   };
 }

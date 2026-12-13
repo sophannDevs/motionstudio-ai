@@ -6,6 +6,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { ProjectChip } from '../../shell/ProjectChip';
+import { TaskButton } from '../../shell/TaskPopover';
 import { useEditorStore } from './editorStore';
 import { audioEngine } from '../../audio/engine';
 import { AssetPanel, Rail } from './AssetPanel';
@@ -256,6 +257,7 @@ function EditorHeader() {
       <h1 className="text-h2 font-semibold">Editor</h1>
       <ProjectChip />
       <div className="flex-1" />
+      <TaskButton />
       <NavLink to="/library" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="assets" size={13} />
         Asset Library

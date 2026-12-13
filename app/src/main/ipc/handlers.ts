@@ -16,6 +16,7 @@ import type { GrantStore } from '../grants';
 import type { ProjectService } from '../project/service';
 import type { Handler, SendHandler, SenderInfo } from './router';
 import type { Logger } from '../log';
+import type { TaskService } from '../tasks/service';
 
 export interface DialogPort {
   /** A folder picked by the user, or null when cancelled. */
@@ -33,6 +34,7 @@ export interface HandlerDeps {
   grants: GrantStore;
   service: ProjectService;
   dialogs: DialogPort;
+  tasks: TaskService;
   /** The renderer answered the quit guard (IPC-86). */
   quit: (windowId: number, proceed: boolean) => void;
 }
@@ -42,6 +44,7 @@ type In<K extends ChannelName> = RequestOf<K>;
 export function createHandlers(d: HandlerDeps) {
   const { grants, service } = d;
   const take = (g: Grant, s: SenderInfo, purposes: Grant['purpose'][]) => grants.take(g, s.windowId, purposes);
+  const mine = (projectId: string | undefined, s: SenderInfo) => projectId !== undefined && service.ownedBy(projectId, s.windowId);
 
   const invoke: Record<string, Handler> = {
     [CH.appInfo]: () => {
@@ -149,6 +152,24 @@ export function createHandlers(d: HandlerDeps) {
       const req = input as In<typeof CH.assetsReplace>;
       const p = take(req.file, s, ['relink', 'import']);
       return p ? service.replace(s.windowId, req.projectId, req.assetId, p) : fail('E_GRANT');
+    },
+
+    // Tasks (§7.4). A window sees and acts on the tasks of the projects open in it.
+    [CH.tasksList]: (input, s) => {
+      const { scope } = input as In<typeof CH.tasksList>;
+      return ok(d.tasks.list(scope).filter((t) => mine(t.projectId, s)).slice(-200));
+    },
+    [CH.tasksCancel]: (input, s) => {
+      const t = d.tasks.get((input as In<typeof CH.tasksCancel>).taskId);
+      if (!t || !mine(t.projectId, s)) return fail('E_NOT_FOUND');
+      d.tasks.cancel(t.id);
+      return ok(null);
+    },
+    [CH.tasksRetry]: (input, s) => {
+      const t = d.tasks.get((input as In<typeof CH.tasksRetry>).taskId);
+      if (!t || !mine(t.projectId, s)) return fail('E_NOT_FOUND');
+      const id = d.tasks.retry(t.id);
+      return id ? ok({ taskId: id }) : fail('E_CONFLICT', { message: 'Only a failed or cancelled task can be retried.' });
     },
   };
 

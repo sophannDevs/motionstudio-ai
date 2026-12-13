@@ -8,6 +8,7 @@ import { useToastStore, type ToastTone } from '../state/toastStore';
 import { ask, useConfirmStore } from '../state/confirmStore';
 import { useProjectStore } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
+import { watchTasks } from '../state/taskStore';
 import { autosaveTick, discardRecovery, redo, restoreRecovery, saveProject, undo } from '../state/projectActions';
 
 const TONE: Record<ToastTone, { icon: IconName; cls: string }> = {
@@ -132,11 +133,29 @@ export function ProjectRuntime() {
     return () => clearInterval(h);
   }, [hasProject, autosaveSeconds]);
 
+  // The task mirror (TASK-01): snapshots from main for as long as the app runs.
+  useEffect(() => watchTasks(), []);
+
   // Quit guard (IPC-86): main asks before closing a window with an open project.
   useEffect(() => {
-    const off = window.msApi?.app.onBeforeQuit(async () => {
+    const off = window.msApi?.app.onBeforeQuit(async (e) => {
       const s = useProjectStore.getState().save.kind;
       let proceed = true;
+      if ((e.tasks ?? 0) > 0) {
+        const n = e.tasks ?? 0;
+        const choice = await ask({
+          title: n === 1 ? 'An export is still running' : `${n} tasks are still running`,
+          body: 'Closing cancels them, and their partial files are removed.',
+          buttons: [
+            { label: 'Keep working', value: 'cancel', variant: 'ghost' },
+            { label: 'Cancel and close', value: 'close', variant: 'primary' },
+          ],
+        });
+        if (choice !== 'close') {
+          await window.msApi?.app.quit({ proceed: false });
+          return;
+        }
+      }
       if (s === 'unsaved' || s === 'failed' || s === 'saving') {
         const choice = await ask({
           title: 'Save changes before closing?',

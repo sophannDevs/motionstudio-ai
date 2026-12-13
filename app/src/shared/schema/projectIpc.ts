@@ -112,7 +112,8 @@ export const AssetReplaceResponseSchema = z.strictObject({ asset: AssetSchema })
 
 // ---- Quit guard (IPC-86) ----
 export const QuitRequestSchema = z.strictObject({ proceed: z.boolean() });
-export const BeforeQuitEventSchema = z.strictObject({ reason: z.enum(['close']) });
+/** `tasks`: how many background tasks are still queued or running; closing cancels them. */
+export const BeforeQuitEventSchema = z.strictObject({ reason: z.enum(['close']), tasks: z.number().int().min(0).optional() });
 export type BeforeQuitEvent = z.infer<typeof BeforeQuitEventSchema>;
 
 /** The supported image formats (ASSET_ENGINE §1). */

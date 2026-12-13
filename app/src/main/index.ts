@@ -8,6 +8,8 @@ import { createLogger, type Logger } from './log';
 import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
+import { coalesce, createTaskService, type TaskService } from './tasks/service';
+import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
 import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
@@ -28,6 +30,7 @@ let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
 let service: ProjectService | undefined;
+let tasks: TaskService;
 let quitRequested = false;
 let deletesFlushed = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
@@ -169,7 +172,17 @@ async function start() {
   }
 
   const allowedOrigin = devUrl ? new URL(devUrl).origin : APP_ORIGIN;
+  // The task service (TASK-01): snapshots go to the editor window, at most 4 a second (IPC-81).
+  let snapshotSeq = 0;
+  const sendSnapshot = coalesce(() => {
+    const win = editor;
+    if (!win || win.isDestroyed()) return;
+    const mine = tasks.all().filter((t) => t.projectId !== undefined && projects.ownedBy(t.projectId, win.webContents.id));
+    win.webContents.send(EV.tasksSnapshot, { tasks: mine.slice(-200), seq: ++snapshotSeq });
+  }, 250);
+  tasks = createTaskService({ newId: () => randomUUID(), changed: sendSnapshot, log: logger });
   const handlers = createHandlers({
+    tasks,
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,
@@ -207,6 +220,8 @@ async function start() {
         return;
       }
       g.allow = true;
+      // The user chose to close: running work stops with the window (TASK-01; cancel removes partial files).
+      tasks.cancelAll();
       winOf(windowId)?.close();
     },
   });
@@ -292,13 +307,13 @@ async function start() {
     closeGuard.set(windowId, { allow: false, askedAt: 0 });
     editor.on('close', (ev) => {
       const g = closeGuard.get(windowId);
-      if (!g || g.allow || !projects.hasOpenProject(windowId)) return;
+      if (!g || g.allow || (!projects.hasOpenProject(windowId) && tasks.activeCount() === 0)) return;
       ev.preventDefault();
       if (g.askedAt !== 0) return; // already asked; the renderer's prompt is open
       const asked = (g.askedAt = Date.now());
       const win = editor;
       const waiting = () => win !== null && !win.isDestroyed() && !g.allow && g.askedAt === asked;
-      win?.webContents.send(EV.beforeQuit, { reason: 'close' });
+      win?.webContents.send(EV.beforeQuit, { reason: 'close', tasks: tasks.activeCount() });
       // The user may take as long as they like to answer. Only a renderer that has stopped responding
       // (hung or crashed) loses its say: then the window closes without saving [A].
       const watch = () =>

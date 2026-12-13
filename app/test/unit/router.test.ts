@@ -5,6 +5,7 @@ import { createRouter, hasForbiddenKey, type SenderInfo } from '../../src/main/i
 import { createHandlers, makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { GrantStore } from '../../src/main/grants';
 import { ProjectService } from '../../src/main/project/service';
+import { createTaskService } from '../../src/main/tasks/service';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -38,6 +39,7 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     grants,
     service,
     dialogs: { chooseFolder: async () => null, openImages: async () => [] },
+    tasks: createTaskService({ newId: () => 'task1' }),
     quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);

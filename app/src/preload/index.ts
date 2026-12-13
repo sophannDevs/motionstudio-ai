@@ -54,6 +54,18 @@ const api: MsApi = {
     relink: call(CH.assetsRelink),
     replace: call(CH.assetsReplace),
   }),
+  tasks: Object.freeze({
+    list: call(CH.tasksList),
+    cancel: call(CH.tasksCancel),
+    retry: call(CH.tasksRetry),
+    onSnapshot: (cb) => {
+      const listener = (_e: unknown, payload: unknown) => cb(payload as never);
+      ipcRenderer.on(EV.tasksSnapshot, listener);
+      return () => {
+        ipcRenderer.removeListener(EV.tasksSnapshot, listener);
+      };
+    },
+  }),
 };
 
 contextBridge.exposeInMainWorld('msApi', Object.freeze(api));

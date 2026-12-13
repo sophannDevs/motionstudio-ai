@@ -24,11 +24,15 @@ export const CH = {
   assetsImport: 'assets:import', // IPC-20
   assetsRelink: 'assets:relink', // IPC-21
   assetsReplace: 'assets:replace', // IPC-22
+  tasksList: 'tasks:list', // IPC-30
+  tasksCancel: 'tasks:cancel', // IPC-31
+  tasksRetry: 'tasks:retry', // IPC-33
 } as const;
 export type ChannelName = (typeof CH)[keyof typeof CH];
 
 /** Main → renderer events (IPC_SPEC §8.1). */
 export const EV = {
   beforeQuit: 'app:beforeQuit', // IPC-86
+  tasksSnapshot: 'tasks:snapshot', // IPC-81
 } as const;
 export type EventName = (typeof EV)[keyof typeof EV];

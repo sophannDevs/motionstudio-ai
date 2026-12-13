@@ -33,5 +33,6 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
     },
     recent: { list: vi.fn(async () => ok([]) as never), remove: none() },
     assets: { import: none(), relink: none(), replace: none() },
+    tasks: { list: vi.fn(async () => ok([]) as never), cancel: none(), retry: vi.fn(async () => ok({ taskId: 'retried' }) as never), onSnapshot: vi.fn(() => () => undefined) },
   };
 }

@@ -27,6 +27,7 @@ import {
   SnapshotResponseSchema,
 } from './projectIpc';
 import { CH, type ChannelName } from './channelNames';
+import { TaskIdRequestSchema, TaskListRequestSchema, TaskListSchema } from './tasks';
 
 export type DangerLevel = 'D0' | 'D1' | 'D2' | 'D3';
 export type WindowRole = 'editor' | 'export';
@@ -107,6 +108,11 @@ export const CHANNELS = {
   [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
   [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),
+  [CH.tasksList]: inv('IPC-30', 'D0', TaskListRequestSchema, TaskListSchema),
+  [CH.tasksCancel]: inv('IPC-31', 'D1', TaskIdRequestSchema, z.null()),
+  // D1, not D2 (IPC_SPEC): Retry reuses the job and the grants it was started with; the handler checks that the
+  // task's project is open in the sender's window.
+  [CH.tasksRetry]: inv('IPC-33', 'D1', TaskIdRequestSchema, TaskIdRequestSchema),
 } as const satisfies Record<ChannelName, ChannelDef>;
 
 export type Channels = typeof CHANNELS;

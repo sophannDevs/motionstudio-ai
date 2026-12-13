@@ -133,6 +133,6 @@ describe('cut-out rig evaluation (DEV-032)', () => {
     }
     const r = validateProject(doc);
     expect(r.ok).toBe(false);
-    expect(r.ok ? [] : r.problems.map((p) => p.message)).toContain(`a rig has at most ${MAX_RIG_PARTS} parts`);
+    expect(r.ok ? [] : r.problems.map((p) => p.message)).toContain(`a rig has at most ${MAX_RIG_PARTS} parts and ${MAX_RIG_PARTS} swap sets`);
   });
 });

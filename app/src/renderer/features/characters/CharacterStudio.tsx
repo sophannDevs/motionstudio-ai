@@ -159,6 +159,7 @@ function TabBar({ id, tab }: { id: string; tab: CharacterTab }) {
             refs.current[i] = el;
           }}
           role="tab"
+          id={`character-tab-${t.id}`}
           type="button"
           aria-selected={t.id === tab}
           aria-controls="character-panel"
@@ -343,11 +344,11 @@ function Overview({ c, readiness }: { c: Character; readiness: Readiness }) {
         </div>
       </div>
       <Card title={<>Prepare this character <span className="font-normal text-fg-3">· each step stays editable</span></>}>
-        <ol className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-10" aria-label="Readiness checklist">
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-10" aria-label="Readiness checklist">
           {readiness.steps.map((s) => {
             const tone = STEP_TONE[s.state];
             return (
-              <li key={s.id} data-state={s.state} className={cx('rounded-lg border p-12', s.state === 'warning' || s.state === 'blocked' ? 'border-warning-text/60' : 'border-line-subtle', 'bg-card')}>
+              <li key={s.id} data-state={s.state} className={cx('rounded-lg border bg-card p-12', s.state === 'blocked' ? 'border-error-text/60' : s.state === 'warning' ? 'border-warning-text/60' : 'border-line-subtle')}>
                 <p className={cx('flex items-center gap-4 text-label', tone.text)}>
                   <Icon name={tone.icon} size={12} /> {tone.tag}
                 </p>
@@ -411,13 +412,13 @@ export function CharacterStudio() {
         ) : (
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex h-50 shrink-0 items-center gap-12 border-b border-line-subtle px-16">
-              <h1 className="text-h1 font-semibold">{c.name}</h1>
+              <h1 className="min-w-0 truncate text-h1 font-semibold" title={c.name}>{c.name}</h1>
               <TypeBadge kind={c.kind} />
               <ReadyBadge readiness={readiness} framed />
               <div className="w-12" />
               <TabBar id={c.id} tab={tab} />
             </div>
-            <div id="character-panel" role="tabpanel" aria-label={CHARACTER_TABS.find((t) => t.id === tab)!.label} className="min-h-0 flex-1 overflow-y-auto p-16">
+            <div id="character-panel" role="tabpanel" aria-labelledby={`character-tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto p-16">
               {tab === 'overview' ? <Overview key={c.id} c={c} readiness={readiness} /> : null}
               {tab === 'parts' ? <BodyPartsTab key={c.id} c={c} /> : null}
               {tab === 'rigging' ? <RiggingTab key={c.id} c={c} /> : null}

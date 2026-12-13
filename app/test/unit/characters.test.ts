@@ -43,6 +43,7 @@ const sceneAt = (doc: ProjectDocument, t: number) => {
   return { id: s.id, start: s.start, duration: s.duration };
 };
 import { createProjectStore } from '../../src/renderer/state/projectStore';
+import { usedAssets } from '../../src/shared/export';
 
 const FRAME = TIMEBASE / 30;
 const ctx: EvalContext = { purpose: 'editor', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() };
@@ -271,7 +272,9 @@ describe('swap sets (CHAR-03, CHAR-04)', () => {
     t.noop(removeVariant('alex', 'mouth', 'rest')); // the last variant stays
     expect(set().variants).toHaveLength(1);
     t.run('Remove set', removeSwapSet('alex', 'mouth'));
-    expect(t.doc().entities.characters.alex!.rig!.parts.mouthPart).toBeUndefined();
+    // The part stays, showing the set's default image.
+    expect(t.doc().entities.characters.alex!.rig!.parts.mouthPart).toMatchObject({ assetId: 'm1' });
+    expect(t.doc().entities.characters.alex!.rig!.parts.mouthPart!.swapSetId).toBeUndefined();
     expect(t.doc().entities.characters.alex!.rig!.swapSets).toEqual({});
   });
 
@@ -283,9 +286,36 @@ describe('swap sets (CHAR-03, CHAR-04)', () => {
     expect(body.swapSetId).toBe('pose');
   });
 
-  it('knows the design’s 8 expressions and 7 mouth shapes', () => {
-    expect(EXPRESSIONS).toHaveLength(8);
-    expect(MOUTH_SHAPES).toHaveLength(7);
+  it('knows the design’s 8 expressions and 7 mouth shapes, in order', () => {
+    expect(EXPRESSIONS).toEqual(['neutral', 'happy', 'sad', 'surprised', 'angry', 'thinking', 'serious', 'wink']);
+    expect(MOUTH_SHAPES).toEqual(['rest', 'AI', 'E', 'O', 'U', 'MBP', 'FV']);
+  });
+
+  it('a pose set swaps the whole image at exactly its key frame, and export lists every pose (CHAR-04 AC1)', () => {
+    const t = withAlex();
+    t.run('Poses', addSwapSet('alex', { set: { id: 'pose', slot: 'pose', name: 'Poses' }, variants: [{ id: 'stand', name: 'Stand', assetId: 'body' }, { id: 'wave', name: 'Wave', assetId: 'flat' }], part: { partId: 'body' } }, t.doc().entities.assets));
+    t.run('Add', addCharacterLayer({ id: 'L1', clipId: 'C1', character: t.doc().entities.characters.alex!, size: { width: 200, height: 400 }, span: { start: 0, duration: secondsToTicks(10) } }));
+    t.run('Wave', setSwapAt('L1', 'pose', 'wave', 12 * FRAME, t.ids));
+    t.run('Stand', setSwapAt('L1', 'pose', 'stand', 20 * FRAME, t.ids));
+    const bodyAt = (f: number) => evaluate(t.doc(), f * FRAME, ctx).items.find((i) => i.partId === 'body')!.content;
+    expect(bodyAt(11)).toMatchObject({ assetId: 'body' });
+    expect(bodyAt(12)).toMatchObject({ assetId: 'flat' });
+    expect(bodyAt(19)).toMatchObject({ assetId: 'flat' });
+    expect(bodyAt(20)).toMatchObject({ assetId: 'body' });
+    expect([...usedAssets(t.doc(), 0, secondsToTicks(10))]).toEqual(expect.arrayContaining(['body', 'flat']));
+  });
+
+  it('an expression set swaps at exactly its key frame, the same for editor and export (CHAR-03 AC1, AC2)', () => {
+    const t = withAlex();
+    t.run('Faces', addSwapSet('alex', { set: { id: 'faces', slot: 'expression', name: 'Expressions' }, variants: [{ id: 'n', name: 'Neutral', assetId: 'm1', expression: 'neutral' }, { id: 'h', name: 'Happy', assetId: 'm2', expression: 'happy' }], part: { id: 'face', name: 'Face', parentId: 'head' } }, t.doc().entities.assets));
+    t.run('Add', addCharacterLayer({ id: 'L1', clipId: 'C1', character: t.doc().entities.characters.alex!, size: { width: 200, height: 400 }, span: { start: 0, duration: secondsToTicks(10) } }));
+    t.run('Happy', setSwapAt('L1', 'faces', 'h', 7 * FRAME, t.ids));
+    for (const purpose of ['editor', 'export'] as const) {
+      const faceAt = (f: number) => evaluate(t.doc(), f * FRAME, { ...ctx, purpose }).items.find((i) => i.partId === 'face')!.content;
+      expect(faceAt(6)).toMatchObject({ assetId: 'm1' });
+      expect(faceAt(7)).toMatchObject({ assetId: 'm2' });
+    }
+    expect([...usedAssets(t.doc(), 0, secondsToTicks(10))]).toEqual(expect.arrayContaining(['m1', 'm2']));
   });
 });
 
@@ -340,5 +370,42 @@ describe('readiness (CHAR-06)', () => {
     expect(ready(t.doc(), 'alex').warnings).toContain('Every pivot is still at 0, 0.');
     t.run('Mouths', addSwapSet('alex', { set: { id: 'mouth', slot: 'mouth', name: 'Mouth' }, variants: MOUTH_SHAPES.map((m) => ({ id: `m_${m}`, name: m, assetId: 'm1', mouthShape: m })), part: { id: 'mouthPart', name: 'Mouth' } }, t.doc().entities.assets));
     expect(ready(t.doc(), 'alex').steps.find((s) => s.id === 'mouths')).toMatchObject({ state: 'done', detail: '7 of 7 mouth shapes' });
+  });
+});
+
+describe('crafted rigs (M6 security review)', () => {
+  it('refuses prototype-named IDs, as values and as keys (M6-S1)', () => {
+    const t = withAlex();
+    for (const name of ['toString', 'constructor', 'hasOwnProperty', 'valueOf']) {
+      const d = structuredClone(t.doc());
+      d.entities.characters.alex!.rig!.parts.arm!.parentId = name;
+      expect(validateProject(d).ok).toBe(false);
+      const k = structuredClone(t.doc());
+      k.entities.characters[name] = { ...k.entities.characters.alex!, id: name };
+      expect(validateProject(k).ok).toBe(false);
+    }
+  });
+
+  it('refuses an oversized rig quickly, without the quadratic checks (M6-S2)', () => {
+    const t = withAlex();
+    const d = structuredClone(t.doc());
+    const rig = d.entities.characters.alex!.rig!;
+    const base = rig.parts.arm!;
+    for (let i = 0; i < 20_000; i++) {
+      const id = `c${i}`;
+      rig.parts[id] = { ...base, id, parentId: i === 0 ? 'body' : `c${i - 1}` };
+      rig.drawOrder.push(id);
+    }
+    const start = performance.now();
+    const r = validateProject(d);
+    expect(performance.now() - start).toBeLessThan(2000);
+    expect(r.ok ? [] : r.problems.map((p) => p.message)).toContain(`a rig has at most ${MAX_RIG_PARTS} parts and ${MAX_RIG_PARTS} swap sets`);
+  });
+
+  it('refuses numbers that would overflow the rig matrices (M6-S3)', () => {
+    const t = withAlex();
+    const d = structuredClone(t.doc());
+    d.entities.characters.alex!.rig!.parts.arm!.pivot.x = 1e308;
+    expect(validateProject(d).ok).toBe(false);
   });
 });

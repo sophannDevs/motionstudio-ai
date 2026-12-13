@@ -3,7 +3,8 @@
 // adds the character to the scene at the playhead, where it shows on the canvas and the timeline (CHAR-07 AC1).
 // Set MS_SHOTS to a folder to keep screenshots for the design comparison.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { launch, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
@@ -14,6 +15,8 @@ const userData = path.join(root, 'user');
 const projectsDir = path.join(root, 'projects');
 const mediaDir = path.join(root, 'media');
 const SHOTS = process.env.MS_SHOTS;
+/** The development FFmpeg (DEC-044) decodes a canvas screenshot for the pixel check; without it that check is skipped. */
+const FFMPEG = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find((p) => existsSync(p));
 let L: Launched | undefined;
 
 const shot = async (name: string) => {
@@ -68,7 +71,7 @@ describe('Character Studio (DEV-100)', () => {
     await dialog.getByRole('button', { name: 'Add parts (3)' }).click();
     await expect.poll(() => page.getByRole('list', { name: 'Body parts' }).getByRole('listitem').count()).toBe(4);
     await page.getByRole('tab', { name: 'Rigging' }).click();
-    const tree = page.getByRole('tree', { name: 'Parts' });
+    const tree = page.getByRole('list', { name: 'Parts' });
     await tree.getByRole('button', { name: 'hand' }).click();
     await page.getByRole('combobox', { name: 'Parent' }).selectOption({ label: 'arm' });
     await tree.getByRole('button', { name: 'arm' }).click();
@@ -100,6 +103,21 @@ describe('Character Studio (DEV-100)', () => {
     await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
     await page.getByRole('treeitem', { name: /Alex/ }).first().waitFor();
     await page.getByRole('region', { name: 'Timeline' }).getByText('Alex').first().waitFor();
+    // Drawn on the canvas: the stage centre (the character's anchor) shows a part's colour, not the background.
+    if (FFMPEG) {
+      await page.waitForTimeout(500);
+      const file = path.join(root, 'canvas.png');
+      await page.getByTestId('stage-canvas').screenshot({ path: file });
+      const px = execFileSync(FFMPEG, ['-v', 'error', '-i', file, '-vf', 'scale=64:36', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+      // The character covers the centre of the 64×36 thumbnail: count part-coloured pixels around it.
+      let parts = 0;
+      for (let y = 14; y <= 22; y++)
+        for (let x = 28; x <= 36; x++) {
+          const c = [...px.subarray((y * 64 + x) * 3, (y * 64 + x) * 3 + 3)];
+          if (Object.values(PART_IMAGES).some((img) => img.rgb.every((v, i) => Math.abs(v - c[i]!) <= 45))) parts++;
+        }
+      expect(parts, 'part-coloured pixels at the stage centre').toBeGreaterThanOrEqual(8);
+    }
     await shot('m6-editor-character');
   });
 

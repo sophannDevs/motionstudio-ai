@@ -268,7 +268,7 @@ export function removeSwapSetAction(characterId: string, setId: string): void {
   const set = docOf()?.entities.characters[characterId]?.rig?.swapSets[setId];
   if (!set) return;
   if (project().apply(`Remove ${set.name}`, removeSwapSet(characterId, setId)))
-    toast({ tone: 'info', title: `Removed ${set.name}`, detail: 'The part that showed it was removed too.', action: { label: 'Undo', run: undoAction() } });
+    toast({ tone: 'info', title: `Removed ${set.name}`, detail: 'The part that showed it keeps the default image.', action: { label: 'Undo', run: undoAction() } });
 }
 
 /** The project's images, newest first: what parts and variants can show. */

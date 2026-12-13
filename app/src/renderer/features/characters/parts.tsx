@@ -12,7 +12,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { importImages } from '../../state/projectActions';
 import { projectImages } from './characterActions';
 
-export const mediaUrl = (session: string, assetId: string) => `ms-media://${session}/asset/${encodeURIComponent(assetId)}`;
+export const mediaUrl = (session: string, assetId: string) => `ms-media://${encodeURIComponent(session)}/asset/${encodeURIComponent(assetId)}`;
 
 /** An asset's image, or a warning mark when it is missing or a placeholder. */
 export function AssetImage({ assetId, className, alt = '' }: { assetId: string | undefined; className?: string; alt?: string }) {
@@ -57,8 +57,8 @@ export function NumberField({ label, value, onCommit, step = 1, suffix, min, max
     if (v !== shown) onCommit(v);
   };
   return (
-    <label className="flex items-center gap-6 text-label text-fg-2">
-      <span className="w-24 shrink-0">{label}</span>
+    <label className="flex min-w-0 items-center gap-6 text-label text-fg-2">
+      <span className="w-36 shrink-0">{label}</span>
       <input
         type="number"
         aria-label={label}
@@ -69,9 +69,9 @@ export function NumberField({ label, value, onCommit, step = 1, suffix, min, max
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-        className="h-28 w-full min-w-0 rounded-md border border-line bg-app px-8 text-body text-fg outline-none focus:border-accent"
+        className={cx('h-28 w-full min-w-0 rounded-md border border-line bg-app px-8 text-body text-fg outline-none focus:border-accent', suffix && 'pr-18')}
       />
-      {suffix ? <span className="text-fg-3">{suffix}</span> : null}
+      {suffix ? <span className="-ml-22 w-14 shrink-0 text-fg-3">{suffix}</span> : null}
     </label>
   );
 }
@@ -314,12 +314,12 @@ export function RigCanvas({
         />
       ))}
       <svg className="pointer-events-none absolute inset-0" width={w} height={height} aria-hidden="true">
-        {wedge ? <path d={wedge} fill="rgba(240,180,90,0.25)" stroke="#F0B45A" strokeWidth="1.5" /> : null}
+        {wedge ? <path d={wedge} fill="color-mix(in srgb, var(--color-warning) 25%, transparent)" stroke="var(--color-warning)" strokeWidth="1.5" /> : null}
       </svg>
       {pivot ? (
         <button
           type="button"
-          aria-label={`Pivot of ${sel!.name}. Drag to move it.`}
+          aria-label={`Pivot of ${sel!.name}. Drag to move it, or type X and Y under Pivot.`}
           onPointerDown={start}
           className={cx('absolute size-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent', onPivotDrag ? 'cursor-move' : 'pointer-events-none')}
           style={{ left: pivot.x + (drag?.dx ?? 0), top: pivot.y + (drag?.dy ?? 0) }}

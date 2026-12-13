@@ -59,7 +59,7 @@ export function ExpressionsTab({ c }: { c: Character }) {
                 <label className="flex items-center gap-6 text-label text-fg-2">
                   {slot === 'pose' ? 'Takes over' : 'Hangs from'}
                   <select
-                    aria-label={`${title}: ${slot === 'pose' ? 'part to take over' : 'parent part'}`}
+                    aria-label={`${slot === 'pose' ? 'Takes over' : 'Hangs from'} (${title})`}
                     value={chosen}
                     onChange={(e) => setTargets({ ...targets, [slot]: e.target.value })}
                     className="h-28 rounded-md border border-line bg-app px-6 text-body text-fg"
@@ -77,6 +77,7 @@ export function ExpressionsTab({ c }: { c: Character }) {
                 </Button>
               </div>
               <p className="text-label text-fg-3">{hint}</p>
+              {ofSlot.length === 0 ? <p className="rounded-lg border border-dashed border-line px-12 py-10 text-body text-fg-3">No {title.toLowerCase()} set yet.</p> : null}
               {ofSlot.map((set) => (
                 <div key={set.id} className="flex flex-col gap-8 rounded-xl border border-line-subtle bg-panel p-12">
                   <div className="flex items-center gap-8">
@@ -85,10 +86,10 @@ export function ExpressionsTab({ c }: { c: Character }) {
                       · shown by {Object.values(rig.parts).find((p) => p.swapSetId === set.id)?.name ?? 'no part'} · {set.variants.length} image{set.variants.length === 1 ? '' : 's'}
                     </span>
                     <div className="flex-1" />
-                    <Button size="sm" icon="plus" onClick={() => setPicking({ kind: 'more', setId: set.id })}>
+                    <Button size="sm" icon="plus" aria-label={`Add images to ${set.name}`} onClick={() => setPicking({ kind: 'more', setId: set.id })}>
                       Add images…
                     </Button>
-                    <Button size="sm" icon="trash" onClick={() => removeSwapSetAction(c.id, set.id)}>
+                    <Button size="sm" icon="trash" aria-label={`Remove set ${set.name}`} onClick={() => removeSwapSetAction(c.id, set.id)}>
                       Remove set
                     </Button>
                   </div>
@@ -103,11 +104,11 @@ export function ExpressionsTab({ c }: { c: Character }) {
                               <AssetImage assetId={v.assetId} className="h-full w-full" />
                             </span>
                             <span className="px-8 pt-6 text-body font-semibold text-fg">{v.name}</span>
-                            <span className="px-8 text-label text-fg-3">{isDefault ? 'Default' : v.expression ?? v.mouthShape ?? ' '}</span>
+                            <span className="px-8 text-label text-fg-3">{isDefault ? 'Default image' : (v.expression ?? v.mouthShape ?? '') !== v.name && (v.expression ?? v.mouthShape) ? (v.expression ?? v.mouthShape) : ' '}</span>
                           </button>
                           <span className="flex flex-wrap gap-4 px-6 py-6">
                             {!isDefault ? (
-                              <Button size="sm" onClick={() => apply(`Make “${v.name}” the default`, setDefaultVariant(c.id, set.id, v.id))}>
+                              <Button size="sm" aria-label={`Make ${v.name} the default`} onClick={() => apply(`Make “${v.name}” the default`, setDefaultVariant(c.id, set.id, v.id))}>
                                 Default
                               </Button>
                             ) : null}

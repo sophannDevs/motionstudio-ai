@@ -50,7 +50,7 @@ function PartField({ layer, partId, prop, unit, factor, tick, readOnly, value, o
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <label htmlFor={id} className="text-label text-fg-3">
-          Part {label.toLowerCase()}
+          Part {prop === 'x' || prop === 'y' ? label : label.toLowerCase()}
         </label>
         <KeyDiamond on={keyed} disabled={readOnly} label={`${keyed ? 'Remove' : 'Add'} part ${label.toLowerCase()} keyframe at the playhead`} onClick={() => togglePartKey(layer.id, partId, [prop])} />
       </div>

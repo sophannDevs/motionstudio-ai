@@ -53,6 +53,8 @@ export function togglePartKey(layerId: string, partId: string, props: readonly P
     return;
   }
   const values = Object.fromEntries(props.map((p) => [p, partValueAt(layer, part, p, t)]));
+  // A stored value outside the limits is kept as stored; keying it here clamps it, so say so.
+  if (values.rotation !== undefined) warnLimit(limitMessage(part, values.rotation));
   project().apply(`Key “${part.name}”`, writePartProps(layerId, partId, values, t, () => newId('key')));
 }
 

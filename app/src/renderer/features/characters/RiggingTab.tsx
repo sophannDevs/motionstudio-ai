@@ -10,6 +10,7 @@ import type { Character } from '../../../shared/evaluator';
 import { removePartAction, reparentAction } from './characterActions';
 import { NumberField, RigCanvas } from './parts';
 import { NeedsCutout } from './BodyPartsTab';
+import { warnLimit } from '../editor/characterKeys';
 
 type Rig = NonNullable<Character['rig']>;
 
@@ -46,7 +47,14 @@ export function RiggingTab({ c }: { c: Character }) {
       </EmptyState>
     );
   const part = selected ? rig.parts[selected] : undefined;
-  const edit = (label: string, patch: PartPatch) => part && apply(`${label} “${part.name}”`, updatePart(c.id, part.id, patch));
+  const edit = (label: string, patch: PartPatch) => {
+    if (!part) return;
+    const before = part.rest.rotation;
+    apply(`${label} “${part.name}”`, updatePart(c.id, part.id, patch));
+    // Narrowed limits move the rest rotation inside them: say so (architecture review).
+    const after = useProjectStore.getState().doc?.entities.characters[c.id]?.rig?.parts[part.id]?.rest.rotation;
+    if (patch.rotationLimits && after !== undefined && after !== before) warnLimit(`The rest rotation of “${part.name}” moved from ${before}° to ${after}° to fit the limits.`);
+  };
   const order = rig.drawOrder.indexOf(part?.id ?? '');
   const items = tree(rig);
   return (
@@ -55,12 +63,12 @@ export function RiggingTab({ c }: { c: Character }) {
         <h2 className="mb-8 text-body font-semibold">
           Part hierarchy <span className="font-normal text-fg-3">· {items.length} parts</span>
         </h2>
-        <ul role="tree" aria-label="Parts" className="flex flex-col gap-2">
+        <ul aria-label="Parts" className="flex flex-col gap-2">
           {items.map(({ id, depth }) => (
-            <li key={id} role="treeitem" aria-selected={id === selected} aria-level={depth + 1}>
+            <li key={id}>
               <button
                 type="button"
-                onClick={() => setSelected(id)}
+                aria-current={id === selected ? 'true' : undefined}                onClick={() => setSelected(id)}
                 className={cx('flex w-full items-center gap-6 rounded-md py-4 pr-6 text-left text-body', id === selected ? 'bg-selected text-fg' : 'text-fg-2 hover:bg-raised')}
                 style={{ paddingLeft: 6 + depth * 14 }}
               >
@@ -153,8 +161,8 @@ export function RiggingTab({ c }: { c: Character }) {
                 </div>
               ) : null}
             </fieldset>
-            <div className="flex flex-wrap items-center gap-6 border-t border-line-subtle pt-10">
-              <span className="text-label text-fg-2">Draw order {order + 1} of {rig.drawOrder.length}</span>
+            <div className="flex items-center gap-6 border-t border-line-subtle pt-10">
+              <span className="whitespace-nowrap text-label text-fg-2">Order {order + 1} of {rig.drawOrder.length}</span>
               <div className="flex-1" />
               <Button size="sm" icon="backward" onClick={() => apply(`Send “${part.name}” backward`, moveInDrawOrder(c.id, part.id, order - 1))} {...(order <= 0 ? { disabledReason: 'Already at the back.' } : {})}>
                 Back

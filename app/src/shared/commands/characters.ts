@@ -132,9 +132,18 @@ export const duplicateCharacter =
   (d) => {
     const src = d.entities.characters[id];
     if (!src) return;
-    const copy = JSON.parse(JSON.stringify(src)) as Character;
-    copy.id = newId;
-    copy.name = cleanName(name) || src.name;
+    // Named fields only, so references added later (voices, consent) are not copied by accident.
+    const copy: Character = JSON.parse(
+      JSON.stringify({
+        id: newId,
+        name: cleanName(name) || src.name,
+        kind: src.kind,
+        speakerColor: src.speakerColor,
+        ...(src.description !== undefined ? { description: src.description } : {}),
+        ...(src.imageAssetId !== undefined ? { imageAssetId: src.imageAssetId } : {}),
+        ...(src.rig ? { rig: src.rig } : {}),
+      }),
+    ) as Character;
     d.entities.characters[newId] = copy as Draft<Character>;
   };
 
@@ -409,13 +418,22 @@ export const removeVariant =
     }
   };
 
-/** Removes a swap set, the parts that show it, and its keys. */
+/**
+ * Removes a swap set and its keys. A part that showed it keeps its place, keys and children, and shows the
+ * set's default image instead, so nothing else is lost; remove the part itself in Body parts.
+ */
 export const removeSwapSet =
   (characterId: string, setId: string): Recipe =>
   (d) => {
     const rig = rigOf(d, characterId);
-    if (!rig?.swapSets[setId]) return;
-    for (const p of Object.values(rig.parts)) if (p.swapSetId === setId) removePartIn(d, characterId, rig, p.id);
+    const set = rig?.swapSets[setId];
+    if (!rig || !set) return;
+    const image = (set.variants.find((v) => v.id === set.defaultVariantId) ?? set.variants[0])!.assetId;
+    for (const p of Object.values(rig.parts))
+      if (p.swapSetId === setId) {
+        delete p.swapSetId;
+        p.assetId = image;
+      }
     delete rig.swapSets[setId];
     dropTracks(d, characterId, (path) => path === `swap.${setId}`);
   };

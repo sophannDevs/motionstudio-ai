@@ -118,6 +118,7 @@ export function propAt(layer: Layer, prop: LayerProp, tick: number): number {
 
 /** Placeholder size when nothing better is known. */
 const FALLBACK = { width: 200, height: 200 };
+const boundsCache = new WeakMap<object, { assets: object; missing: ReadonlySet<string>; box: { x: number; y: number; width: number; height: number } }>();
 
 /**
  * A character's content size as the evaluator draws it: its image, or its rig's parts box at rest
@@ -152,7 +153,14 @@ function contentOf(doc: ProjectDocument, layer: Layer, ctx: EvalContext, tick: n
           return c.kind === 'text' ? c.box : { width: c.width, height: c.height };
         };
         // The content box is the parts' box at rest; parts are drawn relative to its corner (CHARACTER_ENGINE §3.2).
-        const box = rigBounds(rig, sizeOfAsset, usable);
+        // Computed once per rig change (§3.2): Immer keeps the rig, assets and missing set the same objects
+        // until they change, so they key the cache.
+        const cached = boundsCache.get(rig);
+        const box =
+          cached && cached.assets === doc.entities.assets && cached.missing === ctx.missing
+            ? cached.box
+            : rigBounds(rig, sizeOfAsset, usable);
+        if (!cached || cached.box !== box) boundsCache.set(rig, { assets: doc.entities.assets, missing: ctx.missing, box });
         const toBox = translate(-box.x, -box.y);
         const mats = rigMatrices(rig, layer, tick);
         const parts: RigPart[] = [];

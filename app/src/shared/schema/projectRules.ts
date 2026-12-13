@@ -1,6 +1,6 @@
 // Cross-entity rules (PROJECT_SCHEMA §9) and the safe parser used on open, save and recovery.
 import {
-  ID_PATTERN,
+  isId,
   LAYER_PROPS,
   PART_PROPS,
   MAX_RIG_PARTS,
@@ -49,7 +49,7 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
   // Map keys equal entity IDs.
   for (const [collection, entries] of Object.entries(e) as [string, Record<string, { id?: unknown }>][]) {
     for (const [key, value] of Object.entries(entries)) {
-      if (!ID_PATTERN.test(key)) add(`entities.${collection}`, `key ${JSON.stringify(key)} is not a valid ID`);
+      if (!isId(key)) add(`entities.${collection}`, `key ${JSON.stringify(key)} is not a valid ID`);
       if (value.id !== key) add(`entities.${collection}.${key}`, 'map key does not equal the entity id');
     }
   }
@@ -119,7 +119,11 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
     if (c.kind !== 'cutout' && c.rig) add(at, 'only cut-out characters have a rig');
     if (!c.rig) continue;
     const { parts, swapSets, drawOrder } = c.rig;
-    if (Object.keys(parts).length > MAX_RIG_PARTS) add(`${at}.rig.parts`, `a rig has at most ${MAX_RIG_PARTS} parts`);
+    // Too many parts or sets: report it and skip the per-part checks, which are quadratic (M6-S2).
+    if (Object.keys(parts).length > MAX_RIG_PARTS || Object.keys(swapSets).length > MAX_RIG_PARTS) {
+      add(`${at}.rig.parts`, `a rig has at most ${MAX_RIG_PARTS} parts and ${MAX_RIG_PARTS} swap sets`);
+      continue;
+    }
     for (const [key, set] of Object.entries(swapSets)) {
       const sat = `${at}.rig.swapSets.${key}`;
       if (key !== set.id) add(sat, 'map key does not equal the entity id');
@@ -168,11 +172,12 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
     for (const [prop, track] of Object.entries(l.anim)) {
       const pat = `${at}.anim.${prop}`;
       const segs = prop.split('.');
-      let variants: readonly { id: string }[] | undefined;
+      let variants: Set<string> | undefined;
       if ((LAYER_PROPS as readonly string[]).includes(prop)) {
         if (prop === 'zoom' && l.kind !== 'camera') add(pat, 'zoom is a camera property');
       } else if (segs[0] === 'swap' && segs.length === 2) {
-        variants = rig?.swapSets[segs[1] ?? '']?.variants;
+        const set = rig && Object.hasOwn(rig.swapSets, segs[1] ?? '') ? rig.swapSets[segs[1] ?? ''] : undefined;
+        variants = set ? new Set(set.variants.map((v) => v.id)) : undefined;
         if (!variants) add(pat, "swap path names no swap set of this layer's character");
       } else if (segs[0] === 'part' && segs.length === 3) {
         if (!rig?.parts[segs[1] ?? '']) add(pat, "part path names no part of this layer's character rig");
@@ -189,7 +194,7 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
         prev = k.t;
         if (variants) {
           if (k.ease !== 'hold') add(pat, 'discrete (swap) keys accept only hold');
-          if (typeof k.value !== 'string' || !variants.some((v) => v.id === k.value)) add(pat, `value ${String(k.value)} is not a variant`);
+          if (typeof k.value !== 'string' || !variants.has(k.value)) add(pat, `value ${String(k.value)} is not a variant`);
         } else if (typeof k.value !== 'number') add(pat, 'numeric property needs a number value');
         if (l.kind === 'camera' && prop === 'rotation' && typeof k.value === 'number' && Math.abs(k.value) > CAMERA_MAX_ROLL)
           add(pat, 'camera rotation is limited to ±15°');

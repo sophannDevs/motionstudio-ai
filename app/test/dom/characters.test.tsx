@@ -12,7 +12,7 @@ import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
 import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { NEW_PROJECT_DEFAULTS, newProjectDocument, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
-import { addPart, addSwapSet, updatePart } from '../../src/shared/commands';
+import { addPart, addSwapSet, createCharacter, deleteCharacter, renameCharacter, updatePart } from '../../src/shared/commands';
 import { fakeApi } from './fakeApi';
 
 const NOW = '2026-12-13T10:00:00.000Z';
@@ -194,7 +194,7 @@ describe('parts, rigging and sets (CHAR-02, CHAR-03, CHAR-04)', () => {
   it('re-parents with undo and refuses a cycle with its reason; limits and pivots are edited', async () => {
     const { router, id } = await withParts();
     await act(async () => router.navigate(`/characters/${id}/rigging`));
-    const tree = screen.getByRole('tree', { name: 'Parts' });
+    const tree = screen.getByRole('list', { name: 'Parts' });
     fireEvent.click(within(tree).getByRole('button', { name: 'Body' }));
     const rig = () => doc().entities.characters[id]!.rig!;
     const arm = rig().drawOrder[1]!;
@@ -236,7 +236,7 @@ describe('parts, rigging and sets (CHAR-02, CHAR-03, CHAR-04)', () => {
     ]);
     const part = Object.values(doc().entities.characters[id]!.rig!.parts).find((p) => p.swapSetId === set.id)!;
     expect(doc().entities.characters[id]!.rig!.parts[part.parentId!]!.name).toBe('head');
-    fireEvent.click(within(screen.getByRole('list', { name: 'Mouth shapes' })).getByRole('button', { name: 'Default' }));
+    fireEvent.click(within(screen.getByRole('list', { name: 'Mouth shapes' })).getByRole('button', { name: /^Make .* the default$/ }));
     expect(Object.values(doc().entities.characters[id]!.rig!.swapSets)[0]!.defaultVariantId).toBe(set.variants[1]!.id);
     valid();
   });
@@ -275,6 +275,45 @@ describe('readiness and add to scene (CHAR-06, CHAR-07)', () => {
     expect(store().past.at(-1)!.label).toBe('Add “alex” to Scene 1');
     store().undo();
     expect(Object.values(doc().entities.layers).filter((l) => l.kind === 'character')).toHaveLength(0);
+    valid();
+  });
+});
+
+describe('the cast in the editor and the scene at the playhead (CHAR-01 AC2, CHAR-07)', () => {
+  it('the editor’s Characters panel follows create, rename and delete without a reload', async () => {
+    load();
+    const router = open();
+    await create('Cut-out');
+    const id = cast()[0]!.id;
+    await act(async () => router.navigate('/editor'));
+    fireEvent.click(screen.getByRole('button', { name: 'Characters' }));
+    const names = () => within(screen.getByRole('list', { name: 'Characters' })).getAllByRole('listitem').map((li) => li.querySelector('.font-semibold')!.textContent);
+    expect(names()).toEqual(['alex']);
+    act(() => void store().apply('Rename', renameCharacter(id, 'Mia')));
+    expect(names()).toEqual(['Mia']);
+    act(() => void store().apply('New', createCharacter({ id: 'kim', name: 'Kim', kind: 'static', asset: doc().entities.assets.head!, speakerColor: '#36CFC0', rootPartId: 'x' })));
+    expect(names()).toEqual(['Kim', 'Mia']);
+    act(() => void store().apply('Delete', deleteCharacter('kim')));
+    expect(names()).toEqual(['Mia']);
+  });
+
+  it('adds to the scene under the playhead: with the playhead in Scene 2 the clip covers Scene 2', async () => {
+    load();
+    const d = doc();
+    store().apply('Scene 2', (draft) => {
+      draft.entities.scenes.s2 = { id: 's2', title: 'Scene 2', duration: d.entities.scenes.s1!.duration / 2 };
+      draft.order.scenes.push('s2');
+    });
+    const router = open();
+    await create('Cut-out');
+    useEditorStore.getState().reset('p1');
+    useEditorStore.getState().setPlayhead(d.entities.scenes.s1!.duration + 100);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to scene' })));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/editor'));
+    const layer = Object.values(doc().entities.layers).find((l) => l.kind === 'character')!;
+    const clip = Object.values(doc().entities.clips).find((c) => c.layerId === layer.id)!;
+    expect(clip).toMatchObject({ start: d.entities.scenes.s1!.duration, duration: d.entities.scenes.s1!.duration / 2 });
+    expect(store().past.at(-1)!.label).toBe('Add “alex” to Scene 2');
     valid();
   });
 });

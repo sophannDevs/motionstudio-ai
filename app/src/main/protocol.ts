@@ -13,7 +13,8 @@ export const PRODUCTION_CSP = [
   "style-src 'self'",
   "img-src 'self' ms-media:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // ms-media: for fetch: the renderer decodes audio with Web Audio from asset URLs (M4, AUDIO_ENGINE §2).
+  "connect-src 'self' ms-media:",
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",

@@ -1,5 +1,7 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
+import { findTools, runTool } from './supervisor/tools';
+import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
 import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
@@ -122,6 +124,10 @@ async function start() {
   const mainDir = __dirname;
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
 
+  // DEC-044: FFmpeg and ffprobe from a fixed table only; none in a packaged build until DEV-033.
+  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform });
+  logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
+  const ffprobe = tools.ffprobe;
   const projects = new ProjectService({
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
@@ -130,6 +136,15 @@ async function start() {
     // nativeImage decodes PNG and JPEG on every platform; WebP is checked by its header only.
     decodes: (bytes, mime) => (mime === 'image/webp' ? null : !nativeImage.createFromBuffer(Buffer.from(bytes)).isEmpty()),
     log: logger,
+    ...(ffprobe
+      ? {
+          probeAudio: async (path: string, header: NonNullable<ReturnType<typeof audioHeader>>) => {
+            const r = await runTool(ffprobe, probeArgs(path), { timeoutMs: 20_000, maxStdout: 1024 * 1024 });
+            if (r.outcome !== 'ok') return { ok: false as const, reason: 'The audio file could not be read.' };
+            return parseProbe(r.stdout.toString('utf8'), header);
+          },
+        }
+      : {}),
   });
   service = projects;
   await projects.init();
@@ -173,8 +188,12 @@ async function start() {
       openImages: async (windowId, multiple) => {
         const w = winOf(windowId);
         const opts = {
-          title: multiple ? 'Import images' : 'Choose an image',
-          filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+          title: multiple ? 'Import images and audio' : 'Choose a file',
+          filters: [
+            { name: 'Images and audio', extensions: ['png', 'jpg', 'jpeg', 'webp', 'wav', 'mp3', 'ogg', 'flac'] },
+            { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] },
+            { name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'flac'] },
+          ],
           properties: multiple ? ['openFile' as const, 'multiSelections' as const] : ['openFile' as const],
         };
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);

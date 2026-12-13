@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { ID_PATTERN } from '../shared/schema';
 import { probeImage } from './assets/probe';
+import { audioHeader } from './assets/audioProbe';
 
 export const MEDIA_SCHEME = 'ms-media';
 
@@ -31,11 +32,15 @@ export function createMediaHandler(resolver: MediaResolver, allowedOrigin?: stri
     if (!found) return new Response(null, { status: 404 });
     try {
       const body = await readFile(found.path);
-      // Only real images of the recorded type are served, so a linked path cannot expose another kind of file.
+      // Only real images and audio of the recorded type are served, so a linked path cannot expose another file.
       if (found.mime.startsWith('image/')) {
         const probe = probeImage(body);
         if (!probe.ok || probe.info.mime !== found.mime) return new Response(null, { status: 404 });
       }
+      // Audio likewise: the header must match the recorded type; anything else is never served.
+      else if (found.mime.startsWith('audio/')) {
+        if (audioHeader(body)?.mime !== found.mime) return new Response(null, { status: 404 });
+      } else return new Response(null, { status: 404 });
       return new Response(body, {
         status: 200,
         headers: {

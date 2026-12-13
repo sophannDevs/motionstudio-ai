@@ -55,8 +55,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-036](#dec-036--sidecar-hardening-kept-for-gated-features) | Sidecar hardening, kept for gated features | PROPOSED | Not yet reviewed | First gated feature |
 | [DEC-037](#dec-037--production-repository-structure-one-app-module-folders) | Production repository structure: one app, module folders | PROPOSED | Not yet reviewed | M0 |
 | [DEC-038](#dec-038--experiment-code-is-reference-not-production) | Experiment code is reference, not production | PROPOSED | Not yet reviewed | Owner review |
-| [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Not yet reviewed | Owner review of M1 |
-| [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Not yet reviewed | Owner confirms the Q-02 timing |
+| [DEC-040](#dec-040--m1-project-and-asset-interfaces-as-built) | M1 project and asset interfaces as built | PROPOSED | Approved as built for M1 (owner, 2026-12-13) | DEV-048 replaces the synchronous results |
+| [DEC-041](#dec-041--unused-copied-media-is-removed-when-the-project-closes) | Unused copied media is removed when the project closes | PROPOSED | Q-02 timing confirmed (owner, 2026-12-13) | none left; acceptance is the owner's call |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1401,6 +1401,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Validation required before acceptance.** DEV-048 replaces the synchronous results; the owner approves.
 
+**Note (2026-12-13).** The owner approved M1 with this entry as recommended ("Approve M1 and all four decisions as recommended"). It stays PROPOSED until DEV-048 replaces the synchronous results.
+
 ---
 
 ## DEC-041 · Unused copied media is removed when the project closes
@@ -1418,6 +1420,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 **Consequences.** Unused files stay on disk while the project is open. A crash leaves them until the next close.
 
 **Validation required before acceptance.** The owner confirms this timing for Q-02.
+
+**Note (2026-12-13).** The owner confirmed this timing ("Approve M1 and all four decisions as recommended"). The status stays PROPOSED, as for the other entries settled by the owner; moving it to ACCEPTED is the owner's call.
 
 ---
 
@@ -1440,3 +1444,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-12 | Owner notes on DEC-001, DEC-017 and DEC-037 (DEV-035: pnpm, app-data recovery, `.msproj`) |
 | 2026-12-12 | M0 (Phase 9): dated note on DEC-037 (validation item 1 evidence) |
 | 2026-12-12 | M1: DEC-040 and DEC-041 added (PROPOSED); DEC-039 is used on the voice branch |
+| 2026-12-13 | Owner approval notes on DEC-040 and DEC-041; statuses unchanged |

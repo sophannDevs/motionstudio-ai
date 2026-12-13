@@ -1,6 +1,6 @@
 # Plan · M1 Projects and Assets (DEV-041 to DEV-045, DEV-050, DEV-070 subset)
 
-- **Status:** APPROVED by the owner, 2026-12-12 ("Approve M1 as recommended": option B, Immer, DQ-07 and Q-02 as proposed, WebP thumbnails in the renderer, commits on this branch); implementation done; [M1 report](../../M1_PROJECTS_ASSETS_REPORT.md) ready for the owner's review · **Date:** 2026-12-12 · **Branch:** `feat/req-10-projects-assets` (from `main` at `0638e3d`)
+- **Status:** APPROVED by the owner, 2026-12-12 ("Approve M1 as recommended": option B, Immer, DQ-07 and Q-02 as proposed, WebP thumbnails in the renderer, commits on this branch); implementation done; [M1 report](../../M1_PROJECTS_ASSETS_REPORT.md) approved by the owner, 2026-12-13 · **Date:** 2026-12-12 · **Branch:** `feat/req-10-projects-assets` (from `main` at `0638e3d`)
 - **Records:** [DEV-041](DEV-041.md), [DEV-042](DEV-042.md), [DEV-043](DEV-043.md), [DEV-044](DEV-044.md), [DEV-045](DEV-045.md), [DEV-050](DEV-050.md), [DEV-070](DEV-070.md).
 - **Brief:** the Phase 9 brief gives M1 one line: "Create projects, save/load, shared state, import images and manage assets" (`Prompt 9.md`, Prompt 9.1). There is no detailed 9.1 prompt in the repository, so this plan takes its scope from TASKS.md §5 and ROADMAP §4 and §6.
 - **Context loaded:**
@@ -154,3 +154,4 @@ Carried from M0: the Home visual sign-off is still pending, and the 58 px AppHea
 | 2026-12-12 | Created (M1, Stage A) |
 | 2026-12-12 | Approved by the owner as recommended |
 | 2026-12-12 | Implementation done; M1 report written |
+| 2026-12-13 | Owner approved M1; status updated |

@@ -29,6 +29,14 @@ The owner accepted each recommendation below as written.
 
 Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-16 (new-track placement and lock meaning), DQ-21 (motion presets), DQ-22 (exports and GPU slots), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
 
+## Decision of 2026-12-13 (M1 review)
+
+The owner accepted the recommendation in the M1 report §10 ("Approve M1 and all four decisions as recommended").
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-14 | Home and the Asset Library ship **reduced in M1**. Each part left out arrives with the feature behind it: project thumbnails and favourites, filter chips, sort and the grid/list toggle, the "Jump into a workspace" row, the Library's workflow bar (with SYS-08), asset tags, folders and favourites, drop-to-import, and the "Step 1 of 9" header of the New project dialog. No placeholders are built | Home (`01-home.png`) and Library (`03-library.png`) differ from their screenshots until those features land; the screenshots stay the target | M1 report §10, item 3 |
+
 ---
 
 ## Change history
@@ -36,3 +44,4 @@ Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-16 (new-tra
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created with decisions DD-01 to DD-13 from Phase 5, checkpoint 1 |
+| 2026-12-13 | DD-14 added: reduced Home and Library in M1 (owner, M1 review) |

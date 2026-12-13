@@ -135,6 +135,8 @@ Per-task evidence: `docs/05-development/evidence/DEV-041.json` to `DEV-070.json`
 3. **Reduced Home and Library layouts.** Compared with `01-home.png` and `03-library.png`, M1 leaves out project thumbnails and favourites, filter chips, sort and the grid/list toggle, the "Jump into a workspace" row, the Library's workflow bar, tags, folders and favourites, drop-to-import, and the "Step 1 of 9" header of the New project dialog. Recommended: record a design decision in `design/docs/` that these arrive with their features (sort and filters in a later milestone, the workflow with SYS-08), rather than building placeholders now.
 4. **DEC-040:** the interface deviations in §4. Recommended: approve as PROPOSED until DEV-048.
 
+**Owner response (2026-12-13).** "Approve M1 and all four decisions as recommended"; the owner merges the pull request. Recorded as: DEV-041 to DEV-045, DEV-050 and the DEV-070 subset COMPLETED; notes on DEC-040 and DEC-041 (both still PROPOSED); design decision DD-14.
+
 ## 11. Next milestone
 
 M2 starts only when the owner approves. Before timeline editing, history entries need a `mergeKey` (PROJECT_SCHEMA §7.24).
@@ -144,3 +146,4 @@ M2 starts only when the owner approves. Before timeline editing, history entries
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created at the end of M1 |
+| 2026-12-13 | Owner approval recorded in §10 |

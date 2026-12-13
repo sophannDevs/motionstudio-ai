@@ -15,7 +15,7 @@ export type Grant = z.infer<typeof GrantSchema>;
 
 export const OpenFilesRequestSchema = z.strictObject({
   purpose: z.enum(['import', 'relink']),
-  filters: z.literal('images'), // audio, media and json arrive with their features
+  filters: z.enum(['images', 'media']), // media: images and audio (M4); json arrives with its feature
 });
 export const ChooseFolderRequestSchema = z.strictObject({ purpose: z.literal('project') });
 

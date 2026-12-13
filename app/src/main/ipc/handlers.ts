@@ -20,7 +20,7 @@ import type { Logger } from '../log';
 export interface DialogPort {
   /** A folder picked by the user, or null when cancelled. */
   chooseFolder: (windowId: number, title: string) => Promise<string | null>;
-  openImages: (windowId: number, multiple: boolean) => Promise<string[]>;
+  openImages: (windowId: number, multiple: boolean, filters?: 'images' | 'media') => Promise<string[]>;
 }
 
 export interface HandlerDeps {
@@ -79,7 +79,7 @@ export function createHandlers(d: HandlerDeps) {
     },
     [CH.dialogsOpenFiles]: async (input, s) => {
       const req = input as In<typeof CH.dialogsOpenFiles>;
-      const files = await d.dialogs.openImages(s.windowId, req.purpose === 'import');
+      const files = await d.dialogs.openImages(s.windowId, req.purpose === 'import', req.filters);
       return ok(files.slice(0, 200).map((f) => grants.issue(s.windowId, f, 'openFile', req.purpose)));
     },
 

@@ -185,15 +185,13 @@ async function start() {
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
         return r.canceled ? null : (r.filePaths[0] ?? null);
       },
-      openImages: async (windowId, multiple) => {
+      openImages: async (windowId, multiple, filters = 'images') => {
         const w = winOf(windowId);
+        const images = { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] };
+        const audio = { name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'flac'] };
         const opts = {
-          title: multiple ? 'Import images and audio' : 'Choose a file',
-          filters: [
-            { name: 'Images and audio', extensions: ['png', 'jpg', 'jpeg', 'webp', 'wav', 'mp3', 'ogg', 'flac'] },
-            { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] },
-            { name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'flac'] },
-          ],
+          title: multiple ? (filters === 'media' ? 'Import images and audio' : 'Import images') : 'Choose a file',
+          filters: filters === 'media' ? [{ name: 'Images and audio', extensions: [...images.extensions, ...audio.extensions] }, images, audio] : [images],
           properties: multiple ? ['openFile' as const, 'multiSelections' as const] : ['openFile' as const],
         };
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);

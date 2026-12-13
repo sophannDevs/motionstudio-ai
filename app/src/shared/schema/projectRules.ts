@@ -207,6 +207,7 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
     needImage(c.assetId, `entities.clips.${c.id}`);
     span(`layer:${c.layerId}`, c.id, c.start, c.duration);
   }
+  const projectEnd = doc.order.scenes.reduce((sum, id) => sum + (e.scenes[id]?.duration ?? 0), 0);
   for (const c of Object.values(e.audioClips)) {
     const at = `entities.audioClips.${c.id}`;
     if (!e.audioTracks[c.audioTrackId]) add(at, `unknown audio track ${c.audioTrackId}`);
@@ -215,6 +216,7 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
     else if (a.kind !== 'audio') add(at, 'audio clip source is not an audio asset');
     else if (a.audio && c.trimIn + c.duration > a.audio.duration) add(at, 'trimIn + duration runs past the end of the source');
     if (c.fadeIn + c.fadeOut > c.duration) add(at, 'fades are longer than the clip');
+    if (c.start + c.duration > projectEnd) add(at, 'the clip runs past the end of the project');
     span(`track:${c.audioTrackId}`, c.id, c.start, c.duration);
   }
   for (const [owner, list] of spans) {

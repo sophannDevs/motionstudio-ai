@@ -7,6 +7,7 @@ import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { useEditorStore } from './editorStore';
+import { audioEngine } from '../../audio/engine';
 import { AssetPanel, Rail } from './AssetPanel';
 import { LayersPanel } from './LayersPanel';
 import { Inspector } from './Inspector';
@@ -58,8 +59,21 @@ export function EditorScreen() {
       useEditorStore.getState().reset(projectId);
     }
   }, [projectId]);
-  // Stop playback when leaving the editor.
-  useEffect(() => () => pause(), []);
+  // Stop playback and any audio preview when leaving the editor.
+  useEffect(
+    () => () => {
+      pause();
+      audioEngine.stopPreview();
+    },
+    [],
+  );
+  // Decode the audio the clips use, for playback and waveforms (AUDIO-01).
+  useEffect(() => {
+    if (session) audioEngine.useSession(session);
+  }, [session]);
+  useEffect(() => {
+    if (doc && session) audioEngine.preload(doc);
+  }, [doc, session]);
   // Keep the playhead inside the project when scenes or the document change.
   useEffect(() => {
     if (doc && tick > lastFrameTick(doc)) seek(lastFrameTick(doc));

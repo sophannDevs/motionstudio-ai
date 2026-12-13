@@ -71,6 +71,12 @@ import {
   ArrowRightToLine,
   ArrowLeftToLine,
   Eraser,
+  Music,
+  Volume2,
+  VolumeX,
+  Headphones,
+  Square,
+  AudioLines,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -146,6 +152,12 @@ const ICONS = {
   inPoint: ArrowRightToLine,
   outPoint: ArrowLeftToLine,
   clearRange: Eraser,
+  music: Music,
+  sfx: Volume2,
+  mute: VolumeX,
+  solo: Headphones,
+  stop: Square,
+  audio: AudioLines,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

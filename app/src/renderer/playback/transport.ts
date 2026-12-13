@@ -22,6 +22,14 @@ export interface TransportTarget {
   setPlayhead(tick: number): void;
   /** Called when playback stops by itself at an end. */
   stopped(): void;
+  /**
+   * The clock for playing from a tick at a rate. The audio engine returns its output clock after scheduling the
+   * sound from that tick (AUDIO_ENGINE §4; DEC-022), or nothing to use the default clock. Called on play, on a
+   * rate change and when a loop wraps.
+   */
+  clockFor?(fromTick: number, rate: number): Clock | undefined;
+  /** Called whenever playback stops, so the sound stops with it. */
+  halted?(): void;
 }
 
 export interface Transport {
@@ -51,39 +59,43 @@ export function createTransport(
   let t0 = 0;
   let tick0 = 0;
   let lastRate = 1;
+  let c: Clock = clock;
+  /** Restarts the timing at a tick: a new clock (and sound) from there. */
+  const restart = (tick: number, rate: number) => {
+    c = target.clockFor?.(tick, rate) ?? clock;
+    t0 = c.now();
+    tick0 = tick;
+    lastRate = rate;
+  };
 
   const step = () => {
     handle = null;
     const rate = target.rate();
     // A shuttle change restarts the timing from where the playhead is now.
-    if (rate !== lastRate) {
-      t0 = clock.now();
-      tick0 = target.playhead();
-      lastRate = rate;
-    }
+    if (rate !== lastRate) restart(target.playhead(), rate);
     const { start, end } = target.bounds();
-    const raw = tick0 + (clock.now() - t0) * rate * TIMEBASE;
+    const raw = tick0 + (c.now() - t0) * rate * TIMEBASE;
     const fps = target.fps;
     const lastFrame = frameToTick(Math.max(0, Math.ceil(((end - start) * fps) / TIMEBASE) - 1), fps) + start;
     let tick = frameToTick(tickToFrame(Math.max(0, raw), fps), fps);
     if (rate > 0 && tick > lastFrame) {
       if (!target.loop()) {
         target.setPlayhead(lastFrame);
+        target.halted?.();
         target.stopped();
         return;
       }
       tick = start;
-      t0 = clock.now();
-      tick0 = start;
+      restart(start, rate);
     } else if (rate < 0 && raw < start) {
       if (!target.loop()) {
         target.setPlayhead(start);
+        target.halted?.();
         target.stopped();
         return;
       }
       tick = lastFrame;
-      t0 = clock.now();
-      tick0 = lastFrame;
+      restart(lastFrame, rate);
     }
     if (tick !== target.playhead()) target.setPlayhead(tick);
     handle = schedule(step);
@@ -98,14 +110,13 @@ export function createTransport(
       const lastFrame = end - TIMEBASE / target.fps;
       if (from < start || from > lastFrame) from = target.rate() < 0 ? Math.max(start, Math.round(lastFrame)) : start;
       target.setPlayhead(frameToTick(tickToFrame(from, target.fps), target.fps));
-      t0 = clock.now();
-      tick0 = target.playhead();
-      lastRate = target.rate();
+      restart(target.playhead(), target.rate());
       handle = schedule(step);
     },
     stop() {
       if (handle !== null) cancel(handle);
       handle = null;
+      target.halted?.();
     },
     get running() {
       return handle !== null;

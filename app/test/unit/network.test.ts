@@ -54,7 +54,18 @@ describe('no network code in the app (MODEL-04 AC2)', () => {
   it('main, preload and renderer use no fetch, net, http(s), WebSocket or autoUpdater', () => {
     const root = join(__dirname, '..', '..', 'src');
     const bad = /\b(autoUpdater|net\.request|net\.fetch|require\(['"]https?['"]\)|from ['"]node:https?['"]|new WebSocket|XMLHttpRequest)\b|\bfetch\(/;
-    const hits = ['main', 'preload', 'renderer'].flatMap((d) => files(join(root, d))).filter((f) => bad.test(readFileSync(f, 'utf8')));
+    // The one exception: the renderer reads project audio through the app's own ms-media: protocol (M4, AUDIO-01).
+    const mediaBytes = join(root, 'renderer', 'audio', 'mediaBytes.ts');
+    const hits = ['main', 'preload', 'renderer']
+      .flatMap((d) => files(join(root, d)))
+      .filter((f) => f !== mediaBytes && bad.test(readFileSync(f, 'utf8')));
     expect(hits).toEqual([]);
+  });
+  it('the only fetch reads an ms-media: URL built in place', () => {
+    const src = readFileSync(join(__dirname, '..', '..', 'src', 'renderer', 'audio', 'mediaBytes.ts'), 'utf8');
+    expect([...src.matchAll(/\bfetch\(/g)]).toHaveLength(1);
+    const calls = [...src.matchAll(/\bfetch\((`[^`]*`)\)/g)].map((m) => m[1]);
+    expect(calls).toEqual(['`ms-media://${encodeURIComponent(session)}/asset/${encodeURIComponent(assetId)}`']);
+    expect(src).not.toMatch(/autoUpdater|XMLHttpRequest|new WebSocket|net\./);
   });
 });

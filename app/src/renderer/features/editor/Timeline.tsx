@@ -5,7 +5,23 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
-import { isLocked, keyMoveProblem, moveKeys, moveLayerTo, setSpans, spanProblem, type KeyRef, type Span } from '../../../shared/commands';
+import {
+  isLocked,
+  keyMoveProblem,
+  moveKeys,
+  moveLayerTo,
+  setAudioSpans,
+  setSpans,
+  spanProblem,
+  type AudioClip,
+  type AudioSpan,
+  type AudioTrack,
+  type AudioTrackKind,
+  type KeyRef,
+  type Span,
+} from '../../../shared/commands';
+import { Waveform } from '../../audio/Waveform';
+import { audioSpanCheck, deleteAudio, KIND_LABEL, nudgeAudio, refuseLockedTracks, toggleTrack } from './audioActions';
 import { sceneStarts, walkLayers } from '../../../shared/evaluator';
 import { projectDuration, snapTick, timecode } from '../../../shared/time';
 import { Icon, IconButton, type IconName } from '../../ui';
@@ -54,6 +70,10 @@ const CLIP_TONE: Record<Layer['kind'], string> = {
   text: 'bg-[color-mix(in_srgb,var(--color-warning)_22%,var(--color-panel))] border-warning',
 };
 
+/** Audio tracks keep their type colour and icon everywhere (DESIGN_SYSTEM §8); rows are 40 px. */
+const AUDIO_ICON: Record<AudioTrackKind, IconName> = { voiceover: 'voice', music: 'music', sfx: 'sfx' };
+const AUDIO_COLOR: Record<AudioTrackKind, string> = { voiceover: 'var(--ms-track-voiceover)', music: 'var(--ms-track-music)', sfx: 'var(--ms-track-sound-effect)' };
+
 interface Row {
   layer: Layer;
   depth: number;
@@ -76,6 +96,7 @@ type Drag =
   | { kind: 'scrub' }
   // `base` is the document when the drag began: previews apply to it, so checks must use it too (DEC-043).
   | { kind: 'clip'; edge: 'move' | 'start' | 'end'; ids: string[]; x0: number; spans: Span[]; started: boolean; problem: string | null; label: string; base: ProjectDocument }
+  | { kind: 'aclip'; edge: 'move' | 'start' | 'end'; ids: string[]; x0: number; spans: AudioSpan[]; started: boolean; problem: string | null; label: string; base: ProjectDocument }
   | { kind: 'keys'; refs: KeyRef[]; x0: number; first: number; started: boolean; problem: string | null; base: ProjectDocument }
   | { kind: 'track'; id: string; y0: number; parentId: string | null; from: number; to: number };
 
@@ -99,6 +120,17 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       const list = m.get(c.layerId);
       if (list) list.push(c);
       else m.set(c.layerId, [c]);
+    }
+    return m;
+  }, [doc]);
+  const audioTrackSel = useEditorStore((s) => s.audioTrack);
+  const audioTracks = useMemo(() => doc.order.audioTracks.map((id) => doc.entities.audioTracks[id]).filter((t): t is AudioTrack => !!t), [doc]);
+  const audioByTrack = useMemo(() => {
+    const m = new Map<string, AudioClip[]>();
+    for (const c of Object.values(doc.entities.audioClips)) {
+      const list = m.get(c.audioTrackId);
+      if (list) list.push(c);
+      else m.set(c.audioTrackId, [c]);
     }
     return m;
   }, [doc]);
@@ -138,6 +170,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     const targets = [0, total, editor().playhead, ...scenes.map((s) => s.start)];
     if (doc.range) targets.push(doc.range.in, doc.range.out);
     for (const c of Object.values(doc.entities.clips)) if (!exclude.has(c.id)) targets.push(c.start, c.start + c.duration);
+    for (const c of Object.values(doc.entities.audioClips)) if (!exclude.has(c.id)) targets.push(c.start, c.start + c.duration);
     let best: number | null = null;
     for (const target of targets) if (Math.abs(x(target) - x(tick)) <= SNAP_PX && (best === null || Math.abs(target - tick) < Math.abs(best - tick))) best = target;
     if (best !== null) t = best;
@@ -175,6 +208,57 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     const verb = edge === 'move' ? 'Move' : 'Trim';
     drag.current = { kind: 'clip', edge, ids, x0: e.clientX, spans, started: false, problem: null, label: spans.length === 1 ? `${verb} clip of “${layerName(doc, c.layerId)}”` : `${verb} ${spans.length} clips`, base: doc };
   }
+
+  /** Selects an audio clip (Shift adds or removes it) and its track. */
+  function selectAudioClip(clipId: string, toggle: boolean): string[] {
+    const c = doc.entities.audioClips[clipId]!;
+    const ids = editor().clips;
+    if (toggle) {
+      editor().selectClips(ids.includes(clipId) ? ids.filter((x2) => x2 !== clipId) : [...ids, clipId]);
+      return [];
+    }
+    const next = ids.includes(clipId) ? ids : [clipId];
+    editor().select([]);
+    editor().selectAudioTrack(c.audioTrackId);
+    editor().selectClips(next);
+    return next;
+  }
+
+  function startAudioClip(e: ReactPointerEvent<HTMLElement>, clipId: string) {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    if (!doc.entities.audioClips[clipId]) return;
+    const el = e.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const edge = e.clientX - r.left < EDGE_PX ? 'start' : r.right - e.clientX < EDGE_PX ? 'end' : 'move';
+    let ids = selectAudioClip(clipId, e.shiftKey);
+    if (e.shiftKey) return;
+    // Audio clips move together; visual clips in the selection stay where they are.
+    ids = edge === 'move' ? ids.filter((id) => doc.entities.audioClips[id]) : [clipId];
+    if (edge !== 'move') editor().selectClips(ids);
+    el.setPointerCapture(e.pointerId);
+    const spans = ids.map((id) => doc.entities.audioClips[id]!).map((c) => ({ id: c.id, start: c.start, duration: c.duration, trimIn: c.trimIn }));
+    const verb = edge === 'move' ? 'Move' : 'Trim';
+    drag.current = { kind: 'aclip', edge, ids, x0: e.clientX, spans, started: false, problem: null, label: spans.length === 1 ? `${verb} audio clip` : `${verb} ${spans.length} audio clips`, base: doc };
+  }
+
+  const onAudioClipKey = (e: KeyboardEvent<HTMLElement>, clipId: string) => {
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!editor().clips.includes(clipId)) selectAudioClip(clipId, false);
+      nudgeAudio(editor().clips.filter((id) => doc.entities.audioClips[id]), (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? fps : 1));
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      selectAudioClip(clipId, e.shiftKey);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!editor().clips.includes(clipId)) selectAudioClip(clipId, false);
+      deleteAudio(editor().clips.filter((id) => doc.entities.audioClips[id]));
+    }
+  };
 
   /** Selects the keys at a time on a layer (Shift adds or removes them); returns the selection to drag. */
   function selectKeysAt(layerId: string, t: number, toggle: boolean): KeyRef[] | null {
@@ -242,6 +326,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       return;
     }
     const dx = e.clientX - d.x0;
+    if (d.kind === 'aclip') return moveAudio(d, dx, e.altKey);
     if (!d.started) {
       if (Math.abs(dx) < 3) return;
       const layers: string[] = [];
@@ -289,6 +374,42 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     const problem = spanProblem(d.base, spans, Math.round(frame));
     d.problem = problem;
     if (!problem) project().preview(setSpans(spans));
+  }
+
+  /** Audio clip drag: move keeps the source offset; a start trim moves trimIn with the start (AUDIO-02). */
+  function moveAudio(d: Extract<Drag, { kind: 'aclip' }>, dx: number, alt: boolean) {
+    if (!d.started) {
+      if (Math.abs(dx) < 3) return;
+      if (refuseLockedTracks(d.base, d.ids.map((id) => d.base.entities.audioClips[id]!.audioTrackId))) {
+        drag.current = null;
+        return;
+      }
+      project().begin(d.label);
+      d.started = true;
+    }
+    const deltaRaw = (dx / pps) * TIMEBASE;
+    const exclude = new Set(d.ids);
+    let spans: AudioSpan[];
+    if (d.edge === 'move') {
+      const lead = d.spans[0]!;
+      const delta = snapTo(lead.start + deltaRaw, exclude, alt) - lead.start;
+      const deltaEnd = snapTo(lead.start + lead.duration + deltaRaw, exclude, alt) - (lead.start + lead.duration);
+      const use = Math.abs(deltaEnd - deltaRaw) < Math.abs(delta - deltaRaw) ? deltaEnd : delta;
+      spans = d.spans.map((s) => ({ ...s, start: s.start + use }));
+    } else {
+      const s = d.spans[0]!;
+      if (d.edge === 'start') {
+        const start = Math.min(snapTo(s.start + deltaRaw, exclude, alt), s.start + s.duration - frame);
+        spans = [{ id: s.id, start, duration: s.start + s.duration - start, trimIn: s.trimIn + (start - s.start) }];
+      } else {
+        const end = Math.max(snapTo(s.start + s.duration + deltaRaw, exclude, alt), s.start + frame);
+        spans = [{ ...s, duration: end - s.start }];
+      }
+    }
+    spans = spans.map((s) => ({ ...s, start: Math.round(s.start), duration: Math.round(s.duration), trimIn: Math.round(s.trimIn) }));
+    const problem = audioSpanCheck(d.base, spans);
+    d.problem = problem;
+    if (!problem) project().preview(setAudioSpans(spans));
   }
 
   function onUp() {
@@ -389,7 +510,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
           {/* Ruler: scene segments and time labels; press or drag to move the playhead. */}
           <div className="sticky top-0 z-20 flex h-40 bg-panel">
             <div className="sticky left-0 z-30 flex shrink-0 items-end border-b border-r border-line-subtle bg-panel px-8 pb-4 text-[11px] text-fg-3" style={{ width: HEADER_W }}>
-              {rows.length} track{rows.length === 1 ? '' : 's'} · {scenes.length} scene{scenes.length === 1 ? '' : 's'}
+              {rows.length + audioTracks.length} track{rows.length + audioTracks.length === 1 ? '' : 's'} · {scenes.length} scene{scenes.length === 1 ? '' : 's'}
             </div>
             <div className="relative border-b border-line-subtle" style={{ width }} onPointerDown={startScrub} data-testid="ruler" aria-hidden="true">
               {scenes.map((s, i) => (
@@ -504,7 +625,104 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
               );
             })}
           </ul>
-          {rows.length <= 1 ? (
+          {/* Audio tracks, under the visual tracks (AUDIO-02, TIME-01 AC3). */}
+          {audioTracks.length > 0 ? (
+            <ul role="list" aria-label="Audio tracks" className="border-t border-line">
+              {audioTracks.map((t) => {
+                const color = AUDIO_COLOR[t.kind];
+                const selected = audioTrackSel === t.id;
+                const heard = !t.muted && (!audioTracks.some((o) => o.solo) || t.solo);
+                return (
+                  <li key={t.id} className={cx('flex h-40 border-b border-line-subtle', selected && 'bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]')} data-audio-track={t.id}>
+                    <div
+                      className={cx('sticky left-0 z-10 flex shrink-0 items-center gap-4 border-r border-line-subtle bg-panel pl-6 pr-4', selected && 'shadow-[inset_2px_0_0_var(--color-accent)]')}
+                      style={{ width: HEADER_W }}
+                    >
+                      <span className="h-14 w-4 shrink-0 rounded-sm" style={{ background: color }} aria-hidden="true" />
+                      <Icon name={AUDIO_ICON[t.kind]} size={13} className="shrink-0 text-fg-3" />
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        className={cx('min-w-0 flex-1 truncate text-left text-label', heard ? 'text-fg' : 'text-fg-3', selected && 'font-semibold')}
+                        title={`${t.name} (${KIND_LABEL[t.kind]})`}
+                        onClick={() => {
+                          editor().select([]);
+                          editor().selectAudioTrack(t.id);
+                        }}
+                      >
+                        {t.name}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Mute “${t.name}”`}
+                        aria-pressed={t.muted}
+                        title="Mute"
+                        className={cx('flex h-24 w-24 items-center justify-center rounded-md hover:bg-raised', t.muted ? 'text-warning-text' : 'text-fg-3 hover:text-fg')}
+                        onClick={() => toggleTrack(t.id, 'muted')}
+                      >
+                        <Icon name={t.muted ? 'mute' : 'sfx'} size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Solo “${t.name}”`}
+                        aria-pressed={t.solo}
+                        title="Solo"
+                        className={cx('flex h-24 w-24 items-center justify-center rounded-md hover:bg-raised', t.solo ? 'text-accent-text' : 'text-fg-3 hover:text-fg')}
+                        onClick={() => toggleTrack(t.id, 'solo')}
+                      >
+                        <Icon name="solo" size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`${t.locked ? 'Unlock' : 'Lock'} “${t.name}”`}
+                        className={cx('flex h-24 w-24 items-center justify-center rounded-md hover:bg-raised', t.locked ? 'text-warning-text' : 'text-fg-3 hover:text-fg')}
+                        onClick={() => toggleTrack(t.id, 'locked')}
+                      >
+                        <Icon name={t.locked ? 'lock' : 'unlock'} size={13} />
+                      </button>
+                    </div>
+                    <div className="relative" style={{ width }} onPointerDown={startScrub}>
+                      {(audioByTrack.get(t.id) ?? []).map((c) => {
+                        const sel = clipSel.includes(c.id);
+                        const asset = doc.entities.assets[c.source.assetId];
+                        const name = asset?.name ?? 'Missing audio';
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            data-audio-clip={c.id}
+                            aria-label={`Audio clip “${name}” on “${t.name}”, ${timecode(c.start, fps)} to ${timecode(c.start + c.duration, fps)}${c.gainDb !== 0 ? `, ${c.gainDb} dB` : ''}${t.locked ? ', locked' : ''}`}
+                            aria-pressed={sel}
+                            className={cx('absolute top-3 flex h-34 flex-col overflow-hidden rounded-sm border text-left text-[11px] text-fg', sel && 'ring-1 ring-fg', t.locked && 'opacity-60', !heard && 'opacity-50')}
+                            style={{
+                              left: x(c.start),
+                              width: Math.max(4, x(c.duration)),
+                              background: `color-mix(in srgb, ${color} ${sel ? 60 : 25}%, var(--color-panel))`,
+                              borderColor: sel ? 'var(--color-fg)' : `color-mix(in srgb, ${color} 60%, transparent)`,
+                              color: 'var(--color-fg)',
+                            }}
+                            onPointerDown={(e) => startAudioClip(e, c.id)}
+                            onKeyDown={(e) => onAudioClipKey(e, c.id)}
+                          >
+                            <span className="truncate px-6 leading-[14px]">
+                              {name}
+                              {c.gainDb !== 0 ? ` · ${c.gainDb > 0 ? '+' : ''}${c.gainDb} dB` : ''}
+                            </span>
+                            <span className="relative min-h-0 flex-1" style={{ color }}>
+                              <Waveform assetId={c.source.assetId} from={c.trimIn / TIMEBASE} to={(c.trimIn + c.duration) / TIMEBASE} className="absolute inset-0 h-full w-full" />
+                            </span>
+                            <span className="absolute inset-y-0 left-0 w-[6px] cursor-ew-resize" aria-hidden="true" />
+                            <span className="absolute inset-y-0 right-0 w-[6px] cursor-ew-resize" aria-hidden="true" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          {rows.length <= 1 && audioTracks.length === 0 ? (
             <p className="sticky left-0 px-12 py-8 text-label text-fg-3" style={{ width: HEADER_W + 360 }}>
               No tracks yet. Add an image from the Assets panel to make its track here.
             </p>

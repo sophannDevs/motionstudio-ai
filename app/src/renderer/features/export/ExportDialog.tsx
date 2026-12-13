@@ -2,28 +2,25 @@
 // disabled with the reason, DD-19), the range (EXPORT-03), quality, the file name, and the pre-export check
 // (EXPORT-05) from main. "Export now" asks where to save, then starts a task; it queues behind a running
 // export (DD-19). Formats outside the MVP are listed disabled with their reason (EXPORT_ENGINE §1).
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { BUILTIN_PRESETS, QUALITIES, REFRAME_REASON, presetFits, resolveRange, frameCount, type ExportQuality, type RangeChoice } from '../../../shared/export';
 import { sceneStarts } from '../../../shared/evaluator';
 import { TIMEBASE, type ExportConfig, type ProjectDocument } from '../../../shared/schema';
-import { Button, Dialog, Icon } from '../../ui';
+import { Button, Dialog } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
-
-type Problem = { kind: 'blocker' | 'warning'; code: string; message: string; fix?: { label: string; route: string } | undefined };
+import { ExportCheckList, defaultConfig, usePreflight } from './ExportCheck';
 
 const QUALITY_LABEL: Record<ExportQuality, string> = { draft: 'Draft', standard: 'Standard', high: 'High' };
 const LATER_FORMATS = ['MOV', 'WebM', 'GIF', 'PNG sequence', 'WAV', 'MP3', 'H.265', 'Transparency'];
 
 export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: () => void; doc: ProjectDocument }) {
   const projectId = useProjectStore((s) => s.projectId);
-  const fits = BUILTIN_PRESETS.filter((p) => presetFits(p, doc.settings));
-  const [presetId, setPresetId] = useState<ExportConfig['presetId']>((fits[0]?.id ?? 'youtube') as ExportConfig['presetId']);
+  const [presetId, setPresetId] = useState<ExportConfig['presetId']>(() => defaultConfig(doc).presetId);
   const [quality, setQuality] = useState<ExportQuality>('standard');
   const [fileName, setFileName] = useState(doc.project.name);
   const [range, setRange] = useState<RangeChoice>(doc.range ? { kind: 'inout' } : { kind: 'project' });
-  const [problems, setProblems] = useState<Problem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const scenes = sceneStarts(doc);
   const nameId = useId();
@@ -31,25 +28,9 @@ export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: (
   const resolved = useMemo(() => resolveRange(doc, range), [doc, range]);
   const preset = BUILTIN_PRESETS.find((p) => p.id === presetId)!;
 
-  // The check runs in main, which knows which files exist and whether the encoder is there (EXPORT-05).
-  useEffect(() => {
-    if (!open || !projectId) return;
-    let live = true;
-    const t = setTimeout(() => {
-      void window.msApi?.export.preflight({ projectId, document: doc, config, range }).then((r) => {
-        if (!live) return;
-        setProblems(r.ok ? r.value.problems : [{ kind: 'blocker', code: 'error', message: r.error.message }]);
-      });
-    }, 150);
-    return () => {
-      live = false;
-      clearTimeout(t);
-    };
-    // config is rebuilt every render; its parts are the dependencies.
-  }, [open, projectId, doc, presetId, quality, fileName, range]);
+  const problems = usePreflight(doc, config, range, open);
 
   const blockers = problems?.filter((p) => p.kind === 'blocker') ?? [];
-  const warnings = problems?.filter((p) => p.kind === 'warning') ?? [];
   const canExport = problems !== null && blockers.length === 0 && !busy;
 
   const start = async () => {
@@ -167,25 +148,7 @@ export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: (
 
         <section aria-label="Export check" className="flex flex-col gap-6 rounded-lg border border-line-subtle p-12">
           <h3 className="text-label font-semibold text-fg-2">Export check</h3>
-          {problems === null ? (
-            <p className="text-label text-fg-3">Checking…</p>
-          ) : problems.length === 0 ? (
-            <p className="flex items-center gap-6 text-label text-success-text">
-              <Icon name="success" size={13} /> Ready to export.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-4">
-              {[...blockers, ...warnings].map((p, i) => (
-                <li key={i} className={cx('flex items-start gap-6 text-label', p.kind === 'blocker' ? 'text-error-text' : 'text-warning-text')}>
-                  <Icon name="warning" size={13} className="mt-2 shrink-0" />
-                  <span>
-                    <span className="sr-only">{p.kind === 'blocker' ? 'Blocks export: ' : 'Warning: '}</span>
-                    {p.message}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ExportCheckList problems={problems} />
         </section>
       </div>
     </Dialog>

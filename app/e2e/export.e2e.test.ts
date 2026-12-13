@@ -141,6 +141,40 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     expect(Math.abs(first / RATE - 0.5)).toBeLessThanOrEqual(1 / 30);
   });
 
+  it('previews at Full and ½ quality and loops the in/out range (TIME-06)', async () => {
+    const { page } = L!;
+    await page.getByRole('link', { name: 'Preview' }).click();
+    const canvas = page.getByTestId('preview-canvas');
+    await canvas.waitFor();
+    const backing = () => canvas.evaluate((c: HTMLCanvasElement) => [c.width, c.height]);
+    await until(async () => (await backing())[0] === 1920);
+    await page.getByLabel('Quality').selectOption({ label: '½' });
+    await until(async () => (await backing())[0] === 960);
+    expect(await backing()).toEqual([960, 540]);
+    await expect(page.getByRole('complementary', { name: 'Export check' }).getByText('Ready to export.').waitFor()).resolves.toBeUndefined();
+    // Loop the range and play past its end: the playhead wraps and keeps playing on the audio clock.
+    await page.getByTestId('scrub-bar').focus();
+    await page.keyboard.press('l');
+    await expect(page.getByTestId('preview-range').innerText()).resolves.toBe('Range 00:00:00:00 – 00:00:01:00, looping');
+    await page.keyboard.press(' ');
+    await page.getByRole('button', { name: 'Pause (Space)' }).waitFor();
+    const frames: number[] = [];
+    const end = Date.now() + 2500;
+    while (Date.now() < end) {
+      const t = await page.getByTestId('preview-timecode').innerText();
+      frames.push(Number(t.slice(-2)) + 30 * Number(t.slice(-5, -3)));
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await page.keyboard.press(' ');
+    expect(Math.max(...frames)).toBeLessThanOrEqual(29);
+    expect(new Set(frames).size).toBeGreaterThan(10);
+    // It wrapped: a later reading is earlier in the range than the one before it.
+    expect(frames.some((f, i) => i > 0 && f < frames[i - 1]!)).toBe(true);
+    await page.getByLabel('Quality').selectOption({ label: 'Full' });
+    await page.getByRole('link', { name: 'Back to editor' }).click();
+    await page.getByTestId('range-label').waitFor();
+  });
+
   it('cancel stops a running export and leaves no file (EXPORT-04 AC1)', async () => {
     const { page } = L!;
     await stubSave(outLong);

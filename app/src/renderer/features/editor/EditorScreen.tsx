@@ -1,6 +1,6 @@
 // The editor (SCR-08), reduced by DD-15 and DD-16: header, rail and asset panel, project layers, canvas with
 // the Camera and Stage views, transport, timeline, Properties inspector and status bar.
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { ExportDialog } from '../export/ExportDialog';
 import { NavLink, useNavigate } from 'react-router';
 import { useProjectStore } from '../../state/projectStore';
@@ -9,13 +9,13 @@ import { cx } from '../../ui/cx';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
 import { useEditorStore } from './editorStore';
-import { audioEngine } from '../../audio/engine';
 import { AssetPanel, Rail } from './AssetPanel';
 import { LayersPanel } from './LayersPanel';
 import { Inspector } from './Inspector';
 import { CanvasView } from './CanvasView';
 import { Timeline } from './Timeline';
 import { Transport } from './Transport';
+import { useProjectPlayback } from './useProjectPlayback';
 import { editorContext } from './stageContext';
 import { currentScene, setLockedFor, setVisibleFor, duplicateSelection, groupSelection, nudgeSelection, reorderSelection, ungroupSelection } from './editorActions';
 import {
@@ -25,15 +25,12 @@ import {
   jumpKey,
   nudgeClips,
   nudgeKeys,
-  pause,
-  seek,
   seekTo,
   setInPoint,
   setOutPoint,
   shuttle,
   splitAtPlayhead,
   stepFrames,
-  stopTransport,
   toggleLoop,
   toggleMode,
   togglePlay,
@@ -56,31 +53,7 @@ export function EditorScreen() {
   const navigate = useNavigate();
   const [exportOpen, setExportOpen] = useState(false);
 
-  useEffect(() => {
-    if (useEditorStore.getState().projectId !== projectId) {
-      stopTransport();
-      useEditorStore.getState().reset(projectId);
-    }
-  }, [projectId]);
-  // Stop playback and any audio preview when leaving the editor.
-  useEffect(
-    () => () => {
-      pause();
-      audioEngine.stopPreview();
-    },
-    [],
-  );
-  // Decode the audio the clips use, for playback and waveforms (AUDIO-01).
-  useEffect(() => {
-    if (session) audioEngine.useSession(session);
-  }, [session]);
-  useEffect(() => {
-    if (doc && session) audioEngine.preload(doc);
-  }, [doc, session]);
-  // Keep the playhead inside the project when scenes or the document change.
-  useEffect(() => {
-    if (doc && tick > lastFrameTick(doc)) seek(lastFrameTick(doc));
-  }, [doc, tick]);
+  useProjectPlayback(doc, session, projectId, tick);
 
   const missing = useMemo(() => new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k)), [availability]);
   const ctx = useMemo(() => editorContext(missing), [missing]);
@@ -267,6 +240,10 @@ function EditorHeader({ onExport }: { onExport?: () => void }) {
       <ProjectChip />
       <div className="flex-1" />
       <TaskButton />
+      <NavLink to="/preview" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
+        <Icon name="play" size={13} />
+        Preview
+      </NavLink>
       <NavLink to="/library" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="assets" size={13} />
         Asset Library

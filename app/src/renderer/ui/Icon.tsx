@@ -43,6 +43,7 @@ import {
   Ungroup,
   ChevronRight,
   ChevronDown,
+  ChevronLeft,
   ArrowUp,
   ArrowDown,
   BringToFront,
@@ -158,6 +159,7 @@ const ICONS = {
   solo: Headphones,
   stop: Square,
   audio: AudioLines,
+  chevronLeft: ChevronLeft,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

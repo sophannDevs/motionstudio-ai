@@ -65,6 +65,16 @@ export class AudioEngine {
   private failed = new Set<string>();
   private live: { sources: AudioBufferSourceNode[]; master: GainNode; c0: number; tick0: number; end: number } | null = null;
   private listeners = new Set<() => void>();
+  private silenced = false;
+
+  /** Preview's mute (TIME-06): the whole mix, live, without changing the project. */
+  get muted(): boolean {
+    return this.silenced;
+  }
+  setMuted(muted: boolean): void {
+    this.silenced = muted;
+    if (this.live) this.live.master.gain.value = muted ? 0 : 1;
+  }
 
   /** Called when a decode finishes or fails, so views can redraw waveforms. */
   onChange(fn: () => void): () => void {
@@ -169,6 +179,7 @@ export class AudioEngine {
     void ctx.resume();
     this.preload(doc);
     const master = ctx.createGain();
+    master.gain.value = this.silenced ? 0 : 1;
     master.connect(ctx.destination);
     const c0 = ctx.currentTime + LEAD;
     const sources = buildMixGraph(ctx, mixPlan(doc, fromTick, end), this.decoded, c0, master);

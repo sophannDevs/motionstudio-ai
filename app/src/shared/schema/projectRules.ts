@@ -272,7 +272,7 @@ export function parseProjectText(text: string, maxBytes: number = PROJECT_MAX_BY
   return validateProject(raw);
 }
 
-/** Copies a JSON value with every object's keys in code-point order; arrays keep their order. */
+/** Copies a JSON value with every object's keys in UTF-16 code-unit order (`Array.prototype.sort`); arrays keep their order. */
 function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value === null || typeof value !== 'object') return value;

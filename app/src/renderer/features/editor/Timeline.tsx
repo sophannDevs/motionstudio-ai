@@ -33,7 +33,7 @@ const ROW_H = 28;
 const SNAP_PX = 6;
 const EDGE_PX = 6;
 const PAD_PX = 40;
-/** Most ruler labels drawn, so a very long project cannot stall the timeline (SECURITY §3). */
+/** Most ruler labels drawn, so a very long project cannot stall the timeline (SECURITY §3). 2000 is an assumption [A]. */
 const MAX_LABELS = 2000;
 
 const KIND_ICON: Record<Layer['kind'], IconName> = {

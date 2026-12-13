@@ -1476,7 +1476,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 5. **Clip rules.** A clip starts at or after 0, lasts at least one frame and ends by the project's end; clips on one track do not overlap. A refused drag keeps the last allowed position and shows the reason. Times always snap to frames; with snapping on, also to 0, the end, the playhead, scene edges, the range and other clips' edges within 6 screen px; Alt turns snapping off for one drag.
 6. **Range.** I sets the in point at the playhead, O sets the out point at the end of the playhead's frame. An inverted or out-of-project range is corrected (swapped or clamped), with a message saying what changed.
 7. **Playback clock.** The transport reads a `Clock` interface (`now()` in seconds). In M3 it is the system timer; the audio output clock replaces it in M4 (DEC-022 note). Each frame snaps the tick to a frame start, so what is shown is always evaluated from the document. Looping with a range plays the range; Alt+L and Alt+J double the speed in that direction up to 4× (DD-08).
-8. **Values no specification sets, marked [A] in the code:** Stage view at 75 % zoom, safe areas at 93 % and 90 %, timeline zoom 10 to 600 px per second, at most 2000 ruler labels, key diamonds 24 px.
+8. **Values no specification sets, marked [A] in the code:** a new key's ease (linear), the Stage view at 75 % zoom, safe areas at 93 % and 90 %, timeline zoom 10 to 600 px per second (80 at first), at most 2000 ruler labels.
 
 **Alternatives considered.**
 - *Key at the playhead when the edit ends:* simpler, but a value typed before a seek landed on the wrong frame (review finding).
@@ -1515,3 +1515,4 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | 2026-12-13 | Owner approval note on DEC-042; status unchanged |
 | 2026-12-13 | M3: note on DEC-022 (timer clock until audio in M4) |
 | 2026-12-13 | M3: DEC-043 added (PROPOSED) |
+| 2026-12-13 | DEC-043 item 8: list of [A] values matched to the code |

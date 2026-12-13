@@ -6,7 +6,7 @@ import type { KeyRef } from '../../../shared/commands';
 export type RailTab = 'media' | 'backgrounds' | 'objects';
 export type CanvasMode = 'camera' | 'stage';
 
-/** Timeline zoom limits in screen pixels per second. 80 is an assumption [A]. */
+/** Timeline zoom limits in screen pixels per second. 10, 600 and the initial 80 are assumptions [A]. */
 export const ZOOM = { min: 10, max: 600, initial: 80 } as const;
 
 interface EditorState {

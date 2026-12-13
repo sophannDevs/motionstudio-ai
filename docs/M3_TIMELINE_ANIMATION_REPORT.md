@@ -37,7 +37,8 @@ Not in M3, as planned: text layers, motion presets, scene editing, the Preview s
 | `b093bc8` | Timeline, transport, keyframe inspector, camera views |
 | `02f6079` | M3 tests; fixes for stale inspector values and clip selection |
 | `a53b098` | Fixes for the four reviews |
-| (this commit) | Documents, evidence and this report |
+| `ef45783` | Documents, evidence and this report |
+| (this commit) | Review of the documents: [A] markers, task scope on approval |
 
 No dependency was added: `git diff --stat 30df908 -- app/package.json app/pnpm-lock.yaml app/src/main app/src/preload` prints nothing.
 
@@ -53,7 +54,7 @@ Also updated: ANIMATION_ENGINE §6 now shows the `StageRenderer` interface as bu
 
 Recorded as DD-16: the reduced timeline. Left out until their features arrive: Overwrite and Insert, "+ Track", audio tracks, the workflow bar, the menus, Preview and Export, the AI Director.
 
-Values chosen in M3 that no specification sets, marked [A] in the code: a new key's ease is linear; the Stage view is at 75 % zoom; safe areas at 93 % and 90 %; timeline zoom 10 to 600 px per second; at most 2000 ruler labels.
+Values chosen in M3 that no specification sets, marked [A] in the code: a new key's ease is linear; the Stage view is at 75 % zoom; safe areas at 93 % and 90 %; timeline zoom 10 to 600 px per second (80 at first); at most 2000 ruler labels. Key diamonds are 24 px for the WCAG 2.5.8 target size, not an assumption.
 
 ## 5. Security controls added
 
@@ -127,6 +128,7 @@ Per-task evidence: `docs/05-development/evidence/DEV-047.json`, `DEV-062.json`, 
 3. **Clamp overshooting curves?** Recommended: yes, as built, so the camera roll and the scale and opacity limits always hold.
 4. **Audio at fast or reverse speeds in M4.** Recommended: silent, as most editors do.
 5. **The PARTIAL and NOT COVERED criteria** in §8 move to later milestones. Recommended: accept.
+6. **What closes on approval.** As with DEV-060 and DEV-080 in M2, only the M3 parts close: DEV-062 and DEV-081 in full, the M3 part of DEV-047 (the audio clock stays for M4) and the M3 subset of DEV-090 (TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07, TIME-01 AC3 and the Export parts of TIME-04 stay open). Recommended: accept; M4 planning picks up the rest.
 
 ## 11. Next milestone
 
@@ -137,3 +139,4 @@ M4 (audio, the Preview screen and export) starts only when the owner approves.
 | Date | Change |
 |---|---|
 | 2026-12-13 | Created at the end of M3 |
+| 2026-12-13 | [A] values corrected in §4; §10 item 6 on what closes on approval |

@@ -3,20 +3,20 @@
 // (ANIMATION_ENGINE §5). Geometry is edited in document units; the view only scales it to fit.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { ProjectDocument } from '../../../shared/schema';
-import { apply, applyLinear, corners, evaluate, invert, layerFrames, type DisplayList, type EvalContext, type LayerFrame, type LayerProp, type Matrix2x3 } from '../../../shared/evaluator';
-import { setProps, subtree, topLevel } from '../../../shared/commands';
+import { apply, applyLinear, multiply, scale, translate, corners, evaluate, invert, layerFrames, propAt, type DisplayList, type EvalContext, type LayerFrame, type LayerProp, type Matrix2x3 } from '../../../shared/evaluator';
+import { subtree, topLevel, writeProps } from '../../../shared/commands';
 import { useProjectStore } from '../../state/projectStore';
 import { Button, ErrorState, Spinner } from '../../ui';
 import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
 import { useEditorStore } from './editorStore';
-import { labelFor, refuseLocked, round } from './editorActions';
+import { labelFor, newId, refuseLocked, round } from './editorActions';
 import { stageFactory } from './stageContext';
 
 type Pt = { x: number; y: number };
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate';
 
 interface Drag {
-  kind: 'move' | 'resize' | 'rotate';
+  kind: 'move' | 'resize' | 'rotate' | 'camera';
   startView: Pt;
   ids: string[];
   handle?: Handle;
@@ -27,6 +27,9 @@ interface Drag {
 }
 
 const SNAP_PX = 6;
+/** Safe areas as a share of the frame: action 93 % and title 90 % are common broadcast values, an assumption [A]. */
+const SAFE = [0.93, 0.9] as const;
+const STAGE_ZOOM = 0.75;
 const HANDLE_PX = 9;
 const ROTATE_OFFSET_PX = 26;
 
@@ -72,6 +75,8 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
   const [status, setStatus] = useState<'starting' | 'ready' | 'lost' | 'failed'>('starting');
   const [attempt, setAttempt] = useState(0);
   const selection = useEditorStore((s) => s.selection);
+  const mode = useEditorStore((s) => s.mode);
+  const safeAreas = useEditorStore((s) => s.safeAreas);
   const guides = useEditorStore((s) => s.guides);
   const { w: availW, h: availH } = useSize(wrap);
   const W = doc.settings.width;
@@ -80,7 +85,14 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   const quality = qualityFor(fit * dpr);
 
-  const list = useMemo(() => evaluate(doc, tick, ctx), [doc, tick, ctx]);
+  const evaluated = useMemo(() => evaluate(doc, tick, ctx), [doc, tick, ctx]);
+  // Stage view draws the whole stage, unframed; the camera's frame is drawn over it (CAM-02).
+  // It is zoomed out about the centre, so the camera frame and what lies outside it can be seen [A: 75 %].
+  const list = useMemo(
+    () => (mode === 'stage' ? { ...evaluated, view: multiply(multiply(translate(W / 2, H / 2), scale(STAGE_ZOOM, STAGE_ZOOM)), translate(-W / 2, -H / 2)) } : evaluated),
+    [evaluated, mode, W, H],
+  );
+  const cameraId = useMemo(() => Object.values(doc.entities.layers).find((l) => l.kind === 'camera')?.id ?? null, [doc]);
   const frames = useMemo(() => layerFrames(doc, tick, ctx), [doc, tick, ctx]);
   lastList.current = list;
 
@@ -159,6 +171,12 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     const p = toView(e);
     const handle = (e.target as Element).getAttribute('data-handle') as Handle | null;
     let ids = useEditorStore.getState().selection;
+    if (!handle && (e.target as Element).getAttribute('data-camera-frame') && cameraId) {
+      select([cameraId]);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { kind: 'camera', startView: p, ids: [cameraId], started: false, refused: false, frames, doc };
+      return;
+    }
     if (!handle) {
       const hit = hitTest(p);
       if (!hit) {
@@ -197,12 +215,18 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         d.refused = true;
         return;
       }
-      const verb = d.kind === 'move' ? 'Move' : d.kind === 'resize' ? 'Resize' : 'Rotate';
+      const verb = d.kind === 'move' || d.kind === 'camera' ? 'Move' : d.kind === 'resize' ? 'Resize' : 'Rotate';
       project().begin(labelFor(verb, d.doc, d.ids));
       d.started = true;
     }
     const changes: Record<string, Partial<Record<LayerProp, number>>> = {};
-    if (d.kind === 'move') {
+    const at = (id: string, p: LayerProp) => propAt(d.doc.entities.layers[id]!, p, tick);
+    if (d.kind === 'camera') {
+      // Stage view is unframed: pointer movement is stage movement.
+      const id = d.ids[0]!;
+      const ds = inverseView ? applyLinear(inverseView, p.x - d.startView.x, p.y - d.startView.y) : { x: p.x - d.startView.x, y: p.y - d.startView.y };
+      changes[id] = { x: round(at(id, 'x') + ds.x), y: round(at(id, 'y') + ds.y) };
+    } else if (d.kind === 'move') {
       let dx = p.x - d.startView.x;
       let dy = p.y - d.startView.y;
       const gx: number[] = [];
@@ -230,7 +254,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         const l = d.doc.entities.layers[id]!;
         const inv = f ? invert(f.parentWorld) : null;
         const local = inv ? applyLinear(inv, ds.x, ds.y) : ds;
-        changes[id] = { x: round((l.base.x ?? 0) + local.x), y: round((l.base.y ?? 0) + local.y) };
+        changes[id] = { x: round(at(l.id, 'x') + local.x), y: round(at(l.id, 'y') + local.y) };
       }
     } else {
       const id = d.ids[0];
@@ -238,15 +262,15 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
       const l = id ? d.doc.entities.layers[id] : undefined;
       const inv = f ? invert(f.world) : null;
       if (!id || !f || !l || !inv) return;
-      const ax = (l.base.anchorX ?? 0.5) * f.width;
-      const ay = (l.base.anchorY ?? 0.5) * f.height;
+      const ax = at(id, 'anchorX') * f.width;
+      const ay = at(id, 'anchorY') * f.height;
       const s0 = toStage(d.startView);
       const s1 = toStage(p);
       if (d.kind === 'rotate') {
         const c = apply(f.world, ax, ay);
         const a0 = Math.atan2(s0.y - c.y, s0.x - c.x);
         const a1 = Math.atan2(s1.y - c.y, s1.x - c.x);
-        let r = (l.base.rotation ?? 0) + ((a1 - a0) * 180) / Math.PI;
+        let r = at(id, 'rotation') + ((a1 - a0) * 180) / Math.PI;
         if (e.shiftKey) r = Math.round(r / 15) * 15;
         changes[id] = { rotation: round(r) };
       } else {
@@ -254,8 +278,8 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         const q1 = apply(inv, s1.x, s1.y);
         const u0 = { x: q0.x - ax, y: q0.y - ay };
         const u1 = { x: q1.x - ax, y: q1.y - ay };
-        const sx0 = l.base.scaleX ?? 1;
-        const sy0 = l.base.scaleY ?? 1;
+        const sx0 = at(id, 'scaleX');
+        const sy0 = at(id, 'scaleY');
         const h = d.handle!;
         const ratio = (a: number, b: number) => (Math.abs(a) < 1e-6 ? 1 : b / a);
         if (h === 'e' || h === 'w') changes[id] = { scaleX: round(sx0 * ratio(u0.x, u1.x), 4) };
@@ -267,7 +291,8 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         }
       }
     }
-    project().preview(setProps(changes));
+    // A keyed property gets a key at the playhead (DEC-042); IDs are stable within the gesture.
+    project().preview(writeProps(changes, tick, () => newId('key')));
   }
 
   function onPointerUp() {
@@ -326,6 +351,25 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     return b ? [{ id, points: [{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y0 }, { x: b.x1, y: b.y1 }, { x: b.x0, y: b.y1 }], locked: !!doc.entities.layers[id]?.locked }] : [];
   });
 
+  // The camera's frame in overlay space: the whole canvas in Camera view, the framed area in Stage view.
+  const camInv = invert(evaluated.view);
+  const frameAt = (k: number): Pt[] => {
+    const mx = (W * (1 - k)) / 2;
+    const my = (H * (1 - k)) / 2;
+    const pts = [
+      { x: mx, y: my },
+      { x: W - mx, y: my },
+      { x: W - mx, y: H - my },
+      { x: mx, y: H - my },
+    ];
+    if (mode !== 'stage' || !camInv) return pts;
+    return pts.map((q) => {
+      const st = apply(camInv, q.x, q.y);
+      return apply(view, st.x, st.y);
+    });
+  };
+  const poly = (pts: Pt[]) => pts.map((q) => `${q.x},${q.y}`).join(' ');
+
   const dispW = Math.round(W * fit);
   const dispH = Math.round(H * fit);
   return (
@@ -344,13 +388,25 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
-          <rect x={0} y={0} width={W} height={H} fill="none" stroke="var(--color-line)" strokeWidth={px(1)} pointerEvents="none" />
+          <polygon points={poly(mode === 'stage' ? [apply(view, 0, 0), apply(view, W, 0), apply(view, W, H), apply(view, 0, H)] : frameAt(1))} fill="none" stroke="var(--color-line)" strokeWidth={px(1)} pointerEvents="none" />
           {guides.x.map((x) => (
             <line key={`gx${x}`} x1={x} x2={x} y1={0} y2={H} stroke="var(--color-accent)" strokeWidth={px(1)} strokeDasharray={`${px(4)} ${px(3)}`} pointerEvents="none" />
           ))}
           {guides.y.map((y) => (
             <line key={`gy${y}`} y1={y} y2={y} x1={0} x2={W} stroke="var(--color-accent)" strokeWidth={px(1)} strokeDasharray={`${px(4)} ${px(3)}`} pointerEvents="none" />
           ))}
+          {mode === 'stage' ? (
+            <g data-testid="camera-frame">
+              <polygon points={poly(frameAt(1))} fill="none" stroke="var(--color-fg)" strokeWidth={px(1.5)} pointerEvents="none" />
+              <polygon data-camera-frame="true" points={poly(frameAt(1))} fill="none" stroke="transparent" strokeWidth={px(12)} className="cursor-move" pointerEvents="stroke" />
+              <text x={frameAt(1)[0]!.x + px(6)} y={frameAt(1)[0]!.y + px(16)} fill="var(--color-fg)" fontSize={px(12)} pointerEvents="none">
+                Camera
+              </text>
+            </g>
+          ) : null}
+          {safeAreas
+            ? SAFE.map((k) => <polygon key={k} data-safe-area={k} points={poly(frameAt(k))} fill="none" stroke="var(--color-fg-3)" strokeWidth={px(1)} strokeDasharray={`${px(3)} ${px(3)}`} pointerEvents="none" />)
+            : null}
           {outlines.map((o) => (
             <polygon
               key={o.id}

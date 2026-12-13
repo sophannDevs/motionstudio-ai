@@ -1,14 +1,16 @@
-// Properties inspector (ANIM-02 AC1): fields edit the same stored values as the canvas, in document units.
+// Properties inspector (ANIM-02 AC1, ANIM-03, CAM-01): fields show and edit the values at the playhead, in
+// document units. Each property has a key button; a keyed property gets a key at the playhead when edited.
 // Out-of-range input is corrected with an inline message, never silently (INTERACTION_SPEC §4).
 import { useEffect, useId, useState } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
-import { PROP_LIMITS, isLocked } from '../../../shared/commands';
-import { propValue, type LayerProp } from '../../../shared/evaluator';
+import { CAMERA_MAX_ROLL, PROP_LIMITS, isLocked, keysOf, type KeyRef } from '../../../shared/commands';
+import { NAMED_BEZIERS, isAnimated, propAt, type Ease, type LayerProp } from '../../../shared/evaluator';
 import { Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
 import { useProjectStore } from '../../state/projectStore';
 import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActions';
+import { addKeyAtPlayhead, removeKeyAtPlayhead, setEaseFor } from './timelineActions';
 
 interface FieldDef {
   prop: LayerProp;
@@ -49,6 +51,29 @@ const FIELDS: { title: string; fields: FieldDef[] }[] = [
     ],
   },
 ];
+
+const CAMERA_FIELDS: { title: string; fields: FieldDef[] }[] = [
+  {
+    title: 'Position',
+    fields: [
+      { prop: 'x', label: 'X', unit: 'px', factor: 1, step: 1 },
+      { prop: 'y', label: 'Y', unit: 'px', factor: 1, step: 1 },
+    ],
+  },
+  {
+    title: 'Framing',
+    fields: [
+      { prop: 'zoom', label: 'Zoom', unit: '%', factor: 100, step: 1 },
+      { prop: 'rotation', label: 'Rotation', unit: '°', factor: 1, step: 1 },
+    ],
+  },
+];
+
+/** Limits shown in messages: the property's range, and the camera's ±15° roll (CAM-01 AC1). */
+function limitsFor(layer: Layer, prop: LayerProp): { min: number; max: number } | undefined {
+  if (layer.kind === 'camera' && prop === 'rotation') return { min: -CAMERA_MAX_ROLL, max: CAMERA_MAX_ROLL };
+  return (PROP_LIMITS as Partial<Record<LayerProp, { min: number; max: number }>>)[prop];
+}
 
 const KIND_LABEL: Record<Layer['kind'], string> = {
   background: 'Background',
@@ -111,6 +136,7 @@ function Toggles({ visible, locked, onVisible, onLocked, camera }: { visible: bo
 }
 
 function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) {
+  const tick = useEditorStore((s) => s.playhead);
   const locked = isLocked(doc, layer.id);
   const camera = layer.kind === 'camera';
   const asset = layer.assetId ? doc.entities.assets[layer.assetId] : undefined;
@@ -139,35 +165,134 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
           {layer.locked ? 'Locked. Unlock it to edit.' : 'Locked by its group. Unlock the group to edit.'}
         </p>
       ) : null}
-      {camera ? (
-        <p className="text-label text-fg-3">Camera position, zoom and rotation are edited with the timeline, in a later milestone.</p>
-      ) : (
-        FIELDS.map((group) => (
-          <fieldset key={group.title} className="flex flex-col gap-6">
-            <legend className="mb-6 text-[11px] font-semibold uppercase tracking-wide text-fg-3">{group.title}</legend>
-            <div className="grid grid-cols-2 gap-8">
-              {group.fields.map((f) => (
-                <NumberField key={f.prop} layer={layer} def={f} readOnly={locked} animated={!!layer.anim[f.prop]} />
-              ))}
-            </div>
-          </fieldset>
-        ))
-      )}
+      {(camera ? CAMERA_FIELDS : FIELDS).map((group) => (
+        <fieldset key={group.title} className="flex flex-col gap-6">
+          <legend className="mb-6 text-[11px] font-semibold uppercase tracking-wide text-fg-3">{group.title}</legend>
+          <div className="grid grid-cols-2 gap-8">
+            {group.fields.map((f) => (
+              <NumberField key={f.prop} layer={layer} def={f} readOnly={locked} tick={tick} />
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <AnimationSection doc={doc} layer={layer} tick={tick} readOnly={locked} />
     </div>
   );
 }
 
-function shown(layer: Layer, def: FieldDef): string {
-  return String(round(propValue(layer, def.prop) * def.factor, 2));
+const EASES: { value: string; label: string }[] = [
+  { value: 'linear', label: 'Linear' },
+  { value: 'in', label: 'Ease in' },
+  { value: 'out', label: 'Ease out' },
+  { value: 'inOut', label: 'Ease in-out' },
+  { value: 'hold', label: 'Hold' },
+  { value: 'custom', label: 'Custom curve' },
+];
+
+/** Keys at the playhead: their ease, which shapes the motion to the next key (ANIMATION_ENGINE §4). */
+function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument; layer: Layer; tick: number; readOnly: boolean }) {
+  const keys: KeyRef[] = keysOf(doc, [layer.id])
+    .filter((k) => k.t === tick)
+    .map(({ layerId, prop, keyId }) => ({ layerId, prop, keyId }));
+  const animated = Object.keys(layer.anim).length > 0;
+  const eases = keys.map((r) => layer.anim[r.prop]!.keys.find((k) => k.id === r.keyId)!.ease);
+  const first = eases[0];
+  const same = eases.every((e) => JSON.stringify(e) === JSON.stringify(first));
+  const value = !first || !same ? '' : typeof first === 'string' ? first : 'custom';
+  const bezier = first && typeof first !== 'string' ? first.bezier : NAMED_BEZIERS.inOut;
+  const id = useId();
+  return (
+    <fieldset className="flex flex-col gap-6">
+      <legend className="mb-6 text-[11px] font-semibold uppercase tracking-wide text-fg-3">Animation</legend>
+      {keys.length === 0 ? (
+        <p className="text-label text-fg-3">{animated ? 'No keyframe at the playhead. Move to a keyframe to change its ease.' : 'Not animated. Press a property’s key button, or K, to add a keyframe at the playhead.'}</p>
+      ) : (
+        <>
+          <label htmlFor={id} className="text-label text-fg-3">
+            Ease to the next keyframe ({keys.length} key{keys.length === 1 ? '' : 's'} here)
+          </label>
+          <select
+            id={id}
+            disabled={readOnly}
+            value={value}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!v) return;
+              const ease: Ease = v === 'custom' ? { bezier: [...bezier] as [number, number, number, number] } : (v as Ease);
+              setEaseFor(keys, ease, `Set ease of “${layer.name}” to ${EASES.find((x) => x.value === v)!.label.toLowerCase()}`);
+            }}
+            className="h-28 rounded-md border border-line bg-app px-8 text-body text-fg focus:border-accent"
+          >
+            {value === '' ? <option value="">Mixed</option> : null}
+            {EASES.map((x) => (
+              <option key={x.value} value={x.value}>
+                {x.label}
+              </option>
+            ))}
+          </select>
+          {value === 'custom' ? <BezierFields bezier={bezier} readOnly={readOnly} onChange={(bz) => setEaseFor(keys, { bezier: bz }, `Set curve of “${layer.name}”`)} /> : null}
+        </>
+      )}
+    </fieldset>
+  );
 }
 
-function NumberField({ layer, def, readOnly, animated }: { layer: Layer; def: FieldDef; readOnly: boolean; animated: boolean }) {
+/** Custom curve control points: x in 0–1, y in −0.5–1.5 (PROJECT_SCHEMA §7.11). */
+function BezierFields({ bezier, readOnly, onChange }: { bezier: readonly number[]; readOnly: boolean; onChange: (b: [number, number, number, number]) => void }) {
+  const labels = ['x1', 'y1', 'x2', 'y2'];
+  const [message, setMessage] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-4 gap-6">
+        {bezier.map((v, i) => (
+          <label key={labels[i]} className="flex flex-col gap-2 text-label text-fg-3">
+            {labels[i]}
+            <input
+              defaultValue={String(v)}
+              key={`${labels[i]}${v}`}
+              readOnly={readOnly}
+              inputMode="decimal"
+              className="h-28 w-full min-w-0 rounded-md border border-line bg-app px-6 text-body tabular-nums text-fg focus:border-accent"
+              onBlur={(e) => {
+                const n = Number(e.target.value.replace(',', '.'));
+                if (!Number.isFinite(n)) {
+                  setMessage('Enter a number.');
+                  e.target.value = String(v);
+                  return;
+                }
+                const [lo, hi] = i % 2 === 0 ? [0, 1] : [-0.5, 1.5];
+                const c = Math.min(hi, Math.max(lo, n));
+                setMessage(c !== n ? `${labels[i]} is limited to ${lo}–${hi}.` : null);
+                const next = [...bezier] as [number, number, number, number];
+                next[i] = c;
+                if (c !== v) onChange(next);
+                e.target.value = String(c);
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            />
+          </label>
+        ))}
+      </div>
+      <p role="status" className={cx('text-[11px] text-warning-text', !message && 'sr-only')}>
+        {message ?? ''}
+      </p>
+    </div>
+  );
+}
+
+function shown(layer: Layer, def: FieldDef, tick: number): string {
+  return String(round(propAt(layer, def.prop, tick) * def.factor, 2));
+}
+
+function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldDef; readOnly: boolean; tick: number }) {
   const id = useId();
-  const stored = shown(layer, def);
+  const stored = shown(layer, def, tick);
   const [text, setText] = useState(stored);
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => setText(stored), [stored]);
-  const lim = (PROP_LIMITS as Partial<Record<LayerProp, { min: number; max: number }>>)[def.prop];
+  const lim = limitsFor(layer, def.prop);
+  const animated = isAnimated(layer, def.prop);
+  const keyHere = !!layer.anim[def.prop]?.keys.some((k) => k.t === tick);
 
   const commit = (raw: string) => {
     const n = Number(raw.replace(',', '.').trim());
@@ -185,24 +310,37 @@ function NumberField({ layer, def, readOnly, animated }: { layer: Layer; def: Fi
     setText(String(round(v * def.factor, 2)));
   };
 
-  const disabled = readOnly || animated;
+  const keyLabel = keyHere ? `Remove ${def.label} keyframe at the playhead` : `Add ${def.label} keyframe at the playhead`;
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-label text-fg-3">
-        {def.label}
-      </label>
-      <div className={cx('flex h-28 items-center rounded-md border bg-app px-8', message ? 'border-warning' : 'border-line', !disabled && 'focus-within:border-accent')}>
+      <div className="flex items-center justify-between">
+        <label htmlFor={id} className="text-label text-fg-3">
+          {def.label}
+        </label>
+        <button
+          type="button"
+          aria-label={keyLabel}
+          title={keyLabel}
+          aria-pressed={keyHere}
+          disabled={readOnly}
+          onClick={() => (keyHere ? removeKeyAtPlayhead(layer.id, [def.prop]) : addKeyAtPlayhead([def.prop]))}
+          className="flex h-18 w-18 items-center justify-center rounded-sm hover:bg-raised disabled:opacity-[var(--disabled-opacity)]"
+        >
+          <span className={cx('block h-8 w-8 rotate-45 border', keyHere ? 'border-[var(--color-warning-text)] bg-warning' : animated ? 'border-[var(--color-warning-text)]' : 'border-fg-3')} />
+        </button>
+      </div>
+      <div className={cx('flex h-28 items-center rounded-md border bg-app px-8', message ? 'border-warning' : animated ? 'border-[var(--color-warning-text)]' : 'border-line', !readOnly && 'focus-within:border-accent')}>
         <input
           id={id}
           inputMode="decimal"
           value={text}
-          readOnly={disabled}
-          aria-readonly={disabled || undefined}
+          readOnly={readOnly}
+          aria-readonly={readOnly || undefined}
           aria-describedby={`${id}-msg`}
           onChange={(e) => setText(e.target.value)}
-          onBlur={() => !disabled && text !== stored && commit(text)}
+          onBlur={() => !readOnly && text !== stored && commit(text)}
           onKeyDown={(e) => {
-            if (disabled) return;
+            if (readOnly) return;
             if (e.key === 'Enter') commit(text);
             else if (e.key === 'Escape') {
               setText(stored);
@@ -213,13 +351,13 @@ function NumberField({ layer, def, readOnly, animated }: { layer: Layer; def: Fi
               commit(String(Number(stored) + step));
             }
           }}
-          className={cx('w-full min-w-0 bg-transparent text-body tabular-nums', disabled ? 'text-fg-3' : 'text-fg')}
+          className={cx('w-full min-w-0 bg-transparent text-body tabular-nums', readOnly ? 'text-fg-3' : 'text-fg')}
         />
         <span className="pl-4 text-label text-fg-muted">{def.unit}</span>
       </div>
       {/* Always mounted, so screen readers announce a new message (role=status). */}
-      <p id={`${id}-msg`} role="status" className={cx('text-[11px]', message ? 'text-warning-text' : 'text-fg-3', !message && !animated && 'sr-only')}>
-        {message ?? (animated ? 'Animated: edited with keyframes.' : '')}
+      <p id={`${id}-msg`} role="status" className={cx('text-[11px]', message ? 'text-warning-text' : 'text-fg-3', !message && 'sr-only')}>
+        {message ?? (animated ? (keyHere ? 'Keyframe at the playhead.' : 'Animated: an edit adds a keyframe here.') : '')}
       </p>
     </div>
   );

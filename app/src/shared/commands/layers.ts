@@ -295,3 +295,19 @@ export const ungroup = (groupId: string): Recipe => (d) => {
   delete d.entities.layers[groupId];
   for (const [cid, c] of Object.entries(d.entities.clips)) if (c.layerId === groupId) delete d.entities.clips[cid];
 };
+
+/**
+ * Moves one layer to an index among its siblings (a track dragged in the timeline, REQ-03 AC2). The camera
+ * stays first in the root, and nothing moves in front of it (REQ-03 AC4).
+ */
+export const moveLayerTo = (id: string, index: number): Recipe => (d) => {
+  const l = d.entities.layers[id];
+  if (!l || l.kind === 'camera') return;
+  const parentId = parentOf(d as ProjectDocument, id);
+  const list = siblings(d, parentId);
+  const from = list.indexOf(id);
+  if (from < 0) return;
+  list.splice(from, 1);
+  const floor = parentId === null && d.entities.layers[list[0] ?? '']?.kind === 'camera' ? 1 : 0;
+  list.splice(Math.max(floor, Math.min(list.length, index)), 0, id);
+};

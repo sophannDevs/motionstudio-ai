@@ -134,7 +134,8 @@ describe('the scene editor in the desktop app', () => {
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx + 20, cy, { steps: 4 });
-    await page.mouse.move(cx + 3, cy, { steps: 2 }); // within 6 screen px of the centre
+    // 1 screen px from the centre: the object's centre, not its 32 px wide edge, is the nearest snap at any canvas size.
+    await page.mouse.move(cx + 1, cy, { steps: 2 });
     expect(await page.locator('[data-testid="stage-overlay"] line').count()).toBeGreaterThan(0);
     await page.mouse.up();
     expect(await field(page, 'X').inputValue()).toBe('960');
@@ -216,7 +217,7 @@ describe('the scene editor in the desktop app', () => {
 
   it('a locked layer refuses canvas drags and nudges with the lock message', async () => {
     const { page } = L!;
-    await page.getByRole('button', { name: 'Unlocked' }).click();
+    await page.getByRole('button', { name: 'Unlocked', exact: true }).click();
     const b = await canvasBox(page);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
@@ -224,7 +225,7 @@ describe('the scene editor in the desktop app', () => {
     await page.mouse.up();
     await page.getByText('“blue” is locked').first().waitFor();
     expect(await field(page, 'X').inputValue()).toBe('960');
-    await page.getByRole('button', { name: 'Locked' }).click();
+    await page.getByRole('button', { name: 'Locked', exact: true }).click();
   });
 
   it('groups and ungroups from the keyboard, then saves a valid project with the same layers', async () => {

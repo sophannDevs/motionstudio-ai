@@ -1,0 +1,300 @@
+// Timeline, key and playback workflows (DEV-047, DEV-081, DEV-090). Each edit is one named command in the
+// project store (TIME-05); locked layers refuse every edit path (DD-17).
+import {
+  addKeys,
+  clipAt,
+  correctRange,
+  deleteClips,
+  deleteKeys,
+  keyMoveProblem,
+  keysOf,
+  moveKeys,
+  propsFor,
+  removeKeysAt,
+  setKeyEase,
+  setRange,
+  setSpans,
+  spanProblem,
+  splitClip,
+  splitProblem,
+  type KeyRef,
+} from '../../../shared/commands';
+import type { Ease, LayerProp } from '../../../shared/evaluator';
+import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
+import { frameToTick, lastFrameTick, projectDuration, snapTick, tickToFrame, timecode } from '../../../shared/time';
+import { useProjectStore } from '../../state/projectStore';
+import { toast } from '../../state/toastStore';
+import { createTransport, type Transport } from '../../playback/transport';
+import { useEditorStore } from './editorStore';
+import { deleteSelection, labelFor, layerName, newId, refuseLocked } from './editorActions';
+
+const project = () => useProjectStore.getState();
+const editor = () => useEditorStore.getState();
+
+const say = (title: string): void => void toast({ tone: 'info', title, timeout: 3500 });
+const frame = (doc: ProjectDocument) => TIMEBASE / doc.settings.fps;
+
+// ---------- playhead and transport ----------
+
+/** Moves the playhead to a frame inside the project. */
+export function seek(tick: number): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const t = Math.max(0, Math.min(lastFrameTick(doc), snapTick(tick, doc.settings.fps)));
+  editor().setPlayhead(t);
+}
+
+export function stepFrames(n: number): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const f = tickToFrame(editor().playhead, doc.settings.fps) + n;
+  seek(frameToTick(Math.max(0, f), doc.settings.fps));
+}
+
+export const stepSeconds = (n: number): void => {
+  const doc = project().doc;
+  if (doc) stepFrames(Math.round(n * doc.settings.fps));
+};
+
+let transport: Transport | null = null;
+
+/** Playback runs over the in/out range when looping with a range (RA-07), otherwise over the project. */
+function bounds(): { start: number; end: number } {
+  const doc = project().doc;
+  if (!doc) return { start: 0, end: 0 };
+  if (editor().loop && doc.range) return { start: doc.range.in, end: doc.range.out };
+  return { start: 0, end: projectDuration(doc) };
+}
+
+function ensureTransport(): Transport | null {
+  const doc = project().doc;
+  if (!doc) return null;
+  const fps = doc.settings.fps;
+  if (transport && (transport as Transport & { fps?: number }).fps === fps) return transport;
+  transport?.stop();
+  const t = createTransport({
+    fps,
+    bounds,
+    loop: () => editor().loop,
+    rate: () => editor().rate,
+    playhead: () => editor().playhead,
+    setPlayhead: (tick) => editor().setPlayhead(tick),
+    stopped: () => editor().setPlaying(false),
+  });
+  transport = Object.assign(t, { fps });
+  return transport;
+}
+
+export function play(rate = 1): void {
+  const t = ensureTransport();
+  if (!t) return;
+  editor().setPlaying(true, rate);
+  t.play();
+}
+
+export function pause(): void {
+  transport?.stop();
+  if (editor().playing) editor().setPlaying(false);
+}
+
+export const togglePlay = (): void => (editor().playing ? pause() : play(1));
+
+/** Alt+L and Alt+J (DD-08): each press doubles the speed in that direction, up to 4×. */
+export function shuttle(direction: 1 | -1): void {
+  const { playing, rate } = editor();
+  const next = playing && Math.sign(rate) === direction ? Math.min(4, Math.abs(rate) * 2) * direction : direction;
+  editor().setPlaying(true, next);
+  ensureTransport()?.play();
+  editor().announce(`Playing ${next < 0 ? 'backwards ' : ''}at ${Math.abs(next)}×`);
+}
+
+export function stopTransport(): void {
+  transport?.stop();
+  transport = null;
+}
+
+// ---------- range (TIME-04) ----------
+
+function applyRange(proposed: { in: number; out: number }, label: string): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const r = correctRange(doc, proposed, frame(doc));
+  if (!r) return;
+  if (doc.range && doc.range.in === r.range.in && doc.range.out === r.range.out) return;
+  project().apply(label, setRange(r.range));
+  const fps = doc.settings.fps;
+  if (r.message) toast({ tone: 'warning', title: 'Range corrected', detail: `${r.message} Now ${timecode(r.range.in, fps)} to ${timecode(r.range.out, fps)}.`, timeout: 5000 });
+  editor().announce(`Range ${timecode(r.range.in, fps)} to ${timecode(r.range.out, fps)}`);
+}
+
+export function setInPoint(): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const t = editor().playhead;
+  applyRange({ in: t, out: doc.range?.out ?? projectDuration(doc) }, 'Set in point');
+}
+
+export function setOutPoint(): void {
+  const doc = project().doc;
+  if (!doc) return;
+  // Out is the end of the playhead's frame, so the frame under the playhead is inside the range.
+  const t = editor().playhead + frame(doc);
+  applyRange({ in: doc.range?.in ?? 0, out: Math.round(t) }, 'Set out point');
+}
+
+export function setRangeTo(proposed: { in: number; out: number }): void {
+  applyRange(proposed, 'Set range');
+}
+
+export function clearRange(): void {
+  const doc = project().doc;
+  if (!doc?.range) return;
+  project().apply('Clear range', setRange(null));
+  editor().announce('Range cleared');
+}
+
+// ---------- keys (ANIM-03) ----------
+
+/** K and the inspector's key button: keys every property of the selected layers at the playhead. */
+export function addKeyAtPlayhead(props?: readonly LayerProp[]): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const ids = editor().selection.filter((id) => doc.entities.layers[id]);
+  if (ids.length === 0) return say('Select a layer to add a keyframe');
+  if (refuseLocked(doc, ids)) return;
+  const t = editor().playhead;
+  const label = props?.length === 1 ? `Add ${props[0]} key to “${layerName(doc, ids[0]!)}”` : labelFor('Add keys to', doc, ids);
+  project().apply(label, (d) => {
+    for (const id of ids) {
+      const l = d.entities.layers[id];
+      if (l) addKeys(id, props ?? propsFor(l), t, () => newId('key'))(d);
+    }
+  });
+  editor().announce(`Keyframe at ${timecode(t, doc.settings.fps)}`);
+}
+
+export function removeKeyAtPlayhead(layerId: string, props: readonly LayerProp[]): void {
+  const doc = project().doc;
+  if (!doc || refuseLocked(doc, [layerId])) return;
+  project().apply(`Remove ${props.length === 1 ? props[0] : ''} key from “${layerName(doc, layerId)}”`.replace('  ', ' '), removeKeysAt(layerId, props, editor().playhead));
+}
+
+/** [ and ]: the previous or next key of the selected layers (or of every layer). */
+export function jumpKey(direction: 1 | -1): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const sel = editor().selection.filter((id) => doc.entities.layers[id]);
+  const times = [...new Set(keysOf(doc, sel.length ? sel : Object.keys(doc.entities.layers)).map((k) => k.t))].sort((a, b) => a - b);
+  const t = editor().playhead;
+  const next = direction > 0 ? times.find((x) => x > t) : [...times].reverse().find((x) => x < t);
+  if (next === undefined) return say(direction > 0 ? 'No later keyframe' : 'No earlier keyframe');
+  seek(next);
+}
+
+/** Alt+, and Alt+. (INTERACTION_SPEC §5) move the selected keys by one frame. */
+export function nudgeKeys(frames: number): void {
+  const doc = project().doc;
+  const keys = editor().keys;
+  if (!doc || keys.length === 0) return;
+  if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
+  const delta = Math.round(frames * frame(doc));
+  const problem = keyMoveProblem(doc, keys, delta);
+  if (problem) return say(problem);
+  project().apply(keys.length === 1 ? 'Move key' : `Move ${keys.length} keys`, moveKeys(keys, delta), { mergeKey: `keys:${keys.map((k) => k.keyId).join(',')}` });
+}
+
+export function setEaseFor(keys: readonly KeyRef[], ease: Ease, label = 'Set ease'): void {
+  const doc = project().doc;
+  if (!doc || keys.length === 0) return;
+  if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
+  project().apply(label, setKeyEase(keys, ease));
+}
+
+/** The keys of a layer at the playhead. */
+export function keysAtPlayhead(doc: ProjectDocument, layerId: string): KeyRef[] {
+  const t = editor().playhead;
+  return keysOf(doc, [layerId])
+    .filter((k) => k.t === t)
+    .map(({ layerId: l, prop, keyId }) => ({ layerId: l, prop, keyId }));
+}
+
+// ---------- clips (TIME-02) ----------
+
+/** S: splits the selected clips, or every clip of the selected layers, under the playhead. */
+export function splitAtPlayhead(): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const t = editor().playhead;
+  const sel = editor().selection.filter((id) => doc.entities.layers[id]);
+  const fromClips = editor().clips.map((id) => doc.entities.clips[id]).filter((c) => c && c.start < t && t < c.start + c.duration);
+  const clips = fromClips.length ? fromClips : sel.map((id) => clipAt(doc, id, t)).filter((c) => c);
+  if (clips.length === 0) return say('Put the playhead over a clip to split it');
+  if (refuseLocked(doc, clips.map((c) => c!.layerId))) return;
+  for (const c of clips) {
+    const problem = splitProblem(doc, c!.id, t, frame(doc));
+    if (problem) return say(problem);
+  }
+  const made: string[] = [];
+  project().apply(clips.length === 1 ? `Split clip of “${layerName(doc, clips[0]!.layerId)}”` : `Split ${clips.length} clips`, (d) => {
+    for (const c of clips) {
+      const id = newId('clip');
+      made.push(id);
+      splitClip(c!.id, t, id)(d);
+    }
+  });
+  editor().selectClips(made);
+  editor().announce(`Split at ${timecode(t, doc.settings.fps)}`);
+}
+
+/** Alt+← and Alt+→ on selected clips: one frame, or a second with Shift. */
+export function nudgeClips(frames: number): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const ids = editor().clips.filter((id) => doc.entities.clips[id]);
+  if (ids.length === 0) return;
+  if (refuseLocked(doc, ids.map((id) => doc.entities.clips[id]!.layerId))) return;
+  const delta = Math.round(frames * frame(doc));
+  const spans = ids.map((id) => ({ id, start: doc.entities.clips[id]!.start + delta, duration: doc.entities.clips[id]!.duration }));
+  const problem = spanProblem(doc, spans, frame(doc));
+  if (problem) return say(problem);
+  project().apply(ids.length === 1 ? 'Move clip' : `Move ${ids.length} clips`, setSpans(spans), { mergeKey: `clips:${ids.join(',')}` });
+}
+
+/** Delete: keys first, then clips, then layers (the design's order). */
+export function deleteAny(): void {
+  const doc = project().doc;
+  if (!doc) return;
+  const keys = editor().keys.filter((k) => doc.entities.layers[k.layerId]?.anim[k.prop]?.keys.some((x) => x.id === k.keyId));
+  if (keys.length > 0) {
+    if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
+    project().apply(keys.length === 1 ? 'Delete key' : `Delete ${keys.length} keys`, deleteKeys(keys));
+    editor().selectKeys([]);
+    return;
+  }
+  const clips = editor().clips.filter((id) => doc.entities.clips[id]);
+  if (clips.length > 0) {
+    if (refuseLocked(doc, clips.map((id) => doc.entities.clips[id]!.layerId))) return;
+    project().apply(clips.length === 1 ? 'Delete clip' : `Delete ${clips.length} clips`, deleteClips(clips));
+    editor().selectClips([]);
+    return;
+  }
+  deleteSelection();
+}
+
+export function toggleSnap(): void {
+  const on = !editor().snap;
+  editor().setSnap(on);
+  editor().announce(on ? 'Snapping on' : 'Snapping off');
+}
+
+export function toggleLoop(): void {
+  const on = !editor().loop;
+  editor().setLoop(on);
+  editor().announce(on ? 'Loop on' : 'Loop off');
+}
+
+export function toggleMode(): void {
+  const next = editor().mode === 'camera' ? 'stage' : 'camera';
+  editor().setMode(next);
+  editor().announce(next === 'camera' ? 'Camera view' : 'Stage view');
+}

@@ -63,11 +63,11 @@ export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
   const [refresh, setRefresh] = useState(0);
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const toLibrary = () => navigate('/library');
+  const toEditor = () => navigate('/editor');
 
   const openFromDisk = async () => {
     const r = await openProjectFromDialog();
-    if (r?.ok) toLibrary();
+    if (r?.ok) toEditor();
     else if (r) toast({ tone: 'error', title: 'The project could not be opened', detail: errorText(r.error) });
     setRefresh((n) => n + 1);
   };
@@ -126,7 +126,7 @@ export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
           <h2 id="recent-projects" className="mb-12 text-h1 font-semibold">
             Recent projects
           </h2>
-          <RecentProjects query={query} onOpened={toLibrary} refreshKey={refresh} />
+          <RecentProjects query={query} onOpened={toEditor} refreshKey={refresh} />
         </section>
       </div>
       {creating ? (
@@ -135,7 +135,7 @@ export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
           onClose={() => setCreating(false)}
           onCreated={() => {
             setCreating(false);
-            toLibrary();
+            toEditor();
           }}
         />
       ) : null}

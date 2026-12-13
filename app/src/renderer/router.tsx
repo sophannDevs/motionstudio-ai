@@ -3,11 +3,14 @@ import { Navigate, type RouteObject } from 'react-router';
 import { AppShell } from './shell/AppShell';
 import { HomeScreen } from './features/home/HomeScreen';
 import { LibraryScreen } from './features/library/LibraryScreen';
+import { EditorShell } from './shell/EditorShell';
 import { NotAvailableScreen } from './features/unavailable/NotAvailableScreen';
 import { NotFound, RouteError } from './ErrorBoundary';
 import { SCREENS } from './shell/screens';
 
 export const routes: RouteObject[] = [
+  // The editor has its own rail and header, so it is outside the app sidebar (SCR-08, DD-15).
+  { path: '/editor', element: <EditorShell />, errorElement: <RouteError /> },
   {
     path: '/',
     element: <AppShell />,

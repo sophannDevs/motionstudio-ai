@@ -17,7 +17,7 @@ import { assertSecurePreferences, createEditorWindow, makeSenderResolver, preloa
 // Must run before 'ready' (E-05). bypassCSP is not set.
 protocol.registerSchemesAsPrivileged([
   { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
-  { scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  { scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ]);
 
 const devUrl = !app.isPackaged ? loopbackDevUrl(process.env['ELECTRON_RENDERER_URL']) : undefined;
@@ -133,7 +133,7 @@ async function start() {
   });
   service = projects;
   await projects.init();
-  protocol.handle(MEDIA_SCHEME, createMediaHandler(projects));
+  protocol.handle(MEDIA_SCHEME, createMediaHandler(projects, devUrl ? new URL(devUrl).origin : APP_ORIGIN));
   const grants = new GrantStore();
   const winOf = (windowId: number) => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.webContents.id === windowId);
   // Tests may shorten the autosave interval in unpackaged builds only.

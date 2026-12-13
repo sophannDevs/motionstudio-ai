@@ -39,10 +39,17 @@ async function until(check: () => boolean | Promise<boolean>, ms: number) {
     await new Promise((r) => setTimeout(r, 200));
   }
 }
+/** Opening or creating a project lands in the editor (M2); these M1 flows continue in the Asset Library. */
+async function toLibrary(page: Page) {
+  await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+  await page.getByRole('link', { name: 'Asset Library' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
+}
 async function openFilm(page: Page, wait = true) {
   await page.getByRole('button', { name: 'Open E2E film' }).click();
-  await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
-  if (wait) await page.locator('[data-save-state="saved"]').waitFor();
+  if (!wait) return page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+  await toLibrary(page);
+  await page.locator('[data-save-state="saved"]').waitFor();
 }
 async function renameFirst(page: Page, to: string) {
   await page.locator('ul[aria-label="Images"] button').first().click();
@@ -80,7 +87,7 @@ describe('projects and assets in the desktop app', () => {
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
     await page.getByText('projects', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Create project' }).click();
-    await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
+    await toLibrary(page);
     expect(existsSync(path.join(projectDir, 'project.json'))).toBe(true);
     expect(readProject().project.name).toBe('E2E film');
 
@@ -107,7 +114,7 @@ describe('projects and assets in the desktop app', () => {
     await L!.app.close();
     const { page } = await start();
     await page.getByRole('button', { name: 'Open E2E film' }).click();
-    await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
+    await toLibrary(page);
     await page.getByText('cat.png', { exact: true }).first().waitFor();
     await page.locator('[data-save-state="saved"]').waitFor();
   });
@@ -154,6 +161,7 @@ describe('projects and assets in the desktop app', () => {
     await openFilm(again.page, false); // a stale lock from a dead process does not block opening
     await again.page.getByRole('heading', { name: 'Recover unsaved changes?' }).waitFor();
     await again.page.getByRole('button', { name: 'Recover' }).click();
+    await toLibrary(again.page);
     await again.page.getByText('Recovered cat', { exact: true }).first().waitFor();
     await again.page.locator('[data-save-state="unsaved"]').waitFor();
     expect(assetName()).toBe('Hero cat'); // the project file itself is untouched

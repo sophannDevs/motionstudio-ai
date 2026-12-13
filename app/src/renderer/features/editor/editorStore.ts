@@ -71,7 +71,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
   zoom: ZOOM.initial,
   announce: (message) => set({ message }),
   reset: (projectId) => set({ projectId, ...initial }),
-  select: (ids) => set({ selection: [...new Set(ids)] }),
+  // Choosing layers clears the clip and key selection, so S and Delete act on what was chosen last.
+  select: (ids) => set({ selection: [...new Set(ids)], clips: [], keys: [] }),
   selectClips: (ids) => set({ clips: [...new Set(ids)] }),
   selectKeys: (keys) => set({ keys }),
   setRail: (rail) => set({ rail }),

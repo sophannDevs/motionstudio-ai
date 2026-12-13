@@ -1,7 +1,7 @@
 // Properties inspector (ANIM-02 AC1, ANIM-03, CAM-01): fields show and edit the values at the playhead, in
 // document units. Each property has a key button; a keyed property gets a key at the playhead when edited.
 // Out-of-range input is corrected with an inline message, never silently (INTERACTION_SPEC §4).
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { CAMERA_MAX_ROLL, PROP_LIMITS, isLocked, keysOf, type KeyRef } from '../../../shared/commands';
 import { NAMED_BEZIERS, isAnimated, propAt, type Ease, type LayerProp } from '../../../shared/evaluator';
@@ -289,12 +289,17 @@ function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldD
   const stored = shown(layer, def, tick);
   const [text, setText] = useState(stored);
   const [message, setMessage] = useState<string | null>(null);
-  useEffect(() => setText(stored), [stored]);
+  // Only text the user typed is committed on blur: the shown value also changes when the playhead moves.
+  const dirty = useRef(false);
+  useEffect(() => {
+    if (!dirty.current) setText(stored);
+  }, [stored]);
   const lim = limitsFor(layer, def.prop);
   const animated = isAnimated(layer, def.prop);
   const keyHere = !!layer.anim[def.prop]?.keys.some((k) => k.t === tick);
 
   const commit = (raw: string) => {
+    dirty.current = false;
     const n = Number(raw.replace(',', '.').trim());
     if (raw.trim() === '' || !Number.isFinite(n)) {
       setMessage('Enter a number.');
@@ -337,12 +342,22 @@ function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldD
           readOnly={readOnly}
           aria-readonly={readOnly || undefined}
           aria-describedby={`${id}-msg`}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => !readOnly && text !== stored && commit(text)}
+          onChange={(e) => {
+            dirty.current = true;
+            setText(e.target.value);
+          }}
+          onBlur={() => {
+            if (!readOnly && dirty.current && text !== stored) commit(text);
+            else if (dirty.current) {
+              dirty.current = false;
+              setText(stored);
+            }
+          }}
           onKeyDown={(e) => {
             if (readOnly) return;
             if (e.key === 'Enter') commit(text);
             else if (e.key === 'Escape') {
+              dirty.current = false;
               setText(stored);
               setMessage(null);
             } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {

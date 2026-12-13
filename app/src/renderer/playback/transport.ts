@@ -31,6 +31,11 @@ export interface Transport {
 }
 
 type Frame = (cb: () => void) => number;
+/** The window's frame callbacks (typed here, so the unit tests compile without the DOM library). */
+interface AnimationFrames {
+  requestAnimationFrame(cb: () => void): number;
+  cancelAnimationFrame(id: number): void;
+}
 
 /**
  * Starts from the current playhead. `schedule` and `cancel` default to requestAnimationFrame; tests pass
@@ -39,8 +44,8 @@ type Frame = (cb: () => void) => number;
 export function createTransport(
   target: TransportTarget,
   clock: Clock = timerClock,
-  schedule: Frame = (cb) => requestAnimationFrame(cb),
-  cancel: (id: number) => void = (id) => cancelAnimationFrame(id),
+  schedule: Frame = (cb) => (globalThis as unknown as AnimationFrames).requestAnimationFrame(cb),
+  cancel: (id: number) => void = (id) => (globalThis as unknown as AnimationFrames).cancelAnimationFrame(id),
 ): Transport {
   let handle: number | null = null;
   let t0 = 0;

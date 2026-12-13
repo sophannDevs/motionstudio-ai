@@ -154,12 +154,9 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       editor().selectClips(ids.includes(clipId) ? ids.filter((x2) => x2 !== clipId) : [...ids, clipId]);
       return;
     }
-    if (!ids.includes(clipId) || edge !== 'move') {
-      ids = [clipId];
-      editor().selectClips(ids);
-    }
-    editor().selectKeys([]);
+    if (!ids.includes(clipId) || edge !== 'move') ids = [clipId];
     editor().select([c.layerId]);
+    editor().selectClips(ids);
     el.setPointerCapture(e.pointerId);
     const spans = ids.map((id) => doc.entities.clips[id]).filter((cl) => cl).map((cl) => ({ id: cl!.id, start: cl!.start, duration: cl!.duration }));
     const verb = edge === 'move' ? 'Move' : 'Trim';
@@ -179,12 +176,9 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       editor().selectKeys(all ? refs.filter((r) => !here.some((h) => h.keyId === r.keyId)) : [...refs, ...here.filter((h) => !keySet.has(h.keyId))]);
       return;
     }
-    if (!all) {
-      refs = here;
-      editor().selectKeys(refs);
-    }
-    editor().selectClips([]);
+    if (!all) refs = here;
     editor().select([layerId]);
+    editor().selectKeys(refs);
     seek(t);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     drag.current = { kind: 'keys', refs, x0: e.clientX, started: false, problem: null };
@@ -275,13 +269,16 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
       e.stopPropagation();
-      if (!editor().clips.includes(clipId)) editor().selectClips([clipId]);
+      if (!editor().clips.includes(clipId)) {
+        editor().select([doc.entities.clips[clipId]!.layerId]);
+        editor().selectClips([clipId]);
+      }
       nudgeClips((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? fps : 1));
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       e.stopPropagation();
-      editor().selectClips([clipId]);
       editor().select([doc.entities.clips[clipId]!.layerId]);
+      editor().selectClips([clipId]);
     }
   };
 

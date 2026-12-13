@@ -1,0 +1,145 @@
+{
+  "task": "DEV-100",
+  "requirements": [
+    "REQ-07",
+    "REQ-01",
+    "REQ-09"
+  ],
+  "date": "2026-12-13",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "5a873bb",
+    "branch": "feat/req-07-characters",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 143 files, 1651 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 92 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs",
+      "exit_code": 0,
+      "summary": "import-rule: 123 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom",
+      "exit_code": 0,
+      "summary": "Test Files  30 passed (30) Tests  448 passed (448)"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e",
+      "exit_code": 0,
+      "summary": "Test Files  10 passed (10) Tests  68 passed (68)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11,
+        12
+      ],
+      "note": "App checks run on the code at 5a873bb, with node instead of pnpm (CLAUDE.md). The DEV-100 tests are app/test/unit/characters.test.ts, app/test/dom/characters.test.tsx and app/e2e/characterStudio.e2e.test.ts (4 tests). CHAR-03 AC2 is PARTIAL (expression swaps are not exported in a test); CHAR-04 AC1 is tested at unit level only. macOS only; Windows (B-05) and the minimum tier (B-06) not run. No dependency changed since c940fb6; pnpm audit not run."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer, system-architect, ui-ux-reviewer and qa-engineer agents, 2026-12-13",
+        "summary": "Security: risk MEDIUM; M6-S1 (prototype-named IDs) and M6-S2 (quadratic open check, no limit on swap images) fixed in 5a873bb, with M6-S3 (bounded numbers) and M6-S4 (encoded session); no new IPC, file access, network or dependency. Architecture: no defects; removeSwapSet now keeps the part, clamping by the key button and by narrowed limits now shows a message, rig bounds cached, duplicate copies named fields; re-parenting without compensation recorded as DEC-045 (PROPOSED) for the owner; the editor and characters folders import each other (open). UI: field spacing, checklist grid, truncation, blocked border, token colours, list roles, button names, empty states and labels fixed. QA: no defects; tests added for the editor cast panel, pose and expression swaps, Scene 2 and canvas pixels; CHAR-03 AC2 for expressions stays PARTIAL. Details: M6 report sections 7 and 8. The main session ran every command listed here."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

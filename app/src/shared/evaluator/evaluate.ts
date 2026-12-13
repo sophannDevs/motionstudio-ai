@@ -64,10 +64,42 @@ export const propValue = (layer: Layer, prop: LayerProp): number => layer.base[p
 /** True when the property has keys: edits then write a key at the playhead instead of the base value. */
 export const isAnimated = (layer: Layer, prop: string): boolean => (layer.anim[prop]?.keys.length ?? 0) > 0;
 
-/** The property's value at a tick: interpolated from its keys, or the base value (ANIMATION_ENGINE §4). */
+/** Ranges from PROJECT_SCHEMA §5; the inspector shows scale and opacity as %. */
+export const PROP_LIMITS: Record<Exclude<LayerProp, 'x' | 'y' | 'rotation'>, { min: number; max: number }> = {
+  scaleX: { min: 0.01, max: 10 },
+  scaleY: { min: 0.01, max: 10 },
+  opacity: { min: 0, max: 1 },
+  anchorX: { min: 0, max: 1 },
+  anchorY: { min: 0, max: 1 },
+  zoom: { min: 0.1, max: 10 },
+};
+
+/** CAM-01 AC1 and PROJECT_SCHEMA §9: the camera rolls at most ±15°. */
+export const CAMERA_MAX_ROLL = 15;
+
+export function clampProp(prop: LayerProp, value: number): number {
+  if (!Number.isFinite(value)) return PROP_DEFAULTS[prop];
+  const lim = (PROP_LIMITS as Partial<Record<LayerProp, { min: number; max: number }>>)[prop];
+  return lim ? Math.min(lim.max, Math.max(lim.min, value)) : value;
+}
+
+/** Clamps a value for this layer: the property's range, and the camera's roll limit. */
+export function clampFor(layer: Pick<Layer, 'kind'>, prop: LayerProp, value: number): number {
+  const v = clampProp(prop, value);
+  if (layer.kind === 'camera' && prop === 'rotation') return Math.max(-CAMERA_MAX_ROLL, Math.min(CAMERA_MAX_ROLL, v));
+  return v;
+}
+
+/**
+ * The property's value at a tick: interpolated from its keys, or the base value (ANIMATION_ENGINE §4). A custom
+ * curve can overshoot its keys, so an interpolated value is clamped to the property's limits (DEC-043).
+ */
 export function propAt(layer: Layer, prop: LayerProp, tick: number): number {
   const keys = layer.anim[prop]?.keys;
-  if (keys && keys.length > 0) return interpolate(keys, tick) ?? propValue(layer, prop);
+  if (keys && keys.length > 0) {
+    const v = interpolate(keys, tick);
+    return v === undefined ? propValue(layer, prop) : clampFor(layer, prop, v);
+  }
   return propValue(layer, prop);
 }
 

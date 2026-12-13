@@ -2,7 +2,7 @@
 // result must pass the project rules; values are hand-computed from ANIMATION_ENGINE §4.
 import { describe, expect, it } from 'vitest';
 import { produce } from 'immer';
-import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, secondsToTicks, validateProject, type Asset, type Layer, type ProjectDocument } from '../../src/shared/schema';
+import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, secondsToTicks, serializeProject, validateProject, type Asset, type Layer, type ProjectDocument } from '../../src/shared/schema';
 import {
   addImageLayer,
   addKeys,
@@ -266,5 +266,38 @@ describe('new layer placement (DD-17)', () => {
     d = produce(d, addImageLayer({ id: 'M', clipId: 'CM', kind: 'background', asset: d.entities.assets.ob!, span: { start: 0, duration: S(10) }, above: 'cam' }));
     expect(d.order.visualRoot).toEqual(['cam', 'M', 'L', 'N', 'B']);
     valid(d);
+  });
+});
+
+describe('review fixes (DEC-043)', () => {
+  const back: Keyframe['ease'] = { bezier: [0.3, -0.5, 0.7, 1.5] };
+  const sample = (layer: Layer, prop: 'opacity' | 'rotation') => Array.from({ length: 31 }, (_, f) => propAt(layer, prop, f * FRAME));
+
+  it('clamps a curve that overshoots its keys to the property limits, and the camera roll to ±15°', () => {
+    const d = base();
+    const obj = { ...d.entities.layers.L!, anim: { opacity: { keys: [key(0, 0, back), key(S(1), 1)] } } } as Layer;
+    const ops = sample(obj, 'opacity');
+    expect(Math.max(...ops)).toBe(1);
+    expect(Math.min(...ops)).toBe(0);
+    const cam = { ...d.entities.layers.cam!, anim: { rotation: { keys: [key(0, -15, back), key(S(1), 15)] } } } as Layer;
+    const rolls = sample(cam, 'rotation');
+    expect(Math.max(...rolls)).toBe(15);
+    expect(Math.min(...rolls)).toBe(-15);
+    // A plain layer may rotate past 15°: only the camera's roll is limited.
+    const spin = { ...obj, anim: { rotation: { keys: [key(0, 0, back), key(S(1), 90)] } } } as Layer;
+    expect(Math.max(...sample(spin, 'rotation'))).toBeGreaterThan(90);
+  });
+
+  it('writes the same bytes when a deleted property is put back last (TIME-05 AC1)', () => {
+    const d0 = base();
+    const x = d0.entities.layers.L!.base.x!;
+    const d1 = produce(d0, (d) => {
+      delete d.entities.layers.L!.base.x;
+    });
+    const d2 = produce(d1, (d) => {
+      d.entities.layers.L!.base.x = x;
+    });
+    expect(Object.keys(d2.entities.layers.L!.base)).not.toEqual(Object.keys(d0.entities.layers.L!.base));
+    expect(serializeProject(d2)).toBe(serializeProject(d0));
   });
 });

@@ -291,6 +291,8 @@ function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldD
   const [message, setMessage] = useState<string | null>(null);
   // Only text the user typed is committed on blur: the shown value also changes when the playhead moves.
   const dirty = useRef(false);
+  // The frame the typing began on: a keyed value lands there even if the playhead moved since (DEC-043).
+  const typedAt = useRef(tick);
   useEffect(() => {
     if (!dirty.current) setText(stored);
   }, [stored]);
@@ -299,6 +301,7 @@ function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldD
   const keyHere = !!layer.anim[def.prop]?.keys.some((k) => k.t === tick);
 
   const commit = (raw: string) => {
+    const at = dirty.current ? typedAt.current : tick;
     dirty.current = false;
     const n = Number(raw.replace(',', '.').trim());
     if (raw.trim() === '' || !Number.isFinite(n)) {
@@ -311,7 +314,7 @@ function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldD
       v = Math.min(lim.max, Math.max(lim.min, v));
       setMessage(`${def.label} is limited to ${round(lim.min * def.factor)}–${round(lim.max * def.factor)} ${def.unit}.`);
     } else setMessage(null);
-    if (String(round(v * def.factor, 2)) !== stored) setLayerProps(layer.id, { [def.prop]: v }, `Set ${def.label.toLowerCase()} of “${layer.name}”`);
+    if (at !== tick || String(round(v * def.factor, 2)) !== stored) setLayerProps(layer.id, { [def.prop]: v }, `Set ${def.label.toLowerCase()} of “${layer.name}”`, at);
     setText(String(round(v * def.factor, 2)));
   };
 
@@ -343,6 +346,7 @@ function NumberField({ layer, def, readOnly, tick }: { layer: Layer; def: FieldD
           aria-readonly={readOnly || undefined}
           aria-describedby={`${id}-msg`}
           onChange={(e) => {
+            if (!dirty.current) typedAt.current = tick;
             dirty.current = true;
             setText(e.target.value);
           }}

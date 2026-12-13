@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
 import { useEditorStore } from '../../src/renderer/features/editor/editorStore';
 import { setStageFactory } from '../../src/renderer/features/editor/stageContext';
+import { pause, play } from '../../src/renderer/features/editor/timelineActions';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, serializeProject, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
@@ -268,5 +269,91 @@ describe('undo across three editors (TIME-05 AC1, DEV-062)', () => {
     expect(serializeProject(doc())).toBe(start);
     for (let i = 0; i < 20; i++) act(() => void store().redo());
     expect(serializeProject(doc())).toBe(end);
+  });
+});
+
+describe('review fixes and QA gaps (DEC-043)', () => {
+  it('a key diamond works from the keyboard: Enter selects its keys, Alt+→ moves them one frame', async () => {
+    const { desk } = await setup();
+    act(() => ed().select([desk]));
+    key(canvas(), 'k', 'KeyK');
+    const diamond = within(timeline()).getByRole('button', { name: 'Keyframe of “desk” at 00:00:00:00' });
+    key(diamond, 'Enter', 'Enter');
+    expect(ed().keys.length).toBeGreaterThan(0);
+    expect(ed().keys.every((k) => k.layerId === desk)).toBe(true);
+    key(diamond, 'ArrowRight', 'ArrowRight', { altKey: true });
+    expect(doc().entities.layers[desk]!.anim.x!.keys.map((k) => k.t)).toEqual([FRAME]);
+    expect(store().past.at(-1)?.label).toMatch(/^Move \d+ keys$/);
+  });
+
+  it('an inspector value typed before a seek is keyed at the frame where typing began', async () => {
+    const { desk } = await setup();
+    act(() => ed().select([desk]));
+    fireEvent.click(screen.getByRole('button', { name: 'Add X keyframe at the playhead' }));
+    fireEvent.change(field('X'), { target: { value: '123' } });
+    act(() => ed().setPlayhead(10 * FRAME));
+    fireEvent.blur(field('X'));
+    expect(doc().entities.layers[desk]!.anim.x!.keys.map((k) => [k.t, k.value])).toEqual([[0, 123]]);
+  });
+
+  it('a keyboard seek during playback stops playback and announces the timecode', async () => {
+    await setup();
+    act(() => play());
+    expect(ed().playing).toBe(true);
+    key(timeline(), 'ArrowRight', 'ArrowRight');
+    expect(ed().playing).toBe(false);
+    expect(ed().message).toMatch(/^Playhead 00:00:00:0\d$/);
+  });
+
+  it('Alt+L shuttles forwards, doubling the speed up to 4×', async () => {
+    await setup();
+    key(timeline(), 'l', 'KeyL', { altKey: true });
+    expect([ed().playing, ed().rate]).toEqual([true, 1]);
+    key(timeline(), 'l', 'KeyL', { altKey: true });
+    key(timeline(), 'l', 'KeyL', { altKey: true });
+    key(timeline(), 'l', 'KeyL', { altKey: true });
+    expect(ed().rate).toBe(4);
+    act(() => pause());
+  });
+
+  it('Delete with the camera selected leaves the camera and the document alone', async () => {
+    await setup();
+    act(() => ed().select(['c1']));
+    const before = serializeProject(doc());
+    key(timeline(), 'Delete', 'Delete');
+    expect(doc().entities.layers.c1).toBeDefined();
+    expect(serializeProject(doc())).toBe(before);
+  });
+
+  it('hiding and locking in the layers panel shows on the track', async () => {
+    const { desk } = await setup();
+    const panel = screen.getByRole('tree');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Hide desk' }));
+    expect(within(timeline()).getByRole('button', { name: 'Show “desk”' })).toBeTruthy();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Lock desk' }));
+    expect(within(timeline()).getByRole('button', { name: 'Unlock “desk”' })).toBeTruthy();
+    expect(doc().entities.layers[desk]!.locked).toBe(true);
+  });
+
+  it('the track name button says which tracks are selected without colour', async () => {
+    const { desk } = await setup();
+    act(() => ed().select([desk]));
+    const row = within(timeline()).getAllByRole('listitem').find((li) => li.getAttribute('data-track') === desk)!;
+    expect(within(row).getByRole('button', { name: 'desk' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('draws at most 2000 ruler labels, however long the project', async () => {
+    const document = newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Long', settings: NEW_PROJECT_DEFAULTS.settings, now: NOW, appVersion: '0.1.0' });
+    document.entities.scenes.s1!.duration = Number.MAX_SAFE_INTEGER;
+    store().load({ projectId: 'p1', displayName: 'Long', session: 'abcdefghijklmnop', document, revision: 0, availability: {} });
+    render(
+      <MemoryRouter>
+        <EditorScreen />
+      </MemoryRouter>,
+    );
+    const labels = screen.getByTestId('ruler').querySelectorAll('span.tabular-nums').length;
+    expect(labels).toBeGreaterThan(0);
+    expect(labels).toBeLessThanOrEqual(2000);
+    expect(within(timeline()).getByText(/No tracks yet/)).toBeTruthy();
   });
 });

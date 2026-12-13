@@ -169,10 +169,11 @@ export function renameLayerTo(id: string, name: string): boolean {
 }
 
 /** Inspector edits: one step per field change. A keyed property gets a key at the playhead (DEC-042). */
-export function setLayerProps(id: string, props: Partial<Record<LayerProp, number>>, label: string): void {
+/** Sets properties; a keyed property gets a key at the tick (by default the playhead). */
+export function setLayerProps(id: string, props: Partial<Record<LayerProp, number>>, label: string, tick = editor().playhead): void {
   const doc = project().doc;
   if (!doc || refuseLocked(doc, [id])) return;
-  project().apply(label, writeProps({ [id]: props }, editor().playhead, () => newId('key')));
+  project().apply(label, writeProps({ [id]: props }, tick, () => newId('key')));
 }
 
 /**

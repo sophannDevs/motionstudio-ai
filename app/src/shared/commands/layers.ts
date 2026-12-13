@@ -2,26 +2,13 @@
 // project store records it as one undo step. IDs come from the caller, so the recipes stay pure.
 import type { Draft } from 'immer';
 import type { Asset, Layer, ProjectDocument } from '../schema';
-import { PROP_DEFAULTS, type LayerProp } from '../evaluator';
+import { PROP_DEFAULTS, clampProp, type LayerProp } from '../evaluator';
+
+export { PROP_LIMITS, clampProp } from '../evaluator';
 
 type Doc = Draft<ProjectDocument>;
 type Recipe = (d: Doc) => void;
 
-/** Ranges from PROJECT_SCHEMA §5; the inspector shows scale and opacity as %. */
-export const PROP_LIMITS: Record<Exclude<LayerProp, 'x' | 'y' | 'rotation'>, { min: number; max: number }> = {
-  scaleX: { min: 0.01, max: 10 },
-  scaleY: { min: 0.01, max: 10 },
-  opacity: { min: 0, max: 1 },
-  anchorX: { min: 0, max: 1 },
-  anchorY: { min: 0, max: 1 },
-  zoom: { min: 0.1, max: 10 },
-};
-
-export function clampProp(prop: LayerProp, value: number): number {
-  if (!Number.isFinite(value)) return PROP_DEFAULTS[prop];
-  const lim = (PROP_LIMITS as Partial<Record<LayerProp, { min: number; max: number }>>)[prop];
-  return lim ? Math.min(lim.max, Math.max(lim.min, value)) : value;
-}
 
 // ---------- tree helpers ----------
 

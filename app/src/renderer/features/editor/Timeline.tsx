@@ -2,7 +2,7 @@
 // with clips (TIME-02), key diamonds (ANIM-03), the ruler with scene segments, the in/out range (TIME-04) and
 // the playhead. Clip and key drags are one undo step each; times snap to frames, and with snapping on also to
 // the playhead, scene edges and other clips.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
 import { isLocked, keyMoveProblem, moveKeys, moveLayerTo, setSpans, spanProblem, type KeyRef, type Span } from '../../../shared/commands';
@@ -19,6 +19,7 @@ import {
   clearRange,
   deleteAny,
   nudgeClips,
+  nudgeKeys,
   pause,
   seek,
   setInPoint,
@@ -32,6 +33,8 @@ const ROW_H = 28;
 const SNAP_PX = 6;
 const EDGE_PX = 6;
 const PAD_PX = 40;
+/** Most ruler labels drawn, so a very long project cannot stall the timeline (SECURITY §3). */
+const MAX_LABELS = 2000;
 
 const KIND_ICON: Record<Layer['kind'], IconName> = {
   camera: 'camera',
@@ -71,14 +74,13 @@ function rowsOf(doc: ProjectDocument): Row[] {
 
 type Drag =
   | { kind: 'scrub' }
-  | { kind: 'clip'; edge: 'move' | 'start' | 'end'; ids: string[]; x0: number; spans: Span[]; started: boolean; problem: string | null; label: string }
-  | { kind: 'keys'; refs: KeyRef[]; x0: number; started: boolean; problem: string | null }
+  // `base` is the document when the drag began: previews apply to it, so checks must use it too (DEC-043).
+  | { kind: 'clip'; edge: 'move' | 'start' | 'end'; ids: string[]; x0: number; spans: Span[]; started: boolean; problem: string | null; label: string; base: ProjectDocument }
+  | { kind: 'keys'; refs: KeyRef[]; x0: number; first: number; started: boolean; problem: string | null; base: ProjectDocument }
   | { kind: 'track'; id: string; y0: number; parentId: string | null; from: number; to: number };
 
 export function Timeline({ doc }: { doc: ProjectDocument }) {
   const pps = useEditorStore((s) => s.zoom);
-  const playhead = useEditorStore((s) => s.playhead);
-  const playing = useEditorStore((s) => s.playing);
   const selection = useEditorStore((s) => s.selection);
   const clipSel = useEditorStore((s) => s.clips);
   const keySel = useEditorStore((s) => s.keys);
@@ -93,7 +95,27 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   const rows = useMemo(() => rowsOf(doc), [doc]);
   const clipsByLayer = useMemo(() => {
     const m = new Map<string, ProjectDocument['entities']['clips'][string][]>();
-    for (const c of Object.values(doc.entities.clips)) m.set(c.layerId, [...(m.get(c.layerId) ?? []), c]);
+    for (const c of Object.values(doc.entities.clips)) {
+      const list = m.get(c.layerId);
+      if (list) list.push(c);
+      else m.set(c.layerId, [c]);
+    }
+    return m;
+  }, [doc]);
+  // Keys by time, per layer: one diamond per time.
+  const keyGroups = useMemo(() => {
+    const m = new Map<string, Map<number, KeyRef[]>>();
+    for (const l of Object.values(doc.entities.layers)) {
+      const g = new Map<number, KeyRef[]>();
+      for (const [prop, track] of Object.entries(l.anim))
+        for (const k of track.keys) {
+          const list = g.get(k.t);
+          const ref = { layerId: l.id, prop, keyId: k.id };
+          if (list) list.push(ref);
+          else g.set(k.t, [ref]);
+        }
+      m.set(l.id, g);
+    }
     return m;
   }, [doc]);
   const x = (tick: number) => (tick / TIMEBASE) * pps;
@@ -101,15 +123,6 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   const project = () => useProjectStore.getState();
   const editor = () => useEditorStore.getState();
   const keySet = new Set(keySel.map((k) => k.keyId));
-
-  // Keep the playhead in view while playing.
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el || !playing) return;
-    const px = x(playhead);
-    if (px < el.scrollLeft || px > el.scrollLeft + el.clientWidth - HEADER_W - 20) el.scrollLeft = Math.max(0, px - 40);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playhead, playing]);
 
   /** Tick under the pointer, from the scroll area's content origin. */
   const tickAt = (clientX: number): number => {
@@ -122,7 +135,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   const snapTo = (tick: number, exclude: ReadonlySet<string>, alt: boolean): number => {
     let t = snapTick(tick, fps);
     if (!snap || alt) return t;
-    const targets = [0, total, playhead, ...scenes.map((s) => s.start)];
+    const targets = [0, total, editor().playhead, ...scenes.map((s) => s.start)];
     if (doc.range) targets.push(doc.range.in, doc.range.out);
     for (const c of Object.values(doc.entities.clips)) if (!exclude.has(c.id)) targets.push(c.start, c.start + c.duration);
     let best: number | null = null;
@@ -135,7 +148,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
 
   function startScrub(e: ReactPointerEvent<HTMLElement>) {
     if (e.button !== 0) return;
-    if (playing) pause();
+    if (editor().playing) pause();
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { kind: 'scrub' };
     seek(tickAt(e.clientX));
@@ -160,29 +173,55 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     el.setPointerCapture(e.pointerId);
     const spans = ids.map((id) => doc.entities.clips[id]).filter((cl) => cl).map((cl) => ({ id: cl!.id, start: cl!.start, duration: cl!.duration }));
     const verb = edge === 'move' ? 'Move' : 'Trim';
-    drag.current = { kind: 'clip', edge, ids, x0: e.clientX, spans, started: false, problem: null, label: spans.length === 1 ? `${verb} clip of “${layerName(doc, c.layerId)}”` : `${verb} ${spans.length} clips` };
+    drag.current = { kind: 'clip', edge, ids, x0: e.clientX, spans, started: false, problem: null, label: spans.length === 1 ? `${verb} clip of “${layerName(doc, c.layerId)}”` : `${verb} ${spans.length} clips`, base: doc };
+  }
+
+  /** Selects the keys at a time on a layer (Shift adds or removes them); returns the selection to drag. */
+  function selectKeysAt(layerId: string, t: number, toggle: boolean): KeyRef[] | null {
+    const here = keyGroups.get(layerId)?.get(t) ?? [];
+    if (here.length === 0) return null;
+    let refs = editor().keys;
+    const all = here.every((k) => keySet.has(k.keyId));
+    if (toggle) {
+      editor().selectKeys(all ? refs.filter((r) => !here.some((h) => h.keyId === r.keyId)) : [...refs, ...here.filter((h) => !keySet.has(h.keyId))]);
+      return null;
+    }
+    if (!all) refs = here;
+    editor().select([layerId]);
+    editor().selectKeys(refs);
+    return refs;
   }
 
   function startKey(e: ReactPointerEvent<HTMLElement>, layerId: string, t: number) {
     if (e.button !== 0) return;
     e.stopPropagation();
-    const l = doc.entities.layers[layerId];
-    if (!l) return;
-    const here: KeyRef[] = [];
-    for (const [prop, track] of Object.entries(l.anim)) for (const k of track.keys) if (k.t === t) here.push({ layerId, prop, keyId: k.id });
-    let refs = editor().keys;
-    const all = here.every((k) => keySet.has(k.keyId));
-    if (e.shiftKey) {
-      editor().selectKeys(all ? refs.filter((r) => !here.some((h) => h.keyId === r.keyId)) : [...refs, ...here.filter((h) => !keySet.has(h.keyId))]);
-      return;
-    }
-    if (!all) refs = here;
-    editor().select([layerId]);
-    editor().selectKeys(refs);
+    const refs = selectKeysAt(layerId, t, e.shiftKey);
+    if (!refs) return;
     seek(t);
+    let first = Infinity;
+    for (const r of refs) {
+      const k = doc.entities.layers[r.layerId]?.anim[r.prop]?.keys.find((kk) => kk.id === r.keyId);
+      if (k && k.t < first) first = k.t;
+    }
+    if (!Number.isFinite(first)) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    drag.current = { kind: 'keys', refs, x0: e.clientX, started: false, problem: null };
+    drag.current = { kind: 'keys', refs, x0: e.clientX, first, started: false, problem: null, base: doc };
   }
+
+  /** Keyboard use of a key diamond: Enter or Space selects (Shift adds), Alt+arrows move by a frame (Shift: 1 s). */
+  const onKeyKey = (e: KeyboardEvent<HTMLElement>, layerId: string, t: number) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (selectKeysAt(layerId, t, e.shiftKey)) seek(t);
+    } else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const here = keyGroups.get(layerId)?.get(t) ?? [];
+      if (!here.every((k) => keySet.has(k.keyId))) selectKeysAt(layerId, t, false);
+      nudgeKeys((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? fps : 1));
+    }
+  };
 
   function startTrack(e: ReactPointerEvent<HTMLElement>, row: Row) {
     if (e.button !== 0 || row.layer.kind === 'camera') return;
@@ -205,8 +244,14 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     const dx = e.clientX - d.x0;
     if (!d.started) {
       if (Math.abs(dx) < 3) return;
-      const layers = d.kind === 'clip' ? d.spans.map((s) => doc.entities.clips[s.id]!.layerId) : d.refs.map((r) => r.layerId);
-      if (refuseLocked(doc, [...new Set(layers)])) {
+      const layers: string[] = [];
+      if (d.kind === 'clip') {
+        for (const sp of d.spans) {
+          const c = d.base.entities.clips[sp.id];
+          if (c) layers.push(c.layerId);
+        }
+      } else for (const r of d.refs) layers.push(r.layerId);
+      if (refuseLocked(d.base, [...new Set(layers)])) {
         drag.current = null;
         return;
       }
@@ -215,9 +260,8 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     }
     const deltaRaw = (dx / pps) * TIMEBASE;
     if (d.kind === 'keys') {
-      const first = Math.min(...d.refs.map((r) => doc.entities.layers[r.layerId]!.anim[r.prop]!.keys.find((k) => k.id === r.keyId)!.t));
-      const delta = snapTo(first + deltaRaw, new Set(), e.altKey) - first;
-      const problem = keyMoveProblem(doc, d.refs, delta);
+      const delta = snapTo(d.first + deltaRaw, new Set(), e.altKey) - d.first;
+      const problem = keyMoveProblem(d.base, d.refs, delta);
       d.problem = problem;
       if (!problem) project().preview(moveKeys(d.refs, delta));
       return;
@@ -242,7 +286,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       }
     }
     spans = spans.map((s) => ({ ...s, start: Math.round(s.start), duration: Math.round(s.duration) }));
-    const problem = spanProblem(doc, spans, Math.round(frame));
+    const problem = spanProblem(d.base, spans, Math.round(frame));
     d.problem = problem;
     if (!problem) project().preview(setSpans(spans));
   }
@@ -285,7 +329,9 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   // ---- render ----
   const rulerTicks = useMemo(() => {
     // A label every 1, 2, 5, 10, 30 or 60 s, whichever keeps labels at least 70 px apart.
-    const step = [1, 2, 5, 10, 30, 60].find((s) => s * pps >= 70) ?? 60;
+    // Never more than MAX_LABELS labels, however long the project.
+    const minStep = total / TIMEBASE / MAX_LABELS;
+    const step = [1, 2, 5, 10, 30, 60, 300, 600, 1800, 3600].find((s) => s * pps >= 70 && s >= minStep) ?? Math.ceil(minStep / 3600) * 3600;
     const out: number[] = [];
     for (let s = 0; s * TIMEBASE <= total; s += step) out.push(s);
     return out;
@@ -370,7 +416,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
               const l = row.layer;
               const locked = isLocked(doc, l.id);
               const selected = selection.includes(l.id);
-              const keyTimes = [...new Set(Object.values(l.anim).flatMap((t) => t.keys.map((k) => k.t)))];
+              const groups = keyGroups.get(l.id) ?? new Map<number, KeyRef[]>();
               const dropHere = trackDrop?.id === l.id;
               return (
                 <li key={l.id} className={cx('flex h-28 border-b border-line-subtle', selected && 'bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]')} data-track={l.id}>
@@ -382,7 +428,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                       <span
                         className="flex h-20 w-12 cursor-grab items-center justify-center text-fg-muted"
                         onPointerDown={(e) => startTrack(e, row)}
-                        title="Drag to reorder"
+                        title="Drag to reorder (or select the layer and press Ctrl+[ or Ctrl+], ⌘ on macOS)"
                         aria-hidden="true"
                       >
                         <Icon name="grip" size={12} />
@@ -393,17 +439,18 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                     <Icon name={KIND_ICON[l.kind]} size={13} className="shrink-0 text-fg-3" />
                     <button
                       type="button"
-                      className={cx('min-w-0 flex-1 truncate text-left text-label', l.visible ? 'text-fg' : 'text-fg-3')}
+                      aria-pressed={selected}
+                      className={cx('min-w-0 flex-1 truncate text-left text-label', l.visible ? 'text-fg' : 'text-fg-3', selected && 'font-semibold')}
                       onClick={(e) => editor().select(e.shiftKey ? [...selection, l.id] : [l.id])}
                     >
                       {l.name}
                     </button>
                     {l.kind !== 'camera' ? (
-                      <button type="button" aria-label={`${l.visible ? 'Hide' : 'Show'} “${l.name}”`} aria-pressed={!l.visible} className="flex h-24 w-24 items-center justify-center rounded-md text-fg-3 hover:bg-raised hover:text-fg" onClick={() => setVisibleFor([l.id], !l.visible)}>
+                      <button type="button" aria-label={`${l.visible ? 'Hide' : 'Show'} “${l.name}”`} className="flex h-24 w-24 items-center justify-center rounded-md text-fg-3 hover:bg-raised hover:text-fg" onClick={() => setVisibleFor([l.id], !l.visible)}>
                         <Icon name={l.visible ? 'visible' : 'hidden'} size={13} />
                       </button>
                     ) : null}
-                    <button type="button" aria-label={`${l.locked ? 'Unlock' : 'Lock'} “${l.name}”`} aria-pressed={l.locked} className={cx('flex h-24 w-24 items-center justify-center rounded-md hover:bg-raised', l.locked ? 'text-warning-text' : 'text-fg-3 hover:text-fg')} onClick={() => setLockedFor([l.id], !l.locked)}>
+                    <button type="button" aria-label={`${l.locked ? 'Unlock' : 'Lock'} “${l.name}”`} className={cx('flex h-24 w-24 items-center justify-center rounded-md hover:bg-raised', l.locked ? 'text-warning-text' : 'text-fg-3 hover:text-fg')} onClick={() => setLockedFor([l.id], !l.locked)}>
                       <Icon name={l.locked ? 'lock' : 'unlock'} size={13} />
                     </button>
                   </div>
@@ -434,9 +481,8 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                         </button>
                       );
                     })}
-                    {keyTimes.map((t) => {
-                      const ids = Object.values(l.anim).flatMap((tr) => tr.keys.filter((k) => k.t === t).map((k) => k.id));
-                      const sel = ids.length > 0 && ids.every((id) => keySet.has(id));
+                    {[...groups].map(([t, refs]) => {
+                      const sel = refs.every((r) => keySet.has(r.keyId));
                       return (
                         <button
                           key={t}
@@ -444,9 +490,10 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                           data-key-time={t}
                           aria-label={`Keyframe of “${l.name}” at ${timecode(t, fps)}`}
                           aria-pressed={sel}
-                          className="absolute top-7 z-10 flex h-14 w-14 -translate-x-1/2 items-center justify-center"
+                          className="absolute top-2 z-10 flex h-24 w-24 -translate-x-1/2 items-center justify-center"
                           style={{ left: x(t) }}
                           onPointerDown={(e) => startKey(e, l.id, t)}
+                          onKeyDown={(e) => onKeyKey(e, l.id, t)}
                         >
                           <span className={cx('block h-9 w-9 rotate-45 border', sel ? 'border-fg bg-warning' : 'border-[var(--color-warning-text)] bg-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-panel))]')} />
                         </button>
@@ -457,12 +504,34 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
               );
             })}
           </ul>
-          {/* Playhead over the ruler and the tracks. */}
-          <div className="pointer-events-none absolute bottom-0 top-0 z-20 w-px bg-error" style={{ left: HEADER_W + x(playhead) }} data-testid="playhead" aria-hidden="true">
-            <span className="absolute -left-5 top-28 block h-10 w-11 rounded-sm bg-error" />
-          </div>
+          {rows.length <= 1 ? (
+            <p className="sticky left-0 px-12 py-8 text-label text-fg-3" style={{ width: HEADER_W + 360 }}>
+              No tracks yet. Add an image from the Assets panel to make its track here.
+            </p>
+          ) : null}
+          <Playhead pps={pps} scroller={scroller} />
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * The playhead line over the ruler and the tracks. It is its own component, so playback re-renders only it,
+ * not every track (SECURITY §3). It also keeps itself in view while playing.
+ */
+function Playhead({ pps, scroller }: { pps: number; scroller: RefObject<HTMLDivElement | null> }) {
+  const playhead = useEditorStore((s) => s.playhead);
+  const playing = useEditorStore((s) => s.playing);
+  const left = (playhead / TIMEBASE) * pps;
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !playing) return;
+    if (left < el.scrollLeft || left > el.scrollLeft + el.clientWidth - HEADER_W - 20) el.scrollLeft = Math.max(0, left - 40);
+  }, [left, playing, scroller]);
+  return (
+    <div className="pointer-events-none absolute bottom-0 top-0 z-20 w-px bg-error" style={{ left: HEADER_W + left }} data-testid="playhead" aria-hidden="true">
+      <span className="absolute -left-5 top-28 block h-10 w-11 rounded-sm bg-error" />
+    </div>
   );
 }

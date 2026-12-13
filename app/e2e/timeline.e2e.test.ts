@@ -167,7 +167,7 @@ describe('timeline and animation in the desktop app', () => {
     const { page } = L!;
     const tree = async () => (await page.getByRole('treeitem').allInnerTexts()).map((r) => r.trim());
     expect(await tree()).toEqual(['Camera', 'blue', 'green']);
-    const grip = page.locator('[data-track] [title="Drag to reorder"]').last(); // green
+    const grip = page.locator('[data-track] [title^="Drag to reorder"]').last(); // green
     const g = (await grip.boundingBox())!;
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
     await page.mouse.down();

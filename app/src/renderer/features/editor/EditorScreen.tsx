@@ -24,6 +24,7 @@ import {
   nudgeKeys,
   pause,
   seek,
+  seekTo,
   setInPoint,
   setOutPoint,
   shuttle,
@@ -112,8 +113,8 @@ export function EditorScreen() {
       return;
     }
     if (k === ' ' && !onButton) return run(togglePlay);
-    if (k === 'Home') return run(() => seek(0));
-    if (k === 'End') return run(() => seek(lastFrameTick(doc)));
+    if (k === 'Home') return run(() => seekTo(0));
+    if (k === 'End') return run(() => seekTo(lastFrameTick(doc)));
     if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
       if (onTree) return; // the tree moves its focus
       const dir = k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1;

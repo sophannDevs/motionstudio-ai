@@ -2,24 +2,15 @@
 // keyed property writes a key at the playhead; an unkeyed property keeps its base value (DEC-042, M3_PLAN).
 import type { Draft } from 'immer';
 import type { Layer, ProjectDocument } from '../schema';
-import { isAnimated, propAt, type Ease, type LayerProp } from '../evaluator';
-import { clampProp } from './layers';
+import { clampFor, isAnimated, propAt, type Ease, type LayerProp } from '../evaluator';
+
+export { CAMERA_MAX_ROLL, clampFor } from '../evaluator';
 
 type Doc = Draft<ProjectDocument>;
 type Recipe = (d: Doc) => void;
 
-/** CAM-01 AC1 and PROJECT_SCHEMA §9: the camera rolls at most ±15°. */
-export const CAMERA_MAX_ROLL = 15;
-
 /** The ease a new key gets. The design does not name one; linear is an assumption [A]. */
 export const DEFAULT_EASE: Ease = 'linear';
-
-/** Clamps a value for this layer: the property's range, and the camera's roll limit. */
-export function clampFor(layer: Pick<Layer, 'kind'>, prop: LayerProp, value: number): number {
-  const v = clampProp(prop, value);
-  if (layer.kind === 'camera' && prop === 'rotation') return Math.max(-CAMERA_MAX_ROLL, Math.min(CAMERA_MAX_ROLL, v));
-  return v;
-}
 
 /** Properties a layer can have: zoom is a camera property, and the camera has no scale, opacity or anchor. */
 export function propsFor(layer: Pick<Layer, 'kind'>): LayerProp[] {

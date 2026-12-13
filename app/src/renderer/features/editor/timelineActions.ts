@@ -36,19 +36,27 @@ const frame = (doc: ProjectDocument) => TIMEBASE / doc.settings.fps;
 
 // ---------- playhead and transport ----------
 
-/** Moves the playhead to a frame inside the project. */
+/** Moves the playhead to a frame inside the project. A seek stops playback, so the playhead stays where it was put. */
 export function seek(tick: number): void {
   const doc = project().doc;
   if (!doc) return;
+  if (editor().playing) pause();
   const t = Math.max(0, Math.min(lastFrameTick(doc), snapTick(tick, doc.settings.fps)));
   editor().setPlayhead(t);
+}
+
+/** A seek from a key or a button: also tells a screen reader where the playhead is. */
+export function seekTo(tick: number): void {
+  seek(tick);
+  const doc = project().doc;
+  if (doc) editor().announce(`Playhead ${timecode(editor().playhead, doc.settings.fps)}`);
 }
 
 export function stepFrames(n: number): void {
   const doc = project().doc;
   if (!doc) return;
   const f = tickToFrame(editor().playhead, doc.settings.fps) + n;
-  seek(frameToTick(Math.max(0, f), doc.settings.fps));
+  seekTo(frameToTick(Math.max(0, f), doc.settings.fps));
 }
 
 export const stepSeconds = (n: number): void => {
@@ -188,7 +196,7 @@ export function jumpKey(direction: 1 | -1): void {
   const t = editor().playhead;
   const next = direction > 0 ? times.find((x) => x > t) : [...times].reverse().find((x) => x < t);
   if (next === undefined) return say(direction > 0 ? 'No later keyframe' : 'No earlier keyframe');
-  seek(next);
+  seekTo(next);
 }
 
 /** Alt+, and Alt+. (INTERACTION_SPEC §5) move the selected keys by one frame. */

@@ -11,6 +11,7 @@ import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
 import { useEditorStore } from './editorStore';
 import { labelFor, newId, refuseLocked, round } from './editorActions';
 import { stageFactory } from './stageContext';
+import { pause } from './timelineActions';
 
 type Pt = { x: number; y: number };
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate';
@@ -24,6 +25,8 @@ interface Drag {
   refused: boolean;
   frames: Map<string, LayerFrame>;
   doc: ProjectDocument;
+  /** The playhead when the drag began: keyed edits land on this frame (DEC-043). */
+  tick: number;
 }
 
 const SNAP_PX = 6;
@@ -165,6 +168,12 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
   const project = () => useProjectStore.getState();
   const select = (ids: string[]) => useEditorStore.getState().select(ids);
 
+  /** A drag stops playback, so the edit and the picture stay on one frame. */
+  function holdPlayhead(): number {
+    if (useEditorStore.getState().playing) pause();
+    return useEditorStore.getState().playhead;
+  }
+
   function onPointerDown(e: ReactPointerEvent<SVGSVGElement>) {
     if (e.button !== 0) return;
     wrap.current?.focus();
@@ -174,7 +183,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     if (!handle && (e.target as Element).getAttribute('data-camera-frame') && cameraId) {
       select([cameraId]);
       e.currentTarget.setPointerCapture(e.pointerId);
-      drag.current = { kind: 'camera', startView: p, ids: [cameraId], started: false, refused: false, frames, doc };
+      drag.current = { kind: 'camera', startView: p, ids: [cameraId], started: false, refused: false, frames, doc, tick: holdPlayhead() };
       return;
     }
     if (!handle) {
@@ -202,6 +211,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
       refused: false,
       frames,
       doc,
+      tick: holdPlayhead(),
     };
   }
 
@@ -220,7 +230,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
       d.started = true;
     }
     const changes: Record<string, Partial<Record<LayerProp, number>>> = {};
-    const at = (id: string, p: LayerProp) => propAt(d.doc.entities.layers[id]!, p, tick);
+    const at = (id: string, p: LayerProp) => propAt(d.doc.entities.layers[id]!, p, d.tick);
     if (d.kind === 'camera') {
       // Stage view is unframed: pointer movement is stage movement.
       const id = d.ids[0]!;
@@ -291,8 +301,9 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         }
       }
     }
-    // A keyed property gets a key at the playhead (DEC-042); IDs are stable within the gesture.
-    project().preview(writeProps(changes, tick, () => newId('key')));
+    // A keyed property gets a key at the drag's frame (DEC-042). Each preview starts again from the gesture's
+    // base document, so only the last preview's key, with its new ID, is kept.
+    project().preview(writeProps(changes, d.tick, () => newId('key')));
   }
 
   function onPointerUp() {

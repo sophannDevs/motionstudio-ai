@@ -272,13 +272,20 @@ export function parseProjectText(text: string, maxBytes: number = PROJECT_MAX_BY
   return validateProject(raw);
 }
 
+/** Copies a JSON value with every object's keys in code-point order; arrays keep their order. */
+function sortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value === null || typeof value !== 'object') return value;
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(value).sort()) out[k] = sortKeys((value as Record<string, unknown>)[k]);
+  return out;
+}
+
 /**
- * Stable text form for writing: two-space JSON with a trailing newline. Entity maps are written in ID order,
- * so the same document always gives the same bytes, however its edits and undos ordered the keys (TIME-05 AC1).
+ * Stable text form for writing: two-space JSON with a trailing newline. Every object's keys are written in
+ * sorted order, so the same document always gives the same bytes, however its edits and undos ordered the keys:
+ * an undo that puts back a deleted property adds it last (TIME-05 AC1).
  */
 export function serializeProject(doc: ProjectDocument): string {
-  const entities = Object.fromEntries(
-    Object.entries(doc.entities).map(([k, map]) => [k, Object.fromEntries(Object.entries(map as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))]),
-  );
-  return `${JSON.stringify({ ...doc, entities }, null, 2)}\n`;
+  return `${JSON.stringify(sortKeys(doc), null, 2)}\n`;
 }

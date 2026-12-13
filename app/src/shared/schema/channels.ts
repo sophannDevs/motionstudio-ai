@@ -27,6 +27,17 @@ import {
   SnapshotResponseSchema,
 } from './projectIpc';
 import { CH, type ChannelName } from './channelNames';
+import { TaskIdRequestSchema, TaskListRequestSchema, TaskListSchema } from './tasks';
+import {
+  ExportJobSchema,
+  ExportPreflightRequestSchema,
+  ExportPreflightResponseSchema,
+  ExportStartRequestSchema,
+  ExportStartResponseSchema,
+  ExportWindowFailedRequestSchema,
+  ExportWindowReadyRequestSchema,
+  SaveFileRequestSchema,
+} from './exportIpc';
 
 export type DangerLevel = 'D0' | 'D1' | 'D2' | 'D3';
 export type WindowRole = 'editor' | 'export';
@@ -107,6 +118,17 @@ export const CHANNELS = {
   [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
   [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),
+  [CH.tasksList]: inv('IPC-30', 'D0', TaskListRequestSchema, TaskListSchema),
+  [CH.tasksCancel]: inv('IPC-31', 'D1', TaskIdRequestSchema, z.null()),
+  // D1, not D2 (IPC_SPEC): Retry reuses the job and the grants it was started with; the handler checks that the
+  // task's project is open in the sender's window.
+  [CH.tasksRetry]: inv('IPC-33', 'D1', TaskIdRequestSchema, TaskIdRequestSchema),
+  [CH.exportPreflight]: inv('IPC-40', 'D0', ExportPreflightRequestSchema, ExportPreflightResponseSchema, DOC_BYTES),
+  [CH.exportStart]: inv('IPC-41', 'D2', ExportStartRequestSchema, ExportStartResponseSchema, DOC_BYTES),
+  [CH.dialogsSaveFile]: inv('IPC-53', 'D0', SaveFileRequestSchema, GrantSchema.nullable()),
+  // The export window's only channels besides IPC-01 and IPC-60 (IPC_SPEC §7.5).
+  [CH.exportWindowReady]: { ...inv('IPC-44', 'D0', ExportWindowReadyRequestSchema, ExportJobSchema, DOC_BYTES), windows: ['export'] },
+  [CH.exportWindowFailed]: { ...inv('IPC-45', 'D1', ExportWindowFailedRequestSchema, z.null()), windows: ['export'] },
 } as const satisfies Record<ChannelName, ChannelDef>;
 
 export type Channels = typeof CHANNELS;

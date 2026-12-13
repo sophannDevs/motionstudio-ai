@@ -25,8 +25,10 @@ import { frameToTick, lastFrameTick, projectDuration, snapTick, tickToFrame, tim
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { createTransport, type Transport } from '../../playback/transport';
+import { audioEngine } from '../../audio/engine';
 import { useEditorStore } from './editorStore';
 import { deleteSelection, labelFor, layerName, newId, refuseLocked } from './editorActions';
+import { deleteAudio, nudgeAudio, selectedAudio, splitAudioAtPlayhead } from './audioActions';
 
 const project = () => useProjectStore.getState();
 const editor = () => useEditorStore.getState();
@@ -88,6 +90,12 @@ function ensureTransport(): Transport | null {
     playhead: () => editor().playhead,
     setPlayhead: (tick) => editor().setPlayhead(tick),
     stopped: () => editor().setPlaying(false),
+    // The audio output clock leads at normal speed (DEC-022); other speeds are silent on the timer (DEC-043).
+    clockFor: (tick, rate) => {
+      const d = project().doc;
+      return d ? audioEngine.play(d, tick, bounds().end, rate) : undefined;
+    },
+    halted: () => audioEngine.stop(),
   });
   transport = Object.assign(t, { fps });
   return transport;
@@ -119,7 +127,17 @@ export function shuttle(direction: 1 | -1): void {
 export function stopTransport(): void {
   transport?.stop();
   transport = null;
+  audioEngine.stop();
 }
+
+// An edit, or a decode that finishes, during playback: the sound from the next moment follows the document.
+useProjectStore.subscribe((s, prev) => {
+  if (s.doc && s.doc !== prev.doc && audioEngine.playing) audioEngine.reschedule(s.doc);
+});
+audioEngine.onChange(() => {
+  const d = project().doc;
+  if (d && audioEngine.playing) audioEngine.reschedule(d);
+});
 
 // ---------- range (TIME-04) ----------
 
@@ -233,6 +251,7 @@ export function splitAtPlayhead(): void {
   const doc = project().doc;
   if (!doc) return;
   const t = editor().playhead;
+  if (splitAudioAtPlayhead(selectedAudio(doc), editor().audioTrack ?? undefined)) return;
   const sel = editor().selection.filter((id) => doc.entities.layers[id]);
   const fromClips = editor().clips.map((id) => doc.entities.clips[id]).filter((c) => c && c.start < t && t < c.start + c.duration);
   const clips = fromClips.length ? fromClips : sel.map((id) => clipAt(doc, id, t)).filter((c) => c);
@@ -258,6 +277,8 @@ export function splitAtPlayhead(): void {
 export function nudgeClips(frames: number): void {
   const doc = project().doc;
   if (!doc) return;
+  const audio = selectedAudio(doc);
+  if (audio.length > 0) return nudgeAudio(audio, frames);
   const ids = editor().clips.filter((id) => doc.entities.clips[id]);
   if (ids.length === 0) return;
   if (refuseLocked(doc, ids.map((id) => doc.entities.clips[id]!.layerId))) return;
@@ -279,6 +300,8 @@ export function deleteAny(): void {
     editor().selectKeys([]);
     return;
   }
+  const audio = selectedAudio(doc);
+  if (audio.length > 0) return deleteAudio(audio);
   const clips = editor().clips.filter((id) => doc.entities.clips[id]);
   if (clips.length > 0) {
     if (refuseLocked(doc, clips.map((id) => doc.entities.clips[id]!.layerId))) return;

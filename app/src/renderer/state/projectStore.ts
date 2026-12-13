@@ -262,6 +262,11 @@ export const commands = {
 export function assetUses(doc: ProjectDocument, id: string): string[] {
   const uses: string[] = [];
   for (const l of Object.values(doc.entities.layers)) if (l.assetId === id) uses.push(l.name);
+  for (const c of Object.values(doc.entities.audioClips))
+    if (c.source.assetId === id) {
+      const name = doc.entities.audioTracks[c.audioTrackId]?.name ?? 'an audio track';
+      if (!uses.includes(name)) uses.push(name);
+    }
   for (const c of Object.values(doc.entities.characters)) {
     if (c.imageAssetId === id) uses.push(c.name);
     for (const p of Object.values(c.rig?.parts ?? {})) if (p.assetId === id) uses.push(`${c.name} · ${p.name}`);

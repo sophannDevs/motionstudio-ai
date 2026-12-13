@@ -11,6 +11,7 @@ import { useEditorStore } from './editorStore';
 import { useProjectStore } from '../../state/projectStore';
 import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActions';
 import { addKeyAtPlayhead, removeKeyAtPlayhead, setEaseFor } from './timelineActions';
+import { AudioInspector } from './AudioInspector';
 
 interface FieldDef {
   prop: LayerProp;
@@ -87,13 +88,19 @@ const KIND_LABEL: Record<Layer['kind'], string> = {
 export function Inspector({ doc }: { doc: ProjectDocument }) {
   const selection = useEditorStore((s) => s.selection);
   const sel = selection.filter((id) => doc.entities.layers[id]);
+  const clipSel = useEditorStore((s) => s.clips);
+  const audioTrack = useEditorStore((s) => s.audioTrack);
+  const audioClips = clipSel.filter((id) => doc.entities.audioClips[id]);
+  const audio = sel.length === 0 && (audioClips.length > 0 || (audioTrack !== null && !!doc.entities.audioTracks[audioTrack]));
   return (
     <aside aria-label="Inspector" className="flex w-300 shrink-0 flex-col border-l border-line-subtle bg-panel">
       <div className="flex h-40 shrink-0 items-end border-b border-line-subtle px-16">
         <h2 className="border-b-2 border-accent pb-8 text-body font-semibold text-fg">Properties</h2>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-16">
-        {sel.length === 0 ? (
+        {audio ? (
+          <AudioInspector doc={doc} clipIds={audioClips} trackId={audioTrack} />
+        ) : sel.length === 0 ? (
           <p className="text-label text-fg-3">Select a layer on the canvas or in Project layers to see its properties.</p>
         ) : sel.length > 1 ? (
           <MultiInspector doc={doc} ids={sel} />

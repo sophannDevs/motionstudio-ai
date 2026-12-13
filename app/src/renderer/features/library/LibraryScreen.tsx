@@ -1,7 +1,7 @@
-// SCR-03 Library, Assets tab (M1: images). Design: 03-library.png. Import by browsing (copy by default,
-// DD-06; link as an option), thumbnails through ms-media:, a per-file failure summary, missing badges with
-// Relink (PROJ-05), and rename, replace and delete with Undo (ASSET-03). Audio, video, fonts, motion presets,
-// effects and templates come later; their categories say so.
+// SCR-03 Library, Assets tab (M1: images; M4: audio, ASSET-02). Design: 03-library.png. Import by browsing
+// (copy by default, DD-06; link as an option), thumbnails through ms-media:, waveforms and preview playback for
+// audio, a per-file failure summary, missing badges with Relink (PROJ-05), and rename, replace and delete with
+// Undo (ASSET-03). Video, fonts, motion presets, effects and templates come later; their categories say so.
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
@@ -12,10 +12,20 @@ import { assetUses, commands, useProjectStore } from '../../state/projectStore';
 import { importImages, relinkAsset, replaceAsset, undoAction } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
 import { addAssetToScene } from '../editor/editorActions';
-import type { Asset } from '../../../shared/schema';
+import { addAudioToTimeline } from '../editor/audioActions';
+import { formatSeconds } from '../editor/AssetPanel';
+import { audioEngine } from '../../audio/engine';
+import { PreviewButton } from '../../audio/PreviewButton';
+import { useAudioEngine, Waveform } from '../../audio/Waveform';
+import { TIMEBASE, type Asset } from '../../../shared/schema';
+
+type Category = 'image' | 'audio';
+const CATEGORY: Record<Category, { label: string; formats: string; icon: 'assets' | 'audio' }> = {
+  image: { label: 'Images', formats: 'PNG, JPEG or WebP', icon: 'assets' },
+  audio: { label: 'Audio', formats: 'WAV, MP3, Ogg Vorbis or FLAC', icon: 'audio' },
+};
 
 const LATER: { label: string; reason: string }[] = [
-  { label: 'Audio', reason: 'Not available yet: audio import comes in a later version.' },
   { label: 'Video', reason: 'Not part of the MVP.' },
   { label: 'Fonts', reason: 'Not part of the MVP.' },
 ];
@@ -25,10 +35,20 @@ function bytes(n: number): string {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
-const ext = (a: Asset) => (a.mime === 'image/jpeg' ? 'JPG' : a.mime.split('/')[1]?.toUpperCase() ?? '');
+const EXT: Record<string, string> = { 'image/jpeg': 'JPG', 'audio/mpeg': 'MP3', 'audio/ogg': 'OGG' };
+const ext = (a: Asset) => EXT[a.mime] ?? a.mime.split('/')[1]?.toUpperCase() ?? '';
+const seconds = (a: Asset) => (a.audio?.duration ?? 0) / TIMEBASE;
+const audioFacts = (a: Asset) => (a.audio ? `${formatSeconds(seconds(a))} · ${(a.audio.sampleRate / 1000).toFixed(1)} kHz · ${a.audio.channels === 1 ? 'mono' : a.audio.channels === 2 ? 'stereo' : `${a.audio.channels} channels`}` : '');
 
 function Thumb({ asset, session, missing }: { asset: Asset; session: string; missing: boolean }) {
   const [broken, setBroken] = useState(false);
+  useAudioEngine();
+  if (asset.kind === 'audio' && !missing && !asset.placeholder)
+    return (
+      <span className="relative flex h-full w-full items-center justify-center text-[var(--ms-track-music)]">
+        {audioEngine.buffer(asset.id) ? <Waveform assetId={asset.id} className="absolute inset-x-8 inset-y-12 h-[calc(100%-24px)] w-[calc(100%-16px)]" /> : <Icon name="audio" size={28} />}
+      </span>
+    );
   if (missing || broken || asset.placeholder)
     return (
       <span className="flex h-full w-full items-center justify-center text-warning-text">
@@ -75,14 +95,26 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
     }
     apply(`Delete ${asset.name}`, commands.deleteAsset(asset.id));
     toast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'Its file is removed when the project closes.', timeout: 10_000, action: { label: 'Undo', run: undoAction() } });
-    document.querySelector<HTMLElement>('ul[aria-label="Images"] button')?.focus();
+    document.querySelector<HTMLElement>('ul[data-assets] button')?.focus();
   };
   const missing = availability === 'missing';
+  const audio = asset.kind === 'audio';
+  const sampleRate = doc?.settings.sampleRate ?? 48000;
+  // Decode the selected audio for its waveform (ASSET-02).
+  useEffect(() => {
+    if (audio && !missing) void audioEngine.load(asset.id, sampleRate);
+  }, [audio, missing, asset.id, sampleRate]);
   return (
     <aside aria-label="Asset details" className="flex w-330 shrink-0 flex-col gap-12 overflow-y-auto border-l border-line-subtle bg-panel p-16">
       <div className="h-180 overflow-hidden rounded-lg border border-line-subtle bg-app">
         <Thumb asset={asset} session={session} missing={missing} />
       </div>
+      {audio && !missing ? (
+        <div className="flex items-center gap-8">
+          <PreviewButton assetId={asset.id} name={asset.name} sampleRate={sampleRate} />
+          <span className="text-label text-fg-2">Preview · {formatSeconds(seconds(asset))}</span>
+        </div>
+      ) : null}
       <label className="flex flex-col gap-4 text-label text-fg-2">
         Name
         <input
@@ -98,13 +130,26 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
       {error ? <p role="alert" className="text-label text-error-text">{error}</p> : null}
       <dl className="grid grid-cols-[96px_1fr] gap-y-6 text-label">
         <dt className="text-fg-3">Type</dt>
-        <dd className="text-fg">{ext(asset)} image</dd>
-        <dt className="text-fg-3">Size</dt>
         <dd className="text-fg">
-          {asset.image ? `${asset.image.width}×${asset.image.height}` : '—'} · {bytes(asset.sizeBytes)}
+          {ext(asset)} {audio ? 'audio' : 'image'}
         </dd>
-        <dt className="text-fg-3">Transparency</dt>
-        <dd className="text-fg">{asset.image?.hasAlpha ? 'Yes' : 'No'}</dd>
+        {audio ? (
+          <>
+            <dt className="text-fg-3">Length</dt>
+            <dd className="text-fg">{audioFacts(asset)}</dd>
+            <dt className="text-fg-3">Size</dt>
+            <dd className="text-fg">{bytes(asset.sizeBytes)}</dd>
+          </>
+        ) : (
+          <>
+            <dt className="text-fg-3">Size</dt>
+            <dd className="text-fg">
+              {asset.image ? `${asset.image.width}×${asset.image.height}` : '—'} · {bytes(asset.sizeBytes)}
+            </dd>
+            <dt className="text-fg-3">Transparency</dt>
+            <dd className="text-fg">{asset.image?.hasAlpha ? 'Yes' : 'No'}</dd>
+          </>
+        )}
         <dt className="text-fg-3">Stored</dt>
         <dd className="text-fg">{asset.storage === 'copied' ? 'Copied into the project' : 'Linked'}</dd>
         {asset.storage === 'linked' ? (
@@ -117,7 +162,20 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
         <dd className={missing ? 'text-warning-text' : 'text-success-text'}>{missing ? 'Missing' : availability === 'changed' ? 'Changed on disk' : 'Available'}</dd>
       </dl>
       <div className="flex flex-wrap gap-8">
-        {!missing ? (
+        {!missing && audio ? (
+          <>
+            <Button icon="voice" variant="primary" onClick={() => addAudioToTimeline(asset.id, 'voiceover') && navigate('/editor')}>
+              Add as voiceover
+            </Button>
+            <Button icon="music" onClick={() => addAudioToTimeline(asset.id, 'music') && navigate('/editor')}>
+              Add as music
+            </Button>
+            <Button icon="sfx" onClick={() => addAudioToTimeline(asset.id, 'sfx') && navigate('/editor')}>
+              Add as sound effect
+            </Button>
+          </>
+        ) : null}
+        {!missing && !audio ? (
           <>
             <Button icon="plus" variant="primary" onClick={() => addAssetToScene(asset.id, 'object') && navigate('/editor')}>
               Add to scene
@@ -151,14 +209,17 @@ export function LibraryScreen() {
   const [link, setLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category>('image');
   const navigate = useNavigate();
-  const assets = useMemo(
-    () =>
-      Object.values(doc?.entities.assets ?? {})
-        .filter((a) => a.kind === 'image')
-        .sort((a, b) => b.importedAt.localeCompare(a.importedAt) || a.name.localeCompare(b.name)),
-    [doc],
-  );
+  const all = useMemo(() => Object.values(doc?.entities.assets ?? {}).sort((a, b) => b.importedAt.localeCompare(a.importedAt) || a.name.localeCompare(b.name)), [doc]);
+  const assets = useMemo(() => all.filter((a) => a.kind === category), [all, category]);
+  const counts: Record<Category, number> = { image: all.filter((a) => a.kind === 'image').length, audio: all.filter((a) => a.kind === 'audio').length };
+  useEffect(() => {
+    if (session) audioEngine.useSession(session);
+  }, [session]);
+  useEffect(() => () => audioEngine.stopPreview(), []);
+  const cat = CATEGORY[category];
+  const noun = category === 'image' ? 'images' : 'audio files';
 
   if (!doc || !session)
     return (
@@ -188,7 +249,7 @@ export function LibraryScreen() {
       <AppHeader title="Library" leading={<ProjectChip />} />
       <div className="flex h-44 shrink-0 items-center gap-16 border-b border-line-subtle px-24">
         <span className="flex h-full items-center border-b-2 border-accent text-body font-semibold text-fg">
-          Asset Library <span className="ml-6 rounded-full bg-raised px-6 text-label text-fg-2">{assets.length}</span>
+          Asset Library <span className="ml-6 rounded-full bg-raised px-6 text-label text-fg-2">{all.length}</span>
         </span>
         {['Motion Library', 'Effects & Transitions', 'Templates'].map((t) => (
           <span key={t} className="text-body text-fg-3" title="Not available yet" aria-disabled="true">
@@ -210,9 +271,20 @@ export function LibraryScreen() {
       </div>
       <div className="flex min-h-0 flex-1">
         <nav aria-label="Asset categories" className="flex w-212 shrink-0 flex-col gap-2 border-r border-line-subtle bg-panel p-10">
-          <span className="flex h-32 items-center justify-between rounded-lg bg-raised px-10 text-body font-semibold text-fg" aria-current="page">
-            Images <span className="text-label text-fg-2">{assets.length}</span>
-          </span>
+          {(Object.keys(CATEGORY) as Category[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-current={category === c ? 'page' : undefined}
+              onClick={() => {
+                setCategory(c);
+                setSelected(null);
+              }}
+              className={cx('flex h-32 items-center justify-between rounded-lg px-10 text-left text-body', category === c ? 'bg-raised font-semibold text-fg' : 'text-fg-2 hover:bg-raised')}
+            >
+              {CATEGORY[c].label} <span className="text-label text-fg-2">{counts[c]}</span>
+            </button>
+          ))}
           {LATER.map((c) => (
             <span key={c.label} className="flex flex-col rounded-lg px-10 py-6 text-body text-fg-3" aria-disabled="true">
               {c.label}
@@ -224,7 +296,7 @@ export function LibraryScreen() {
           <div className="flex items-center gap-12 rounded-lg border border-dashed border-line px-16 py-12">
             <Icon name="upload" className="text-accent-text" />
             <p className="flex-1 text-body text-fg-2">
-              <span className="font-semibold text-fg">Import images</span> · PNG, JPEG or WebP · several files at once
+              <span className="font-semibold text-fg">Import images or audio</span> · PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis or FLAC · several files at once
             </p>
             <label className="flex items-center gap-6 text-label text-fg-2">
               <input type="checkbox" checked={link} onChange={(e) => setLink(e.target.checked)} />
@@ -240,19 +312,20 @@ export function LibraryScreen() {
             </p>
           ) : null}
           <h2 className="text-h2 font-semibold">
-            Images <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
+            {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
           </h2>
           {assets.length > 0 && shown.length === 0 ? (
-            <EmptyState icon="search" title="No images match">
-              No image name contains “{query}”.
+            <EmptyState icon="search" title={`No ${noun} match`}>
+              No {category === 'image' ? 'image' : 'audio'} name contains “{query}”.
             </EmptyState>
           ) : null}
           {assets.length === 0 ? (
-            <EmptyState icon="assets" title="No images yet">
-              Import PNG, JPEG or WebP images. They are copied into the project folder unless you choose to link them.
+            <EmptyState icon={cat.icon} title={`No ${noun} yet`}>
+              Import {cat.formats} files. They are copied into the project folder unless you choose to link them.
+              {category === 'audio' ? ' Audio import needs FFmpeg on this computer.' : ''}
             </EmptyState>
           ) : (
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label="Images">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={cat.label} data-assets="">
               {shown.map((a) => {
                 const missing = availability[a.id] === 'missing';
                 return (
@@ -280,7 +353,7 @@ export function LibraryScreen() {
                       <span className="px-10 py-8">
                         <span className="block truncate text-body font-semibold text-fg">{a.name}</span>
                         <span className="block text-label text-fg-3">
-                          {a.image ? `${a.image.width}×${a.image.height}` : ''} · {bytes(a.sizeBytes)}
+                          {a.image ? `${a.image.width}×${a.image.height}` : a.audio ? formatSeconds(seconds(a)) : ''} · {bytes(a.sizeBytes)}
                         </span>
                       </span>
                     </button>

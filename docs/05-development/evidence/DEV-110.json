@@ -1,0 +1,144 @@
+{
+  "task": "DEV-110",
+  "requirements": [
+    "REQ-02",
+    "REQ-11"
+  ],
+  "date": "2026-12-13",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "91d3432",
+    "branch": "feat/req-11-audio-export",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 139 files, 1631 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 91 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs",
+      "exit_code": 0,
+      "summary": "import-rule: 111 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom",
+      "exit_code": 0,
+      "summary": "Test Files  27 passed (27) Tests  405 passed (405)"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e",
+      "exit_code": 0,
+      "summary": "Test Files  8 passed (8) Tests  61 passed (61)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11,
+        12
+      ],
+      "note": "App checks run on the code at 91d3432, with node instead of pnpm (CLAUDE.md). macOS only; Windows not run (B-05); minimum tier not run (B-06). pnpm audit not run in M4; no dependency changed since 5c29380. The export e2e uses the development FFmpeg (DEC-044)."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer, system-architect, ui-ux-reviewer and qa-engineer agents, 2026-12-13",
+        "summary": "Security: risk MEDIUM; F1 (main did not enforce the frame in-flight limit) and F2 (quit paths skipped task cleanup) were blocking and are fixed in a140689, with F3 (WAV demuxer and header check), F4 (prompt when .mp4 is appended), F5 (no encoder after cancel) and F6 (start deadline); F7 (redaction stops at whitespace) is open. Architecture: the export window now preloads only the assets the check looked at, Retry runs the check again, and encoder crashes report FFmpeg's reason; cancel during rename and audio after the timer fallback are open. UI: check errors, save-dialog error, disabled reasons, aria-live and role alert fixed; fixed widths, caption sizes, radio arrow keys and the popover focus trap are open; design deviations go to the owner. QA: no defects; AUDIO-01 AC1 live sync NOT VERIFIED, AUDIO-02 AC2 exported gain and EXPORT-01 AC2 PARTIAL. Details: M4 report sections 7 and 8. The main session ran every command listed here."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

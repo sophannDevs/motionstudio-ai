@@ -105,6 +105,24 @@ Evidence: [M2 report](../M2_SCENE_EDITOR_REPORT.md).
 - interpolated values are clamped to each property's limits, so no curve can produce a value outside them (DEC-043).
 Evidence: [M3 report](../M3_TIMELINE_ANIMATION_REPORT.md).
 
+**M4 note (2026-12-13).** Audio and MP4 export add child processes, a renderer fetch, a written output file and a second window:
+- **CSP:** `connect-src 'self' ms-media:` (`app/src/main/protocol.ts`). It is used by the only renderer `fetch`, which reads audio bytes from `ms-media:` (`app/src/renderer/audio/mediaBytes.ts`); the no-network unit test allows that file and nothing else.
+- **Child processes (SR-52):** ffprobe and FFmpeg run only through `app/src/main/supervisor/tools.ts`:
+  - `shell: false`, a minimal environment and a time-out, with the process tree killed on cancel, failure or quit;
+  - the tool folders are fixed (DEC-044).
+- **FFmpeg arguments** (`app/src/main/export/ffmpegArgs.ts`):
+  - every path carries a `file:` prefix, and the protocols are limited to `pipe` and `file`;
+  - the mix is read with `-f wav` after main checks its RIFF/WAVE header.
+- **Output grant:** the MP4 is written only to the path chosen in the save dialog (grant purpose `exportOutput`, consumed once, checked again by the D2 rule). A temp file beside it is renamed only on a clean exit. A name the dialog returned without `.mp4` asks before replacing an existing file.
+- **Export window:** hidden, with the editor's secure preferences, CSP header and global navigation, window-open and permission guards. `export.window:ready` and `export.window:failed` are callable only from it, and the job checks the calling window's ID.
+- **Frame port:** main checks order, size and count, and refuses more than three unacknowledged frames, so a misbehaving window cannot exhaust memory.
+- **Cleanup:**
+  - cancel, failure and quit remove the temp file and staging;
+  - quit waits up to 10 s for tasks to stop;
+  - staging is swept at start.
+- **Errors** shown to the renderer have known paths and path-like text redacted. A path containing a space can leak in part (M4 report §9).
+Evidence: [M4 report](../M4_AUDIO_EXPORT_REPORT.md).
+
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
 ## 4. IPC
@@ -297,3 +315,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-12 | M1: §3 note on the CSP `img-src`, the request filter, WebRTC policy and media containment |
 | 2026-12-13 | M2: §3 note on PixiJS without `unsafe-eval`, origin-limited CORS on `ms-media:` and the text-size cap |
 | 2026-12-13 | M3: §3 note on the timeline's denial-of-service limits |
+| 2026-12-13 | M4: §3 note on child processes, the ms-media fetch, the output grant, the export window and the frame port |

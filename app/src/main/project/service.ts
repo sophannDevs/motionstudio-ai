@@ -25,6 +25,7 @@ import {
 import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic';
 import { RecentStore, viewOf } from '../storage/recent';
 import { probeImage, IMAGE_LIMITS } from '../assets/probe';
+import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
 
 export interface ServiceDeps {
   appDataDir: string;
@@ -35,6 +36,8 @@ export interface ServiceDeps {
   /** Full decode check for PNG and JPEG (nativeImage in production); null means "not checked". */
   decodes: (bytes: Uint8Array, mime: string) => boolean | null;
   log: { info: (s: string, m: string, x?: Record<string, unknown>) => void; warn: (s: string, m: string, x?: Record<string, unknown>) => void; error: (s: string, m: string, x?: Record<string, unknown>) => void };
+  /** Probes an audio file with ffprobe (ASSET-02); absent when no ffprobe was found (DEC-044). */
+  probeAudio?: (path: string, header: NonNullable<ReturnType<typeof audioHeader>>) => Promise<AudioProbe>;
   /** Delay before a deleted project goes to the trash; Undo works until then (SI:48: 10 s). */
   deleteDelayMs?: number;
 }
@@ -53,6 +56,12 @@ interface OpenEntry {
   linked: Set<string>;
   lockToken: string;
 }
+
+/** A checked media file, ready to copy or link. */
+type Media =
+  | { kind: 'image'; bytes: Uint8Array; mime: string; ext: string; sub: 'images'; image: NonNullable<Asset['image']> }
+  | { kind: 'audio'; bytes: Uint8Array; mime: string; ext: string; sub: 'audio'; audio: NonNullable<Asset['audio']> };
+const describe = (m: Media): Pick<Asset, 'image' | 'audio'> => (m.kind === 'image' ? { image: m.image } : { audio: m.audio });
 
 const linkKey = (a: Asset) => `${a.id}\n${a.path}`;
 /** Records an asset record that main produced or read from disk. */
@@ -134,6 +143,21 @@ export class ProjectService {
     if (!entry || !asset) return null;
     const file = await this.assetFile(entry, asset);
     return file ? { path: file, mime: asset.mime } : null;
+  }
+
+  /**
+   * For export (EXPORT-05): the project's media session, and which of these assets main cannot serve (not
+   * imported through main, or their file is missing). Null when the project is not open in this window.
+   */
+  async exportContext(projectId: string, windowId: number, assetIds: Iterable<string>): Promise<{ session: string; missing: Set<string> } | null> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) return null;
+    const missing = new Set<string>();
+    for (const id of assetIds) {
+      const a = entry.assets.get(id);
+      if (!a || !(await this.assetFile(entry, a))) missing.add(id);
+    }
+    return { session: entry.session, missing };
   }
 
   private async assetFile(entry: OpenEntry, a: Asset): Promise<string | null> {
@@ -706,7 +730,8 @@ export class ProjectService {
 
   // ---------- assets (ASSET-01, ASSET-03, PROJ-05) ----------
 
-  private async readImage(path: string): Promise<{ ok: true; bytes: Uint8Array; info: ReturnType<typeof probeImage> & { ok: true } } | { ok: false; reason: string }> {
+  /** Reads an image or audio file and checks it; the header decides which (ASSET_ENGINE §2). */
+  private async readMedia(path: string): Promise<{ ok: true; media: Media } | { ok: false; reason: string }> {
     let size: number;
     try {
       const st = await lstat(path);
@@ -715,17 +740,27 @@ export class ProjectService {
     } catch {
       return { ok: false, reason: 'The file could not be found.' };
     }
-    if (size > IMAGE_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 256 MB.' };
+    if (size > AUDIO_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 1 GB.' };
     let bytes: Uint8Array;
     try {
       bytes = await readFile(path);
     } catch (e) {
       return { ok: false, reason: ioMessage(e) };
     }
+    const audio = audioHeader(bytes);
+    if (audio) {
+      if (!this.d.probeAudio) return { ok: false, reason: 'Audio import needs FFmpeg, which was not found on this computer.' };
+      const probe = await this.d.probeAudio(path, audio);
+      if (!probe.ok) return { ok: false, reason: probe.reason };
+      const { info } = probe;
+      return { ok: true, media: { kind: 'audio', bytes, mime: info.mime, ext: info.ext, sub: 'audio', audio: { duration: info.duration, sampleRate: info.sampleRate, channels: info.channels } } };
+    }
+    if (size > IMAGE_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 256 MB.' };
     const info = probeImage(bytes);
-    if (!info.ok) return { ok: false, reason: info.reason };
+    if (!info.ok) return { ok: false, reason: `${info.reason} Supported files: PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis and FLAC.` };
     if (this.d.decodes(bytes, info.info.mime) === false) return { ok: false, reason: 'The image data is damaged.' };
-    return { ok: true, bytes, info };
+    const im = info.info;
+    return { ok: true, media: { kind: 'image', bytes, mime: im.mime, ext: im.ext, sub: 'images', image: { width: im.width, height: im.height, hasAlpha: im.hasAlpha } } };
   }
 
   async importFiles(windowId: number, projectId: string, paths: string[], mode: 'copy' | 'link'): Promise<Result<{ assets: Asset[]; failures: { name: string; reason: string }[] }>> {
@@ -739,19 +774,19 @@ export class ProjectService {
         failures.push({ name, reason: 'Network and device paths cannot be linked. Copy the file instead.' });
         continue;
       }
-      const img = await this.readImage(p);
-      if (!img.ok) {
-        failures.push({ name, reason: img.reason });
+      const read = await this.readMedia(p);
+      if (!read.ok) {
+        failures.push({ name, reason: read.reason });
         continue;
       }
-      const { info } = img.info;
+      const m = read.media;
       const assetId = id('a');
-      const rel = `assets/images/${assetId}.${info.ext}`;
+      const rel = `assets/${m.sub}/${assetId}.${m.ext}`;
       if (mode === 'copy') {
         try {
-          const folder = await this.mediaFolder(entry, 'images', true);
+          const folder = await this.mediaFolder(entry, m.sub, true);
           if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
-          await writeFileAtomic(join(folder, `${assetId}.${info.ext}`), img.bytes);
+          await writeFileAtomic(join(folder, `${assetId}.${m.ext}`), m.bytes);
         } catch (e) {
           failures.push({ name, reason: ioMessage(e) });
           continue;
@@ -759,14 +794,14 @@ export class ProjectService {
       }
       const asset: Asset = {
         id: assetId,
-        kind: 'image',
+        kind: m.kind,
         name,
         storage: mode === 'copy' ? 'copied' : 'linked',
         path: mode === 'copy' ? rel : resolve(p),
-        sizeBytes: img.bytes.byteLength,
-        sha256: sha256(img.bytes),
-        mime: info.mime,
-        image: { width: info.width, height: info.height, hasAlpha: info.hasAlpha },
+        sizeBytes: m.bytes.byteLength,
+        sha256: sha256(m.bytes),
+        mime: m.mime,
+        ...describe(m),
         origin: { kind: 'import' },
         importedAt: this.iso(),
       };
@@ -781,27 +816,31 @@ export class ProjectService {
     const entry = this.open.get(projectId);
     const cur = entry?.assets.get(assetId);
     if (!entry || entry.windowId !== windowId || !cur) return fail('E_NOT_FOUND');
-    const img = await this.readImage(path);
-    if (!img.ok) return fail('E_INVALID', { message: img.reason });
-    const hash = sha256(img.bytes);
-    const match = hash === cur.sha256 ? 'same' : img.bytes.byteLength === cur.sizeBytes ? 'hashDiffers' : 'sizeDiffers';
+    const read = await this.readMedia(path);
+    if (!read.ok) return fail('E_INVALID', { message: read.reason });
+    const m = read.media;
+    if (m.kind !== cur.kind) return fail('E_INVALID', { message: cur.kind === 'audio' ? 'Choose an audio file.' : 'Choose an image.' });
+    const hash = sha256(m.bytes);
+    const match = hash === cur.sha256 ? 'same' : m.bytes.byteLength === cur.sizeBytes ? 'hashDiffers' : 'sizeDiffers';
     let next: Asset;
     if (cur.storage === 'copied') {
       // A new file name, so Undo can still return to the old record and its file (purged only at close).
-      const folder = await this.mediaFolder(entry, 'images', true);
+      const folder = await this.mediaFolder(entry, m.sub, true);
       if (!folder) return fail('E_DENIED', { message: 'The project’s media folder is not a normal folder.' });
-      const fileName = `${assetId.slice(0, 50)}-${randomBytes(4).toString('hex')}.${img.info.info.ext}`;
+      const fileName = `${assetId.slice(0, 50)}-${randomBytes(4).toString('hex')}.${m.ext}`;
       try {
-        await writeFileAtomic(join(folder, fileName), img.bytes);
+        await writeFileAtomic(join(folder, fileName), m.bytes);
       } catch (e) {
         return ioFail(e);
       }
-      next = { ...cur, path: `assets/images/${fileName}`, sizeBytes: img.bytes.byteLength, sha256: hash };
+      next = { ...cur, path: `assets/${m.sub}/${fileName}`, sizeBytes: m.bytes.byteLength, sha256: hash };
     } else {
-      next = { ...cur, path: resolve(path), sizeBytes: img.bytes.byteLength, sha256: hash };
+      next = { ...cur, path: resolve(path), sizeBytes: m.bytes.byteLength, sha256: hash };
     }
-    const { info } = img.info;
-    next = { ...next, mime: info.mime, image: { width: info.width, height: info.height, hasAlpha: info.hasAlpha } };
+    next = { ...next, mime: m.mime };
+    delete next.image;
+    delete next.audio;
+    next = { ...next, ...describe(m) };
     delete next.placeholder;
     trustAsset(entry, next);
     return ok({ asset: next, match });
@@ -812,18 +851,20 @@ export class ProjectService {
     const entry = this.open.get(projectId);
     const cur = entry?.assets.get(assetId);
     if (!entry || entry.windowId !== windowId || !cur) return fail('E_NOT_FOUND');
-    if (cur.kind !== 'image') return fail('E_INVALID', { message: 'Replace accepts only the same kind of media.' });
     const ext = extname(path).slice(1).toLowerCase();
-    if (!['png', 'jpg', 'jpeg', 'webp'].includes(ext)) return fail('E_INVALID', { message: 'Replace accepts only the same kind of media: choose an image.' });
-    const img = await this.readImage(path);
-    if (!img.ok) return fail('E_INVALID', { message: img.reason });
-    const { info } = img.info;
+    const kindOk = cur.kind === 'image' ? ['png', 'jpg', 'jpeg', 'webp'].includes(ext) : ['wav', 'mp3', 'ogg', 'flac'].includes(ext);
+    const sameKind = cur.kind === 'image' ? 'choose an image' : 'choose an audio file';
+    if (!kindOk) return fail('E_INVALID', { message: `Replace accepts only the same kind of media: ${sameKind}.` });
+    const read = await this.readMedia(path);
+    if (!read.ok) return fail('E_INVALID', { message: read.reason });
+    const m = read.media;
+    if (m.kind !== cur.kind) return fail('E_INVALID', { message: `Replace accepts only the same kind of media: ${sameKind}.` });
     const fileId = `${assetId.slice(0, 50)}-${randomBytes(4).toString('hex')}`;
-    const rel = `assets/images/${fileId}.${info.ext}`;
+    const rel = `assets/${m.sub}/${fileId}.${m.ext}`;
     try {
-      const folder = await this.mediaFolder(entry, 'images', true);
+      const folder = await this.mediaFolder(entry, m.sub, true);
       if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
-      await writeFileAtomic(join(folder, `${fileId}.${info.ext}`), img.bytes);
+      await writeFileAtomic(join(folder, `${fileId}.${m.ext}`), m.bytes);
     } catch (e) {
       return ioFail(e);
     }
@@ -831,12 +872,14 @@ export class ProjectService {
       ...cur,
       storage: 'copied',
       path: rel,
-      sizeBytes: img.bytes.byteLength,
-      sha256: sha256(img.bytes),
-      mime: info.mime,
-      image: { width: info.width, height: info.height, hasAlpha: info.hasAlpha },
+      sizeBytes: m.bytes.byteLength,
+      sha256: sha256(m.bytes),
+      mime: m.mime,
       importedAt: this.iso(),
     };
+    delete next.image;
+    delete next.audio;
+    Object.assign(next, describe(m));
     delete next.placeholder;
     trustAsset(entry, next);
     return ok({ asset: next });

@@ -1,6 +1,6 @@
 // Project workflows in the renderer: create, open, save, Save As, close, autosave, recovery, assets.
 // Every call goes through window.msApi and handles both Result branches (IPC_SPEC §9).
-import { appError, type AppError, type Grant, type MsApi, type OpenedProject, type ProjectSettings, type Result } from '../../shared/schema';
+import { appError, type AppError, type Asset, type Grant, type MsApi, type OpenedProject, type ProjectSettings, type Result } from '../../shared/schema';
 import { commands, useProjectStore } from './projectStore';
 import { toast } from './toastStore';
 import { ask } from './confirmStore';
@@ -191,10 +191,19 @@ export function redo(): void {
 
 // ---------- assets (ASSET-01, ASSET-03, PROJ-05) ----------
 
+/** "2 images", "1 audio file", "3 files". */
+function count(assets: readonly Asset[]): string {
+  const n = assets.length;
+  const kinds = new Set(assets.map((a) => a.kind));
+  const noun = kinds.size === 1 && kinds.has('image') ? 'image' : kinds.size === 1 && kinds.has('audio') ? 'audio file' : 'file';
+  return `${n} ${noun}${n === 1 ? '' : 's'}`;
+}
+
+/** Imports images and, since M4, audio (ASSET-02). */
 export async function importImages(mode: 'copy' | 'link'): Promise<void> {
   const { projectId } = store();
   if (!projectId) return;
-  const g = await call((a) => a.dialogs.openFiles({ purpose: 'import', filters: 'images' }));
+  const g = await call((a) => a.dialogs.openFiles({ purpose: 'import', filters: 'media' }));
   if (!g.ok || g.value.length === 0) return;
   const files = g.value;
   const r = await call((a) => a.assets.import({ projectId, files, mode }));
@@ -204,10 +213,10 @@ export async function importImages(mode: 'copy' | 'link'): Promise<void> {
   }
   const { assets, failures } = r.value;
   if (assets.length > 0) {
-    store().apply(assets.length === 1 ? `Import ${assets[0]!.name}` : `Import ${assets.length} images`, commands.addAssets(assets));
+    store().apply(assets.length === 1 ? `Import ${assets[0]!.name}` : `Import ${count(assets)}`, commands.addAssets(assets));
     store().setAvailability(Object.fromEntries(assets.map((a) => [a.id, 'ok' as const])));
   }
-  if (failures.length === 0) toast({ tone: 'success', title: `Imported ${assets.length} image${assets.length === 1 ? '' : 's'}` });
+  if (failures.length === 0) toast({ tone: 'success', title: `Imported ${count(assets)}` });
   else
     toast({
       tone: assets.length > 0 ? 'warning' : 'error',
@@ -217,7 +226,7 @@ export async function importImages(mode: 'copy' | 'link'): Promise<void> {
 }
 
 async function pickOne(purpose: 'relink' | 'import'): Promise<Grant | null> {
-  const g = await call((a) => a.dialogs.openFiles({ purpose, filters: 'images' }));
+  const g = await call((a) => a.dialogs.openFiles({ purpose, filters: 'media' }));
   return g.ok ? (g.value[0] ?? null) : null;
 }
 

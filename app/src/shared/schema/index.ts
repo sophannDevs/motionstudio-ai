@@ -7,4 +7,6 @@ export * from './version';
 export * from './project';
 export * from './projectRules';
 export * from './projectIpc';
+export * from './tasks';
+export * from './exportIpc';
 export type { MsApi } from './api';

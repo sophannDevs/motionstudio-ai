@@ -43,6 +43,7 @@ import {
   Ungroup,
   ChevronRight,
   ChevronDown,
+  ChevronLeft,
   ArrowUp,
   ArrowDown,
   BringToFront,
@@ -71,6 +72,12 @@ import {
   ArrowRightToLine,
   ArrowLeftToLine,
   Eraser,
+  Music,
+  Volume2,
+  VolumeX,
+  Headphones,
+  Square,
+  AudioLines,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -146,6 +153,13 @@ const ICONS = {
   inPoint: ArrowRightToLine,
   outPoint: ArrowLeftToLine,
   clearRange: Eraser,
+  music: Music,
+  sfx: Volume2,
+  mute: VolumeX,
+  solo: Headphones,
+  stop: Square,
+  audio: AudioLines,
+  chevronLeft: ChevronLeft,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

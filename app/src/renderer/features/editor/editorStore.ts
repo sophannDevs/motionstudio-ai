@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import type { KeyRef } from '../../../shared/commands';
 
-export type RailTab = 'media' | 'backgrounds' | 'objects';
+export type RailTab = 'media' | 'backgrounds' | 'objects' | 'audio';
 export type CanvasMode = 'camera' | 'stage';
 
 /** Timeline zoom limits in screen pixels per second. 10, 600 and the initial 80 are assumptions [A]. */
@@ -16,6 +16,8 @@ interface EditorState {
   clips: string[];
   /** Keys selected in the timeline. */
   keys: KeyRef[];
+  /** The audio track last chosen in the timeline, for S and "Add to timeline" (DEV-091). */
+  audioTrack: string | null;
   rail: RailTab;
   /** Shown on the canvas while a drag snaps: stage x or y values. */
   guides: { x: number[]; y: number[] };
@@ -38,6 +40,7 @@ interface EditorState {
   select: (ids: string[]) => void;
   selectClips: (ids: string[]) => void;
   selectKeys: (keys: KeyRef[]) => void;
+  selectAudioTrack: (id: string | null) => void;
   setRail: (tab: RailTab) => void;
   setGuides: (g: { x: number[]; y: number[] }) => void;
   setPlayhead: (tick: number) => void;
@@ -53,6 +56,7 @@ const initial = {
   selection: [] as string[],
   clips: [] as string[],
   keys: [] as KeyRef[],
+  audioTrack: null as string | null,
   guides: { x: [] as number[], y: [] as number[] },
   playhead: 0,
   playing: false,
@@ -72,9 +76,10 @@ export const useEditorStore = create<EditorState>()((set) => ({
   announce: (message) => set({ message }),
   reset: (projectId) => set({ projectId, ...initial }),
   // Choosing layers clears the clip and key selection, so S and Delete act on what was chosen last.
-  select: (ids) => set({ selection: [...new Set(ids)], clips: [], keys: [] }),
+  select: (ids) => set({ selection: [...new Set(ids)], clips: [], keys: [], audioTrack: null }),
   selectClips: (ids) => set({ clips: [...new Set(ids)] }),
   selectKeys: (keys) => set({ keys }),
+  selectAudioTrack: (audioTrack) => set({ audioTrack }),
   setRail: (rail) => set({ rail }),
   setGuides: (guides) => set({ guides }),
   setPlayhead: (playhead) => set({ playhead: Math.max(0, Math.round(playhead)) }),

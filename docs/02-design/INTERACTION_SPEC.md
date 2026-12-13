@@ -275,7 +275,7 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
   - Free space is read from the disk at submit time. It is a fixed number in the prototype (IS:476).
   - An existing file is never overwritten without a choice.
   - Cancelling removes the partial file (REQ-11 criterion 3).
-- **"Export now" while another export is running** queues behind it unless the owner decides otherwise. Today it jumps ahead (IS:477). Part of DQ-22.
+- **"Export now" while another export is running** queues behind it. Today it jumps ahead (IS:477). **Decided (DQ-22 queue part, owner, 2026-12-13; DD-19).** Whether exports take a GPU slot is still open.
 
 ## 15. Resolution summary: partly fixed findings and shared state
 
@@ -310,3 +310,4 @@ DQ-01 to DQ-12 are in [DESIGN_GAP_ANALYSIS.md](DESIGN_GAP_ANALYSIS.md) §7. DQ-1
 | 2026-12-11 | §1 rule 5 corrected: the Simulated badge stays in AppHeader (REQ-12 AC5) and shows only while something is simulated |
 | 2026-12-11 | Checkpoint 1: DQ-04, DQ-13, DQ-17 and DQ-18 marked as decided; §16 updated |
 | 2026-12-13 | DQ-16 decided by the owner (DD-17): new tracks above the selected one, lock blocks every edit, clips stay on their track |
+| 2026-12-13 | DQ-22 queue part decided by the owner (DD-19): Export now queues behind |

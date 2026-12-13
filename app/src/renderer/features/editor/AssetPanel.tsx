@@ -2,6 +2,10 @@
 // project's images in each; adding one creates a background or object layer in the current scene.
 import { useMemo, useState } from 'react';
 import type { Asset, ProjectDocument } from '../../../shared/schema';
+import { TIMEBASE } from '../../../shared/schema';
+import type { AudioTrackKind } from '../../../shared/commands';
+import { PreviewButton } from '../../audio/PreviewButton';
+import { addAudioToTimeline, KIND_LABEL } from './audioActions';
 import { Button, Icon, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
@@ -13,9 +17,10 @@ const TABS: { id: RailTab; label: string; icon: IconName }[] = [
   { id: 'media', label: 'Media', icon: 'media' },
   { id: 'backgrounds', label: 'BGs', icon: 'background' },
   { id: 'objects', label: 'Objects', icon: 'object' },
+  { id: 'audio', label: 'Audio', icon: 'audio' },
 ];
 
-const TITLES: Record<RailTab, string> = { media: 'Media', backgrounds: 'Backgrounds', objects: 'Objects' };
+const TITLES: Record<RailTab, string> = { media: 'Media', backgrounds: 'Backgrounds', objects: 'Objects', audio: 'Audio' };
 
 export function Rail() {
   const rail = useEditorStore((s) => s.rail);
@@ -47,12 +52,13 @@ export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: st
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const kind: 'background' | 'object' = rail === 'backgrounds' ? 'background' : 'object';
+  const want = rail === 'audio' ? 'audio' : 'image';
   const assets = useMemo(
     () =>
       Object.values(doc.entities.assets)
-        .filter((a) => a.kind === 'image' && !a.placeholder)
+        .filter((a) => a.kind === want && !a.placeholder)
         .sort((a, b) => a.name.localeCompare(b.name)),
-    [doc.entities.assets],
+    [doc.entities.assets, want],
   );
   const q = query.trim().toLowerCase();
   const shown = q ? assets.filter((a) => a.name.toLowerCase().includes(q)) : assets;
@@ -87,9 +93,19 @@ export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: st
         />
       </div>
       <p className="px-12 pb-6 text-label text-fg-3">
-        {rail === 'backgrounds' ? 'Added behind everything, covering the canvas.' : 'Added in front, at the centre.'}
+        {rail === 'audio' ? 'Added at the playhead, on a free track of its type.' : rail === 'backgrounds' ? 'Added behind everything, covering the canvas.' : 'Added in front, at the centre.'}
       </p>
-      {shown.length === 0 ? (
+      {rail === 'audio' ? (
+        shown.length === 0 ? (
+          <p className="px-12 py-8 text-label text-fg-3">{assets.length === 0 ? 'No audio yet. Import WAV, MP3, Ogg Vorbis or FLAC files.' : 'No audio matches.'}</p>
+        ) : (
+          <ul aria-label="Audio" className="flex min-h-0 flex-col gap-6 overflow-y-auto px-12 pb-10">
+            {shown.map((a) => (
+              <AudioRow key={a.id} asset={a} sampleRate={doc.settings.sampleRate} missing={availability[a.id] === 'missing'} />
+            ))}
+          </ul>
+        )
+      ) : shown.length === 0 ? (
         <p className="px-12 py-8 text-label text-fg-3">{assets.length === 0 ? 'No images yet. Import PNG, JPEG or WebP files.' : 'No images match.'}</p>
       ) : (
         <ul aria-label={TITLES[rail]} className="grid min-h-0 grid-cols-2 gap-8 overflow-y-auto px-12 pb-10">
@@ -100,6 +116,49 @@ export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: st
       )}
     </section>
   );
+}
+
+const ADD_AS: { kind: AudioTrackKind; short: string }[] = [
+  { kind: 'voiceover', short: 'Voice' },
+  { kind: 'music', short: 'Music' },
+  { kind: 'sfx', short: 'SFX' },
+];
+
+function AudioRow({ asset, sampleRate, missing }: { asset: Asset; sampleRate: number; missing: boolean }) {
+  const seconds = (asset.audio?.duration ?? 0) / TIMEBASE;
+  return (
+    <li className="flex flex-col gap-4 rounded-lg border border-line-subtle bg-card px-8 py-6" data-audio-asset={asset.id}>
+      <div className="flex items-center gap-6">
+        <PreviewButton assetId={asset.id} name={asset.name} sampleRate={sampleRate} disabled={missing} />
+        <span className="min-w-0 flex-1 truncate text-label text-fg">{asset.name}</span>
+        <span className="text-[11px] tabular-nums text-fg-3">{missing ? 'Missing' : formatSeconds(seconds)}</span>
+      </div>
+      <div className="flex items-center gap-4" role="group" aria-label={`Add ${asset.name} to the timeline`}>
+        <span className="text-[11px] text-fg-3">Add as</span>
+        {ADD_AS.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            disabled={missing}
+            aria-label={`Add ${asset.name} as ${KIND_LABEL[k.kind]}`}
+            onClick={() => addAudioToTimeline(asset.id, k.kind)}
+            className="h-22 rounded-md border border-line px-6 text-[11px] text-fg-2 hover:bg-raised hover:text-fg disabled:opacity-[var(--disabled-opacity)]"
+          >
+            {k.short}
+          </button>
+        ))}
+      </div>
+    </li>
+  );
+}
+
+/** 0:07, 3:25, 1:02:03. */
+export function formatSeconds(s: number): string {
+  const t = Math.round(s);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = String(t % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
 function AssetTile({ asset, session, kind, missing }: { asset: Asset; session: string; kind: 'background' | 'object'; missing: boolean }) {

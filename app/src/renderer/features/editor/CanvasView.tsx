@@ -54,7 +54,7 @@ function viewBounds(doc: ProjectDocument, view: Matrix2x3, frames: Map<string, L
   return b;
 }
 
-function useSize(ref: React.RefObject<HTMLElement | null>): { w: number; h: number } {
+export function useSize(ref: React.RefObject<HTMLElement | null>): { w: number; h: number } {
   const [size, setSize] = useState({ w: 800, h: 450 });
   useEffect(() => {
     const el = ref.current;

@@ -27,11 +27,11 @@ The owner accepted each recommendation below as written.
 | DD-12 | One custom canvas size limit applies everywhere: **Export's 16–7680 × 16–4320 px** | Home's New project dialog (was 16–8192) | DQ-15 |
 | DD-13 | The undo depth defaults to **100**; the Settings range stays 50–500 | Settings default (was 200) | DQ-04 |
 
-Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-21 (motion presets), DQ-22 (exports and GPU slots), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
+Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-21 (motion presets), DQ-22 (whether exports take a GPU slot; the queue part is DD-19), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
 
-## Decisions of 2026-12-13 (M1 review, M2 and M3 plans)
+## Decisions of 2026-12-13 (M1 review, M2, M3 and M4 plans)
 
-The owner accepted the recommendations in the M1 report §10 ("Approve M1 and all four decisions as recommended") in the M2 plan ("Approve M2 as recommended") and in the M3 plan ("Approve M3 as recommended").
+The owner accepted the recommendations in the M1 report §10 ("Approve M1 and all four decisions as recommended") in the M2 plan ("Approve M2 as recommended") in the M3 plan ("Approve M3 as recommended") and in the M4 plan ("Approve M4 as recommended").
 
 | ID | Decision | What changes in the design | Answers |
 |---|---|---|---|
@@ -39,6 +39,8 @@ The owner accepted the recommendations in the M1 report §10 ("Approve M1 and al
 | DD-15 | The editor (SCR-08) ships **reduced in M2**: header, left rail with Media, Backgrounds and Objects, the asset panel, the layers panel, the canvas with fit-to-window and the selection overlay, the Properties inspector and the status bar. Left out until their features arrive: timeline and playback bar, Animation and Effects tabs, Camera and Stage toggle, workflow bar, AI Director, task indicator, the other rail items, "Preview & review" and "Export". No placeholders are built | The editor differs from `08-main-editor.png` until M3 and M4; the screenshot stays the target | M2_PLAN "Reduced editor layout" (owner, 2026-12-13) |
 | DD-16 | The timeline ships **reduced in M3**: the transport bar under the canvas, the timeline panel (toolbar with split, delete, snap and zoom; ruler with scene segments; playhead; in/out range; one track per visual layer with clips and key diamonds), the Camera and Stage toggle, and an Animation section for keys in the inspector. Left out until their features arrive: Overwrite and Insert, "+ Track", audio tracks, the workflow bar, the menus, Preview and Export, the AI Director | SCR-08 timeline and transport | M3 plan |
 | DD-17 | **Tracks follow REQ-03:** a new track goes directly above the selected track and never above the camera; lock blocks every edit (canvas, inspector, clips, keys); clips do not move between tracks in the MVP | INTERACTION_SPEC §4 | DQ-16 |
+| DD-18 | Preview and Export ship **reduced in M4**. Preview: stage, scrub bar and transport, the quality list, the range, safe areas, and an aside with the Export check. Export: a modal with the platform presets, file name, Save to, quality, a preview frame and the check result; other formats shown disabled with a reason. Audio tracks sit under the visual tracks in the editor's timeline. Left out until their features arrive: review notes, the workflow bar, Advanced encoding, Add to queue, estimates, the Export Manager, the Audio & Text screen. Added at M4 approval (owner, 2026-12-13, M4 report §10): Preview without the subtitles toggle, the speed select and the fullscreen button; the Export dialog without a preview frame, with the folder chosen in the system save dialog at "Export now" | `10-preview.png`, `11-export.png` and `08-main-editor.png` differ until M4b; the screenshots stay the target | M4 plan |
+| DD-19 | **"Export now" while another export runs queues behind it**; one export runs at a time. Presets whose aspect differs from the project are shown disabled with the reason "Needs reframing, available in a later version" | INTERACTION_SPEC §14; EXPORT_ENGINE §1 | DQ-22 (queue part) |
 
 ---
 
@@ -50,3 +52,5 @@ The owner accepted the recommendations in the M1 report §10 ("Approve M1 and al
 | 2026-12-13 | DD-14 added: reduced Home and Library in M1 (owner, M1 review) |
 | 2026-12-13 | DD-15 added: reduced editor in M2 (owner, M2 plan approval) |
 | 2026-12-13 | DD-16 (reduced timeline in M3) and DD-17 (DQ-16 settled as REQ-03) added (owner, M3 plan approval) |
+| 2026-12-13 | DD-18 (reduced Preview and Export in M4) and DD-19 (DQ-22 queue part; presets of another aspect) added (owner, M4 plan approval) |
+| 2026-12-13 | DD-18: the M4 deviations added (owner, M4 approval) |

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { AssetSchema, IdSchema, ProjectDocumentSchema, ProjectSettingsSchema } from './project';
 
 // ---- Grants (§6) ----
-export const GRANT_PURPOSES = ['project', 'import', 'relink'] as const; // the M1 subset of §6
+export const GRANT_PURPOSES = ['project', 'import', 'relink', 'exportOutput'] as const; // the M1 and M4 subset of §6
 export const GrantSchema = z.strictObject({
   token: z.string().regex(/^[A-Za-z0-9_-]{22}$/), // 128 bits, base64url
   kind: z.enum(['openFile', 'saveFile', 'folder']),
@@ -15,7 +15,7 @@ export type Grant = z.infer<typeof GrantSchema>;
 
 export const OpenFilesRequestSchema = z.strictObject({
   purpose: z.enum(['import', 'relink']),
-  filters: z.literal('images'), // audio, media and json arrive with their features
+  filters: z.enum(['images', 'media']), // media: images and audio (M4); json arrives with its feature
 });
 export const ChooseFolderRequestSchema = z.strictObject({ purpose: z.literal('project') });
 
@@ -112,7 +112,8 @@ export const AssetReplaceResponseSchema = z.strictObject({ asset: AssetSchema })
 
 // ---- Quit guard (IPC-86) ----
 export const QuitRequestSchema = z.strictObject({ proceed: z.boolean() });
-export const BeforeQuitEventSchema = z.strictObject({ reason: z.enum(['close']) });
+/** `tasks`: how many background tasks are still queued or running; closing cancels them. */
+export const BeforeQuitEventSchema = z.strictObject({ reason: z.enum(['close']), tasks: z.number().int().min(0).optional() });
 export type BeforeQuitEvent = z.infer<typeof BeforeQuitEventSchema>;
 
 /** The supported image formats (ASSET_ENGINE §1). */

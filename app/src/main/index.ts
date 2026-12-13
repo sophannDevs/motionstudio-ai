@@ -1,18 +1,26 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
+import { findTools, runTool } from './supervisor/tools';
+import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
+import { existsSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
 import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
+import { coalesce, createTaskService, type TaskService } from './tasks/service';
+import { createExportService } from './export/service';
+import { hasExportEncoders } from './export/ffmpegArgs';
+import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
 import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
 import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
 import { resolveLink } from './links';
 import { APP_ORIGIN, APP_SCHEME, PRODUCTION_CSP, createAppProtocolHandler, rendererDirFrom, rendererIndexUrl } from './protocol';
-import { assertSecurePreferences, createEditorWindow, makeSenderResolver, preloadPathFrom } from './windows';
+import { assertSecurePreferences, createEditorWindow, createExportWindow, makeSenderResolver, preloadPathFrom } from './windows';
 
 // Must run before 'ready' (E-05). bypassCSP is not set.
 protocol.registerSchemesAsPrivileged([
@@ -26,8 +34,10 @@ let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
 let service: ProjectService | undefined;
+let tasks: TaskService;
 let quitRequested = false;
 let deletesFlushed = false;
+let tasksStopped = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
 const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
 const QUIT_ANSWER_MS = 10_000;
@@ -122,6 +132,21 @@ async function start() {
   const mainDir = __dirname;
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
 
+  // DEC-044: FFmpeg and ffprobe from a fixed table only; none in a packaged build until DEV-033.
+  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform });
+  logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
+  const ffprobe = tools.ffprobe;
+  // The export encoders are checked once (EXPORT-05 "no encoder"); the result is logged without paths.
+  let encoderOk = false;
+  if (tools.ffmpeg) {
+    const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
+    encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'));
+    // The tool's version, from its first line only (DEC-044 item 5; API_SPEC §5).
+    const v = await runTool(tools.ffmpeg, ['-version'], { timeoutMs: 15_000, maxStdout: 64 * 1024 });
+    const version = /^ffmpeg version (\S{1,40})/.exec(v.stdout.toString('utf8'))?.[1] ?? 'unknown';
+    logger.info('tools', 'ffmpeg version', { version });
+  }
+  logger.info('tools', 'export encoders', { available: encoderOk });
   const projects = new ProjectService({
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
@@ -130,6 +155,15 @@ async function start() {
     // nativeImage decodes PNG and JPEG on every platform; WebP is checked by its header only.
     decodes: (bytes, mime) => (mime === 'image/webp' ? null : !nativeImage.createFromBuffer(Buffer.from(bytes)).isEmpty()),
     log: logger,
+    ...(ffprobe
+      ? {
+          probeAudio: async (path: string, header: NonNullable<ReturnType<typeof audioHeader>>) => {
+            const r = await runTool(ffprobe, probeArgs(path), { timeoutMs: 20_000, maxStdout: 1024 * 1024 });
+            if (r.outcome !== 'ok') return { ok: false as const, reason: 'The audio file could not be read.' };
+            return parseProbe(r.stdout.toString('utf8'), header);
+          },
+        }
+      : {}),
   });
   service = projects;
   await projects.init();
@@ -154,7 +188,40 @@ async function start() {
   }
 
   const allowedOrigin = devUrl ? new URL(devUrl).origin : APP_ORIGIN;
+  // The task service (TASK-01): snapshots go to the editor window, at most 4 a second (IPC-81).
+  let snapshotSeq = 0;
+  const sendSnapshot = coalesce(() => {
+    const win = editor;
+    if (!win || win.isDestroyed()) return;
+    const mine = tasks.all().filter((t) => t.projectId !== undefined && projects.ownedBy(t.projectId, win.webContents.id));
+    win.webContents.send(EV.tasksSnapshot, { tasks: mine.slice(-200), seq: ++snapshotSeq });
+  }, 250);
+  tasks = createTaskService({ newId: () => randomUUID(), changed: sendSnapshot, log: logger });
+  const pageBase = devUrl ? devUrl.replace(/\/?$/, '/') : `${APP_ORIGIN}/`;
+  // Staging left by an export that did not finish (a crash or a forced quit) is removed at start (security review F2).
+  void rm(join(app.getPath('userData'), 'staging'), { recursive: true, force: true }).catch(() => undefined);
+  const exports = createExportService({
+    tasks,
+    encoder: () => encoderOk,
+    context: (projectId, windowId, ids) => projects.exportContext(projectId, windowId, ids),
+    jobDeps: () =>
+      tools.ffmpeg && encoderOk
+        ? {
+            ffmpeg: tools.ffmpeg,
+            stagingRoot: join(app.getPath('userData'), 'staging'),
+            log: logger,
+            openWindow: (jobId, onGone) => {
+              const { width, height } = { width: 1920, height: 1080 };
+              const win = createExportWindow({ preloadPath: preloadPathFrom(mainDir), url: `${pageBase}export.html?job=${encodeURIComponent(jobId)}`, width, height, onGone });
+              assertSecurePreferences(win, logger);
+              return win;
+            },
+          }
+        : null,
+  });
   const handlers = createHandlers({
+    tasks,
+    exports,
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,
@@ -170,15 +237,37 @@ async function start() {
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
         return r.canceled ? null : (r.filePaths[0] ?? null);
       },
-      openImages: async (windowId, multiple) => {
+      openImages: async (windowId, multiple, filters = 'images') => {
         const w = winOf(windowId);
+        const images = { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] };
+        const audio = { name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'flac'] };
         const opts = {
-          title: multiple ? 'Import images' : 'Choose an image',
-          filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+          title: multiple ? (filters === 'media' ? 'Import images and audio' : 'Import images') : 'Choose a file',
+          filters: filters === 'media' ? [{ name: 'Images and audio', extensions: [...images.extensions, ...audio.extensions] }, images, audio] : [images],
           properties: multiple ? ['openFile' as const, 'multiSelections' as const] : ['openFile' as const],
         };
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
         return r.canceled ? [] : r.filePaths;
+      },
+      saveVideo: async (windowId, suggestedName) => {
+        const w = winOf(windowId);
+        const opts = {
+          title: 'Export video',
+          defaultPath: join(app.getPath('videos'), basename(suggestedName) || 'Export.mp4'),
+          filters: [{ name: 'MP4 video', extensions: ['mp4'] }],
+          properties: ['createDirectory' as const, 'showOverwriteConfirmation' as const],
+        };
+        const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
+        if (r.canceled || !r.filePath) return null;
+        if (r.filePath.toLowerCase().endsWith('.mp4')) return r.filePath;
+        // The dialog confirmed the name without .mp4; a file with the extension is replaced only if confirmed (security review F4).
+        const withExt = `${r.filePath}.mp4`;
+        if (existsSync(withExt)) {
+          const box = { type: 'question' as const, buttons: ['Replace', 'Cancel'], defaultId: 1, cancelId: 1, message: `“${basename(withExt)}” already exists. Do you want to replace it?` };
+          const c = w ? await dialog.showMessageBox(w, box) : await dialog.showMessageBox(box);
+          if (c.response !== 0) return null;
+        }
+        return withExt;
       },
     },
     quit: (windowId, proceed) => {
@@ -190,6 +279,8 @@ async function start() {
         return;
       }
       g.allow = true;
+      // The user chose to close: running work stops with the window (TASK-01; cancel removes partial files).
+      tasks.cancelAll();
       winOf(windowId)?.close();
     },
   });
@@ -275,13 +366,13 @@ async function start() {
     closeGuard.set(windowId, { allow: false, askedAt: 0 });
     editor.on('close', (ev) => {
       const g = closeGuard.get(windowId);
-      if (!g || g.allow || !projects.hasOpenProject(windowId)) return;
+      if (!g || g.allow || (!projects.hasOpenProject(windowId) && tasks.activeCount() === 0)) return;
       ev.preventDefault();
       if (g.askedAt !== 0) return; // already asked; the renderer's prompt is open
       const asked = (g.askedAt = Date.now());
       const win = editor;
       const waiting = () => win !== null && !win.isDestroyed() && !g.allow && g.askedAt === asked;
-      win?.webContents.send(EV.beforeQuit, { reason: 'close' });
+      win?.webContents.send(EV.beforeQuit, { reason: 'close', tasks: tasks.activeCount() });
       // The user may take as long as they like to answer. Only a renderer that has stopped responding
       // (hung or crashed) loses its say: then the window closes without saving [A].
       const watch = () =>
@@ -292,6 +383,7 @@ async function start() {
             if (alive) return void watch();
             logger.warn('app', 'renderer did not answer the quit prompt; closing');
             g.allow = true;
+            tasks.cancelAll();
             win.close();
           });
         }, QUIT_ANSWER_MS);
@@ -325,6 +417,19 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', (ev) => {
   quitRequested = true;
+  // Running tasks are cancelled and given a moment to clean up, so no partial export is left behind (security review F2).
+  if (tasks && !tasksStopped && tasks.activeCount() > 0) {
+    ev.preventDefault();
+    tasksStopped = true;
+    tasks.cancelAll();
+    const until = Date.now() + 10_000;
+    const wait = (): void => {
+      if (tasks.activeCount() === 0 || Date.now() > until) return app.quit();
+      setTimeout(wait, 100);
+    };
+    wait();
+    return;
+  }
   // Deletions still inside their Undo window are carried out before the app exits.
   if (service && !deletesFlushed) {
     ev.preventDefault();

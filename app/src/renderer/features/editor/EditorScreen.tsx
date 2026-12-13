@@ -1,11 +1,13 @@
 // The editor (SCR-08), reduced by DD-15 and DD-16: header, rail and asset panel, project layers, canvas with
 // the Camera and Stage views, transport, timeline, Properties inspector and status bar.
-import { useEffect, useMemo, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
+import { ExportDialog } from '../export/ExportDialog';
 import { NavLink, useNavigate } from 'react-router';
 import { useProjectStore } from '../../state/projectStore';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { ProjectChip } from '../../shell/ProjectChip';
+import { TaskButton } from '../../shell/TaskPopover';
 import { useEditorStore } from './editorStore';
 import { AssetPanel, Rail } from './AssetPanel';
 import { LayersPanel } from './LayersPanel';
@@ -13,6 +15,7 @@ import { Inspector } from './Inspector';
 import { CanvasView } from './CanvasView';
 import { Timeline } from './Timeline';
 import { Transport } from './Transport';
+import { useProjectPlayback } from './useProjectPlayback';
 import { editorContext } from './stageContext';
 import { currentScene, setLockedFor, setVisibleFor, duplicateSelection, groupSelection, nudgeSelection, reorderSelection, ungroupSelection } from './editorActions';
 import {
@@ -22,15 +25,12 @@ import {
   jumpKey,
   nudgeClips,
   nudgeKeys,
-  pause,
-  seek,
   seekTo,
   setInPoint,
   setOutPoint,
   shuttle,
   splitAtPlayhead,
   stepFrames,
-  stopTransport,
   toggleLoop,
   toggleMode,
   togglePlay,
@@ -51,19 +51,9 @@ export function EditorScreen() {
   const mode = useEditorStore((s) => s.mode);
   const safeAreas = useEditorStore((s) => s.safeAreas);
   const navigate = useNavigate();
+  const [exportOpen, setExportOpen] = useState(false);
 
-  useEffect(() => {
-    if (useEditorStore.getState().projectId !== projectId) {
-      stopTransport();
-      useEditorStore.getState().reset(projectId);
-    }
-  }, [projectId]);
-  // Stop playback when leaving the editor.
-  useEffect(() => () => pause(), []);
-  // Keep the playhead inside the project when scenes or the document change.
-  useEffect(() => {
-    if (doc && tick > lastFrameTick(doc)) seek(lastFrameTick(doc));
-  }, [doc, tick]);
+  useProjectPlayback(doc, session, projectId, tick);
 
   const missing = useMemo(() => new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k)), [availability]);
   const ctx = useMemo(() => editorContext(missing), [missing]);
@@ -92,6 +82,12 @@ export function EditorScreen() {
     const mod = e.metaKey || e.ctrlKey;
     const k = e.key;
     const code = e.code;
+    // Ctrl+E (⌘E) opens Export (IS:528-533).
+    if (mod && !e.shiftKey && !e.altKey && k.toLowerCase() === 'e') {
+      e.preventDefault();
+      setExportOpen(true);
+      return;
+    }
     const ed = useEditorStore.getState();
     const onCanvas = target.dataset['canvas'] === 'true';
     const onTree = target.getAttribute('role') === 'treeitem';
@@ -166,7 +162,8 @@ export function EditorScreen() {
   const toggle = 'flex h-28 items-center gap-6 px-10 text-label';
   return (
     <div className="flex h-full flex-col bg-app" onKeyDown={onKeyDown}>
-      <EditorHeader />
+      <EditorHeader onExport={() => setExportOpen(true)} />
+      {exportOpen ? <ExportDialog open onClose={() => setExportOpen(false)} doc={doc} /> : null}
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1">
@@ -231,7 +228,7 @@ export function EditorScreen() {
   );
 }
 
-function EditorHeader() {
+function EditorHeader({ onExport }: { onExport?: () => void }) {
   return (
     <header className="flex h-44 shrink-0 items-center gap-12 border-b border-line-subtle bg-app px-12" data-component="AppHeader">
       <NavLink to="/home" className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
@@ -242,10 +239,20 @@ function EditorHeader() {
       <h1 className="text-h2 font-semibold">Editor</h1>
       <ProjectChip />
       <div className="flex-1" />
+      <TaskButton />
+      <NavLink to="/preview" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
+        <Icon name="play" size={13} />
+        Preview
+      </NavLink>
       <NavLink to="/library" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="assets" size={13} />
         Asset Library
       </NavLink>
+      {onExport ? (
+        <Button size="sm" variant="primary" icon="export" onClick={onExport}>
+          Export
+        </Button>
+      ) : null}
     </header>
   );
 }

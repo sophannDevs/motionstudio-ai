@@ -23,6 +23,13 @@ export interface StageRenderer {
   onContextLost(handler: () => void): () => void;
   /** Called after the GPU context comes back and the last frame was drawn again with reloaded textures. */
   onContextRestored(handler: () => void): () => void;
+  /**
+   * Loads these textures and resolves once each has loaded or failed, with the IDs that failed. Export waits
+   * for it before the first frame, so no frame is captured with a loading placeholder (EXPORT_ENGINE §3).
+   */
+  preload?(assetIds: readonly string[]): Promise<string[]>;
+  /** The frame just drawn as RGBA rows, bottom row first (WebGL order). Call right after render(). */
+  readPixels?(): { width: number; height: number; pixels: Uint8Array };
   /** Forgets cached textures, for example after Relink or Replace changed an asset's file. */
   invalidate(assetIds?: readonly string[]): void;
   dispose(): void;

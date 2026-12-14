@@ -3,10 +3,10 @@
 // adds the character to the scene at the playhead, where it shows on the canvas and the timeline (CHAR-07 AC1).
 // Set MS_SHOTS to a folder to keep screenshots for the design comparison.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
 import { PART_IMAGES } from '../test/support/rig';
 
@@ -16,7 +16,7 @@ const projectsDir = path.join(root, 'projects');
 const mediaDir = path.join(root, 'media');
 const SHOTS = process.env.MS_SHOTS;
 /** The development FFmpeg (DEC-044) decodes a canvas screenshot for the pixel check; without it that check is skipped. */
-const FFMPEG = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find((p) => existsSync(p));
+const FFMPEG = (await devTools()).ffmpeg;
 let L: Launched | undefined;
 
 const shot = async (name: string) => {
@@ -31,8 +31,8 @@ beforeAll(async () => {
   await stubDialogs(L.app, { folder: projectsDir, files: Object.keys(PART_IMAGES).map((n) => path.join(mediaDir, `${n}.png`)) });
 });
 afterAll(async () => {
-  await L?.app.evaluate(({ app }) => app.exit(0)).catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  await L?.exit();
+  removeDir(root);
 });
 
 describe('Character Studio (DEV-100)', () => {

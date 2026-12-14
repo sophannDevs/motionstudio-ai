@@ -2,10 +2,10 @@
 // ASSET-01), the quit guard (IPC-86), recovery after a forced kill (PROJ-04), and no outbound request (DEV-050).
 // The tests in this file run in order and share one user-data folder and one project.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { killApp, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
 import { parseProjectText } from '../src/shared/schema';
 
@@ -39,6 +39,9 @@ async function until(check: () => boolean | Promise<boolean>, ms: number) {
     await new Promise((r) => setTimeout(r, 200));
   }
 }
+/** The app's open windows. Outside macOS the app quits with its last window, so an app that has exited has none. */
+const windowCount = (app: Launched['app']) =>
+  app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length).catch(() => 0);
 /** Opening or creating a project lands in the editor (M2); these M1 flows continue in the Asset Library. */
 async function toLibrary(page: Page) {
   await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
@@ -76,7 +79,7 @@ beforeAll(() => {
 });
 afterAll(async () => {
   await L?.app.close().catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  removeDir(root);
 });
 
 describe('projects and assets in the desktop app', () => {
@@ -148,13 +151,14 @@ describe('projects and assets in the desktop app', () => {
     await openFilm(page);
     const edited = Date.now();
     await renameFirst(page, 'Recovered cat');
-    const snapshot = path.join(userData, 'recovery', readProject().project.id, 'snapshot.json');
-    await until(() => existsSync(snapshot), 15_000);
+    // The app writes snapshot.json, then meta.json, and offers recovery only when meta.json is there. A kill
+    // between the two writes would leave nothing to offer, so the test waits for the second.
+    const meta = path.join(userData, 'recovery', readProject().project.id, 'meta.json');
+    await until(() => existsSync(meta), 15_000);
     // PROJ-04 AC2: the copy is at most one autosave interval (5 s here) behind the edit, plus timing slack.
     expect(Date.now() - edited).toBeLessThan(5_000 + 3_000);
 
-    app.process().kill('SIGKILL');
-    await new Promise((r) => app.process().once('exit', r));
+    await killApp(app);
     expect(existsSync(lockFile)).toBe(true); // left behind by the kill
 
     const again = await start();
@@ -189,7 +193,7 @@ describe('projects and assets in the desktop app', () => {
     await until(() => !existsSync(lockFile), 10_000);
     await new Promise((r) => setTimeout(r, 1000)); // let the reload finish
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close());
-    await until(async () => (await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)) === 0, 20_000);
+    await until(async () => (await windowCount(app)) === 0, 20_000);
     expect(assetName()).toBe('Hero cat');
     await app.close();
   });
@@ -201,7 +205,7 @@ describe('projects and assets in the desktop app', () => {
     await app.evaluate(({ BrowserWindow }) => void BrowserWindow.getAllWindows()[0]!.webContents.executeJavaScript('for (;;) {}'));
     const t0 = Date.now();
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close());
-    await until(async () => (await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)) === 0, 30_000);
+    await until(async () => (await windowCount(app)) === 0, 30_000);
     expect(Date.now() - t0).toBeGreaterThanOrEqual(10_000);
     await until(() => !existsSync(lockFile), 5000);
     expect(assetName()).toBe('Hero cat');

@@ -1543,6 +1543,14 @@ The status stays PROPOSED.
 
 **Note (2026-12-13, as built).** `findTools` in `app/src/main/supervisor/tools.ts` follows items 1 and 2. The encoders are checked once at startup, and the version's first line is logged. The arguments select only `h264_videotoolbox` and `aac`, and a unit test runs a real encode checked with ffprobe (`app/test/unit/exportEncode.test.ts`). The status stays PROPOSED.
 
+**Note (2026-12-14, M8, Windows development).** For Windows development builds the owner chose one fixed folder inside the repository (M8, DEV-160). Item 1 now also lists, on Windows only, `vendor/ffmpeg/bin` under the app folder (`app.getAppPath()`, which is `app/` in a development build) **[A]**, where the developer copies `ffmpeg.exe` and `ffprobe.exe` (`app/src/main/supervisor/tools.ts:22`, `:24`).
+- Git ignores `app/vendor/` (`.gitignore:12`), and the packaging in DEV-033 must leave it out, so item 4 still holds.
+- PATH, the environment, settings and projects are still never read, and packaged builds are unchanged.
+- The desktop tests now use the app's own lookup (`app/e2e/helpers.ts:33`) instead of their own macOS paths.
+- Item 3 is unchanged, so MP4 export on Windows still stops at "No H.264 encoder is available" until a Windows encoder is decided.
+
+The status stays PROPOSED.
+
 ## DEC-045 · Re-parenting a part keeps its rest pose
 
 **Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** CHAR-02, DEC-034; CHARACTER_ENGINE §3; DEV-100; [M6 report](../M6_CHARACTERS_REPORT.md) §4, §10.
@@ -1594,3 +1602,4 @@ The status stays PROPOSED.
 | 2026-12-13 | M6 plan: note on DEC-034 (build on it; DEV-032 validates item 2); status unchanged |
 | 2026-12-13 | M6 as built: note on DEC-034 (item 2 evidence; part edits always key); DEC-045 added (PROPOSED) |
 | 2026-12-14 | M6 approved by the owner: notes on DEC-034 and DEC-045; statuses unchanged |
+| 2026-12-14 | M8: note on DEC-044 (the Windows development folder); status unchanged |

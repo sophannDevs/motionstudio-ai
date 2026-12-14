@@ -2,10 +2,10 @@
 // canvas, layers panel and inspector edit the same stored values, one undo step each (ANIM-01, ANIM-02,
 // DEV-060). The tests run in order and share one project.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
 import { parseProjectText, type ProjectDocument } from '../src/shared/schema';
 
@@ -67,8 +67,8 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   // The project may have unsaved changes; exit without the quit prompt so no window is left open.
-  await L?.app.evaluate(({ app }) => app.exit(0)).catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  await L?.exit();
+  removeDir(root);
 });
 
 describe('the scene editor in the desktop app', () => {

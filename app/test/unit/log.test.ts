@@ -41,8 +41,9 @@ describe('logger', () => {
   });
   it('rotates at the size cap and keeps a fixed number of files', () => {
     const dir = tmp();
-    const log = createLogger({ dir, level: 'info', maxBytes: 64 * 1024, keep: 2 });
-    for (let i = 0; i < 1500; i++) log.info('app', 'x'.repeat(200));
+    // About six files' worth of lines; small, because each line opens the file (slow in a Windows temp folder).
+    const log = createLogger({ dir, level: 'info', maxBytes: 16 * 1024, keep: 2 });
+    for (let i = 0; i < 400; i++) log.info('app', 'x'.repeat(200));
     expect(existsSync(log.file)).toBe(true);
     expect(existsSync(`${log.file}.1`)).toBe(true);
     expect(existsSync(`${log.file}.2`)).toBe(true);

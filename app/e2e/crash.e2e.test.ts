@@ -2,9 +2,9 @@
 // the recent list must parse and validate after every kill. Each run relaunches the built app, reopens the
 // project (taking over the stale lock) and saves as fast as main accepts, then gets SIGKILL at a random moment.
 import { afterAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { launch, stubDialogs, tempDir } from './helpers';
+import { killApp, launch, removeDir, stubDialogs, tempDir } from './helpers';
 import { NEW_PROJECT_DEFAULTS, parseProjectText } from '../src/shared/schema';
 import { loadKafkaSeed } from '../test/seed/kafkaSeed';
 
@@ -16,7 +16,7 @@ const root = tempDir('ms-e2e-crash-');
 const userData = path.join(root, 'user-data');
 const projectsDir = path.join(root, 'projects');
 const projectDir = path.join(projectsDir, 'Crash film.msproj');
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => removeDir(root));
 
 type Win = Window & { __saves?: number; __refused?: number; __failed?: string };
 
@@ -72,8 +72,7 @@ describe('forced kills during saves', () => {
       savesBeforeKill.push(await L.page.evaluate(() => (window as Win).__saves ?? 0).catch(() => -1));
       const failed = await L.page.evaluate(() => (window as Win).__failed ?? null).catch(() => null);
       if (failed) problems.push(`run ${i}: a save failed: ${failed}`);
-      L.app.process().kill('SIGKILL');
-      await new Promise((r) => L.app.process().once('exit', r));
+      await killApp(L.app);
 
       for (const f of ['project.json', 'project.json.bak']) {
         const p = check(path.join(projectDir, f));

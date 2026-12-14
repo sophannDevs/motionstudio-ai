@@ -41,6 +41,10 @@ let tasksStopped = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
 const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
 const QUIT_ANSWER_MS = 10_000;
+/** Projects whose window has closed but whose close (lock, recovery snapshot) has not finished. */
+const closingProjects = new Set<Promise<unknown>>();
+/** The longest the quit waits for those closes [A]. */
+const CLOSE_WAIT_MS = 5_000;
 
 /** True when the window's page still runs script within 3 s (a hung or crashed renderer does not). */
 function rendererAlive(win: BrowserWindow): Promise<boolean> {
@@ -133,7 +137,7 @@ async function start() {
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
 
   // DEC-044: FFmpeg and ffprobe from a fixed table only; none in a packaged build until DEV-033.
-  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform });
+  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform, appPath: app.getAppPath() });
   logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
   const ffprobe = tools.ffprobe;
   // The export encoders are checked once (EXPORT-05 "no encoder"); the result is logged without paths.
@@ -393,9 +397,11 @@ async function start() {
       editor = null;
       closeGuard.delete(windowId);
       grants.dropWindow(windowId);
-      void projects.closeWindow(windowId).then(() => {
+      const closing = projects.closeWindow(windowId).then(() => {
         if (quitRequested && process.platform === 'darwin') app.quit();
       });
+      closingProjects.add(closing);
+      void closing.finally(() => closingProjects.delete(closing));
     });
     // DEV-050: WebRTC traffic does not pass the request filter. This stops UDP and local-address exposure;
     // TCP to a peer is still possible (Electron web-contents.md, accessed 2026-12-12).
@@ -435,6 +441,18 @@ app.on('before-quit', (ev) => {
     ev.preventDefault();
     deletesFlushed = true;
     void service.flushDeletes().finally(() => app.quit());
+    return;
+  }
+  // A project whose window just closed is still being closed (lock released, recovery snapshot dropped or
+  // kept). Outside macOS the last window's close quits the app at once, so the exit waits for it, at most
+  // CLOSE_WAIT_MS [A] so that quitting can never hang (Windows check, M6 report §6.1).
+  if (closingProjects.size > 0) {
+    ev.preventDefault();
+    const pending = [...closingProjects];
+    void Promise.race([Promise.allSettled(pending), new Promise((r) => setTimeout(r, CLOSE_WAIT_MS))]).finally(() => {
+      for (const p of pending) closingProjects.delete(p); // a close that ran past the cap is not waited for again
+      app.quit();
+    });
     return;
   }
   log?.info('app', 'shutting down');

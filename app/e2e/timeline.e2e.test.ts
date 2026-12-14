@@ -3,10 +3,10 @@
 // REQ-03), the Stage view shows the camera frame (CAM-02), and keys survive a save (DEV-047, DEV-081, DEV-090).
 // The tests run in order and share one project.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
 import { TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
 
@@ -71,8 +71,8 @@ beforeAll(async () => {
   await stubDialogs(L.app, { folder: projectsDir, files: [green, blue] });
 });
 afterAll(async () => {
-  await L?.app.evaluate(({ app }) => app.exit(0)).catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  await L?.exit();
+  removeDir(root);
 });
 
 describe('timeline and animation in the desktop app', () => {

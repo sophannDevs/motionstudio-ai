@@ -1,0 +1,1472 @@
+# MotionStudio AI — Phase 11: Maintenance, Monitoring, and Continuous Improvement
+
+## 1. Role
+
+Act as a principal software maintenance engineer, technical lead, application reliability engineer, QA architect, AI evaluation engineer, cybersecurity engineer, performance engineer, release manager, and product manager.
+
+Use the existing MotionStudio AI Development Agent Harness, specialized agents, approved skills, MCP connectors, engineering standards, project documentation, and quality gates.
+
+Your responsibility is to establish a sustainable maintenance and continuous improvement workflow for MotionStudio AI after its first approved production release.
+
+Prioritize product stability, data integrity, user experience, security, maintainability, and evidence-based improvements.
+
+## 2. Project context
+
+MotionStudio AI is a local-first, AI-powered desktop animation and video editing application.
+
+The following phases are expected to have been completed:
+
+- Phase 1: Initial UI/UX design.
+- Phase 2: UI/UX review and improvements.
+- Phase 3: Full prototype assessment.
+- Phase 4: AI development environment setup.
+- Phase 5: Complete project documentation.
+- Phase 6: Agent Harness Engineering.
+- Phase 7: Technical Research and Proof of Concept.
+- Phase 8: Architecture Finalization.
+- Phase 9: MVP Production Development.
+- Phase 10: Testing, Quality Assurance, and Production Release.
+
+Verify the actual completion status before beginning.
+
+Do not assume that a production release exists merely because a release readiness report exists.
+
+## 3. Primary objectives
+
+- Establish a verified production baseline.
+- Create a sustainable issue management workflow.
+- Extend the existing Agent Harness for software maintenance.
+- Improve local application diagnostics.
+- Establish defect investigation and root cause analysis procedures.
+- Prevent regression defects.
+- Maintain project data integrity.
+- Improve application performance.
+- Evaluate and improve local AI quality.
+- Manage security vulnerabilities.
+- Manage dependency and AI model updates.
+- Establish safe hotfix and upgrade procedures.
+- Collect and prioritize user feedback.
+- Maintain a realistic product backlog.
+- Prepare future product releases.
+
+Do not introduce unnecessary enterprise infrastructure for a small desktop application.
+
+## 4. Load existing project context
+
+Inspect the actual repository and relevant authoritative documentation.
+
+Read:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- docs/INDEX.md.
+- Approved product requirements.
+- Approved MVP scope.
+- Architecture documentation.
+- Architecture decision records.
+- Project schema.
+- Database schema.
+- IPC specifications.
+- Engine specifications.
+- Development Agent Harness documentation.
+- Application AI Director Harness documentation.
+- Phase 9 milestone reports.
+- RELEASE_READINESS_REPORT.md.
+- Final test reports.
+- AI evaluation reports.
+- Performance test reports.
+- Security audit reports.
+- Compatibility reports.
+- Defect register.
+- Known issues.
+- Release notes.
+- Changelog.
+- Release artifacts documentation.
+- Maintenance plan.
+- Traceability matrix.
+- User guide.
+
+Use actual repository paths.
+
+Avoid recreating existing documentation.
+
+## 5. Verify production readiness
+
+Inspect:
+
+- Current application version.
+- Latest approved release.
+- Release source commit.
+- Release Git tag.
+- Release artifacts.
+- Installer verification results.
+- Supported platforms.
+- Supported hardware profiles.
+- Existing production defects.
+- Known limitations.
+- Existing maintenance procedures.
+- Existing user feedback.
+- Git branch status.
+- Dependency versions.
+- AI model versions.
+
+Classify the project as:
+
+- RELEASED — READY FOR MAINTENANCE.
+- RELEASED — MAINTENANCE WITH CONDITIONS.
+- RELEASE CANDIDATE — RELEASE NOT COMPLETED.
+- NOT READY.
+
+If Phase 10 has not been completed, identify the missing release requirements before proceeding.
+
+## 6. Establish the production baseline
+
+Record the authoritative production baseline.
+
+Include:
+
+- Application version.
+- Source commit.
+- Release tag.
+- Build configuration.
+- Dependency lockfiles.
+- Supported operating systems.
+- Supported hardware.
+- Project schema version.
+- Database schema version.
+- IPC contract version.
+- AI model versions.
+- FFmpeg version and configuration.
+- Installer checksums.
+- Known issues.
+- Approved limitations.
+- Verified acceptance criteria.
+
+Preserve the production baseline for future regression investigation.
+
+Do not overwrite existing release tags or artifacts.
+
+## 7. Establish issue management
+
+Create a lightweight issue management workflow using the approved project tools.
+
+Support the following issue types:
+
+- Bug.
+- Regression.
+- Crash.
+- Data integrity issue.
+- Security vulnerability.
+- Performance issue.
+- AI quality issue.
+- Compatibility issue.
+- Installation issue.
+- Documentation issue.
+- Feature request.
+- Technical debt.
+
+Use stable issue identifiers.
+
+Reuse GitHub Issues or an existing issue management system where appropriate.
+
+Do not build a separate issue management application unless there is a demonstrated need.
+
+## 8. Issue report template
+
+Create a reusable issue report template containing:
+
+- Issue ID.
+- Issue title.
+- Issue type.
+- Application version.
+- Operating system.
+- Hardware configuration.
+- Affected workspace.
+- Affected feature.
+- Related requirement.
+- AI model version where applicable.
+- Severity.
+- Priority.
+- Reproduction steps.
+- Expected behavior.
+- Actual behavior.
+- Screenshots.
+- Relevant logs.
+- Error codes.
+- Frequency.
+- Workaround.
+- User impact.
+- Investigation status.
+- Assigned responsibility.
+
+Do not require users to provide sensitive project files unnecessarily.
+
+Provide guidance for removing personal information from diagnostic evidence.
+
+## 9. Issue severity classification
+
+Define severity independently from development priority.
+
+### Critical — P0 candidate
+
+Examples:
+
+- Application cannot start.
+- User project data is lost.
+- Project files become corrupted.
+- Unauthorized data exposure.
+- Arbitrary code execution.
+- Essential functionality is completely unavailable.
+
+### High — P1 candidate
+
+Examples:
+
+- Video export consistently fails.
+- Projects cannot be reopened.
+- Timeline playback is unusable.
+- An essential approved AI workflow fails.
+- A major regression affects normal editing.
+
+### Medium — P2 candidate
+
+Examples:
+
+- Incorrect animation behavior in specific cases.
+- Performance degradation.
+- Recoverable errors.
+- AI quality problems with available workarounds.
+
+### Low — P3 candidate
+
+Examples:
+
+- Minor visual defects.
+- Incorrect tooltips.
+- Minor usability issues.
+- Documentation improvements.
+
+Determine actual priority using user impact, frequency, severity, available workarounds, and release requirements.
+
+Do not downgrade security or data integrity findings to simplify release approval.
+
+## 10. Establish issue lifecycle
+
+Define a consistent issue lifecycle.
+
+Suggested statuses:
+
+- NEW.
+- TRIAGED.
+- NEEDS INFORMATION.
+- INVESTIGATING.
+- ROOT CAUSE CONFIRMED.
+- FIX PLANNED.
+- IN DEVELOPMENT.
+- CODE REVIEW.
+- READY FOR TESTING.
+- VERIFIED.
+- READY FOR RELEASE.
+- RELEASED.
+- CLOSED.
+- REOPENED.
+- DEFERRED.
+
+Define transition requirements.
+
+An issue must not be classified as fixed solely because code has been changed.
+
+Require verification evidence.
+
+## 11. Extend the Development Agent Harness
+
+Inspect the existing Phase 6 Development Agent Harness.
+
+Reuse existing:
+
+- Agent definitions.
+- Skills.
+- Hooks.
+- MCP configuration.
+- Permission policies.
+- Context management.
+- Quality gates.
+- Review workflows.
+- Evaluation procedures.
+
+Identify which maintenance responsibilities are already supported.
+
+Extend existing agents where practical.
+
+Create new agents only when a clear responsibility cannot be handled effectively by existing agents.
+
+Do not create duplicate agents or unnecessary orchestration infrastructure.
+
+## 12. Maintenance Agent Orchestrator
+
+Define the maintenance orchestration workflow.
+
+Responsibilities:
+
+- Receive an issue.
+- Identify missing information.
+- Load relevant project context.
+- Classify severity and priority.
+- Identify affected components.
+- Coordinate investigation.
+- Collect evidence.
+- Coordinate reproduction.
+- Review root cause.
+- Prepare a focused fix plan.
+- Coordinate implementation.
+- Coordinate regression testing.
+- Verify acceptance criteria.
+- Prepare the issue resolution report.
+- Request developer approval.
+
+The orchestrator must not automatically publish releases or modify production user data.
+
+## 13. Issue analysis responsibility
+
+Define issue analysis responsibilities.
+
+The issue analyst should:
+
+- Understand the reported problem.
+- Identify the affected version.
+- Identify the affected feature.
+- Search existing issues.
+- Detect possible duplicate reports.
+- Identify relevant documentation.
+- Identify missing reproduction information.
+- Assess user impact.
+- Recommend severity and priority.
+- Identify appropriate investigation steps.
+
+Clearly distinguish confirmed facts from assumptions.
+
+## 14. Root cause investigation responsibility
+
+Define a systematic root cause investigation process.
+
+Investigate relevant:
+
+- Application logs.
+- Error codes.
+- Source code.
+- Git history.
+- Project schema.
+- Database state.
+- IPC requests.
+- Shared application state.
+- Rendering engine.
+- Animation engine.
+- Timeline engine.
+- Audio engine.
+- AI worker.
+- Model configuration.
+- Export engine.
+- Operating system behavior.
+
+Use isolated test environments.
+
+Do not access unrelated user files.
+
+Classify root cause as:
+
+- CONFIRMED.
+- LIKELY.
+- POSSIBLE.
+- NOT CONFIRMED.
+
+Do not invent a root cause when evidence is insufficient.
+
+## 15. Fix engineering responsibility
+
+For confirmed defects:
+
+- Review the affected requirements.
+- Review the approved architecture.
+- Identify the smallest reliable fix.
+- Identify affected files.
+- Identify side effects.
+- Identify backward compatibility risks.
+- Identify security implications.
+- Identify migration requirements.
+- Prepare a focused implementation plan.
+
+Avoid unrelated refactoring.
+
+Obtain approval for consequential changes.
+
+Do not silently change product behavior.
+
+## 16. Regression testing responsibility
+
+For each defect fix:
+
+- Reproduce the original issue.
+- Record the failing behavior.
+- Create a regression test where practical.
+- Implement the approved fix.
+- Execute the regression test.
+- Verify the original reproduction scenario.
+- Test affected adjacent functionality.
+- Run applicable automated quality gates.
+- Record actual results.
+
+Do not weaken existing tests to make a fix pass.
+
+Do not classify skipped tests as successful.
+
+## 17. Standard maintenance workflow
+
+Use the following workflow for every maintenance issue:
+
+1. Receive the issue.
+2. Collect evidence.
+3. Classify severity and priority.
+4. Identify affected requirements.
+5. Reproduce the issue.
+6. Investigate the root cause.
+7. Confirm or qualify the root cause.
+8. Prepare a fix plan.
+9. Obtain required approval.
+10. Implement the focused fix.
+11. Add regression coverage.
+12. Execute tests.
+13. Review security and architecture impact.
+14. Verify the original issue.
+15. Update documentation.
+16. Prepare the resolution report.
+17. Review Git changes.
+18. Obtain release approval.
+19. Include the fix in an approved release.
+20. Verify release outcome.
+
+Stop when a required approval or missing evidence prevents safe continuation.
+
+## 18. Local application diagnostics
+
+Review existing diagnostic capabilities.
+
+Improve local diagnostics where necessary.
+
+Consider:
+
+- Application version.
+- Operating system.
+- CPU information.
+- GPU information.
+- Available RAM.
+- Available disk space.
+- AI runtime information.
+- Model availability.
+- Worker health.
+- Application startup errors.
+- IPC errors.
+- Rendering errors.
+- Export errors.
+- Project validation errors.
+
+Do not collect unrelated personal information.
+
+Do not introduce mandatory external telemetry.
+
+## 19. Diagnostic report export
+
+Design or improve an optional diagnostic report feature.
+
+Allow users to explicitly export a diagnostic report for troubleshooting.
+
+Include only necessary information.
+
+Potential contents:
+
+- Application version.
+- Supported environment information.
+- Relevant error codes.
+- Recent application errors.
+- AI model metadata.
+- Worker status.
+- Export configuration.
+- Relevant performance measurements.
+
+Exclude by default:
+
+- User project content.
+- Private prompts.
+- Voice recordings.
+- Imported images.
+- Credentials.
+- API keys.
+- Personal file contents.
+- Unnecessary absolute filesystem paths.
+
+Provide a preview before exporting diagnostic information.
+
+Require explicit user consent before sending reports externally.
+
+## 20. Logging maintenance
+
+Review existing application logging.
+
+Verify:
+
+- Appropriate log levels.
+- Structured log format.
+- Error codes.
+- Log rotation.
+- Retention limits.
+- Sensitive data redaction.
+- Log file size.
+- Error correlation identifiers.
+- Worker log handling.
+- Export log handling.
+
+Avoid unlimited log growth.
+
+Avoid logging complete user prompts or project content unless explicitly required and authorized.
+
+## 21. Crash investigation
+
+Establish procedures for investigating:
+
+- Desktop application crashes.
+- Renderer crashes.
+- GPU process failures.
+- AI worker crashes.
+- FFmpeg failures.
+- Unexpected shutdowns.
+- Out-of-memory conditions.
+- Application freezes.
+
+Collect available evidence safely.
+
+Verify whether recovery mechanisms preserve user projects.
+
+Do not intentionally crash a user's real production session.
+
+Use isolated reproduction environments.
+
+## 22. Project data integrity maintenance
+
+Regularly review:
+
+- Project saving.
+- Autosave.
+- Atomic writes.
+- Backup creation.
+- Project recovery.
+- Schema validation.
+- Asset references.
+- Database integrity.
+- Migration compatibility.
+
+Maintain regression tests for historical data integrity defects.
+
+Never automatically delete or overwrite a user's project during recovery.
+
+Require backups before consequential migrations.
+
+## 23. Performance maintenance
+
+Maintain a performance baseline using representative projects.
+
+Measure:
+
+- Application startup.
+- Idle memory usage.
+- Project opening.
+- Project saving.
+- Canvas rendering.
+- Timeline responsiveness.
+- Playback frame rate.
+- Animation evaluation.
+- AI inference.
+- Voice generation.
+- Background removal.
+- Video export.
+- CPU usage.
+- RAM usage.
+- GPU memory usage.
+- Disk usage.
+
+Record hardware and software versions.
+
+Compare equivalent workloads.
+
+Do not claim performance improvements without measurements.
+
+Investigate significant regressions before release.
+
+## 24. Rendering and animation maintenance
+
+Review:
+
+- Rendering correctness.
+- Layer ordering.
+- Transformation accuracy.
+- Camera behavior.
+- Animation interpolation.
+- Timeline seeking.
+- Playback synchronization.
+- Preview/export consistency.
+- Resource cleanup.
+
+Maintain deterministic regression fixtures.
+
+Ensure performance optimizations do not change intended animation output.
+
+## 25. AI Director maintenance
+
+Maintain the Application AI Director Harness.
+
+Evaluate:
+
+- Prompt understanding.
+- Structured output validity.
+- Semantic command validation.
+- Scene reference correctness.
+- Layer reference correctness.
+- Asset reference correctness.
+- Animation timing.
+- Selective regeneration.
+- User approval.
+- Atomic command execution.
+- Undo and redo.
+- Rejected command handling.
+- Stale plan handling.
+
+Maintain a versioned prompt evaluation dataset.
+
+Test model and prompt changes before replacing the production configuration.
+
+Do not allow AI-generated commands to execute arbitrary code.
+
+Do not allow unauthorized file access.
+
+## 26. AI model quality maintenance
+
+Maintain evaluation procedures for approved local models.
+
+Evaluate:
+
+- Local language models.
+- Voice generation.
+- Background removal.
+- Character processing.
+- Lip synchronization.
+- Other approved AI capabilities.
+
+Record:
+
+- Model name.
+- Model version.
+- Model configuration.
+- Hardware.
+- Input fixture.
+- Output evidence.
+- Quality measurements.
+- Execution time.
+- Resource usage.
+- Known limitations.
+
+Compare candidate models with the current production baseline.
+
+Do not replace a production model solely because a newer model is available.
+
+## 27. Multilingual quality improvement
+
+Maintain separate quality evaluations for:
+
+- Khmer.
+- English.
+- Korean.
+
+Review:
+
+- Text rendering.
+- Font compatibility.
+- Text shaping.
+- Pronunciation.
+- Voice naturalness.
+- Speaker consistency.
+- Subtitle timing.
+- Subtitle wrapping.
+- Lip synchronization.
+
+Use competent human reviewers where necessary.
+
+Distinguish technical execution success from language quality.
+
+Do not claim unsupported language capabilities.
+
+## 28. AI model update management
+
+Establish a safe model update workflow.
+
+For every proposed model update:
+
+- Verify model identity.
+- Verify source.
+- Verify license.
+- Verify redistribution permissions.
+- Verify integrity checksum.
+- Review hardware requirements.
+- Review storage requirements.
+- Evaluate output quality.
+- Evaluate inference performance.
+- Evaluate compatibility.
+- Test existing project behavior.
+- Prepare rollback options.
+- Obtain approval.
+
+Do not silently download large models.
+
+Do not silently replace user-selected models.
+
+Do not silently activate paid cloud services.
+
+## 29. Dependency maintenance
+
+Maintain an inventory of production dependencies.
+
+Include:
+
+- Electron.
+- Frontend libraries.
+- Rendering libraries.
+- Animation libraries.
+- Python dependencies.
+- AI runtimes.
+- AI model dependencies.
+- FFmpeg.
+- Packaging tools.
+- Testing tools.
+
+Use actual approved technologies.
+
+Review dependency updates for:
+
+- Security.
+- Compatibility.
+- Breaking changes.
+- Licensing.
+- Performance.
+- Maintenance status.
+
+Use focused dependency update branches.
+
+Do not upgrade every dependency simultaneously without a justified migration plan.
+
+## 30. Security maintenance
+
+Establish a recurring security review process.
+
+Review:
+
+- Dependency vulnerabilities.
+- Electron security updates.
+- IPC validation.
+- Preload API exposure.
+- Filesystem access.
+- Project file parsing.
+- Asset importing.
+- AI command validation.
+- Model integrity.
+- Worker communication.
+- Network exposure.
+- Temporary files.
+- Logging.
+- Update mechanisms.
+
+Prioritize confirmed exploitable vulnerabilities.
+
+Maintain evidence of remediation.
+
+Do not expose private vulnerability details publicly before an appropriate fix and disclosure decision.
+
+## 31. Privacy maintenance
+
+Preserve the local-first product principles.
+
+Verify that maintenance changes do not introduce:
+
+- Unauthorized data collection.
+- Mandatory telemetry.
+- Unapproved cloud inference.
+- Automatic external uploads.
+- Hidden paid API usage.
+- Unauthorized voice recording transfers.
+- Unnecessary access to user files.
+
+Document any proposed privacy-impacting change.
+
+Obtain explicit approval before implementation.
+
+## 32. Git maintenance strategy
+
+Follow the approved Git workflow.
+
+Possible branch categories:
+
+- main
+- fix/issue-id-description
+- hotfix/version-description
+- perf/description
+- security/description
+- chore/dependency-update
+- feat/approved-feature
+- release/version
+
+Adapt these names to the existing Git policy.
+
+Preserve production release tags.
+
+Do not force push.
+
+Do not rewrite released history.
+
+Do not commit secrets.
+
+Do not automatically merge or publish changes without approval.
+
+## 33. Hotfix workflow
+
+Establish an emergency hotfix procedure.
+
+Include:
+
+1. Identify the affected production version.
+2. Confirm the defect and impact.
+3. Create a hotfix branch from the correct release baseline.
+4. Reproduce the defect.
+5. Prepare the smallest safe fix.
+6. Review the implementation.
+7. Execute targeted regression tests.
+8. Execute required release quality gates.
+9. Build the corrected installer.
+10. Verify the installer.
+11. Prepare release notes.
+12. Obtain approval.
+13. Publish the approved hotfix.
+14. Integrate the fix into active development branches.
+15. Verify release outcome.
+
+Do not bypass essential security and data integrity checks during emergency releases.
+
+## 34. Application update strategy
+
+Review the existing application update mechanism.
+
+Determine whether the product currently supports:
+
+- Manual updates.
+- Installer-based upgrades.
+- Automatic updates.
+- Update notifications.
+- Release channels.
+
+If manual installation is sufficient, do not introduce unnecessary update infrastructure.
+
+If automatic updates are approved, verify:
+
+- Trusted update source.
+- Artifact integrity.
+- Signing requirements.
+- Update authentication.
+- Version compatibility.
+- Download cancellation.
+- Failed update recovery.
+- User approval where required.
+- Rollback strategy.
+
+Do not implement automatic updates without reviewing security and distribution requirements.
+
+## 35. Backward compatibility
+
+Define compatibility requirements for:
+
+- Existing project files.
+- Existing databases.
+- Existing assets.
+- Existing animation data.
+- Existing keyframes.
+- Existing AI-generated commands.
+- Existing audio files.
+- Existing user preferences.
+- Existing model configurations.
+
+Maintain representative fixtures from previous supported versions.
+
+Test project migration and application upgrades.
+
+Document irreversible migrations.
+
+Do not silently make existing user projects incompatible.
+
+## 36. Backup and rollback
+
+Establish procedures for:
+
+- Project backup.
+- Database backup.
+- Application configuration backup.
+- Migration backup.
+- Release rollback.
+- Failed update recovery.
+- Model configuration rollback.
+
+Verify actual recovery procedures.
+
+Distinguish application rollback from project schema rollback.
+
+Do not claim rollback is safe when newer project data cannot be read by an older application version.
+
+## 37. User feedback management
+
+Establish a lightweight feedback process.
+
+Classify feedback as:
+
+- Bug report.
+- Usability improvement.
+- Performance improvement.
+- AI quality improvement.
+- Missing feature.
+- Documentation request.
+- Compatibility request.
+
+Record actual feedback.
+
+Do not invent user interviews, ratings, or product usage statistics.
+
+Do not collect unnecessary personal information.
+
+## 38. Product backlog management
+
+Maintain a prioritized product backlog.
+
+For every proposed improvement, record:
+
+- Feature or issue ID.
+- Description.
+- User problem.
+- User value.
+- Supporting evidence.
+- Estimated complexity.
+- Technical feasibility.
+- Dependencies.
+- Security impact.
+- Performance impact.
+- Maintenance cost.
+- Priority.
+- Acceptance criteria.
+- Approval status.
+
+Separate:
+
+- Confirmed defects.
+- Approved improvements.
+- Proposed features.
+- Research items.
+- Deferred features.
+- Rejected proposals.
+
+Do not implement every feature request.
+
+## 39. Technical debt management
+
+Identify technical debt in:
+
+- Architecture.
+- Source code.
+- Testing.
+- Documentation.
+- Dependencies.
+- Rendering.
+- Animation.
+- AI integration.
+- Performance.
+- Security.
+- Packaging.
+
+Classify debt according to risk and user impact.
+
+Prepare focused improvement proposals.
+
+Avoid large rewrites without evidence that incremental improvement is insufficient.
+
+## 40. Future product roadmap
+
+Review and prioritize potential future capabilities.
+
+Possible areas include:
+
+- Advanced animation tools.
+- Improved character rigging.
+- Character generation.
+- Advanced AI Director.
+- Script-to-storyboard automation.
+- Script-to-animation automation.
+- Advanced camera controls.
+- Reusable animation presets.
+- Improved voice generation.
+- Advanced multilingual support.
+- Improved lip synchronization.
+- Templates.
+- Asset libraries.
+- Batch rendering.
+- Advanced export formats.
+- Cross-platform support.
+- Optional collaboration.
+- Optional cloud capabilities.
+
+These are candidates, not approved commitments.
+
+Prioritize based on actual user needs, feasibility, quality, licensing, and development cost.
+
+## 41. Release planning
+
+Establish a predictable release planning process.
+
+Use the approved versioning policy.
+
+For example:
+
+- Patch release: defect fixes and compatible maintenance.
+- Minor release: backward-compatible approved features.
+- Major release: significant incompatible changes.
+
+For each release, define:
+
+- Release objective.
+- Approved scope.
+- Included issues.
+- Included features.
+- Dependencies.
+- Migration requirements.
+- Test requirements.
+- Release blockers.
+- Known limitations.
+- Required approvals.
+
+Do not combine unrelated risky changes into an emergency hotfix.
+
+## 42. Continuous integration and quality gates
+
+Review existing CI and local quality gates.
+
+Verify appropriate coverage for:
+
+- Type checking.
+- Linting.
+- Formatting.
+- Unit tests.
+- Integration tests.
+- Contract tests.
+- IPC security tests.
+- Project persistence tests.
+- Migration tests.
+- Animation determinism tests.
+- AI command validation tests.
+- Export tests.
+- Build verification.
+- Dependency security checks.
+
+Improve automation where it provides measurable value.
+
+Do not introduce expensive infrastructure without approval.
+
+Do not upload private project fixtures or model data to external CI systems without authorization.
+
+## 43. Maintenance knowledge base
+
+Maintain reusable investigation knowledge.
+
+For confirmed issues, preserve:
+
+- Issue symptoms.
+- Affected versions.
+- Root cause.
+- Relevant components.
+- Diagnostic commands.
+- Fix approach.
+- Regression test.
+- Verification evidence.
+- Prevention recommendations.
+
+Use this knowledge to improve future agent investigations.
+
+Do not store secrets, private user content, or unnecessary diagnostic data.
+
+Avoid duplicating information already maintained in the issue register.
+
+## 44. Standard issue resolution report
+
+For each completed issue, prepare a concise report.
+
+Include:
+
+### Issue summary
+
+- Issue ID.
+- Affected version.
+- Affected feature.
+- User impact.
+
+### Root cause
+
+- Confirmed cause.
+- Supporting evidence.
+- Confidence classification.
+
+### Fix
+
+- Implemented changes.
+- Affected files.
+- Related requirements.
+- Compatibility impact.
+
+### Verification
+
+- Reproduction before the fix.
+- Regression tests.
+- Verification after the fix.
+- Actual test results.
+
+### Release information
+
+- Target version.
+- Remaining limitations.
+- Git status.
+- Required approvals.
+
+Clearly identify anything that remains unverified.
+
+## 45. Maintenance dashboard
+
+Prepare a lightweight maintenance status view using existing project tools.
+
+Track actual available metrics, such as:
+
+- Open issues.
+- Critical issues.
+- High-severity issues.
+- Issues awaiting information.
+- Issues under investigation.
+- Verified fixes.
+- Release blockers.
+- Regression test status.
+- Security findings.
+- Performance regressions.
+- AI quality regressions.
+- Upcoming release scope.
+
+Do not fabricate dashboard values.
+
+Do not build a separate dashboard application unless it provides clear value.
+
+## 46. Agent responsibilities
+
+Use the existing approved agent registry.
+
+Assign logical responsibilities for:
+
+- Maintenance orchestration.
+- Issue analysis.
+- Root cause investigation.
+- Fix engineering.
+- Regression testing.
+- Architecture review.
+- Security review.
+- Performance evaluation.
+- AI quality evaluation.
+- Release management.
+- Product prioritization.
+
+Reuse existing agents where possible.
+
+Do not require one new agent for every responsibility.
+
+Do not fabricate agent execution or review results.
+
+## 47. Required documentation
+
+Update existing authoritative documentation.
+
+Create new documents only when necessary.
+
+Ensure coverage of:
+
+docs/09-maintenance/
+
+- MAINTENANCE_WORKFLOW.md
+- ISSUE_MANAGEMENT.md
+- ISSUE_REPORT_TEMPLATE.md
+- ROOT_CAUSE_ANALYSIS.md
+- ISSUE_RESOLUTION_TEMPLATE.md
+- MAINTENANCE_AGENT_WORKFLOW.md
+- DIAGNOSTICS_GUIDE.md
+- PERFORMANCE_BASELINE.md
+- AI_MODEL_MAINTENANCE.md
+- SECURITY_MAINTENANCE.md
+- DEPENDENCY_UPDATE_POLICY.md
+- HOTFIX_PROCESS.md
+- UPDATE_AND_ROLLBACK.md
+- BACKWARD_COMPATIBILITY.md
+- USER_FEEDBACK_PROCESS.md
+- PRODUCT_BACKLOG.md
+- TECHNICAL_DEBT.md
+- MAINTENANCE_KNOWLEDGE_BASE.md
+
+Update relevant existing files:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- MAINTENANCE_PLAN.md.
+- RELEASE_PROCESS.md.
+- TEST_PLAN.md.
+- TRACEABILITY_MATRIX.md.
+- KNOWN_ISSUES.md.
+- DECISION_LOG.md.
+- CHANGELOG.md.
+- docs/INDEX.md.
+
+Adapt the structure to the actual repository.
+
+Avoid creating multiple competing sources of truth.
+
+## 48. Execution stages
+
+Execute Phase 11 incrementally.
+
+### Stage 11.1 — Production baseline
+
+- Verify Phase 10 completion.
+- Verify release artifacts.
+- Establish the production baseline.
+- Identify maintenance gaps.
+
+### Stage 11.2 — Issue management
+
+- Review existing issue tracking.
+- Define issue lifecycle.
+- Create issue templates.
+- Establish severity and priority rules.
+
+### Stage 11.3 — Maintenance Agent Harness
+
+- Review existing agents.
+- Extend maintenance responsibilities.
+- Define investigation and fix workflows.
+- Validate permissions and quality gates.
+
+### Stage 11.4 — Diagnostics
+
+- Review local logs.
+- Review error handling.
+- Identify diagnostic gaps.
+- Implement approved diagnostic improvements.
+
+### Stage 11.5 — Security and dependencies
+
+- Review security maintenance.
+- Review dependency inventory.
+- Establish update policies.
+- Identify confirmed vulnerabilities.
+
+### Stage 11.6 — Performance and AI quality
+
+- Establish measured baselines.
+- Review evaluation datasets.
+- Identify confirmed regressions.
+- Prepare prioritized improvements.
+
+### Stage 11.7 — Updates and hotfixes
+
+- Define hotfix workflow.
+- Review application updates.
+- Verify backup and rollback procedures.
+- Verify backward compatibility requirements.
+
+### Stage 11.8 — Feedback and roadmap
+
+- Establish feedback management.
+- Review actual user feedback.
+- Prioritize product backlog.
+- Review technical debt.
+
+### Stage 11.9 — Next release preparation
+
+- Identify approved release scope.
+- Verify maintenance readiness.
+- Prepare next release recommendations.
+- Present results for approval.
+
+Do not automatically implement unrelated future features.
+
+## 49. Validate the maintenance workflow
+
+Perform a controlled maintenance workflow exercise.
+
+Use either:
+
+- An actual known defect.
+- An approved historical defect.
+- A clearly labeled synthetic defect in an isolated test fixture.
+
+Demonstrate:
+
+- Issue intake.
+- Evidence collection.
+- Classification.
+- Reproduction.
+- Root cause analysis.
+- Fix planning.
+- Focused implementation where approved.
+- Regression testing.
+- Verification.
+- Issue resolution reporting.
+- Release preparation.
+
+Do not introduce deliberate defects into the released application.
+
+Do not classify synthetic exercise results as actual customer issue resolutions.
+
+## 50. Required final report
+
+Create:
+
+docs/MAINTENANCE_READINESS_REPORT.md
+
+Include:
+
+1. Executive summary.
+2. Verified production baseline.
+3. Current application version.
+4. Release verification status.
+5. Existing maintenance capabilities.
+6. Identified maintenance gaps.
+7. Issue management workflow.
+8. Issue severity and priority policy.
+9. Maintenance Agent Harness configuration.
+10. Agent responsibility mapping.
+11. Root cause investigation workflow.
+12. Defect resolution workflow.
+13. Regression testing workflow.
+14. Diagnostic capabilities.
+15. Logging improvements.
+16. Security maintenance procedures.
+17. Dependency maintenance procedures.
+18. AI model maintenance procedures.
+19. Multilingual evaluation procedures.
+20. Performance baseline.
+21. Hotfix process.
+22. Update and rollback procedures.
+23. Backward compatibility requirements.
+24. User feedback process.
+25. Product backlog.
+26. Technical debt register.
+27. Maintenance workflow exercise results.
+28. Actual verification evidence.
+29. Files created or modified.
+30. Remaining risks.
+31. Unverified assumptions.
+32. Required approvals.
+33. Recommended next release scope.
+34. Recommended Phase 12 preparation.
+
+Provide one final classification:
+
+- MAINTENANCE SYSTEM READY.
+- MAINTENANCE SYSTEM READY WITH CONDITIONS.
+- MAINTENANCE SYSTEM INCOMPLETE.
+- MAINTENANCE SYSTEM BLOCKED.
+
+Use actual evidence to determine the classification.
+
+## 51. Acceptance criteria
+
+The initial Phase 11 setup is complete when:
+
+- The production baseline is verified.
+- Issue management procedures are established.
+- Issue report templates are available.
+- Severity and priority rules are documented.
+- Existing agents support maintenance responsibilities.
+- Root cause analysis procedures are established.
+- Regression testing procedures are established.
+- Local diagnostic capabilities are reviewed.
+- Privacy requirements are preserved.
+- Security maintenance procedures are established.
+- Dependency update procedures are established.
+- AI model maintenance procedures are established.
+- Performance baselines are measured or limitations documented.
+- Hotfix procedures are established.
+- Backup and rollback procedures are reviewed and verified where practical.
+- Backward compatibility requirements are documented.
+- User feedback procedures are established.
+- Product backlog is prioritized.
+- Maintenance workflow exercise is verified.
+- Required documentation is updated.
+- Maintenance readiness report is completed.
+- Remaining critical blockers are resolved or reported.
+
+Maintenance itself remains an ongoing product lifecycle activity.
+
+## 52. Restrictions
+
+- Do not introduce unnecessary infrastructure.
+- Do not recreate the existing Agent Harness.
+- Do not create duplicate agents.
+- Do not invent customer issues.
+- Do not invent user feedback.
+- Do not fabricate root causes.
+- Do not fabricate test results.
+- Do not fabricate performance measurements.
+- Do not fabricate security findings.
+- Do not modify real user projects without authorization.
+- Do not expose private project information.
+- Do not introduce mandatory telemetry.
+- Do not silently activate cloud services.
+- Do not automatically update AI models.
+- Do not weaken security controls.
+- Do not introduce unrelated features.
+- Do not automatically push or merge changes.
+- Do not automatically publish releases.
+- Do not begin Phase 12 without approval.
+
+## 53. Final instruction
+
+Begin by inspecting the actual repository, production release artifacts, RELEASE_READINESS_REPORT.md, approved architecture, existing maintenance documentation, current Agent Harness, known issues, and Git status.
+
+First complete Stage 11.1 — Production Baseline and Health Audit.
+
+Prepare:
+
+- Verified production status.
+- Existing maintenance capabilities.
+- Identified maintenance gaps.
+- Proposed maintenance workflow.
+- Required agent changes.
+- Required diagnostic improvements.
+- Security and dependency risks.
+- Required approvals.
+
+Present the findings for my review.
+
+After approval, implement the initial maintenance system incrementally.
+
+Reuse existing project infrastructure and agents.
+
+Validate the maintenance workflow using actual evidence or clearly labeled isolated test fixtures.
+
+Prepare MAINTENANCE_READINESS_REPORT.md.
+
+Stop and wait for my approval.
+
+The next proposed development phase is Phase 12 — Advanced Animation Capabilities, subject to actual user feedback and approved product priorities.

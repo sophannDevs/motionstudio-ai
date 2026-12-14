@@ -21,7 +21,7 @@ The task inventory (DEV-xxx) from the end of Phase 5 to the MVP: preparation for
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-001 | Approve the dependency list for each experiment | 7 (prep) | B-01 | — | The rows each experiment needs in DEPENDENCIES §2 and §3 show Approved, a date and a pinned version | Owner | Not started |
-| DEV-002 | Create or license the fixture pack | 7 (prep) | MR-10, TR-22 | — | The pack in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §4 exists under a licence that allows committing it: 1 background, 2 cut-out characters with at least 5 part PNGs plus mouth and expression parts, 2 English WAV lines, 1 unsupported file, 1 Khmer and 1 Korean line | M | Not started |
+| DEV-002 | Create or license the fixture pack | 7 (prep) | MR-10, TR-22 | — | The pack in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §4 exists under a licence that allows committing it: 1 background, 2 cut-out characters with at least 5 part PNGs plus mouth and expression parts, 2 English WAV lines, 1 unsupported file, 1 Khmer and 1 Korean line | M | In progress (M8) |
 | DEV-003 | Confirm the test machines | 7 (prep) | B-05, B-06 | — | A minimum-tier Windows machine and a recommended-tier machine are named, with their specifications recorded | Owner | Not started |
 | DEV-004 | Approve model and runtime downloads | 7 (prep) | B-02 | DEV-001 | The rows each experiment needs in DEPENDENCIES §4 show Approved | Owner | Not started |
 | DEV-005 | Agree the open numbers before the runs | 7 (prep) | POC_PLAN §7 | — | Every number in POC_PLAN §7 is filled in, dated and approved | Owner | Not started |
@@ -84,9 +84,9 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started |
 | DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02 |
 | DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | Not started |
-| DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Not started |
+| DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | In progress (M8) |
 | DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Not started |
-| DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | Not started |
+| DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | In progress (M8) |
 | DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | Done (M2 part, approved 2026-12-13) |
 | DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Not started |
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
@@ -101,6 +101,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-071 | Import audio (the rest of DEV-070) | MS-03 | ASSET-02 | DEV-070 | ASSET-02 criteria pass | M | Done (M4, approved 2026-12-13) |
 | DEV-080 | Build MS-04: animate | MS-04 | ANIM-01 to ANIM-05, CAM-01, CAM-02, SYS-06 | DEV-051, DEV-006 | ROADMAP §3 criteria hold | L | Done (M2 part, approved 2026-12-13) |
 | DEV-081 | MS-04 in M3: keyframes and camera | MS-04 | ANIM-03, CAM-01, CAM-02 | DEV-046 | Their criteria pass | L | Done (M3 part, approved 2026-12-13) |
+| DEV-082 | MS-04 in M8: motion presets and text layers | MS-04 | ANIM-04, ANIM-05, SYS-06 (AC1, AC2) | DEV-081 | Their criteria pass | L | In progress (M8) |
 | DEV-090 | Build MS-05: timeline and audio | MS-05 | TIME-01, TIME-02, TIME-04, TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07 | DEV-061, DEV-070, DEV-080 | ROADMAP §3 criteria hold | L | Done (M3 part, approved 2026-12-13) |
 | DEV-091 | Audio playback, audio clips and Preview (M4 part of MS-05) | MS-05 | AUDIO-01, AUDIO-02, TIME-01 (AC3), TIME-06 | DEV-047, DEV-071 | Their criteria pass | L | Done (M4 part, approved 2026-12-13) |
 | DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Done (M6, approved 2026-12-14; CHAR-03 AC2 for expressions and CHAR-04 AC1 e2e moved to a later milestone) |
@@ -109,6 +110,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
 | DEV-150 | Build MS-11: installers and updates (Windows and macOS) | MS-11 | SYS-11; PQ-05; DEC-032 | DEV-100, DEV-110, DEV-033, DEV-034 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | Not started |
+| DEV-160 | MVP integration: the MVP_SCOPE §4 scenario (M8) | M8 | MVP_SCOPE §4; TIME-01, TIME-02, AUDIO-01, CHAR-03, CAM-02 | DEV-002, DEV-057, DEV-059, DEV-082 | The ten steps pass on each MVP platform available, with the documented fallbacks; values from TE-xx recorded | L | In progress (M8) |
 
 MS-12 (Could) and MS-13 (Deferred) get tasks only when the owner schedules them.
 
@@ -172,3 +174,5 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-13 | M6 approved by the owner: DEV-032 and DEV-100 in progress; DEV-080's open parts waived for DEV-100 |
 | 2026-12-13 | M6 ready for approval: DEV-032 and DEV-100 (M6 report) |
 | 2026-12-14 | M6 approved by the owner: DEV-032 and DEV-100 Done; CHAR-03 AC2 (expressions) and CHAR-04 AC1 (e2e) move to a later milestone |
+| 2026-12-14 | M8 planned: DEV-002, DEV-057 and DEV-059 (subset) awaiting approval; DEV-082 and DEV-160 proposed |
+| 2026-12-14 | M8 approved by the owner: DEV-082 and DEV-160 added; DEV-002, DEV-057, DEV-059 (subset), DEV-082 and DEV-160 in progress; DEV-055 waived for DEV-057 and DEV-059 |

@@ -27,7 +27,7 @@ The owner accepted each recommendation below as written.
 | DD-12 | One custom canvas size limit applies everywhere: **Export's 16–7680 × 16–4320 px** | Home's New project dialog (was 16–8192) | DQ-15 |
 | DD-13 | The undo depth defaults to **100**; the Settings range stays 50–500 | Settings default (was 200) | DQ-04 |
 
-Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-21 (motion presets), DQ-22 (whether exports take a GPU slot; the queue part is DD-19), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
+Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-22 (whether exports take a GPU slot; the queue part is DD-19), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
 
 ## Decisions of 2026-12-13 (M1 review, M2, M3 and M4 plans)
 
@@ -43,6 +43,15 @@ The owner accepted the recommendations in the M1 report §10 ("Approve M1 and al
 | DD-19 | **"Export now" while another export runs queues behind it**; one export runs at a time. Presets whose aspect differs from the project are shown disabled with the reason "Needs reframing, available in a later version" | INTERACTION_SPEC §14; EXPORT_ENGINE §1 | DQ-22 (queue part) |
 | DD-20 | Character Studio ships **reduced in M6**: the cast list with "+ New", the title with type and readiness badges, and the tabs Overview, Body parts, Rigging (pivots, parents, rotation limits) and Expressions (expression, mouth and pose sets). Types show as Static and Cut-out (PQ-11). Left out until their features arrive: Appearance · Cutout, Voice, Lip Sync, Animations, Auto-rig, Detect pose, Segmentation, bones and IK, Test animation, the global library, the workflow bar | `04-characters.png`, `characters-rigging.png` and `characters-expressions.png` differ; the screenshots stay the target | M6 plan |
 
+## Decisions of 2026-12-14 (M8 plan)
+
+The owner approved the M8 plan as recommended ("approve as recommended", [M8_PLAN.md](../../docs/05-development/tasks/M8_PLAN.md)).
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-21 | **Applying a motion preset bakes editable keys** over the chosen range, as one undo step named after the preset. Presets are not live, linked modifiers | The Motion tab and the editor's preset action | DQ-21 |
+| DD-22 | Screens ship **reduced in M8**: Settings shows only the Shortcuts section, with the other sections listed as planned; the Library's Motion tab shows only the MVP presets, the three that apply to all layers (Slide in, Fade out, Bounce); text is added from the editor and edited in the inspector, and the Text & subtitles tab of Audio & Text (Could) is not built | SCR-13, the Motion tab of SCR-03, SCR-08 | PQ-08 |
+
 ---
 
 ## Change history
@@ -56,3 +65,4 @@ The owner accepted the recommendations in the M1 report §10 ("Approve M1 and al
 | 2026-12-13 | DD-18 (reduced Preview and Export in M4) and DD-19 (DQ-22 queue part; presets of another aspect) added (owner, M4 plan approval) |
 | 2026-12-13 | DD-18: the M4 deviations added (owner, M4 approval) |
 | 2026-12-13 | DD-20 (reduced Character Studio in M6) added (owner, M6 plan approval) |
+| 2026-12-14 | DD-21 (DQ-21: presets bake keys) and DD-22 (reduced screens in M8; the PQ-08 presets) added; DQ-21 removed from the open list (owner, M8 plan approval) |

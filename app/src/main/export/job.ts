@@ -10,7 +10,7 @@ import { wavBytes } from '../../shared/audio';
 import { EV, TIMEBASE, type ExportJob } from '../../shared/schema';
 import { killTree, redactPaths, runTool, type RunResult, type ToolProcess } from '../supervisor/tools';
 import { TaskFailure, type TaskJob } from '../tasks/service';
-import { ffmpegArgs } from './ffmpegArgs';
+import { ffmpegArgs, type VideoEncoder } from './ffmpegArgs';
 
 export interface ExportPlan {
   job: ExportJob;
@@ -25,6 +25,8 @@ export interface ExportPlan {
 
 export interface ExportJobDeps {
   ffmpeg: string;
+  /** The platform's H.264 encoder, checked at startup (DEC-044). */
+  videoEncoder: VideoEncoder;
   stagingRoot: string;
   /** Opens the export window for a job; `url` carries the job ID. */
   openWindow: (jobId: string, onGone: (reason: string) => void) => BrowserWindow;
@@ -119,7 +121,7 @@ export function exportJob(deps: ExportJobDeps, plan: ExportPlan): TaskJob {
             // Cancelled or failed while writing: do not start the encoder (security review F5).
             if (failure || run.signal.aborted) return;
             run.progress(0.01, 'Rendering');
-            const encoder = (proc.encoder = runTool(deps.ffmpeg, ffmpegArgs({ srcWidth: srcW, srcHeight: srcH, width: plan.width, height: plan.height, fps: job.fps, frames: job.frames, sampleRate: job.sampleRate, videoKbps: plan.videoKbps, audioKbps: plan.audioKbps, audioPath: mixPath, outputPath: temp }), {
+            const encoder = (proc.encoder = runTool(deps.ffmpeg, ffmpegArgs({ encoder: deps.videoEncoder, srcWidth: srcW, srcHeight: srcH, width: plan.width, height: plan.height, fps: job.fps, frames: job.frames, sampleRate: job.sampleRate, videoKbps: plan.videoKbps, audioKbps: plan.audioKbps, audioPath: mixPath, outputPath: temp }), {
               cwd: staging,
               // Generous: two seconds a frame, at least two minutes [A].
               timeoutMs: Math.max(120_000, job.frames * 2000),

@@ -14,7 +14,7 @@ type Problem = z.infer<typeof PreflightProblemSchema>;
 
 export interface ExportServiceDeps {
   tasks: TaskService;
-  /** Whether FFmpeg with h264_videotoolbox and aac was found (checked once at startup). */
+  /** Whether FFmpeg with the platform's H.264 encoder and aac was found (checked once at startup). */
   encoder: () => boolean;
   context: (projectId: string, windowId: number, assetIds: Iterable<string>) => Promise<{ session: string; missing: Set<string> } | null>;
   jobDeps: () => ExportJobDeps | null;

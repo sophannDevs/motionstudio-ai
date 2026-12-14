@@ -12,7 +12,7 @@ import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
 import { coalesce, createTaskService, type TaskService } from './tasks/service';
 import { createExportService } from './export/service';
-import { hasExportEncoders } from './export/ffmpegArgs';
+import { hasExportEncoders, videoEncoderFor } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
 import { createRequestFilter } from './network';
@@ -141,16 +141,19 @@ async function start() {
   logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
   const ffprobe = tools.ffprobe;
   // The export encoders are checked once (EXPORT-05 "no encoder"); the result is logged without paths.
+  const videoEncoder = videoEncoderFor(process.platform);
   let encoderOk = false;
   if (tools.ffmpeg) {
-    const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
-    encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'));
+    if (videoEncoder) {
+      const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
+      encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'), videoEncoder);
+    }
     // The tool's version, from its first line only (DEC-044 item 5; API_SPEC §5).
     const v = await runTool(tools.ffmpeg, ['-version'], { timeoutMs: 15_000, maxStdout: 64 * 1024 });
     const version = /^ffmpeg version (\S{1,40})/.exec(v.stdout.toString('utf8'))?.[1] ?? 'unknown';
     logger.info('tools', 'ffmpeg version', { version });
   }
-  logger.info('tools', 'export encoders', { available: encoderOk });
+  logger.info('tools', 'export encoders', { available: encoderOk, video: videoEncoder ?? 'none' });
   const projects = new ProjectService({
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
@@ -209,9 +212,10 @@ async function start() {
     encoder: () => encoderOk,
     context: (projectId, windowId, ids) => projects.exportContext(projectId, windowId, ids),
     jobDeps: () =>
-      tools.ffmpeg && encoderOk
+      tools.ffmpeg && videoEncoder && encoderOk
         ? {
             ffmpeg: tools.ffmpeg,
+            videoEncoder,
             stagingRoot: join(app.getPath('userData'), 'staging'),
             log: logger,
             openWindow: (jobId, onGone) => {

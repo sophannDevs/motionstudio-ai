@@ -1,9 +1,22 @@
 // The one function that builds FFmpeg's arguments for an export (API_SPEC §4.1; EXPORT_ENGINE §4; DEC-044).
 // Everything comes from numbers and paths main chose; no user text reaches the command line. Inputs are raw RGBA
 // frames on standard input and the mix WAV in staging; inputs and output are limited to the file and pipe
-// protocols (DEC-035, SR-43). Video uses only h264_videotoolbox and audio only aac (no x264, DEC-044).
+// protocols (DEC-035, SR-43). Video uses one H.264 encoder per platform and audio only aac (no x264, DEC-044).
+
+/**
+ * The H.264 encoder an export uses (DEC-044 item 3 and its 2026-12-14 note): VideoToolbox on macOS, and on
+ * Windows Media Foundation's `h264_mf`, the fallback DEC-029 proposes. The hardware encoders (Quick Sync,
+ * NVENC, AMF) wait for B-05 and B-06. Other platforms have none.
+ */
+export type VideoEncoder = 'h264_videotoolbox' | 'h264_mf';
+export function videoEncoderFor(platform: string): VideoEncoder | undefined {
+  if (platform === 'darwin') return 'h264_videotoolbox';
+  if (platform === 'win32') return 'h264_mf';
+  return undefined;
+}
 
 export interface EncodeSpec {
+  encoder: VideoEncoder;
   /** Rendered frame size (the project's canvas). */
   srcWidth: number;
   srcHeight: number;
@@ -62,7 +75,7 @@ export function ffmpegArgs(s: EncodeSpec): string[] {
     '-vf',
     vf,
     '-c:v',
-    'h264_videotoolbox',
+    s.encoder,
     '-b:v',
     `${int(s.videoKbps, 'video bitrate')}k`,
     '-color_primaries',
@@ -95,7 +108,7 @@ export function ffmpegArgs(s: EncodeSpec): string[] {
 }
 
 /** Whether `ffmpeg -hide_banner -encoders` lists both encoders the export uses. */
-export function hasExportEncoders(encodersOutput: string): boolean {
+export function hasExportEncoders(encodersOutput: string, video: VideoEncoder): boolean {
   const names = new Set(encodersOutput.split('\n').map((l) => l.trim().split(/\s+/)[1]));
-  return names.has('h264_videotoolbox') && names.has('aac');
+  return names.has(video) && names.has('aac');
 }

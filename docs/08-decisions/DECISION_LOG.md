@@ -1551,6 +1551,15 @@ The status stays PROPOSED.
 
 The status stays PROPOSED.
 
+**Note (2026-12-14, M8, Windows encoder).** The owner chose Windows Media Foundation (`h264_mf`) for MP4 export on Windows, the fallback DEC-029 proposes. This replaces the last bullet of the note above.
+- Item 3 now reads: video uses `h264_videotoolbox` on macOS and `h264_mf` on Windows; audio uses only `aac`. libx264 and other GPL components are still never selected (`app/src/main/export/ffmpegArgs.ts:12`, `:78`).
+- The startup check looks for the platform's encoder (`:111`). Other platforms have none, so their pre-export check blocks.
+- The hardware encoders (Quick Sync, NVENC, AMF) wait for B-05 and B-06.
+- A unit test encodes with the development FFmpeg's encoder and checks the MP4 with ffprobe and a decoded frame (`app/test/unit/exportEncode.test.ts:126`). It ran and passed with `h264_mf` on Windows 11 on 2026-12-14.
+- Whether `h264_mf` encodes every preset on both hardware tiers is still NOT VERIFIED (TE-07, TE-12).
+
+The status stays PROPOSED.
+
 ## DEC-045 · Re-parenting a part keeps its rest pose
 
 **Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** CHAR-02, DEC-034; CHARACTER_ENGINE §3; DEV-100; [M6 report](../M6_CHARACTERS_REPORT.md) §4, §10.
@@ -1603,3 +1612,4 @@ The status stays PROPOSED.
 | 2026-12-13 | M6 as built: note on DEC-034 (item 2 evidence; part edits always key); DEC-045 added (PROPOSED) |
 | 2026-12-14 | M6 approved by the owner: notes on DEC-034 and DEC-045; statuses unchanged |
 | 2026-12-14 | M8: note on DEC-044 (the Windows development folder); status unchanged |
+| 2026-12-14 | M8: note on DEC-044 (`h264_mf` on Windows); status unchanged |

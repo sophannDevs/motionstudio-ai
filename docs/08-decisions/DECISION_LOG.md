@@ -60,7 +60,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
 | [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 | [DEC-044](#dec-044--development-ffmpeg-from-a-fixed-path-list-videotoolbox-only) | Development FFmpeg from a fixed path list, VideoToolbox only | PROPOSED | Approved for development (owner, 2026-12-13, M4 plan) | DEV-033 (LGPL build) |
-| [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Not yet reviewed (M6 report §10) | Owner review |
+| [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Owner chose "as built" for the MVP (2026-12-14, M6 report §10) | Rigging feedback |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1315,6 +1315,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Note (2026-12-13, as built).** Validation item 2 is met within the approved tolerance: `app/e2e/characters.e2e.test.ts` exports two five-part characters with part and swap keys and finds the expected part at every sampled point, in the decoded frames and in Preview ([results](../../experiments/character-parts/RESULTS.md)). Part keys are offsets added to the rest pose (`app/src/shared/evaluator/rig.ts`). In the editor, a part edit in a scene always makes a key at the playhead; the rest pose is edited only in Character Studio [A] ([M6 report](../M6_CHARACTERS_REPORT.md) §4). Item 3, the owner's approval, is open. The status stays PROPOSED.
 
+**Note (2026-12-14).** The owner approved M6 and its decisions ("Yes, approve M6 and all seven as recommended", [M6 report](../M6_CHARACTERS_REPORT.md) §10), including that a part edit in a scene always makes a key. DEV-032 is COMPLETED. The status stays PROPOSED, as decisions stay PROPOSED until tier validation (owner decision, 2026-12-12; TASKS DEV-030).
+
 ## DEC-035 · Export path hardening from the proof of concept
 
 **Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-021, DEC-029, PF-04, PF-05, PF-06, PF-07, PF-14, PF-16, SR-43 to SR-45; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md)
@@ -1559,6 +1561,8 @@ The status stays PROPOSED.
 
 **Validation required before acceptance.** The owner's review, and feedback from rigging real characters.
 
+**Note (2026-12-14).** The owner chose to keep the rest pose as built for the MVP ([M6 report](../M6_CHARACTERS_REPORT.md) §10 item 2; "Yes, approve M6 and all seven as recommended"). Feedback from rigging real characters is still needed, so the status stays PROPOSED.
+
 ---
 
 ## Change history
@@ -1589,3 +1593,4 @@ The status stays PROPOSED.
 | 2026-12-13 | M4 as built: notes on DEC-043 (audio clock) and DEC-044; statuses unchanged |
 | 2026-12-13 | M6 plan: note on DEC-034 (build on it; DEV-032 validates item 2); status unchanged |
 | 2026-12-13 | M6 as built: note on DEC-034 (item 2 evidence; part edits always key); DEC-045 added (PROPOSED) |
+| 2026-12-14 | M6 approved by the owner: notes on DEC-034 and DEC-045; statuses unchanged |

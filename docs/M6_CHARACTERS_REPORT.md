@@ -100,6 +100,32 @@ Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on t
 - **Export e2e:** the DEV-032 e2e uses the development FFmpeg (DEC-044). Without it, those tests are skipped, not passed.
 - **Against the design:** Overview, Rigging and Expressions were compared with `design/screenshots/1440x900/04-characters.png`, `characters-rigging.png` and `characters-expressions.png`, using screenshots of the built app taken after the review fixes. They match apart from what DD-20 leaves out.
 
+### 6.1 Windows check (2026-12-14)
+
+An extra development run on Windows 11 Pro, after this report was written. It does not close B-05: the machine is not the named minimum-tier machine. Code at `77ad128`, run from `app/` with the commands in DEVELOPMENT_ENVIRONMENT §10 (Node 24.22.1, pnpm 12.23.0, Electron 45.7.0, Playwright 1.66.0). The counts are the test runner's summary lines.
+
+| Check | Result |
+|---|---|
+| Type check, import rules, build | Pass (`import-rule: 123 files checked, 0 problems`) |
+| Unit and component tests | `Test Files  3 failed \| 27 passed (30)`, `Tests  2 failed \| 424 passed \| 22 skipped (448)` |
+| End-to-end tests | `Tests  13 failed \| 40 passed \| 15 skipped (68)` |
+| End-to-end tests on `main` at `c940fb6`, same machine | `Tests  13 failed \| 36 passed \| 12 skipped (61)` |
+
+- **No M6 regression found.** The same 13 e2e tests fail on `main` and on this branch, with the same errors (only the wording of the relaunch error varies between runs):
+  - `editor`, 7: imported images do not appear on the canvas, and the later tests depend on them;
+  - `projects`, 4, and `crash`, 1: the app cannot be relaunched after a forced kill or crash;
+  - `timeline`, 1: a trimmed clip end does not snap to the expected frame.
+
+  Their cause is NOT VERIFIED.
+- **M6's own e2e:** `characterStudio` passed 4 of 4. Its file is reported failed only because deleting the temporary user-data folder failed with `EPERM`, as it did for `projects` and `crash`.
+- **DEV-032's export comparison did not run.** The `characters`, `export` and `audio` e2e files look for FFmpeg only at macOS paths (`app/e2e/characters.e2e.test.ts:17`, `app/e2e/export.e2e.test.ts:15`, `app/e2e/audio.e2e.test.ts:11`), so they are skipped on Windows. DEV-032 rests on the macOS run above.
+- **The unit failures are in files M6 did not change:**
+  - creating symlinks needs administrator rights or Developer Mode (`app/test/unit/protocol.test.ts:16`);
+  - `chmod` does not remove execute permission on Windows (`app/test/unit/audioImport.test.ts:104`);
+  - log rotation exceeds the 5 s test limit (`app/test/unit/log.test.ts:42`; 5.2 to 5.5 s in three runs).
+- **The test windows were hidden** by a test-only hook outside the repository: transparent, click-through, out of the taskbar, never focused, with background throttling off. A first run with the windows moved off screen gave the same failures. Focus and throttling are not ruled out as a cause; a run with visible windows would settle it.
+- **Install scripts:** `pixi.js` and `skills` asked to run install scripts and stayed blocked, because `app/pnpm-workspace.yaml` allows only `electron` and `esbuild`. `pnpm audit` was not run.
+
 ## 7. Review findings and what was done
 
 | Reviewer | Finding | Done |
@@ -121,7 +147,7 @@ Run on macOS on 2026-12-13 from `app/` with the node commands in CLAUDE.md, on t
 - **CHAR-04 AC1 is PARTIAL:** tested at unit level only; no e2e.
 - **The pivot warning** ("Every pivot is still at 0, 0") rarely fires, because new pivots start at the image centre.
 - **The `editor` and `characters` feature folders import each other.** There is no module cycle, but the boundary is loose.
-- **Not run:** Windows (B-05) and the minimum tier (B-06).
+- **Not run:** Windows on the named machine (B-05) and the minimum tier (B-06). A Windows development run is in §6.1.
 
 ## 9. Remaining risks
 
@@ -148,3 +174,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 |---|---|
 | 2026-12-13 | Created at the end of M6 |
 | 2026-12-13 | M6-S1 completed in `2bb3015`; CHAR-04 AC1 marked PARTIAL; checks re-run |
+| 2026-12-14 | §6.1 Windows check added; §8 points to it |

@@ -40,7 +40,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [M2_SCENE_EDITOR_REPORT.md](M2_SCENE_EDITOR_REPORT.md) | **Phase 9, M2.** Scene editor: the evaluator and PixiJS stage, layers, canvas and inspector, one undo step per gesture; test evidence, reviews and the owner decisions needed | 9 · M2 | Approved by the owner |
 | [M3_TIMELINE_ANIMATION_REPORT.md](M3_TIMELINE_ANIMATION_REPORT.md) | **Phase 9, M3.** Timeline and animation: keys and eases, the camera, the timeline, the in/out range and playback; test evidence, reviews and the owner decisions needed | 9 · M3 | Approved by the owner |
 | [M4_AUDIO_EXPORT_REPORT.md](M4_AUDIO_EXPORT_REPORT.md) | **Phase 9, M4.** Audio import and playback, audio clips, the task service, MP4 export and the Preview screen; test evidence, reviews and the owner decisions needed | 9 · M4 | Approved by the owner |
-| [M6_CHARACTERS_REPORT.md](M6_CHARACTERS_REPORT.md) | **Phase 9, M6.** Cut-out rig evaluation (DEV-032), the reduced Character Studio and character layers in the editor; test evidence, reviews and the owner decisions needed | 9 · M6 | Ready for approval |
+| [M6_CHARACTERS_REPORT.md](M6_CHARACTERS_REPORT.md) | **Phase 9, M6.** Cut-out rig evaluation (DEV-032), the reduced Character Studio and character layers in the editor; test evidence, reviews and the owner decisions needed | 9 · M6 | Approved by the owner |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -219,3 +219,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-13 | M4 report status: approved by the owner |
 | 2026-12-13 | M3 report status: approved by the owner |
 | 2026-12-13 | M6 (Phase 9): M6_CHARACTERS_REPORT added |
+| 2026-12-14 | M6 report status: approved by the owner |

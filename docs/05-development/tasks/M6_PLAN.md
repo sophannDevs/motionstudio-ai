@@ -144,3 +144,4 @@ None. The e2e comparison decodes the preview screenshot and the exported frame w
 |---|---|
 | 2026-12-13 | Created (M6, task plan) |
 | 2026-12-13 | Approved by the owner as recommended (option A) |
+| 2026-12-14 | M6 approved by the owner (M6 report §10) |

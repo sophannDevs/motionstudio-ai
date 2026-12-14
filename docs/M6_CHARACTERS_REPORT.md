@@ -1,6 +1,6 @@
 # M6 characters report (Phase 9)
 
-- **Status:** READY FOR APPROVAL · **Date:** 2026-12-13 · **Branch:** `feat/req-07-characters` (from `main` at `c940fb6`)
+- **Status:** APPROVED by the owner, 2026-12-14 (§10) · **Date:** 2026-12-13 · **Branch:** `feat/req-07-characters` (from `main` at `c940fb6`)
 - **Plan:** [M6_PLAN.md](05-development/tasks/M6_PLAN.md), approved by the owner on 2026-12-13 ("Approve M6 and all nine decisions as recommended").
 - **Tasks:** [DEV-032](05-development/tasks/DEV-032.md) (cut-out part animation check), [DEV-100](05-development/tasks/DEV-100.md) (MS-06: CHAR-01 to CHAR-04, CHAR-06, CHAR-07).
 - **Decisions:** builds on [DEC-034](08-decisions/DECISION_LOG.md) (PROPOSED; DEV-032 gives its validation item 2); DEC-045 (re-parenting keeps the rest pose, PROPOSED) added; design decision DD-20 (reduced Character Studio), approved with the plan.
@@ -164,6 +164,15 @@ An extra development run on Windows 11 Pro, after this report was written. It do
 6. **The pivot warning** that rarely fires. Recommended: keep it until pivots can start at 0, 0 (imports from other tools).
 7. **What closes on approval.** Recommended: DEV-032 closes and the "DEV-032 before MS-06" condition is met; DEV-100 closes for MS-06 (CHAR-05 and CHAR-08 stay in later milestones).
 
+**Owner response (2026-12-14).** "Yes, approve M6 and all seven as recommended." The owner had merged PR #10 just before; the approval was recorded afterwards. Recorded as:
+- DEV-032 COMPLETED; the open condition "DEV-032 before MS-06" is met;
+- DEV-100 COMPLETED for MS-06; CHAR-05 and CHAR-08 stay in later milestones;
+- re-parenting keeps the rest pose, as built (note on DEC-045, which stays PROPOSED);
+- part edits in a scene always make keys, as built (note on DEC-034);
+- CHAR-03 AC2 for expressions and CHAR-04 AC1 without e2e move to a later milestone, with an expression-swap export test as the first follow-up;
+- the [A] values in §4 are accepted;
+- the pivot warning stays.
+
 ## 11. Next milestone
 
 The next milestone starts only when the owner approves (ROADMAP §6).
@@ -175,3 +184,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | 2026-12-13 | Created at the end of M6 |
 | 2026-12-13 | M6-S1 completed in `2bb3015`; CHAR-04 AC1 marked PARTIAL; checks re-run |
 | 2026-12-14 | §6.1 Windows check added; §8 points to it |
+| 2026-12-14 | Owner approval recorded in §10 |

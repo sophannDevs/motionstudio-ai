@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import type { KeyRef } from '../../../shared/commands';
 
-export type RailTab = 'media' | 'backgrounds' | 'objects' | 'audio';
+export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio';
 export type CanvasMode = 'camera' | 'stage';
 
 /** Timeline zoom limits in screen pixels per second. 10, 600 and the initial 80 are assumptions [A]. */
@@ -18,6 +18,8 @@ interface EditorState {
   keys: KeyRef[];
   /** The audio track last chosen in the timeline, for S and "Add to timeline" (DEV-091). */
   audioTrack: string | null;
+  /** The selected part of the one selected character layer, or null for the whole character (CHAR-02). */
+  part: string | null;
   rail: RailTab;
   /** Shown on the canvas while a drag snaps: stage x or y values. */
   guides: { x: number[]; y: number[] };
@@ -38,6 +40,7 @@ interface EditorState {
   announce: (m: string) => void;
   reset: (projectId: string | null) => void;
   select: (ids: string[]) => void;
+  selectPart: (partId: string | null) => void;
   selectClips: (ids: string[]) => void;
   selectKeys: (keys: KeyRef[]) => void;
   selectAudioTrack: (id: string | null) => void;
@@ -57,6 +60,7 @@ const initial = {
   clips: [] as string[],
   keys: [] as KeyRef[],
   audioTrack: null as string | null,
+  part: null as string | null,
   guides: { x: [] as number[], y: [] as number[] },
   playhead: 0,
   playing: false,
@@ -76,7 +80,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
   announce: (message) => set({ message }),
   reset: (projectId) => set({ projectId, ...initial }),
   // Choosing layers clears the clip and key selection, so S and Delete act on what was chosen last.
-  select: (ids) => set({ selection: [...new Set(ids)], clips: [], keys: [], audioTrack: null }),
+  select: (ids) => set({ selection: [...new Set(ids)], clips: [], keys: [], audioTrack: null, part: null }),
+  selectPart: (part) => set({ part }),
   selectClips: (ids) => set({ clips: [...new Set(ids)] }),
   selectKeys: (keys) => set({ keys }),
   selectAudioTrack: (audioTrack) => set({ audioTrack }),

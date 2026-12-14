@@ -200,16 +200,17 @@ function count(assets: readonly Asset[]): string {
 }
 
 /** Imports images and, since M4, audio (ASSET-02). */
-export async function importImages(mode: 'copy' | 'link'): Promise<void> {
+/** Imports files the user picks; returns the assets added (Character Studio uses the new images). */
+export async function importImages(mode: 'copy' | 'link'): Promise<Asset[]> {
   const { projectId } = store();
-  if (!projectId) return;
+  if (!projectId) return [];
   const g = await call((a) => a.dialogs.openFiles({ purpose: 'import', filters: 'media' }));
-  if (!g.ok || g.value.length === 0) return;
+  if (!g.ok || g.value.length === 0) return [];
   const files = g.value;
   const r = await call((a) => a.assets.import({ projectId, files, mode }));
   if (!r.ok) {
     toast({ tone: 'error', title: 'Import failed', detail: r.error.message });
-    return;
+    return [];
   }
   const { assets, failures } = r.value;
   if (assets.length > 0) {
@@ -223,6 +224,7 @@ export async function importImages(mode: 'copy' | 'link'): Promise<void> {
       title: `Imported ${assets.length} of ${assets.length + failures.length}`,
       detail: failures.map((f) => `${f.name}: ${f.reason}`).join('\n'),
     });
+  return assets;
 }
 
 async function pickOne(purpose: 'relink' | 'import'): Promise<Grant | null> {

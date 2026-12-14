@@ -60,6 +60,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-042](#dec-042--m2-scene-editor-rules-and-interfaces-as-built) | M2 scene editor rules and interfaces as built | PROPOSED | Approved as built for M2 (owner, 2026-12-13) | M3 (keys, timeline) and M4 (export, TE-14) |
 | [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 | [DEC-044](#dec-044--development-ffmpeg-from-a-fixed-path-list-videotoolbox-only) | Development FFmpeg from a fixed path list, VideoToolbox only | PROPOSED | Approved for development (owner, 2026-12-13, M4 plan) | DEV-033 (LGPL build) |
+| [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Not yet reviewed (M6 report §10) | Owner review |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1310,6 +1311,10 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 2. DEV-032 shows part keys evaluated and rendered identically in preview and export.
 3. The owner approves.
 
+**Note (2026-12-13).** The owner approved building M6 on this decision ("Approve M6 and all nine decisions as recommended"). DEV-032 runs first in M6 and provides validation item 2. The status stays PROPOSED.
+
+**Note (2026-12-13, as built).** Validation item 2 is met within the approved tolerance: `app/e2e/characters.e2e.test.ts` exports two five-part characters with part and swap keys and finds the expected part at every sampled point, in the decoded frames and in Preview ([results](../../experiments/character-parts/RESULTS.md)). Part keys are offsets added to the rest pose (`app/src/shared/evaluator/rig.ts`). In the editor, a part edit in a scene always makes a key at the playhead; the rest pose is edited only in Character Studio [A] ([M6 report](../M6_CHARACTERS_REPORT.md) §4). Item 3, the owner's approval, is open. The status stays PROPOSED.
+
 ## DEC-035 · Export path hardening from the proof of concept
 
 **Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** DEC-021, DEC-029, PF-04, PF-05, PF-06, PF-07, PF-14, PF-16, SR-43 to SR-45; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md)
@@ -1536,6 +1541,24 @@ The status stays PROPOSED.
 
 **Note (2026-12-13, as built).** `findTools` in `app/src/main/supervisor/tools.ts` follows items 1 and 2. The encoders are checked once at startup, and the version's first line is logged. The arguments select only `h264_videotoolbox` and `aac`, and a unit test runs a real encode checked with ffprobe (`app/test/unit/exportEncode.test.ts`). The status stays PROPOSED.
 
+## DEC-045 · Re-parenting a part keeps its rest pose
+
+**Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** CHAR-02, DEC-034; CHARACTER_ENGINE §3; DEV-100; [M6 report](../M6_CHARACTERS_REPORT.md) §4, §10.
+
+**Context.** A part's rest pose (x, y, rotation, scale) is stored relative to its parent. When a part is moved to another parent, either the stored values stay, so the part can jump on screen, or they are recomputed so it stays where it is. CHARACTER_ENGINE §3 does not say which. The architecture review of M6 raised it.
+
+**Proposal.** `reparentPart` (`app/src/shared/commands/characters.ts`) keeps the stored rest pose and refuses cycles. The change is one undo step, so a jump can be undone at once.
+
+**Alternatives considered.**
+- *Compensate:* recompute the rest pose from the old and new parents' matrices at rest, so the part stays in place. Keys on the part are offsets and are not recomputed, so the part can still move in animated frames; it also adds rounding to the stored values.
+- *Ask each time:* an extra dialog for a frequent rigging step.
+
+**Consequences.**
+- Re-parenting can move a part on screen; the person then drags it or types its position.
+- Existing keys keep their meaning as offsets from the rest pose.
+
+**Validation required before acceptance.** The owner's review, and feedback from rigging real characters.
+
 ---
 
 ## Change history
@@ -1564,3 +1587,5 @@ The status stays PROPOSED.
 | 2026-12-13 | Owner approval note on DEC-043; status unchanged |
 | 2026-12-13 | M4: DEC-044 added (PROPOSED; approved for development by the owner) |
 | 2026-12-13 | M4 as built: notes on DEC-043 (audio clock) and DEC-044; statuses unchanged |
+| 2026-12-13 | M6 plan: note on DEC-034 (build on it; DEV-032 validates item 2); status unchanged |
+| 2026-12-13 | M6 as built: note on DEC-034 (item 2 evidence; part edits always key); DEC-045 added (PROPOSED) |

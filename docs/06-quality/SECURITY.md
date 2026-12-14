@@ -123,6 +123,13 @@ Evidence: [M3 report](../M3_TIMELINE_ANIMATION_REPORT.md).
 - **Errors** shown to the renderer have known paths and path-like text redacted. A path containing a space can leak in part (M4 report §9).
 Evidence: [M4 report](../M4_AUDIO_EXPORT_REPORT.md).
 
+**M6 note (2026-12-13).** Characters add no IPC channel, file access, network request or dependency; part images come only from Library assets. A crafted `project.json` could crash or freeze the app through a rig, so the open check (`app/src/shared/schema/`):
+- refuses IDs that name an `Object.prototype` member such as `toString`, as values and as keys (`isId`), and key paths that name anything but a rig's own parts and swap sets (`Object.hasOwn`);
+- refuses rigs over 64 parts or 64 swap sets without running the quadratic per-part checks, and swap sets over 64 images;
+- bounds every number to ±1e9, so rig matrices stay finite;
+- refuses cycles in the part tree; the evaluator also follows each parent chain at most once.
+Evidence: [M6 report](../M6_CHARACTERS_REPORT.md) §5 and §7.
+
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
 ## 4. IPC
@@ -316,3 +323,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-13 | M2: §3 note on PixiJS without `unsafe-eval`, origin-limited CORS on `ms-media:` and the text-size cap |
 | 2026-12-13 | M3: §3 note on the timeline's denial-of-service limits |
 | 2026-12-13 | M4: §3 note on child processes, the ms-media fetch, the output grant, the export window and the frame port |
+| 2026-12-13 | M6: §3 note on crafted rigs (prototype-named IDs, size limits, bounded numbers) |

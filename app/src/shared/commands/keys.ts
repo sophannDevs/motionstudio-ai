@@ -1,7 +1,7 @@
 // Keyframe commands (ANIM-03, CAM-01). Each returns an Immer recipe, recorded as one undo step. An edit to a
 // keyed property writes a key at the playhead; an unkeyed property keeps its base value (DEC-042, M3_PLAN).
 import type { Draft } from 'immer';
-import type { Layer, ProjectDocument } from '../schema';
+import { LAYER_PROPS, type Layer, type ProjectDocument } from '../schema';
 import { clampFor, isAnimated, propAt, type Ease, type LayerProp } from '../evaluator';
 
 export { CAMERA_MAX_ROLL, clampFor } from '../evaluator';
@@ -139,6 +139,8 @@ export const setKeyEase =
   (d) => {
     const ids = new Set(refs.map((r) => r.keyId));
     for (const r of refs) {
+      // Swap keys stay hold keys (PROJECT_SCHEMA §9).
+      if (r.prop.startsWith('swap.')) continue;
       const track = d.entities.layers[r.layerId]?.anim[r.prop];
       for (const k of track?.keys ?? []) if (ids.has(k.id)) k.ease = typeof ease === 'string' ? ease : { bezier: [...ease.bezier] };
     }
@@ -155,7 +157,9 @@ export const deleteKeys =
       const l = d.entities.layers[layerId];
       const track = l?.anim[prop];
       if (!l || !track) continue;
-      const firstGone = track.keys.find((k) => ids.has(k.id));
+      // Part and swap tracks have no base value: without keys a part is at rest and a set shows its default.
+      const layerProp = (LAYER_PROPS as readonly string[]).includes(prop);
+      const firstGone = layerProp ? track.keys.find((k) => ids.has(k.id)) : undefined;
       const value = firstGone ? propAt(l as Layer, prop, firstGone.t) : undefined;
       track.keys = track.keys.filter((k) => !ids.has(k.id));
       if (track.keys.length === 0) {

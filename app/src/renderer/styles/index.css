@@ -120,3 +120,13 @@ dialog::backdrop {
   background: var(--ms-bg-app);
   opacity: 0.7;
 }
+
+/* Transparency checkerboard behind character images (04-characters.png), from two surface tokens. */
+.checker {
+  background-color: var(--ms-bg-raised);
+  background-image:
+    linear-gradient(45deg, var(--ms-bg-panel) 25%, transparent 25%, transparent 75%, var(--ms-bg-panel) 75%),
+    linear-gradient(45deg, var(--ms-bg-panel) 25%, transparent 25%, transparent 75%, var(--ms-bg-panel) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}

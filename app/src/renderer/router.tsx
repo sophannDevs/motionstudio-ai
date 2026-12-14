@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router';
 import { AppShell } from './shell/AppShell';
 import { HomeScreen } from './features/home/HomeScreen';
 import { LibraryScreen } from './features/library/LibraryScreen';
+import { CharacterStudio } from './features/characters/CharacterStudio';
 import { EditorShell } from './shell/EditorShell';
 import { PreviewScreen } from './features/preview/PreviewScreen';
 import { NotAvailableScreen } from './features/unavailable/NotAvailableScreen';
@@ -22,6 +23,10 @@ export const routes: RouteObject[] = [
       { path: 'home', element: <HomeScreen /> },
       { path: 'projects', element: <HomeScreen listOnly /> },
       { path: 'library', element: <LibraryScreen /> },
+      // SCR-04 (DD-20): /characters opens the first character, /characters/:id its Overview.
+      { path: 'characters', element: <CharacterStudio /> },
+      { path: 'characters/:id', element: <CharacterStudio /> },
+      { path: 'characters/:id/:tab', element: <CharacterStudio /> },
       ...SCREENS.filter((s) => s.availability.kind !== 'built').map((s) => ({
         path: s.path.slice(1),
         element: <NotAvailableScreen screen={s} />,

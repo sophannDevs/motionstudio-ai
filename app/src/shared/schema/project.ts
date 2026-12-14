@@ -15,7 +15,12 @@ export const SAMPLE_RATES = [44100, 48000] as const;
 /** DD-12: one canvas limit everywhere, Export's 16–7680 × 16–4320 px. */
 export const CANVAS_LIMITS = { minW: 16, maxW: 7680, minH: 16, maxH: 4320 } as const;
 
-export const IdSchema = z.string().regex(ID_PATTERN, 'not a valid ID');
+/**
+ * A valid ID: matches ID_PATTERN and is not an `Object.prototype` member such as `toString`, which a plain-object
+ * lookup would otherwise resolve (M6 security review, M6-S1).
+ */
+export const isId = (s: string): boolean => ID_PATTERN.test(s) && !(s in Object.prototype);
+export const IdSchema = z.string().refine(isId, 'not a valid ID');
 const Ticks = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const Duration = Ticks.refine((t) => t > 0, 'duration must be greater than 0');
 const Colour = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'colour must be #RRGGBB');
@@ -23,7 +28,8 @@ const Language = z.enum(['en', 'km', 'ko']);
 export const ProjectNameSchema = z.string().min(1).max(120);
 const Name = z.string().min(1).max(120);
 const Iso = z.iso.datetime();
-const Num = z.number().finite();
+/** Bounded so matrix products stay finite (M6-S3). */
+const Num = z.number().min(-1e9).max(1e9);
 const Fps = z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(50), z.literal(60)]);
 const SampleRate = z.union([z.literal(44100), z.literal(48000)]);
 const Width = z.number().int().min(CANVAS_LIMITS.minW).max(CANVAS_LIMITS.maxW);
@@ -67,6 +73,8 @@ export const AssetSchema = z.strictObject({
 });
 export type Asset = z.infer<typeof AssetSchema>;
 
+/** At most this many images per swap set (M6-S2) [A]. */
+export const MAX_SWAP_VARIANTS = 64;
 const Vec = z.strictObject({ x: Num, y: Num });
 const PartSchema = z.strictObject({
   id: IdSchema,
@@ -94,7 +102,8 @@ const SwapSetSchema = z.strictObject({
         mouthShape: z.enum(['rest', 'AI', 'E', 'O', 'U', 'MBP', 'FV']).optional(),
       }),
     )
-    .min(1),
+    .min(1)
+    .max(MAX_SWAP_VARIANTS),
 });
 const CharacterSchema = z.strictObject({
   id: IdSchema,
@@ -117,6 +126,8 @@ const KeyframeSchema = z.strictObject({ id: IdSchema, t: Ticks, value: z.union([
 
 export const LAYER_PROPS = ['x', 'y', 'scaleX', 'scaleY', 'rotation', 'opacity', 'anchorX', 'anchorY', 'zoom'] as const;
 export const PART_PROPS = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const;
+/** At most this many parts per rig (M6 plan, owner 2026-12-13) [A]. */
+export const MAX_RIG_PARTS = 64;
 export const LAYER_KINDS = ['background', 'character', 'object', 'text', 'camera', 'group'] as const; // subtitle, effect: Could
 
 const LayerSchema = z.strictObject({

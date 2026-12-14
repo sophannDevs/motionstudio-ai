@@ -2,7 +2,7 @@
 // with clips (TIME-02), key diamonds (ANIM-03), the ruler with scene segments, the in/out range (TIME-04) and
 // the playhead. Clip and key drags are one undo step each; times snap to frames, and with snapping on also to
 // the playhead, scene edges and other clips.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
 import {
@@ -46,6 +46,42 @@ import {
 
 const HEADER_W = 200;
 const ROW_H = 28;
+
+interface SubRow {
+  id: string;
+  label: string;
+  match: (prop: string) => boolean;
+  keys: { t: number; refs: KeyRef[]; hold: boolean; text?: string }[];
+}
+
+/**
+ * A selected character layer's part and swap key tracks, one row per part and per swap set, labelled by name
+ * (CHAR-02, CHAR-03). Swap keys are hold keys: drawn as squares with the variant's name.
+ */
+function characterRows(doc: ProjectDocument, l: Layer): SubRow[] {
+  const rig = l.kind === 'character' && l.characterId !== undefined ? doc.entities.characters[l.characterId]?.rig : undefined;
+  if (!rig) return [];
+  const rows: SubRow[] = [];
+  const add = (id: string, label: string, match: (prop: string) => boolean, text?: (value: number | string) => string) => {
+    const byT = new Map<number, SubRow['keys'][number]>();
+    for (const [prop, track] of Object.entries(l.anim)) {
+      if (!match(prop)) continue;
+      for (const k of track.keys) {
+        const at = byT.get(k.t) ?? { t: k.t, refs: [], hold: !!text, ...(text ? { text: text(k.value) } : {}) };
+        at.refs.push({ layerId: l.id, prop, keyId: k.id });
+        byT.set(k.t, at);
+      }
+    }
+    if (byT.size > 0) rows.push({ id, label, match, keys: [...byT.values()].sort((a, b) => a.t - b.t) });
+  };
+  for (const id of [...rig.drawOrder].reverse()) {
+    const part = rig.parts[id];
+    if (part) add(`part.${id}`, part.name, (p) => p.startsWith(`part.${id}.`));
+  }
+  for (const set of Object.values(rig.swapSets))
+    add(`swap.${set.id}`, set.name, (p) => p === `swap.${set.id}`, (v) => set.variants.find((x) => x.id === v)?.name ?? '?');
+  return rows;
+}
 const SNAP_PX = 6;
 const EDGE_PX = 6;
 const PAD_PX = 40;
@@ -261,8 +297,8 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   };
 
   /** Selects the keys at a time on a layer (Shift adds or removes them); returns the selection to drag. */
-  function selectKeysAt(layerId: string, t: number, toggle: boolean): KeyRef[] | null {
-    const here = keyGroups.get(layerId)?.get(t) ?? [];
+  function selectKeysAt(layerId: string, t: number, toggle: boolean, match?: (prop: string) => boolean): KeyRef[] | null {
+    const here = (keyGroups.get(layerId)?.get(t) ?? []).filter((r) => !match || match(r.prop));
     if (here.length === 0) return null;
     let refs = editor().keys;
     const all = here.every((k) => keySet.has(k.keyId));
@@ -276,10 +312,10 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     return refs;
   }
 
-  function startKey(e: ReactPointerEvent<HTMLElement>, layerId: string, t: number) {
+  function startKey(e: ReactPointerEvent<HTMLElement>, layerId: string, t: number, match?: (prop: string) => boolean) {
     if (e.button !== 0) return;
     e.stopPropagation();
-    const refs = selectKeysAt(layerId, t, e.shiftKey);
+    const refs = selectKeysAt(layerId, t, e.shiftKey, match);
     if (!refs) return;
     seek(t);
     let first = Infinity;
@@ -293,16 +329,16 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   }
 
   /** Keyboard use of a key diamond: Enter or Space selects (Shift adds), Alt+arrows move by a frame (Shift: 1 s). */
-  const onKeyKey = (e: KeyboardEvent<HTMLElement>, layerId: string, t: number) => {
+  const onKeyKey = (e: KeyboardEvent<HTMLElement>, layerId: string, t: number, match?: (prop: string) => boolean) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       e.stopPropagation();
-      if (selectKeysAt(layerId, t, e.shiftKey)) seek(t);
+      if (selectKeysAt(layerId, t, e.shiftKey, match)) seek(t);
     } else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
       e.stopPropagation();
-      const here = keyGroups.get(layerId)?.get(t) ?? [];
-      if (!here.every((k) => keySet.has(k.keyId))) selectKeysAt(layerId, t, false);
+      const here = (keyGroups.get(layerId)?.get(t) ?? []).filter((r) => !match || match(r.prop));
+      if (!here.every((k) => keySet.has(k.keyId))) selectKeysAt(layerId, t, false, match);
       nudgeKeys((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? fps : 1));
     }
   };
@@ -539,8 +575,10 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
               const selected = selection.includes(l.id);
               const groups = keyGroups.get(l.id) ?? new Map<number, KeyRef[]>();
               const dropHere = trackDrop?.id === l.id;
+              const subRows = selected && selection.length === 1 ? characterRows(doc, l) : [];
               return (
-                <li key={l.id} className={cx('flex h-28 border-b border-line-subtle', selected && 'bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]')} data-track={l.id}>
+                <Fragment key={l.id}>
+                <li className={cx('flex h-28 border-b border-line-subtle', selected && 'bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]')} data-track={l.id}>
                   <div
                     className={cx('sticky left-0 z-10 flex shrink-0 items-center gap-4 border-r border-line-subtle bg-panel pr-4', selected && 'shadow-[inset_2px_0_0_var(--color-accent)]', dropHere && 'outline outline-1 outline-accent')}
                     style={{ width: HEADER_W, paddingLeft: 6 + row.depth * 12 }}
@@ -622,6 +660,37 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                     })}
                   </div>
                 </li>
+                {subRows.map((sub) => (
+                  <li key={sub.id} className="flex h-24 border-b border-line-subtle bg-[color-mix(in_srgb,var(--color-teal)_5%,transparent)]" data-subtrack={sub.id}>
+                    <div className="sticky left-0 z-10 flex shrink-0 items-center gap-4 border-r border-line-subtle bg-panel pr-4 text-[11px] text-fg-2" style={{ width: HEADER_W, paddingLeft: 30 + row.depth * 12 }}>
+                      <span className="truncate">{sub.label}</span>
+                    </div>
+                    <div className="relative" style={{ width }} onPointerDown={startScrub}>
+                      {sub.keys.map((k) => {
+                        const sel = k.refs.every((r) => keySet.has(r.keyId));
+                        return (
+                          <button
+                            key={k.t}
+                            type="button"
+                            data-key-time={k.t}
+                            aria-label={`${sub.label} keyframe of “${l.name}” at ${timecode(k.t, fps)}${k.text ? `: ${k.text}` : ''}`}
+                            aria-pressed={sel}
+                            className="absolute top-1 z-10 flex h-22 -translate-x-[11px] items-center gap-3"
+                            style={{ left: x(k.t) }}
+                            onPointerDown={(e) => startKey(e, l.id, k.t, sub.match)}
+                            onKeyDown={(e) => onKeyKey(e, l.id, k.t, sub.match)}
+                          >
+                            <span className="flex h-22 w-22 items-center justify-center">
+                              <span className={cx('block h-8 w-8 border', k.hold ? '' : 'rotate-45', sel ? 'border-fg bg-teal' : 'border-teal bg-[color-mix(in_srgb,var(--color-teal)_45%,var(--color-panel))]')} />
+                            </span>
+                            {k.text ? <span className="whitespace-nowrap text-[10px] text-fg-2">{k.text}</span> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </li>
+                ))}
+                </Fragment>
               );
             })}
           </ul>

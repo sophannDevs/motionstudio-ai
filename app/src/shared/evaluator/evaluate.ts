@@ -4,6 +4,7 @@
 import type { Layer, ProjectDocument } from '../schema';
 import { interpolate } from './ease';
 import { IDENTITY, multiply, rotate, scale, translate, type Matrix2x3 } from './matrix';
+import { partImage, rigBounds, rigMatrices } from './rig';
 
 export type TextContent = NonNullable<Layer['text']>;
 export type BlendMode = Layer['blendMode'];
@@ -21,8 +22,20 @@ export type DisplayContent =
   | { kind: 'text'; text: TextContent; box: { width: number; height: number } }
   | { kind: 'placeholder'; assetId: string | null; width: number; height: number; label: string };
 
+/** One part of a cut-out character: its matrix in the layer's content box, and what it shows (DEV-032). */
+export interface RigPart {
+  partId: string;
+  matrix: Matrix2x3;
+  content: DisplayContent;
+}
+
+/** What a layer shows: one image or text, or a cut-out character's parts in draw order. */
+export type LayerContent = DisplayContent | { kind: 'rig'; width: number; height: number; parts: RigPart[] };
+
 export interface DisplayItem {
   layerId: string;
+  /** Set for a cut-out character's part: one item per part, back to front in `drawOrder`. */
+  partId?: string;
   world: Matrix2x3;
   opacity: number;
   blendMode: BlendMode;
@@ -53,7 +66,7 @@ export interface LayerFrame {
   visible: boolean;
   /** A clip covers the tick (groups and the camera are always active). */
   active: boolean;
-  content: DisplayContent | null;
+  content: LayerContent | null;
 }
 
 export const PROP_DEFAULTS = { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1, anchorX: 0.5, anchorY: 0.5, zoom: 1 } as const;
@@ -105,8 +118,20 @@ export function propAt(layer: Layer, prop: LayerProp, tick: number): number {
 
 /** Placeholder size when nothing better is known. */
 const FALLBACK = { width: 200, height: 200 };
+const boundsCache = new WeakMap<object, { assets: object; missing: ReadonlySet<string>; box: { x: number; y: number; width: number; height: number } }>();
 
-function contentOf(doc: ProjectDocument, layer: Layer, ctx: EvalContext, clipAsset?: string): DisplayContent | null {
+/**
+ * A character's content size as the evaluator draws it: its image, or its rig's parts box at rest
+ * (CHARACTER_ENGINE §3.2). "Add to scene" fits this box to the stage (CHAR-07).
+ */
+export function characterContentSize(doc: ProjectDocument, characterId: string, ctx: EvalContext): { width: number; height: number } {
+  const layer: Layer = { id: '_', name: '', kind: 'character', visible: true, locked: false, characterId, base: {}, anim: {}, blendMode: 'normal' };
+  const c = contentOf(doc, layer, ctx, 0);
+  if (!c) return FALLBACK;
+  return c.kind === 'text' ? c.box : { width: c.width, height: c.height };
+}
+
+function contentOf(doc: ProjectDocument, layer: Layer, ctx: EvalContext, tick: number, clipAsset?: string): LayerContent | null {
   const imageOf = (assetId: string | undefined, label: string): DisplayContent => {
     const asset = assetId ? doc.entities.assets[assetId] : undefined;
     const size = asset?.image ? { width: asset.image.width, height: asset.image.height } : FALLBACK;
@@ -120,6 +145,35 @@ function contentOf(doc: ProjectDocument, layer: Layer, ctx: EvalContext, clipAss
       return imageOf(clipAsset ?? layer.assetId, layer.name);
     case 'character': {
       const ch = layer.characterId ? doc.entities.characters[layer.characterId] : undefined;
+      if (ch?.kind === 'cutout' && ch.rig) {
+        const rig = ch.rig;
+        const usable = (id: string) => imageOf(id, '').kind === 'image';
+        const sizeOfAsset = (id: string) => {
+          const c = imageOf(id, '');
+          return c.kind === 'text' ? c.box : { width: c.width, height: c.height };
+        };
+        // The content box is the parts' box at rest; parts are drawn relative to its corner (CHARACTER_ENGINE §3.2).
+        // Computed once per rig change (§3.2): Immer keeps the rig, assets and missing set the same objects
+        // until they change, so they key the cache.
+        const cached = boundsCache.get(rig);
+        const box =
+          cached && cached.assets === doc.entities.assets && cached.missing === ctx.missing
+            ? cached.box
+            : rigBounds(rig, sizeOfAsset, usable);
+        if (!cached || cached.box !== box) boundsCache.set(rig, { assets: doc.entities.assets, missing: ctx.missing, box });
+        const toBox = translate(-box.x, -box.y);
+        const mats = rigMatrices(rig, layer, tick);
+        const parts: RigPart[] = [];
+        for (const id of rig.drawOrder) {
+          const part = rig.parts[id];
+          const m = mats.get(id);
+          if (!part || !m) continue;
+          const img = partImage(rig, part, layer, tick, usable);
+          if (!img) continue;
+          parts.push({ partId: id, matrix: multiply(multiply(toBox, m), translate(img.offset.x, img.offset.y)), content: imageOf(img.assetId, part.name) });
+        }
+        return { kind: 'rig', width: box.width, height: box.height, parts };
+      }
       return imageOf(ch?.imageAssetId, ch?.name ?? layer.name);
     }
     case 'text':
@@ -130,7 +184,7 @@ function contentOf(doc: ProjectDocument, layer: Layer, ctx: EvalContext, clipAss
   }
 }
 
-function sizeOf(c: DisplayContent | null): { width: number; height: number } {
+function sizeOf(c: LayerContent | null): { width: number; height: number } {
   if (!c) return { width: 0, height: 0 };
   return c.kind === 'text' ? c.box : { width: c.width, height: c.height };
 }
@@ -185,7 +239,7 @@ export function layerFrames(doc: ProjectDocument, tick: number, ctx: EvalContext
   walkLayers(doc, (layer, parentId) => {
     const parent = parentId ? frames.get(parentId) : undefined;
     const clip = clipsActive.get(layer.id);
-    const content = contentOf(doc, layer, ctx, clip?.assetId);
+    const content = contentOf(doc, layer, ctx, tick, clip?.assetId);
     const { width, height } = sizeOf(content);
     const parentWorld = parent?.world ?? IDENTITY;
     const always = layer.kind === 'group' || layer.kind === 'camera';
@@ -211,6 +265,12 @@ export function evaluate(doc: ProjectDocument, tick: number, ctx: EvalContext): 
   walkLayers(doc, (layer) => {
     const f = frames.get(layer.id);
     if (!f || !f.content || !f.visible || !f.active || f.opacity <= 0) return;
+    if (f.content.kind === 'rig') {
+      // Parts are pushed front to back here and reversed with everything else, so drawOrder stays back to front.
+      for (const part of [...f.content.parts].reverse())
+        front.push({ layerId: layer.id, partId: part.partId, world: multiply(f.world, part.matrix), opacity: f.opacity, blendMode: layer.blendMode, content: part.content });
+      return;
+    }
     front.push({ layerId: layer.id, world: f.world, opacity: f.opacity, blendMode: layer.blendMode, content: f.content });
   });
   return {

@@ -146,7 +146,7 @@ describe('design system in the running app', () => {
     for (const label of labels) {
       await L.page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: new RegExp(`^${label}`) }).click();
       await L.page.getByRole('heading', { level: 1, name: label }).waitFor({ timeout: 5000 });
-      if (label === 'My Projects' || label === 'Asset Library') continue; // built in M1
+      if (label === 'My Projects' || label === 'Asset Library' || label === 'Character Library') continue; // built in M1 and M6
       const text = await L.page.locator('main').innerText();
       expect(/not available yet|not part of the MVP/i.test(text)).toBe(true);
     }

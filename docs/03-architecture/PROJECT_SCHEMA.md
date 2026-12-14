@@ -1008,6 +1008,10 @@ The prototype changes track collapse and tree expansion inside the document, so 
   - Clips on one layer do not overlap; audio clips on one track do not overlap.
   - Values are within the §5 ranges, and the canvas within DD-12.
   - Strings have length limits, and colours match `#RRGGBB`.
+- **Note (2026-12-13, M6 as built).** Schema version 1 is stricter after the M6 security review ([M6 report](../M6_CHARACTERS_REPORT.md) §5), with no version change:
+  - an ID may not name an `Object.prototype` member such as `toString` (`isId` in `app/src/shared/schema/project.ts`), and key paths name only a rig's own parts and swap sets;
+  - every number is within ±1e9;
+  - a rig has at most 64 parts and 64 swap sets, and a swap set at most 64 images [A].
 - **On failure at open:** the app shows the first problems in plain words and offers `project.json.bak` (§10). It never opens a partly valid document silently.
 - **On failure at save:** the document is not written. The failure is logged as a defect, and the in-memory document is kept, so the user can Save As elsewhere.
 
@@ -1141,3 +1145,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-12 | Phase 8: §15 added (PF-11, PF-12, PF-01, save sequence, MVP subset); `PropPath` gains part paths; evidence line names the contract |
 | 2026-12-12 | Phase 8 architect review: part scale multiplies; §10 save line points to the revision; seed fixture converted to the MVP subset; open items before DEV-044 |
 | 2026-12-12 | Recovery location and folder suffix decided by the owner (DEV-035) |
+| 2026-12-13 | M6: §9 note on the stricter v1 rules (prototype-named IDs, number bounds, rig limits) |

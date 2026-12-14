@@ -4,7 +4,9 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { ProjectDocument } from '../../../shared/schema';
 import { apply, applyLinear, multiply, scale, translate, corners, evaluate, invert, layerFrames, propAt, type DisplayList, type EvalContext, type LayerFrame, type LayerProp, type Matrix2x3 } from '../../../shared/evaluator';
-import { subtree, topLevel, writeProps } from '../../../shared/commands';
+import { clampRotation, partValueAt, subtree, topLevel, writeProps, writePartProps } from '../../../shared/commands';
+import { partImage, type DisplayItem } from '../../../shared/evaluator';
+import { limitMessage, rigPart, warnLimit } from './characterKeys';
 import { useProjectStore } from '../../state/projectStore';
 import { Button, ErrorState, Spinner } from '../../ui';
 import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
@@ -14,10 +16,12 @@ import { stageFactory } from './stageContext';
 import { pause } from './timelineActions';
 
 type Pt = { x: number; y: number };
-type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate';
+type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate' | 'part-rotate';
 
 interface Drag {
-  kind: 'move' | 'resize' | 'rotate' | 'camera';
+  kind: 'move' | 'resize' | 'rotate' | 'camera' | 'part';
+  /** For a part drag: the part, its pivot on the stage and its rotation when the drag began. */
+  part?: { id: string; pivot: Pt; rotation: number; message: string | null };
   startView: Pt;
   ids: string[];
   handle?: Handle;
@@ -199,7 +203,27 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
       if (!ids.includes(hit)) {
         ids = [hit];
         select(ids);
+      } else if (ids.length === 1 && doc.entities.layers[hit]?.kind === 'character') {
+        // A click on the selected character picks the part under the pointer (CHAR-02).
+        useEditorStore.getState().selectPart(partHit(p, hit));
       }
+    }
+    if (handle === 'part-rotate' && partOverlay) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const l = doc.entities.layers[partOverlay.layerId]!;
+      const part = rigPart(doc, l, partOverlay.partId)!;
+      drag.current = {
+        kind: 'part',
+        startView: p,
+        ids: [partOverlay.layerId],
+        part: { id: part.id, pivot: partOverlay.pivotStage, rotation: partValueAt(l, part, 'rotation', tick), message: null },
+        started: false,
+        refused: false,
+        frames,
+        doc,
+        tick: holdPlayhead(),
+      };
+      return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = {
@@ -226,8 +250,26 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
         return;
       }
       const verb = d.kind === 'move' || d.kind === 'camera' ? 'Move' : d.kind === 'resize' ? 'Resize' : 'Rotate';
-      project().begin(labelFor(verb, d.doc, d.ids));
+      const l = d.doc.entities.layers[d.ids[0]!];
+      const part = d.part && l ? rigPart(d.doc, l, d.part.id) : undefined;
+      project().begin(part ? `Rotate “${part.name}”` : labelFor(verb, d.doc, d.ids));
       d.started = true;
+    }
+    if (d.kind === 'part' && d.part) {
+      // Turn about the pivot, in one undo step, clamped to the limits with a message (CHAR-02 AC3).
+      const id = d.ids[0]!;
+      const l = d.doc.entities.layers[id]!;
+      const part = rigPart(d.doc, l, d.part.id);
+      if (!part) return;
+      const s0 = toStage(d.startView);
+      const s1 = toStage(p);
+      const c = d.part.pivot;
+      let r = d.part.rotation + ((Math.atan2(s1.y - c.y, s1.x - c.x) - Math.atan2(s0.y - c.y, s0.x - c.x)) * 180) / Math.PI;
+      if (e.shiftKey) r = Math.round(r / 15) * 15;
+      r = round(r);
+      d.part.message = limitMessage(part, r);
+      project().preview(writePartProps(id, part.id, { rotation: clampRotation(part, r).value }, d.tick, () => newId('key')));
+      return;
     }
     const changes: Record<string, Partial<Record<LayerProp, number>>> = {};
     const at = (id: string, p: LayerProp) => propAt(d.doc.entities.layers[id]!, p, d.tick);
@@ -311,6 +353,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     drag.current = null;
     useEditorStore.getState().setGuides({ x: [], y: [] });
     if (d?.started && project().commit()) useEditorStore.getState().announce(project().past.at(-1)?.label ?? '');
+    if (d?.started && d.part) warnLimit(d.part.message);
   }
 
   // Esc during a drag puts everything back.
@@ -327,6 +370,36 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
+  // ---- parts (CHAR-02) ----
+  const selectedPart = useEditorStore((s) => s.part);
+  const partItem = (layerId: string, partId: string): DisplayItem | undefined => list.items.find((i) => i.layerId === layerId && i.partId === partId);
+  /** The part of a character layer under a point, front-most first. */
+  function partHit(p: Pt, layerId: string): string | null {
+    const s = toStage(p);
+    for (let i = list.items.length - 1; i >= 0; i--) {
+      const item = list.items[i]!;
+      if (item.layerId !== layerId || !item.partId || item.content.kind === 'text') continue;
+      const inv = invert(item.world);
+      const q = inv ? apply(inv, s.x, s.y) : null;
+      if (q && q.x >= 0 && q.y >= 0 && q.x <= item.content.width && q.y <= item.content.height) return item.partId;
+    }
+    return null;
+  }
+  const partOverlay = (() => {
+    const sel = useEditorStore.getState().selection.filter((id) => doc.entities.layers[id]);
+    const layerId = sel.length === 1 ? sel[0]! : null;
+    const l = layerId ? doc.entities.layers[layerId] : undefined;
+    const c = l?.characterId !== undefined ? doc.entities.characters[l.characterId] : undefined;
+    const part = l && selectedPart ? rigPart(doc, l, selectedPart) : undefined;
+    const item = layerId && part ? partItem(layerId, part.id) : undefined;
+    if (!l || !c?.rig || !part || !item || item.content.kind === 'text') return null;
+    const img = partImage(c.rig, part, l, tick, () => true);
+    const off = img?.offset ?? { x: 0, y: 0 };
+    const pivotStage = apply(item.world, part.pivot.x - off.x, part.pivot.y - off.y);
+    const centre = apply(item.world, item.content.width / 2, item.content.height / 2);
+    return { layerId: l.id, partId: part.id, name: part.name, item, pivotStage, centreStage: centre, width: item.content.width, height: item.content.height };
+  })();
+
   // ---- overlay ----
   const px = (n: number) => n / fit;
   const selected = selection.filter((id) => doc.entities.layers[id]);
@@ -335,7 +408,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
   const showHandles = !!single && !!singleFrame?.content && singleFrame.width > 0 && doc.entities.layers[single]?.kind !== 'camera' && !drag.current?.refused;
 
   const handles: { id: Handle; at: Pt }[] = [];
-  if (showHandles && singleFrame) {
+  if (showHandles && singleFrame && !partOverlay) {
     const [tl, tr, br, bl] = viewCorners(view, singleFrame) as [Pt, Pt, Pt, Pt];
     const mid = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     const top = mid(tl, tr);
@@ -448,6 +521,32 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
               />
             ),
           )}
+          {partOverlay
+            ? (() => {
+                const pts = corners(partOverlay.item.world, partOverlay.width, partOverlay.height).map((q) => apply(view, q.x, q.y));
+                const pv = apply(view, partOverlay.pivotStage.x, partOverlay.pivotStage.y);
+                const ce = apply(view, partOverlay.centreStage.x, partOverlay.centreStage.y);
+                let dx = ce.x - pv.x;
+                let dy = ce.y - pv.y;
+                const len = Math.hypot(dx, dy);
+                if (len < px(4)) {
+                  // Pivot at the centre: point along the part's own "up", so the handle turns with it.
+                  const up = applyLinear(multiply(view, partOverlay.item.world), 0, -1);
+                  const n = Math.hypot(up.x, up.y) || 1;
+                  [dx, dy] = [up.x / n, up.y / n];
+                } else [dx, dy] = [dx / len, dy / len];
+                const reach = Math.max(len, px(24)) + px(ROTATE_OFFSET_PX);
+                const h = { x: pv.x + dx * reach, y: pv.y + dy * reach };
+                return (
+                  <g data-part-overlay={partOverlay.partId}>
+                    <polygon points={poly(pts)} fill="none" stroke="var(--color-teal)" strokeWidth={px(1.5)} pointerEvents="none" />
+                    <line x1={pv.x} y1={pv.y} x2={h.x} y2={h.y} stroke="var(--color-teal)" strokeWidth={px(1)} pointerEvents="none" />
+                    <circle cx={pv.x} cy={pv.y} r={px(4)} fill="var(--color-teal)" pointerEvents="none" />
+                    <circle data-handle="part-rotate" aria-label={`Turn ${partOverlay.name}`} cx={h.x} cy={h.y} r={px(HANDLE_PX / 2 + 2)} fill="var(--color-panel)" stroke="var(--color-teal)" strokeWidth={px(2)} className="cursor-grab" />
+                  </g>
+                );
+              })()
+            : null}
         </svg>
         {status !== 'ready' ? (
           <div className="absolute inset-0 flex items-center justify-center bg-app/80">

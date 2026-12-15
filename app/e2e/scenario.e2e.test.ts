@@ -13,6 +13,7 @@ import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart 
 import { Recorder } from './support/recorder';
 import { createProject, inspectorField, screenRgb, seekTo } from './support/ui';
 import { decodeImage, inkBox } from './support/media';
+import { quantile, startSyncProbe, stopSyncProbe } from './support/sync';
 import { BG, referenceInk, screenGray } from './support/text';
 
 const tools = await devTools();
@@ -563,6 +564,95 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(checked, 'part samples checked in the Camera view').toBeGreaterThanOrEqual(20);
     results.measure('6', 'part samples in the Camera view that show the evaluator colour', checked);
     results.notVerified('6', 'Camera view against the exported frame (CAM-02 AC1)', 'compared in the export step');
+  });
+
+  it('step 7: both lines go to the Voiceover track at their times, the mouths are keyed by hand, and playback keeps time (AUDIO-01, VOICE-02, LIP-02)', async () => {
+    const { page } = L!;
+    // No voice or lip-sync gate has passed (no model ships in the MVP), so the imported WAV files are the dialogue
+    // and the mouth shapes are keyed by hand, as MVP_SCOPE §4 step 7 says.
+    const LINE_AT = [1, 5]; // seconds: Alex's line, then Mia's
+    await page.getByRole('button', { name: 'Audio', exact: true }).click();
+    for (const [i, a] of pack.audio.entries()) {
+      await seekTo(page, LINE_AT[i]!);
+      await expect.poll(() => page.getByTestId('timecode').innerText()).toContain(`00:00:0${LINE_AT[i]}:00`);
+      await page.getByRole('button', { name: `Add ${a.file} as voiceover` }).click();
+    }
+    const clips = page.locator('[data-audio-clip]');
+    await expect.poll(() => clips.count()).toBe(2);
+
+    // Mouth keys: open at each burst's start, closed when it ends. The character is selected, its mouth set swapped at the playhead.
+    const mouthKeys: { name: string; frame: number; to: 'AI' | 'Rest' }[] = [];
+    for (const [i, a] of pack.audio.entries()) {
+      const who = a.speaker;
+      await page.getByRole('treeitem', { name: new RegExp(who) }).first().click();
+      for (const onset of a.onsets) {
+        for (const [dt, to] of [[0, 'AI'], [a.burstSeconds, 'Rest']] as const) {
+          const t = LINE_AT[i]! + onset + dt;
+          await seekTo(page, t);
+          const frame = frameOf(await page.getByTestId('timecode').innerText());
+          const select = page.getByRole('complementary', { name: 'Inspector' }).getByLabel(/^Mouth · /);
+          await select.selectOption({ label: to === 'Rest' ? 'Rest (default)' : 'AI' });
+          mouthKeys.push({ name: who, frame, to });
+        }
+      }
+    }
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const doc = readProject();
+
+    // Each clip starts within one frame of the intended time, on one Voiceover track.
+    const tracks = Object.values(doc.entities.audioTracks);
+    expect(tracks.map((t) => t.kind)).toEqual(['voiceover']);
+    const placed = Object.values(doc.entities.audioClips).sort((a, b) => a.start - b.start);
+    expect(placed).toHaveLength(2);
+    for (const [i, c] of placed.entries()) {
+      const off = ((c.start / TIMEBASE) - LINE_AT[i]!) * FPS;
+      results.measure('7', `${pack.audio[i]!.file} start against ${LINE_AT[i]} s`, Math.round(off * 100) / 100, 'frames');
+      expect(Math.abs(off), pack.audio[i]!.file).toBeLessThanOrEqual(1);
+      expect(c.audioTrackId).toBe(tracks[0]!.id);
+    }
+    // The mouth is open at each onset's frame and closed again after its burst, as the evaluator draws it.
+    const mouthAsset = (who: string, tick: number) => {
+      const char = Object.values(doc.entities.characters).find((x) => x.name === who)!;
+      const part = Object.values(char.rig!.parts).find((p) => p.name === 'Mouth')!;
+      const list = evaluate(doc, tick, { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+      const item = list.items.find((i) => i.partId === part.id)!;
+      return item.content.kind === 'image' ? doc.entities.assets[item.content.assetId]!.name : '';
+    };
+    for (const k of mouthKeys) expect(mouthAsset(k.name, Math.round((k.frame * TIMEBASE) / FPS)), `${k.name} mouth at frame ${k.frame}`).toBe(`${k.name.toLowerCase()}-mouth-${k.to === 'Rest' ? 'rest' : 'ai'}.png`);
+    // …and each opening is within one frame of the burst it is for.
+    for (const [i, a] of pack.audio.entries())
+      for (const [j, onset] of a.onsets.entries()) {
+        const open = mouthKeys.filter((k) => k.name === a.speaker && k.to === 'AI')[j]!;
+        expect(Math.abs(open.frame - (LINE_AT[i]! + onset) * FPS), `${a.speaker} burst ${j}`).toBeLessThanOrEqual(1);
+      }
+    results.measure('7', 'mouth keys placed by hand', mouthKeys.length);
+
+    // Live sync in the editor, then in Preview: play from the start for 3 s and compare the clock with the timecode.
+    const live = async (where: 'Editor' | 'Preview', id: string) => {
+      await page.keyboard.press('Home');
+      await startSyncProbe(page, id);
+      await page.getByRole('button', { name: 'Play (Space)' }).click();
+      await page.waitForTimeout(3000);
+      await page.getByRole('button', { name: 'Pause (Space)' }).click();
+      const r = await stopSyncProbe(page, (starts) => starts[0]! - LINE_AT[0]!);
+      expect(r.starts.length, `${where}: sources scheduled`).toBeGreaterThanOrEqual(2);
+      expect(r.diffs.length, `${where}: samples while playing`).toBeGreaterThan(40);
+      // The two lines are scheduled four seconds apart, as placed.
+      const gap = (r.starts[1]! - r.starts[0]!) - (LINE_AT[1]! - LINE_AT[0]!);
+      expect(Math.abs(gap) * FPS, `${where}: gap between the two lines`).toBeLessThanOrEqual(1);
+      const p50 = quantile(r.diffs, 0.5);
+      results.measure('7', `${where} live sync, displayed minus played`, `p5 ${(quantile(r.diffs, 0.05) * 1000).toFixed(1)}, p50 ${(p50 * 1000).toFixed(1)}, p95 ${(quantile(r.diffs, 0.95) * 1000).toFixed(1)}`, 'ms', `${r.diffs.length} frames; same clock drives both, so this is the engine's bookkeeping, not speaker to screen`);
+      expect(Math.abs(p50) * FPS, `${where}: median offset in frames`).toBeLessThanOrEqual(1);
+    };
+    await page.getByRole('application', { name: /Canvas/ }).focus();
+    await live('Editor', 'timecode');
+    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByTestId('preview-canvas').waitFor();
+    await page.getByTestId('scrub-bar').focus();
+    await live('Preview', 'preview-timecode');
+    await page.getByRole('link', { name: 'Back to editor' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
   });
 
   it('made no request outside the app', () => {

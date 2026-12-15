@@ -83,6 +83,11 @@ import {
   TextAlignCenter,
   TextAlignEnd,
   Activity,
+  Keyboard,
+  Zap,
+  Database,
+  Shield,
+  RotateCcw,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -170,6 +175,11 @@ const ICONS = {
   alignCenter: TextAlignCenter,
   alignRight: TextAlignEnd,
   motion: Activity,
+  keyboard: Keyboard,
+  performance: Zap,
+  storage: Database,
+  privacy: Shield,
+  reset: RotateCcw,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

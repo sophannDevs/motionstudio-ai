@@ -28,7 +28,7 @@ export const SCREENS: readonly ScreenDef[] = [
   { id: 'voice', path: '/voice', label: 'Voice Library', icon: 'voice', group: 'main', screen: 'SCR-07', availability: { kind: 'deferred', note: 'Voice is not part of the MVP: it ships no voice model.' } },
   { id: 'export', path: '/export', label: 'Export Manager', icon: 'export', group: 'system', screen: 'SCR-11', availability: planned('Video export.') },
   { id: 'models', path: '/models', label: 'AI Model Manager', icon: 'models', group: 'system', screen: 'SCR-12', availability: planned('A task center for long jobs.') },
-  { id: 'settings', path: '/settings', label: 'Settings', icon: 'settings', group: 'system', screen: 'SCR-13', availability: planned('Preferences, folders and storage.') },
+  { id: 'settings', path: '/settings', label: 'Settings', icon: 'settings', group: 'system', screen: 'SCR-13', availability: { kind: 'built' } },
 ];
 
 export const screenById = (id: string) => SCREENS.find((s) => s.id === id);

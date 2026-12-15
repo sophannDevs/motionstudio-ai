@@ -9,4 +9,5 @@ export * from './projectRules';
 export * from './projectIpc';
 export * from './tasks';
 export * from './exportIpc';
+export * from './settings';
 export type { MsApi } from './api';

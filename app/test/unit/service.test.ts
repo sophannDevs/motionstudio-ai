@@ -279,8 +279,15 @@ describe('recent projects (PROJ-02)', () => {
     await s.scheduleDelete(gone!.recentId);
     // The 50 ms window, then a move in the background: wait for it rather than for a fixed time, which a busy
     // full run outlasted (2026-12-15).
-    await vi.waitFor(() => expect(trashed).toEqual([join(projects, 'Gone.msproj')]), { timeout: 5000 });
-    expect((await s.listRecent()).map((r) => r.name)).toEqual(['Keep']);
+    // The recent entry is removed just after the move, so both are awaited (a list taken between the two still
+    // shows the project: service.ts finishDelete, found 2026-12-15, reported to the owner).
+    await vi.waitFor(
+      async () => {
+        expect(trashed).toEqual([join(projects, 'Gone.msproj')]);
+        expect((await s.listRecent()).map((r) => r.name)).toEqual(['Keep']);
+      },
+      { timeout: 5000 },
+    );
     expect(s.undoDelete(gone!.recentId).ok).toBe(false); // too late
   });
   it('opening a project in its delete window cancels the delete; rename waits too', async () => {

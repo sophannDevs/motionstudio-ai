@@ -21,6 +21,9 @@ export const CH = {
   projectUndoDelete: 'project:undoDelete', // IPC-19 (M1 addition: Undo for DQ-07)
   recentList: 'recent:list', // IPC-74
   recentRemove: 'recent:remove', // IPC-74
+  settingsGet: 'settings:get', // IPC-70
+  settingsSet: 'settings:set', // IPC-71
+  settingsReset: 'settings:reset', // IPC-72
   assetsImport: 'assets:import', // IPC-20
   assetsRelink: 'assets:relink', // IPC-21
   assetsReplace: 'assets:replace', // IPC-22
@@ -39,6 +42,7 @@ export type ChannelName = (typeof CH)[keyof typeof CH];
 export const EV = {
   beforeQuit: 'app:beforeQuit', // IPC-86
   tasksSnapshot: 'tasks:snapshot', // IPC-81
+  settingsChanged: 'settings:changed', // IPC-82
   exportPort: 'export.window:port', // IPC_SPEC §8.2: carries the frame port to the export window
 } as const;
 export type EventName = (typeof EV)[keyof typeof EV];

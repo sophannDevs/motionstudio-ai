@@ -38,6 +38,7 @@ import {
   ExportWindowReadyRequestSchema,
   SaveFileRequestSchema,
 } from './exportIpc';
+import { SETTINGS_IPC_MAX_BYTES, SettingsResetRequestSchema, SettingsSetRequestSchema, SettingsSnapshotSchema } from './settings';
 
 export type DangerLevel = 'D0' | 'D1' | 'D2' | 'D3';
 export type WindowRole = 'editor' | 'export';
@@ -115,6 +116,10 @@ export const CHANNELS = {
   [CH.projectUndoDelete]: inv('IPC-19', 'D1', RecentIdRequestSchema, z.null()),
   [CH.recentList]: inv('IPC-74', 'D0', z.undefined(), z.array(RecentViewSchema).max(50)),
   [CH.recentRemove]: inv('IPC-74', 'D1', RecentIdRequestSchema, z.null()),
+  // Settings (IPC_SPEC §7.8, M8 note): the shape here; main checks the bindings against the shortcut registry.
+  [CH.settingsGet]: inv('IPC-70', 'D0', z.undefined(), SettingsSnapshotSchema),
+  [CH.settingsSet]: inv('IPC-71', 'D1', SettingsSetRequestSchema, SettingsSnapshotSchema, SETTINGS_IPC_MAX_BYTES),
+  [CH.settingsReset]: inv('IPC-72', 'D1', SettingsResetRequestSchema, SettingsSnapshotSchema, SETTINGS_IPC_MAX_BYTES),
   [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
   [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),

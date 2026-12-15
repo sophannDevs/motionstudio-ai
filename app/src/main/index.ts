@@ -15,6 +15,7 @@ import { createExportService } from './export/service';
 import { hasExportEncoders, videoEncoderFor } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
+import { SettingsStore } from './storage/settings';
 import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
 import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
@@ -34,6 +35,9 @@ let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
 let service: ProjectService | undefined;
+let settings: SettingsStore | undefined;
+/** The settings flush on quit: idle, running, or done for the quit now going on (security review F1). */
+let settingsQuit: 'idle' | 'flushing' | 'flushed' = 'idle';
 let tasks: TaskService;
 let quitRequested = false;
 let deletesFlushed = false;
@@ -174,6 +178,17 @@ async function start() {
   });
   service = projects;
   await projects.init();
+  // App settings (DEC-023): read once before the window opens; every change goes to the editor window (IPC-82).
+  const store = new SettingsStore({
+    appDataDir: app.getPath('userData'),
+    appVersion: config.appVersion,
+    log: logger,
+    onChange: (s) => {
+      if (editor && !editor.isDestroyed()) editor.webContents.send(EV.settingsChanged, s);
+    },
+  });
+  await store.load();
+  settings = store;
   protocol.handle(MEDIA_SCHEME, createMediaHandler(projects, devUrl ? new URL(devUrl).origin : APP_ORIGIN));
   const grants = new GrantStore();
   const winOf = (windowId: number) => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.webContents.id === windowId);
@@ -230,6 +245,7 @@ async function start() {
   const handlers = createHandlers({
     tasks,
     exports,
+    settings: store,
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,
@@ -440,6 +456,22 @@ app.on('before-quit', (ev) => {
     wait();
     return;
   }
+  // A settings change still waiting for its coalesced write is written before the app exits (DEC-023 note).
+  if (settingsQuit === 'flushing') {
+    ev.preventDefault(); // this quit goes on once the flush ends
+    return;
+  }
+  if (settings?.pending && settingsQuit === 'idle') {
+    ev.preventDefault();
+    settingsQuit = 'flushing';
+    void settings.flush().finally(() => {
+      settingsQuit = 'flushed';
+      app.quit();
+    });
+    return;
+  }
+  // This quit goes on; if a later step cancels it, the next quit flushes again.
+  settingsQuit = 'idle';
   // Deletions still inside their Undo window are carried out before the app exits.
   if (service && !deletesFlushed) {
     ev.preventDefault();

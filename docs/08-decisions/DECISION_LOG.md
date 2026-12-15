@@ -986,6 +986,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - `settings:changed` (IPC-82) tells every editor window about a change. It is not yet in `app/src/shared/schema/channelNames.ts`.
 - Errors and logs name the store and an error code, never a path or a value.
 
+**Note (2026-12-15, M8, DEV-059 as built).** The service is `app/src/main/storage/settings.ts`, and the status stays PROPOSED.
+- The channels return, and IPC-82 carries, a snapshot with the save state and any file notice ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8, as-built note).
+- `settings:changed` is now in `app/src/shared/schema/channelNames.ts`.
+- A newer file means defaults for the session, never written. A link or folder makes the session read-only ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §6, settings note).
+- The flush on quit runs again for each quit until a write fails ([SECURITY.md](../06-quality/SECURITY.md) §3, M8 evidence).
+- DEV-059's tests are evidence toward the REQ-10 validation above; REQ-04's tests come with DEV-057.
+
 ---
 
 ## DEC-024 · Job scheduling by resource class and memory
@@ -1714,3 +1721,4 @@ The status stays PROPOSED.
 | 2026-12-14 | M8: note on DEC-044 (`h264_mf` on Windows); status unchanged |
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: DEC-047 added (PROPOSED; approved for M8 by the owner); note on DEC-023; status unchanged |
 | 2026-12-15 | M8, DEV-082: DEC-046 added (PROPOSED) |
+| 2026-12-15 | M8, DEV-059: as-built note on DEC-023; status unchanged |

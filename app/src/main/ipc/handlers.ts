@@ -19,6 +19,7 @@ import type { Logger } from '../log';
 import type { TaskService } from '../tasks/service';
 import type { ExportService } from '../export/service';
 import { jobForWindow, windowFailed } from '../export/job';
+import type { SettingsStore } from '../storage/settings';
 
 export interface DialogPort {
   /** A folder picked by the user, or null when cancelled. */
@@ -40,6 +41,7 @@ export interface HandlerDeps {
   dialogs: DialogPort;
   tasks: TaskService;
   exports: ExportService;
+  settings: SettingsStore;
   /** The renderer answered the quit guard (IPC-86). */
   quit: (windowId: number, proceed: boolean) => void;
 }
@@ -141,6 +143,14 @@ export function createHandlers(d: HandlerDeps) {
       const removed = await service.recent.remove((input as In<typeof CH.recentRemove>).recentId);
       return removed ? ok(null) : fail('E_NOT_FOUND');
     },
+
+    // Settings (§7.8). The store checks the shortcuts against the registry before keeping them.
+    [CH.settingsGet]: () => ok(d.settings.snapshot()),
+    [CH.settingsSet]: (input) => {
+      const { patch } = input as In<typeof CH.settingsSet>;
+      return patch.shortcuts === undefined ? ok(d.settings.snapshot()) : d.settings.setShortcuts(patch.shortcuts);
+    },
+    [CH.settingsReset]: (input) => d.settings.reset((input as In<typeof CH.settingsReset>).section),
 
     // Assets (§7.3).
     [CH.assetsImport]: async (input, s) => {

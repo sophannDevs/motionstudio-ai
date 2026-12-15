@@ -7,6 +7,7 @@ import { CharacterStudio } from './features/characters/CharacterStudio';
 import { EditorShell } from './shell/EditorShell';
 import { PreviewScreen } from './features/preview/PreviewScreen';
 import { NotAvailableScreen } from './features/unavailable/NotAvailableScreen';
+import { SettingsScreen } from './features/settings/SettingsScreen';
 import { NotFound, RouteError } from './ErrorBoundary';
 import { SCREENS } from './shell/screens';
 
@@ -14,6 +15,9 @@ export const routes: RouteObject[] = [
   // The editor has its own rail and header, so it is outside the app sidebar (SCR-08, DD-15).
   { path: '/editor', element: <EditorShell />, errorElement: <RouteError /> },
   { path: '/preview', element: <EditorShell><PreviewScreen /></EditorShell>, errorElement: <RouteError /> },
+  // SCR-13 has its own frame and section navigation (DD-22); /settings opens the Shortcuts section.
+  { path: '/settings', element: <Navigate to="/settings/shortcuts" replace />, errorElement: <RouteError /> },
+  { path: '/settings/:section', element: <SettingsScreen />, errorElement: <RouteError /> },
   {
     path: '/',
     element: <AppShell />,

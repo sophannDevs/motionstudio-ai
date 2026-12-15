@@ -138,6 +138,18 @@ Evidence: [M6 report](../M6_CHARACTERS_REPORT.md) §5 and §7.
 - coalesced writes, and no paths or values in errors and logs;
 - nothing in settings that holds a path sent by the renderer, something to run, or a secret; bindings never go into `project.json` (REQ-10).
 
+**M8 evidence (2026-12-15, DEV-059).** The security reviewer read the service and its channels after they were built. It found nothing blocking, and found every condition above met in the code; that is its interpretation. Its findings were fixed:
+- F1, a change could be lost when a quit was cancelled and then repeated: the flush on quit now runs again for each quit (`app/src/main/index.ts:40`, `:460-474`), and a flush also writes changes that arrive during it (`app/src/main/storage/settings.ts:230`);
+- F2, a link swapped in between the check and the read: the opened file must be the checked one (`settings.ts:303`), and links are not followed where the platform allows (`:84`);
+- F3, a newer file judged damaged: the version is read first (`:75`), and a damaged file with a newer backup changes nothing;
+- F4, a short read: the file is read in a loop;
+- F5, an older failed write left the state "saving": only the latest write decides (`:273-276`).
+
+Tests are in `app/test/unit/settingsStore.test.ts` and `app/e2e/settings.e2e.test.ts`. Still open:
+- the link case of the unit test did not run on Windows 11, where creating a link fails with EPERM without Developer Mode; only the folder case ran (NOT VERIFIED for links);
+- IPC-71's refusal carries no store name, because the error's `details` schema is strict (`app/src/shared/schema/errors.ts:57-61`);
+- a newer version's settings file over 256 KB would be set aside (DATABASE_SCHEMA §6 note).
+
 **Found in the review:** the app sets no application menu (`app/src/main/windows.ts:17-38`), so Electron installs its default one, with Reload and Toggle Developer Tools ([Electron menu API](https://github.com/electron/electron/blob/main/docs/api/menu.md), accessed 2026-12-15). This has not yet been seen in the running app. DEV-057 replaces the menu (DEC-047 item 8), and §14 item 7 checks the release build.
 
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
@@ -336,3 +348,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-13 | M4: §3 note on child processes, the ms-media fetch, the output grant, the export window and the frame port |
 | 2026-12-13 | M6: §3 note on crafted rigs (prototype-named IDs, size limits, bounded numbers) |
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: §3 note on the settings service and bindings, and on Electron's default menu; §14 item 7 (application menu) |
+| 2026-12-15 | M8, DEV-059: §3 evidence note (security review after the build, F1 to F5 fixed, what stays open) |

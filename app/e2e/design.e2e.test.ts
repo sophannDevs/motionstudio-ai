@@ -122,7 +122,8 @@ describe('design system in the running app', () => {
     const failures: string[] = [];
     for (const p of paths) {
       await L.page.goto(`app://bundle/index.html#/${p}`);
-      await L.page.waitForSelector('main h1, main [role="alert"]');
+      // Settings has its own frame: its h1 is in the header, and its section heading in main (DEV-059).
+      await L.page.waitForSelector(p === 'settings' ? 'main h2' : 'main h1, main [role="alert"]');
       const a = await audit();
       for (const [c, where] of a.colours) if (!allowed.has(c)) failures.push(`${p}: ${c} at ${where}`);
       for (const b of a.buttons.filter((b) => b.size !== null)) if (![26, 28, 32].includes(b.h)) failures.push(`${p}: button ${b.text} ${b.h}px`);
@@ -146,6 +147,12 @@ describe('design system in the running app', () => {
     for (const label of labels) {
       await L.page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: new RegExp(`^${label}`) }).click();
       await L.page.getByRole('heading', { level: 1, name: label }).waitFor({ timeout: 5000 });
+      if (label === 'Settings') {
+        // Built in M8 (DEV-059), in its own frame without the sidebar: its Home button goes back.
+        await L.page.getByRole('table', { name: 'Keyboard shortcuts' }).waitFor({ timeout: 5000 });
+        await L.page.getByRole('button', { name: 'Home', exact: true }).click();
+        continue;
+      }
       if (label === 'My Projects' || label === 'Asset Library' || label === 'Character Library') continue; // built in M1 and M6
       const text = await L.page.locator('main').innerText();
       expect(/not available yet|not part of the MVP/i.test(text)).toBe(true);

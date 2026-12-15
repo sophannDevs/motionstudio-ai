@@ -20,6 +20,11 @@ export function useShortcuts(
         return run ? run(e) : false;
       }),
     );
-    return () => offs.forEach((off) => off());
+    // The first screen to register starts the window listener; attaching again is counted, not doubled.
+    const detach = typeof window === 'undefined' ? () => undefined : dispatcher.attach(window);
+    return () => {
+      offs.forEach((off) => off());
+      detach();
+    };
   }, [ids, dispatcher]);
 }

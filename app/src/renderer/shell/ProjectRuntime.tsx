@@ -9,6 +9,7 @@ import { ask, useConfirmStore } from '../state/confirmStore';
 import { useProjectStore } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
 import { watchTasks } from '../state/taskStore';
+import { useShortcuts } from '../shortcuts';
 import { autosaveTick, discardRecovery, redo, restoreRecovery, saveProject, undo } from '../state/projectActions';
 
 const TONE: Record<ToastTone, { icon: IconName; cls: string }> = {
@@ -117,10 +118,6 @@ function RecoveryPrompt() {
   );
 }
 
-function isTyping(t: EventTarget | null): boolean {
-  return t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
-}
-
 export function ProjectRuntime() {
   const navigate = useNavigate();
   const autosaveSeconds = useUiStore((s) => s.appInfo?.autosaveSeconds ?? 120);
@@ -176,32 +173,15 @@ export function ProjectRuntime() {
     return () => off?.();
   }, []);
 
-  // Shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z or Ctrl+Y redo, Ctrl/Cmd+O open, Ctrl/Cmd+N new.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (!mod || e.altKey) return;
-      const k = e.key.toLowerCase();
-      if (k === 's' && !e.shiftKey) {
-        e.preventDefault();
-        void saveProject();
-      } else if (k === 'o') {
-        e.preventDefault();
-        navigate('/home?open=1');
-      } else if (k === 'n') {
-        e.preventDefault();
-        navigate('/home?new=1');
-      } else if (!isTyping(e.target) && ((k === 'z' && e.shiftKey) || k === 'y')) {
-        e.preventDefault();
-        redo();
-      } else if (!isTyping(e.target) && k === 'z') {
-        e.preventDefault();
-        undo();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  // File, history and app shortcuts, through the registry so that Settings can rebind them (SYS-03).
+  useShortcuts({
+    'project.save': () => void saveProject(),
+    'project.open': () => void navigate('/home?open=1'),
+    'project.new': () => void navigate('/home?new=1'),
+    'edit.undo': () => undo(),
+    'edit.redo': () => redo(),
+    'app.settings': () => void navigate('/settings'),
+  });
 
   return (
     <>

@@ -71,6 +71,7 @@ function focusScopes(t: Element | null): Set<string> {
 
 export function createShortcutDispatcher<Id extends string>(actions: Readonly<Record<Id, ShortcutActionDef>>): ShortcutDispatcher<Id> {
   const handlers = new Map<Id, ShortcutHandler[]>();
+  const attached = new Map<Window, { count: number; listener: (e: KeyboardEvent) => void }>();
   let bindings = effectiveBindings(actions, {});
   let index = new Map<Binding, Id[]>();
 
@@ -131,10 +132,25 @@ export function createShortcutDispatcher<Id extends string>(actions: Readonly<Re
       }
       return false;
     },
+    // Reference-counted per window, so that a screen and the shell can both attach without a key running twice.
     attach(target) {
-      const listener = (e: KeyboardEvent) => void api.handle(e);
-      target.addEventListener('keydown', listener);
-      return () => target.removeEventListener('keydown', listener);
+      let entry = attached.get(target);
+      if (!entry) {
+        const listener = (e: KeyboardEvent) => void api.handle(e);
+        entry = { count: 0, listener };
+        attached.set(target, entry);
+        target.addEventListener('keydown', listener);
+      }
+      entry.count++;
+      const own = entry;
+      let done = false;
+      return () => {
+        if (done) return;
+        done = true;
+        if (--own.count > 0) return;
+        target.removeEventListener('keydown', own.listener);
+        attached.delete(target);
+      };
     },
   };
   return api;

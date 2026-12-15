@@ -8,6 +8,7 @@ import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
+import { useShortcuts } from '../../shortcuts';
 import { useEditorStore } from './editorStore';
 import { AssetPanel, Rail } from './AssetPanel';
 import { LayersPanel } from './LayersPanel';
@@ -41,6 +42,14 @@ import { sceneStarts } from '../../../shared/evaluator';
 import { lastFrameTick } from '../../../shared/time';
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+const targetOf = (e: { target: EventTarget | null }) => (e.target instanceof HTMLElement ? e.target : null);
+/** A focused button keeps Space for itself. */
+const onButton = (e: { target: EventTarget | null }) => targetOf(e)?.tagName === 'BUTTON' || targetOf(e)?.getAttribute('role') === 'button';
+/** Layer edits act only where layers or the timeline have focus, never on another panel's button. */
+const onLayers = (e: { target: EventTarget | null }) => {
+  const t = targetOf(e);
+  return !!t && (t.dataset['canvas'] === 'true' || t.getAttribute('role') === 'treeitem' || !!t.closest('[data-testid="timeline"]'));
+};
 
 export function EditorScreen() {
   const doc = useProjectStore((s) => s.doc);
@@ -61,6 +70,64 @@ export function EditorScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsVersion makes text be measured again once its faces load
   const ctx = useMemo(() => editorContext(missing), [missing, fontsVersion]);
 
+  // Every other editor shortcut goes through the registry, so that Settings can rebind it (SYS-03, DEC-047).
+  const fps = doc?.settings.fps ?? 30;
+  useShortcuts({
+    'project.export': () => setExportOpen(true),
+    'playback.toggle': (e) => (onButton(e) ? false : togglePlay()),
+    'playback.start': () => seekTo(0),
+    'playback.end': () => (doc ? seekTo(lastFrameTick(doc)) : false),
+    'playback.previousFrame': () => stepFrames(-1),
+    'playback.nextFrame': () => stepFrames(1),
+    'playback.backSecond': () => stepFrames(-fps),
+    'playback.forwardSecond': () => stepFrames(fps),
+    'playback.loop': () => toggleLoop(),
+    'playback.shuttleBack': () => shuttle(-1),
+    'playback.shuttleForward': () => shuttle(1),
+    'edit.duplicate': (e) => (onLayers(e) ? duplicateSelection() : false),
+    'edit.delete': (e) => (onLayers(e) ? deleteAny() : false),
+    'edit.deselect': () => {
+      const ed = useEditorStore.getState();
+      ed.select([]);
+      ed.selectClips([]);
+      ed.selectKeys([]);
+    },
+    'layer.group': (e) => (onLayers(e) ? groupSelection() : false),
+    'layer.ungroup': (e) => (onLayers(e) ? ungroupSelection() : false),
+    'layer.forward': (e) => (onLayers(e) ? reorderSelection('forward') : false),
+    'layer.front': (e) => (onLayers(e) ? reorderSelection('front') : false),
+    'layer.backward': (e) => (onLayers(e) ? reorderSelection('backward') : false),
+    'layer.back': (e) => (onLayers(e) ? reorderSelection('back') : false),
+    'layer.lock': () => {
+      // DD-08: Shift+L locks or unlocks the layer.
+      const sel = useEditorStore.getState().selection.filter((id) => doc?.entities.layers[id]);
+      if (!doc || sel.length === 0) return false;
+      setLockedFor(sel, !sel.every((id) => doc.entities.layers[id]!.locked));
+    },
+    'layer.hide': () => {
+      const sel = useEditorStore.getState().selection.filter((id) => doc?.entities.layers[id] && doc.entities.layers[id]!.kind !== 'camera');
+      if (!doc || sel.length === 0) return false;
+      setVisibleFor(sel, !sel.every((id) => doc.entities.layers[id]!.visible));
+    },
+    'view.cameraStage': () => toggleMode(),
+    'keyframe.add': () => addKeyAtPlayhead(),
+    'keyframe.previous': () => jumpKey(-1),
+    'keyframe.next': () => jumpKey(1),
+    'keyframe.earlier': () => nudgeKeys(-1),
+    'keyframe.later': () => nudgeKeys(1),
+    'clip.earlier': () => (useEditorStore.getState().clips.length > 0 ? nudgeClips(-1) : false),
+    'clip.later': () => (useEditorStore.getState().clips.length > 0 ? nudgeClips(1) : false),
+    'clip.earlierSecond': () => (useEditorStore.getState().clips.length > 0 ? nudgeClips(-fps) : false),
+    'clip.laterSecond': () => (useEditorStore.getState().clips.length > 0 ? nudgeClips(fps) : false),
+    'timeline.inPoint': () => setInPoint(),
+    'timeline.outPoint': () => setOutPoint(),
+    'timeline.clearRange': () => clearRange(),
+    'timeline.split': () => splitAtPlayhead(),
+    'timeline.snap': () => toggleSnap(),
+    'timeline.zoomIn': () => useEditorStore.getState().setZoom(useEditorStore.getState().zoom * 1.5),
+    'timeline.zoomOut': () => useEditorStore.getState().setZoom(useEditorStore.getState().zoom / 1.5),
+  });
+
   if (!doc || !session)
     return (
       <div className="flex h-full flex-col bg-app">
@@ -78,88 +145,18 @@ export function EditorScreen() {
   const layerCount = Object.values(doc.entities.layers).filter((l) => l.kind !== 'camera').length;
   const clipCount = Object.keys(doc.entities.clips).length;
 
+  // Local keys: canvas nudging and the layer tree's own arrow keys stay here and run before the dispatcher, which
+  // ignores a key that is already default-prevented (DEC-047 item 5).
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    // Typing never triggers shortcuts (INTERACTION_SPEC §9).
     if (isTyping(e.target) || e.defaultPrevented || e.nativeEvent.isComposing) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || !e.key.startsWith('Arrow')) return;
     const target = e.target as HTMLElement;
-    const mod = e.metaKey || e.ctrlKey;
-    const k = e.key;
-    const code = e.code;
-    // Ctrl+E (⌘E) opens Export (IS:528-533).
-    if (mod && !e.shiftKey && !e.altKey && k.toLowerCase() === 'e') {
-      e.preventDefault();
-      setExportOpen(true);
-      return;
-    }
-    const ed = useEditorStore.getState();
-    const onCanvas = target.dataset['canvas'] === 'true';
-    const onTree = target.getAttribute('role') === 'treeitem';
-    const inTimeline = !!target.closest('[data-testid="timeline"]');
-    // Layer edits act only where layers or the timeline have focus, never on another panel's button.
-    const onLayers = onCanvas || onTree || inTimeline;
-    const onButton = target.tagName === 'BUTTON' || target.getAttribute('role') === 'button';
-    const run = (fn: () => void) => {
-      e.preventDefault();
-      fn();
-    };
-
-    if (mod) {
-      if (!onLayers) return;
-      if (code === 'KeyD') run(duplicateSelection);
-      else if (code === 'KeyG') run(e.shiftKey ? ungroupSelection : groupSelection);
-      else if (k === ']' || k === '}') run(() => reorderSelection(e.shiftKey ? 'front' : 'forward'));
-      else if (k === '[' || k === '{') run(() => reorderSelection(e.shiftKey ? 'back' : 'backward'));
-      return;
-    }
-    if (k === ' ' && !onButton) return run(togglePlay);
-    if (k === 'Home') return run(() => seekTo(0));
-    if (k === 'End') return run(() => seekTo(lastFrameTick(doc)));
-    if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
-      if (onTree) return; // the tree moves its focus
-      const dir = k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1;
-      if (onCanvas && !e.altKey && ed.selection.length > 0) {
-        const step = e.shiftKey ? 10 : 1;
-        const [dx, dy] = k === 'ArrowLeft' ? [-step, 0] : k === 'ArrowRight' ? [step, 0] : k === 'ArrowUp' ? [0, -step] : [0, step];
-        return run(() => nudgeSelection(dx!, dy!, ctx, tick));
-      }
-      if (k === 'ArrowUp' || k === 'ArrowDown') return;
-      if (e.altKey && ed.clips.length > 0) return run(() => nudgeClips(dir * (e.shiftKey ? doc.settings.fps : 1)));
-      return run(() => stepFrames(dir * (e.shiftKey ? doc.settings.fps : 1)));
-    }
-    if (e.altKey && (code === 'Comma' || code === 'Period')) return run(() => nudgeKeys(code === 'Comma' ? -1 : 1));
-    if (e.altKey && code === 'KeyL') return run(() => shuttle(1));
-    if (e.altKey && code === 'KeyJ') return run(() => shuttle(-1));
-    if (e.altKey && code === 'KeyX') return run(clearRange);
-    if (e.altKey) return;
-    if (k === 'Delete' || k === 'Backspace') return onLayers ? run(deleteAny) : undefined;
-    if (k === 'Escape') {
-      ed.select([]);
-      ed.selectClips([]);
-      ed.selectKeys([]);
-      return;
-    }
-    if (e.shiftKey && code === 'KeyL') {
-      // DD-08: Shift+L locks or unlocks the layer.
-      const sel = ed.selection.filter((id) => doc.entities.layers[id]);
-      if (sel.length > 0) run(() => setLockedFor(sel, !sel.every((id) => doc.entities.layers[id]!.locked)));
-      return;
-    }
-    if (e.shiftKey && code === 'KeyH') {
-      const sel = ed.selection.filter((id) => doc.entities.layers[id] && doc.entities.layers[id]!.kind !== 'camera');
-      if (sel.length > 0) run(() => setVisibleFor(sel, !sel.every((id) => doc.entities.layers[id]!.visible)));
-      return;
-    }
-    if (e.shiftKey && code === 'KeyC') return run(toggleMode);
-    if (e.shiftKey) return;
-    if (code === 'KeyK') return run(() => addKeyAtPlayhead());
-    if (code === 'KeyL') return run(toggleLoop);
-    if (code === 'KeyI') return run(setInPoint);
-    if (code === 'KeyO') return run(setOutPoint);
-    if (code === 'KeyS') return run(splitAtPlayhead);
-    if (code === 'KeyN') return run(toggleSnap);
-    if (k === '[' || k === ']') return run(() => jumpKey(k === '[' ? -1 : 1));
-    if (k === '+' || k === '=') return run(() => ed.setZoom(ed.zoom * 1.5));
-    if (k === '-') return run(() => ed.setZoom(ed.zoom / 1.5));
+    if (target.getAttribute('role') === 'treeitem') return; // the tree moves its focus
+    if (target.dataset['canvas'] !== 'true' || useEditorStore.getState().selection.length === 0) return;
+    const step = e.shiftKey ? 10 : 1;
+    const [dx, dy] = e.key === 'ArrowLeft' ? [-step, 0] : e.key === 'ArrowRight' ? [step, 0] : e.key === 'ArrowUp' ? [0, -step] : [0, step];
+    e.preventDefault();
+    nudgeSelection(dx!, dy!, ctx, tick);
   };
 
   const toggle = 'flex h-28 items-center gap-6 px-10 text-label';

@@ -3,7 +3,7 @@
 // (RA-07), safe areas and aspect guides, mute, and an aside with the Export check (EXPORT-05). Left out by
 // DD-18: review notes, the workflow bar, subtitles and speed. Playback is the editor's, so the place, the range
 // and the loop carry over between the two screens.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { evaluate, sceneStarts } from '../../../shared/evaluator';
 import { BUILTIN_PRESETS } from '../../../shared/export';
@@ -14,6 +14,7 @@ import type { EvalContext } from '../../../shared/evaluator';
 import type { DisplayList } from '../../../shared/evaluator';
 import type { Quality, StageRenderer } from '../../stage/StageRenderer';
 import { useProjectStore } from '../../state/projectStore';
+import { useShortcuts } from '../../shortcuts';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
 import { Button, EmptyState, Icon, IconButton } from '../../ui';
@@ -44,8 +45,6 @@ type AspectId = (typeof ASPECTS)[number]['id'];
 /** Action-safe and title-safe frames, as in the editor. */
 const SAFE = [0.93, 0.9] as const;
 
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
-
 export function PreviewScreen() {
   const doc = useProjectStore((s) => s.doc);
   const session = useProjectStore((s) => s.session);
@@ -66,6 +65,22 @@ export function PreviewScreen() {
   // Mute belongs to Preview: the editor always plays the mix.
   useEffect(() => () => audioEngine.setMuted(false), []);
 
+  // Playback keys, through the registry so that Settings can rebind them (SYS-03). A focused button keeps Space.
+  const onButton = (e: { target: EventTarget | null }) => e.target instanceof HTMLElement && (e.target.tagName === 'BUTTON' || e.target.getAttribute('role') === 'button');
+  const fps = doc?.settings.fps ?? 30;
+  useShortcuts({
+    'playback.toggle': (e) => (onButton(e) ? false : togglePlay()),
+    'playback.start': () => seekTo(0),
+    'playback.end': () => (doc ? seekTo(lastFrameTick(doc)) : false),
+    'playback.previousFrame': () => stepFrames(-1),
+    'playback.nextFrame': () => stepFrames(1),
+    'playback.backSecond': () => stepFrames(-fps),
+    'playback.forwardSecond': () => stepFrames(fps),
+    'playback.loop': () => toggleLoop(),
+    'playback.mute': () => setMuted(!audioEngine.muted),
+    'project.export': () => (doc ? setExportOpen(true) : false),
+  });
+
   const missing = useMemo(() => new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k)), [availability]);
   const fontsVersion = useFontsVersion();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsVersion makes text be measured again once its faces load
@@ -83,29 +98,8 @@ export function PreviewScreen() {
       </div>
     );
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (isTyping(e.target) || e.defaultPrevented || e.nativeEvent.isComposing || e.altKey) return;
-    const k = e.key;
-    const mod = e.metaKey || e.ctrlKey;
-    const onButton = (e.target as HTMLElement).tagName === 'BUTTON' || (e.target as HTMLElement).getAttribute('role') === 'button';
-    const run = (fn: () => void) => {
-      e.preventDefault();
-      fn();
-    };
-    if (mod) {
-      if (!e.shiftKey && k.toLowerCase() === 'e') run(() => setExportOpen(true));
-      return;
-    }
-    if (k === ' ' && !onButton) return run(togglePlay);
-    if (k === 'Home') return run(() => seekTo(0));
-    if (k === 'End') return run(() => seekTo(lastFrameTick(doc)));
-    if (k === 'ArrowLeft' || k === 'ArrowRight') return run(() => stepFrames((k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? doc.settings.fps : 1)));
-    if (k.toLowerCase() === 'l' && !e.shiftKey) return run(toggleLoop);
-    if (k.toLowerCase() === 'm' && !e.shiftKey) return run(() => setMuted(!audioEngine.muted));
-  };
-
   return (
-    <div className="flex h-full flex-col bg-app" onKeyDown={onKeyDown}>
+    <div className="flex h-full flex-col bg-app">
       <PreviewHeader onExport={() => setExportOpen(true)} />
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 flex-col">

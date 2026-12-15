@@ -8,6 +8,7 @@ import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
+import { SettingsButton } from '../../shell/SettingsButton';
 import { useShortcuts } from '../../shortcuts';
 import { useEditorStore } from './editorStore';
 import { AssetPanel, Rail } from './AssetPanel';
@@ -240,6 +241,7 @@ function EditorHeader({ onExport }: { onExport?: () => void }) {
       <ProjectChip />
       <div className="flex-1" />
       <TaskButton />
+      <SettingsButton />
       <NavLink to="/preview" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="play" size={13} />
         Preview

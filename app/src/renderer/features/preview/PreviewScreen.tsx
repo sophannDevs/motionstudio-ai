@@ -17,6 +17,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { useKeyLabel, useShortcuts } from '../../shortcuts';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
+import { SettingsButton } from '../../shell/SettingsButton';
 import { Button, EmptyState, Icon, IconButton } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useSize } from '../editor/CanvasView';
@@ -126,6 +127,7 @@ function PreviewHeader({ onExport }: { onExport?: () => void }) {
       <ProjectChip />
       <div className="flex-1" />
       <TaskButton />
+      <SettingsButton />
       <NavLink to="/editor" className="flex h-28 items-center gap-6 rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="chevronLeft" size={13} />
         Back to editor

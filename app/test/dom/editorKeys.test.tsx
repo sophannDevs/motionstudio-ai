@@ -2,7 +2,7 @@
 // (DEC-047, Consequences), and tooltips read the registry, so a rebinding shows at once (SYS-03, REQ-04 AC1).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
 import { useEditorStore } from '../../src/renderer/features/editor/editorStore';
 import { setStageFactory } from '../../src/renderer/features/editor/stageContext';
@@ -29,6 +29,7 @@ const asset = (id: string): Asset => ({
   importedAt: NOW,
 });
 
+const Where = () => <span data-testid="where">{useLocation().pathname}</span>;
 const store = () => useProjectStore.getState();
 const ed = () => useEditorStore.getState();
 
@@ -59,6 +60,7 @@ async function setup() {
   render(
     <MemoryRouter>
       <EditorScreen />
+      <Where />
     </MemoryRouter>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Objects' }));
@@ -134,5 +136,33 @@ describe('tooltips read the registry', () => {
     await setup();
     expect(screen.getByRole('button', { name: 'Bring forward (Ctrl+])' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Send backward (Ctrl+[)' })).toBeTruthy();
+  });
+});
+
+describe('the Settings gear', () => {
+  it('opens Settings from the editor header, and its tooltip shows the key', async () => {
+    await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings (Ctrl+,)' }));
+    expect(screen.getByTestId('where').textContent).toBe('/settings');
+  });
+});
+
+describe('typing in the editor', () => {
+  it('does not trigger single-key shortcuts in a text field, with a Latin, Khmer or Korean letter', async () => {
+    await setup();
+    press(document.body, { key: 'ArrowRight', code: 'ArrowRight' }); // control: outside a field the key acts
+    expect(ed().playhead).toBe(FRAME);
+    const field = document.createElement('input');
+    document.body.appendChild(field);
+    const doc = store().doc;
+    for (const key of ['s', 'ស', 'ㄴ']) press(field, { key, code: 'KeyS' });
+    press(field, { key: 'k', code: 'KeyK' });
+    press(field, { key: ' ', code: 'Space' });
+    press(field, { key: 'Home', code: 'Home' });
+    press(field, { key: 'ArrowRight', code: 'ArrowRight' });
+    expect(store().doc).toBe(doc);
+    expect(ed().playing).toBe(false);
+    expect(ed().playhead).toBe(FRAME);
+    field.remove();
   });
 });

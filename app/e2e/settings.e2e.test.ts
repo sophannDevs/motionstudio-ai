@@ -32,16 +32,10 @@ async function until(check: () => boolean, ms: number) {
 const readSettings = () => JSON.parse(readFileSync(settingsJson, 'utf8')) as { format: string; schemaVersion: number; shortcuts: Record<string, string[]> };
 const splitRow = (page: Page) => page.locator('[data-action="timeline.split"]');
 
-/**
- * Opens Settings from the app sidebar. The editor has no way there of its own yet (the design's gear and Ctrl+,
- * come with DEV-057), so from the editor it goes through the Asset Library.
- */
+/** Opens Settings from the editor's gear, or from the app sidebar when the page is not the editor. */
 async function openSettings(page: Page, fromEditor = false) {
-  if (fromEditor) {
-    await page.getByRole('link', { name: 'Asset Library' }).click();
-    await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
-  }
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click();
+  if (fromEditor) await page.getByRole('button', { name: 'Settings (Ctrl+,)' }).click();
+  else await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click();
   await page.getByRole('table', { name: 'Keyboard shortcuts' }).waitFor();
 }
 

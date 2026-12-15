@@ -183,6 +183,24 @@ describe('DEC-047 item 4: focus scopes and the most specific scope first', () =>
   });
 });
 
+describe('DEC-047 item 3: a Khmer or Korean layout still matches the binding', () => {
+  it('runs Split from the physical S key whatever character it types', () => {
+    const split = vi.fn();
+    d.register('timeline.split', split);
+    for (const key of ['s', 'ស', 'ㄴ']) fireEvent.keyDown(document.body, { code: 'KeyS', key });
+    expect(split).toHaveBeenCalledTimes(3);
+  });
+
+  it('runs a Ctrl binding from the physical key too, and leaves a typed character without a code alone', () => {
+    const save = vi.fn();
+    d.register('project.save', save);
+    fireEvent.keyDown(document.body, { code: 'KeyS', key: 'ស', ctrlKey: true });
+    expect(save).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document.body, { code: '', key: 'ស', ctrlKey: true });
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('REQ-04 AC2: a rebinding takes effect at once', () => {
   it('splits with Ctrl+B and no longer with S, and the key text follows', () => {
     const split = vi.fn();

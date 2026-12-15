@@ -7,7 +7,9 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { NEW_PROJECT_DEFAULTS, parseProjectText, type ProjectDocument } from '../src/shared/schema';
-import { importableFiles, loadPack, packFile } from './support/pack';
+import { apply, evaluate, multiply } from '../src/shared/evaluator';
+import type { Page } from 'playwright';
+import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart } from './support/pack';
 import { Recorder } from './support/recorder';
 import { createProject } from './support/ui';
 
@@ -24,6 +26,102 @@ const userData = path.join(root, 'user-data');
 const results = new Recorder(path.join(root, 'results', 'scenario.json'));
 const requests: string[] = [];
 let L: Launched | undefined;
+
+/** Part names the app gives the images it adds: the file name without its extension. */
+const imageName = (file: string) => file.replace(/\.png$/, '');
+const parts = (c: PackCharacter) => c.rig.parts;
+const field = (page: Page, group: RegExp, label: string) => page.getByRole('group', { name: group }).getByLabel(label, { exact: true });
+
+/** Rigs one part of the open character in the Rigging tab to the pack's values: name, parent, pivot, rest pose, limits. */
+async function rigPart(page: Page, c: PackCharacter, part: PackPart, current: string) {
+  const tree = page.getByRole('list', { name: 'Parts' });
+  await tree.getByRole('button', { name: current, exact: true }).click();
+  const name = page.getByRole('textbox', { name: 'Part name' });
+  await name.fill(part.name);
+  await name.press('Enter');
+  await tree.getByRole('button', { name: part.name, exact: true }).waitFor();
+  if (part.parentId) {
+    const parent = c.rig.parts.find((x) => x.id === part.parentId)!;
+    await page.getByRole('combobox', { name: 'Parent' }).selectOption({ label: parent.name });
+  }
+  for (const [g, vals] of [
+    [/^Pivot/, { X: part.pivot.x, Y: part.pivot.y }],
+    [/^Rest pose/, { X: part.rest.x, Y: part.rest.y }],
+  ] as const)
+    for (const [label, v] of Object.entries(vals)) {
+      const f = field(page, g, label);
+      await f.fill(String(v));
+      await f.press('Enter');
+    }
+  if (part.rotationLimits) {
+    await page.getByRole('checkbox', { name: 'Limit how far it turns' }).check();
+    for (const [label, v] of [['Min', part.rotationLimits.min], ['Max', part.rotationLimits.max]] as const) {
+      const f = page.getByRole('spinbutton', { name: label, exact: true });
+      await f.fill(String(v));
+      await f.press('Enter');
+    }
+  }
+}
+
+/** Step 3 for one character: Character Studio, from the pack's images and rig table, through the UI only. */
+async function buildCharacter(page: Page, c: PackCharacter, first: boolean) {
+  const files = parts(c).filter((p) => p.file);
+  const torso = files.find((p) => !p.parentId)!;
+  await page.goto(page.url().replace(/#.*$/, '#/characters'));
+  if (first) await page.getByText('No characters yet').waitFor();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'New character' });
+  await dialog.getByRole('radio', { name: /^Cut-out/ }).check();
+  await dialog.getByRole('button', { name: torso.file! }).click();
+  await dialog.getByRole('button', { name: 'Create character' }).click();
+  // The new character is named after its image; wait for that heading so the rename is not typed into the page before it.
+  await page.getByRole('heading', { level: 1, name: imageName(torso.file!), exact: true }).waitFor();
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill(c.name);
+  await name.press('Enter');
+  await page.getByRole('heading', { level: 1, name: c.name, exact: true }).waitFor();
+
+  await page.getByRole('tab', { name: 'Body parts' }).click();
+  await page.getByRole('button', { name: 'Add parts…' }).click();
+  const add = page.getByRole('dialog', { name: `Add parts to ${c.name}` });
+  const rest = files.filter((p) => p !== torso);
+  for (const p of rest) await add.getByRole('button', { name: p.file! }).click();
+  await add.getByRole('button', { name: `Add parts (${rest.length})` }).click();
+  await expect.poll(() => page.getByRole('list', { name: 'Body parts' }).getByRole('listitem').count()).toBe(files.length);
+
+  await page.getByRole('tab', { name: 'Rigging' }).click();
+  // Names first, so each parent can be chosen by its final name.
+  for (const p of files) {
+    const tree = page.getByRole('list', { name: 'Parts' });
+    // The cut-out made from one image starts with a root part called Body; each added image is named after its file.
+    await tree.getByRole('button', { name: p === torso ? 'Body' : imageName(p.file!), exact: true }).click();
+    const n = page.getByRole('textbox', { name: 'Part name' });
+    await n.fill(p.name);
+    await n.press('Enter');
+    await tree.getByRole('button', { name: p.name, exact: true }).waitFor();
+  }
+  for (const p of files) await rigPart(page, c, p, p.name);
+
+  await page.getByRole('tab', { name: 'Expressions' }).click();
+  for (const set of c.rig.swapSets) {
+    const owner = parts(c).find((p) => p.swapSetId === set.id)!;
+    const parent = c.rig.parts.find((p) => p.id === owner.parentId)!;
+    const slot = set.slot === 'expression' ? 'Expressions' : 'Mouth shapes';
+    const region = page.getByRole('region', { name: slot });
+    await region.getByRole('combobox', { name: new RegExp(`^Hangs from \\(${slot}\\)`) }).selectOption({ label: parent.name });
+    await region.getByRole('button', { name: set.slot === 'expression' ? 'New expression set…' : 'New mouth set…' }).click();
+    const pick = page.getByRole('dialog', { name: set.slot === 'expression' ? 'New expressions set' : 'New mouth shapes set' });
+    for (const v of set.variants) await pick.getByRole('button', { name: v.file }).click();
+    await pick.getByRole('button', { name: `Create set (${set.variants.length})` }).click();
+    await region.getByRole('list').first().waitFor();
+  }
+  // The parts the sets made get the pack's pivots and rest poses.
+  await page.getByRole('tab', { name: 'Rigging' }).click();
+  for (const owner of parts(c).filter((p) => p.swapSetId)) {
+    // The app names the part a new expression set makes Face and a mouth set's Mouth: the pack's names.
+    await rigPart(page, c, owner, owner.name);
+  }
+}
 
 const readProject = (): ProjectDocument => {
   const r = parseProjectText(readFileSync(path.join(projectDir, 'project.json'), 'utf8'));
@@ -110,6 +208,92 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
       expect(got.audio).toMatchObject({ sampleRate: a.sampleRate, channels: a.channels });
     }
     results.measure('2', 'files imported', assets.length);
+  });
+
+  it('step 3: builds both characters in Character Studio and adds them to the scene (CHAR-01 to CHAR-03, CHAR-07)', async () => {
+    const { page } = L!;
+    for (const [i, c] of pack.characters.entries()) await results.time('3', `${c.name} built in Character Studio, wall clock`, () => buildCharacter(page, c, i === 0));
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const d = readProject();
+    for (const c of pack.characters) {
+      const saved = Object.values(d.entities.characters).find((x) => x.name === c.name);
+      expect(saved?.kind, `${c.name} is a cut-out`).toBe('cutout');
+      const rig = saved!.rig!;
+      const byName = Object.fromEntries(Object.values(rig.parts).map((p) => [p.name, p]));
+      // At least 5 parts, 2 parent-child links, and each part as the pack's rig table says (pivot, rest, limits, parent).
+      expect(Object.keys(rig.parts)).toHaveLength(parts(c).length);
+      expect(Object.values(rig.parts).filter((p) => p.parentId !== undefined).length).toBeGreaterThanOrEqual(2);
+      for (const want of parts(c)) {
+        const got = byName[want.name];
+        expect(got, `${c.name} part ${want.name}`).toBeDefined();
+        expect(got!.pivot, `${c.name} ${want.name} pivot`).toEqual(want.pivot);
+        expect({ x: got!.rest.x, y: got!.rest.y }, `${c.name} ${want.name} rest`).toEqual({ x: want.rest.x, y: want.rest.y });
+        expect(got!.rotationLimits, `${c.name} ${want.name} limits`).toEqual(want.rotationLimits);
+        expect(got!.parentId ? rig.parts[got!.parentId]!.name : undefined, `${c.name} ${want.name} parent`).toBe(want.parentId ? parts(c).find((x) => x.id === want.parentId)!.name : undefined);
+      }
+      // Two expressions and two mouth shapes, in the pack's order, with their names.
+      const sets = Object.values(rig.swapSets);
+      const shapes = (list: { slot: string; variants: { expression?: string | undefined; mouthShape?: string | undefined }[] }[]) =>
+        Object.fromEntries(list.map((x) => [x.slot, x.variants.map((v) => v.expression ?? v.mouthShape)]));
+      expect(shapes(sets)).toEqual(shapes(c.rig.swapSets));
+    }
+    results.measure('3', 'characters built', Object.keys(d.entities.characters).length);
+  });
+
+  it('step 3: adds both characters to the scene, and rotating a parent turns its children about its pivot (CHAR-03 AC2, CHAR-07)', async () => {
+    const { page } = L!;
+    // Alex, then Mia, each from her own Add to scene in Character Studio.
+    for (const c of pack.characters) {
+      await page.goto(page.url().replace(/#.*$/, '#/characters'));
+      await page.getByRole('list', { name: 'Cast' }).getByRole('button', { name: new RegExp(c.name) }).click();
+      await page.getByRole('heading', { level: 1, name: c.name, exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Add to scene' }).click();
+      await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+      await page.getByRole('treeitem', { name: new RegExp(c.name) }).first().waitFor();
+    }
+    // The head turns by 20° from the inspector; the face and mouth, hanging from it, must turn about the head's pivot.
+    const worlds = (d: ProjectDocument, tick: number) => {
+      const list = evaluate(d, tick, { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+      const at = (partName: string, lx: number, ly: number) => {
+        const char = Object.values(d.entities.characters).find((x) => x.name === 'Alex')!;
+        const id = Object.values(char.rig!.parts).find((p) => p.name === partName)!.id;
+        const item = list.items.find((i) => i.partId === id)!;
+        return apply(multiply(list.view, item.world), lx, ly);
+      };
+      return at;
+    };
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const before = readProject();
+    const alex = pack.characters[0]!;
+    const head = alex.rig.parts.find((p) => p.id === 'head')!;
+    const face = alex.rig.parts.find((p) => p.id === 'face')!;
+    await page.getByRole('treeitem', { name: /Alex/ }).first().click();
+    const inspector = page.getByRole('complementary', { name: 'Inspector' });
+    await inspector.getByRole('combobox', { name: 'Part' }).selectOption({ label: 'Head' });
+    const rot = inspector.getByLabel('Part rotation', { exact: true });
+    await rot.fill('20');
+    await rot.press('Enter');
+    await expect.poll(() => rot.inputValue()).toBe('20');
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const after = readProject();
+    const sceneTick = 0;
+    const pivotBefore = worlds(before, sceneTick)('Head', head.pivot.x, head.pivot.y);
+    const pivotAfter = worlds(after, sceneTick)('Head', head.pivot.x, head.pivot.y);
+    const fb = worlds(before, sceneTick)('Face', face.pivot.x, face.pivot.y);
+    const fa = worlds(after, sceneTick)('Face', face.pivot.x, face.pivot.y);
+    // The pivot stays; the face's centre keeps its distance to it and moves round it by about 20°.
+    expect(Math.hypot(pivotAfter.x - pivotBefore.x, pivotAfter.y - pivotBefore.y), 'the head pivot does not move').toBeLessThan(0.5);
+    const r = (p: { x: number; y: number }) => Math.hypot(p.x - pivotBefore.x, p.y - pivotBefore.y);
+    expect(Math.abs(r(fa) - r(fb)), 'the face keeps its distance to the pivot').toBeLessThan(0.5);
+    const angle = (p: { x: number; y: number }) => Math.atan2(p.y - pivotBefore.y, p.x - pivotBefore.x);
+    let turn = ((angle(fa) - angle(fb)) * 180) / Math.PI;
+    if (turn > 180) turn -= 360;
+    if (turn < -180) turn += 360;
+    results.measure('3', 'face turn when the head turns 20°', Math.round(turn * 100) / 100, '°');
+    expect(Math.abs(Math.abs(turn) - 20)).toBeLessThan(0.5);
   });
 
   it('made no request outside the app', () => {

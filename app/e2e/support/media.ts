@@ -92,3 +92,12 @@ export function grayOf(rgb: Buffer, w: number, h: number): Gray {
   for (let i = 0; i < w * h; i++) v[i] = Math.round((rgb[i * 3]! + rgb[i * 3 + 1]! + rgb[i * 3 + 2]!) / 3);
   return { w, h, v };
 }
+
+/** A PNG decoded to RGBA (4 bytes a pixel), with its size from ffprobe. */
+export function decodeImage(ffmpeg: string, ffprobe: string, file: string): { w: number; h: number; rgba: Buffer } {
+  const info = probe(ffprobe, file).streams[0]!;
+  const w = Number(info['width']);
+  const h = Number(info['height']);
+  const rgba = execFileSync(ffmpeg, ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
+  return { w, h, rgba };
+}

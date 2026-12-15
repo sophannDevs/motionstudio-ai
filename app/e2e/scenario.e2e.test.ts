@@ -7,15 +7,18 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
-import { apply, evaluate, interpolate, multiply } from '../src/shared/evaluator';
+import { apply, evaluate, interpolate, invert, multiply } from '../src/shared/evaluator';
 import type { Page } from 'playwright';
 import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart } from './support/pack';
 import { Recorder } from './support/recorder';
-import { createProject, inspectorField, seekTo } from './support/ui';
-import { inkBox } from './support/media';
+import { createProject, inspectorField, screenRgb, seekTo } from './support/ui';
+import { decodeImage, inkBox } from './support/media';
 import { BG, referenceInk, screenGray } from './support/text';
 
-const hasProbe = !!(await devTools()).ffprobe;
+const tools = await devTools();
+const FFMPEG = tools.ffmpeg;
+const FFPROBE = tools.ffprobe;
+const hasProbe = !!FFPROBE;
 if (!hasProbe) console.warn(`scenario e2e skipped: ffprobe was not found in ${DEV_TOOLS_WHERE}`);
 
 const pack = loadPack();
@@ -463,6 +466,103 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(scrub.length, 'scrub moves that changed the playhead').toBeGreaterThan(30);
     const q = (p: number) => scrub[Math.floor(p * (scrub.length - 1))]!.toFixed(1);
     results.measure('5', 'scrub, pointer event to the second frame after it', `p50 ${q(0.5)}, p95 ${q(0.95)}, max ${q(1)}`, 'ms', `${scrub.length} moves; TE-03 target 50 ms is PROPOSED; no pass mark`);
+  });
+
+  it.skipIf(!FFMPEG)('step 6: the camera pans, zooms 100 % to 150 % and rolls within ±15°, and the Camera view draws the framing (CAM-01, CAM-02 AC1)', async () => {
+    const { page } = L!;
+    const inspector = page.getByRole('complementary', { name: 'Inspector' });
+    await page.getByRole('group', { name: 'Canvas view' }).getByRole('button', { name: 'Camera' }).click();
+    await page.getByRole('treeitem', { name: /Camera/ }).click();
+    // Keys at 0 s, 2 s and 4 s: pan right and up, zoom 100 % to 150 %, roll to 10° and back to -10°.
+    const CAM: [number, number, number, number][] = [[960, 540, 100, 0], [1100, 520, 125, 10], [1200, 500, 150, -10]];
+    for (const [i, [x, y, zoom, rot]] of CAM.entries()) {
+      await seekTo(page, i * 2);
+      await expect.poll(() => page.getByTestId('timecode').innerText()).toContain(`00:00:0${i * 2}:00`);
+      if (i === 0) for (const prop of ['X', 'Y', 'Zoom', 'Rotation']) await inspector.getByRole('button', { name: `Add ${prop} keyframe at the playhead` }).click();
+      for (const [label, v] of [['X', x], ['Y', y], ['Zoom', zoom], ['Rotation', rot]] as const) {
+        const f = inspectorField(page, label);
+        await f.fill(String(v));
+        await f.press('Enter');
+        await expect.poll(() => f.inputValue()).toBe(String(v));
+      }
+    }
+    // The roll stops at 15°, with the reason.
+    const rotation = inspectorField(page, 'Rotation');
+    await rotation.fill('20');
+    await rotation.press('Enter');
+    await page.getByText('Rotation is limited to -15–15 °.').waitFor();
+    await expect.poll(() => rotation.inputValue()).toBe('15');
+    await rotation.fill('-10');
+    await rotation.press('Enter');
+    await expect.poll(() => rotation.inputValue()).toBe('-10');
+
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const doc = readProject();
+    const cam = Object.values(doc.entities.layers).find((l) => l.kind === 'camera')!;
+    expect(cam.anim['x']!.keys.map((k) => k.t)).toEqual([0, 2 * TIMEBASE, 4 * TIMEBASE]);
+    expect(cam.anim['zoom']!.keys.map((k) => k.value)).toEqual([1, 1.25, 1.5]);
+    expect(cam.anim['rotation']!.keys.map((k) => k.value)).toEqual([0, 10, -10]);
+    expect(cam.anim['y']!.keys.map((k) => k.value)).toEqual([540, 520, 500]);
+
+    // The Camera view shows the framing: at four times, each character part that the evaluator puts on top at some
+    // pixel shows that part's own colour there. The evaluator is what the export draws with (characters.e2e).
+    await page.mouse.click(0, 0); // nothing under the pointer; keeps the selection box off the stage
+    const stage = page.getByTestId('stage-canvas');
+    const box = (await page.getByTestId('stage-overlay').boundingBox())!;
+    const colourOf = new Map<string, { w: number; h: number; rgba: Buffer }>();
+    const image = (name: string, w: number) => {
+      if (!colourOf.has(name)) colourOf.set(name, decodeImage(FFMPEG!, FFPROBE!, packFile(name)));
+      const d = colourOf.get(name)!;
+      expect(d.w, `${name} width`).toBe(w);
+      return d;
+    };
+    let checked = 0;
+    for (const seconds of [0.5, 1.5, 3, 4]) {
+      await seekTo(page, seconds);
+      const shown = await page.getByTestId('timecode').innerText();
+      const tick = Math.round((frameOf(shown) * TIMEBASE) / FPS);
+      await page.waitForTimeout(400);
+      const shot = await screenRgb(L!.app, stage);
+      const k = shot.w / 1920; // frame pixels to screenshot pixels
+      const list = evaluate(doc, tick, { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+      const items = list.items;
+      const toScreen = (item: (typeof items)[number], px: number, py: number) => apply(multiply(list.view, item.world), px, py);
+      const covered = (from: number, at: { x: number; y: number }) =>
+        items.slice(from + 1).some((o) => {
+          const inv = invert(multiply(list.view, o.world));
+          if (!inv || o.content.kind !== 'image') return false;
+          const q = apply(inv, at.x, at.y);
+          return q.x >= 0 && q.y >= 0 && q.x <= o.content.width && q.y <= o.content.height;
+        });
+      for (const [i, item] of items.entries()) {
+        if (item.content.kind !== 'image') continue;
+        const asset = doc.entities.assets[item.content.assetId];
+        if (!asset || !/^(alex|mia)-/.test(asset.name)) continue;
+        const img = image(asset.name, item.content.width);
+        // The opaque pixel nearest the image centre.
+        let best: { x: number; y: number } | undefined;
+        let bestD = Infinity;
+        for (let y = 0; y < img.h; y += 2)
+          for (let x = 0; x < img.w; x += 2) {
+            if (img.rgba[(y * img.w + x) * 4 + 3]! < 250) continue;
+            const d = (x - img.w / 2) ** 2 + (y - img.h / 2) ** 2;
+            if (d < bestD) [best, bestD] = [{ x, y }, d];
+          }
+        if (!best) continue;
+        const at = toScreen(item, best.x + 0.5, best.y + 0.5);
+        if (at.x < 4 || at.y < 4 || at.x > 1916 || at.y > 1076 || covered(i, at)) continue;
+        const want = [img.rgba[(best.y * img.w + best.x) * 4]!, img.rgba[(best.y * img.w + best.x) * 4 + 1]!, img.rgba[(best.y * img.w + best.x) * 4 + 2]!];
+        const o = (Math.round(at.y * k) * shot.w + Math.round(at.x * k)) * 3;
+        const got = [shot.rgb[o]!, shot.rgb[o + 1]!, shot.rgb[o + 2]!];
+        expect(got.every((c, j) => Math.abs(c - want[j]!) <= 40), `${seconds} s ${asset.name} at ${Math.round(at.x)},${Math.round(at.y)}: ${got} not ${want}`).toBe(true);
+        checked++;
+      }
+      void box;
+    }
+    expect(checked, 'part samples checked in the Camera view').toBeGreaterThanOrEqual(20);
+    results.measure('6', 'part samples in the Camera view that show the evaluator colour', checked);
+    results.notVerified('6', 'Camera view against the exported frame (CAM-02 AC1)', 'compared in the export step');
   });
 
   it('made no request outside the app', () => {

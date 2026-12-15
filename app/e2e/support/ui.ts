@@ -32,3 +32,24 @@ export async function stubSave(app: ElectronApplication, file: string) {
   }, file);
 }
 export const inspectorField = (page: Page, label: string) => page.getByRole('complementary', { name: 'Inspector' }).getByLabel(label, { exact: true });
+
+/** A screenshot of an element as RGB values, in device pixels (the screenshot is decoded by Electron's nativeImage). */
+export async function screenRgb(app: ElectronApplication, locator: import('playwright').Locator): Promise<{ w: number; h: number; rgb: Uint8Array }> {
+  const shot = await locator.screenshot();
+  const g = await app.evaluate(
+    ({ nativeImage }, b64) => {
+      const img = nativeImage.createFromBuffer(Buffer.from(b64, 'base64'));
+      const { width, height } = img.getSize();
+      const b = img.toBitmap(); // BGRA
+      const v = new Uint8Array((b.length / 4) * 3);
+      for (let i = 0, j = 0; i < b.length; i += 4, j += 3) {
+        v[j] = b[i + 2]!;
+        v[j + 1] = b[i + 1]!;
+        v[j + 2] = b[i]!;
+      }
+      return { w: width, h: height, rgb: Array.from(v) };
+    },
+    shot.toString('base64'),
+  );
+  return { w: g.w, h: g.h, rgb: Uint8Array.from(g.rgb) };
+}

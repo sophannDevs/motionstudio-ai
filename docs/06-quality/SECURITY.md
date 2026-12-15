@@ -130,6 +130,16 @@ Evidence: [M4 report](../M4_AUDIO_EXPORT_REPORT.md).
 - refuses cycles in the part tree; the evaluator also follows each parent chain at most once.
 Evidence: [M6 report](../M6_CHARACTERS_REPORT.md) §5 and §7.
 
+**M8 note (2026-12-15, before implementation).** The settings service (DEV-059) adds a file that main writes and three channels; the shortcut registry (DEV-057) adds rules for bindings. The owner approved the security review's conditions, so DEV-059's security gate requires:
+- a size check before `settings.json` is read, and refusal of a file that is a link rather than a regular file;
+- a newer file opened read-only and never written, as [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §6 says. The recent-projects store does not follow this yet (`app/src/main/storage/recent.ts:20`, `:57`);
+- strict schemas for the channels and for the file, with the limits in [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8, and SR-14's forbidden-key check applied to the file as well;
+- reserved bindings refused by main, not only by the interface ([DEC-047](../08-decisions/DECISION_LOG.md#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) item 6);
+- coalesced writes, and no paths or values in errors and logs;
+- nothing in settings that holds a path sent by the renderer, something to run, or a secret; bindings never go into `project.json` (REQ-10).
+
+**Found in the review:** the app sets no application menu (`app/src/main/windows.ts:17-38`), so Electron installs its default one, with Reload and Toggle Developer Tools ([Electron menu API](https://github.com/electron/electron/blob/main/docs/api/menu.md), accessed 2026-12-15). This has not yet been seen in the running app. DEV-057 replaces the menu (DEC-047 item 8), and §14 item 7 checks the release build.
+
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
 ## 4. IPC
@@ -243,6 +253,7 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 4. **Code signature:** the installer and the app are signed; the route is PQ-05 ([DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §6).
 5. **Network:** no outbound request in "Local only" mode during the end-to-end scenario (SR-32).
 6. **Electron version** is a supported major (SR-10).
+7. **Application menu:** the release build offers no Reload or developer-tools menu item or shortcut (DEC-047 item 8).
 
 ## 15. Open questions
 
@@ -324,3 +335,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-13 | M3: §3 note on the timeline's denial-of-service limits |
 | 2026-12-13 | M4: §3 note on child processes, the ms-media fetch, the output grant, the export window and the frame port |
 | 2026-12-13 | M6: §3 note on crafted rigs (prototype-named IDs, size limits, bounded numbers) |
+| 2026-12-15 | M8, DEV-057 and DEV-059 review: §3 note on the settings service and bindings, and on Electron's default menu; §14 item 7 (application menu) |

@@ -52,6 +52,17 @@ The owner approved the M8 plan as recommended ("approve as recommended", [M8_PLA
 | DD-21 | **Applying a motion preset bakes editable keys** over the chosen range, as one undo step named after the preset. Presets are not live, linked modifiers | The Motion tab and the editor's preset action | DQ-21 |
 | DD-22 | Screens ship **reduced in M8**: Settings shows only the Shortcuts section, with the other sections listed as planned; the Library's Motion tab shows only the MVP presets, the three that apply to all layers (Slide in, Fade out, Bounce); text is added from the editor and edited in the inspector, and the Text & subtitles tab of Audio & Text (Could) is not built | SCR-13, the Motion tab of SCR-03, SCR-08 | PQ-08 |
 
+## Decisions of 2026-12-15 (DEV-057 and DEV-059 review)
+
+The owner approved the review's recommendations for the shortcut registry, the command palette and the reduced Settings screen ("approve all decisions as recommended"). The engineering rules are in DEC-047 (`docs/08-decisions/DECISION_LOG.md`).
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-23 | **Reserved shortcuts.** Besides Esc and Tab, which the design reserves, these cannot be assigned: reload, developer tools, quit, the clipboard, select-all and undo keys, and any binding with Ctrl+Alt. Trying one shows a "reserved" message in the shortcut's row, a state the design does not show | The capture state of Settings › Shortcuts | — |
+| DD-24 | **No AI Director or voice entries** in the MVP's command palette or shortcut list: no "Ask AI Director" row (`prototype/project/Main.dc.html:883`), and no AI Director or Generate voice actions (`Main.dc.html:788`). The AI Director is Deferred and voice generation is not built | The command palette and Settings › Shortcuts | — |
+| DD-25 | **"Privacy & security"** is listed in the Settings navigation as planned, like the other unbuilt sections (DD-22), although SCR-13 does not list it for the MVP | The Settings navigation | — |
+| DD-26 | **Palette accessibility** without a visual change: screen readers are told which result is highlighted and how many results match, and each shortcut is read as one name, for example "Control plus Shift plus Z" | The command palette and the key chips | — |
+
 ---
 
 ## Change history
@@ -66,3 +77,4 @@ The owner approved the M8 plan as recommended ("approve as recommended", [M8_PLA
 | 2026-12-13 | DD-18: the M4 deviations added (owner, M4 approval) |
 | 2026-12-13 | DD-20 (reduced Character Studio in M6) added (owner, M6 plan approval) |
 | 2026-12-14 | DD-21 (DQ-21: presets bake keys) and DD-22 (reduced screens in M8; the PQ-08 presets) added; DQ-21 removed from the open list (owner, M8 plan approval) |
+| 2026-12-15 | DD-23 to DD-26 added: reserved shortcuts, no AI Director or voice entries, Privacy & security listed as planned, palette accessibility (owner, DEV-057 and DEV-059 review) |

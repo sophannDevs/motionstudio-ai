@@ -218,6 +218,12 @@ The dialogs themselves only produce grants; the channel that uses a grant carrie
 | IPC-75 | `storage:usage` / `storage:clearCache` | — | `{ cacheBytes, modelsBytes, freeBytes }` / — | D0 / D1 | E | Must | SYS-05 |
 | IPC-76 | `data:deleteAiData` | — | `{ removedBytes }` | D3 | E | Should | Settings › Privacy |
 
+**M8 note (2026-12-15, DEV-057 and DEV-059 review; approved by the owner).** M8 builds IPC-70 to IPC-72 and the IPC-82 event; IPC-73 (importing and exporting shortcuts) is out of DEV-057's scope.
+- **IPC-71** uses a strict schema: only the sections M8 builds. In `shortcuts`, only action IDs from the registry, at most 2 bindings per action, each at most 32 characters in the binding format of [DEC-047](../08-decisions/DECISION_LOG.md#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings), and no reserved binding. The `shortcuts` section is replaced as a whole. The payload limit is about 16 KB, not the 1 MB default (§10).
+- Main validates the merged settings before writing, coalesces writes to one every 500 ms (DEC-023) and sends IPC-82 to every editor window.
+- Errors name no path.
+- **IPC-83** (`menu:command`): if the menu that replaces Electron's default one (DEC-047 item 8) has items, they send registry action IDs through it.
+
 ### 7.9 Hardware, models and AI (Should, except hardware)
 
 | ID | Channel | Request | Response | Level | Window | Tier | Feature |
@@ -382,3 +388,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-11 | Stage H: the CSP reference points to SECURITY §3; Q-01 notes SR-06 and SR-15 |
 | 2026-12-11 | Stage J: DEC-019 now exists in the decision log |
 | 2026-12-12 | M1 note (DEC-040): IPC-18, IPC-19, IPC-20, IPC-22, IPC-24, IPC-80, IPC-85 and IPC-86 as built |
+| 2026-12-15 | M8, DEV-057 and DEV-059 review: §7.8 note (IPC-71 limits; IPC-73 not in M8; use of IPC-82 and IPC-83) |

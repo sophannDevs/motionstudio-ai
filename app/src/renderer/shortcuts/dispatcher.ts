@@ -1,0 +1,144 @@
+// One shortcut dispatcher for the renderer (DEC-047 items 1, 4 and 5; ARC-26). Screens register handlers for
+// action IDs; one window `keydown` listener, in the bubble phase, finds the action bound to the pressed keys in
+// the active scopes and runs its handler. Local widget keys (tree navigation, Enter and Esc in fields, dialog,
+// menu and tab keys, canvas nudging) stay in their components and run first: a key they default-prevent is
+// ignored here.
+
+import {
+  SCOPE_PARENT,
+  SHORTCUT_ACTIONS,
+  bindingSpoken,
+  bindingText,
+  chordFromKey,
+  effectiveBindings,
+  formatBinding,
+  type Binding,
+  type EffectiveBindings,
+  type ShortcutActionDef,
+  type ShortcutOverridesOf,
+  type ShortcutScope,
+} from '../../shared/shortcuts';
+
+/** Runs an action. Returning false passes the key on: it is not default-prevented, and an older handler may run. */
+export type ShortcutHandler = (e: KeyboardEvent) => boolean | void;
+
+export interface ShortcutDispatcher<Id extends string> {
+  /** Adds a handler; the newest handler of an action runs first. Returns the function that removes it. */
+  register(actionId: Id, handler: ShortcutHandler): () => void;
+  /** Applies the user's overrides (DEC-023: overrides only; an empty list unbinds). */
+  setOverrides(overrides: ShortcutOverridesOf<Id>): void;
+  bindings(): EffectiveBindings<Id>;
+  /** The key text of an action's first binding, for example "Ctrl+B"; '' when it has none. */
+  keyText(actionId: Id): string;
+  /** The accessible name of that binding (DD-26); '' when it has none. */
+  spokenKeys(actionId: Id): string;
+  /** Handles one key event; true when an action ran (the event is then default-prevented). */
+  handle(e: KeyboardEvent): boolean;
+  /** Listens on a window in the bubble phase; returns the function that stops listening. */
+  attach(target: Window): () => void;
+}
+
+/** An open modal dialog suspends every other scope (DEC-047 item 4). `Dialog` marks its element aria-modal. */
+const MODAL = 'dialog[open][aria-modal="true"], [role="dialog"][aria-modal="true"]';
+
+function depth(scope: ShortcutScope): number {
+  let n = 0;
+  for (let s = SCOPE_PARENT[scope]; s !== null; s = SCOPE_PARENT[s]) n++;
+  return n;
+}
+
+/** Canvas, timeline and layers apply only while focus is inside an element marked `data-shortcut-scope`. */
+const needsFocus = (scope: ShortcutScope): boolean => {
+  const parent = SCOPE_PARENT[scope];
+  return parent !== null && parent !== 'global';
+};
+
+/** The same test the editor has used since M2 (INTERACTION_SPEC §9): fields, selects and editable content. */
+export function isTypingTarget(t: Element | null): boolean {
+  if (!(t instanceof HTMLElement)) return false;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return true;
+  return t.isContentEditable || t.closest('[contenteditable]:not([contenteditable="false"])') !== null;
+}
+
+function focusScopes(t: Element | null): Set<string> {
+  const out = new Set<string>();
+  for (let el = t?.closest('[data-shortcut-scope]') ?? null; el; el = el.parentElement?.closest('[data-shortcut-scope]') ?? null) {
+    const s = el.getAttribute('data-shortcut-scope');
+    if (s) out.add(s);
+  }
+  return out;
+}
+
+export function createShortcutDispatcher<Id extends string>(actions: Readonly<Record<Id, ShortcutActionDef>>): ShortcutDispatcher<Id> {
+  const handlers = new Map<Id, ShortcutHandler[]>();
+  let bindings = effectiveBindings(actions, {});
+  let index = new Map<Binding, Id[]>();
+
+  const reindex = () => {
+    index = new Map();
+    for (const id of Object.keys(actions) as Id[]) {
+      for (const b of bindings[id]) index.set(b, [...(index.get(b) ?? []), id]);
+    }
+  };
+  reindex();
+
+  const api: ShortcutDispatcher<Id> = {
+    register(actionId, handler) {
+      handlers.set(actionId, [...(handlers.get(actionId) ?? []), handler]);
+      return () => {
+        const left = (handlers.get(actionId) ?? []).filter((h) => h !== handler);
+        if (left.length > 0) handlers.set(actionId, left);
+        else handlers.delete(actionId);
+      };
+    },
+    setOverrides(overrides) {
+      bindings = effectiveBindings(actions, overrides);
+      reindex();
+    },
+    bindings: () => bindings,
+    keyText: (actionId) => bindingText(bindings[actionId][0] ?? ''),
+    spokenKeys: (actionId) => bindingSpoken(bindings[actionId][0] ?? ''),
+    handle(e) {
+      if (e.defaultPrevented || e.isComposing || e.key === 'Process') return false;
+      const chord = chordFromKey(e);
+      if (!chord) return false;
+      const candidates = index.get(formatBinding(chord));
+      if (!candidates) return false;
+      const target = e.target instanceof Element ? e.target : null;
+      const typing = isTypingTarget(target);
+      // Typing never triggers a binding without Ctrl or Cmd (REQ-04 AC4).
+      if (typing && !chord.mod) return false;
+      const doc = target?.ownerDocument ?? (typeof document === 'undefined' ? null : document);
+      const modal = doc?.querySelector(MODAL) != null;
+      const focus = focusScopes(target);
+      const runnable = candidates
+        .filter((id) => {
+          const def = actions[id];
+          if (typing && !def.inInputs) return false;
+          if (modal) return def.scope === 'dialog';
+          if (def.scope === 'dialog') return false;
+          return !needsFocus(def.scope) || focus.has(def.scope);
+        })
+        .sort((a, b) => depth(actions[b].scope) - depth(actions[a].scope));
+      for (const id of runnable) {
+        const stack = handlers.get(id) ?? [];
+        for (let i = stack.length - 1; i >= 0; i--) {
+          if (stack[i]!(e) !== false) {
+            e.preventDefault();
+            return true;
+          }
+        }
+      }
+      return false;
+    },
+    attach(target) {
+      const listener = (e: KeyboardEvent) => void api.handle(e);
+      target.addEventListener('keydown', listener);
+      return () => target.removeEventListener('keydown', listener);
+    },
+  };
+  return api;
+}
+
+/** The app's dispatcher, over the registry's action table. Attached to the window when the screens move to it. */
+export const shortcuts = createShortcutDispatcher(SHORTCUT_ACTIONS);

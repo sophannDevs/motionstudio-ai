@@ -107,7 +107,7 @@ Nothing is declared commercially safe until the release legal review (§6). "Shi
 | Piper | Evaluation | **No** | GPL-3.0 (PQ-18) |
 | U²-Net weights | Evaluation | **No** | No licence |
 | Rhubarb | Evaluation | **No** (gate not passed) | MIT plus bundled notices |
-| Demo and fixture art, voice samples | Tests | Only if licensed for it (DEV-002) | Fixture pack not yet created |
+| Demo and fixture art, voice samples | Tests | Only if licensed for it (DEV-002) | Fixture pack created 2026-12-15 (DEV-002): drawn and synthesised by `app/scripts/make-fixture-pack.mjs`, no third-party material and no voice samples (the WAV files are tones); under the repository's terms, which are not yet chosen (LIC-01) |
 
 **Unresolved legal questions:** PQ-16 (FFmpeg build, H.264 and AAC patents), PQ-18 (Piper), VoxCPM2 terms and training data. They block release, not architecture.
 
@@ -121,3 +121,4 @@ Nothing is declared commercially safe until the release legal review (§6). "Shi
 | 2026-12-11 | Written in Phase 5, Stage H: LIC-01 to LIC-16 by obligation, release checks and open questions; the missing project licence recorded as LIC-01 |
 | 2026-12-12 | §8 added in Phase 7, Stage I: licence verification from the Stage H review |
 | 2026-12-12 | Phase 8: §9 distribution status for the MVP |
+| 2026-12-15 | M8: §9, the fixture pack's status (DEV-002) |

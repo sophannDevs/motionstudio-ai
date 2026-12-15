@@ -11,6 +11,7 @@
     "preview": "electron-vite preview",
     "typecheck": "tsc -p tsconfig.shared.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "lint:imports": "node scripts/check-imports.mjs",
+    "fixtures": "node scripts/make-fixture-pack.mjs",
     "test": "vitest run --project unit --project dom",
     "test:e2e": "vitest run --project e2e",
     "check": "pnpm typecheck && pnpm lint:imports && pnpm test"

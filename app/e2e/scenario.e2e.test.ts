@@ -655,6 +655,115 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
   });
 
+  it.skipIf(!FFMPEG)('step 8: with snapping on, trim one clip, split another with S, reorder two characters, then rebind Split to Ctrl+B (TIME-01, TIME-02, TIME-05, SYS-03)', async () => {
+    const { page } = L!;
+    const canvasArea = page.getByRole('application', { name: /Canvas/ });
+    const clipOf = (text: string) => page.locator('[data-testid="timeline"] [data-clip]').filter({ has: page.locator('xpath=.') }).and(page.locator(`[aria-label^="Clip of “${text}"]`));
+    expect(await page.getByRole('button', { name: /^Snap/ }).getAttribute('aria-pressed'), 'snapping is on').toBe('true');
+
+    // Trim: the playhead is at 6 s; the Khmer clip's end is dragged to 4 px past it. Frame rounding alone would give
+    // 00:00:06:01 or :02; snapping to the playhead (SNAP_PX 6) gives 00:00:06:00 exactly.
+    await seekTo(page, 6);
+    await expect.poll(() => page.getByTestId('timecode').innerText()).toContain('00:00:06:00');
+    const khmer = clipOf(pack.text.km.slice(0, 4));
+    const b = (await khmer.boundingBox())!;
+    await page.mouse.move(b.x + b.width - 2, b.y + b.height / 2);
+    await page.mouse.down();
+    const sixSeconds = (await page.getByTestId('ruler').boundingBox())!.x + 6 * 80;
+    await page.mouse.move(sixSeconds + 4, b.y + b.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(() => khmer.getAttribute('aria-label')).toMatch(/to 00:00:06:00/);
+    await expect.poll(() => page.getByRole('button', { name: /^Undo Trim clip/ }).count()).toBe(1);
+
+    // Split another clip with S: the Korean line, at 5 s.
+    await page.getByRole('treeitem', { name: new RegExp(pack.text.ko.slice(0, 4)) }).first().click();
+    await seekTo(page, 5);
+    await canvasArea.focus();
+    const koreanClips = () => page.locator(`[aria-label^="Clip of “${pack.text.ko.slice(0, 4)}"]`);
+    expect(await koreanClips().count()).toBe(1);
+    await page.keyboard.press('s');
+    await expect.poll(() => koreanClips().count()).toBe(2);
+    await expect.poll(() => koreanClips().first().getAttribute('aria-label')).toMatch(/00:00:00:00 to 00:00:05:00/);
+    await expect.poll(() => koreanClips().nth(1).getAttribute('aria-label')).toMatch(/00:00:05:00 to 00:00:10:00/);
+
+    // Reorder: at 3 s Alex and Mia stand on the same spot, so the one in front shows its torso there. Drag the one that
+    // is behind above the other in Layers; the track order and the canvas order change, one Ctrl+Z restores both.
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const doc = readProject();
+    await seekTo(page, 3);
+    await expect.poll(() => page.getByTestId('timecode').innerText()).toContain('00:00:03:00');
+    await page.mouse.click(0, 0);
+    const colours = new Map(['alex', 'mia'].map((n) => [n, decodeImage(FFMPEG!, FFPROBE!, packFile(`${n}-torso.png`))]));
+    const torsoColour = (n: string) => {
+      const d = colours.get(n)!;
+      const o = (Math.floor(d.h / 2) * d.w + Math.floor(d.w / 2)) * 4;
+      return [d.rgba[o]!, d.rgba[o + 1]!, d.rgba[o + 2]!];
+    };
+    expect(torsoColour('alex'), 'the two torsos differ in colour').not.toEqual(torsoColour('mia'));
+    const view = evaluate(doc, Math.round((3 * FPS * TIMEBASE) / FPS), { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+    const torsoItem = view.items.find((i) => i.content.kind === 'image' && doc.entities.assets[i.content.assetId]?.name === 'alex-torso.png')!;
+    const c = torsoItem.content as { width: number; height: number };
+    const at = apply(multiply(view.view, torsoItem.world), c.width / 2, c.height / 2);
+    const frontAt = async () => {
+      await page.waitForTimeout(300);
+      const shot = await screenRgb(L!.app, page.getByTestId('stage-canvas'));
+      const k = shot.w / 1920;
+      const o = (Math.round(at.y * k) * shot.w + Math.round(at.x * k)) * 3;
+      const got = [shot.rgb[o]!, shot.rgb[o + 1]!, shot.rgb[o + 2]!];
+      const dist = (n: string) => torsoColour(n).reduce((sum, v, i) => sum + (v - got[i]!) ** 2, 0);
+      return dist('alex') < dist('mia') ? 'Alex' : 'Mia';
+    };
+    const tree = async () => (await page.getByRole('treeitem').allInnerTexts()).map((r) => r.trim());
+    const tracks = () => page.locator('[data-track]').evaluateAll((els) => els.map((e) => e.getAttribute('data-track')));
+    const order = async () => (await tree()).filter((n) => n === 'Alex' || n === 'Mia');
+    const first = await order(); // front to back in Layers: the top row is in front
+    const front0 = await frontAt();
+    expect(front0, 'the canvas shows the top row in front').toBe(first[0]);
+    const trackBefore = await tracks();
+    const behind = first[1]!;
+    const grip = page.locator('[data-track]').filter({ hasText: behind }).locator('[title^="Drag to reorder"]');
+    const front = page.locator('[data-track]').filter({ hasText: first[0]! });
+    const g = (await grip.boundingBox())!;
+    const f = (await front.boundingBox())!;
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(g.x + g.width / 2, f.y + 4, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(order).toEqual([first[1], first[0]]);
+    expect(await tracks(), 'the timeline tracks follow').not.toEqual(trackBefore);
+    expect(await frontAt(), 'the canvas order changed').toBe(first[1]);
+    await canvasArea.focus();
+    await page.keyboard.press('Control+z');
+    await expect.poll(order).toEqual(first);
+    expect(await tracks(), 'one Undo restores the tracks').toEqual(trackBefore);
+    expect(await frontAt(), 'one Undo restores the canvas').toBe(first[0]);
+    await page.keyboard.press('Control+Shift+z');
+    await expect.poll(order).toEqual([first[1], first[0]]);
+    expect(await frontAt(), 'Redo reorders the canvas again').toBe(first[1]);
+
+    // Rebind Split to Ctrl+B in Settings: S then does nothing, Ctrl+B splits.
+    await page.getByRole('button', { name: 'Settings (Ctrl+,)' }).click();
+    await page.getByRole('table', { name: 'Keyboard shortcuts' }).waitFor();
+    await page.getByRole('button', { name: 'Change shortcut for Split clip at playhead' }).click();
+    await page.getByRole('button', { name: /^Recording new shortcut for Split clip at playhead/ }).waitFor();
+    await page.keyboard.press('Control+b');
+    await page.locator('[data-action="timeline.split"]').getByText('Control plus B').waitFor();
+    await page.getByRole('button', { name: 'Open editor' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    await page.getByRole('treeitem', { name: new RegExp(pack.text.km.slice(0, 4)) }).first().click();
+    await seekTo(page, 3);
+    await canvasArea.focus();
+    const khmerClips = () => page.locator(`[aria-label^="Clip of “${pack.text.km.slice(0, 4)}"]`);
+    expect(await khmerClips().count()).toBe(1);
+    await page.keyboard.press('s');
+    await page.waitForTimeout(500);
+    expect(await khmerClips().count(), 'S no longer splits').toBe(1);
+    await page.keyboard.press('Control+b');
+    await expect.poll(() => khmerClips().count()).toBe(2);
+    results.measure('8', 'front character at 3 s', `${first[0]} → ${first[1]} → ${first[0]} → ${first[1]}`, undefined, 'drag, Undo, Redo');
+  });
+
   it('made no request outside the app', () => {
     const outside = requests.filter((u) => !/^(app|ms-media|devtools|data|blob):/.test(u));
     expect(outside).toEqual([]);

@@ -61,6 +61,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 | [DEC-044](#dec-044--development-ffmpeg-from-a-fixed-path-list-videotoolbox-only) | Development FFmpeg from a fixed path list, VideoToolbox only | PROPOSED | Approved for development (owner, 2026-12-13, M4 plan) | DEV-033 (LGPL build) |
 | [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Owner chose "as built" for the MVP (2026-12-14, M6 report §10) | Rigging feedback |
+| [DEC-046](#dec-046--m8-motion-presets-and-text-layers-as-built) | M8 motion presets and text layers as built | PROPOSED | Built in M8 (DEV-082); awaiting the owner's review | Native-reader review (ANIM-05 AC2); macOS |
 | [DEC-047](#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) | One shortcut registry with scopes and physical-key bindings | PROPOSED | Approved for M8 (owner, 2026-12-15, DEV-057 and DEV-059 review) | DEV-057 (REQ-04 AC1 to AC5) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
@@ -1591,6 +1592,48 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-046 · M8 motion presets and text layers as built
+
+**Status:** PROPOSED · **Date:** 2026-12-15 · **Related:** ANIM-04, ANIM-05, SYS-06, ARC-32, PQ-08, DD-21, DD-22, TR-12, TR-24; ANIMATION_ENGINE §7, §8; PROJECT_SCHEMA §7.12, §15; TECH_STACK §4; DEV-082.
+
+**Context.** DEV-082 adds the three PQ-08 presets and text layers. The specifications do not say where the MVP presets are defined, what applying a preset again does, how the stage measures a text box, or when a font counts as loaded. The architecture review of DEV-082 (2026-12-15) asked for these rules to be recorded.
+
+**Proposal.**
+1. **Presets are defined in app code** (`app/src/shared/commands/presets.ts`). Each has keys at fractions of one cycle, with an ease, an offset as a fraction of the layer's size and, for Slide in and Fade out, an opacity.
+   - Applying one writes keys of X or Y position (and opacity when the preset has it) from the playhead for loops × length ÷ speed, snapped to frames. It is one undo step named after the preset (DD-21).
+   - Nothing about the preset is saved: `entities.presets` stays empty and clips have no `presetId` (PROJECT_SCHEMA §7.12 note).
+2. **Values are relative** to the layer's value at the start, read with the preset's own range left out. Applying the same preset again at the same place gives the same keys; it does not add to the earlier offset. Keys inside the range are replaced; keys outside it are kept.
+3. **Settings:** speed 0.25× to 2×; loops 1 to 10, for the looping preset only; direction of travel left, right, up or down.
+4. **Text box.** The stage measures text with the rules PixiJS uses to draw it, in one module that the editor, Preview and export share (`app/src/renderer/stage/textMetrics.ts`):
+   - width: the widest line, each line the larger of its advance and its ink width;
+   - height: the number of lines × the line height, which is the larger of a Latin sample's ink and the font's own ascent plus descent.
+   - The app replaces PixiJS's `CanvasTextMetrics.measureFont` to give that line height (`app/src/renderer/stage/pixiStage.ts`). It is a public static, not a documented extension point.
+5. **Font readiness** is decided from `document.fonts.load()`: a family and set of characters is ready when every face it returns has the status `loaded`.
+   - `document.fonts.check()` is not used: a system font of the same name made it report true.
+   - Until then the layer draws nothing. The export window waits for every text layer's fonts and fails the export if one does not load.
+   - Readiness is remembered per family and set of characters, for at most 4096 entries; the oldest is dropped first.
+6. **One family per layer, with no fallback list.** The inspector offers the bundled font for a script it finds, and export's pre-flight check warns for each layer and script (EXPORT_ENGINE §2; TR-24).
+
+**Alternatives considered.**
+- *Save presets in the project* (`entities.presets` and `Clip.presetId`, PROJECT_SCHEMA §7.12): the MVP schema keeps them empty and no screen shows a clip's preset. Deferred to user-defined presets.
+- *Offset from the current value, earlier preset keys included:* each new application moved the layer further (review finding); rejected.
+- *Keep PixiJS's own `measureFont`:* it clipped Khmer stacks by 2 px in export (TR-12 note in [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md) §9); rejected.
+- *`document.fonts.check()`:* reported a system font as the bundled one; rejected.
+- *A fallback font list per layer:* would fix mixed scripts in one layer, but changes the schema; left to the owner (TR-24).
+
+**Consequences.**
+- PixiJS stays pinned exactly; an upgrade must pass the Khmer export check in `app/e2e/text.e2e.test.ts` (TECH_STACK §4 note).
+- An applied preset cannot be edited or removed as one unit; its keys are ordinary keys.
+- Letters outside a layer's font depend on the computer's fonts (TR-24).
+
+**Validation required before acceptance.**
+1. DEV-082's tests for ANIM-04 AC1 and AC2, ANIM-05 AC1 and SYS-06 AC1 and AC2 pass (Windows 11, 2026-12-15; [DEV-082](../05-development/tasks/DEV-082.md)).
+2. A native reader reviews the Khmer rendering (ANIM-05 AC2).
+3. The same checks pass on macOS.
+4. The owner approves, including whether "from the playhead for the preset's length" meets ANIM-04's "over the chosen range".
+
+---
+
 ## DEC-047 · One shortcut registry with scopes and physical-key bindings
 
 **Status:** PROPOSED · **Date:** 2026-12-15 · **Related:** REQ-04, SYS-03, ARC-26, DEC-023, DD-08, DD-23, DEV-057, DEV-059, DEV-034; [M8_PLAN.md](../05-development/tasks/M8_PLAN.md).
@@ -1670,3 +1713,4 @@ The status stays PROPOSED.
 | 2026-12-14 | M8: note on DEC-044 (the Windows development folder); status unchanged |
 | 2026-12-14 | M8: note on DEC-044 (`h264_mf` on Windows); status unchanged |
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: DEC-047 added (PROPOSED; approved for M8 by the owner); note on DEC-023; status unchanged |
+| 2026-12-15 | M8, DEV-082: DEC-046 added (PROPOSED) |

@@ -43,6 +43,7 @@ Before the job is queued, `export:preflight` (IPC-40) checks:
 | The output name is empty or not allowed on Windows | **Blocker** | IS:472 |
 | Free space on the output disk is below the estimate plus a margin | **Blocker** if known; warning if no estimate | INTERACTION_SPEC §14 |
 | No H.264 encoder is available | **Blocker** with a fix link | §4 |
+| A text layer in the range has Khmer or Hangul letters its font does not include (M8, DEV-082) | Warning: they are drawn with a font of the computer | SYS-06; [ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §7 |
 
 Blockers disable both submit buttons and are listed by name (IS:473). The **estimate** of size and time (EXPORT-02, Should) must fall within ±20 % once it ships (REQ-11 AC4).
 
@@ -132,3 +133,4 @@ Export hardening from Phase 7 is DEC-035: copied frames over the port (PF-14), b
 | 2026-12-11 | Written in Phase 5, Stage F: presets and where they live, the pre-flight check (§2), frame rendering in the export window (§3), encoding and encoder fallback, the queue, pause, cancel and failure, output files, tests |
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-13 | M4 plan approval: §9 aspect and queue questions decided (DD-19) |
+| 2026-12-15 | M8 (DEV-082): §2 font warning for text layers |

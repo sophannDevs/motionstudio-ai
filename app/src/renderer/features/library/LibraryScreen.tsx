@@ -1,9 +1,10 @@
 // SCR-03 Library, Assets tab (M1: images; M4: audio, ASSET-02). Design: 03-library.png. Import by browsing
 // (copy by default, DD-06; link as an option), thumbnails through ms-media:, waveforms and preview playback for
 // audio, a per-file failure summary, missing badges with Relink (PROJ-05), and rename, replace and delete with
-// Undo (ASSET-03). Video, fonts, motion presets, effects and templates come later; their categories say so.
+// Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). Video, fonts, effects and
+// templates come later; their categories say so.
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
@@ -18,6 +19,8 @@ import { audioEngine } from '../../audio/engine';
 import { PreviewButton } from '../../audio/PreviewButton';
 import { useAudioEngine, Waveform } from '../../audio/Waveform';
 import { TIMEBASE, type Asset } from '../../../shared/schema';
+import { MOTION_PRESETS } from '../../../shared/commands';
+import { MotionLibrary } from './MotionLibrary';
 
 type Category = 'image' | 'audio';
 const CATEGORY: Record<Category, { label: string; formats: string; icon: 'assets' | 'audio' }> = {
@@ -211,6 +214,12 @@ export function LibraryScreen() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>('image');
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const tab: 'assets' | 'motion' = params.get('tab') === 'motion' ? 'motion' : 'assets';
+  const openTab = (t: 'assets' | 'motion') => {
+    setQuery('');
+    setParams(t === 'motion' ? { tab: 'motion' } : {}, { replace: true });
+  };
   const all = useMemo(() => Object.values(doc?.entities.assets ?? {}).sort((a, b) => b.importedAt.localeCompare(a.importedAt) || a.name.localeCompare(b.name)), [doc]);
   const assets = useMemo(() => all.filter((a) => a.kind === category), [all, category]);
   const counts: Record<Category, number> = { image: all.filter((a) => a.kind === 'image').length, audio: all.filter((a) => a.kind === 'audio').length };
@@ -248,10 +257,44 @@ export function LibraryScreen() {
     <>
       <AppHeader title="Library" leading={<ProjectChip />} />
       <div className="flex h-44 shrink-0 items-center gap-16 border-b border-line-subtle px-24">
-        <span className="flex h-full items-center border-b-2 border-accent text-body font-semibold text-fg">
-          Asset Library <span className="ml-6 rounded-full bg-raised px-6 text-label text-fg-2">{all.length}</span>
-        </span>
-        {['Motion Library', 'Effects & Transitions', 'Templates'].map((t) => (
+        <div
+          role="tablist"
+          aria-label="Library"
+          className="flex h-full items-stretch gap-16"
+          onKeyDown={(e) => {
+            // ←, →, Home and End move between the tabs; selection follows focus (DESIGN_SYSTEM §4, as ui/Tabs).
+            const order = ['assets', 'motion'] as const;
+            const at = order.indexOf(tab);
+            const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: order.length - 1 }[e.key];
+            if (next === undefined) return;
+            e.preventDefault();
+            const id = order[(next + order.length) % order.length]!;
+            openTab(id);
+            document.getElementById(`library-tab-${id}`)?.focus();
+          }}
+        >
+          {(
+            [
+              ['assets', 'Asset Library', all.length],
+              ['motion', 'Motion Library', MOTION_PRESETS.length],
+            ] as const
+          ).map(([id, label, count]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`library-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls="library-panel"
+              tabIndex={tab === id ? 0 : -1}
+              onClick={() => openTab(id)}
+              className={cx('flex items-center border-b-2 text-body', tab === id ? 'border-accent font-semibold text-fg' : 'border-transparent text-fg-2 hover:text-fg')}
+            >
+              {label} <span className="ml-6 rounded-full bg-raised px-6 text-label text-fg-2">{count}</span>
+            </button>
+          ))}
+        </div>
+        {['Effects & Transitions', 'Templates'].map((t) => (
           <span key={t} className="text-body text-fg-3" title="Not available yet" aria-disabled="true">
             {t}
           </span>
@@ -261,114 +304,120 @@ export function LibraryScreen() {
           <Icon name="search" />
           <input
             type="search"
-            aria-label="Search Asset Library"
-            placeholder="Search Asset Library"
+            aria-label={tab === 'motion' ? 'Search Motion Library' : 'Search Asset Library'}
+            placeholder={tab === 'motion' ? 'Search Motion Library' : 'Search Asset Library'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
           />
         </label>
       </div>
-      <div className="flex min-h-0 flex-1">
-        <nav aria-label="Asset categories" className="flex w-212 shrink-0 flex-col gap-2 border-r border-line-subtle bg-panel p-10">
-          {(Object.keys(CATEGORY) as Category[]).map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-current={category === c ? 'page' : undefined}
-              onClick={() => {
-                setCategory(c);
-                setSelected(null);
-              }}
-              className={cx('flex h-32 items-center justify-between rounded-lg px-10 text-left text-body', category === c ? 'bg-raised font-semibold text-fg' : 'text-fg-2 hover:bg-raised')}
-            >
-              {CATEGORY[c].label} <span className="text-label text-fg-2">{counts[c]}</span>
-            </button>
-          ))}
-          {LATER.map((c) => (
-            <span key={c.label} className="flex flex-col rounded-lg px-10 py-6 text-body text-fg-3" aria-disabled="true">
-              {c.label}
-              <span className="text-label text-fg-muted">{c.reason}</span>
-            </span>
-          ))}
-        </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-12 overflow-y-auto p-18">
-          <div className="flex items-center gap-12 rounded-lg border border-dashed border-line px-16 py-12">
-            <Icon name="upload" className="text-accent-text" />
-            <p className="flex-1 text-body text-fg-2">
-              <span className="font-semibold text-fg">Import images or audio</span> · PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis or FLAC · several files at once
-            </p>
-            <label className="flex items-center gap-6 text-label text-fg-2">
-              <input type="checkbox" checked={link} onChange={(e) => setLink(e.target.checked)} />
-              Link instead of copying
-            </label>
-            <Button icon="upload" variant="primary" busy={busy} onClick={() => void doImport()}>
-              Browse…
-            </Button>
-          </div>
-          {missingCount > 0 ? (
-            <p role="status" className="flex items-center gap-6 text-body text-warning-text">
-              <Icon name="warning" /> {missingCount} missing file{missingCount === 1 ? '' : 's'}. Select one and choose Relink.
-            </p>
-          ) : null}
-          <h2 className="text-h2 font-semibold">
-            {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
-          </h2>
-          {assets.length > 0 && shown.length === 0 ? (
-            <EmptyState icon="search" title={`No ${noun} match`}>
-              No {category === 'image' ? 'image' : 'audio'} name contains “{query}”.
-            </EmptyState>
-          ) : null}
-          {assets.length === 0 ? (
-            <EmptyState icon={cat.icon} title={`No ${noun} yet`}>
-              Import {cat.formats} files. They are copied into the project folder unless you choose to link them.
-              {category === 'audio' ? ' Audio import needs FFmpeg on this computer.' : ''}
-            </EmptyState>
-          ) : (
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={cat.label} data-assets="">
-              {shown.map((a) => {
-                const missing = availability[a.id] === 'missing';
-                return (
-                  <li key={a.id}>
-                    <button
-                      type="button"
-                      aria-pressed={selected === a.id}
-                      onClick={() => setSelected(a.id)}
-                      className={cx(
-                        'flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left',
-                        selected === a.id ? 'border-accent' : 'border-line-subtle hover:border-line-strong',
-                      )}
-                    >
-                      <span className="relative h-110 bg-app">
-                        <Thumb asset={a} session={session} missing={missing} />
-                        <span className="absolute bottom-6 right-6 rounded-sm bg-app px-4 text-label font-semibold text-fg">{ext(a)}</span>
-                        {a.image?.hasAlpha ? <span className="absolute bottom-6 left-6 rounded-sm bg-app px-4 text-label text-teal">Transparent</span> : null}
-                        {missing ? <span className="absolute left-6 top-6 rounded-sm bg-app px-4 text-label text-warning-text">Missing</span> : null}
-                        {a.storage === 'linked' ? (
-                          <span className="absolute right-6 top-6 rounded-sm bg-app px-4 text-label text-fg-2">
-                            <Icon name="link" size={11} label="Linked" />
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="px-10 py-8">
-                        <span className="block truncate text-body font-semibold text-fg">{a.name}</span>
-                        <span className="block text-label text-fg-3">
-                          {a.image ? `${a.image.width}×${a.image.height}` : a.audio ? formatSeconds(seconds(a)) : ''} · {bytes(a.sizeBytes)}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-        {current ? (
-          <Inspector key={current.id} asset={current} session={session} />
+      <div role="tabpanel" id="library-panel" aria-labelledby={`library-tab-${tab}`} className="flex min-h-0 flex-1 flex-col">
+        {tab === 'motion' ? (
+          <MotionLibrary query={query} />
         ) : (
-          <aside aria-label="Asset details" className="flex w-330 shrink-0 items-start justify-center border-l border-line-subtle bg-panel p-24">
-            <p className="text-body text-fg-3">Select an item to preview it and see its details.</p>
-          </aside>
+          <div className="flex min-h-0 flex-1">
+            <nav aria-label="Asset categories" className="flex w-212 shrink-0 flex-col gap-2 border-r border-line-subtle bg-panel p-10">
+              {(Object.keys(CATEGORY) as Category[]).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-current={category === c ? 'page' : undefined}
+                  onClick={() => {
+                    setCategory(c);
+                    setSelected(null);
+                  }}
+                  className={cx('flex h-32 items-center justify-between rounded-lg px-10 text-left text-body', category === c ? 'bg-raised font-semibold text-fg' : 'text-fg-2 hover:bg-raised')}
+                >
+                  {CATEGORY[c].label} <span className="text-label text-fg-2">{counts[c]}</span>
+                </button>
+              ))}
+              {LATER.map((c) => (
+                <span key={c.label} className="flex flex-col rounded-lg px-10 py-6 text-body text-fg-3" aria-disabled="true">
+                  {c.label}
+                  <span className="text-label text-fg-muted">{c.reason}</span>
+                </span>
+              ))}
+            </nav>
+            <div className="flex min-w-0 flex-1 flex-col gap-12 overflow-y-auto p-18">
+              <div className="flex items-center gap-12 rounded-lg border border-dashed border-line px-16 py-12">
+                <Icon name="upload" className="text-accent-text" />
+                <p className="flex-1 text-body text-fg-2">
+                  <span className="font-semibold text-fg">Import images or audio</span> · PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis or FLAC · several files at once
+                </p>
+                <label className="flex items-center gap-6 text-label text-fg-2">
+                  <input type="checkbox" checked={link} onChange={(e) => setLink(e.target.checked)} />
+                  Link instead of copying
+                </label>
+                <Button icon="upload" variant="primary" busy={busy} onClick={() => void doImport()}>
+                  Browse…
+                </Button>
+              </div>
+              {missingCount > 0 ? (
+                <p role="status" className="flex items-center gap-6 text-body text-warning-text">
+                  <Icon name="warning" /> {missingCount} missing file{missingCount === 1 ? '' : 's'}. Select one and choose Relink.
+                </p>
+              ) : null}
+              <h2 className="text-h2 font-semibold">
+                {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
+              </h2>
+              {assets.length > 0 && shown.length === 0 ? (
+                <EmptyState icon="search" title={`No ${noun} match`}>
+                  No {category === 'image' ? 'image' : 'audio'} name contains “{query}”.
+                </EmptyState>
+              ) : null}
+              {assets.length === 0 ? (
+                <EmptyState icon={cat.icon} title={`No ${noun} yet`}>
+                  Import {cat.formats} files. They are copied into the project folder unless you choose to link them.
+                  {category === 'audio' ? ' Audio import needs FFmpeg on this computer.' : ''}
+                </EmptyState>
+              ) : (
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={cat.label} data-assets="">
+                  {shown.map((a) => {
+                    const missing = availability[a.id] === 'missing';
+                    return (
+                      <li key={a.id}>
+                        <button
+                          type="button"
+                          aria-pressed={selected === a.id}
+                          onClick={() => setSelected(a.id)}
+                          className={cx(
+                            'flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left',
+                            selected === a.id ? 'border-accent' : 'border-line-subtle hover:border-line-strong',
+                          )}
+                        >
+                          <span className="relative h-110 bg-app">
+                            <Thumb asset={a} session={session} missing={missing} />
+                            <span className="absolute bottom-6 right-6 rounded-sm bg-app px-4 text-label font-semibold text-fg">{ext(a)}</span>
+                            {a.image?.hasAlpha ? <span className="absolute bottom-6 left-6 rounded-sm bg-app px-4 text-label text-teal">Transparent</span> : null}
+                            {missing ? <span className="absolute left-6 top-6 rounded-sm bg-app px-4 text-label text-warning-text">Missing</span> : null}
+                            {a.storage === 'linked' ? (
+                              <span className="absolute right-6 top-6 rounded-sm bg-app px-4 text-label text-fg-2">
+                                <Icon name="link" size={11} label="Linked" />
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="px-10 py-8">
+                            <span className="block truncate text-body font-semibold text-fg">{a.name}</span>
+                            <span className="block text-label text-fg-3">
+                              {a.image ? `${a.image.width}×${a.image.height}` : a.audio ? formatSeconds(seconds(a)) : ''} · {bytes(a.sizeBytes)}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+            {current ? (
+              <Inspector key={current.id} asset={current} session={session} />
+            ) : (
+              <aside aria-label="Asset details" className="flex w-330 shrink-0 items-start justify-center border-l border-line-subtle bg-panel p-24">
+                <p className="text-body text-fg-3">Select an item to preview it and see its details.</p>
+              </aside>
+            )}
+          </div>
         )}
       </div>
     </>

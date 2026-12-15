@@ -168,6 +168,20 @@ The original text above is unchanged. These notes record what the proof of conce
 - Piper's GPL licence;
 - Rhubarb's unsigned x86_64 build (PF-09).
 
+## 9. M8 evidence (DEV-082, 2026-12-15)
+
+The text above is unchanged. This note records what the production renderer showed for TR-12 on Windows 11 (`app/e2e/text.e2e.test.ts`; details in [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) §7).
+
+| Risk | M8 evidence | Risk now |
+|---|---|---|
+| TR-12 (note) | The fixture pack's Khmer and Korean lines match a reference image of the browser's own rendering on the editor canvas and in an exported frame (TESTED). Two faults were found and fixed: `document.fonts.check()` reported a system font of the same name as loaded, so export drew Korean in a fallback; PixiJS sized lines from a Latin sample and clipped Khmer stacks by 2 px. Not done: the native-reader review (ANIM-05 AC2), macOS, and FFmpeg subtitle burn-in (not in the MVP). A layer's letters outside its font fall back to system fonts | Reduced on Windows; native review open |
+
+**New risk.** With it, the register holds 24 risks (TR-01 to TR-24).
+
+| ID | Risk | Severity | Likelihood | Impact | Evidence | Mitigation | Experiment | Status |
+|---|---|---|---|---|---|---|---|---|
+| TR-24 | **Letters outside a text layer's font are drawn with a system font,** which differs between computers | Medium | Possible | Mixed-script text (Khmer or Korean in Inter, for example) looks different in another computer's export, or shows missing-glyph boxes | Each text layer has one family (`app/src/shared/schema/project.ts:145`); the stage sets no fallback list | The inspector offers the bundled font for the script it finds; export preflight warns per layer and script (`app/src/shared/export/index.ts`, code `font`). Not done: a bundled fallback list per layer (an owner question in DEV-082) | — | Open |
+
 ---
 
 ## Change history
@@ -179,3 +193,5 @@ The original text above is unchanged. These notes record what the proof of conce
 | 2026-12-11 | §7 added in Phase 5, Stage G: risks TR-20 to TR-23, experiments TE-11 to TE-14, blockers B-05 and B-06, and notes on TE-04, B-03 and the scope of the original experiments |
 | 2026-12-11 | Phase 5, Stage J: the "planned" marker on DEC-021 and DEC-022 removed; the entries now exist |
 | 2026-12-12 | §8 added in Phase 7, Stage I: evidence per risk from the proof of concept |
+| 2026-12-15 | §9 added in M8 (DEV-082): TR-12 evidence from the production renderer on Windows |
+| 2026-12-15 | §9: TR-24 added (letters outside a layer's font) |

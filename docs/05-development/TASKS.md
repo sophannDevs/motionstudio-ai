@@ -101,7 +101,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-071 | Import audio (the rest of DEV-070) | MS-03 | ASSET-02 | DEV-070 | ASSET-02 criteria pass | M | Done (M4, approved 2026-12-13) |
 | DEV-080 | Build MS-04: animate | MS-04 | ANIM-01 to ANIM-05, CAM-01, CAM-02, SYS-06 | DEV-051, DEV-006 | ROADMAP §3 criteria hold | L | Done (M2 part, approved 2026-12-13) |
 | DEV-081 | MS-04 in M3: keyframes and camera | MS-04 | ANIM-03, CAM-01, CAM-02 | DEV-046 | Their criteria pass | L | Done (M3 part, approved 2026-12-13) |
-| DEV-082 | MS-04 in M8: motion presets and text layers | MS-04 | ANIM-04, ANIM-05, SYS-06 (AC1, AC2) | DEV-081 | Their criteria pass | L | In progress (M8) |
+| DEV-082 | MS-04 in M8: motion presets and text layers | MS-04 | ANIM-04, ANIM-05, SYS-06 (AC1, AC2) | DEV-081 | Their criteria pass | L | Ready for approval (M8); ANIM-05 AC2 native review open |
 | DEV-090 | Build MS-05: timeline and audio | MS-05 | TIME-01, TIME-02, TIME-04, TIME-06, STORY-01, AUDIO-01 to AUDIO-03, SYS-07 | DEV-061, DEV-070, DEV-080 | ROADMAP §3 criteria hold | L | Done (M3 part, approved 2026-12-13) |
 | DEV-091 | Audio playback, audio clips and Preview (M4 part of MS-05) | MS-05 | AUDIO-01, AUDIO-02, TIME-01 (AC3), TIME-06 | DEV-047, DEV-071 | Their criteria pass | L | Done (M4 part, approved 2026-12-13) |
 | DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Done (M6, approved 2026-12-14; CHAR-03 AC2 for expressions and CHAR-04 AC1 e2e moved to a later milestone) |
@@ -178,3 +178,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-14 | M8 approved by the owner: DEV-082 and DEV-160 added; DEV-002, DEV-057, DEV-059 (subset), DEV-082 and DEV-160 in progress; DEV-055 waived for DEV-057 and DEV-059 |
 | 2026-12-15 | M8: DEV-002 (fixture pack) ready for approval |
 | 2026-12-15 | M8: DEV-002 approved by the owner, Done |
+| 2026-12-15 | M8: DEV-082 (presets and text) ready for approval |

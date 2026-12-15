@@ -22,6 +22,7 @@ import { useSize } from '../editor/CanvasView';
 import { currentScene } from '../editor/editorActions';
 import { useEditorStore } from '../editor/editorStore';
 import { editorContext, stageFactory } from '../editor/stageContext';
+import { useFontsVersion } from '../editor/useFontsVersion';
 import { seekTo, stepFrames, toggleLoop, togglePlay } from '../editor/timelineActions';
 import { useProjectPlayback } from '../editor/useProjectPlayback';
 import { ExportDialog } from '../export/ExportDialog';
@@ -66,7 +67,9 @@ export function PreviewScreen() {
   useEffect(() => () => audioEngine.setMuted(false), []);
 
   const missing = useMemo(() => new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k)), [availability]);
-  const ctx = useMemo(() => editorContext(missing), [missing]);
+  const fontsVersion = useFontsVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsVersion makes text be measured again once its faces load
+  const ctx = useMemo(() => editorContext(missing), [missing, fontsVersion]);
 
   if (!doc || !session)
     return (

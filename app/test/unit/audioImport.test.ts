@@ -81,7 +81,8 @@ describe('the tool runner (API_SPEC §2.2, SR-52)', () => {
     const fail = await runTool(NODE, ['-e', 'console.error("bad /Users/someone/x.wav"); process.exit(3)'], { timeoutMs: 10_000 });
     expect([fail.outcome, fail.code]).toEqual(['failed', 3]);
     expect(redactPaths(fail.stderrTail, [])).toBe('bad <path>\n');
-  });
+    // Four Node processes in turn: each start can take over a second in a busy full run on Windows (2026-12-15).
+  }, 30_000);
   it('ends the whole process group on cancel', async () => {
     if (process.platform === 'win32') return;
     const pidFile = join(root, 'child.pid');

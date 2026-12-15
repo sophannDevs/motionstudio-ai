@@ -137,7 +137,8 @@ describe('fixture pack (DEV-002)', () => {
       else if (name.endsWith('.wav')) expect(sameWav(committed(name), bytes), name).toBe(true);
       else expect(committed(name).equals(bytes), name).toBe(true);
     }
-  });
+    // Generating and inflating the whole pack took 2.6 s alone and 5.3 s in a loaded full run (2026-12-15).
+  }, 30_000);
 
   it('holds what MVP_SCOPE §4 asks for', () => {
     expect(pack.background).toMatchObject({ width: 1920, height: 1080 });

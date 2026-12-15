@@ -76,6 +76,24 @@ describe('export rules (EXPORT-03, EXPORT-05)', () => {
     const q = preflight(d, { range: { problem: 'The in/out range is empty.' }, fileName: '', missing: new Set(), encoder: true });
     expect(q.map((x) => x.code)).toEqual(['emptyRange', 'badName']);
   });
+
+  it('warns when a text layer in the range has letters its font does not include (DEV-082, SYS-06)', () => {
+    const d = doc();
+    const text = (id: string, value: string, fontFamily: 'Inter' | 'Noto Sans Khmer' | 'Noto Sans KR', start: number, visible = true) => {
+      d.entities.layers[id] = { id, name: id, kind: 'text', visible, locked: false, text: { value, fontFamily, fontSize: 40, color: '#FFFFFF', align: 'center' }, base: {}, anim: {}, blendMode: 'normal' };
+      d.entities.clips[`c${id}`] = { id: `c${id}`, layerId: id, start, duration: TIMEBASE };
+    };
+    text('khmerInInter', 'Hello សួស្តី', 'Inter', 0);
+    text('mixed', 'សួស្តី 안녕', 'Noto Sans Khmer', 0);
+    text('fine', 'សួស្តី', 'Noto Sans Khmer', 0);
+    text('hidden', '안녕', 'Inter', 0, false);
+    text('later', '안녕', 'Inter', 8 * TIMEBASE);
+    const p = preflight(d, { range: { start: 0, end: 5 * TIMEBASE }, fileName: 'film', missing: new Set(), encoder: true }).filter((x) => x.code === 'font');
+    expect(p.map((x) => [x.kind, x.message])).toEqual([
+      ['warning', '“khmerInInter” has Khmer letters in Inter, which does not include them. Choose Noto Sans Khmer in Properties to export them with the bundled font.'],
+      ['warning', '“mixed” has Korean letters in Noto Sans Khmer, which does not include them. Choose Noto Sans KR in Properties to export them with the bundled font.'],
+    ]);
+  });
 });
 
 describe('FFmpeg arguments (DEC-044)', () => {

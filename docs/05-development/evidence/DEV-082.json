@@ -1,0 +1,156 @@
+{
+  "task": "DEV-082",
+  "requirements": [
+    "REQ-12",
+    "DQ-21",
+    "PQ-08"
+  ],
+  "date": "2026-12-15",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "5ca5d30",
+    "branch": "feat/req-04-mvp-integration",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 150 files, 1691 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 92 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm check (from app/; typecheck, lint:imports, test), first full run after the review fixes",
+      "exit_code": 1,
+      "summary": "Tests 2 failed | 488 passed | 5 skipped (495): timeouts at 5 s in audioImport.test.ts (tool runner, 4 Node processes) and log.test.ts (rotation, 400 file opens); neither file changed by DEV-082; both passed alone (24 passed)"
+    },
+    {
+      "cmd": "pnpm test (from app/), second full run",
+      "exit_code": 1,
+      "summary": "Tests 2 failed | 488 passed | 5 skipped (495): audioImport.test.ts again, and service.test.ts (a fixed 120 ms sleep before checking the trash move). Fixed in the tests only: 30 s timeouts for the two process and disk tests, vi.waitFor instead of the sleep"
+    },
+    {
+      "cmd": "pnpm check (from app/), after the test fixes",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors; import-rule: 140 files checked, 0 problems; Test Files 36 passed (36) Tests 536 passed | 5 skipped (541). Includes the DEV-057 files committed in 5ca5d30 by a parallel session (7 source files, 46 tests)"
+    },
+    {
+      "cmd": "pnpm exec vitest run --project unit --project dom test/unit/presets.test.ts test/dom/text.test.tsx test/dom/fonts.test.tsx test/unit/exportEncode.test.ts",
+      "exit_code": 0,
+      "summary": "Test Files 4 passed (4) Tests 47 passed (47): presets and text commands 26, text UI 8, font readiness 4, export 9 (1 new: the font warning)"
+    },
+    {
+      "cmd": "pnpm build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "vitest run --project e2e (all desktop tests, window hidden)",
+      "exit_code": 0,
+      "summary": "Test Files 11 passed (11) Tests 72 passed (72), 311 s"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/text.e2e.test.ts (values printed by the test, Windows 11)",
+      "exit_code": 0,
+      "summary": "Tests 4 passed (4). Editor ink 792x41 (Khmer) and 791x35 (Korean) against the reference scaled 791.4x41.4 and 790.8x36.0; Preview 1142x60 and 1141x52 against 1141.8x59.7 and 1140.9x51.9; export 1319x69 and 1318x60, equal to the reference, ink IoU 0.904 and 0.816; Bounce lift 29 px against 0.3 x 98.0; selection box 105.5-1814.5 x 491-589 holds the ink 113-1808 x 498-588; mean ink colour 234, 203, 20 for #FFCC00"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        10,
+        12
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks. Two earlier full runs failed on timing in tests DEV-082 did not write (commands 8 and 9); the tests were made tolerant of a loaded machine without changing what they assert, and the full run then passed."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11,
+        13,
+        14
+      ],
+      "note": "ANIM-04 AC1: app/test/unit/presets.test.ts (keys from the playhead for the preset's length, one undo step named after the preset, undone by its inverse patches, re-applying gives the same keys), app/test/dom/text.test.tsx (apply from Properties and from Library > Motion, toast Undo), app/e2e/text.e2e.test.ts (Bounce applied in the UI moves the exported text as its keys say). 'Over the chosen range' is read as 'from the playhead for the preset's length': for the owner (DEC-046). ANIM-04 AC2: speed, loops and direction each change the keys (unit and DOM). ANIM-05 AC1 and SYS-06 AC2: the Khmer and Korean lines match the browser's own rendering on the editor canvas, in Preview and in an exported frame; the interface's Text panel samples and the layer row use the bundled faces (CDP CSS.getPlatformFontsForNode). PARTIAL: ANIM-05 AC2, the reference image is checked but the native-reader review is not done (reviewer to be named by the owner); SYS-06 AC1, the fonts are bundled (@fontsource packages imported in main.tsx and exportWindow.ts) and the policy allows fonts only from the app (app/src/main/protocol.ts:15), read but not tested with a network capture. Not covered: alignment checked in pixels; the export's font-failure message; macOS. SYS-06 AC3 is outside M8 (DQ-24)."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "ui-ux-reviewer, system-architect and qa-engineer agents, 2026-12-15",
+        "summary": "Interpretation, not observed evidence. UI/UX: PASS WITH NOTES; the three presets match the design's three 'All layers' motions and their values. Fixed: Library tabs, disabled controls with reasons, Stop preview, slider accent, text field hint and description, toast with Undo, the 'Custom motion' category, 'Direction of travel'. For the owner (design records): F1 direction means facing in the design, travel here; F2 cycle length, blend, path and reset absent, speed step 0.25 against 0.05, loops end at 10 not infinity; F7 presets offered for all layers, in Properties; F8 a single click adds text, lasting the scene not 4 s; F9 3 of 5 text styles, colour and alignment added. Architecture: PASS WITH NOTES. Fixed: text box width and line rule in one module (textMetrics.ts), readiness cached per character set with a bound, text utilities in shared/text, grapheme-aware layer names, 'X/Y position' wording; recorded: DEC-046 (PROPOSED), notes in PROJECT_SCHEMA 7.12, TECH_STACK 4, EXPORT_ENGINE 2, TR-24. QA: PASS WITH NOTES for ANIM-04; ANIM-05 and SYS-06 cannot fully pass before the native-reader review. Fixed: compounding when a preset is applied again, boundary keys, 24 fps, settings limits, unchanged fields, long names, font readiness tests, the export warning test, the Preview and interface font checks, colour and selection box in pixels. Open: canvas tolerance looser than export's, alignment not checked in pixels, the font-failure message untested, no network-capture test, native review, macOS. The main session ran every command listed here."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

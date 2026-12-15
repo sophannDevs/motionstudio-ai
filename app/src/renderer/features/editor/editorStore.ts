@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import type { KeyRef } from '../../../shared/commands';
 
-export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio';
+export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio' | 'text';
 export type CanvasMode = 'camera' | 'stage';
 
 /** Timeline zoom limits in screen pixels per second. 10, 600 and the initial 80 are assumptions [A]. */

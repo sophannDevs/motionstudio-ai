@@ -1,6 +1,6 @@
 // The stage renderer interface (ANIMATION_ENGINE §6, ARC-13). Editor, preview and export draw through it,
 // so the implementation (PixiJS 8 on WebGL, owner decision 2026-12-13, M2_PLAN) can change without callers.
-import type { DisplayList } from '../../shared/evaluator';
+import type { DisplayList, TextContent } from '../../shared/evaluator';
 
 export type Quality = 1 | 0.5 | 0.25;
 
@@ -28,6 +28,11 @@ export interface StageRenderer {
    * for it before the first frame, so no frame is captured with a loading placeholder (EXPORT_ENGINE §3).
    */
   preload?(assetIds: readonly string[]): Promise<string[]>;
+  /**
+   * Loads the font faces these texts need and resolves with the texts whose faces failed. Export waits for it,
+   * so no frame shows text in a fallback font (DEV-082; see fonts.ts).
+   */
+  preloadText?(texts: readonly TextContent[]): Promise<TextContent[]>;
   /** The frame just drawn as RGBA rows, bottom row first (WebGL order). Call right after render(). */
   readPixels?(): { width: number; height: number; pixels: Uint8Array };
   /** Forgets cached textures, for example after Relink or Replace changed an asset's file. */

@@ -5,6 +5,7 @@ import { TIMEBASE, type ProjectDocument } from '../schema';
 import { projectDuration } from '../time';
 import { audibleTracks } from '../audio';
 import { sceneStarts } from '../evaluator';
+import { uncoveredScripts } from '../text';
 
 export interface BuiltinPreset {
   id: string;
@@ -78,7 +79,7 @@ export function outputName(raw: string): { name: string } | { problem: string } 
 
 export interface PreflightProblem {
   kind: 'blocker' | 'warning';
-  code: 'missingMedia' | 'placeholder' | 'emptyRange' | 'badName' | 'noEncoder' | 'rangeCut' | 'preset';
+  code: 'missingMedia' | 'placeholder' | 'emptyRange' | 'badName' | 'noEncoder' | 'rangeCut' | 'preset' | 'font';
   message: string;
   fix?: { label: string; route: string };
 }
@@ -106,6 +107,12 @@ export function usedAssets(doc: ProjectDocument, start: number, end: number): Se
   return used;
 }
 
+/** Visible text layers with a clip that overlaps the range. */
+function textLayersIn(doc: ProjectDocument, start: number, end: number) {
+  const ids = new Set(Object.values(doc.entities.clips).filter((c) => c.start < end && c.start + c.duration > start).map((c) => c.layerId));
+  return Object.values(doc.entities.layers).filter((l) => l.kind === 'text' && l.text && l.visible && ids.has(l.id));
+}
+
 /** The pre-export check (EXPORT-05; EXPORT_ENGINE §2). Blockers stop the export; warnings only inform. */
 export function preflight(doc: ProjectDocument, input: { range: ResolvedRange; fileName: string; missing: ReadonlySet<string>; encoder: boolean }): PreflightProblem[] {
   const out: PreflightProblem[] = [];
@@ -117,6 +124,11 @@ export function preflight(doc: ProjectDocument, input: { range: ResolvedRange; f
       if (!a || input.missing.has(id)) out.push({ kind: 'blocker', code: 'missingMedia', message: `A used file is missing: ${a?.name ?? 'an asset that was deleted'}.`, fix: { label: 'Relink media', route: '/library' } });
       else if (a.placeholder) out.push({ kind: 'warning', code: 'placeholder', message: `${a.name} is a placeholder and exports as one.` });
     }
+    // Letters a text layer's font does not cover are drawn with a font of this computer, which may differ on
+    // another one (ANIMATION_ENGINE §7; SYS-06).
+    for (const layer of textLayersIn(doc, input.range.start, input.range.end))
+      for (const s of uncoveredScripts(layer.text!.value, layer.text!.fontFamily))
+        out.push({ kind: 'warning', code: 'font', message: `“${layer.name}” has ${s.script} letters in ${layer.text!.fontFamily}, which does not include them. Choose ${s.font} in Properties to export them with the bundled font.` });
   }
   const name = outputName(input.fileName);
   if ('problem' in name) out.push({ kind: 'blocker', code: 'badName', message: name.problem });

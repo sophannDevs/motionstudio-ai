@@ -159,6 +159,7 @@ interface StageRenderer {
   onContextLost(handler: () => void): () => void;
   onContextRestored(handler: () => void): () => void; // the context is back and the last frame was redrawn
   invalidate(assetIds?: readonly string[]): void;  // forget cached textures after Relink or Replace
+  preloadText?(texts: readonly TextContent[]): Promise<TextContent[]>; // M8: load the faces; returns the texts whose faces failed
   dispose(): void;
 }
 ```
@@ -181,6 +182,14 @@ Differences from the first design of this section:
 - **Measuring:** the text box comes from one text-metrics module (ARC-32), injected through `EvalContext`, so the evaluator stays pure and the same box is used in preview and export (SYS-06 criterion 3).
 - **Caching:** a text item is rasterised once per (content, font, size, colour, quality) and reused.
 
+**As built in M8 (DEV-082, 2026-12-15; Windows 11).** Checked against a reference image of the browser's own Canvas 2D rendering (`app/e2e/text.e2e.test.ts`): the fixture pack's Khmer and Korean lines have the reference's ink size on the editor canvas and in an exported frame, with ink overlap 0.904 (Khmer) and 0.816 (Korean) in the 1:1 frame. The native-reader review (ANIM-05 AC2) is still open.
+- **Readiness comes from loading, not from `document.fonts.check()`.** `check()` answered true for Noto Sans KR while all 124 bundled faces were unloaded, because a font of the same name is installed on the test machine; the canvas then drew a fallback. `app/src/renderer/stage/fonts.ts` calls `document.fonts.load(font, text)` and treats a font as ready only when every face it returns is loaded.
+- **The stage draws nothing for a text item until its faces have loaded**, then draws again. The editor measures again when fonts load (`useFontsVersion`). Export loads the faces of every text layer first (`preloadText`) and fails with a message if one cannot load.
+- **Line height.** PixiJS 8 measures a font's height from a Latin sample (`CanvasTextMetrics.measureFont`), which is shorter than stacked Khmer clusters: the exported Khmer line was clipped to 67 px against 69. The stage replaces `measureFont` with the larger of the sample's ink and the font's own box (`fontHeight` in `fonts.ts`), and the editor's text box uses the same height.
+- **The text box follows PixiJS's measuring rules** (`app/src/renderer/stage/textMetrics.ts`, the one ARC-32 module for the editor, Preview and export): lines split at `\r\n`, `\r` or `\n`; a line is as wide as the larger of its advance and its ink bounds; every line is the `fontHeight` tall. The e2e test checks that the editor's selection box holds all the exported ink.
+- **Readiness is kept per font and set of characters**, up to 4,096 outcomes, the oldest forgotten first **[A]**.
+- **One family per layer.** Letters the chosen font lacks (Khmer in Inter) are drawn by the system's fallback, which may differ on another machine. The inspector offers the bundled font for Khmer and Hangul text (SYS-06 AC1), and the export check warns about such layers ([EXPORT_ENGINE.md](EXPORT_ENGINE.md) §2). A bundled fallback stack is not built (TR-24).
+
 ## 8. Motion presets
 
 Applying a preset **bakes editable keys** (ANIM-04; DQ-21 recommendation; PROJECT_SCHEMA §7.12). The preset stays only as a label (`Clip.presetId`).
@@ -191,6 +200,22 @@ Given a range [t0, t1) on a layer:
 3. **Parameters:** `speed` shortens the span, so keys end at `t0 + (t1 − t0) / speed`; `loops` repeats the key set end to end inside the range; `direction` mirrors the sign of x or y offsets. Their exact effect is documented per preset in the library (ANIM-04 criterion 2).
 4. **Conflicts:** existing keys inside the range on the same properties are replaced; keys outside it are kept. The review text says so before Apply ([INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §11's rule applies to presets too).
 5. **One command,** named after the preset (TIME-05).
+
+**As built in M8 (DEV-082, 2026-12-15).** The MVP presets are the three of PQ-08 (DD-22), defined in app code (`app/src/shared/commands/presets.ts`). The MVP schema keeps `entities.presets` empty and has no `Clip.presetId` (PROJECT_SCHEMA §15), so only the keys are saved (DD-21).
+- **Range:** from the playhead, on the frame grid, for loops × the preset's length ÷ speed. Every key is snapped to the frame grid.
+- **Values are relative to the layer at the playhead,** read without the keys the preset replaces, so applying it again gives the same keys. Positions move by a fraction of the layer's drawn size along the direction (content size × scale; a group, which has no content, uses a quarter of the canvas **[A]**). Opacity is the layer's opacity times the preset's factor (§8 item 2 multiplied only scale). A layer at opacity 0 stays at 0.
+- **Before the first key** the layer holds it, as with any key: after Slide in, the layer is hidden and offset until the playhead.
+- **Direction** is the way the layer travels: left, right, up or down.
+- **Conflicts:** keys of the same properties from the first to the last key time are replaced; others are kept. The editor's buttons and the Library say so before Apply.
+- **Command name:** "Apply {preset} to “{layer}”". The camera and locked layers are refused with a message.
+
+| Preset | Length at 1× | Keys (u: values) | Properties | Default direction | Settings |
+|---|---|---|---|---|---|
+| Slide in | 0.6 s | 0: −40 % of the size, opacity 0, ease-out · 0.6 and 1: as placed | position, opacity | right | speed, direction |
+| Fade out | 0.5 s | 0: as placed, ease-in · 1: +40 % of the size, opacity 0 | position, opacity | right | speed, direction |
+| Bounce | 1.4 s per cycle | 0: as placed, ease-in-out · 0.4: +30 % of the size · 1: as placed | position | up | speed, loops (1–10), direction |
+
+The values follow the design's keyframes `fadein`, `fadeout` and `jump` in the prototype's Library page. The design's ∞ loop cannot be baked; 10 is the most.
 
 ## 9. Performance
 
@@ -248,3 +273,5 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-12 | Owner decision on the activity rule and TE-01 rescope (DEV-035) |
 | 2026-12-13 | M3: §6 matches the stage renderer as built (DEC-042); §4 notes the overshoot clamp (DEC-043) |
+| 2026-12-15 | M8 (DEV-082): `preloadText` in §6; text and preset notes as built in §7 and §8 |
+| 2026-12-15 | M8 (DEV-082) after review: the text box rules, readiness per character set, the export warning (§7); re-applying a preset and holding before its first key (§8); DEC-046 |

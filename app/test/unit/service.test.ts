@@ -277,8 +277,9 @@ describe('recent projects (PROJ-02)', () => {
     expect((await s.listRecent()).map((r) => r.name)).toEqual(['Gone']); // hidden while pending
     expect(s.undoDelete(keep!.recentId).ok).toBe(true);
     await s.scheduleDelete(gone!.recentId);
-    await new Promise((r) => setTimeout(r, 120));
-    expect(trashed).toEqual([join(projects, 'Gone.msproj')]);
+    // The 50 ms window, then a move in the background: wait for it rather than for a fixed time, which a busy
+    // full run outlasted (2026-12-15).
+    await vi.waitFor(() => expect(trashed).toEqual([join(projects, 'Gone.msproj')]), { timeout: 5000 });
     expect((await s.listRecent()).map((r) => r.name)).toEqual(['Keep']);
     expect(s.undoDelete(gone!.recentId).ok).toBe(false); // too late
   });

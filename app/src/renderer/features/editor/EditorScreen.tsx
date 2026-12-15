@@ -17,6 +17,7 @@ import { Timeline } from './Timeline';
 import { Transport } from './Transport';
 import { useProjectPlayback } from './useProjectPlayback';
 import { editorContext } from './stageContext';
+import { useFontsVersion } from './useFontsVersion';
 import { currentScene, setLockedFor, setVisibleFor, duplicateSelection, groupSelection, nudgeSelection, reorderSelection, ungroupSelection } from './editorActions';
 import {
   addKeyAtPlayhead,
@@ -56,7 +57,9 @@ export function EditorScreen() {
   useProjectPlayback(doc, session, projectId, tick);
 
   const missing = useMemo(() => new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k)), [availability]);
-  const ctx = useMemo(() => editorContext(missing), [missing]);
+  const fontsVersion = useFontsVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsVersion makes text be measured again once its faces load
+  const ctx = useMemo(() => editorContext(missing), [missing, fontsVersion]);
 
   if (!doc || !session)
     return (

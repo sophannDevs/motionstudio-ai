@@ -13,7 +13,7 @@ import { TIMEBASE, type ExportJob, type FramePortMessage, type FramePortReply } 
 import { renderOfflineMix } from './audio/engine';
 import { readAssetBytes } from './audio/mediaBytes';
 import { createPixiStage } from './stage/pixiStage';
-import { measureText } from './features/editor/stageContext';
+import { measureText } from './stage/textMetrics';
 
 /** Frames sent and not yet acknowledged [A]; TE-11 sets the final value. */
 const IN_FLIGHT = 3;
@@ -68,6 +68,10 @@ async function run(): Promise<void> {
   // Every texture and font before the first frame (EXPORT_ENGINE §3 step 2).
   const failed = await stage.preload!(imageAssets(job));
   if (failed.length > 0) throw new Error(`${failed.length} image file${failed.length === 1 ? '' : 's'} could not be loaded.`);
+  // document.fonts.ready does not load a face nothing has used yet, so each text layer's faces load explicitly.
+  const texts = Object.values(job.document.entities.layers).flatMap((l) => (l.kind === 'text' && l.text ? [l.text] : []));
+  const fontFailed = await stage.preloadText!(texts);
+  if (fontFailed.length > 0) throw new Error(`The font for ${fontFailed.length} text layer${fontFailed.length === 1 ? '' : 's'} could not be loaded.`);
   await document.fonts.ready;
 
   // The offline mix of exactly the exported length (AUDIO_ENGINE §5).

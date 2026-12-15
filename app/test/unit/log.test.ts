@@ -48,5 +48,6 @@ describe('logger', () => {
     expect(existsSync(`${log.file}.1`)).toBe(true);
     expect(existsSync(`${log.file}.2`)).toBe(true);
     expect(existsSync(`${log.file}.3`)).toBe(false);
-  });
+    // 400 file opens: well under a second alone, over 5 s in a busy full run on Windows (2026-12-15).
+  }, 30_000);
 });

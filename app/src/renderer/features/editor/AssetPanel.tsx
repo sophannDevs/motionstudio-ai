@@ -1,5 +1,6 @@
-// The editor's left rail and asset panel (SCR-08, DD-15): Media, Characters, Backgrounds, Objects and Audio.
-// Images add a background or object layer in the current scene; characters add a character layer (CHAR-07).
+// The editor's left rail and asset panel (SCR-08, DD-15): Media, Characters, Backgrounds, Objects, Audio and Text.
+// Images add a background or object layer in the current scene; characters add a character layer (CHAR-07);
+// text styles add a text layer (ANIM-05, DEV-082).
 import { useMemo, useState } from 'react';
 import type { Asset, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
@@ -15,6 +16,7 @@ import { addAssetToScene } from './editorActions';
 import { useNavigate } from 'react-router';
 import { characterReadiness, readinessLabel } from '../../../shared/character';
 import { addCharacterToScene } from '../characters/characterActions';
+import { addText, TEXT_STYLES } from './textActions';
 
 const TABS: { id: RailTab; label: string; icon: IconName }[] = [
   { id: 'media', label: 'Media', icon: 'media' },
@@ -22,9 +24,10 @@ const TABS: { id: RailTab; label: string; icon: IconName }[] = [
   { id: 'backgrounds', label: 'BGs', icon: 'background' },
   { id: 'objects', label: 'Objects', icon: 'object' },
   { id: 'audio', label: 'Audio', icon: 'audio' },
+  { id: 'text', label: 'Text', icon: 'text' },
 ];
 
-const TITLES: Record<RailTab, string> = { media: 'Media', characters: 'Characters', backgrounds: 'Backgrounds', objects: 'Objects', audio: 'Audio' };
+const TITLES: Record<RailTab, string> = { media: 'Media', characters: 'Characters', backgrounds: 'Backgrounds', objects: 'Objects', audio: 'Audio', text: 'Text' };
 
 export function Rail() {
   const rail = useEditorStore((s) => s.rail);
@@ -96,9 +99,42 @@ function CharacterPanel({ doc, session }: { doc: ProjectDocument; session: strin
   );
 }
 
+/** Text styles, one per bundled family; each adds a text layer to the scene at the playhead (ANIM-05, SYS-06). */
+function TextPanel() {
+  return (
+    <section aria-labelledby="assets-title" className="flex max-h-[45%] min-h-160 shrink-0 flex-col border-b border-line-subtle">
+      <div className="flex h-36 shrink-0 items-center gap-6 px-12">
+        <h2 id="assets-title" className="flex-1 text-body font-semibold text-fg">
+          Text
+        </h2>
+      </div>
+      <p className="px-12 pb-6 text-label text-fg-3">Added to the scene at the playhead, at the centre. Edit the words and style in Properties.</p>
+      <ul aria-label="Text styles" className="flex min-h-0 flex-col gap-6 overflow-y-auto px-12 pb-10">
+        {TEXT_STYLES.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              aria-label={`Add ${s.label.split(' · ')[0]!.toLowerCase()} text`}
+              title={`Add ${s.label}`}
+              onClick={() => addText(s.id)}
+              className="flex w-full flex-col gap-2 rounded-lg border border-line-subtle bg-card px-10 py-8 text-left hover:border-accent focus-visible:border-accent"
+            >
+              <span className="truncate text-[17px] font-semibold text-fg" style={{ fontFamily: `"${s.text.fontFamily}"` }}>
+                {s.sample}
+              </span>
+              <span className="truncate text-[11px] text-fg-3">{s.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: string }) {
   const rail = useEditorStore((s) => s.rail);
   if (rail === 'characters') return <CharacterPanel doc={doc} session={session} />;
+  if (rail === 'text') return <TextPanel />;
   return <ImagePanel doc={doc} session={session} rail={rail} />;
 }
 

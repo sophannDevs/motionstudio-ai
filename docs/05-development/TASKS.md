@@ -84,7 +84,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started |
 | DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02 |
 | DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | Not started |
-| DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Ready for approval (M8) |
+| DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Done (M8, approved 2026-12-15); REQ-04 AC1, AC2 and AC5 PARTIAL |
 | DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Not started |
 | DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | Done (M8 subset, approved 2026-12-15) |
 | DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | Done (M2 part, approved 2026-12-13) |
@@ -183,3 +183,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-15 | M8: DEV-059 (settings and the Shortcuts screen) ready for approval |
 | 2026-12-15 | M8: DEV-059 approved by the owner, Done |
 | 2026-12-15 | M8: DEV-057 (shortcut registry, palette and application menu) built, tested and reviewed; ready for approval |
+| 2026-12-15 | M8: DEV-057 approved by the owner, Done |

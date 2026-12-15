@@ -21,7 +21,7 @@ The task inventory (DEV-xxx) from the end of Phase 5 to the MVP: preparation for
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-001 | Approve the dependency list for each experiment | 7 (prep) | B-01 | — | The rows each experiment needs in DEPENDENCIES §2 and §3 show Approved, a date and a pinned version | Owner | Not started |
-| DEV-002 | Create or license the fixture pack | 7 (prep) | MR-10, TR-22 | — | The pack in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §4 exists under a licence that allows committing it: 1 background, 2 cut-out characters with at least 5 part PNGs plus mouth and expression parts, 2 English WAV lines, 1 unsupported file, 1 Khmer and 1 Korean line | M | Ready for approval (M8; [evidence](evidence/DEV-002.json)) |
+| DEV-002 | Create or license the fixture pack | 7 (prep) | MR-10, TR-22 | — | The pack in [MVP_SCOPE.md](../01-product/MVP_SCOPE.md) §4 exists under a licence that allows committing it: 1 background, 2 cut-out characters with at least 5 part PNGs plus mouth and expression parts, 2 English WAV lines, 1 unsupported file, 1 Khmer and 1 Korean line | M | Done (M8, approved 2026-12-15; the WAV lines are tones) |
 | DEV-003 | Confirm the test machines | 7 (prep) | B-05, B-06 | — | A minimum-tier Windows machine and a recommended-tier machine are named, with their specifications recorded | Owner | Not started |
 | DEV-004 | Approve model and runtime downloads | 7 (prep) | B-02 | DEV-001 | The rows each experiment needs in DEPENDENCIES §4 show Approved | Owner | Not started |
 | DEV-005 | Agree the open numbers before the runs | 7 (prep) | POC_PLAN §7 | — | Every number in POC_PLAN §7 is filled in, dated and approved | Owner | Not started |
@@ -177,3 +177,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-14 | M8 planned: DEV-002, DEV-057 and DEV-059 (subset) awaiting approval; DEV-082 and DEV-160 proposed |
 | 2026-12-14 | M8 approved by the owner: DEV-082 and DEV-160 added; DEV-002, DEV-057, DEV-059 (subset), DEV-082 and DEV-160 in progress; DEV-055 waived for DEV-057 and DEV-059 |
 | 2026-12-15 | M8: DEV-002 (fixture pack) ready for approval |
+| 2026-12-15 | M8: DEV-002 approved by the owner, Done |

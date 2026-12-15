@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
+import { DEV_TOOLS_WHERE, devTools, killApp, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
 import { apply, evaluate, interpolate, invert, multiply } from '../src/shared/evaluator';
 import type { Page } from 'playwright';
@@ -152,8 +152,8 @@ const readProject = (): ProjectDocument => {
 };
 
 /** Starts the app on the scenario's user-data folder, with the file dialogs answering the pack's files. */
-async function start() {
-  L = await launch({ userData });
+async function start(env: Record<string, string> = {}) {
+  L = await launch({ userData, env });
   L.page.context().on('request', (r) => requests.push(r.url()));
   await stubDialogs(L.app, { folder: projectsDir, files: [...importableFiles(pack), packFile(pack.unsupported.file)] });
   return L;
@@ -817,6 +817,61 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.keyboard.press('Alt+x');
     await expect(page.getByTestId('range-label').innerText()).resolves.toBe('No range');
     expect(await exportRange()).toEqual({ range: 'project', summary: '10.00 s · 300 frames at 30 fps · 1920×1080' });
+  });
+
+  it('step 10: Ctrl+S, quit and reopen restores everything; an edit, a kill and a relaunch offer recovery (PROJ-03, PROJ-04)', async () => {
+    const snapshot = async () => {
+      const { page } = L!;
+      await page.getByTestId('timeline').waitFor();
+      return {
+        layers: (await page.getByRole('treeitem').allInnerTexts()).map((t) => t.trim()),
+        clips: (await page.locator('[data-clip]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))).sort(),
+        audio: (await page.locator('[data-audio-clip]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))).sort(),
+        range: await page.getByTestId('range-label').innerText(),
+      };
+    };
+    const openFilm = async (page: Page) => {
+      await page.getByRole('button', { name: `Open ${NAME}` }).click();
+      await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    };
+    const canvasArea = L!.page.getByRole('application', { name: /Canvas/ });
+    await canvasArea.focus();
+    await L!.page.keyboard.press('Control+s');
+    await L!.page.locator('[data-save-state="saved"]').waitFor();
+    const before = await snapshot();
+    expect(before.layers.length, 'layers before the quit: Camera, two characters and two text lines').toBe(5);
+    expect(before.audio, 'audio clips before the quit').toHaveLength(2);
+    const projectId = readProject().project.id;
+
+    // Quit the way a person does (the project is saved, so there is no question) and open it again.
+    await L!.app.close();
+    await start({ MS_AUTOSAVE_SECONDS: '5' });
+    await openFilm(L!.page);
+    expect(await snapshot(), 'everything is restored after a quit and reopen').toEqual(before);
+
+    // An edit that is not saved, then a kill. The recovery copy must be at most one autosave interval (5 s here) behind.
+    await L!.page.getByRole('navigation', { name: 'Editor panels' }).getByRole('button', { name: 'Text', exact: true }).click();
+    await L!.page.getByRole('button', { name: 'Add title text' }).click();
+    const edited = Date.now();
+    await L!.page.locator('[data-save-state="unsaved"]').waitFor();
+    const meta = path.join(userData, 'recovery', projectId, 'meta.json');
+    const end = Date.now() + 15_000;
+    while (!existsSync(meta) && Date.now() < end) await new Promise((r) => setTimeout(r, 100));
+    expect(existsSync(meta), 'the app wrote a recovery copy').toBe(true);
+    const lag = Date.now() - edited;
+    results.measure('10', 'edit to recovery copy', lag, 'ms', 'autosave interval 5 s (MS_AUTOSAVE_SECONDS), plus timing slack of 3 s');
+    expect(lag).toBeLessThan(5_000 + 3_000);
+    await killApp(L!.app);
+
+    await start();
+    await openFilm(L!.page);
+    await L!.page.getByRole('heading', { name: 'Recover unsaved changes?' }).waitFor();
+    await L!.page.getByRole('button', { name: 'Recover' }).click();
+    await L!.page.getByRole('heading', { name: 'Recover unsaved changes?' }).waitFor({ state: 'hidden' });
+    const after = await snapshot();
+    expect(after.layers.length, 'the unsaved layer came back').toBe(before.layers.length + 1);
+    expect(after.layers.slice(1), 'the other layers are as they were').toEqual(expect.arrayContaining(before.layers.slice(1)));
+    expect(after.audio).toEqual(before.audio);
   });
 
   it('made no request outside the app', () => {

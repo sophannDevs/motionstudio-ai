@@ -1,8 +1,9 @@
 // Window creation and the registry of windows the app created (IPC sender check, SR-12).
-import { BrowserWindow, type WebFrameMain } from 'electron';
+import { app, BrowserWindow, type WebFrameMain } from 'electron';
 import { join } from 'node:path';
 import type { WindowRole } from '../shared/schema';
 import type { SenderInfo } from './ipc/router';
+import { devToolsEnabled } from './menu';
 
 const registry = new Map<number, WindowRole>(); // webContents.id -> role
 
@@ -35,7 +36,7 @@ export function createEditorWindow(opts: WindowOptions): BrowserWindow {
     show: false,
     title: 'MotionStudio AI',
     backgroundColor: '#111318', // --ms-bg-app, before the page paints
-    webPreferences: { ...SECURE_WEB_PREFERENCES, preload: opts.preloadPath },
+    webPreferences: { ...SECURE_WEB_PREFERENCES, devTools: devToolsEnabled(app.isPackaged), preload: opts.preloadPath },
   });
   const id = win.webContents.id;
   registry.set(id, 'editor');
@@ -58,7 +59,7 @@ export function createExportWindow(opts: { preloadPath: string; url: string; wid
     show: false,
     useContentSize: true,
     title: 'MotionStudio AI export',
-    webPreferences: { ...SECURE_WEB_PREFERENCES, preload: opts.preloadPath, backgroundThrottling: false },
+    webPreferences: { ...SECURE_WEB_PREFERENCES, devTools: devToolsEnabled(app.isPackaged), preload: opts.preloadPath, backgroundThrottling: false },
   });
   const id = win.webContents.id;
   registry.set(id, 'export');

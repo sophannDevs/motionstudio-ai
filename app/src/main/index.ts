@@ -1,5 +1,5 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, session, shell } from 'electron';
 import { findTools, runTool } from './supervisor/tools';
 import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
 import { existsSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
+import { appMenuTemplate } from './menu';
 import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
@@ -67,6 +68,12 @@ function fatal(title: string, detail: string): never {
   dialog.showErrorBox(`MotionStudio AI: ${title}`, detail);
   app.exit(1);
   throw new Error(title);
+}
+
+// DEC-047 item 8: set before Electron can install its default menu, which has Reload and Toggle Developer Tools.
+{
+  const template = appMenuTemplate({ platform: process.platform, dev: !app.isPackaged });
+  Menu.setApplicationMenu(template ? Menu.buildFromTemplate(template) : null);
 }
 
 if (!app.requestSingleInstanceLock()) {

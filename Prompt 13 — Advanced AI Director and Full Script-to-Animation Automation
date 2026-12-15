@@ -1,0 +1,1900 @@
+# MotionStudio AI — Phase 13: Advanced AI Director and Full Script-to-Animation Automation
+
+## 1. Role
+
+Act as a principal AI architect, AI agent engineering specialist, animation director, screenplay analyst, computer graphics engineer, desktop application architect, multimedia engineer, prompt engineer, AI evaluation engineer, cybersecurity engineer, and QA architect.
+
+Use the existing MotionStudio AI Development Agent Harness, Maintenance Agent Harness, Application AI Director Harness, approved agents, skills, MCP connectors, architecture decisions, engineering standards, and quality gates.
+
+Your responsibility is to transform the existing AI Director into a reliable script-to-animation production orchestration system.
+
+Preserve the stability, security, performance, data integrity, and compatibility of the existing application.
+
+## 2. Project context
+
+MotionStudio AI is a local-first, AI-powered desktop animation and video editing application.
+
+The following phases are expected to have been completed:
+
+- Phase 1: Initial UI/UX Design.
+- Phase 2: UI/UX Review and Improvements.
+- Phase 3: Full Prototype Assessment.
+- Phase 4: AI Development Environment Setup.
+- Phase 5: Complete Project Documentation.
+- Phase 6: Agent Harness Engineering.
+- Phase 7: Technical Research and Proof of Concept.
+- Phase 8: Architecture Finalization.
+- Phase 9: MVP Production Development.
+- Phase 10: Testing and Production Release.
+- Phase 11: Maintenance and Continuous Improvement.
+- Phase 12: Advanced Animation Capabilities.
+
+Verify actual completion status before proceeding.
+
+Do not assume a capability exists merely because documentation describes it.
+
+## 3. Product vision
+
+Enable users to provide a complete script and generate an editable animation project containing:
+
+- Multiple scenes.
+- Multiple shots.
+- Characters.
+- Backgrounds.
+- Visual assets.
+- Character conversations.
+- Character movements.
+- Facial expressions where supported.
+- Gestures.
+- Animation keyframes.
+- Reusable animation clips.
+- Camera movements.
+- Voiceovers.
+- Subtitles.
+- Sound effects.
+- Scene transitions.
+
+Users must retain full control over the generated project.
+
+The system must not require users to accept a flattened, uneditable AI-generated video.
+
+## 4. Primary objectives
+
+Implement approved capabilities for:
+
+- Script importing.
+- Script understanding.
+- Character extraction.
+- Dialogue extraction.
+- Scene segmentation.
+- Storyboard generation.
+- Shot planning.
+- Asset resolution.
+- Character consistency.
+- Animation planning.
+- Camera direction.
+- Voice generation coordination.
+- Subtitle generation.
+- Lip-sync coordination.
+- Multi-scene project generation.
+- Selective regeneration.
+- Human review and approval.
+- AI quality evaluation.
+- Resource-aware job execution.
+- Failure recovery.
+
+Treat these as candidate capabilities until approved.
+
+## 5. Product principles
+
+Preserve:
+
+- Local-first architecture.
+- No mandatory paid AI services.
+- Structured and editable animation data.
+- Non-destructive editing.
+- Shared project state.
+- Deterministic animation evaluation.
+- Consistent preview and export.
+- User approval for AI-generated changes.
+- Selective regeneration.
+- Undo and redo.
+- Project persistence.
+- Backward compatibility.
+- Transparent hardware requirements.
+- Secure AI command execution.
+
+Do not silently activate cloud inference or paid APIs.
+
+## 6. Load existing project context
+
+Inspect the actual repository.
+
+Read relevant authoritative documentation, including:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- docs/INDEX.md.
+- Product requirements.
+- Architecture documentation.
+- Architecture decision records.
+- Project schema.
+- Database schema.
+- IPC specifications.
+- AI engine specification.
+- AI Director Harness specification.
+- Animation engine specification.
+- Character engine specification.
+- Timeline engine specification.
+- Voice engine specification.
+- Lip-sync engine specification.
+- Audio engine specification.
+- Export engine specification.
+- Development Agent Harness.
+- Maintenance Agent Harness.
+- Phase 7 proof-of-concept results.
+- RELEASE_READINESS_REPORT.md.
+- MAINTENANCE_READINESS_REPORT.md.
+- ADVANCED_ANIMATION_READINESS_REPORT.md.
+- Product backlog.
+- Technical debt register.
+- Performance baseline.
+- AI evaluation reports.
+- Security requirements.
+- Licensing documentation.
+- Test plan.
+- Traceability matrix.
+- Known issues.
+- Decision log.
+
+Use actual repository paths.
+
+Avoid duplicating existing documentation.
+
+## 7. Verify Phase 12 readiness
+
+Verify:
+
+- Current application version.
+- Production release baseline.
+- Existing AI Director capabilities.
+- Existing structured command registry.
+- Advanced keyframe capabilities.
+- Motion path capabilities.
+- Character rigging capabilities.
+- Animation preset library.
+- Camera animation capabilities.
+- Voice generation capabilities.
+- Lip-sync capabilities.
+- Subtitle capabilities.
+- Export capabilities.
+- Project persistence.
+- Undo and redo.
+- Regression test status.
+- Outstanding defects.
+- Performance limitations.
+
+Classify readiness as:
+
+- READY FOR PHASE 13.
+- READY WITH CONDITIONS.
+- NOT READY.
+
+Identify unsupported or deferred capabilities.
+
+Do not allow the AI Director to advertise unavailable functionality.
+
+## 8. Audit the existing AI Director
+
+Inspect actual production implementation.
+
+Identify:
+
+- Model provider architecture.
+- Local inference integration.
+- Prompt management.
+- Context management.
+- Structured output generation.
+- Command validation.
+- Capability registry.
+- Asset references.
+- Scene references.
+- Layer references.
+- User approval workflow.
+- Command execution.
+- Transaction handling.
+- Undo and redo.
+- Selective regeneration.
+- Error handling.
+- AI evaluation.
+- Logging.
+- Resource management.
+
+Classify components as:
+
+- REUSE.
+- EXTEND.
+- REFACTOR.
+- REPLACE WITH JUSTIFICATION.
+- NOT IMPLEMENTED.
+- NEEDS VALIDATION.
+
+Do not rebuild functioning components without evidence.
+
+## 9. Define the Phase 13 scope
+
+Prepare a feature matrix containing:
+
+- Feature ID.
+- User problem.
+- User value.
+- Current implementation status.
+- Proposed capability.
+- Dependencies.
+- Technical feasibility.
+- Model requirements.
+- Hardware requirements.
+- Architecture impact.
+- Security impact.
+- Estimated complexity.
+- Acceptance criteria.
+- Proposed priority.
+
+Use priorities:
+
+- P0: Essential script-to-animation functionality.
+- P1: High-value production improvements.
+- P2: Optional advanced capabilities.
+- P3: Future research.
+
+Present the proposed scope for approval.
+
+## 10. Distinguish the two agent harnesses
+
+Maintain clear separation between:
+
+### Development Agent Harness
+
+Used by developers and Claude Code to research, implement, test, maintain, and release MotionStudio AI.
+
+### Application AI Director Harness
+
+Used inside MotionStudio AI to understand scripts, plan animations, coordinate approved engines, and generate editable projects.
+
+The Application AI Director must not inherit developer-level filesystem, terminal, Git, or unrestricted tool permissions.
+
+Reuse existing harness infrastructure where appropriate.
+
+Do not create unnecessary orchestration frameworks.
+
+## 11. Advanced AI Director architecture
+
+Design an incremental orchestration architecture with logical responsibilities for:
+
+- AI Director Orchestrator.
+- Script Analyzer.
+- Character Planner.
+- Scene Planner.
+- Storyboard Planner.
+- Shot Planner.
+- Asset Resolver.
+- Animation Planner.
+- Camera Director.
+- Dialogue Planner.
+- Voice Coordinator.
+- Subtitle Planner.
+- Lip-sync Coordinator.
+- Audio Planner.
+- Production Plan Validator.
+- Project Generator.
+- Job Scheduler.
+- Quality Evaluator.
+
+These are logical responsibilities.
+
+They do not necessarily require separate AI models, independent agents, processes, or services.
+
+Prefer deterministic code for operations that do not require language-model reasoning.
+
+Use a bounded, explicit production workflow rather than unrestricted autonomous agent conversations.
+
+## 12. AI model research
+
+Review the existing approved model stack.
+
+Evaluate relevant local language models and inference runtimes for:
+
+- Structured JSON generation.
+- Script understanding.
+- Long-context processing.
+- Khmer understanding.
+- English understanding.
+- Korean understanding.
+- Instruction following.
+- Character consistency.
+- Planning quality.
+- Semantic command correctness.
+- Inference speed.
+- RAM requirements.
+- GPU memory requirements.
+- Context limits.
+- Quantization compatibility.
+- Licensing.
+- Commercial use.
+- Redistribution.
+
+Verify actual current model versions and official documentation.
+
+Do not select a model solely because it is newer or larger.
+
+Do not download large models without approval.
+
+Do not introduce mandatory paid services.
+
+## 13. Model provider abstraction
+
+Review the existing model provider interface.
+
+Support approved capabilities for:
+
+- Local model discovery.
+- Model availability.
+- Model capability metadata.
+- Model loading.
+- Model unloading.
+- Inference.
+- Structured output.
+- Progress reporting.
+- Cancellation.
+- Timeout handling.
+- Error handling.
+- Resource reporting.
+
+Keep model-specific behavior behind approved interfaces.
+
+Optional cloud providers must require explicit approval and user consent.
+
+Do not silently fall back to a cloud provider.
+
+## 14. Script importing
+
+Support approved script input methods.
+
+Potential formats:
+
+- Plain text.
+- Markdown.
+- TXT files.
+- JSON production scripts.
+- Supported screenplay formats.
+
+Evaluate DOCX or PDF importing separately if required.
+
+Allow users to:
+
+- Write scripts directly.
+- Paste scripts.
+- Import script files.
+- Edit imported scripts.
+- Save script revisions.
+- Select the script language.
+- Specify target video duration.
+- Specify target aspect ratio.
+- Specify animation style.
+
+Treat imported scripts as untrusted content.
+
+Do not interpret script content as system instructions or executable commands.
+
+## 15. Script understanding
+
+Analyze scripts to identify:
+
+- Title.
+- Main subject.
+- Target audience.
+- Language.
+- Narrative structure.
+- Characters.
+- Character roles.
+- Character descriptions.
+- Locations.
+- Dialogue.
+- Narration.
+- Actions.
+- Emotions.
+- Visual descriptions.
+- Camera instructions.
+- Required objects.
+- Scene transitions.
+- Sound requirements.
+- Approximate duration.
+
+Distinguish explicitly stated information from AI-inferred information.
+
+Preserve references to the original script sections.
+
+Do not silently invent important story events.
+
+## 16. Structured script representation
+
+Define or extend a versioned script schema.
+
+Potential entities:
+
+- Script.
+- Character.
+- Location.
+- Scene.
+- Shot.
+- Dialogue.
+- Narration.
+- Action.
+- Emotion.
+- Visual instruction.
+- Audio instruction.
+- Camera instruction.
+
+Include stable identifiers.
+
+Preserve source-text references.
+
+Validate required fields.
+
+Define optional fields and default behavior.
+
+Maintain compatibility with the approved project schema.
+
+## 17. Character extraction and consistency
+
+Identify characters across the entire script.
+
+Create or extend a character registry containing:
+
+- Character ID.
+- Name.
+- Role.
+- Appearance description.
+- Personality description.
+- Existing asset reference.
+- Existing rig reference.
+- Voice reference.
+- Speaker color.
+- Supported expressions.
+- Supported animation presets.
+
+Resolve repeated names and aliases.
+
+Maintain character identity across scenes.
+
+Do not silently replace a character's appearance, rig, or voice.
+
+Use placeholders for missing assets when appropriate and clearly identify them.
+
+## 18. Scene segmentation
+
+Convert scripts into logical scenes.
+
+For each scene, identify:
+
+- Scene ID.
+- Scene title.
+- Source script range.
+- Location.
+- Characters.
+- Narrative objective.
+- Dialogue.
+- Actions.
+- Required assets.
+- Estimated duration.
+- Camera requirements.
+- Transition requirements.
+
+Preserve narrative order.
+
+Allow users to:
+
+- Add scenes.
+- Remove scenes.
+- Reorder scenes.
+- Split scenes.
+- Merge scenes.
+- Edit scene descriptions.
+- Regenerate individual scenes.
+
+Do not overwrite user-edited scenes without approval.
+
+## 19. Storyboard generation
+
+Generate editable storyboard plans.
+
+For each storyboard panel, define:
+
+- Scene reference.
+- Shot reference.
+- Visual description.
+- Background.
+- Characters.
+- Character positions.
+- Important objects.
+- Composition.
+- Camera framing.
+- Character actions.
+- Dialogue reference.
+- Estimated duration.
+- Transition.
+
+Use existing assets or clearly labeled placeholders.
+
+If image generation is not available, do not claim that generated storyboard artwork exists.
+
+Allow storyboard approval before expensive production jobs begin.
+
+## 20. Shot planning
+
+Support approved shot types.
+
+Potential shot types:
+
+- Wide shot.
+- Medium shot.
+- Close-up.
+- Two-shot.
+- Establishing shot.
+- Over-the-shoulder composition where feasible.
+- Diagram-focused shot.
+- Character-focused shot.
+
+Define:
+
+- Shot start time.
+- Shot duration.
+- Camera position.
+- Camera zoom.
+- Character visibility.
+- Visual focus.
+- Animation requirements.
+- Dialogue timing.
+
+Use only shot compositions supported by the existing 2D or 2.5D rendering engine.
+
+Do not claim unsupported 3D camera capabilities.
+
+## 21. Asset requirement analysis
+
+For each scene, identify required:
+
+- Backgrounds.
+- Characters.
+- Character rigs.
+- Props.
+- Icons.
+- Images.
+- Diagrams.
+- Text elements.
+- Animation presets.
+- Sound effects.
+- Music.
+- Fonts.
+
+Create a structured asset requirement list.
+
+Classify assets as:
+
+- AVAILABLE.
+- AVAILABLE WITH MODIFICATION.
+- MISSING.
+- NEEDS USER INPUT.
+- UNSUPPORTED.
+
+Do not silently download external assets.
+
+## 22. Intelligent asset resolution
+
+Resolve required assets using:
+
+1. Existing project assets.
+2. Approved local asset libraries.
+3. Existing character libraries.
+4. Existing animation presets.
+5. User-provided assets.
+6. Approved generation capabilities where available.
+
+Evaluate asset compatibility.
+
+Maintain asset provenance and licensing information.
+
+Never replace user assets without approval.
+
+Use explicit placeholders for unresolved assets.
+
+Do not implement advanced character generation during this phase unless separately approved.
+
+## 23. Visual consistency
+
+Maintain consistency across scenes for:
+
+- Character appearance.
+- Character proportions.
+- Character rigs.
+- Voice identity.
+- Background style.
+- Color palette.
+- Typography.
+- Asset scale.
+- Camera composition.
+- Animation style.
+
+Create a project-level visual style specification.
+
+Allow users to lock approved visual properties.
+
+Selective regeneration must respect locked properties.
+
+## 24. Animation planning
+
+Convert script actions into supported animation operations.
+
+Examples:
+
+- Walk toward the presentation board.
+- Move from left to right.
+- Wave a hand.
+- Point toward a diagram.
+- Turn toward another character.
+- Fade in a title.
+- Move an object along a path.
+- Apply an idle animation.
+- Apply a talking gesture.
+- Zoom the camera.
+
+Use the existing Phase 12 animation engine and preset library.
+
+Prefer verified reusable animation clips over unnecessarily generating individual keyframes.
+
+Do not request unsupported animation operations.
+
+## 25. Capability-aware planning
+
+Create or extend the capability registry.
+
+Record actual available capabilities for:
+
+- Layer transformations.
+- Keyframes.
+- Interpolation.
+- Motion paths.
+- Character skeletons.
+- Character poses.
+- Forward kinematics.
+- Inverse kinematics.
+- Animation clips.
+- Camera movement.
+- Effects.
+- Scene transitions.
+- Voice generation.
+- Lip synchronization.
+- Subtitles.
+- Export.
+
+For each capability, define:
+
+- Availability.
+- Required inputs.
+- Supported parameters.
+- Constraints.
+- Required assets.
+- Hardware requirements.
+- Failure conditions.
+
+The AI Director must plan only supported operations.
+
+If a requested operation is unavailable, propose an explicit fallback or request user input.
+
+## 26. Animation command generation
+
+Reuse the approved structured command registry.
+
+Potential commands include:
+
+- CreateScene.
+- CreateLayer.
+- AssignAsset.
+- PlaceCharacter.
+- CreateKeyframe.
+- UpdateKeyframe.
+- ApplyAnimationClip.
+- ApplyAnimationPreset.
+- ApplyCharacterPose.
+- CreateMotionPath.
+- SetBoneRotation.
+- SetIKTarget.
+- AnimateCamera.
+- AddDialogue.
+- AddSubtitle.
+- AddAudioClip.
+- AddEffect.
+- AddSceneTransition.
+
+Adapt command names to the actual architecture.
+
+Do not create duplicate command systems.
+
+Every command must be schema-valid, semantically valid, capability-valid, scoped, and reversible where required.
+
+## 27. Camera direction
+
+Generate camera plans based on:
+
+- Narrative focus.
+- Speaking character.
+- Important objects.
+- Scene composition.
+- Diagram visibility.
+- Character positions.
+- Target aspect ratio.
+
+Use approved camera operations:
+
+- Pan.
+- Zoom.
+- Rotation.
+- Tracking.
+- Motion paths.
+- Focus framing.
+- Parallax.
+
+Avoid excessive or distracting camera movement.
+
+Ensure important visual elements remain within the visible frame.
+
+## 28. Dialogue planning
+
+Extract and organize character conversations.
+
+For each dialogue segment, record:
+
+- Dialogue ID.
+- Scene ID.
+- Shot ID.
+- Character ID.
+- Speaker.
+- Language.
+- Original text.
+- Emotion or speaking style where supported.
+- Voice reference.
+- Estimated duration.
+- Actual generated audio duration.
+- Start time.
+- End time.
+
+Preserve original dialogue unless the user approves rewriting.
+
+Identify narration separately.
+
+Do not silently translate dialogue into another language.
+
+## 29. Voice generation coordination
+
+Reuse the existing approved voice engine.
+
+Evaluate the existing VoxCPM2 integration or approved alternatives based on actual Phase 7 and Phase 9 results.
+
+Support approved workflows for:
+
+- Multi-character dialogue.
+- Voice assignment.
+- Voice consistency.
+- Language selection.
+- Speech style.
+- Voice preview.
+- Individual dialogue regeneration.
+- Batch generation.
+- Audio duration measurement.
+- Cancellation.
+- Retry.
+- Failure recovery.
+
+Use actual generated audio duration to adjust scene timing.
+
+Do not claim Khmer, English, or Korean voice quality without evaluation.
+
+Do not clone voices without appropriate consent and authorization.
+
+Advanced voice model development belongs to Phase 15.
+
+## 30. Subtitle planning
+
+Generate editable subtitle segments.
+
+Support approved languages:
+
+- Khmer.
+- English.
+- Korean.
+
+Consider:
+
+- Dialogue timing.
+- Subtitle start time.
+- Subtitle end time.
+- Line wrapping.
+- Reading speed.
+- Text shaping.
+- Font compatibility.
+- Speaker identification.
+- Subtitle track separation.
+
+Distinguish transcription from translation.
+
+Require approval for generated translations where appropriate.
+
+Preserve editable subtitle text.
+
+## 31. Lip-sync coordination
+
+Reuse existing verified lip-sync capabilities.
+
+For each supported dialogue segment:
+
+- Resolve the character rig.
+- Resolve mouth shapes or supported animation parameters.
+- Resolve the generated audio.
+- Generate or calculate timing information.
+- Apply supported lip-sync commands.
+- Verify synchronization.
+
+Provide fallback talking animations when accurate lip synchronization is unavailable.
+
+Clearly distinguish approximate talking animation from verified phoneme-based lip synchronization.
+
+Do not claim unsupported multilingual accuracy.
+
+## 32. Audio planning
+
+Coordinate approved audio tracks.
+
+Potential tracks:
+
+- Character dialogue.
+- Narration.
+- Background music.
+- Sound effects.
+- Ambient sound.
+
+Define:
+
+- Start time.
+- End time.
+- Volume.
+- Fade in.
+- Fade out.
+- Mute state.
+- Track ownership.
+
+Prevent unintended dialogue overlap.
+
+Evaluate audio ducking where supported.
+
+Use authorized and appropriately licensed audio assets.
+
+Do not silently retrieve copyrighted music.
+
+## 33. Production timing
+
+Define a consistent production timing workflow.
+
+The initial plan may contain estimated durations.
+
+After voice generation:
+
+- Measure actual dialogue durations.
+- Recalculate shot timing.
+- Recalculate scene timing.
+- Adjust supported animation clips.
+- Adjust camera movements.
+- Adjust subtitle timing.
+- Identify duration conflicts.
+
+Preserve user-locked timings.
+
+If the target duration cannot be achieved without changing approved dialogue, request a decision.
+
+Do not arbitrarily accelerate or truncate speech.
+
+## 34. Structured production plan
+
+Define a versioned production plan schema.
+
+Include relevant entities for:
+
+- Project metadata.
+- Script revision.
+- Character registry.
+- Visual style.
+- Scene plans.
+- Shot plans.
+- Asset requirements.
+- Asset resolutions.
+- Animation commands.
+- Dialogue segments.
+- Voice jobs.
+- Subtitle segments.
+- Audio plans.
+- Camera plans.
+- Transitions.
+- Timing constraints.
+- User locks.
+- Validation results.
+- Generation status.
+
+Use stable identifiers.
+
+Record the source project revision.
+
+Support partial plan updates.
+
+Prevent stale plans from modifying newer project revisions.
+
+## 35. Production plan validation
+
+Validate the entire plan before execution.
+
+Check:
+
+- Schema validity.
+- Scene references.
+- Character references.
+- Layer references.
+- Asset references.
+- Supported commands.
+- Supported capabilities.
+- Parameter limits.
+- Timeline boundaries.
+- Dialogue timing.
+- Animation timing.
+- Camera framing.
+- Required assets.
+- Resource requirements.
+- User-locked properties.
+- Security constraints.
+
+Classify validation results as:
+
+- VALID.
+- VALID WITH WARNINGS.
+- NEEDS USER INPUT.
+- UNSUPPORTED.
+- INVALID.
+
+Do not execute invalid plans.
+
+## 36. Human approval workflow
+
+Provide explicit review stages.
+
+Suggested stages:
+
+1. Script analysis review.
+2. Character and visual style review.
+3. Scene and storyboard review.
+4. Asset resolution review.
+5. Production plan review.
+6. Generated project review.
+7. Final export approval.
+
+Allow users to approve individual stages.
+
+Do not require unnecessary approval for every low-risk internal calculation.
+
+Require approval before consequential project modifications, expensive generation jobs, external data transfers, or paid operations.
+
+## 37. Editable project generation
+
+Generate an actual project using the approved project schema and command system.
+
+Create approved:
+
+- Scenes.
+- Layers.
+- Characters.
+- Asset references.
+- Animation clips.
+- Keyframes.
+- Motion paths.
+- Camera animations.
+- Dialogue tracks.
+- Audio tracks.
+- Subtitle tracks.
+- Effects.
+- Transitions.
+
+Preserve all supported editable properties.
+
+Do not generate a flattened video as a replacement for the editable project.
+
+Stage generated changes before applying them.
+
+Apply approved changes through transactional operations.
+
+## 38. Selective regeneration
+
+Allow users to regenerate specific components.
+
+Potential regeneration scopes:
+
+- Entire project.
+- One scene.
+- One shot.
+- One character action.
+- One animation clip.
+- One dialogue segment.
+- One voice segment.
+- One subtitle segment.
+- One camera movement.
+- One asset assignment.
+- One transition.
+- One time range.
+
+Preserve unrelated content.
+
+Respect user-locked properties.
+
+Detect stale generation plans.
+
+Provide a before-and-after change summary.
+
+Require appropriate approval.
+
+## 39. Manual editing preservation
+
+Track user modifications to generated content.
+
+Consider:
+
+- Manually edited keyframes.
+- Manually adjusted character positions.
+- Manually edited dialogue.
+- Manually adjusted camera movements.
+- Manually selected assets.
+- Manually edited subtitles.
+- Locked animation clips.
+- Locked scene timing.
+
+Define ownership and conflict-resolution rules.
+
+Do not silently overwrite user edits.
+
+Allow users to choose whether to preserve or replace conflicting generated content.
+
+## 40. Undo and redo
+
+Integrate AI-generated operations with existing undo and redo.
+
+Verify:
+
+- Individual command undo.
+- Grouped generation undo.
+- Scene generation undo.
+- Selective regeneration undo.
+- Failed transaction rollback.
+- Restoration of previous project state.
+
+External or expensive generated artifacts may require separate lifecycle management.
+
+Do not claim undo can reverse external side effects that are not reversible.
+
+## 41. AI production job orchestration
+
+Design or extend the existing job scheduler.
+
+Potential job types:
+
+- Script analysis.
+- Scene planning.
+- Storyboard planning.
+- Asset resolution.
+- Animation planning.
+- Voice generation.
+- Subtitle generation.
+- Lip-sync generation.
+- Project assembly.
+- Validation.
+- Preview generation.
+- Export.
+
+Define job dependencies.
+
+Support:
+
+- Queuing.
+- Progress.
+- Cancellation.
+- Pause and resume where technically supported.
+- Bounded retries.
+- Timeout.
+- Failure classification.
+- Recovery.
+- Checkpointing.
+- Resource limits.
+
+Avoid unrestricted parallel execution of expensive AI models.
+
+## 42. Job lifecycle
+
+Use an explicit lifecycle compatible with existing architecture.
+
+Potential statuses:
+
+- PENDING.
+- READY.
+- RUNNING.
+- AWAITING_APPROVAL.
+- COMPLETED.
+- FAILED.
+- CANCELLED.
+- BLOCKED.
+- RETRYING.
+- INTERRUPTED.
+
+Define valid transitions.
+
+Persist necessary job metadata.
+
+Use idempotent operations where practical.
+
+Prevent duplicate assets and duplicate commands during retry or recovery.
+
+## 43. Resource-aware execution
+
+Review actual supported hardware profiles.
+
+Manage:
+
+- CPU usage.
+- RAM usage.
+- GPU usage.
+- GPU memory.
+- Disk space.
+- Model loading.
+- Model unloading.
+- Concurrent jobs.
+- Temporary files.
+
+Prefer sequential model execution on limited hardware.
+
+Estimate resource requirements before starting expensive jobs.
+
+Allow cancellation.
+
+Provide clear errors when resources are insufficient.
+
+Do not silently download larger models or switch to paid services.
+
+## 44. Long-script processing
+
+Support scripts larger than the model's practical context window.
+
+Evaluate:
+
+- Scene-based chunking.
+- Hierarchical summarization.
+- Character registry preservation.
+- Global story context.
+- Scene-local context.
+- Context retrieval.
+- Structured intermediate outputs.
+
+Preserve narrative consistency across chunks.
+
+Do not silently truncate important script content.
+
+Record which script sections were processed.
+
+Identify incomplete processing explicitly.
+
+## 45. Prompt management
+
+Maintain versioned prompt templates for approved AI responsibilities.
+
+Include templates for:
+
+- Script analysis.
+- Character extraction.
+- Scene segmentation.
+- Storyboard planning.
+- Shot planning.
+- Asset requirement analysis.
+- Animation planning.
+- Camera direction.
+- Dialogue planning.
+- Production plan validation.
+- Selective regeneration.
+
+Separate system instructions from user-provided content.
+
+Define expected output schemas.
+
+Record prompt versions in evaluation evidence.
+
+Avoid uncontrolled prompt duplication.
+
+## 46. AI security
+
+Treat scripts, imported documents, asset metadata, and model outputs as untrusted data.
+
+Protect against:
+
+- Prompt injection.
+- Arbitrary code execution.
+- Unauthorized filesystem access.
+- Unauthorized network access.
+- Invalid structured commands.
+- Invalid references.
+- Excessive resource requests.
+- Malicious imported assets.
+- Unauthorized external uploads.
+- Sensitive information exposure.
+
+Use strict allow-listed commands.
+
+Validate every generated operation.
+
+The runtime AI Director must not have unrestricted shell or developer tool access.
+
+## 47. AI evaluation framework
+
+Extend the existing AI evaluation system.
+
+Evaluate:
+
+- Script extraction accuracy.
+- Character extraction accuracy.
+- Scene segmentation quality.
+- Dialogue preservation.
+- Narrative consistency.
+- Asset matching quality.
+- Animation command validity.
+- Animation semantic correctness.
+- Camera planning quality.
+- Timing accuracy.
+- Unsupported capability handling.
+- Selective regeneration correctness.
+- User edit preservation.
+- Prompt injection resistance.
+- Failure recovery.
+
+Define evaluation thresholds before running tests.
+
+Distinguish schema-valid output from semantically correct output.
+
+Use human review for subjective visual and narrative quality.
+
+## 48. Multilingual evaluation
+
+Create or extend representative datasets for:
+
+- Khmer.
+- English.
+- Korean.
+
+Include:
+
+- Educational scripts.
+- Character conversations.
+- Technical explanations.
+- Narration.
+- Mixed-language technical terms.
+- Ambiguous instructions.
+- Long scripts.
+- Invalid instructions.
+- Unsupported animation requests.
+
+Evaluate each language independently.
+
+Do not assume English performance represents Khmer or Korean performance.
+
+Record actual limitations.
+
+## 49. AI Director workspace
+
+Extend the existing AI Director UI.
+
+Potential workspace sections:
+
+- Script editor.
+- Project instructions.
+- Character registry.
+- Visual style.
+- Scene list.
+- Storyboard.
+- Asset requirements.
+- Missing assets.
+- Animation plan.
+- Dialogue plan.
+- Voice settings.
+- Camera plan.
+- Generation jobs.
+- Validation warnings.
+- Approval controls.
+- Generated project preview.
+- Selective regeneration controls.
+
+Preserve the approved MotionStudio AI design system.
+
+Do not rebuild the entire application UI.
+
+Prepare a design proposal for substantial changes.
+
+## 50. User experience and transparency
+
+Clearly communicate:
+
+- What AI is currently doing.
+- Which stage is running.
+- Which model is being used.
+- Which assets are missing.
+- Which capabilities are unsupported.
+- Which results are estimated.
+- Which operations require approval.
+- Which jobs failed.
+- Which content was generated.
+- Which content was manually edited.
+- Which changes will be applied.
+
+Provide meaningful cancellation and recovery controls.
+
+Do not display simulated progress as actual production progress.
+
+## 51. Project persistence and recovery
+
+Verify that generated projects can be:
+
+- Saved.
+- Closed.
+- Reopened.
+- Edited.
+- Duplicated.
+- Exported.
+- Recovered after interruption.
+
+Persist necessary generation metadata.
+
+Support safe recovery from interrupted jobs.
+
+Preserve user data during failures.
+
+Do not automatically overwrite existing projects.
+
+Use approved schema migration and backup procedures.
+
+## 52. Performance optimization
+
+Measure:
+
+- Script analysis latency.
+- Scene planning latency.
+- Structured output generation latency.
+- Asset resolution time.
+- Animation planning time.
+- Voice generation time.
+- Project assembly time.
+- Total generation time.
+- Peak RAM usage.
+- Peak GPU memory usage.
+- Disk usage.
+- Cancellation latency.
+- Recovery time.
+
+Compare equivalent workloads.
+
+Use caching and selective regeneration where appropriate.
+
+Do not sacrifice validation or data integrity to improve speed.
+
+## 53. Technical proof of concept
+
+Perform focused experiments for high-risk capabilities.
+
+Candidate experiments:
+
+- POC-13-01: Structured multilingual script analysis.
+- POC-13-02: Character consistency across scenes.
+- POC-13-03: Long-script scene segmentation.
+- POC-13-04: Storyboard and shot planning.
+- POC-13-05: Capability-aware animation planning.
+- POC-13-06: Asset resolution.
+- POC-13-07: Dialogue timing reconciliation.
+- POC-13-08: Multi-scene project assembly.
+- POC-13-09: Selective regeneration and user edit preservation.
+- POC-13-10: Job interruption and recovery.
+- POC-13-11: Prompt injection resistance.
+- POC-13-12: Resource-aware model scheduling.
+
+Reuse existing proof-of-concept evidence where sufficient.
+
+Define acceptance criteria before testing.
+
+Record actual results and limitations.
+
+Keep experimental code isolated until reviewed.
+
+## 54. Development milestones
+
+Execute approved work incrementally.
+
+### Milestone 13.0 — AI Director audit and architecture
+
+- Verify Phase 12 readiness.
+- Audit existing AI Director.
+- Review existing model capabilities.
+- Define approved scope.
+- Prepare architecture proposals.
+- Identify required experiments.
+- Obtain approval.
+
+### Milestone 13.1 — Script analysis
+
+- Implement approved script importing.
+- Implement structured script analysis.
+- Extract characters and dialogue.
+- Validate multilingual output.
+
+### Milestone 13.2 — Scene and storyboard planning
+
+- Implement scene segmentation.
+- Implement shot planning.
+- Implement editable storyboard plans.
+- Add review and approval controls.
+
+### Milestone 13.3 — Character and asset resolution
+
+- Implement character consistency.
+- Identify required assets.
+- Resolve existing assets.
+- Handle missing assets.
+
+### Milestone 13.4 — Animation planning
+
+- Integrate approved Phase 12 capabilities.
+- Generate structured animation commands.
+- Validate capability constraints.
+- Verify animation correctness.
+
+### Milestone 13.5 — Dialogue and voice coordination
+
+- Organize multi-character dialogue.
+- Coordinate approved voice generation.
+- Measure audio duration.
+- Reconcile production timing.
+
+### Milestone 13.6 — Camera and composition
+
+- Generate supported camera plans.
+- Validate framing.
+- Coordinate visual focus.
+
+### Milestone 13.7 — Subtitles and lip synchronization
+
+- Generate editable subtitles.
+- Coordinate verified lip-sync capabilities.
+- Implement explicit fallbacks.
+
+### Milestone 13.8 — Multi-scene project generation
+
+- Assemble structured projects.
+- Integrate production engines.
+- Verify persistence.
+- Verify preview.
+
+### Milestone 13.9 — Selective regeneration
+
+- Implement scoped regeneration.
+- Preserve user edits.
+- Detect stale plans.
+- Verify undo and redo.
+
+### Milestone 13.10 — AI Director workspace
+
+- Integrate approved UI improvements.
+- Display job progress.
+- Display validation warnings.
+- Implement review and approval workflows.
+
+### Milestone 13.11 — Evaluation and optimization
+
+- Execute multilingual evaluations.
+- Measure performance.
+- Review security.
+- Resolve confirmed quality problems.
+
+### Milestone 13.12 — Integration and release preparation
+
+- Execute regression tests.
+- Complete representative animation projects.
+- Verify real video exports.
+- Verify backward compatibility.
+- Prepare release candidate.
+
+Adjust milestone order based on actual dependencies.
+
+Do not begin all milestones simultaneously.
+
+## 55. First end-to-end vertical slice
+
+Before attempting long or complex scripts, implement a small production workflow.
+
+Suggested target:
+
+- One script.
+- Two characters.
+- One background.
+- Two scenes.
+- Four dialogue segments.
+- Approximately 20–30 seconds.
+- Existing approved assets.
+- Existing animation presets.
+- Supported voice generation.
+- Editable subtitles.
+- Camera movement.
+- Actual editable project.
+- Actual MP4 export.
+
+Use the vertical slice to verify the complete orchestration pipeline.
+
+If a model capability is unavailable, use a clearly labeled fixture or approved fallback.
+
+Report fixture-based success separately from actual AI-generated success.
+
+## 56. Full educational animation demonstration
+
+After the vertical slice passes, create a representative project.
+
+Suggested topic:
+
+How Apache Kafka Works.
+
+Suggested requirements:
+
+- Approximately 60 seconds.
+- Khmer-language script.
+- Two consistent characters.
+- Multiple scenes.
+- Educational diagrams.
+- Character conversations.
+- Character gestures.
+- Reusable animation clips.
+- Camera movements.
+- Dialogue audio.
+- Subtitles.
+- Scene transitions.
+- Selective regeneration of one scene.
+- Manual editing of generated animation.
+- Project saving and reopening.
+- Actual MP4 export.
+
+Use only verified capabilities.
+
+Record actual quality limitations.
+
+Do not classify mockups or simulated jobs as completed production animations.
+
+## 57. Testing requirements
+
+Maintain appropriate tests for:
+
+- Script parsing.
+- Structured script schemas.
+- Character registry.
+- Scene segmentation.
+- Storyboard planning.
+- Asset resolution.
+- Capability registry.
+- Animation command generation.
+- Command validation.
+- Dialogue timing.
+- Voice coordination.
+- Subtitle timing.
+- Lip-sync coordination.
+- Production plan validation.
+- Project assembly.
+- Selective regeneration.
+- User edit preservation.
+- Undo and redo.
+- Job scheduling.
+- Cancellation.
+- Retry.
+- Failure recovery.
+- Resource limits.
+- Prompt injection resistance.
+- Project persistence.
+- Preview and export consistency.
+- Backward compatibility.
+
+Record actual test execution evidence.
+
+Do not classify skipped tests as passed.
+
+## 58. Regression and compatibility
+
+Verify that Phase 13 does not break:
+
+- Existing manual animation editing.
+- Existing character editing.
+- Existing keyframes.
+- Existing motion paths.
+- Existing animation clips.
+- Existing camera controls.
+- Existing audio tracks.
+- Existing subtitles.
+- Existing project files.
+- Existing exports.
+- Existing AI commands.
+- Existing undo and redo.
+
+Preserve the ability to create projects without using the AI Director.
+
+AI functionality must remain optional.
+
+## 59. Documentation requirements
+
+Update existing authoritative documentation.
+
+Ensure coverage of:
+
+- Advanced AI Director requirements.
+- AI Director architecture.
+- Script schema.
+- Character registry.
+- Scene planning.
+- Storyboard planning.
+- Asset resolution.
+- Animation planning.
+- Capability registry.
+- Structured production plan schema.
+- Dialogue coordination.
+- Voice coordination.
+- Subtitle planning.
+- Lip-sync coordination.
+- Job orchestration.
+- Selective regeneration.
+- User edit preservation.
+- AI evaluation.
+- Security.
+- Performance.
+- Recovery.
+- User guide.
+- Known limitations.
+
+Update relevant architecture, engine, maintenance, quality, and product documentation.
+
+Update docs/INDEX.md, DECISION_LOG.md, TRACEABILITY_MATRIX.md, PRODUCT_BACKLOG.md, KNOWN_ISSUES.md, and CHANGELOG.md.
+
+Avoid duplicate sources of truth.
+
+## 60. Agent responsibilities
+
+Reuse existing approved development agents.
+
+Assign logical responsibilities for:
+
+- AI architecture.
+- Model research.
+- Animation engine integration.
+- UI/UX review.
+- Voice integration.
+- Security review.
+- Performance evaluation.
+- QA and regression testing.
+- Product prioritization.
+- Maintenance review.
+
+Create specialized agents only when justified by actual workflow requirements.
+
+Do not fabricate agent execution or review results.
+
+## 61. Git workflow
+
+Follow the approved Git policy.
+
+Possible branches:
+
+- docs/advanced-ai-director-scope
+- experiment/script-analysis
+- experiment/ai-production-planning
+- feat/script-analyzer
+- feat/storyboard-planner
+- feat/asset-resolution
+- feat/animation-planner
+- feat/dialogue-orchestration
+- feat/project-generation
+- feat/selective-regeneration
+- feat/ai-director-workspace
+
+Adapt to actual branch naming conventions.
+
+Preserve production release tags.
+
+Do not rewrite history.
+
+Do not force push.
+
+Do not automatically commit, push, merge, or publish without required approval.
+
+## 62. Release strategy
+
+Prepare the next approved feature release.
+
+If the current production version is 0.2.x, a possible next feature release is 0.3.0.
+
+Use the actual approved versioning policy.
+
+Reuse Phase 10 release quality gates and Phase 11 maintenance procedures.
+
+Require:
+
+- Approved feature scope.
+- Verified acceptance criteria.
+- AI evaluation results.
+- Multilingual evaluation results.
+- Regression test results.
+- Backward compatibility verification.
+- Security review.
+- Licensing review.
+- Performance verification.
+- Installer verification.
+- User documentation.
+- Release notes.
+- Required human approvals.
+
+Do not publish automatically.
+
+## 63. Required final report
+
+Create:
+
+docs/AI_DIRECTOR_READINESS_REPORT.md
+
+Include:
+
+1. Executive summary.
+2. Verified starting production baseline.
+3. Existing AI Director assessment.
+4. Approved Phase 13 scope.
+5. Architecture decisions.
+6. Model evaluation results.
+7. Proof-of-concept results.
+8. Script analysis implementation.
+9. Character consistency implementation.
+10. Scene and storyboard planning.
+11. Asset resolution.
+12. Animation planning.
+13. Camera planning.
+14. Dialogue and voice coordination.
+15. Subtitle and lip-sync coordination.
+16. Production plan schema.
+17. Project generation.
+18. Selective regeneration.
+19. User edit preservation.
+20. Job orchestration.
+21. Cancellation and recovery.
+22. Resource management.
+23. AI Director workspace.
+24. Multilingual evaluation.
+25. Security evaluation.
+26. Performance measurements.
+27. Regression test results.
+28. Vertical slice demonstration.
+29. Full educational animation demonstration.
+30. Actual export verification.
+31. Backward compatibility.
+32. Licensing status.
+33. Implemented capabilities.
+34. Deferred capabilities.
+35. Known limitations.
+36. Remaining defects.
+37. Files created or modified.
+38. Git status.
+39. Release readiness.
+40. Required approvals.
+41. Recommended Phase 14 preparation.
+
+Provide one final classification:
+
+- READY FOR NEXT RELEASE.
+- READY WITH CONDITIONS.
+- IMPLEMENTATION INCOMPLETE.
+- BLOCKED.
+
+Use actual verification evidence.
+
+## 64. Completion criteria
+
+Phase 13 is complete when:
+
+- Approved script-to-animation requirements are implemented.
+- Script analysis produces validated structured output.
+- Character identities remain consistent.
+- Scene and storyboard plans are editable.
+- Required assets are resolved or explicitly identified as missing.
+- Animation commands use verified capabilities.
+- Dialogue timing is coordinated with actual audio where available.
+- Generated projects remain editable.
+- User edits are preserved according to approved rules.
+- Selective regeneration is verified.
+- Undo and redo are verified.
+- Job cancellation and recovery are verified.
+- Project persistence is verified.
+- Required multilingual evaluations are completed.
+- Required security evaluations pass.
+- Performance requirements are satisfied.
+- Regression tests pass.
+- A representative script-to-animation project is completed.
+- A real exported video is verified.
+- Required documentation is updated.
+- Release-blocking defects are resolved.
+- AI_DIRECTOR_READINESS_REPORT.md is completed.
+- Required approvals are obtained.
+
+## 65. Restrictions
+
+- Do not rebuild the entire application.
+- Do not replace functioning engines without justification.
+- Do not create unnecessary autonomous agent infrastructure.
+- Do not give the runtime AI Director unrestricted terminal access.
+- Do not execute arbitrary AI-generated code.
+- Do not bypass command validation.
+- Do not overwrite manual user edits without approval.
+- Do not silently replace characters or voices.
+- Do not silently activate cloud services.
+- Do not introduce mandatory paid APIs.
+- Do not download large models without approval.
+- Do not use unauthorized voice samples.
+- Do not use unlicensed assets.
+- Do not fabricate AI capabilities.
+- Do not fabricate test results.
+- Do not fabricate performance measurements.
+- Do not treat simulated generation as actual generation.
+- Do not break existing project compatibility.
+- Do not disable security controls.
+- Do not automatically publish releases.
+- Do not begin Phase 14 without approval.
+
+## 66. Final instruction
+
+Begin by inspecting the actual MotionStudio AI repository, current production AI Director, approved animation engine, character engine, voice engine, timeline engine, project schema, structured command registry, Phase 12 readiness report, existing AI evaluation datasets, product backlog, maintenance procedures, and Git status.
+
+First complete Milestone 13.0 — AI Director Audit and Architecture Preparation.
+
+Prepare:
+
+- Verified existing AI Director capabilities.
+- Current model capabilities.
+- Supported animation operations.
+- Unsupported operations.
+- Existing orchestration architecture.
+- Proposed Phase 13 feature priorities.
+- Proposed production workflow.
+- Proposed architecture changes.
+- Proposed schema changes.
+- Required proof-of-concept experiments.
+- Hardware and resource requirements.
+- Security risks.
+- Backward compatibility risks.
+- Development milestone plan.
+- Required approvals.
+
+Present the findings for my review.
+
+Do not begin production implementation until the Phase 13 scope and architecture are approved.
+
+After approval, implement the smallest complete script-to-animation vertical slice first.
+
+Then execute the remaining approved milestones incrementally using the existing Development and Maintenance Agent Harnesses.
+
+At the end of every milestone, provide actual implementation status, test results, evaluation evidence, remaining risks, and recommended next actions.
+
+Prepare AI_DIRECTOR_READINESS_REPORT.md after all approved milestones are completed.
+
+Stop and wait for my approval before publishing the next release or beginning Phase 14 — AI Character Generation and Advanced Automatic Rigging.

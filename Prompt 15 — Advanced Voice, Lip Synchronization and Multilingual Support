@@ -1,0 +1,2416 @@
+# MotionStudio AI — Phase 15: Advanced Voice, Lip Synchronization and Multilingual Support
+
+## 1. Role
+
+Act as a principal AI architect, speech AI engineer, machine learning engineer, audio processing engineer, computational linguist, character animation engineer, desktop application architect, localization engineer, cybersecurity engineer, UI/UX engineer, and QA architect.
+
+Use the existing MotionStudio AI Development Agent Harness, Maintenance Agent Harness, Application AI Director Harness, approved agents, skills, MCP connectors, engineering standards, architecture decisions, and quality gates.
+
+Your responsibility is to extend MotionStudio AI with reliable local voice generation, multilingual speech, multi-character dialogue, authorized voice cloning, speech alignment, editable lip synchronization, subtitles, audio editing, and AI Director integration.
+
+Preserve application stability, existing project compatibility, security, performance, and user data.
+
+## 2. Project context
+
+MotionStudio AI is a local-first AI-powered desktop animation and video editing application.
+
+The following phases are expected to have been completed:
+
+- Phase 1: Initial UI/UX Design.
+- Phase 2: UI/UX Review and Improvements.
+- Phase 3: Full Prototype Assessment.
+- Phase 4: AI Development Environment Setup.
+- Phase 5: Complete Project Documentation.
+- Phase 6: Agent Harness Engineering.
+- Phase 7: Technical Research and Proof of Concept.
+- Phase 8: Architecture Finalization.
+- Phase 9: MVP Production Development.
+- Phase 10: Testing and Production Release.
+- Phase 11: Maintenance and Continuous Improvement.
+- Phase 12: Advanced Animation Capabilities.
+- Phase 13: Advanced AI Director and Full Script-to-Animation Automation.
+- Phase 14: AI Character Generation and Automatic Rigging.
+
+Verify actual implementation status.
+
+Do not assume that documented, simulated, or proposed capabilities are implemented.
+
+## 3. Product vision
+
+Enable users to create animated conversations using:
+
+- Written scripts.
+- Individual dialogue lines.
+- Imported audio.
+- Locally generated speech.
+- Authorized voice references.
+- Multiple characters.
+- Multiple languages.
+- Editable facial expressions.
+- Editable mouth shapes.
+- Synchronized subtitles.
+- Character gestures.
+- Background music.
+- Sound effects.
+
+The application must support a complete script-to-voice-to-animation workflow.
+
+All generated speech, subtitles, character movements, and lip-sync keyframes must remain editable.
+
+## 4. Primary objectives
+
+Implement approved capabilities for:
+
+- Local text-to-speech generation.
+- VoxCPM2 integration improvements.
+- Alternative local TTS providers.
+- Khmer voice generation.
+- English voice generation.
+- Korean voice generation.
+- Multilingual dialogue.
+- Mixed-language speech.
+- Reusable voice profiles.
+- Authorized voice cloning.
+- Speaker consistency.
+- Speaking-style controls.
+- Pronunciation correction.
+- Speech recognition.
+- Word-level alignment.
+- Phoneme-level alignment where supported.
+- Phoneme-to-viseme mapping.
+- Automatic lip synchronization.
+- Manual lip-sync correction.
+- Audio editing.
+- Audio mixing.
+- Automatic subtitles.
+- Multilingual dubbing.
+- Voice Studio improvements.
+- AI Director integration.
+
+Treat these as candidate capabilities until scope approval.
+
+## 5. Product principles
+
+Preserve:
+
+- Local-first architecture.
+- No mandatory paid AI services.
+- User-controlled model installation.
+- Original audio preservation.
+- Non-destructive audio editing.
+- Editable dialogue.
+- Editable mouth-shape keyframes.
+- Editable subtitles.
+- Voice authorization and consent.
+- Transparent model limitations.
+- Deterministic timeline evaluation.
+- User approval.
+- Undo and redo.
+- Project persistence.
+- Backward compatibility.
+- Preview and export consistency.
+- Resource-aware AI execution.
+
+Do not silently upload audio, text, or voice references to external services.
+
+## 6. Load existing project context
+
+Inspect the actual repository.
+
+Read relevant authoritative documentation, including:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- docs/INDEX.md.
+- Product requirements.
+- Approved architecture.
+- Architecture decision records.
+- Project schema.
+- Database schema.
+- IPC specifications.
+- Voice engine specification.
+- Audio engine specification.
+- Lip-sync engine specification.
+- Character engine specification.
+- Animation engine specification.
+- Timeline engine specification.
+- AI engine specification.
+- AI Director Harness specification.
+- Export engine specification.
+- Model management specification.
+- Development Agent Harness.
+- Maintenance Agent Harness.
+- Phase 7 proof-of-concept results.
+- RELEASE_READINESS_REPORT.md.
+- MAINTENANCE_READINESS_REPORT.md.
+- ADVANCED_ANIMATION_READINESS_REPORT.md.
+- AI_DIRECTOR_READINESS_REPORT.md.
+- CHARACTER_ENGINE_READINESS_REPORT.md.
+- Product backlog.
+- Technical debt register.
+- Performance baseline.
+- Security requirements.
+- Licensing documentation.
+- Test plan.
+- Traceability matrix.
+- Known issues.
+- Decision log.
+
+Use actual repository paths.
+
+Avoid creating duplicate sources of truth.
+
+## 7. Verify Phase 14 readiness
+
+Verify:
+
+- Current application version.
+- Current release baseline.
+- Character generation capabilities.
+- Character importing.
+- Character packages.
+- Skeleton and rigging capabilities.
+- Facial expressions.
+- Mouth-shape assets.
+- Character capability metadata.
+- Existing voice assignments.
+- Animation command registry.
+- AI Director integration.
+- Character persistence.
+- Existing audio tracks.
+- Existing subtitles.
+- Actual video export.
+- Regression test results.
+- Outstanding defects.
+
+Classify readiness as:
+
+- READY FOR PHASE 15.
+- READY WITH CONDITIONS.
+- NOT READY.
+
+Resolve release-blocking issues before expanding the voice engine.
+
+## 8. Audit existing voice and audio systems
+
+Inspect actual production code.
+
+Identify:
+
+- Voice provider interfaces.
+- VoxCPM2 integration.
+- Existing local TTS providers.
+- Model manager.
+- Python worker.
+- Audio generation.
+- Audio importing.
+- Audio decoding.
+- Audio playback.
+- Waveform generation.
+- Audio timeline.
+- Voice profiles.
+- Speaker assignments.
+- Dialogue data.
+- Existing speech recognition.
+- Existing alignment.
+- Existing lip synchronization.
+- Mouth-shape mapping.
+- Subtitle tracks.
+- Audio mixing.
+- Export synchronization.
+- AI Director integration.
+
+Classify each component as:
+
+- REUSE.
+- EXTEND.
+- REFACTOR.
+- REPLACE WITH JUSTIFICATION.
+- NOT IMPLEMENTED.
+- NEEDS VALIDATION.
+
+Do not rebuild functioning components without evidence.
+
+## 9. Define Phase 15 scope
+
+Prepare a feature matrix containing:
+
+- Feature ID.
+- User problem.
+- User value.
+- Existing implementation status.
+- Proposed capability.
+- Dependencies.
+- Technical feasibility.
+- Language coverage.
+- Model requirements.
+- Hardware requirements.
+- Architecture impact.
+- Security impact.
+- Privacy impact.
+- Licensing impact.
+- Estimated complexity.
+- Acceptance criteria.
+- Priority.
+
+Use:
+
+- P0: Essential voice and dialogue workflow.
+- P1: High-value voice and language improvements.
+- P2: Optional advanced capabilities.
+- P3: Future research.
+
+Present the proposed scope for approval.
+
+## 10. Voice production architecture
+
+Design an incremental architecture with logical responsibilities for:
+
+- Script Processor.
+- Dialogue Manager.
+- Language Resolver.
+- Text Normalization Engine.
+- Pronunciation Dictionary.
+- Voice Profile Manager.
+- Voice Provider Registry.
+- Local TTS Engine.
+- Voice Reference Manager.
+- Voice Authorization Manager.
+- Speech Recognition Engine.
+- Audio Processing Engine.
+- Speech Alignment Engine.
+- Phoneme Processor.
+- Viseme Mapping Engine.
+- Lip Synchronization Engine.
+- Subtitle Engine.
+- Dialogue Orchestrator.
+- Audio Mixing Engine.
+- Voice Quality Evaluator.
+
+These responsibilities do not necessarily require separate processes, services, agents, or AI models.
+
+Reuse existing approved components.
+
+Prefer deterministic code for operations that do not require AI.
+
+## 11. AI model research
+
+Research relevant technologies.
+
+Candidate technologies include:
+
+- VoxCPM2.
+- F5-TTS.
+- XTTS-v2.
+- Piper.
+- MMS-TTS.
+- Kokoro.
+- Other suitable local multilingual TTS models.
+- Whisper.
+- faster-whisper.
+- WhisperX.
+- Montreal Forced Aligner.
+- eSpeak NG.
+- PyTorch.
+- ONNX Runtime.
+- FFmpeg.
+
+Verify:
+
+- Official repositories.
+- Official model cards.
+- Current supported versions.
+- Supported languages.
+- Actual Khmer support.
+- Actual English support.
+- Actual Korean support.
+- Mixed-language capabilities.
+- Voice cloning capabilities.
+- Speaking-style controls.
+- Operating system compatibility.
+- CPU compatibility.
+- GPU compatibility.
+- RAM requirements.
+- VRAM requirements.
+- Model download sizes.
+- Inference performance.
+- Audio quality.
+- Code licensing.
+- Model-weight licensing.
+- Commercial-use restrictions.
+- Redistribution restrictions.
+- Security considerations.
+- Maintenance status.
+
+Do not assume that a model supports a language merely because it is multilingual.
+
+Do not assume that open-source code means unrestricted model-weight usage.
+
+Do not download large models without approval.
+
+## 12. VoxCPM2 evaluation
+
+Inspect the existing VoxCPM2 implementation.
+
+Verify the exact model version, repository, model artifacts, runtime dependencies, and supported features.
+
+Evaluate:
+
+- Text-to-speech quality.
+- Voice consistency.
+- Speaker conditioning.
+- Authorized voice cloning.
+- Khmer pronunciation.
+- English pronunciation.
+- Korean pronunciation.
+- Mixed-language speech.
+- Numbers.
+- Dates.
+- Names.
+- Technical terminology.
+- Long-form narration.
+- Short dialogue.
+- Supported speaking styles.
+- Audio artifacts.
+- Inference latency.
+- Peak RAM usage.
+- Peak VRAM usage.
+- Model loading and unloading.
+- Cancellation.
+- Failure recovery.
+
+Record actual generated audio samples.
+
+Do not claim VoxCPM2 supports Khmer, emotion control, or other features without verified evidence.
+
+If VoxCPM2 does not satisfy a requirement, evaluate suitable alternatives.
+
+## 13. Voice provider abstraction
+
+Reuse or extend the approved provider architecture.
+
+Each provider should expose appropriate capabilities for:
+
+- Provider identifier.
+- Model identifier.
+- Model version.
+- Supported languages.
+- Supported voice profiles.
+- Supported generation parameters.
+- Voice cloning availability.
+- Speaking-style availability.
+- Sample-rate support.
+- Input-length limits.
+- Model availability.
+- Resource requirements.
+- Generation.
+- Progress.
+- Cancellation.
+- Error handling.
+
+Do not expose unsupported settings in the UI.
+
+Avoid coupling the entire application to one TTS model.
+
+Support explicit provider selection and fallback.
+
+Never silently activate paid services.
+
+## 14. Local model management
+
+Reuse the existing Model Manager.
+
+Support approved capabilities for:
+
+- Model discovery.
+- Installation.
+- Version management.
+- Checksum verification.
+- Model availability.
+- Model capability metadata.
+- Model licensing information.
+- Disk usage.
+- Model loading.
+- Model unloading.
+- Resource monitoring.
+- Inference jobs.
+- Cancellation.
+- Timeout.
+- Failure recovery.
+
+Before model installation, present:
+
+- Download source.
+- Model version.
+- Download size.
+- Expected disk usage.
+- Expected RAM and VRAM usage.
+- License.
+- Purpose.
+- Alternatives.
+- Security considerations.
+
+Obtain required approval.
+
+Do not install every optional model automatically.
+
+## 15. Language support architecture
+
+Define a language capability registry.
+
+Initial target languages:
+
+- Khmer: km-KH.
+- English: en.
+- Korean: ko-KR.
+
+Support appropriate locale variants where validated.
+
+For each language, track:
+
+- Text normalization.
+- TTS provider availability.
+- Speech recognition availability.
+- Word alignment availability.
+- Phoneme alignment availability.
+- Viseme mapping availability.
+- Subtitle support.
+- Font support.
+- Pronunciation dictionary support.
+- Known limitations.
+
+Classify each capability as:
+
+- VERIFIED.
+- VERIFIED WITH LIMITATIONS.
+- EXPERIMENTAL.
+- UNSUPPORTED.
+- NOT VERIFIED.
+
+Do not advertise complete language support if only subtitle rendering works.
+
+## 16. Khmer language support
+
+Prioritize Khmer as a first-class target language.
+
+Evaluate:
+
+- Khmer Unicode text.
+- Combining characters.
+- Khmer word segmentation.
+- Khmer punctuation.
+- Khmer numerals.
+- Arabic numerals in Khmer sentences.
+- Dates.
+- Currency amounts.
+- Personal names.
+- Place names.
+- Abbreviations.
+- Formal speech.
+- Conversational speech.
+- Educational narration.
+- Technical terminology.
+- Khmer-English mixed sentences.
+
+Preserve the original Khmer script.
+
+Do not split text using assumptions designed only for English.
+
+Verify actual Khmer pronunciation with native-speaker review.
+
+Do not silently replace Khmer speech with another language.
+
+If no approved local model produces acceptable Khmer speech, support imported or recorded Khmer audio and document the limitation.
+
+## 17. English language support
+
+Evaluate:
+
+- Natural pronunciation.
+- Numbers.
+- Dates.
+- Currency.
+- Abbreviations.
+- Technical terms.
+- Names.
+- Questions.
+- Educational narration.
+- Conversational dialogue.
+- Long-form speech.
+- Supported accent variants.
+
+Allow users to select verified voice and accent options.
+
+Do not advertise accent control if the selected model does not support it.
+
+## 18. Korean language support
+
+Evaluate:
+
+- Hangul text.
+- Korean punctuation.
+- Native Korean numbers.
+- Sino-Korean numbers.
+- Dates.
+- Time.
+- Currency.
+- Honorific expressions.
+- Formal speech.
+- Conversational speech.
+- Technical terminology.
+- Korean-English mixed sentences.
+- Relevant pronunciation rules.
+
+Preserve the intended speech level.
+
+Do not automatically rewrite polite or formal expressions without user approval.
+
+Use native-speaker review for naturalness and pronunciation.
+
+## 19. Mixed-language speech
+
+Evaluate code-switching between:
+
+- Khmer and English.
+- Korean and English.
+- Khmer and Korean where supported.
+
+Potential examples:
+
+- Khmer narration containing Java and PostgreSQL terminology.
+- Korean narration containing English product names.
+- Educational explanations containing programming commands.
+- Multi-character conversations using different languages.
+
+Determine whether each provider supports mixed-language speech within one generation request.
+
+Where necessary, split dialogue into approved language segments.
+
+Preserve natural pauses and avoid abrupt changes in speaker identity.
+
+## 20. Text normalization engine
+
+Implement or extend language-aware normalization.
+
+Support approved handling of:
+
+- Unicode normalization.
+- Numbers.
+- Dates.
+- Times.
+- Currency.
+- Percentages.
+- Abbreviations.
+- Acronyms.
+- URLs.
+- Technical terms.
+- Punctuation.
+- Whitespace.
+- Pauses.
+
+Maintain separate fields for:
+
+- Original script.
+- Display text.
+- Normalized speech text.
+- Pronunciation overrides.
+
+Do not overwrite the original script.
+
+Use language-specific rules and tests.
+
+## 21. Pronunciation dictionary
+
+Support reusable pronunciation overrides.
+
+Potential use cases:
+
+- Product names.
+- Personal names.
+- Technical abbreviations.
+- Programming languages.
+- Database names.
+- Company names.
+- Foreign-language words.
+
+Allow users to:
+
+- Add pronunciation entries.
+- Edit entries.
+- Preview pronunciation.
+- Apply entries to selected dialogue.
+- Save project-specific dictionaries.
+- Save approved reusable dictionaries.
+- Disable overrides.
+
+Use phonetic representations supported by the selected provider.
+
+Do not assume every model accepts phoneme inputs or SSML.
+
+## 22. Voice profile schema
+
+Define or extend a versioned voice profile schema.
+
+Include relevant properties:
+
+- Voice profile ID.
+- Profile version.
+- Display name.
+- Provider ID.
+- Model ID.
+- Model version.
+- Language.
+- Supported language list.
+- Voice type.
+- Speaker identifier.
+- Reference audio identifier.
+- Reference transcript where required.
+- Speaking-style settings.
+- Speed settings.
+- Pitch settings where supported.
+- Pronunciation dictionary reference.
+- Authorization status.
+- Provenance.
+- License metadata.
+- Validation status.
+- Created and updated timestamps.
+
+Use stable identifiers.
+
+Do not embed large audio or model binaries directly into project JSON.
+
+## 23. Voice library
+
+Extend the existing Voice Studio or asset library.
+
+Support approved features for:
+
+- Voice profiles.
+- Voice names.
+- Language filters.
+- Voice previews.
+- Voice descriptions.
+- Search.
+- Tags.
+- Favorites.
+- Provider information.
+- Voice availability.
+- Voice authorization status.
+- Voice version history.
+- Duplicate voice profile.
+- Import voice profile.
+- Export authorized voice profile metadata.
+
+Do not include unauthorized voice references in exported packages.
+
+## 24. Character voice assignment
+
+Allow characters to reference approved voice profiles.
+
+Support:
+
+- Default character voice.
+- Scene-specific voice override.
+- Dialogue-specific voice override.
+- Language-specific voice assignment.
+- Voice profile revision.
+- Voice preview.
+- Missing voice detection.
+- Explicit voice replacement.
+
+Preserve character identity across scenes.
+
+Do not silently change existing generated dialogue when a voice profile is updated.
+
+Allow users to explicitly regenerate selected dialogue.
+
+## 25. Multi-character dialogue schema
+
+Define or extend structured dialogue data.
+
+Include:
+
+- Dialogue ID.
+- Scene ID.
+- Speaker character ID.
+- Voice profile ID.
+- Language.
+- Original text.
+- Normalized text.
+- Speaking-style request.
+- Start time.
+- End time.
+- Pause settings.
+- Generated audio asset ID.
+- Audio revision.
+- Subtitle references.
+- Alignment references.
+- Lip-sync references.
+- Gesture references.
+- Generation status.
+- Lock status.
+- Approval status.
+
+Use stable references.
+
+Maintain compatibility with the existing timeline and project schema.
+
+## 26. Multi-character dialogue generation
+
+Support workflows such as:
+
+Character A: Hello, today we will learn about Apache Kafka.
+
+Character B: What is a message broker?
+
+Character A: A message broker helps applications exchange messages.
+
+Allow users to:
+
+- Assign different voices.
+- Change dialogue order.
+- Edit individual dialogue lines.
+- Preview individual lines.
+- Generate selected lines.
+- Generate a complete conversation.
+- Add pauses.
+- Change speaking speed where supported.
+- Regenerate selected dialogue.
+- Lock approved audio.
+- Import replacement recordings.
+
+Preserve unrelated dialogue and animation.
+
+## 27. Dialogue timing management
+
+Use actual generated audio duration.
+
+Support:
+
+- Sequential dialogue.
+- Intentional overlapping dialogue.
+- Pauses between speakers.
+- Scene duration adjustment.
+- Dialogue trimming.
+- Dialogue repositioning.
+- Timeline snapping.
+- Speaker transitions.
+- Audio synchronization.
+
+When regenerated audio has a different duration, provide explicit options:
+
+- Preserve the existing scene duration.
+- Extend the scene.
+- Shift dependent clips.
+- Trim where appropriate.
+- Request manual adjustment.
+
+Do not silently change the entire project timeline.
+
+## 28. Authorized voice cloning
+
+Implement voice cloning only through approved, consent-based workflows.
+
+Requirements:
+
+- Confirm appropriate authorization.
+- Record consent and provenance metadata.
+- Explain intended voice usage.
+- Validate reference audio.
+- Preserve original recordings.
+- Restrict access to sensitive voice references.
+- Allow voice preview.
+- Allow profile removal.
+- Prevent unauthorized external uploads.
+- Avoid deceptive impersonation workflows.
+
+Support appropriate reference recording guidance.
+
+Do not require voice cloning for ordinary voice generation.
+
+Do not use unauthorized celebrity, public figure, or private-person recordings.
+
+Do not claim perfect voice identity reproduction.
+
+## 29. Voice reference preparation
+
+Support approved processing for:
+
+- Audio format validation.
+- Sample-rate conversion.
+- Channel conversion.
+- Silence detection.
+- Clipping detection.
+- Noise assessment.
+- Duration validation.
+- Reference transcript validation where required.
+- Audio trimming.
+- Preview.
+- Quality warnings.
+
+Preserve original recordings.
+
+Do not automatically remove meaningful speech content.
+
+Do not silently apply destructive audio processing.
+
+## 30. Voice emotion and speaking style
+
+Evaluate supported speaking styles.
+
+Potential styles:
+
+- Neutral.
+- Happy.
+- Sad.
+- Excited.
+- Calm.
+- Serious.
+- Curious.
+- Confused.
+- Worried.
+- Educational narration.
+- Storytelling.
+
+Only expose controls that the selected provider can reliably support.
+
+Record the difference between requested style and actual generated output.
+
+Allow users to preview and regenerate.
+
+Do not claim deterministic emotional control when the model is probabilistic.
+
+## 31. Speech speed, pitch, and pauses
+
+Support approved controls for:
+
+- Speaking rate.
+- Pause duration.
+- Sentence breaks.
+- Paragraph breaks.
+- Audio volume.
+- Pitch where supported.
+- Emphasis where supported.
+
+Distinguish native model controls from post-processing.
+
+Evaluate whether post-processing introduces artifacts or changes speaker identity.
+
+Preserve natural speech quality.
+
+## 32. Long-form narration
+
+Support reliable generation for longer scripts.
+
+Evaluate:
+
+- Provider input limits.
+- Sentence segmentation.
+- Paragraph segmentation.
+- Context preservation.
+- Voice consistency.
+- Audio joining.
+- Pause preservation.
+- Generation progress.
+- Partial failure recovery.
+- Selective segment regeneration.
+
+Avoid generating an entire long script again when only one sentence changes.
+
+Maintain stable segment identifiers.
+
+## 33. Speech recognition
+
+Evaluate approved local speech recognition providers.
+
+Potential capabilities:
+
+- Imported audio transcription.
+- Generated audio transcription.
+- Language detection.
+- Word timestamps.
+- Segment timestamps.
+- Subtitle generation.
+- Pronunciation verification assistance.
+
+Evaluate Khmer, English, and Korean independently.
+
+Use actual speech samples.
+
+Do not treat automatic transcription as a perfect reference for TTS quality.
+
+Provide manual transcript correction.
+
+## 34. Speech alignment
+
+Implement or extend a speech alignment abstraction.
+
+Potential alignment levels:
+
+- Audio duration.
+- Sentence-level alignment.
+- Segment-level alignment.
+- Word-level alignment.
+- Phoneme-level alignment.
+
+Evaluate:
+
+- Forced alignment.
+- Timestamped speech recognition.
+- Provider-native timing metadata.
+- Language-specific alignment models.
+- Manual timing correction.
+
+Prefer alignment against the known dialogue script when appropriate.
+
+Record alignment confidence.
+
+Do not fabricate phoneme timestamps when only word-level timestamps are available.
+
+## 35. Phoneme processing
+
+Evaluate language-aware phoneme processing.
+
+Support approved capabilities for:
+
+- Grapheme-to-phoneme conversion.
+- Phoneme sequence generation.
+- Phoneme timing.
+- Silence intervals.
+- Language-specific pronunciation rules.
+- Pronunciation overrides.
+
+Verify separate mappings for Khmer, English, and Korean.
+
+Use explicit fallback behavior when phoneme information is unavailable.
+
+Do not assume English phoneme rules apply to Khmer or Korean.
+
+## 36. Viseme mapping engine
+
+Define or extend a phoneme-to-viseme mapping system.
+
+Potential visual mouth states:
+
+- Rest.
+- Closed.
+- Open.
+- Wide.
+- Rounded.
+- Teeth-visible.
+- Character-specific mouth shapes.
+
+Support:
+
+- Language-specific mappings.
+- Character-specific mappings.
+- Custom mappings.
+- Missing-mouth-shape fallback.
+- Mapping validation.
+- Manual correction.
+
+Reuse the Phase 14 character expression and mouth-shape architecture.
+
+Do not create a duplicate character animation system.
+
+## 37. Automatic lip synchronization
+
+Implement approved automatic lip-sync generation.
+
+Suggested pipeline:
+
+1. Resolve the dialogue and character.
+2. Resolve the actual audio asset.
+3. Obtain supported speech timing information.
+4. Resolve phoneme information where available.
+5. Map speech sounds to character visemes.
+6. Generate mouth-shape keyframes.
+7. Apply approved transition rules.
+8. Validate timeline references.
+9. Preview the animation.
+10. Allow manual correction.
+11. Apply approved changes.
+
+Store lip synchronization as editable animation data.
+
+Do not flatten the character into a generated video.
+
+## 38. Lip-sync quality levels
+
+Define explicit capability levels.
+
+Suggested levels:
+
+### Level 0 — No Lip Sync
+
+- Character remains static during speech.
+
+### Level 1 — Audio-Driven Talking
+
+- Mouth opening based on audio amplitude.
+
+### Level 2 — Timed Mouth Shapes
+
+- Approximate mouth shapes based on available timing information.
+
+### Level 3 — Phoneme-Based Lip Sync
+
+- Verified phoneme timing and language-specific viseme mapping.
+
+### Level 4 — Advanced Expressive Lip Sync
+
+- Supported coarticulation.
+- Expression integration.
+- Improved transitions.
+- Character-specific correction.
+
+Do not label amplitude-based animation as phoneme-accurate lip synchronization.
+
+Expose the actual capability level to users.
+
+## 39. Mouth-shape transitions
+
+Evaluate:
+
+- Minimum mouth-shape duration.
+- Transition smoothing.
+- Rapid phoneme changes.
+- Silence behavior.
+- Rest-mouth behavior.
+- Coarticulation where supported.
+- Character-specific constraints.
+- Facial expression compatibility.
+
+Avoid excessive mouth flickering.
+
+Ensure deterministic evaluation when seeking directly to any frame.
+
+Use the existing animation engine.
+
+## 40. Manual lip-sync editor
+
+Provide approved manual editing controls.
+
+Potential features:
+
+- Audio waveform.
+- Dialogue transcript.
+- Word timing markers.
+- Phoneme timing markers where available.
+- Viseme timeline.
+- Mouth-shape preview.
+- Keyframe selection.
+- Keyframe movement.
+- Mouth-shape replacement.
+- Timing adjustment.
+- Add keyframe.
+- Delete keyframe.
+- Lock keyframe.
+- Undo and redo.
+
+Preserve manual corrections during selective regeneration.
+
+Do not overwrite locked keyframes without approval.
+
+## 41. Facial expression integration
+
+Integrate lip synchronization with the Phase 14 expression system.
+
+Potential behavior:
+
+- Happy expression while speaking.
+- Concerned expression while asking a question.
+- Surprised expression during a reaction.
+- Neutral expression during narration.
+- Listening expression during another character's dialogue.
+
+Define how mouth-shape animation interacts with expression assets.
+
+Prevent conflicting animation commands.
+
+Preserve approved character appearance.
+
+## 42. Dialogue-driven gestures
+
+Extend the AI Director with approved dialogue-driven gestures.
+
+Potential gestures:
+
+- Nodding.
+- Head shaking.
+- Waving.
+- Pointing.
+- Thinking.
+- Presenting.
+- Listening.
+- Reacting.
+- Looking toward another character.
+
+Use character capability metadata.
+
+Coordinate gestures with dialogue timing.
+
+Do not automatically apply unsupported skeletal motions.
+
+Allow users to disable generated gestures.
+
+## 43. Audio importing
+
+Support approved audio formats.
+
+Potential formats:
+
+- WAV.
+- MP3.
+- FLAC.
+- OGG.
+- M4A where supported.
+
+Validate:
+
+- Actual file type.
+- File size.
+- Duration.
+- Sample rate.
+- Channel count.
+- Corruption.
+- Supported codecs.
+- Resource limits.
+- Security constraints.
+
+Preserve original audio.
+
+Use derived assets for processing.
+
+## 44. Audio waveform generation
+
+Reuse or extend waveform generation.
+
+Support:
+
+- Timeline waveform preview.
+- Zoom-aware waveform detail.
+- Long audio files.
+- Cached waveform data.
+- Waveform invalidation after editing.
+- Cancellation.
+- Missing audio recovery.
+
+Avoid loading entire large audio files into memory unnecessarily.
+
+Verify waveform timing against actual audio.
+
+## 45. Audio editing
+
+Support approved non-destructive editing operations:
+
+- Trim.
+- Split.
+- Move.
+- Duplicate.
+- Delete.
+- Volume adjustment.
+- Fade in.
+- Fade out.
+- Mute.
+- Solo.
+- Clip gain.
+- Track gain.
+- Speed adjustment where supported.
+
+Use the existing command history.
+
+Preserve original audio assets.
+
+Verify undo and redo.
+
+## 46. Audio processing
+
+Evaluate approved processing capabilities:
+
+- Noise reduction.
+- Silence trimming.
+- Loudness normalization.
+- Peak limiting.
+- Equalization.
+- Dynamic range compression.
+- De-essing where appropriate.
+- Resampling.
+- Channel conversion.
+
+Use established audio-processing tools where appropriate.
+
+Avoid unnecessary AI models for deterministic audio processing.
+
+Provide before-and-after preview.
+
+Do not silently modify approved voice assets.
+
+## 47. Audio mixing
+
+Support multiple audio tracks.
+
+Potential track categories:
+
+- Character dialogue.
+- Narration.
+- Background music.
+- Sound effects.
+- Ambient sound.
+
+Support approved controls for:
+
+- Track volume.
+- Clip volume.
+- Mute.
+- Solo.
+- Fades.
+- Master volume.
+- Clipping detection.
+- Dialogue ducking where validated.
+
+Verify actual mixed output.
+
+Use a consistent audio clock.
+
+## 48. Subtitle schema
+
+Define or extend a versioned subtitle schema.
+
+Include:
+
+- Subtitle ID.
+- Track ID.
+- Language.
+- Scene ID.
+- Dialogue reference.
+- Speaker reference.
+- Text.
+- Start time.
+- End time.
+- Style reference.
+- Position.
+- Alignment status.
+- Lock status.
+- Revision.
+
+Maintain separate language tracks.
+
+Do not overwrite the original dialogue script.
+
+## 49. Automatic subtitle generation
+
+Support subtitle creation from:
+
+- Existing dialogue scripts.
+- Generated speech.
+- Imported recordings.
+- Speech recognition results.
+- Approved alignment results.
+
+Allow users to:
+
+- Edit subtitle text.
+- Adjust timing.
+- Split subtitles.
+- Merge subtitles.
+- Change subtitle language.
+- Regenerate selected subtitles.
+- Lock approved subtitles.
+
+Do not silently overwrite manually corrected subtitles.
+
+## 50. Khmer subtitle rendering
+
+Verify actual Khmer rendering.
+
+Evaluate:
+
+- Unicode shaping.
+- Combining marks.
+- Font compatibility.
+- Line wrapping.
+- Word segmentation.
+- Subtitle positioning.
+- Text clipping.
+- Font fallback.
+- Preview and export consistency.
+
+Use appropriately licensed Khmer fonts.
+
+Test actual exported video frames.
+
+Do not assume browser rendering guarantees identical export rendering.
+
+## 51. English and Korean subtitle rendering
+
+Verify:
+
+- Font support.
+- Unicode rendering.
+- Punctuation.
+- Line wrapping.
+- Text alignment.
+- Mixed-language subtitles.
+- Font fallback.
+- Subtitle safe areas.
+- Preview and export consistency.
+
+Test actual rendered frames.
+
+## 52. Subtitle styling and export
+
+Support approved subtitle styles:
+
+- Font family.
+- Font size.
+- Font weight.
+- Text color.
+- Background.
+- Outline.
+- Shadow.
+- Position.
+- Alignment.
+- Speaker-specific styling.
+
+Evaluate supported subtitle exports:
+
+- SRT.
+- WebVTT.
+- ASS where appropriate.
+- Burned-in subtitles.
+- Separate subtitle tracks where supported.
+
+Verify format compatibility and Unicode preservation.
+
+## 53. Multilingual translation workflow
+
+Support approved translation assistance for dialogue and subtitles.
+
+Initial target languages:
+
+- Khmer.
+- English.
+- Korean.
+
+Maintain separate original and translated text.
+
+Allow manual review.
+
+Preserve:
+
+- Intended meaning.
+- Speaker identity.
+- Technical terminology.
+- Formality.
+- Character personality.
+- Dialogue context.
+
+Do not automatically approve AI-generated translations.
+
+Use local models or explicitly approved external providers.
+
+## 54. Multilingual dubbing
+
+Evaluate creating alternate language versions of existing projects.
+
+Suggested workflow:
+
+1. Select source language.
+2. Select target language.
+3. Resolve dialogue.
+4. Translate dialogue.
+5. Review translations.
+6. Assign compatible target-language voices.
+7. Generate target-language audio.
+8. Obtain actual audio durations.
+9. Regenerate alignment.
+10. Regenerate lip synchronization.
+11. Generate target-language subtitles.
+12. Preview.
+13. Export the selected language version.
+
+Preserve original audio, subtitles, and animation revisions.
+
+Do not require all language versions to have identical dialogue durations.
+
+Provide explicit timing adjustment options.
+
+## 55. Voice Studio workspace
+
+Extend the existing Voice Studio.
+
+Potential sections:
+
+- Voice library.
+- Model selection.
+- Language selection.
+- Character voice assignment.
+- Dialogue script.
+- Pronunciation editor.
+- Speaking-style controls.
+- Voice preview.
+- Authorized voice cloning.
+- Generation queue.
+- Audio waveform.
+- Audio processing.
+- Lip-sync controls.
+- Subtitle controls.
+- Voice quality warnings.
+
+Preserve the approved MotionStudio AI design system.
+
+Reuse existing components.
+
+Do not redesign the entire application.
+
+## 56. Voice generation wizard
+
+Evaluate a guided workflow:
+
+1. Select a character.
+2. Select a language.
+3. Select an available voice.
+4. Enter or import dialogue.
+5. Review pronunciation.
+6. Configure supported speaking style.
+7. Generate a preview.
+8. Review the generated audio.
+9. Approve the voice clip.
+10. Generate alignment.
+11. Generate lip synchronization.
+12. Generate subtitles.
+13. Apply approved results to the timeline.
+
+Allow users to skip optional stages.
+
+Support returning to previous stages without losing approved work.
+
+## 57. AI Director integration
+
+Extend the existing AI Director.
+
+Allow it to:
+
+- Analyze dialogue scripts.
+- Identify speakers.
+- Resolve approved characters.
+- Resolve voice profiles.
+- Resolve supported languages.
+- Plan dialogue order.
+- Plan pauses.
+- Request supported speaking styles.
+- Generate structured voice-generation requests.
+- Coordinate character gestures.
+- Generate supported lip-sync requests.
+- Generate subtitle requests.
+- Identify missing voice capabilities.
+- Identify unsupported language combinations.
+
+Reuse the approved command registry.
+
+Do not create a duplicate AI orchestration system.
+
+## 58. Structured voice commands
+
+Define or extend validated commands for operations such as:
+
+- Assign character voice.
+- Create dialogue.
+- Update dialogue text.
+- Generate voice preview.
+- Generate selected dialogue.
+- Apply approved audio.
+- Generate alignment.
+- Generate lip-sync keyframes.
+- Generate subtitles.
+- Apply supported expression.
+- Apply compatible gesture.
+- Adjust dialogue timing.
+
+Use actual command naming conventions.
+
+Validate:
+
+- Project scope.
+- Scene references.
+- Character references.
+- Voice references.
+- Language support.
+- Model capabilities.
+- Timing constraints.
+- Permissions.
+- Locked content.
+
+Do not permit arbitrary AI-generated code or unrestricted filesystem access.
+
+## 59. Selective regeneration
+
+Support regeneration scopes for:
+
+- One dialogue line.
+- One dialogue segment.
+- One speaker.
+- One voice clip.
+- One pronunciation correction.
+- One subtitle.
+- One lip-sync segment.
+- One language version.
+- One scene.
+
+Preserve unrelated content.
+
+Respect locked audio, subtitles, keyframes, and manual edits.
+
+Detect stale revisions.
+
+Provide before-and-after previews.
+
+Require approval before consequential timeline changes.
+
+## 60. Persistence and version management
+
+Maintain versioned references for:
+
+- Voice profiles.
+- Voice reference assets.
+- Dialogue.
+- Generated audio.
+- Speech alignment.
+- Phoneme data.
+- Viseme data.
+- Lip-sync keyframes.
+- Subtitle tracks.
+- Translation revisions.
+- Dubbing variants.
+
+Preserve previously approved results.
+
+Do not silently regenerate speech when opening an existing project.
+
+Projects should remain playable when a generation model is unavailable, provided their required audio assets are present.
+
+## 61. Undo, redo, and recovery
+
+Integrate voice and audio operations with existing command history.
+
+Verify:
+
+- Dialogue editing undo.
+- Voice assignment undo.
+- Audio trimming undo.
+- Audio positioning undo.
+- Volume adjustment undo.
+- Subtitle editing undo.
+- Lip-sync keyframe undo.
+- Gesture application undo.
+- Approved generation replacement undo where applicable.
+
+Manage generated audio assets separately where necessary.
+
+Do not claim undo can reverse external side effects.
+
+Support recovery after interrupted generation jobs.
+
+## 62. Resource-aware AI execution
+
+Reuse the approved resource scheduler.
+
+Manage:
+
+- CPU usage.
+- RAM usage.
+- GPU usage.
+- VRAM usage.
+- Model loading.
+- Model unloading.
+- Audio generation jobs.
+- Speech recognition jobs.
+- Alignment jobs.
+- Concurrent jobs.
+- Temporary files.
+- Generated audio storage.
+- Cancellation.
+- Timeout.
+- Failure recovery.
+
+Prefer sequential model execution on limited hardware.
+
+Do not load all voice, image generation, segmentation, and language models simultaneously unless verified safe.
+
+Do not silently switch to paid services.
+
+## 63. Security and privacy
+
+Treat scripts, recordings, audio files, transcripts, voice packages, model artifacts, and metadata as untrusted data.
+
+Protect against:
+
+- Malicious audio files.
+- Path traversal.
+- Malicious archive files.
+- Resource exhaustion.
+- Untrusted model artifacts.
+- Unsafe model loading.
+- Arbitrary code execution.
+- Unauthorized external uploads.
+- Voice reference exposure.
+- Sensitive transcript exposure.
+- Prompt injection.
+- Unauthorized voice impersonation.
+
+Use approved local processing.
+
+Restrict IPC and filesystem access.
+
+Redact sensitive content from diagnostic logs.
+
+Maintain appropriate voice-reference deletion and retention controls.
+
+## 64. Licensing and voice authorization
+
+Maintain metadata for:
+
+- Model code.
+- Model weights.
+- Built-in voices.
+- Voice reference recordings.
+- User-provided audio.
+- Generated speech.
+- Music.
+- Sound effects.
+- Fonts.
+- Subtitle assets.
+
+Verify applicable rights for:
+
+- Personal use.
+- Commercial use.
+- Modification.
+- Redistribution.
+- Model redistribution.
+- Voice usage.
+- Generated audio usage.
+
+Do not assume generated audio is automatically unrestricted.
+
+Record unresolved licensing and authorization questions for human review.
+
+## 65. Technical proof of concept
+
+Perform focused experiments for high-risk capabilities.
+
+Candidate experiments:
+
+- POC-15-01: VoxCPM2 local inference.
+- POC-15-02: Khmer speech generation.
+- POC-15-03: English speech generation.
+- POC-15-04: Korean speech generation.
+- POC-15-05: Mixed-language speech.
+- POC-15-06: Alternative local TTS providers.
+- POC-15-07: Authorized voice cloning.
+- POC-15-08: Speaker consistency.
+- POC-15-09: Speaking-style controls.
+- POC-15-10: Pronunciation correction.
+- POC-15-11: Long-form narration.
+- POC-15-12: Local speech recognition.
+- POC-15-13: Word-level alignment.
+- POC-15-14: Phoneme-level alignment.
+- POC-15-15: Language-specific viseme mapping.
+- POC-15-16: Automatic lip synchronization.
+- POC-15-17: Multilingual subtitle rendering.
+- POC-15-18: Audio mixing and synchronization.
+- POC-15-19: Multilingual dubbing.
+- POC-15-20: AI Director dialogue integration.
+- POC-15-21: Resource-aware model execution.
+
+Reuse sufficient existing evidence.
+
+Define acceptance criteria before experiments.
+
+Record actual commands, inputs, outputs, measurements, limitations, and human evaluation.
+
+Keep experimental code isolated until approved.
+
+## 66. Multilingual evaluation dataset
+
+Create or extend an authorized evaluation dataset.
+
+Include representative Khmer, English, and Korean examples.
+
+Test:
+
+- Short sentences.
+- Long sentences.
+- Questions.
+- Educational narration.
+- Character conversations.
+- Numbers.
+- Dates.
+- Currency.
+- Personal names.
+- Technical terminology.
+- Mixed-language sentences.
+- Different speaking styles.
+- Pauses.
+- Long-form narration.
+
+Use appropriate native-speaker review.
+
+Do not use unauthorized private recordings.
+
+## 67. Voice quality evaluation
+
+Evaluate:
+
+- Intelligibility.
+- Pronunciation.
+- Naturalness.
+- Speaker consistency.
+- Audio clarity.
+- Speaking rhythm.
+- Pauses.
+- Emotional appropriateness where supported.
+- Language accuracy.
+- Mixed-language behavior.
+- Audio artifacts.
+- Long-form consistency.
+- User correction effort.
+
+Define evaluation thresholds before testing.
+
+Use human listening review for subjective speech quality.
+
+Do not classify generated speech as successful solely because an audio file exists.
+
+## 68. Lip-sync quality evaluation
+
+Evaluate:
+
+- Speech onset timing.
+- Speech end timing.
+- Mouth-shape correctness.
+- Silence handling.
+- Mouth closure.
+- Transition quality.
+- Alignment error.
+- Character expression compatibility.
+- Manual correction effort.
+- Timeline seeking.
+- Preview and export consistency.
+
+Evaluate Khmer, English, and Korean separately.
+
+Use actual audio and character animation samples.
+
+Clearly distinguish approximate and phoneme-based lip synchronization.
+
+## 69. Performance evaluation
+
+Measure:
+
+- Voice generation latency.
+- Audio duration.
+- Real-time factor.
+- Model loading time.
+- Model unloading time.
+- Speech recognition latency.
+- Alignment latency.
+- Lip-sync generation latency.
+- Subtitle generation latency.
+- Audio mixing performance.
+- Peak RAM usage.
+- Peak VRAM usage.
+- Disk usage.
+- Cancellation latency.
+- Export performance.
+
+Define real-time factor consistently as generation time divided by generated audio duration.
+
+Record hardware, model versions, runtime settings, input length, and measurement methods.
+
+Distinguish measured results from estimates.
+
+## 70. Development milestones
+
+Execute approved work incrementally.
+
+### Milestone 15.0 — Audit and architecture
+
+- Verify Phase 14 readiness.
+- Audit existing voice and audio engines.
+- Inspect hardware.
+- Research models.
+- Define language requirements.
+- Prepare architecture proposals.
+- Obtain scope approval.
+
+### Milestone 15.1 — Local TTS providers
+
+- Evaluate VoxCPM2.
+- Evaluate suitable alternatives.
+- Extend provider interfaces.
+- Verify actual local speech generation.
+
+### Milestone 15.2 — Language support
+
+- Evaluate Khmer.
+- Evaluate English.
+- Evaluate Korean.
+- Implement approved normalization and pronunciation handling.
+
+### Milestone 15.3 — Voice profiles
+
+- Implement reusable profiles.
+- Extend voice library.
+- Integrate character voice assignments.
+
+### Milestone 15.4 — Multi-character dialogue
+
+- Implement structured dialogue.
+- Generate individual dialogue lines.
+- Coordinate dialogue timing.
+- Preserve editable audio clips.
+
+### Milestone 15.5 — Authorized voice cloning
+
+- Implement authorization workflows.
+- Prepare reference audio.
+- Evaluate approved cloning capabilities.
+
+### Milestone 15.6 — Voice controls
+
+- Implement supported speaking-style controls.
+- Implement pronunciation overrides.
+- Evaluate long-form narration.
+
+### Milestone 15.7 — Speech recognition and alignment
+
+- Integrate approved recognition providers.
+- Implement supported word and phoneme alignment.
+- Provide manual correction.
+
+### Milestone 15.8 — Viseme engine
+
+- Define language-specific mappings.
+- Integrate character mouth shapes.
+- Validate mapping compatibility.
+
+### Milestone 15.9 — Lip synchronization
+
+- Generate editable mouth-shape keyframes.
+- Implement manual correction.
+- Integrate expressions.
+- Verify preview and export.
+
+### Milestone 15.10 — Audio editing and mixing
+
+- Extend audio timeline.
+- Implement approved editing operations.
+- Verify dialogue, music, and sound-effect mixing.
+
+### Milestone 15.11 — Subtitles and dubbing
+
+- Implement multilingual subtitle tracks.
+- Verify Khmer rendering.
+- Evaluate approved translation and dubbing workflows.
+
+### Milestone 15.12 — Voice Studio
+
+- Integrate approved UI improvements.
+- Add voice generation wizard.
+- Add audio and lip-sync previews.
+
+### Milestone 15.13 — AI Director integration
+
+- Integrate structured dialogue commands.
+- Coordinate voices, gestures, expressions, and subtitles.
+- Verify selective regeneration.
+
+### Milestone 15.14 — Testing and release preparation
+
+- Execute regression tests.
+- Complete multilingual demonstrations.
+- Verify actual video exports.
+- Verify backward compatibility.
+- Prepare release candidate.
+
+Adjust milestone order according to actual dependencies.
+
+Do not implement all milestones simultaneously.
+
+## 71. First end-to-end vertical slice
+
+Before implementing advanced voice cloning or multilingual dubbing, verify a small complete workflow.
+
+Suggested target:
+
+- One existing approved character.
+- One approved local voice provider.
+- One short dialogue line.
+- Actual generated or explicitly imported audio.
+- Actual audio duration.
+- Audio waveform.
+- Supported speech alignment.
+- Editable mouth-shape keyframes.
+- Manual lip-sync correction.
+- One subtitle track.
+- Audio playback.
+- Character animation preview.
+- Project saving.
+- Project reopening.
+- Actual MP4 export.
+
+Verify that the exported audio and character mouth movements remain synchronized.
+
+Do not require advanced voice cloning for this first vertical slice.
+
+## 72. Full multilingual demonstration
+
+After the first vertical slice passes, create a representative educational animation.
+
+Suggested topic:
+
+How Apache Kafka Works.
+
+Characters:
+
+- Alex: Educational presenter.
+- Mia: Student asking questions.
+
+Create a 30–60 second conversation.
+
+Include:
+
+- Two approved character packages.
+- Two distinct voice profiles.
+- Classroom background.
+- Character dialogue.
+- Speaking and listening gestures.
+- Facial expressions.
+- Supported lip synchronization.
+- Camera movement.
+- Background music.
+- Editable audio tracks.
+- Editable subtitles.
+- Actual MP4 export.
+
+Prepare separate Khmer, English, and Korean versions where validated.
+
+Use imported or recorded audio when local speech generation is unsupported.
+
+Label all fallback behavior.
+
+Verify that original language versions remain preserved.
+
+## 73. Testing requirements
+
+Maintain appropriate tests for:
+
+- Voice profile schemas.
+- Dialogue schemas.
+- Provider capability validation.
+- Language resolution.
+- Text normalization.
+- Pronunciation overrides.
+- Voice generation integration.
+- Voice authorization.
+- Reference audio validation.
+- Speaker assignment.
+- Multi-character dialogue.
+- Dialogue timing.
+- Speech recognition.
+- Word alignment.
+- Phoneme alignment where supported.
+- Viseme mapping.
+- Lip-sync keyframes.
+- Manual lip-sync correction.
+- Expression integration.
+- Audio importing.
+- Waveform generation.
+- Audio editing.
+- Audio mixing.
+- Subtitle timing.
+- Khmer text rendering.
+- Korean text rendering.
+- Multilingual dubbing.
+- Selective regeneration.
+- User edit preservation.
+- Undo and redo.
+- Project persistence.
+- Job cancellation.
+- Failure recovery.
+- Resource limits.
+- Security validation.
+- AI Director commands.
+- Preview and export consistency.
+- Backward compatibility.
+
+Record actual test execution evidence.
+
+Do not classify skipped tests as passed.
+
+## 74. Regression and compatibility
+
+Verify that Phase 15 does not break:
+
+- Existing projects.
+- Existing characters.
+- Existing character rigs.
+- Existing expressions.
+- Existing mouth shapes.
+- Existing animation clips.
+- Existing keyframes.
+- Existing motion paths.
+- Existing timeline behavior.
+- Existing audio tracks.
+- Existing subtitle tracks.
+- Existing AI Director workflows.
+- Existing video exports.
+- Existing undo and redo.
+- Existing project recovery.
+
+Voice generation must remain optional.
+
+Projects without voice models must remain editable.
+
+## 75. Documentation requirements
+
+Update existing authoritative documentation.
+
+Ensure coverage of:
+
+- Voice engine architecture.
+- Voice provider interfaces.
+- VoxCPM2 evaluation.
+- Alternative TTS evaluation.
+- Khmer language support.
+- English language support.
+- Korean language support.
+- Text normalization.
+- Pronunciation dictionaries.
+- Voice profile schema.
+- Voice authorization.
+- Multi-character dialogue.
+- Speech recognition.
+- Speech alignment.
+- Phoneme processing.
+- Viseme mapping.
+- Lip synchronization.
+- Audio editing.
+- Audio mixing.
+- Subtitle architecture.
+- Multilingual dubbing.
+- AI Director integration.
+- Model management.
+- Security.
+- Privacy.
+- Licensing.
+- Performance.
+- Recovery.
+- User guide.
+- Known limitations.
+
+Update relevant product, architecture, engine, development, maintenance, quality, and operations documentation.
+
+Update docs/INDEX.md, DECISION_LOG.md, TRACEABILITY_MATRIX.md, PRODUCT_BACKLOG.md, KNOWN_ISSUES.md, and CHANGELOG.md using actual repository conventions.
+
+Avoid duplicate sources of truth.
+
+## 76. Agent responsibilities
+
+Reuse existing approved development agents.
+
+Assign logical responsibilities for:
+
+- Voice engine architecture.
+- Speech AI research.
+- Local model integration.
+- Khmer language evaluation.
+- English language evaluation.
+- Korean language evaluation.
+- Audio processing.
+- Speech alignment.
+- Lip-sync engineering.
+- Character animation integration.
+- Voice Studio UI review.
+- AI Director integration.
+- Security and privacy review.
+- Licensing review.
+- Performance evaluation.
+- QA and regression testing.
+- Maintenance review.
+
+Create specialized agents only when justified.
+
+Do not fabricate agent execution or human language evaluation results.
+
+## 77. Git workflow
+
+Follow the approved Git policy.
+
+Possible branches:
+
+- docs/advanced-voice-scope
+- experiment/local-tts-evaluation
+- experiment/khmer-voice
+- experiment/multilingual-alignment
+- feat/voice-provider-registry
+- feat/voice-profiles
+- feat/multi-character-dialogue
+- feat/authorized-voice-cloning
+- feat/pronunciation-editor
+- feat/speech-alignment
+- feat/viseme-engine
+- feat/advanced-lip-sync
+- feat/audio-mixing
+- feat/multilingual-subtitles
+- feat/multilingual-dubbing
+- feat/voice-studio
+- feat/ai-director-dialogue-integration
+
+Adapt to actual branch conventions.
+
+Preserve existing production release tags.
+
+Do not rewrite history.
+
+Do not force push.
+
+Do not commit large model weights, model caches, sensitive recordings, unauthorized voice references, private transcripts, or temporary artifacts.
+
+Do not automatically commit, push, merge, or publish without required approval.
+
+## 78. Release strategy
+
+Prepare the next approved feature release.
+
+If the current production version is 0.4.x, a possible next feature release is 0.5.0.
+
+Use the actual approved versioning policy.
+
+Reuse existing release and maintenance quality gates.
+
+Require:
+
+- Approved scope.
+- Verified acceptance criteria.
+- Model evaluation results.
+- Native-speaker review where required.
+- Voice authorization verification.
+- Lip-sync quality evaluation.
+- Security review.
+- Privacy review.
+- Licensing review.
+- Performance verification.
+- Regression test results.
+- Backward compatibility verification.
+- Installer verification.
+- User documentation.
+- Release notes.
+- Required human approvals.
+
+Do not publish automatically.
+
+## 79. Required final report
+
+Create:
+
+docs/VOICE_ENGINE_READINESS_REPORT.md
+
+Include:
+
+1. Executive summary.
+2. Verified starting baseline.
+3. Existing voice engine assessment.
+4. Approved Phase 15 scope.
+5. Architecture decisions.
+6. Hardware assessment.
+7. Model research.
+8. Model selection decisions.
+9. VoxCPM2 evaluation.
+10. Alternative provider evaluation.
+11. Licensing evaluation.
+12. Proof-of-concept results.
+13. Khmer voice evaluation.
+14. English voice evaluation.
+15. Korean voice evaluation.
+16. Mixed-language evaluation.
+17. Text normalization.
+18. Pronunciation dictionaries.
+19. Voice profiles.
+20. Voice library.
+21. Character voice assignment.
+22. Multi-character dialogue.
+23. Voice authorization.
+24. Voice cloning.
+25. Speaking-style controls.
+26. Long-form narration.
+27. Speech recognition.
+28. Speech alignment.
+29. Phoneme processing.
+30. Viseme mapping.
+31. Automatic lip synchronization.
+32. Manual lip-sync correction.
+33. Facial expression integration.
+34. Dialogue-driven gestures.
+35. Audio editing.
+36. Audio mixing.
+37. Subtitle generation.
+38. Khmer subtitle rendering.
+39. English and Korean subtitle rendering.
+40. Multilingual dubbing.
+41. Voice Studio.
+42. AI Director integration.
+43. Selective regeneration.
+44. User edit preservation.
+45. Resource management.
+46. Voice quality evaluation.
+47. Lip-sync quality evaluation.
+48. Security and privacy evaluation.
+49. Performance measurements.
+50. Regression test results.
+51. First vertical slice demonstration.
+52. Full multilingual demonstration.
+53. Actual export verification.
+54. Backward compatibility.
+55. Implemented capabilities.
+56. Deferred capabilities.
+57. Known limitations.
+58. Remaining defects.
+59. Files created or modified.
+60. Git status.
+61. Release readiness.
+62. Required approvals.
+63. Recommended Phase 16 preparation.
+
+Provide one final classification:
+
+- READY FOR NEXT RELEASE.
+- READY WITH CONDITIONS.
+- IMPLEMENTATION INCOMPLETE.
+- BLOCKED.
+
+Use actual verification evidence.
+
+## 80. Completion criteria
+
+Phase 15 is complete when:
+
+- Approved voice requirements are implemented.
+- At least one approved local TTS provider is verified.
+- Actual language capabilities are documented.
+- Khmer, English, and Korean workflows are evaluated.
+- Approved fallback workflows are available.
+- Voice profiles are reusable.
+- Multi-character dialogue works.
+- Actual audio timing is preserved.
+- Approved voice cloning is authorization-based.
+- Supported speech alignment works.
+- Editable lip synchronization works.
+- Manual lip-sync correction works.
+- Audio editing and mixing work.
+- Approved subtitle tracks work.
+- Khmer subtitle rendering is verified.
+- AI Director integration works.
+- Selective regeneration preserves unrelated content.
+- Undo and redo are verified.
+- Job cancellation and recovery are verified.
+- Project persistence is verified.
+- Required model evaluations are completed.
+- Required human language evaluations are completed.
+- Security and privacy requirements are satisfied.
+- Licensing requirements are satisfied.
+- Performance requirements are satisfied.
+- Regression tests pass.
+- A representative dialogue demonstration is completed.
+- Actual exported video and audio are verified.
+- Required documentation is updated.
+- Release-blocking defects are resolved.
+- VOICE_ENGINE_READINESS_REPORT.md is completed.
+- Required approvals are obtained.
+
+Unsupported advanced capabilities may be deferred only through explicit scope approval and documented fallbacks.
+
+## 81. Restrictions
+
+- Do not rebuild the entire application.
+- Do not replace functioning engines without justification.
+- Do not introduce unnecessary autonomous agents.
+- Do not create duplicate voice or animation systems.
+- Do not execute arbitrary AI-generated code.
+- Do not bypass command validation.
+- Do not overwrite original recordings.
+- Do not overwrite approved dialogue or audio without permission.
+- Do not overwrite manually corrected lip-sync keyframes.
+- Do not overwrite manually corrected subtitles.
+- Do not silently change scene timing.
+- Do not use unauthorized voice references.
+- Do not enable deceptive impersonation workflows.
+- Do not claim perfect voice cloning.
+- Do not claim unsupported Khmer speech quality.
+- Do not claim unsupported language coverage.
+- Do not claim phoneme accuracy from amplitude-based animation.
+- Do not fabricate speech timestamps.
+- Do not silently activate cloud services.
+- Do not introduce mandatory paid APIs.
+- Do not download large models without approval.
+- Do not use unlicensed audio or models.
+- Do not fabricate model capabilities.
+- Do not fabricate test results.
+- Do not fabricate human evaluation results.
+- Do not fabricate performance measurements.
+- Do not classify simulated audio as actual generated speech.
+- Do not break existing project compatibility.
+- Do not disable security controls.
+- Do not automatically publish releases.
+- Do not begin Phase 16 without approval.
+
+## 82. Final instruction
+
+Begin by inspecting the actual MotionStudio AI repository, current voice engine, VoxCPM2 integration, audio engine, lip-sync engine, character mouth-shape system, model manager, AI Director, project schema, existing dialogue assets, Phase 14 readiness report, maintenance procedures, hardware environment, and Git status.
+
+First complete Milestone 15.0 — Voice Engine Audit and Architecture Preparation.
+
+Prepare:
+
+- Verified existing voice capabilities.
+- Existing voice architecture.
+- Existing VoxCPM2 implementation status.
+- Verified language support.
+- Khmer voice limitations.
+- English voice limitations.
+- Korean voice limitations.
+- Existing audio editing capabilities.
+- Existing speech alignment capabilities.
+- Existing lip-sync capabilities.
+- Proposed Phase 15 priorities.
+- Proposed voice production architecture.
+- Proposed schema changes.
+- Proposed model candidates.
+- Required proof-of-concept experiments.
+- Hardware and resource requirements.
+- Model download requirements.
+- Security and privacy risks.
+- Voice authorization requirements.
+- Licensing risks.
+- Backward compatibility risks.
+- Development milestone plan.
+- Required approvals.
+
+Present the findings for my review.
+
+Do not begin production implementation until Phase 15 scope and architecture are approved.
+
+After approval, implement the smallest complete dialogue vertical slice using one existing character and one verified voice provider or explicitly imported audio.
+
+Verify that speech can be generated or imported, edited, synchronized with character mouth movements, saved, reopened, previewed, and exported before implementing advanced voice cloning or multilingual dubbing.
+
+Then execute the remaining approved milestones incrementally using the existing Development and Maintenance Agent Harnesses.
+
+At the end of every milestone, provide actual implementation status, test results, audio or visual evaluation evidence, remaining risks, and recommended next actions.
+
+Prepare VOICE_ENGINE_READINESS_REPORT.md after all approved milestones are completed.
+
+Stop and wait for my approval before publishing the next release or beginning Phase 16 — Templates, Animation Libraries, and Reusable Content Workflows.

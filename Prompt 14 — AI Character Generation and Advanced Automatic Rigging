@@ -1,0 +1,2201 @@
+# MotionStudio AI — Phase 14: AI Character Generation and Advanced Automatic Rigging
+
+## 1. Role
+
+Act as a principal AI architect, computer vision engineer, generative AI engineer, 2D character artist, technical animation director, skeletal animation engineer, graphics engineer, desktop application architect, machine learning engineer, cybersecurity engineer, and QA architect.
+
+Use the existing MotionStudio AI Development Agent Harness, Maintenance Agent Harness, Application AI Director Harness, approved development agents, skills, MCP connectors, architecture decisions, engineering standards, and quality gates.
+
+Your responsibility is to extend MotionStudio AI with reliable character generation, character preparation, assisted segmentation, skeletal rigging, facial expressions, reusable character packages, and AI Director integration.
+
+Preserve existing application stability, security, performance, project compatibility, and user data.
+
+## 2. Project context
+
+MotionStudio AI is a local-first AI-powered desktop animation and video editing application.
+
+The following phases are expected to have been completed:
+
+- Phase 1: Initial UI/UX Design.
+- Phase 2: UI/UX Review and Improvements.
+- Phase 3: Full Prototype Assessment.
+- Phase 4: AI Development Environment Setup.
+- Phase 5: Complete Project Documentation.
+- Phase 6: Agent Harness Engineering.
+- Phase 7: Technical Research and Proof of Concept.
+- Phase 8: Architecture Finalization.
+- Phase 9: MVP Production Development.
+- Phase 10: Testing and Production Release.
+- Phase 11: Maintenance and Continuous Improvement.
+- Phase 12: Advanced Animation Capabilities.
+- Phase 13: Advanced AI Director and Full Script-to-Animation Automation.
+
+Verify actual completion status.
+
+Do not assume a feature exists merely because it is described in documentation.
+
+## 3. Product vision
+
+Enable users to create reusable, animation-ready characters using:
+
+- Text prompts.
+- Uploaded character images.
+- Authorized reference images.
+- Existing character assets.
+- Layered artwork.
+- Existing character packages.
+
+The character production workflow should support:
+
+1. Character creation or importing.
+2. Background removal.
+3. Character segmentation.
+4. Body-part preparation.
+5. Skeleton generation.
+6. Rigging.
+7. Manual correction.
+8. Expression preparation.
+9. Mouth-shape preparation.
+10. Pose creation.
+11. Animation testing.
+12. Character package creation.
+13. AI Director integration.
+
+Characters must remain editable.
+
+Do not replace structured character animation with flattened generated video.
+
+## 4. Primary objectives
+
+Implement approved capabilities for:
+
+- Local AI character image generation.
+- Reference-guided character generation.
+- Character image importing.
+- Background removal.
+- Assisted body-part segmentation.
+- Body-part mask editing.
+- Character layer preparation.
+- Hidden-region reconstruction where feasible.
+- Joint estimation.
+- Skeleton generation.
+- Automatic rigging assistance.
+- Manual rigging.
+- Forward kinematics.
+- Inverse kinematics where validated.
+- Joint constraints.
+- Facial expressions.
+- Mouth shapes.
+- Pose libraries.
+- Motion retargeting.
+- Character appearance consistency.
+- Reusable character packages.
+- Character Studio improvements.
+- AI Director integration.
+
+Treat these as candidate capabilities until approved.
+
+## 5. Product principles
+
+Preserve:
+
+- Local-first architecture.
+- No mandatory paid AI services.
+- Non-destructive editing.
+- Original artwork preservation.
+- Structured character data.
+- Editable body parts.
+- Editable skeletons.
+- Editable expressions.
+- Deterministic animation evaluation.
+- Manual correction.
+- User approval.
+- Undo and redo.
+- Project persistence.
+- Backward compatibility.
+- Preview and export consistency.
+- Resource-aware AI execution.
+- Transparent model limitations.
+
+Do not silently activate cloud services.
+
+## 6. Load existing project context
+
+Inspect the actual repository.
+
+Read relevant authoritative documentation, including:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- docs/INDEX.md.
+- Product requirements.
+- Approved architecture.
+- Architecture decision records.
+- Project schema.
+- Database schema.
+- IPC specifications.
+- Character engine specification.
+- Animation engine specification.
+- Scene engine specification.
+- Timeline engine specification.
+- Asset engine specification.
+- AI engine specification.
+- AI Director Harness specification.
+- Voice engine specification.
+- Lip-sync engine specification.
+- Export engine specification.
+- Development Agent Harness.
+- Maintenance Agent Harness.
+- Phase 7 proof-of-concept results.
+- RELEASE_READINESS_REPORT.md.
+- MAINTENANCE_READINESS_REPORT.md.
+- ADVANCED_ANIMATION_READINESS_REPORT.md.
+- AI_DIRECTOR_READINESS_REPORT.md.
+- Product backlog.
+- Technical debt register.
+- Performance baseline.
+- Security requirements.
+- Licensing documentation.
+- Test plan.
+- Traceability matrix.
+- Known issues.
+- Decision log.
+
+Use actual repository paths.
+
+Avoid duplicating existing documentation.
+
+## 7. Verify Phase 13 readiness
+
+Verify:
+
+- Current application version.
+- Current release baseline.
+- AI Director implementation.
+- Script-to-animation workflow.
+- Character registry.
+- Asset resolution.
+- Existing character packages.
+- Existing rigging capabilities.
+- Animation command registry.
+- Capability registry.
+- Animation presets.
+- Selective regeneration.
+- User edit preservation.
+- Project persistence.
+- Actual video export.
+- Regression test results.
+- Outstanding defects.
+
+Classify readiness as:
+
+- READY FOR PHASE 14.
+- READY WITH CONDITIONS.
+- NOT READY.
+
+Resolve release-blocking issues before expanding the character engine.
+
+## 8. Audit the existing character engine
+
+Inspect actual production code.
+
+Identify:
+
+- Character data structures.
+- Character importing.
+- Background removal.
+- Asset management.
+- Body-part layers.
+- Skeleton representation.
+- Bone hierarchy.
+- Joint definitions.
+- Pivot points.
+- Transform inheritance.
+- Forward kinematics.
+- Inverse kinematics.
+- Character poses.
+- Animation clips.
+- Facial expressions.
+- Mouth shapes.
+- Lip-sync integration.
+- Character serialization.
+- Character rendering.
+- Character package management.
+- AI Director integration.
+
+Classify each component as:
+
+- REUSE.
+- EXTEND.
+- REFACTOR.
+- REPLACE WITH JUSTIFICATION.
+- NOT IMPLEMENTED.
+- NEEDS VALIDATION.
+
+Do not rebuild functioning components without evidence.
+
+## 9. Define Phase 14 scope
+
+Prepare a feature matrix containing:
+
+- Feature ID.
+- User problem.
+- User value.
+- Current implementation status.
+- Proposed capability.
+- Dependencies.
+- Technical feasibility.
+- Model requirements.
+- Hardware requirements.
+- Architecture impact.
+- Security impact.
+- Licensing impact.
+- Estimated complexity.
+- Acceptance criteria.
+- Proposed priority.
+
+Use priorities:
+
+- P0: Essential animation-ready character workflow.
+- P1: High-value AI assistance.
+- P2: Optional advanced capabilities.
+- P3: Future research.
+
+Present the proposed scope for approval.
+
+## 10. Character capability levels
+
+Define explicit character capability levels.
+
+Suggested levels:
+
+### Level 0 — Static Character
+
+- Single transparent image.
+- Position, rotation, scale, and opacity animation.
+
+### Level 1 — Layered Character
+
+- Independent body-part layers.
+- Editable pivots.
+- Parent-child transforms.
+
+### Level 2 — Rigged Character
+
+- Skeleton.
+- Bones.
+- Joint constraints.
+- Supported skeletal animation.
+
+### Level 3 — Expressive Character
+
+- Facial expressions.
+- Eye states.
+- Mouth shapes.
+- Supported dialogue animation.
+
+### Level 4 — Production-Ready Character
+
+- Verified rig.
+- Reusable poses.
+- Compatible motion clips.
+- Validated character package.
+- AI Director integration.
+
+Adapt these levels to the actual architecture.
+
+The AI Director must know which capabilities each character supports.
+
+Do not claim that every imported character can automatically reach Level 4.
+
+## 11. Character production architecture
+
+Design an incremental architecture with logical responsibilities for:
+
+- Character Generator.
+- Reference Image Manager.
+- Character Importer.
+- Background Removal Engine.
+- Segmentation Engine.
+- Mask Editor.
+- Body-Part Preparation Engine.
+- Pose Estimator.
+- Skeleton Builder.
+- Rigging Engine.
+- Rig Validator.
+- Expression Manager.
+- Mouth Shape Manager.
+- Pose Library.
+- Motion Retargeting Engine.
+- Character Package Manager.
+- Character Quality Evaluator.
+
+These responsibilities do not necessarily require separate processes, services, agents, or AI models.
+
+Prefer deterministic code for operations that do not require AI.
+
+Reuse the existing Python worker, model manager, resource scheduler, command engine, renderer, and asset manager where appropriate.
+
+## 12. AI model research
+
+Research relevant local technologies.
+
+Candidate technologies include:
+
+- Stable Diffusion.
+- SDXL.
+- FLUX model variants.
+- ComfyUI.
+- Diffusers.
+- ControlNet.
+- IP-Adapter.
+- Reference-guided image generation.
+- rembg.
+- RMBG models.
+- Segment Anything models.
+- SAM 2.
+- MediaPipe Pose.
+- DWPose.
+- OpenCV.
+- PyTorch.
+- ONNX Runtime.
+
+Verify:
+
+- Official repositories.
+- Current supported versions.
+- Model availability.
+- Operating system compatibility.
+- CPU compatibility.
+- GPU compatibility.
+- RAM requirements.
+- VRAM requirements.
+- Model download sizes.
+- Disk requirements.
+- Inference speed.
+- Model quality.
+- Cartoon character compatibility.
+- Code licensing.
+- Model-weight licensing.
+- Commercial-use restrictions.
+- Redistribution restrictions.
+- Maintenance status.
+- Security considerations.
+
+Do not assume that every model is free for commercial use.
+
+Do not select a model solely because it is popular or newer.
+
+Do not download large models without approval.
+
+## 13. Local model integration
+
+Reuse the approved model provider architecture.
+
+Support approved capabilities for:
+
+- Model discovery.
+- Model availability.
+- Model installation.
+- Model version management.
+- Model checksum verification.
+- Model capability metadata.
+- Model loading.
+- Model unloading.
+- Inference.
+- Progress reporting.
+- Cancellation.
+- Timeout.
+- Error handling.
+- Resource reporting.
+
+Keep model-specific behavior behind approved interfaces.
+
+Do not require users to install every optional character-generation model.
+
+Provide lightweight alternatives where feasible.
+
+Do not silently activate paid or cloud-based models.
+
+## 14. Character generation from text
+
+Support approved text-to-character generation.
+
+Allow users to specify:
+
+- Character name.
+- Character description.
+- Character role.
+- Art style.
+- Age category.
+- Body proportions.
+- Clothing.
+- Hair style.
+- Color palette.
+- Accessories.
+- Pose.
+- Facial expression.
+- Background preference.
+- Target image resolution.
+
+Prefer character artwork suitable for animation preparation.
+
+Potential generation guidance:
+
+- Full-body framing.
+- Visible limbs.
+- Neutral pose.
+- Consistent proportions.
+- Minimal body-part overlap.
+- Clear silhouette.
+- Simple background.
+
+Provide generated image candidates for user review.
+
+Do not automatically accept the first generated image.
+
+## 15. Character generation from reference images
+
+Support authorized reference-image workflows where technically feasible.
+
+Allow users to:
+
+- Upload reference images.
+- Select reference images.
+- Describe desired modifications.
+- Preserve approved appearance attributes.
+- Change clothing.
+- Change colors.
+- Change expressions.
+- Generate alternative poses.
+- Compare generated candidates.
+
+Record reference-image provenance.
+
+Preserve original reference files.
+
+Do not send reference images to external services without approval.
+
+Require appropriate authorization for real-person likeness workflows.
+
+Do not claim perfect identity preservation.
+
+## 16. Character consistency
+
+Create or extend a character appearance specification.
+
+Include relevant properties:
+
+- Character ID.
+- Character name.
+- Appearance description.
+- Reference assets.
+- Art style.
+- Color palette.
+- Body proportions.
+- Facial characteristics.
+- Hair style.
+- Clothing.
+- Accessories.
+- Generation model.
+- Model version.
+- Generation parameters.
+- Seed where supported.
+- Approved appearance revision.
+- Locked attributes.
+
+A repeated seed alone does not guarantee consistent appearance.
+
+Evaluate actual visual consistency across generated images.
+
+Prefer reusing approved artwork over repeatedly generating the same character.
+
+## 17. Character importing
+
+Support approved character asset formats.
+
+Potential formats:
+
+- PNG.
+- JPEG.
+- WebP.
+- SVG where securely supported.
+- Layered artwork formats where supported.
+- Existing MotionStudio character packages.
+
+Validate imported assets.
+
+Check:
+
+- File type.
+- File size.
+- Image dimensions.
+- Transparency.
+- Corruption.
+- Unsupported content.
+- Resource limits.
+- Security constraints.
+
+Do not trust file extensions alone.
+
+Preserve original files.
+
+Use derived assets for processing.
+
+## 18. Background removal
+
+Review and improve the existing background removal pipeline.
+
+Evaluate:
+
+- Cartoon characters.
+- Human illustrations.
+- Anime-style characters.
+- Complex backgrounds.
+- Hair edges.
+- Transparent accessories.
+- Low-contrast backgrounds.
+- Multiple characters.
+- Overlapping objects.
+
+Support approved controls for:
+
+- Automatic removal.
+- Mask preview.
+- Restore brush.
+- Erase brush.
+- Edge refinement.
+- Feathering.
+- Undo and redo.
+- Original image comparison.
+
+Store derived transparent assets without destroying original artwork.
+
+Do not claim perfect segmentation quality.
+
+## 19. Body-part segmentation
+
+Evaluate assisted segmentation for:
+
+- Head.
+- Hair.
+- Neck.
+- Torso.
+- Upper arms.
+- Forearms.
+- Hands.
+- Pelvis.
+- Thighs.
+- Lower legs.
+- Feet.
+- Eyes.
+- Mouth.
+- Accessories.
+
+Determine which parts can be reliably identified for each supported character style.
+
+Generate editable masks.
+
+Allow users to:
+
+- Add missing body parts.
+- Remove incorrect segments.
+- Split segments.
+- Merge segments.
+- Rename segments.
+- Refine masks.
+- Adjust layer ordering.
+
+Do not assume a general segmentation model understands anatomical body-part labels.
+
+Use appropriate prompts, landmark guidance, classification, or manual input where required.
+
+## 20. Body-part preparation
+
+Convert approved segmentation masks into independent assets.
+
+For each body part, preserve:
+
+- Stable identifier.
+- Source image reference.
+- Segmentation mask.
+- Cropped image.
+- Original image coordinates.
+- Local coordinates.
+- Bounding box.
+- Pivot position.
+- Layer order.
+- Parent relationship.
+- Visibility.
+- Lock state.
+- Transformation properties.
+
+Ensure body parts can reconstruct the original neutral pose.
+
+Avoid unexpected gaps and overlaps.
+
+## 21. Hidden body-part reconstruction
+
+Investigate cases where the original image contains:
+
+- Arms overlapping the torso.
+- Hands covering clothing.
+- Hair covering the face.
+- Legs overlapping each other.
+- Hidden shoulder regions.
+- Hidden joints.
+- Missing artwork behind visible body parts.
+
+Evaluate approved techniques for:
+
+- Manual painting.
+- Mask extension.
+- Image inpainting.
+- Reference-guided reconstruction.
+- User-provided replacement artwork.
+
+Clearly distinguish original artwork from reconstructed artwork.
+
+Require user review.
+
+Do not claim that hidden anatomy can always be recovered accurately from a single image.
+
+## 22. Character segmentation editor
+
+Extend the Character Studio with approved editing tools.
+
+Potential tools:
+
+- Selection.
+- Polygon selection.
+- Mask brush.
+- Restore brush.
+- Eraser.
+- Lasso.
+- Body-part naming.
+- Layer splitting.
+- Layer merging.
+- Layer ordering.
+- Visibility controls.
+- Lock controls.
+- Original image overlay.
+- Transparency preview.
+- Zoom.
+- Pan.
+- Undo and redo.
+
+Preserve the approved MotionStudio AI design system.
+
+Reuse existing editor components where appropriate.
+
+## 23. Pose estimation
+
+Evaluate pose-estimation technologies for identifying:
+
+- Head.
+- Neck.
+- Shoulders.
+- Elbows.
+- Wrists.
+- Hips.
+- Knees.
+- Ankles.
+
+Test separately for:
+
+- Realistic human illustrations.
+- Cartoon characters.
+- Anime-style characters.
+- Stylized body proportions.
+- Chibi characters.
+- Side-facing characters.
+- Partially occluded characters.
+
+Record confidence and failure conditions.
+
+Do not assume human pose estimation works reliably on all cartoon artwork.
+
+Allow manual landmark placement.
+
+## 24. Skeleton generation
+
+Generate proposed skeletons using approved landmark and body-part information.
+
+Potential skeleton hierarchy:
+
+- Root.
+- Pelvis.
+- Spine.
+- Chest.
+- Neck.
+- Head.
+- Left shoulder.
+- Left upper arm.
+- Left forearm.
+- Left hand.
+- Right shoulder.
+- Right upper arm.
+- Right forearm.
+- Right hand.
+- Left thigh.
+- Left lower leg.
+- Left foot.
+- Right thigh.
+- Right lower leg.
+- Right foot.
+
+Support simplified skeletons for characters that do not require full humanoid rigs.
+
+Do not force every character into the same skeleton structure.
+
+## 25. Skeleton schema
+
+Define or extend a versioned skeleton schema.
+
+Include:
+
+- Skeleton ID.
+- Skeleton version.
+- Bone ID.
+- Bone name.
+- Parent bone ID.
+- Rest position.
+- Rest rotation.
+- Bone length.
+- Local transform.
+- World transform conventions.
+- Joint constraints.
+- Attached body-part references.
+- Rig type.
+- Supported capabilities.
+- Validation status.
+
+Use stable identifiers.
+
+Prevent circular parent relationships.
+
+Validate all references.
+
+Maintain compatibility with the approved project schema.
+
+## 26. Pivot point management
+
+Support editable pivot points for body parts.
+
+Examples:
+
+- Head pivot at the neck.
+- Upper arm pivot at the shoulder.
+- Forearm pivot at the elbow.
+- Hand pivot at the wrist.
+- Thigh pivot at the hip.
+- Lower leg pivot at the knee.
+- Foot pivot at the ankle.
+
+Allow users to:
+
+- Move pivots.
+- Reset pivots.
+- Snap pivots to joints.
+- Preview rotation.
+- Compare original positions.
+- Undo and redo.
+
+Verify that pivot changes preserve the expected neutral pose or provide an explicit adjustment workflow.
+
+## 27. Automatic rigging assistance
+
+Implement approved automatic rigging assistance.
+
+Potential workflow:
+
+1. Analyze character artwork.
+2. Resolve body-part layers.
+3. Estimate landmarks.
+4. Propose a skeleton.
+5. Assign parent-child relationships.
+6. Propose pivots.
+7. Attach body parts.
+8. Apply joint constraints.
+9. Validate the rig.
+10. Preview standard poses.
+11. Request user correction.
+12. Approve the rig.
+
+Record confidence for uncertain results.
+
+Do not automatically mark an unreviewed rig as production-ready.
+
+## 28. Manual rigging editor
+
+Provide approved manual rigging capabilities.
+
+Potential features:
+
+- Create bones.
+- Delete bones.
+- Rename bones.
+- Move joints.
+- Change bone length.
+- Change parent relationships.
+- Attach body parts.
+- Detach body parts.
+- Adjust pivots.
+- Edit rest pose.
+- Configure constraints.
+- Show skeleton.
+- Hide skeleton.
+- Test joint rotations.
+- Reset pose.
+- Undo and redo.
+
+Manual rigging must remain available when automatic rigging fails.
+
+## 29. Forward kinematics
+
+Reuse or extend the existing forward-kinematics implementation.
+
+Verify:
+
+- Parent-child transformation inheritance.
+- Local transforms.
+- World transforms.
+- Joint rotation.
+- Nested bone hierarchies.
+- Rest-pose evaluation.
+- Deterministic animation.
+- Camera interaction.
+- Scaling behavior.
+- Serialization.
+- Preview and export consistency.
+
+Avoid introducing a second incompatible transformation system.
+
+## 30. Inverse kinematics
+
+Evaluate inverse kinematics where supported.
+
+Potential use cases:
+
+- Hand targeting.
+- Foot targeting.
+- Reaching objects.
+- Pointing at diagrams.
+- Holding props.
+- Maintaining foot contact.
+
+Evaluate appropriate solvers and existing engine support.
+
+Verify:
+
+- Reachable targets.
+- Unreachable targets.
+- Joint constraints.
+- Solver convergence.
+- Stability.
+- Deterministic evaluation.
+- Performance.
+
+Provide forward-kinematics fallbacks.
+
+Do not advertise unsupported IK capabilities.
+
+## 31. Joint constraints
+
+Support approved constraints.
+
+Potential constraints:
+
+- Minimum rotation.
+- Maximum rotation.
+- Position limits.
+- Bone length preservation.
+- Scale limits.
+- Parent-child restrictions.
+- IK chain restrictions.
+
+Allow character-specific configuration.
+
+Prevent invalid or unstable transformations.
+
+Do not impose unrealistic universal limits on all character styles.
+
+## 32. Character deformation
+
+Evaluate character deformation techniques.
+
+Potential approaches:
+
+- Rigid cutout animation.
+- Layer overlap.
+- Mesh deformation.
+- Bone-weighted skinning.
+- Vertex deformation.
+- Corrective shapes.
+
+Prioritize reliable rigid cutout animation before advanced mesh deformation.
+
+Perform focused experiments before adding complex rendering capabilities.
+
+Do not require mesh deformation for every character.
+
+## 33. Facial expression system
+
+Define reusable facial expression assets.
+
+Potential expressions:
+
+- Neutral.
+- Happy.
+- Sad.
+- Angry.
+- Surprised.
+- Confused.
+- Worried.
+- Thinking.
+- Excited.
+- Speaking.
+
+Support approved expression methods:
+
+- Image swapping.
+- Facial-part layers.
+- Eye states.
+- Eyebrow states.
+- Mouth states.
+- Supported deformation parameters.
+
+Preserve character identity.
+
+Allow manual correction.
+
+Do not silently replace the character's entire face.
+
+## 34. Eye animation
+
+Evaluate approved eye-animation capabilities.
+
+Potential features:
+
+- Open eyes.
+- Closed eyes.
+- Blinking.
+- Looking left.
+- Looking right.
+- Looking up.
+- Looking down.
+- Eye direction controls.
+- Eyebrow expressions.
+
+Use compatible character artwork.
+
+Allow users to disable automatic blinking.
+
+Verify that eye animation remains visually consistent.
+
+## 35. Mouth-shape system
+
+Prepare reusable mouth shapes for dialogue animation.
+
+Potential mouth states:
+
+- Closed.
+- Open.
+- Wide.
+- Rounded.
+- Teeth-visible.
+- Language-relevant viseme groups.
+
+Use the existing approved lip-sync architecture.
+
+Do not assume one mouth-shape mapping provides accurate results for every language.
+
+Allow manual mouth-shape assignment.
+
+Support approximate talking animation as an explicit fallback.
+
+Advanced multilingual speech and lip-sync improvements belong to Phase 15.
+
+## 36. Expression and mouth-shape generation
+
+Evaluate local AI-assisted generation where feasible.
+
+Requirements:
+
+- Preserve character identity.
+- Preserve art style.
+- Preserve face proportions.
+- Preserve image alignment.
+- Preserve color consistency.
+- Produce compatible transparent assets.
+- Allow manual review.
+- Allow individual regeneration.
+
+Do not silently overwrite approved expression assets.
+
+If automatic generation quality is insufficient, support manually imported expression artwork.
+
+## 37. Character pose library
+
+Create or extend a reusable pose library.
+
+Potential poses:
+
+- Neutral.
+- Standing.
+- Sitting.
+- Walking preparation.
+- Running preparation.
+- Pointing.
+- Waving.
+- Thinking.
+- Talking.
+- Holding an object.
+- Presenting.
+- Celebrating.
+
+Store poses as structured bone and layer transformations.
+
+Support:
+
+- Save current pose.
+- Apply pose.
+- Rename pose.
+- Duplicate pose.
+- Delete pose.
+- Preview pose.
+- Validate compatibility.
+
+Do not assume every pose works on every rig.
+
+## 38. Character motion library
+
+Reuse the existing animation preset and animation clip system.
+
+Potential motions:
+
+- Idle.
+- Walk.
+- Run.
+- Wave.
+- Point.
+- Nod.
+- Shake head.
+- Talk.
+- Sit.
+- Stand.
+- Turn where supported.
+- Present information.
+- Reach toward an object.
+
+Store motion as editable animation data.
+
+Allow users to adjust duration, speed, intensity, and supported parameters.
+
+Do not flatten motions into video clips when editable animation is required.
+
+## 39. Motion retargeting
+
+Evaluate transferring animations between compatible characters.
+
+Consider:
+
+- Skeleton hierarchy.
+- Bone naming.
+- Bone mapping.
+- Rest-pose differences.
+- Body proportions.
+- Bone lengths.
+- Joint constraints.
+- Missing bones.
+- Root motion.
+- Foot contact.
+- Hand targeting.
+
+Define compatibility rules.
+
+Require manual mapping when automatic mapping is uncertain.
+
+Do not apply incompatible animations silently.
+
+## 40. Character attachments
+
+Support approved attachment capabilities.
+
+Potential attachments:
+
+- Glasses.
+- Hats.
+- Bags.
+- Books.
+- Microphones.
+- Presentation pointers.
+- Handheld objects.
+- Clothing accessories.
+
+Define attachment points.
+
+Support parent-bone relationships.
+
+Allow attachment visibility and transformation controls.
+
+Verify that attached objects follow character movement correctly.
+
+## 41. Character variants
+
+Support approved character variants.
+
+Potential variants:
+
+- Clothing variants.
+- Color variants.
+- Hair variants.
+- Expression variants.
+- Accessory variants.
+- Pose variants.
+
+Preserve a stable character identity.
+
+Track variant compatibility with existing rigs and animation clips.
+
+Do not silently replace the base character.
+
+Allow users to approve variants before use.
+
+## 42. Character package schema
+
+Define or extend a reusable character package format.
+
+Potential contents:
+
+- Character manifest.
+- Character metadata.
+- Original artwork references.
+- Derived artwork.
+- Body-part images.
+- Segmentation masks.
+- Skeleton definition.
+- Rig configuration.
+- Joint constraints.
+- Pivot definitions.
+- Facial expressions.
+- Mouth shapes.
+- Pose library.
+- Compatible motion clips.
+- Attachment definitions.
+- Voice reference.
+- Capability metadata.
+- Asset provenance.
+- Licensing metadata.
+- Model generation metadata.
+- Validation report.
+- Preview thumbnail.
+
+Use versioned schemas.
+
+Define migration rules.
+
+Prevent broken asset references.
+
+Do not embed unauthorized model weights or external assets.
+
+## 43. Character library
+
+Extend the existing asset library.
+
+Support approved features for:
+
+- Character thumbnails.
+- Character names.
+- Character descriptions.
+- Search.
+- Tags.
+- Categories.
+- Favorites.
+- Character capability levels.
+- Rig validation status.
+- Expression availability.
+- Animation compatibility.
+- Character variants.
+- Duplicate character.
+- Import character package.
+- Export character package.
+- Character version history.
+
+Use the existing asset storage architecture.
+
+Avoid duplicating large image files unnecessarily.
+
+## 44. Character version management
+
+Track approved character revisions.
+
+Consider:
+
+- Artwork revisions.
+- Body-part revisions.
+- Rig revisions.
+- Expression revisions.
+- Pose revisions.
+- Motion compatibility.
+- Voice assignment changes.
+
+Define how existing scenes reference character versions.
+
+Do not silently update all projects when a library character changes.
+
+Allow explicit upgrade and migration workflows.
+
+Preserve previously approved character revisions where required.
+
+## 45. Character Studio workspace
+
+Extend the existing Character Studio.
+
+Potential sections:
+
+- Character creation.
+- Reference images.
+- Generation settings.
+- Generated candidates.
+- Background removal.
+- Body-part segmentation.
+- Layer editor.
+- Skeleton editor.
+- Rigging controls.
+- Joint constraints.
+- Facial expressions.
+- Mouth shapes.
+- Pose library.
+- Motion preview.
+- Character validation.
+- Character package settings.
+
+Preserve the approved design system.
+
+Do not redesign the entire application.
+
+Prepare substantial UI changes for approval.
+
+## 46. Character creation wizard
+
+Evaluate a guided workflow for new users.
+
+Suggested stages:
+
+1. Create or import character.
+2. Select approved artwork.
+3. Remove background.
+4. Separate body parts.
+5. Review segmentation.
+6. Generate skeleton.
+7. Correct joints and pivots.
+8. Validate rig.
+9. Prepare expressions.
+10. Prepare mouth shapes.
+11. Test poses and animations.
+12. Save character package.
+
+Allow users to skip unsupported or optional stages.
+
+Support returning to previous stages.
+
+Preserve approved intermediate results.
+
+Do not require advanced rigging for users who only need static character animation.
+
+## 47. Character preview
+
+Provide a reliable character preview.
+
+Potential preview modes:
+
+- Original image.
+- Transparent image.
+- Segmentation masks.
+- Independent body parts.
+- Skeleton overlay.
+- Rest pose.
+- Current pose.
+- Animation preview.
+- Expression preview.
+- Mouth-shape preview.
+- Character package preview.
+
+Use the existing production renderer where practical.
+
+Clearly identify simulated previews.
+
+Verify actual preview and export consistency.
+
+## 48. Character quality validation
+
+Define validation rules for:
+
+- Missing assets.
+- Invalid masks.
+- Empty body parts.
+- Incorrect layer ordering.
+- Missing pivots.
+- Missing joints.
+- Invalid bone references.
+- Circular hierarchies.
+- Invalid transforms.
+- Unsupported constraints.
+- Missing expression assets.
+- Missing mouth shapes.
+- Incompatible animation clips.
+- Broken package references.
+- Missing provenance.
+- Licensing restrictions.
+
+Classify results as:
+
+- VALID.
+- VALID WITH WARNINGS.
+- NEEDS CORRECTION.
+- UNSUPPORTED.
+- INVALID.
+
+Do not classify an invalid character as production-ready.
+
+## 49. AI Director integration
+
+Extend the Phase 13 AI Director.
+
+Allow the AI Director to:
+
+- Discover available characters.
+- Read character capability metadata.
+- Resolve approved character versions.
+- Select compatible poses.
+- Select compatible animation clips.
+- Plan supported gestures.
+- Apply approved facial expressions.
+- Coordinate supported mouth shapes.
+- Attach approved props.
+- Generate supported bone-animation commands.
+- Request missing character assets.
+- Identify unsupported character actions.
+
+Reuse the existing structured command registry.
+
+Do not create a duplicate AI command system.
+
+## 50. Character generation requests from AI Director
+
+Support approved requests such as:
+
+- Create a new teacher character.
+- Prepare this uploaded character for animation.
+- Generate a compatible happy expression.
+- Create a pointing pose.
+- Apply a talking gesture.
+- Add a presentation pointer.
+- Generate a compatible clothing variant.
+
+Route these requests through approved workflows.
+
+Require user approval for expensive generation jobs and consequential changes.
+
+Do not give the runtime AI Director unrestricted filesystem, terminal, model installation, or network access.
+
+## 51. Selective character regeneration
+
+Support approved regeneration scopes.
+
+Potential scopes:
+
+- Entire character image.
+- Individual body part.
+- Segmentation mask.
+- Skeleton proposal.
+- Joint position.
+- Facial expression.
+- Mouth shape.
+- Clothing variant.
+- Accessory.
+- Pose.
+- Animation clip.
+
+Preserve unrelated character assets.
+
+Respect locked properties.
+
+Detect stale character revisions.
+
+Provide before-and-after previews.
+
+Do not overwrite manually corrected rigs without approval.
+
+## 52. Undo, redo, and recovery
+
+Integrate character editing with existing command history.
+
+Verify:
+
+- Body-part editing undo.
+- Mask editing undo.
+- Joint editing undo.
+- Bone creation undo.
+- Attachment changes undo.
+- Pose application undo.
+- Expression changes undo.
+- Character generation approval undo where applicable.
+- Failed transaction rollback.
+
+Manage generated image files separately where necessary.
+
+Do not claim that undo can reverse external side effects.
+
+Preserve recoverable intermediate work after interruption.
+
+## 53. Resource-aware AI execution
+
+Review existing resource scheduling.
+
+Manage:
+
+- CPU usage.
+- RAM usage.
+- GPU usage.
+- VRAM usage.
+- Model loading.
+- Model unloading.
+- Concurrent jobs.
+- Temporary images.
+- Generated assets.
+- Disk usage.
+- Job cancellation.
+- Timeout.
+- Failure recovery.
+
+Prefer sequential model execution on limited hardware.
+
+Avoid loading image generation, segmentation, and voice models simultaneously unless verified safe.
+
+Provide resource estimates before expensive jobs.
+
+Do not silently switch to paid services.
+
+## 54. Security and privacy
+
+Treat uploaded images, metadata, character packages, and model outputs as untrusted data.
+
+Protect against:
+
+- Malicious image files.
+- Unsafe SVG content.
+- Path traversal.
+- Malicious archive files.
+- Excessive image dimensions.
+- Resource exhaustion.
+- Untrusted model files.
+- Arbitrary code execution.
+- Unauthorized network access.
+- Unauthorized external uploads.
+- Sensitive metadata exposure.
+- Prompt injection.
+
+Use trusted model sources.
+
+Verify model artifacts where supported.
+
+Do not enable unsafe model-loading mechanisms without justified review.
+
+Preserve local-first processing.
+
+## 55. Licensing and asset provenance
+
+Maintain appropriate metadata for:
+
+- User-provided artwork.
+- Reference images.
+- Generated artwork.
+- Imported character packages.
+- Model weights.
+- Model code.
+- Third-party assets.
+- Fonts.
+- Animation presets.
+
+Verify applicable licenses.
+
+Distinguish:
+
+- Personal use.
+- Commercial use.
+- Modification.
+- Redistribution.
+- Model redistribution.
+- Asset redistribution.
+
+Do not assume open-source code means unrestricted model-weight usage.
+
+Do not package assets with unresolved redistribution rights.
+
+Record unresolved legal questions for human review.
+
+## 56. Technical proof of concept
+
+Perform focused experiments for high-risk capabilities.
+
+Candidate experiments:
+
+- POC-14-01: Local text-to-character generation.
+- POC-14-02: Reference-guided character generation.
+- POC-14-03: Character appearance consistency.
+- POC-14-04: Cartoon background removal.
+- POC-14-05: Assisted body-part segmentation.
+- POC-14-06: Hidden-region reconstruction.
+- POC-14-07: Cartoon pose estimation.
+- POC-14-08: Skeleton generation.
+- POC-14-09: Automatic rigging assistance.
+- POC-14-10: Manual rigging correction.
+- POC-14-11: Forward and inverse kinematics.
+- POC-14-12: Facial expression consistency.
+- POC-14-13: Mouth-shape preparation.
+- POC-14-14: Motion retargeting.
+- POC-14-15: Character package portability.
+- POC-14-16: AI Director character integration.
+- POC-14-17: Resource-aware model execution.
+
+Reuse existing evidence where sufficient.
+
+Define acceptance criteria before running experiments.
+
+Record actual commands, inputs, outputs, results, measurements, and limitations.
+
+Keep experimental code isolated until approved for production.
+
+## 57. Character evaluation dataset
+
+Create or extend a representative authorized dataset.
+
+Include:
+
+- Simple cartoon characters.
+- Anime-style characters.
+- Human illustrations.
+- Chibi characters.
+- Characters with accessories.
+- Characters with overlapping limbs.
+- Characters with complex hair.
+- Characters with different body proportions.
+- Front-facing characters.
+- Side-facing characters.
+- Characters with partially hidden body parts.
+
+Separate supported character categories from experimental categories.
+
+Use only authorized or appropriately licensed evaluation assets.
+
+## 58. AI quality evaluation
+
+Evaluate:
+
+- Character generation quality.
+- Reference appearance consistency.
+- Full-body framing.
+- Background removal quality.
+- Mask accuracy.
+- Body-part identification.
+- Hidden-region reconstruction quality.
+- Landmark accuracy.
+- Skeleton correctness.
+- Rigging correctness.
+- Joint placement.
+- Pose quality.
+- Animation stability.
+- Facial expression consistency.
+- Mouth-shape compatibility.
+- Motion retargeting quality.
+- User correction effort.
+
+Define appropriate evaluation thresholds before testing.
+
+Use human visual review for subjective quality.
+
+Do not classify a character as successful solely because its generated data is schema-valid.
+
+## 59. Performance evaluation
+
+Measure:
+
+- Character generation latency.
+- Background removal latency.
+- Segmentation latency.
+- Pose estimation latency.
+- Skeleton generation latency.
+- Rig validation latency.
+- Character package loading time.
+- Animation preview frame rate.
+- Peak RAM usage.
+- Peak VRAM usage.
+- Disk usage.
+- Cancellation latency.
+- Model loading time.
+- Model unloading time.
+
+Record hardware, model versions, settings, input dimensions, and measurement methods.
+
+Distinguish measured results from estimates.
+
+Compare equivalent workloads.
+
+## 60. Development milestones
+
+Execute approved work incrementally.
+
+### Milestone 14.0 — Audit and architecture
+
+- Verify Phase 13 readiness.
+- Audit existing character engine.
+- Research relevant models.
+- Inspect hardware.
+- Define scope.
+- Identify experiments.
+- Prepare architecture proposals.
+- Obtain approval.
+
+### Milestone 14.1 — Character importing
+
+- Extend approved import capabilities.
+- Preserve original artwork.
+- Validate asset formats.
+- Prepare derived character assets.
+
+### Milestone 14.2 — Background removal
+
+- Improve verified background removal.
+- Add mask review and correction.
+- Evaluate representative character styles.
+
+### Milestone 14.3 — Body-part segmentation
+
+- Implement assisted segmentation.
+- Create editable masks.
+- Support manual correction.
+
+### Milestone 14.4 — Body-part preparation
+
+- Generate independent body-part layers.
+- Preserve coordinates.
+- Evaluate hidden-region reconstruction.
+- Verify neutral-pose reconstruction.
+
+### Milestone 14.5 — Skeleton generation
+
+- Implement approved landmark estimation.
+- Generate skeleton proposals.
+- Define pivots and attachments.
+- Validate skeletons.
+
+### Milestone 14.6 — Manual rigging
+
+- Extend rigging editor.
+- Support joint correction.
+- Support bone hierarchy editing.
+- Verify animation compatibility.
+
+### Milestone 14.7 — Local character generation
+
+- Integrate approved local image-generation models.
+- Support text prompts.
+- Support authorized references.
+- Add candidate review.
+
+### Milestone 14.8 — Character consistency
+
+- Maintain appearance specifications.
+- Support approved variants.
+- Evaluate visual consistency.
+
+### Milestone 14.9 — Expressions and mouth shapes
+
+- Prepare expression assets.
+- Prepare mouth shapes.
+- Integrate verified dialogue animation.
+
+### Milestone 14.10 — Poses and motion retargeting
+
+- Extend pose library.
+- Integrate compatible animation clips.
+- Evaluate motion retargeting.
+
+### Milestone 14.11 — Character packages
+
+- Implement reusable packages.
+- Validate package contents.
+- Verify importing and exporting.
+- Verify version compatibility.
+
+### Milestone 14.12 — Character Studio
+
+- Integrate approved workspace improvements.
+- Add character creation wizard.
+- Add preview and validation controls.
+
+### Milestone 14.13 — AI Director integration
+
+- Expose character capabilities.
+- Integrate supported commands.
+- Verify script-to-animation workflows.
+- Verify selective regeneration.
+
+### Milestone 14.14 — Testing and release preparation
+
+- Execute regression tests.
+- Complete representative character demonstrations.
+- Verify actual video exports.
+- Verify compatibility.
+- Prepare release candidate.
+
+Adjust milestone order according to actual dependencies.
+
+Do not begin all milestones simultaneously.
+
+## 61. First end-to-end vertical slice
+
+Before implementing complex character generation, verify a complete workflow using one authorized existing cartoon character.
+
+Suggested target:
+
+- One front-facing full-body character image.
+- Background removal.
+- Editable body-part masks.
+- Independent head, torso, arms, and legs.
+- Basic skeleton.
+- Editable joints and pivots.
+- Manual rig correction.
+- Neutral pose.
+- Waving animation.
+- Talking animation.
+- Reusable character package.
+- Character saving and reopening.
+- Actual animation preview.
+- Actual MP4 export.
+
+Use the smallest reliable implementation.
+
+Do not require text-to-image generation for this first vertical slice.
+
+This isolates rigging and animation problems from image-generation problems.
+
+## 62. Full AI character demonstration
+
+After the first vertical slice passes, create a representative demonstration.
+
+Suggested characters:
+
+### Character A — Alex
+
+- Educational presenter.
+- Friendly cartoon appearance.
+- Consistent clothing.
+- Full-body artwork.
+- Editable skeleton.
+- Pointing pose.
+- Waving animation.
+- Talking animation.
+- Supported expressions.
+- Supported mouth shapes.
+
+### Character B — Mia
+
+- Educational student.
+- Consistent cartoon style.
+- Full-body artwork.
+- Editable skeleton.
+- Listening pose.
+- Questioning gesture.
+- Talking animation.
+- Supported expressions.
+- Supported mouth shapes.
+
+Generate or import these characters using approved capabilities.
+
+Create an educational animation using the Phase 13 AI Director.
+
+Suggested requirements:
+
+- Two characters.
+- Classroom background.
+- Approximately 30–60 seconds.
+- Character dialogue.
+- Pointing gestures.
+- Camera movement.
+- Facial expressions.
+- Supported lip synchronization.
+- Editable animation timeline.
+- Character package reuse.
+- Actual MP4 export.
+
+Use only verified capabilities.
+
+Record all fallbacks and limitations.
+
+## 63. Testing requirements
+
+Maintain appropriate tests for:
+
+- Character schemas.
+- Character importing.
+- Background removal integration.
+- Segmentation mask handling.
+- Body-part preparation.
+- Coordinate transformations.
+- Skeleton validation.
+- Bone hierarchies.
+- Pivot editing.
+- Forward kinematics.
+- Inverse kinematics where supported.
+- Joint constraints.
+- Attachment behavior.
+- Pose application.
+- Motion compatibility.
+- Expression switching.
+- Mouth-shape switching.
+- Character version management.
+- Character package serialization.
+- Character package portability.
+- Selective regeneration.
+- Manual edit preservation.
+- Undo and redo.
+- Job cancellation.
+- Failure recovery.
+- Resource limits.
+- Security validation.
+- AI Director commands.
+- Preview and export consistency.
+- Backward compatibility.
+
+Record actual execution evidence.
+
+Do not classify skipped tests as passed.
+
+## 64. Regression and compatibility
+
+Verify that Phase 14 does not break:
+
+- Existing static characters.
+- Existing character rigs.
+- Existing animation clips.
+- Existing keyframes.
+- Existing motion paths.
+- Existing scene rendering.
+- Existing timeline behavior.
+- Existing voice tracks.
+- Existing subtitles.
+- Existing AI Director workflows.
+- Existing character references.
+- Existing project files.
+- Existing exports.
+- Existing undo and redo.
+
+Preserve manual character editing.
+
+Character generation must remain optional.
+
+## 65. Documentation requirements
+
+Update existing authoritative documentation.
+
+Ensure coverage of:
+
+- Character generation architecture.
+- Local image-generation models.
+- Character importing.
+- Background removal.
+- Body-part segmentation.
+- Mask editing.
+- Body-part preparation.
+- Pose estimation.
+- Skeleton schema.
+- Rigging architecture.
+- Joint constraints.
+- Forward kinematics.
+- Inverse kinematics.
+- Character expressions.
+- Mouth shapes.
+- Pose library.
+- Motion retargeting.
+- Character packages.
+- Character version management.
+- AI Director integration.
+- Model evaluation.
+- Security.
+- Licensing.
+- Performance.
+- Recovery.
+- User guide.
+- Known limitations.
+
+Update relevant product, architecture, engine, development, maintenance, quality, and operations documentation.
+
+Update docs/INDEX.md, DECISION_LOG.md, TRACEABILITY_MATRIX.md, PRODUCT_BACKLOG.md, KNOWN_ISSUES.md, and CHANGELOG.md.
+
+Avoid duplicate sources of truth.
+
+## 66. Agent responsibilities
+
+Reuse existing approved development agents.
+
+Assign logical responsibilities for:
+
+- Character engine architecture.
+- Generative AI research.
+- Computer vision research.
+- Segmentation evaluation.
+- Skeletal animation engineering.
+- Rendering integration.
+- Character Studio UI review.
+- AI Director integration.
+- Security review.
+- Licensing review.
+- Performance evaluation.
+- QA and regression testing.
+- Maintenance review.
+
+Create specialized agents only when justified by actual workflow requirements.
+
+Do not fabricate agent execution or review results.
+
+## 67. Git workflow
+
+Follow the approved Git policy.
+
+Possible branches:
+
+- docs/character-generation-scope
+- experiment/local-character-generation
+- experiment/body-part-segmentation
+- experiment/automatic-rigging
+- feat/character-import
+- feat/character-mask-editor
+- feat/character-skeleton
+- feat/manual-rigging
+- feat/character-generator
+- feat/character-expressions
+- feat/motion-retargeting
+- feat/character-packages
+- feat/character-studio
+- feat/ai-director-character-integration
+
+Adapt to actual branch conventions.
+
+Preserve production release tags.
+
+Do not rewrite history.
+
+Do not force push.
+
+Do not commit large model weights, caches, generated datasets, sensitive assets, or temporary artifacts.
+
+Do not automatically commit, push, merge, or publish without required approval.
+
+## 68. Release strategy
+
+Prepare the next approved feature release.
+
+If the current production version is 0.3.x, a possible next feature release is 0.4.0.
+
+Use the actual approved versioning policy.
+
+Reuse existing release and maintenance quality gates.
+
+Require:
+
+- Approved scope.
+- Verified acceptance criteria.
+- Model evaluation results.
+- Character quality evaluation.
+- Rigging verification.
+- Security review.
+- Licensing review.
+- Performance verification.
+- Regression test results.
+- Backward compatibility verification.
+- Installer verification.
+- User documentation.
+- Release notes.
+- Required human approvals.
+
+Do not publish automatically.
+
+## 69. Required final report
+
+Create:
+
+docs/CHARACTER_ENGINE_READINESS_REPORT.md
+
+Include:
+
+1. Executive summary.
+2. Verified starting baseline.
+3. Existing character engine assessment.
+4. Approved Phase 14 scope.
+5. Architecture decisions.
+6. Hardware assessment.
+7. Model research.
+8. Model selection decisions.
+9. Licensing evaluation.
+10. Proof-of-concept results.
+11. Character generation implementation.
+12. Reference-guided generation.
+13. Background removal.
+14. Body-part segmentation.
+15. Mask editing.
+16. Body-part preparation.
+17. Hidden-region reconstruction.
+18. Pose estimation.
+19. Skeleton generation.
+20. Automatic rigging assistance.
+21. Manual rigging.
+22. Joint constraints.
+23. Forward and inverse kinematics.
+24. Facial expressions.
+25. Mouth shapes.
+26. Pose library.
+27. Motion retargeting.
+28. Character packages.
+29. Character version management.
+30. Character Studio.
+31. AI Director integration.
+32. Selective regeneration.
+33. User edit preservation.
+34. Resource management.
+35. Character quality evaluation.
+36. Security evaluation.
+37. Performance measurements.
+38. Regression test results.
+39. First vertical slice demonstration.
+40. Full character demonstration.
+41. Actual export verification.
+42. Backward compatibility.
+43. Implemented capabilities.
+44. Deferred capabilities.
+45. Known limitations.
+46. Remaining defects.
+47. Files created or modified.
+48. Git status.
+49. Release readiness.
+50. Required approvals.
+51. Recommended Phase 15 preparation.
+
+Provide one final classification:
+
+- READY FOR NEXT RELEASE.
+- READY WITH CONDITIONS.
+- IMPLEMENTATION INCOMPLETE.
+- BLOCKED.
+
+Use actual verification evidence.
+
+## 70. Completion criteria
+
+Phase 14 is complete when:
+
+- Approved character creation requirements are implemented.
+- Original artwork is preserved.
+- Background removal is verified.
+- Supported body-part segmentation is verified.
+- Manual segmentation correction works.
+- Supported skeleton generation is verified.
+- Manual rigging works.
+- Character poses and supported animations work.
+- Character capability metadata is accurate.
+- Approved expressions and mouth shapes work.
+- Reusable character packages work.
+- Character versions are preserved.
+- AI Director integration works.
+- Selective regeneration preserves unrelated content.
+- Undo and redo are verified.
+- Job cancellation and recovery are verified.
+- Character persistence is verified.
+- Required model evaluations are completed.
+- Required security evaluations pass.
+- Licensing requirements are satisfied.
+- Performance requirements are satisfied.
+- Regression tests pass.
+- A representative character demonstration is completed.
+- A real exported video is verified.
+- Required documentation is updated.
+- Release-blocking defects are resolved.
+- CHARACTER_ENGINE_READINESS_REPORT.md is completed.
+- Required approvals are obtained.
+
+Advanced automatic capabilities may be deferred only through explicit scope approval and documented fallbacks.
+
+## 71. Restrictions
+
+- Do not rebuild the entire application.
+- Do not replace functioning engines without justification.
+- Do not introduce unnecessary autonomous agents.
+- Do not create duplicate character or animation systems.
+- Do not execute arbitrary AI-generated code.
+- Do not bypass command validation.
+- Do not overwrite original artwork.
+- Do not overwrite manually corrected masks or rigs without approval.
+- Do not silently replace approved character appearances.
+- Do not claim perfect automatic rigging.
+- Do not claim perfect character consistency.
+- Do not claim hidden body parts can always be reconstructed.
+- Do not claim unsupported cartoon pose-estimation accuracy.
+- Do not silently activate cloud services.
+- Do not introduce mandatory paid APIs.
+- Do not download large models without approval.
+- Do not use unauthorized reference images.
+- Do not use unlicensed assets.
+- Do not fabricate model capabilities.
+- Do not fabricate test results.
+- Do not fabricate performance measurements.
+- Do not classify simulated generation as actual generation.
+- Do not break existing project compatibility.
+- Do not disable security controls.
+- Do not automatically publish releases.
+- Do not begin Phase 15 without approval.
+
+## 72. Final instruction
+
+Begin by inspecting the actual MotionStudio AI repository, current character engine, animation engine, rendering engine, asset manager, AI Director, project schema, existing model manager, approved animation command registry, Phase 13 readiness report, existing character assets, product backlog, maintenance procedures, hardware environment, and Git status.
+
+First complete Milestone 14.0 — Character Engine Audit and Architecture Preparation.
+
+Prepare:
+
+- Verified existing character capabilities.
+- Existing character architecture.
+- Existing rigging capabilities.
+- Existing model capabilities.
+- Unsupported character operations.
+- Proposed Phase 14 feature priorities.
+- Proposed character production workflow.
+- Proposed architecture changes.
+- Proposed character schema changes.
+- Proposed model candidates.
+- Required proof-of-concept experiments.
+- Hardware and resource requirements.
+- Model download requirements.
+- Security risks.
+- Licensing risks.
+- Backward compatibility risks.
+- Development milestone plan.
+- Required approvals.
+
+Present the findings for my review.
+
+Do not begin production implementation until Phase 14 scope and architecture are approved.
+
+After approval, implement the smallest complete character preparation and rigging vertical slice using existing artwork.
+
+Verify that the character can be edited, animated, saved, reopened, reused, and exported before implementing advanced AI character generation.
+
+Then execute the remaining approved milestones incrementally using the existing Development and Maintenance Agent Harnesses.
+
+At the end of every milestone, provide actual implementation status, test results, visual evaluation evidence, remaining risks, and recommended next actions.
+
+Prepare CHARACTER_ENGINE_READINESS_REPORT.md after all approved milestones are completed.
+
+Stop and wait for my approval before publishing the next release or beginning Phase 15 — Advanced Voice, Lip Synchronization, and Multilingual Support.

@@ -101,3 +101,10 @@ export function decodeImage(ffmpeg: string, ffprobe: string, file: string): { w:
   const rgba = execFileSync(ffmpeg, ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
   return { w, h, rgba };
 }
+
+/** Frame number `n` of a video (counting from 0) as packed RGB at `w`×`h`. */
+export function decodeFrameN(ffmpeg: string, file: string, n: number, w = 1920, h = 1080): Buffer {
+  return execFileSync(ffmpeg, ['-v', 'error', '-i', file, '-vf', `select=eq(n\\,${n}),scale=${w}:${h}`, '-fps_mode', 'passthrough', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], {
+    maxBuffer: w * h * 3 + 1024,
+  });
+}

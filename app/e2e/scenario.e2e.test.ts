@@ -11,8 +11,8 @@ import { apply, evaluate, interpolate, invert, multiply } from '../src/shared/ev
 import type { Page } from 'playwright';
 import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart } from './support/pack';
 import { Recorder } from './support/recorder';
-import { createProject, inspectorField, screenRgb, seekTo } from './support/ui';
-import { decodeImage, inkBox } from './support/media';
+import { createProject, inspectorField, screenRgb, seekTo, stubSave, until } from './support/ui';
+import { crop, decodeAudio, decodeFrameN, decodeImage, grayOf, inkBox, inkIoU, onsetsOf, probe } from './support/media';
 import { quantile, startSyncProbe, stopSyncProbe } from './support/sync';
 import { BG, referenceInk, screenGray } from './support/text';
 
@@ -135,6 +135,8 @@ const WALK: Record<string, [number, number][]> = {
   Mia: [[1440, 700], [1100, 640], [820, 700]],
 };
 const FPS = 30;
+/** Where each dialogue line was placed on the Voiceover track, in seconds (step 7). */
+const LINE_AT_SEC = [1, 5];
 /** A fixed pseudo-random sequence (a linear congruential generator), so the "random" times are the same every run. */
 function seeded(seed: number) {
   let x = seed;
@@ -144,6 +146,60 @@ const frameOf = (timecode: string) => {
   const [h, m, sec, f] = timecode.split(' / ')[0]!.split(':').map(Number) as [number, number, number, number];
   return ((h * 60 + m) * 60 + sec) * FPS + f;
 };
+
+const imageCache = new Map<string, { w: number; h: number; rgba: Buffer }>();
+/** An opaque pixel whose 7×7 neighbourhood is all one colour, so a blurred (lossy) copy still shows that colour. */
+function flat(img: { w: number; h: number; rgba: Buffer }, x: number, y: number): boolean {
+  const at = (px: number, py: number) => (py * img.w + px) * 4;
+  if (x < 3 || y < 3 || x >= img.w - 3 || y >= img.h - 3) return false;
+  const c = at(x, y);
+  if (img.rgba[c + 3]! < 250) return false;
+  for (let dy = -3; dy <= 3; dy++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const o = at(x + dx, y + dy);
+      if (img.rgba[o + 3]! < 250 || [0, 1, 2].some((i) => Math.abs(img.rgba[o + i]! - img.rgba[c + i]!) > 6)) return false;
+    }
+  return true;
+}
+/**
+ * Where each character part is drawn at `tick`, with the colour of a flat-coloured pixel of its image: the one nearest the
+ * image centre, in frame pixels, skipping any point a part drawn later covers or that falls outside the frame. The
+ * evaluator is what the export and the editor both draw with, so the same points serve the Camera view and an export.
+ */
+function partSamples(doc: ProjectDocument, tick: number): { name: string; x: number; y: number; want: number[] }[] {
+  const list = evaluate(doc, tick, { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+  const items = list.items;
+  const covered = (from: number, at: { x: number; y: number }) =>
+    items.slice(from + 1).some((o) => {
+      const inv = invert(multiply(list.view, o.world));
+      if (!inv || o.content.kind !== 'image') return false;
+      const q = apply(inv, at.x, at.y);
+      return q.x >= 0 && q.y >= 0 && q.x <= o.content.width && q.y <= o.content.height;
+    });
+  const out: { name: string; x: number; y: number; want: number[] }[] = [];
+  for (const [i, item] of items.entries()) {
+    if (item.content.kind !== 'image') continue;
+    const asset = doc.entities.assets[item.content.assetId];
+    if (!asset || !/^(alex|mia)-/.test(asset.name)) continue;
+    if (!imageCache.has(asset.name)) imageCache.set(asset.name, decodeImage(FFMPEG!, FFPROBE!, packFile(asset.name)));
+    const img = imageCache.get(asset.name)!;
+    expect(img.w, `${asset.name} width`).toBe(item.content.width);
+    let best: { x: number; y: number } | undefined;
+    let bestD = Infinity;
+    for (let y = 0; y < img.h; y += 2)
+      for (let x = 0; x < img.w; x += 2) {
+        if (!flat(img, x, y)) continue;
+        const d = (x - img.w / 2) ** 2 + (y - img.h / 2) ** 2;
+        if (d < bestD) [best, bestD] = [{ x, y }, d];
+      }
+    if (!best) continue;
+    const at = apply(multiply(list.view, item.world), best.x + 0.5, best.y + 0.5);
+    if (at.x < 4 || at.y < 4 || at.x > 1916 || at.y > 1076 || covered(i, at)) continue;
+    const o = (best.y * img.w + best.x) * 4;
+    out.push({ name: asset.name, x: at.x, y: at.y, want: [img.rgba[o]!, img.rgba[o + 1]!, img.rgba[o + 2]!] });
+  }
+  return out;
+}
 
 const readProject = (): ProjectDocument => {
   const r = parseProjectText(readFileSync(path.join(projectDir, 'project.json'), 'utf8'));
@@ -510,14 +566,6 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     // pixel shows that part's own colour there. The evaluator is what the export draws with (characters.e2e).
     await page.mouse.click(0, 0); // nothing under the pointer; keeps the selection box off the stage
     const stage = page.getByTestId('stage-canvas');
-    const box = (await page.getByTestId('stage-overlay').boundingBox())!;
-    const colourOf = new Map<string, { w: number; h: number; rgba: Buffer }>();
-    const image = (name: string, w: number) => {
-      if (!colourOf.has(name)) colourOf.set(name, decodeImage(FFMPEG!, FFPROBE!, packFile(name)));
-      const d = colourOf.get(name)!;
-      expect(d.w, `${name} width`).toBe(w);
-      return d;
-    };
     let checked = 0;
     for (const seconds of [0.5, 1.5, 3, 4]) {
       await seekTo(page, seconds);
@@ -526,40 +574,12 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
       await page.waitForTimeout(400);
       const shot = await screenRgb(L!.app, stage);
       const k = shot.w / 1920; // frame pixels to screenshot pixels
-      const list = evaluate(doc, tick, { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
-      const items = list.items;
-      const toScreen = (item: (typeof items)[number], px: number, py: number) => apply(multiply(list.view, item.world), px, py);
-      const covered = (from: number, at: { x: number; y: number }) =>
-        items.slice(from + 1).some((o) => {
-          const inv = invert(multiply(list.view, o.world));
-          if (!inv || o.content.kind !== 'image') return false;
-          const q = apply(inv, at.x, at.y);
-          return q.x >= 0 && q.y >= 0 && q.x <= o.content.width && q.y <= o.content.height;
-        });
-      for (const [i, item] of items.entries()) {
-        if (item.content.kind !== 'image') continue;
-        const asset = doc.entities.assets[item.content.assetId];
-        if (!asset || !/^(alex|mia)-/.test(asset.name)) continue;
-        const img = image(asset.name, item.content.width);
-        // The opaque pixel nearest the image centre.
-        let best: { x: number; y: number } | undefined;
-        let bestD = Infinity;
-        for (let y = 0; y < img.h; y += 2)
-          for (let x = 0; x < img.w; x += 2) {
-            if (img.rgba[(y * img.w + x) * 4 + 3]! < 250) continue;
-            const d = (x - img.w / 2) ** 2 + (y - img.h / 2) ** 2;
-            if (d < bestD) [best, bestD] = [{ x, y }, d];
-          }
-        if (!best) continue;
-        const at = toScreen(item, best.x + 0.5, best.y + 0.5);
-        if (at.x < 4 || at.y < 4 || at.x > 1916 || at.y > 1076 || covered(i, at)) continue;
-        const want = [img.rgba[(best.y * img.w + best.x) * 4]!, img.rgba[(best.y * img.w + best.x) * 4 + 1]!, img.rgba[(best.y * img.w + best.x) * 4 + 2]!];
-        const o = (Math.round(at.y * k) * shot.w + Math.round(at.x * k)) * 3;
+      for (const p of partSamples(doc, tick)) {
+        const o = (Math.round(p.y * k) * shot.w + Math.round(p.x * k)) * 3;
         const got = [shot.rgb[o]!, shot.rgb[o + 1]!, shot.rgb[o + 2]!];
-        expect(got.every((c, j) => Math.abs(c - want[j]!) <= 40), `${seconds} s ${asset.name} at ${Math.round(at.x)},${Math.round(at.y)}: ${got} not ${want}`).toBe(true);
+        expect(got.every((c, j) => Math.abs(c - p.want[j]!) <= 40), `${seconds} s ${p.name} at ${Math.round(p.x)},${Math.round(p.y)}: ${got} not ${p.want}`).toBe(true);
         checked++;
       }
-      void box;
     }
     expect(checked, 'part samples checked in the Camera view').toBeGreaterThanOrEqual(20);
     results.measure('6', 'part samples in the Camera view that show the evaluator colour', checked);
@@ -872,6 +892,123 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(after.layers.length, 'the unsaved layer came back').toBe(before.layers.length + 1);
     expect(after.layers.slice(1), 'the other layers are as they were').toEqual(expect.arrayContaining(before.layers.slice(1)));
     expect(after.audio).toEqual(before.audio);
+  });
+
+  it.skipIf(!FFMPEG)('step 11: exports H.264 MP4 at 1080p30 and verifies it: size, rate, length, audio onsets, text and camera (EXPORT-01, EXPORT-04, TASK-01; step 12 reduced)', async () => {
+    const { page } = L!;
+    const outFile = path.join(root, 'out', 'Kafka lesson.mp4');
+    mkdirSync(path.dirname(outFile), { recursive: true });
+    // Step 10 left the layer that the recovery test added: take it away, so it does not cover the lines checked below.
+    const known = [/^Camera/, /^Alex/, /^Mia/, new RegExp(`^${pack.text.km.slice(0, 4)}`), new RegExp(`^${pack.text.ko.slice(0, 4)}`)];
+    const extra = (await page.getByRole('treeitem').allInnerTexts()).map((t) => t.trim()).filter((t) => !known.some((k) => k.test(t)));
+    expect(extra, 'the one layer the recovery test added').toHaveLength(1);
+    await page.getByRole('treeitem', { name: extra[0]! }).first().click();
+    await page.getByRole('application', { name: /Canvas/ }).focus();
+    await page.keyboard.press('Delete');
+    await expect.poll(async () => (await page.getByRole('treeitem').allInnerTexts()).length).toBe(5);
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const doc = readProject();
+
+    await stubSave(L!.app, outFile);
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export video' });
+    await dialog.getByText('Ready to export.').waitFor();
+    expect(await dialog.getByLabel('Range').inputValue()).toBe('project');
+    const t0 = performance.now();
+    await dialog.getByRole('button', { name: 'Export now' }).click();
+    await page.getByText('Export started').waitFor();
+    await page.getByRole('button', { name: /^Tasks/ }).click();
+    await page.locator('[data-status="done"]').first().waitFor({ timeout: 180_000 });
+    const wall = Math.round(performance.now() - t0);
+    // The editor's task list names the export and shows it done; the Export Manager (SCR-11) is not built.
+    const task = page.locator('[data-status="done"]').first();
+    results.measure('11', 'export wall clock, whole project 10 s at 1080p30', wall, 'ms', `${process.platform}; threshold from TE-07 not set`);
+    results.measure('11', 'task row in the editor', (await task.innerText()).replace(/\s+/g, ' ').trim());
+    results.notVerified('11', 'Export Manager shows the same task; completion toast; cancel at 50 % and restart', 'SCR-11 and TASK-03 are not built; cancel is covered by export.e2e');
+    await page.keyboard.press('Escape');
+    expect(existsSync(outFile)).toBe(true);
+
+    // Step 12: the file measures 1920×1080, 30 fps, as long as the scene, with an AAC audio stream.
+    const info = probe(FFPROBE!, outFile);
+    const v = info.streams.find((x) => x['codec_type'] === 'video')!;
+    const a = info.streams.find((x) => x['codec_type'] === 'audio')!;
+    expect([v['codec_name'], v['width'], v['height'], v['r_frame_rate'], v['pix_fmt']]).toEqual(['h264', 1920, 1080, '30/1', 'yuv420p']);
+    expect(Number(v['nb_frames'])).toBe(300);
+    expect(Math.abs(Number(info.format.duration) - 10) * FPS, 'length against 10 s, in frames').toBeLessThanOrEqual(1);
+    expect([a['codec_name'], a['sample_rate'], a['channels']]).toEqual(['aac', '48000', 2]);
+    results.measure('12', 'file', `${v['width']}×${v['height']} ${v['r_frame_rate']} ${info.format.duration} s, ${(Number(info.format.size) / 1e6).toFixed(2)} MB`);
+    results.notVerified('12', 'length 15 s ± 1 frame (MVP_SCOPE §4)', 'the scenario scene is 10 s; the file matches the 10 s scene within 1 frame');
+
+    // Audio: the first burst of each line starts within one frame of its clip start plus the burst's offset in the file.
+    const samples = decodeAudio(FFMPEG!, outFile);
+    const heard = onsetsOf(samples, 48000, 0.05, 0.12);
+    const want = pack.audio.flatMap((l, i) => l.onsets.map((o) => LINE_AT_SEC[i]! + o));
+    results.measure('12', 'onsets heard in the export', heard.map((t) => t.toFixed(3)).join(', '), 's', `expected ${want.map((t) => t.toFixed(3)).join(', ')}`);
+    expect(heard.length, 'one burst for each onset in the pack').toBe(want.length);
+    const firsts = [0, pack.audio[0]!.onsets.length];
+    for (const [i, idx] of firsts.entries()) {
+      const off = (heard[idx]! - want[idx]!) * FPS;
+      results.measure('12', `${pack.audio[i]!.file} first onset, export against the clip start`, Math.round(off * 100) / 100, 'frames');
+      expect(Math.abs(off), `${pack.audio[i]!.file} first onset`).toBeLessThanOrEqual(1);
+    }
+    for (const [i, t] of heard.entries()) expect(Math.abs(t - want[i]!) * FPS, `onset ${i}`).toBeLessThanOrEqual(1);
+
+    // Text: at frame 0 the camera is level, and both lines are drawn with the bundled faces, 1:1: the same ink size
+    // as the browser's own rendering, and the same glyphs (ink overlap).
+    const frame0 = decodeFrameN(FFMPEG!, outFile, 0);
+    const gray = grayOf(frame0, 1920, 1080);
+    for (const l of [{ name: 'Khmer', value: pack.text.km, family: 'Noto Sans Khmer', y: 120 }, { name: 'Korean', value: pack.text.ko, family: 'Noto Sans KR', y: 960 }]) {
+      const ref = await referenceInk(page, `56px "${l.family}"`, l.value);
+      const band = inkBox(gray, BG, l.y - 120, l.y + 120);
+      expect(band, `${l.name}: ink in the frame`).not.toBeNull();
+      const got = crop(gray, band!, BG);
+      const iou = inkIoU(got, ref.gray, BG);
+      results.measure('12', `${l.name} text in the exported frame`, `ink ${band!.w}×${band!.h}, reference ${ref.gray.w - 8}×${ref.gray.h - 8}, overlap ${iou.toFixed(3)}`);
+      expect(Math.abs(band!.w - (ref.gray.w - 8)), `${l.name}: width`).toBeLessThanOrEqual(2);
+      expect(Math.abs(band!.h - (ref.gray.h - 8)), `${l.name}: height`).toBeLessThanOrEqual(2);
+      expect(iou, `${l.name}: same glyphs`).toBeGreaterThan(0.75);
+    }
+    results.notVerified('12', 'text read by a native reader (ANIM-05 AC2)', 'no native reader is named');
+
+    // Camera: at four times, each character part is where the evaluator puts it and shows its colour in the exported
+    // frame, and the same points show the colour in the Camera view (CAM-02 AC1: the Camera view shows the exported framing).
+    await page.getByRole('group', { name: 'Canvas view' }).getByRole('button', { name: 'Camera' }).click();
+    await page.mouse.click(0, 0);
+    let both = 0;
+    const farthest: number[] = [];
+    for (const seconds of [0.5, 1.5, 3, 4]) {
+      const frame = Math.round(seconds * FPS);
+      const tick = Math.round((frame * TIMEBASE) / FPS);
+      await seekTo(page, seconds);
+      expect(frameOf(await page.getByTestId('timecode').innerText()), `Camera view at ${seconds} s`).toBe(frame);
+      await page.waitForTimeout(400);
+      const shot = await screenRgb(L!.app, page.getByTestId('stage-canvas'));
+      const k = shot.w / 1920;
+      const exported = decodeFrameN(FFMPEG!, outFile, frame);
+      for (const p of partSamples(doc, tick)) {
+        const e = (Math.round(p.y) * 1920 + Math.round(p.x)) * 3;
+        const gotExport = [exported[e]!, exported[e + 1]!, exported[e + 2]!];
+        const o = (Math.round(p.y * k) * shot.w + Math.round(p.x * k)) * 3;
+        const gotView = [shot.rgb[o]!, shot.rgb[o + 1]!, shot.rgb[o + 2]!];
+        expect(gotExport.every((c, j) => Math.abs(c - p.want[j]!) <= 40), `${seconds} s ${p.name} in the export: ${gotExport} not ${p.want}`).toBe(true);
+        const apart = Math.max(...gotView.map((c, j) => Math.abs(c - gotExport[j]!)));
+        farthest.push(apart);
+        expect(apart, `${seconds} s ${p.name}: Camera view ${gotView} against export ${gotExport}`).toBeLessThanOrEqual(40);
+        both++;
+      }
+    }
+    expect(both, 'part points compared').toBeGreaterThanOrEqual(20);
+    results.measure('12', 'camera framing, Camera view against the export', `${both} points, largest colour difference ${Math.max(...farthest)}`, undefined, 'per channel, 0 to 255');
+    // The camera move is visible: with its keys taken out, the same part is drawn somewhere else at 4 s.
+    const still = structuredClone(doc);
+    for (const l of Object.values(still.entities.layers)) if (l.kind === 'camera') l.anim = {};
+    const moved = partSamples(doc, 4 * TIMEBASE).find((q) => q.name === 'alex-torso.png');
+    const level = partSamples(still, 4 * TIMEBASE).find((q) => q.name === 'alex-torso.png');
+    expect(moved && level, 'Alex torso is on screen at 4 s with and without the camera move').toBeTruthy();
+    const shift = Math.hypot(moved!.x - level!.x, moved!.y - level!.y);
+    results.measure('12', 'camera move at 4 s: Alex torso shifts by', Math.round(shift), 'px', 'against the same scene with the camera keys removed');
+    expect(shift).toBeGreaterThan(50);
   });
 
   it('made no request outside the app', () => {

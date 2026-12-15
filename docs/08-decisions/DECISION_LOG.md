@@ -1686,6 +1686,24 @@ The status stays PROPOSED.
 3. A test with a Khmer or Korean keyboard layout shows that bindings still match.
 4. The owner approves.
 
+**Note (2026-12-15, DEV-057, built; status stays PROPOSED).**
+- **Built:** the registry, the dispatcher with scopes and the typing guard, the project shell, Preview and the editor on the registry, the palette (item 9) and tooltips that read the registry. Validation items 1 to 3 have tests ([DEV-057.md](../05-development/tasks/DEV-057.md) completion summary). Two things differ from the text above: the Export-dialog case is now tested, and some Alt+arrow handlers in the layer tree and the timeline stay local (`app/src/renderer/features/editor/LayersPanel.tsx:103`, `Timeline.tsx:284`, `:339`, `:472`); the owner decides whether they move into the registry.
+- **Item 8, researched and built.** The app sets its own menu at startup, before Electron installs the default one (`app/src/main/menu.ts`): macOS has the app, Edit and Window role menus and no View menu; Windows and Linux have no menu; a development run adds a Develop menu with Reload, Force Reload and Toggle Developer Tools. Windows set `devTools` off when the app is packaged.
+
+  | Claim | Status | Source | Accessed |
+  |---|---|---|---|
+  | The default menu has File, Edit, View and Window; it is installed only if the app set no menu | VERIFIED | [menu API](https://github.com/electron/electron/blob/main/docs/api/menu.md), `shell/browser/api/electron_api_menu.cc` (main branch, no version shown) | 2026-12-15 |
+  | `Menu.setApplicationMenu(null)` suppresses the default menu, and on Windows and Linux removes the menu bar | VERIFIED | the same page | 2026-12-15 |
+  | `webPreferences.devTools: false` stops `openDevTools()`; it does not stop `executeJavaScript` | VERIFIED | [web-preferences](https://github.com/electron/electron/blob/main/docs/api/structures/web-preferences.md), `electron_api_web_contents.cc` | 2026-12-15 |
+  | The running app's default menu has Reload (CmdOrCtrl+R), Force Reload, Toggle Developer Tools (Alt+Command+I), Actual Size, Zoom In, Zoom Out and Toggle Full Screen | TESTED | a probe of the built app on macOS, Electron 45.7.0, a development run | 2026-12-15 |
+  | The built menu has no such item: unit test on all three platforms and a desktop test (`app/test/unit/menu.test.ts`, `app/e2e/menu.e2e.test.ts`) | TESTED | macOS, Electron 45.7.0 | 2026-12-15 |
+  | macOS needs an Edit menu for copy, paste and undo in text fields | NOT VERIFIED | the pages do not say | 2026-12-15 |
+  | Copy and paste work in text fields on Windows and Linux with no menu | NOT VERIFIED | not stated, not tested | 2026-12-15 |
+  | What menu remains on macOS after `setApplicationMenu(null)` | NOT VERIFIED | the page describes Windows and Linux only | 2026-12-15 |
+  | A real Cmd or Ctrl+Z reaches the app's undo, not the Edit menu's | NOT VERIFIED | automation cannot send native menu keys | 2026-12-15 |
+
+  The three NOT VERIFIED behaviours need a manual run of real keystrokes on a packaged build on each platform (SECURITY.md §14 item 7). The Edit menu stays on macOS until then.
+
 ---
 
 ## Change history
@@ -1722,3 +1740,4 @@ The status stays PROPOSED.
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: DEC-047 added (PROPOSED; approved for M8 by the owner); note on DEC-023; status unchanged |
 | 2026-12-15 | M8, DEV-082: DEC-046 added (PROPOSED) |
 | 2026-12-15 | M8, DEV-059: as-built note on DEC-023; status unchanged |
+| 2026-12-15 | M8, DEV-057: built note on DEC-047 (item 8 researched and built, validation status, local Alt+arrow handlers); status unchanged |

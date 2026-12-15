@@ -132,10 +132,27 @@ describe('tooltips read the registry', () => {
     expect(screen.getByRole('button', { name: 'Split at playhead' })).toBeTruthy();
   });
 
-  it('shows the corrected layer-order keys, not the old Alt+arrow text', async () => {
+  it('shows the registry keys for layer order (Alt+arrow in the layer tree stays a local alternative)', async () => {
     await setup();
     expect(screen.getByRole('button', { name: 'Bring forward (Ctrl+])' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Send backward (Ctrl+[)' })).toBeTruthy();
+  });
+});
+
+describe('REQ-04 AC2: a rebinding changes the editor at once', () => {
+  it('toggles snapping with the new key, and the old key no longer does', async () => {
+    await setup();
+    expect(ed().snap).toBe(true);
+    press(document.body, { key: 'n', code: 'KeyN' });
+    expect(ed().snap).toBe(false); // control: the default key acts
+    act(() => shortcuts.setOverrides({ 'timeline.snap': ['Mod+KeyB'] }));
+    press(document.body, { key: 'n', code: 'KeyN' });
+    expect(ed().snap).toBe(false); // N does nothing now
+    press(document.body, { key: 'b', code: 'KeyB', ctrlKey: true });
+    expect(ed().snap).toBe(true);
+    act(() => shortcuts.setOverrides({}));
+    press(document.body, { key: 'n', code: 'KeyN' });
+    expect(ed().snap).toBe(false); // Reset restores N
   });
 });
 

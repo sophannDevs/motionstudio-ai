@@ -7,6 +7,7 @@ import { cx } from '../ui/cx';
 import { useProjectStore, type SaveState } from '../state/projectStore';
 import { closeProject, errorText, redo, saveProject, saveProjectAs, undo } from '../state/projectActions';
 import { projectNameProblem } from '../../shared/schema';
+import { useKeyLabel } from '../shortcuts';
 
 export function saveLabel(s: SaveState): string {
   switch (s.kind) {
@@ -72,6 +73,7 @@ function SaveAsDialog({ open, onClose }: { open: boolean; onClose: () => void })
 }
 
 export function ProjectChip() {
+  const { keyHint } = useKeyLabel();
   const name = useProjectStore((s) => s.doc?.project.name);
   const save = useProjectStore((s) => s.save);
   const undoLabel = useProjectStore((s) => s.past.at(-1)?.label);
@@ -106,7 +108,7 @@ export function ProjectChip() {
             onClose={closeMenu}
             className="absolute right-0 top-32"
             items={[
-              { label: 'Save', hint: navigator.platform.startsWith('Mac') ? '⌘S' : 'Ctrl+S', run: () => void saveProject() },
+              { label: 'Save', hint: keyHint('project.save'), run: () => void saveProject() },
               { label: 'Save As…', run: () => setSaveAs(true) },
               { label: 'Close project', run: () => void closeProject().then((closed) => closed && navigate('/home')) },
             ]}

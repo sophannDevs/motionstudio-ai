@@ -14,7 +14,7 @@ import type { EvalContext } from '../../../shared/evaluator';
 import type { DisplayList } from '../../../shared/evaluator';
 import type { Quality, StageRenderer } from '../../stage/StageRenderer';
 import { useProjectStore } from '../../state/projectStore';
-import { useShortcuts } from '../../shortcuts';
+import { useKeyLabel, useShortcuts } from '../../shortcuts';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
 import { Button, EmptyState, Icon, IconButton } from '../../ui';
@@ -280,6 +280,7 @@ function Controls(props: {
   muted: boolean;
   setMuted: (m: boolean) => void;
 }) {
+  const { keyLabel } = useKeyLabel();
   const { doc } = props;
   const tick = useEditorStore((s) => s.playhead);
   const playing = useEditorStore((s) => s.playing);
@@ -292,13 +293,13 @@ function Controls(props: {
   return (
     <div className="flex shrink-0 flex-col gap-8 bg-panel px-16 pb-10 pt-8" role="toolbar" aria-label="Playback">
       <div className="flex flex-wrap items-center gap-6">
-        <IconButton icon="toStart" label="Go to start (Home)" onClick={() => seekTo(0)} />
+        <IconButton icon="toStart" label={keyLabel('Go to start', 'playback.start')} onClick={() => seekTo(0)} />
         <IconButton icon="stepBack" label="Previous frame (←)" onClick={() => stepFrames(-1)} />
         <button type="button" aria-label={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={togglePlay} className="flex h-36 w-36 items-center justify-center rounded-full bg-accent text-fg hover:opacity-90">
           <Icon name={playing ? 'pause' : 'play'} size={15} />
         </button>
         <IconButton icon="stepForward" label="Next frame (→)" onClick={() => stepFrames(1)} />
-        <IconButton icon="toEnd" label="Go to end (End)" onClick={() => seekTo(lastFrameTick(doc))} />
+        <IconButton icon="toEnd" label={keyLabel('Go to end', 'playback.end')} onClick={() => seekTo(lastFrameTick(doc))} />
         <span className="ml-8 text-body font-semibold tabular-nums text-fg" data-testid="preview-timecode">
           {timecode(tick, fps)}
         </span>
@@ -334,7 +335,7 @@ function Controls(props: {
             ))}
           </select>
         </label>
-        <IconButton icon={props.muted ? 'mute' : 'sfx'} label="Mute (M)" aria-pressed={props.muted} onClick={() => props.setMuted(!props.muted)} className={props.muted ? 'text-accent-text' : undefined} />
+        <IconButton icon={props.muted ? 'mute' : 'sfx'} label={keyLabel('Mute', 'playback.mute')} aria-pressed={props.muted} onClick={() => props.setMuted(!props.muted)} className={props.muted ? 'text-accent-text' : undefined} />
         <span className="text-label text-fg-3" data-testid="preview-range">
           {doc.range ? `Range ${timecode(doc.range.in, fps)} – ${timecode(doc.range.out, fps)}${loop ? ', looping' : ''}` : 'No in/out range: set one in the editor with I and O.'}
         </span>

@@ -32,6 +32,10 @@ export interface ShortcutDispatcher<Id extends string> {
   keyText(actionId: Id): string;
   /** The accessible name of that binding (DD-26); '' when it has none. */
   spokenKeys(actionId: Id): string;
+  /** Calls the listener after every change of the bindings (for tooltips); returns the function that stops it. */
+  subscribe(listener: () => void): () => void;
+  /** Changes each time the bindings change, for `useSyncExternalStore`. */
+  version(): number;
   /** True while a screen has a handler for the action, that is, the action works here (REQ-04 AC1). */
   has(actionId: Id): boolean;
   /** Runs an action without a key press, for the command palette. `target` stands in for the event's target. */
@@ -75,6 +79,8 @@ function focusScopes(t: Element | null): Set<string> {
 
 export function createShortcutDispatcher<Id extends string>(actions: Readonly<Record<Id, ShortcutActionDef>>): ShortcutDispatcher<Id> {
   const handlers = new Map<Id, ShortcutHandler[]>();
+  const listeners = new Set<() => void>();
+  let version = 0;
   const attached = new Map<Window, { count: number; listener: (e: KeyboardEvent) => void }>();
   let bindings = effectiveBindings(actions, {});
   let index = new Map<Binding, Id[]>();
@@ -99,10 +105,17 @@ export function createShortcutDispatcher<Id extends string>(actions: Readonly<Re
     setOverrides(overrides) {
       bindings = effectiveBindings(actions, overrides);
       reindex();
+      version++;
+      listeners.forEach((l) => l());
     },
     bindings: () => bindings,
     keyText: (actionId) => bindingText(bindings[actionId][0] ?? ''),
     spokenKeys: (actionId) => bindingSpoken(bindings[actionId][0] ?? ''),
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    version: () => version,
     has: (actionId) => (handlers.get(actionId)?.length ?? 0) > 0,
     run(actionId, target) {
       const e = new KeyboardEvent('keydown');

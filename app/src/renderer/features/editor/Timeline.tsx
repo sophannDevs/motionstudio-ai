@@ -25,6 +25,7 @@ import { audioSpanCheck, deleteAudio, KIND_LABEL, nudgeAudio, refuseLockedTracks
 import { sceneStarts, walkLayers } from '../../../shared/evaluator';
 import { projectDuration, snapTick, timecode } from '../../../shared/time';
 import { Icon, IconButton, type IconName } from '../../ui';
+import { useKeyLabel } from '../../shortcuts';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
@@ -137,6 +138,7 @@ type Drag =
   | { kind: 'track'; id: string; y0: number; parentId: string | null; from: number; to: number };
 
 export function Timeline({ doc }: { doc: ProjectDocument }) {
+  const { keyLabel, keyHint } = useKeyLabel();
   const pps = useEditorStore((s) => s.zoom);
   const selection = useEditorStore((s) => s.selection);
   const clipSel = useEditorStore((s) => s.clips);
@@ -497,23 +499,23 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   return (
     <section aria-label="Timeline" className="flex h-260 shrink-0 flex-col border-t border-line-subtle bg-panel" data-testid="timeline">
       <div className="flex h-36 shrink-0 items-center gap-4 border-b border-line-subtle px-8" role="toolbar" aria-label="Timeline tools">
-        <IconButton icon="split" label="Split at playhead (S)" onClick={splitAtPlayhead} />
-        <IconButton icon="trash" label="Delete (Delete)" onClick={deleteAny} />
-        <IconButton icon="keyframe" label="Add keyframe (K)" disabled={selection.length === 0} onClick={() => addKeyAtPlayhead()} />
+        <IconButton icon="split" label={keyLabel('Split at playhead', 'timeline.split')} onClick={splitAtPlayhead} />
+        <IconButton icon="trash" label={keyLabel('Delete', 'edit.delete')} onClick={deleteAny} />
+        <IconButton icon="keyframe" label={keyLabel('Add keyframe', 'keyframe.add')} disabled={selection.length === 0} onClick={() => addKeyAtPlayhead()} />
         <button
           type="button"
           aria-pressed={snap}
           onClick={toggleSnap}
           className={cx('flex h-28 items-center gap-6 rounded-md px-8 text-label hover:bg-raised', snap ? 'text-accent-text' : 'text-fg-3')}
-          title="Snapping (N)"
+          title={keyLabel('Snapping', 'timeline.snap')}
         >
           <Icon name="snap" size={14} />
           Snap
         </button>
         <span className="mx-4 h-20 w-px bg-line-subtle" aria-hidden="true" />
-        <IconButton icon="inPoint" label="Set in point (I)" onClick={setInPoint} />
-        <IconButton icon="outPoint" label="Set out point (O)" onClick={setOutPoint} />
-        <IconButton icon="clearRange" label="Clear range (Alt+X)" disabled={!doc.range} onClick={clearRange} />
+        <IconButton icon="inPoint" label={keyLabel('Set in point', 'timeline.inPoint')} onClick={setInPoint} />
+        <IconButton icon="outPoint" label={keyLabel('Set out point', 'timeline.outPoint')} onClick={setOutPoint} />
+        <IconButton icon="clearRange" label={keyLabel('Clear range', 'timeline.clearRange')} disabled={!doc.range} onClick={clearRange} />
         <span className="min-w-0 truncate text-label text-fg-3" data-testid="range-label">
           {doc.range ? `Range ${timecode(doc.range.in, fps)} – ${timecode(doc.range.out, fps)}` : 'No range'}
         </span>
@@ -587,7 +589,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                       <span
                         className="flex h-20 w-12 cursor-grab items-center justify-center text-fg-muted"
                         onPointerDown={(e) => startTrack(e, row)}
-                        title="Drag to reorder (or select the layer and press Ctrl+[ or Ctrl+], ⌘ on macOS)"
+                        title={`Drag to reorder (or select the layer and press ${keyHint('layer.backward')} or ${keyHint('layer.forward')})`}
                         aria-hidden="true"
                       >
                         <Icon name="grip" size={12} />

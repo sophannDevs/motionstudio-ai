@@ -1,7 +1,8 @@
 // The application menu (DEC-047 item 8, DEV-057). Electron installs a default menu when an app sets none, and its
-// View menu holds Reload, Toggle Developer Tools, the page-zoom items and full screen (Electron menu API; probed
-// in the running app, 45.7.0 on macOS). The release build must offer none of them, so the app always sets its own
-// menu before Electron can install the default:
+// View menu holds Reload, Toggle Developer Tools, the page-zoom items and Toggle Full Screen (Electron menu API; probed
+// in the running app, 45.7.0 on macOS). The release build must offer none of these menu items or keys, so the app
+// always sets its own menu before Electron can install the default. (The menu is not a full-screen control: the
+// macOS window's own green button still toggles full screen.)
 //   macOS: the app, Edit and Window menus (roles only), with no View menu. The Edit menu stays because it is not
 //     verified that text fields get copy and paste on macOS without one.
 //   Windows and Linux: no menu, which also removes the menu bar (`setApplicationMenu(null)`).

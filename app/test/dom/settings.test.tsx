@@ -190,6 +190,17 @@ describe('Settings, reduced in M8 (SCR-13, DD-22, DD-25)', () => {
 });
 
 describe('Keyboard shortcuts: the table (DEV-057 review conditions)', () => {
+  it('lists the keys that stay in their controls, read-only (DEC-047 item 7)', async () => {
+    install({});
+    await open();
+    const list = screen.getByTestId('local-keys');
+    expect(within(list).getByText('Alt+↑ / Alt+↓')).toBeTruthy();
+    expect(within(list).getByText('Alt+← / Alt+→')).toBeTruthy();
+    expect(within(list).getByText('Cancel a drag on the canvas')).toBeTruthy();
+    expect(within(list).queryAllByRole('button')).toHaveLength(0); // nothing to change
+    expect(list.querySelector('[data-action]')).toBeNull(); // not part of the rebinding table
+  });
+
   it('lists every action with its keys; fixed actions are read-only; Import and Export are disabled with a reason', async () => {
     install({ 'keyframe.add': [] });
     await open();

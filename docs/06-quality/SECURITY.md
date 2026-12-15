@@ -152,7 +152,7 @@ Tests are in `app/test/unit/settingsStore.test.ts` and `app/e2e/settings.e2e.tes
 
 **Found in the review:** the app sets no application menu (`app/src/main/windows.ts:17-38`), so Electron installs its default one, with Reload and Toggle Developer Tools ([Electron menu API](https://github.com/electron/electron/blob/main/docs/api/menu.md), accessed 2026-12-15). This has not yet been seen in the running app. DEV-057 replaces the menu (DEC-047 item 8), and §14 item 7 checks the release build.
 
-**As built (2026-12-15, DEV-057):** the default menu was seen in the running app (Electron 45.7.0, macOS, development run): Reload, Force Reload, Toggle Developer Tools, Actual Size, Zoom In, Zoom Out and Toggle Full Screen. The app now sets its own menu before Electron can install the default one (`app/src/main/menu.ts`, `app/src/main/index.ts`): the app, Edit and Window role menus on macOS, no menu on Windows and Linux, and a Develop menu with Reload and Toggle Developer Tools in a development run only. Windows set `devTools` off when the app is packaged (`app/src/main/windows.ts`). Tests: `app/test/unit/menu.test.ts`, `app/test/unit/windows.test.ts` and `app/e2e/menu.e2e.test.ts` check the menu's structure and the window setting. **NOT VERIFIED:** that real Reload, developer-tools and F12 keystrokes do nothing in a packaged build; copy and paste in text fields on Windows and Linux with no menu; and whether a real Cmd or Ctrl+Z reaches the app's undo. Sources and statuses: DEC-047 note of 2026-12-15.
+**As built (2026-12-15, DEV-057):** the default menu was seen in the running app (Electron 45.7.0, macOS, development run): Reload, Force Reload, Toggle Developer Tools, Actual Size, Zoom In, Zoom Out and Toggle Full Screen. The app now sets its own menu before Electron can install the default one (`app/src/main/menu.ts`, `app/src/main/index.ts`): the app, Edit and Window role menus on macOS, no menu on Windows and Linux, and a Develop menu with Reload and Toggle Developer Tools in a development run only. Windows set `devTools` off when the app is packaged (`app/src/main/windows.ts`). Tests: `app/test/unit/menu.test.ts`, `app/test/unit/windows.test.ts` and `app/e2e/menu.e2e.test.ts` check the menu's structure and the window setting. **NOT VERIFIED:** that real Reload, developer-tools and F12 keystrokes do nothing in a packaged build; copy and paste in text fields on Windows and Linux with no menu; and whether a real Cmd or Ctrl+Z reaches the app's undo. Sources and statuses: DEC-047 note of 2026-12-15. The menu is not a full-screen control: the macOS window's own full-screen button still works. The security review of 2026-12-15 found nothing blocking; its one code finding, that the palette's `run()` skipped the checks a key press passes (an open modal, focus scopes, dialog-only actions), is fixed and tested.
 
 **M0 controls in code (2026-12-12):** SR-01 to SR-09, SR-12 to SR-18, SR-35 and SR-41 for the M0 channels, and SR-52 by the import-rule script. Evidence: [M0_PRODUCTION_FOUNDATION_REPORT.md](../M0_PRODUCTION_FOUNDATION_REPORT.md) §13. Statuses stay PROPOSED with the architecture.
 
@@ -268,6 +268,7 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 5. **Network:** no outbound request in "Local only" mode during the end-to-end scenario (SR-32).
 6. **Electron version** is a supported major (SR-10).
 7. **Application menu:** the release build offers no Reload or developer-tools menu item or shortcut (DEC-047 item 8). Built and tested for structure (2026-12-15); the keystroke check on a packaged build, on each platform, is still to run.
+8. **Remote debugging:** a packaged build ignores or refuses `--remote-debugging-port`. NOT VERIFIED that `devTools: false` covers it (DEV-057 security review, F4; Q-05).
 
 ## 15. Open questions
 
@@ -277,6 +278,7 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 | Q-02 | Is any relaxation of the CSP acceptable (`'unsafe-inline'` styles, `blob:`)? | Only what TE-08 shows is needed, each with its reason | Owner |
 | Q-03 | Does the app need any Chromium permission at all (SR-07)? | None in the MVP, unless output-device selection needs one | Developer, in TE-08 |
 | Q-04 | SR-08 (the app's pages served from a custom app protocol) is a new architectural proposal; ARCHITECTURE and IPC_SPEC cover only `ms-media:` | Done in Stage J: logged as DEC-030 (PROPOSED) and added to ARCHITECTURE ARC-01. The owner approves DEC-030 | Owner |
+| Q-05 | Does a packaged build ignore `--remote-debugging-port`, or must the app refuse it at startup (or a fuse)? | Research it, then test on a packaged build; add the result to §14 item 8 | Developer |
 
 ## 16. Sources
 
@@ -352,3 +354,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: §3 note on the settings service and bindings, and on Electron's default menu; §14 item 7 (application menu) |
 | 2026-12-15 | M8, DEV-059: §3 evidence note (security review after the build, F1 to F5 fixed, what stays open) |
 | 2026-12-15 | M8, DEV-057: §3 as-built note on the application menu and `devTools`; §14 item 7 status |
+| 2026-12-15 | M8, DEV-057 review: §3 as-built note (full screen, review result); §14 item 8 and Q-05 (remote debugging) |

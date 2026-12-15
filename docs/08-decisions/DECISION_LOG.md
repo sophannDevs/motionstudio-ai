@@ -1704,6 +1704,10 @@ The status stays PROPOSED.
 
   The three NOT VERIFIED behaviours need a manual run of real keystrokes on a packaged build on each platform (SECURITY.md §14 item 7). The Edit menu stays on macOS until then.
 
+**Note (2026-12-15, DEV-057 review).**
+- **Owner decision:** the Alt+arrow handlers in the layer tree and the timeline stay local. Settings lists them read-only under "Keys that work only where they apply" (`app/src/renderer/features/settings/ShortcutsSection.tsx`), and REQ-04 AC2 stays PARTIAL for M8. Moving them into the registry is left to a later milestone. This adds them to the local keys of item 7.
+- **Review fixes:** the palette's `run()` now applies the limits of a key press (no dialog action, nothing while a modal is open, focus scopes), the playback tooltips read the registry, and the palette scrolls its highlighted row into view.
+
 ---
 
 ## Change history
@@ -1741,3 +1745,4 @@ The status stays PROPOSED.
 | 2026-12-15 | M8, DEV-082: DEC-046 added (PROPOSED) |
 | 2026-12-15 | M8, DEV-059: as-built note on DEC-023; status unchanged |
 | 2026-12-15 | M8, DEV-057: built note on DEC-047 (item 8 researched and built, validation status, local Alt+arrow handlers); status unchanged |
+| 2026-12-15 | M8, DEV-057 review: second note on DEC-047 (Alt+arrow handlers stay local and are listed in Settings; review fixes); status unchanged |

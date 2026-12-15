@@ -118,6 +118,12 @@ export function createShortcutDispatcher<Id extends string>(actions: Readonly<Re
     version: () => version,
     has: (actionId) => (handlers.get(actionId)?.length ?? 0) > 0,
     run(actionId, target) {
+      // The same limits as a key press (DEC-047 items 4 and 5): a dialog action is for its own dialog, an open
+      // modal suspends every other scope, and a scope that needs focus needs it in `target`.
+      const def = actions[actionId];
+      const doc = target?.ownerDocument ?? (typeof document === 'undefined' ? null : document);
+      if (def.scope === 'dialog' || doc?.querySelector(MODAL) != null) return false;
+      if (needsFocus(def.scope) && !focusScopes(target).has(def.scope)) return false;
       const e = new KeyboardEvent('keydown');
       Object.defineProperty(e, 'target', { value: target });
       const stack = handlers.get(actionId) ?? [];

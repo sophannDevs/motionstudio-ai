@@ -62,6 +62,7 @@ The owner approved the review's recommendations for the shortcut registry, the c
 | DD-24 | **No AI Director or voice entries** in the MVP's command palette or shortcut list: no "Ask AI Director" row (`prototype/project/Main.dc.html:883`), and no AI Director or Generate voice actions (`Main.dc.html:788`). The AI Director is Deferred and voice generation is not built | The command palette and Settings › Shortcuts | — |
 | DD-25 | **"Privacy & security"** is listed in the Settings navigation as planned, like the other unbuilt sections (DD-22), although SCR-13 does not list it for the MVP | The Settings navigation | — |
 | DD-26 | **Palette accessibility** without a visual change: screen readers are told which result is highlighted and how many results match, and each shortcut is read as one name, for example "Control plus Shift plus Z" | The command palette and the key chips | — |
+| DD-27 | **Command palette and Settings gear: accepted differences** from `main-command-palette.png` and the prototype header (owner, DEV-057 review): no leading icon on a palette row and no search icon in the input; a row's hint is its category, or "Go to" for a screen, not "File · opens Home"; the highlighted row uses the app's selected colour and rows are 32 px high; the editor and Preview headers carry the Settings gear icon, where the prototype header has the sliders icon. The AI Director text and the AI Director, voice and planned-screen rows stay out (DD-24) | The command palette's rows and input; the editor and Preview headers | — |
 
 ---
 
@@ -78,3 +79,4 @@ The owner approved the review's recommendations for the shortcut registry, the c
 | 2026-12-13 | DD-20 (reduced Character Studio in M6) added (owner, M6 plan approval) |
 | 2026-12-14 | DD-21 (DQ-21: presets bake keys) and DD-22 (reduced screens in M8; the PQ-08 presets) added; DQ-21 removed from the open list (owner, M8 plan approval) |
 | 2026-12-15 | DD-23 to DD-26 added: reserved shortcuts, no AI Director or voice entries, Privacy & security listed as planned, palette accessibility (owner, DEV-057 and DEV-059 review) |
+| 2026-12-15 | DD-27 added: the command palette and Settings gear differences from the prototype are accepted (owner, DEV-057 review) |

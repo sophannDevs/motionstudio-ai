@@ -25,6 +25,15 @@ import { toast } from '../../state/toastStore';
 import { Button, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 
+/** Keys kept in their own controls (DEC-047 item 7, owner decision of 2026-12-15 for the Alt+arrow ones). */
+const LOCAL_KEYS = [
+  { what: 'Cancel a drag on the canvas', keys: 'Esc', spoken: 'Escape' },
+  { what: 'Move between layers, open and close a group', keys: '↑ ↓ ← →', spoken: 'Arrow keys' },
+  { what: 'Move the selected layer forward or backward (layer list)', keys: 'Alt+↑ / Alt+↓', spoken: 'Alt plus Up arrow, or Alt plus Down arrow' },
+  { what: 'Move the focused clip or keyframe by a frame, with Shift by a second (timeline)', keys: 'Alt+← / Alt+→', spoken: 'Alt plus Left arrow, or Alt plus Right arrow' },
+  { what: 'Rename a layer', keys: 'F2 / Enter', spoken: 'F2, or Enter' },
+] as const;
+
 const IDS = Object.keys(SHORTCUT_ACTIONS) as ActionId[];
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'OS']);
 const GRID = 'grid grid-cols-[1fr_110px_220px_120px] items-center gap-12 px-16';
@@ -407,6 +416,22 @@ export function ShortcutsSection({ snapshot }: { snapshot: SettingsSnapshot }) {
         {rows.length === 0 ? <div className="break-words px-16 py-28 text-center text-body text-fg-3">No shortcuts match “{query}”.</div> : null}
       </div>
       <p className="text-label text-fg-2">Click the pencil, then press the new key combination (Esc cancels, Tab moves on). Changes are saved automatically.</p>
+      <section aria-labelledby="local-keys-heading" className="flex flex-col gap-8" data-testid="local-keys">
+        <h3 id="local-keys-heading" className="text-label font-semibold text-fg">
+          Keys that work only where they apply
+        </h3>
+        <p className="text-label text-fg-2">These cannot be changed here. They act on the control that has focus.</p>
+        <ul className="flex flex-col divide-y divide-line-subtle rounded-lg border border-line-subtle">
+          {LOCAL_KEYS.map((k) => (
+            <li key={k.keys} className="flex items-center gap-12 px-12 py-8 text-body">
+              <span className="min-w-0 flex-1">{k.what}</span>
+              <kbd aria-label={k.spoken} className="rounded border border-line px-6 text-caption text-fg-2">
+                {k.keys}
+              </kbd>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }

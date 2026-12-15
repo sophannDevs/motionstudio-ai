@@ -201,6 +201,51 @@ describe('DEC-047 item 3: a Khmer or Korean layout still matches the binding', (
   });
 });
 
+describe('run() keeps the limits of a key press (security review F1)', () => {
+  const table = {
+    'a.dialog': { label: 'Dialog action', category: 'App', scope: 'dialog', defaults: ['KeyQ'] },
+    'a.canvas': { label: 'Canvas action', category: 'Edit', scope: 'canvas', defaults: ['KeyW'] },
+    'a.global': { label: 'Global action', category: 'App', scope: 'global', defaults: ['KeyE'] },
+  } satisfies Record<string, ShortcutActionDef>;
+  let own: ShortcutDispatcher<keyof typeof table>;
+  beforeEach(() => {
+    own = createShortcutDispatcher(table as Record<keyof typeof table, ShortcutActionDef>);
+  });
+
+  it('runs a global action', () => {
+    const run = vi.fn();
+    own.register('a.global', run);
+    expect(own.run('a.global', document.body)).toBe(true);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('never runs a dialog action from outside its dialog', () => {
+    const run = vi.fn();
+    own.register('a.dialog', run);
+    expect(own.run('a.dialog', document.body)).toBe(false);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('refuses every action while a modal dialog is open, as a key press would', () => {
+    const run = vi.fn();
+    own.register('a.global', run);
+    mount('<dialog open aria-modal="true"><button>Export</button></dialog>');
+    expect(own.run('a.global', document.body)).toBe(false);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('runs a canvas action only when the target is inside the canvas', () => {
+    const run = vi.fn();
+    own.register('a.canvas', run);
+    const body = mount('<div data-shortcut-scope="canvas"><button id="in">in</button></div><button id="out">out</button>');
+    expect(own.run('a.canvas', body.querySelector('#out'))).toBe(false);
+    expect(own.run('a.canvas', null)).toBe(false);
+    expect(run).not.toHaveBeenCalled();
+    expect(own.run('a.canvas', body.querySelector('#in'))).toBe(true);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('REQ-04 AC2: a rebinding takes effect at once', () => {
   it('splits with Ctrl+B and no longer with S, and the key text follows', () => {
     const split = vi.fn();

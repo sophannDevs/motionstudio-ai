@@ -148,3 +148,40 @@ describe('palette dialog', () => {
     expect(useUiStore.getState().paletteOpen).toBe(true);
   });
 });
+
+describe('palette list (UI/UX review B1, B2)', () => {
+  it('scrolls the highlighted row into view as the arrows move', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    mount();
+    openPalette();
+    scroll.mockClear();
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('keeps only options inside the listbox, and shows the empty message outside it', () => {
+    mount();
+    openPalette();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'zzz' } });
+    const list = screen.getByRole('listbox');
+    expect(list.children).toHaveLength(0);
+    expect(screen.getByText('No matching commands or screens.').closest('[role="listbox"]')).toBeNull();
+    expect(screen.getByRole('combobox').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('combobox').getAttribute('aria-activedescendant')).toBeNull();
+  });
+
+  it('points aria-activedescendant at an existing row as soon as the query changes', () => {
+    offs.push(shortcuts.register('timeline.split', () => undefined), shortcuts.register('playback.start', () => undefined));
+    mount();
+    openPalette();
+    const input = screen.getByRole('combobox');
+    fireEvent.keyDown(input, { key: 'ArrowUp' }); // highlight the last row
+    fireEvent.change(input, { target: { value: 'split' } });
+    const id = input.getAttribute('aria-activedescendant')!;
+    expect(document.getElementById(id)).not.toBeNull();
+    expect(document.getElementById(id)!.getAttribute('aria-selected')).toBe('true');
+  });
+});
+

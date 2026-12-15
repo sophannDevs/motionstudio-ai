@@ -1,9 +1,10 @@
 // DEV-057 in the editor screen: keys pressed while the Export dialog has focus never change the project
 // (DEC-047, Consequences), and tooltips read the registry, so a rebinding shows at once (SYS-03, REQ-04 AC1).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
+import { ProjectRuntime } from '../../src/renderer/shell/ProjectRuntime';
 import { useEditorStore } from '../../src/renderer/features/editor/editorStore';
 import { setStageFactory } from '../../src/renderer/features/editor/stageContext';
 import { shortcuts } from '../../src/renderer/shortcuts';
@@ -59,6 +60,7 @@ async function setup() {
   store().load(p);
   render(
     <MemoryRouter>
+      <ProjectRuntime />
       <EditorScreen />
       <Where />
     </MemoryRouter>,
@@ -71,10 +73,19 @@ async function setup() {
 const press = (target: Element, init: KeyboardEventInit) => fireEvent.keyDown(target, init);
 
 describe('the Export dialog suspends the editor shortcuts', () => {
-  it('changes neither the project nor the playhead for any editor key', async () => {
+  it('changes neither the project nor the playhead for any of these editor or shell keys', async () => {
     await setup();
     // Control: with no dialog, the editor keys act.
     press(document.body, { key: 'ArrowRight', code: 'ArrowRight' });
+    expect(ed().playhead).toBe(FRAME);
+
+    // Control for the shell's keys: undo removes the layer, redo brings it back.
+    const layers = () => Object.keys(store().doc!.entities.layers).length;
+    const withLamp = layers();
+    press(document.body, { key: 'z', code: 'KeyZ', ctrlKey: true });
+    await waitFor(() => expect(layers()).toBe(withLamp - 1));
+    press(document.body, { key: 'y', code: 'KeyY', ctrlKey: true });
+    await waitFor(() => expect(layers()).toBe(withLamp));
     expect(ed().playhead).toBe(FRAME);
 
     press(document.body, { key: 'e', code: 'KeyE', ctrlKey: true });
@@ -124,6 +135,19 @@ describe('tooltips read the registry', () => {
     act(() => shortcuts.setOverrides({ 'timeline.split': ['Mod+KeyB'] }));
     expect(screen.getByRole('button', { name: 'Split at playhead (Ctrl+B)' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Split at playhead (S)' })).toBeNull();
+  });
+
+  it('shows the playback keys from the registry too, and follows a rebinding', async () => {
+    await setup();
+    expect(screen.getByRole('button', { name: 'Play (Space)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Previous frame (←)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Next frame (→)' })).toBeTruthy();
+    act(() => shortcuts.setOverrides({ 'playback.nextFrame': ['Mod+KeyB'], 'playback.toggle': ['KeyP'] }));
+    expect(screen.getByRole('button', { name: 'Next frame (Ctrl+B)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play (P)' })).toBeTruthy();
+    expect(screen.getByTitle('Loop (L)')).toBeTruthy();
+    act(() => shortcuts.setOverrides({ 'playback.loop': ['KeyG'] }));
+    expect(screen.getByTitle('Loop (G)')).toBeTruthy();
   });
 
   it('drops the hint of an unbound action', async () => {

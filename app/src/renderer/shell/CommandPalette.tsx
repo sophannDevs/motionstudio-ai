@@ -36,7 +36,10 @@ export function CommandPalette() {
     }
   }, [open]);
 
-  useEffect(() => setActive(0), [query]);
+  // The highlighted row stays in view when the arrows move past the fold of a long list.
+  useEffect(() => {
+    if (open) ref.current?.querySelector(`[id="${listId}-${active}"]`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, active, listId, results]);
 
   const run = (entry: PaletteEntry | undefined) => {
     if (!entry) return;
@@ -79,13 +82,16 @@ export function CommandPalette() {
               autoFocus
               role="combobox"
               aria-label="Type a command or screen"
-              aria-expanded="true"
+              aria-expanded={results.length > 0}
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={results.length > 0 ? optionId(active) : undefined}
               placeholder="Type a command or screen…"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActive(0); // in the same update, so aria-activedescendant never points at a row that is gone
+              }}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return; // an IME is choosing text: Enter and arrows are its own
                 if (e.key === 'ArrowDown') {
@@ -118,7 +124,9 @@ export function CommandPalette() {
                 onClick={() => run(r)}
                 className={cx('flex h-32 cursor-pointer items-center gap-12 rounded-md px-12 text-body', i === active ? 'bg-selected text-fg' : 'text-fg-2')}
               >
-                <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                <span className="min-w-0 flex-1 truncate" title={r.label}>
+                  {r.label}
+                </span>
                 <span className="text-caption text-fg-3">{r.hint}</span>
                 {r.keys ? (
                   <kbd aria-label={r.spoken} className="rounded border border-line px-6 text-caption text-fg-2">
@@ -127,8 +135,8 @@ export function CommandPalette() {
                 ) : null}
               </li>
             ))}
-            {results.length === 0 ? <li className="px-12 py-16 text-body text-fg-3">No matching commands or screens.</li> : null}
           </ul>
+          {results.length === 0 ? <p className="px-16 py-16 text-body text-fg-3">No matching commands or screens.</p> : null}
           <div role="status" className="sr-only">
             {count}
           </div>

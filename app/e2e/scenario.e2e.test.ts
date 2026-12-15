@@ -764,6 +764,61 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     results.measure('8', 'front character at 3 s', `${first[0]} → ${first[1]} → ${first[0]} → ${first[1]}`, undefined, 'drag, Undo, Redo');
   });
 
+  it('step 9: I and O set the range, Preview loops it, Export opens on it, and Alt+X returns Export to the whole project (TIME-04, EXPORT-03)', async () => {
+    const { page } = L!;
+    // MVP_SCOPE §4 step 9 sets I at 00:03:00 and O at 00:12:00. This scenario's scene is 10 s long (the owner chose
+    // 3 s to 9 s, 2026-12-15), so the range is 00:03:00 to 00:09:00; the 12 s end is NOT VERIFIED.
+    const canvasArea = page.getByRole('application', { name: /Canvas/ });
+    await seekTo(page, 3);
+    await expect.poll(() => page.getByTestId('timecode').innerText()).toContain('00:00:03:00');
+    await canvasArea.focus();
+    await page.keyboard.press('i');
+    // O includes the playhead's frame, so the out point goes on frame 269 (a quarter into it, whether the ruler rounds or floors).
+    await seekTo(page, 269.25 / 30 - 0.5 / 80);
+    await canvasArea.focus();
+    await page.keyboard.press('o');
+    await expect(page.getByTestId('range-label').innerText()).resolves.toContain('00:00:03:00 – 00:00:09:00');
+    results.notVerified('9', 'range end at 00:12:00 (MVP_SCOPE §4)', 'the scenario scene is 10 s; 00:09:00 was used by the owner’s decision');
+
+    // Preview loops the range: from 8 s, the playhead passes 9 s, wraps to 3 s and never leaves the range.
+    await seekTo(page, 8);
+    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByTestId('preview-canvas').waitFor();
+    await page.getByTestId('scrub-bar').focus();
+    await page.keyboard.press('l');
+    await expect(page.getByTestId('preview-range').innerText()).resolves.toBe('Range 00:00:03:00 – 00:00:09:00, looping');
+    await page.getByRole('button', { name: 'Play (Space)' }).click();
+    const seen: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      seen.push(frameOf(await page.getByTestId('preview-timecode').innerText()));
+      await page.waitForTimeout(100);
+    }
+    await page.getByRole('button', { name: 'Pause (Space)' }).click();
+    expect(Math.min(...seen), 'the playhead stays at or after 3 s').toBeGreaterThanOrEqual(3 * FPS - 1);
+    expect(Math.max(...seen), 'the playhead stays before 9 s').toBeLessThan(9 * FPS);
+    expect(Math.max(...seen), 'it reached the end of the range').toBeGreaterThan(8.5 * FPS);
+    const top = seen.indexOf(Math.max(...seen));
+    expect(seen.slice(top).some((f) => f < 6 * FPS), 'it wrapped back into the range').toBe(true);
+    await page.getByRole('link', { name: 'Back to editor' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+
+    // Export opens on the range; Alt+X clears it and Export opens on the whole project.
+    const exportRange = async () => {
+      await page.getByRole('button', { name: 'Export', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Export video' });
+      await dialog.getByText('Ready to export.').waitFor();
+      const out = { range: await dialog.getByLabel('Range').inputValue(), summary: await dialog.getByTestId('export-summary').innerText() };
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      return out;
+    };
+    expect(await exportRange()).toEqual({ range: 'inout', summary: '6.00 s · 180 frames at 30 fps · 1920×1080' });
+    await canvasArea.focus();
+    await page.keyboard.press('Alt+x');
+    await expect(page.getByTestId('range-label').innerText()).resolves.toBe('No range');
+    expect(await exportRange()).toEqual({ range: 'project', summary: '10.00 s · 300 frames at 30 fps · 1920×1080' });
+  });
+
   it('made no request outside the app', () => {
     const outside = requests.filter((u) => !/^(app|ms-media|devtools|data|blob):/.test(u));
     expect(outside).toEqual([]);

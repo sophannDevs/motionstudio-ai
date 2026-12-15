@@ -599,12 +599,32 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     }
     const clips = page.locator('[data-audio-clip]');
     await expect.poll(() => clips.count()).toBe(2);
+    // AUDIO-01 AC2: a waveform is drawn for every audio clip (decoded through ms-media:, so it appears after the fetch).
+    for (const i of [0, 1])
+      await until(
+        () =>
+          clips.nth(i).locator('canvas').evaluate((c: HTMLCanvasElement) => {
+            const ctx = c.getContext('2d');
+            if (!ctx || c.width < 2) return false;
+            const d = ctx.getImageData(0, 0, c.width, c.height).data;
+            for (let k = 3; k < d.length; k += 4) if (d[k]! > 0) return true;
+            return false;
+          }),
+        15_000,
+        `waveform of clip ${i + 1}`,
+      );
+    results.measure('7', 'audio clips with a drawn waveform', 2);
 
     // Mouth keys: open at each burst's start, closed when it ends. The character is selected, its mouth set swapped at the playhead.
     const mouthKeys: { name: string; frame: number; to: 'AI' | 'Rest' }[] = [];
     for (const [i, a] of pack.audio.entries()) {
       const who = a.speaker;
       await page.getByRole('treeitem', { name: new RegExp(who) }).first().click();
+      if (i === 0) {
+        // One expression key too: Alex turns Happy as her line starts (CHAR-03 AC1, AC2).
+        await seekTo(page, LINE_AT[0]!);
+        await page.getByRole('complementary', { name: 'Inspector' }).getByLabel(/^Expression · /).selectOption({ label: 'Happy' });
+      }
       for (const onset of a.onsets) {
         for (const [dt, to] of [[0, 'AI'], [a.burstSeconds, 'Rest']] as const) {
           const t = LINE_AT[i]! + onset + dt;
@@ -761,6 +781,25 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.keyboard.press('Control+Shift+z');
     await expect.poll(order).toEqual([first[1], first[0]]);
     expect(await frontAt(), 'Redo reorders the canvas again').toBe(first[1]);
+
+    // Snapping off (TIME-02 AC2): the same kind of drag now lands on the frame it was released on, not on the playhead.
+    await page.getByRole('button', { name: /^Snap/ }).click();
+    expect(await page.getByRole('button', { name: /^Snap/ }).getAttribute('aria-pressed'), 'snapping is off').toBe('false');
+    await seekTo(page, 7);
+    const korean2 = koreanClips().nth(1);
+    const kb = (await korean2.boundingBox())!;
+    await page.mouse.move(kb.x + kb.width - 2, kb.y + kb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move((await page.getByTestId('ruler').boundingBox())!.x + 7 * 80 + 4, kb.y + kb.height / 2, { steps: 8 });
+    await page.mouse.up();
+    const unsnapped = (await korean2.getAttribute('aria-label'))!;
+    expect(unsnapped, 'without snapping the end is on a frame near the pointer, not on the playhead').toMatch(/to 00:00:07:0[12]/);
+    await canvasArea.focus();
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => korean2.getAttribute('aria-label')).toMatch(/to 00:00:10:00/);
+    await page.getByRole('button', { name: /^Snap/ }).click();
+    expect(await page.getByRole('button', { name: /^Snap/ }).getAttribute('aria-pressed'), 'snapping is on again').toBe('true');
+    results.measure('8', 'trim with snapping off, 4 px past the playhead', unsnapped.replace(/^.*, /, ''));
 
     // Rebind Split to Ctrl+B in Settings: S then does nothing, Ctrl+B splits.
     await page.getByRole('button', { name: 'Settings (Ctrl+,)' }).click();
@@ -1000,6 +1039,60 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     }
     expect(both, 'part points compared').toBeGreaterThanOrEqual(20);
     results.measure('12', 'camera framing, Camera view against the export', `${both} points, largest colour difference ${Math.max(...farthest)}`, undefined, 'per channel, 0 to 255');
+    // CHAR-03 AC2: at 1.5 s Alex's face is Happy and her mouth open (keys at 1.0 s and 1.4 s). The export, Preview and the
+    // evaluator agree on the part images there. Preview is scrubbed to frame 45 with the arrow key.
+    const at45 = partSamples(doc, Math.round((45 * TIMEBASE) / FPS));
+    const names = at45.map((q) => q.name);
+    expect(names, 'the open mouth is among the points at 1.5 s').toContain('alex-mouth-ai.png');
+    expect(names, 'the Happy face is among the points at 1.5 s').toContain('alex-face-happy.png');
+    expect(names, 'Mia is still on her Neutral face').not.toContain('mia-face-happy.png');
+    await page.getByRole('link', { name: 'Preview' }).click();
+    const previewCanvas = page.getByTestId('preview-canvas');
+    await previewCanvas.waitFor();
+    await until(async () => (await previewCanvas.evaluate((c: HTMLCanvasElement) => c.width)) === 1920);
+    await page.getByTestId('scrub-bar').focus();
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 45; i++) await page.keyboard.press('ArrowRight');
+    await expect.poll(() => page.getByTestId('preview-timecode').innerText().then(frameOf)).toBe(45);
+    await page.waitForTimeout(400);
+    const previewShot = await screenRgb(L!.app, previewCanvas);
+    const pk = previewShot.w / 1920;
+    const exported45 = decodeFrameN(FFMPEG!, outFile, 45);
+    for (const q of at45) {
+      const e = (Math.round(q.y) * 1920 + Math.round(q.x)) * 3;
+      const o = (Math.round(q.y * pk) * previewShot.w + Math.round(q.x * pk)) * 3;
+      const inExport = [exported45[e]!, exported45[e + 1]!, exported45[e + 2]!];
+      const inPreview = [previewShot.rgb[o]!, previewShot.rgb[o + 1]!, previewShot.rgb[o + 2]!];
+      expect(inExport.every((c, j) => Math.abs(c - q.want[j]!) <= 40), `1.5 s ${q.name} in the export: ${inExport} not ${q.want}`).toBe(true);
+      expect(inPreview.every((c, j) => Math.abs(c - q.want[j]!) <= 40), `1.5 s ${q.name} in Preview: ${inPreview} not ${q.want}`).toBe(true);
+    }
+    results.measure('12', 'part images at 1.5 s the same in the export, Preview and the evaluator', at45.length, 'points', 'includes the Happy face and the open mouth');
+
+    // CAM-02 AC2: the safe areas are the same share of the frame in the editor and in Preview.
+    const share = (selector: string) =>
+      page.evaluate((sel) => {
+        const out: Record<string, number> = {};
+        for (const el of Array.from(document.querySelectorAll(sel))) {
+          const svg = el.closest('svg')!;
+          const vb = svg.viewBox.baseVal;
+          const box = (el as SVGGraphicsElement).getBBox();
+          out[el.getAttribute('data-safe-area')!] = Math.round((box.width / vb.width) * 1000) / 1000;
+        }
+        return out;
+      }, selector);
+    await page.getByRole('button', { name: 'Safe areas' }).click();
+    const inPreviewShare = await share('[data-safe-area]');
+    await page.getByRole('link', { name: 'Back to editor' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    const safeButton = page.getByRole('button', { name: 'Safe areas' });
+    if ((await safeButton.getAttribute('aria-pressed')) !== 'true') await safeButton.click();
+    await page.getByTestId('stage-overlay').waitFor();
+    const inEditorShare = await share('[data-safe-area]');
+    await safeButton.click();
+    expect(Object.keys(inEditorShare).sort(), 'two guides in the editor').toEqual(['0.9', '0.93']);
+    expect(inEditorShare, 'the editor and Preview draw the same guides').toEqual(inPreviewShare);
+    results.measure('12', 'safe areas, share of the frame in the editor and in Preview', JSON.stringify(inEditorShare));
+
     // The camera move is visible: with its keys taken out, the same part is drawn somewhere else at 4 s.
     const still = structuredClone(doc);
     for (const l of Object.values(still.entities.layers)) if (l.kind === 'camera') l.anim = {};

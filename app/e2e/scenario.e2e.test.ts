@@ -6,12 +6,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
-import { NEW_PROJECT_DEFAULTS, parseProjectText, type ProjectDocument } from '../src/shared/schema';
-import { apply, evaluate, multiply } from '../src/shared/evaluator';
+import { NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
+import { apply, evaluate, interpolate, multiply } from '../src/shared/evaluator';
 import type { Page } from 'playwright';
 import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart } from './support/pack';
 import { Recorder } from './support/recorder';
-import { createProject, inspectorField } from './support/ui';
+import { createProject, inspectorField, seekTo } from './support/ui';
 import { inkBox } from './support/media';
 import { BG, referenceInk, screenGray } from './support/text';
 
@@ -124,6 +124,22 @@ async function buildCharacter(page: Page, c: PackCharacter, first: boolean) {
     await rigPart(page, c, owner, owner.name);
   }
 }
+
+/** Where each character walks: position keys at 0 s, 2 s and 4 s (x, y in frame pixels). */
+const WALK: Record<string, [number, number][]> = {
+  Alex: [[480, 700], [820, 640], [1100, 700]],
+  Mia: [[1440, 700], [1100, 640], [820, 700]],
+};
+const FPS = 30;
+/** A fixed pseudo-random sequence (a linear congruential generator), so the "random" times are the same every run. */
+function seeded(seed: number) {
+  let x = seed;
+  return () => (x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296;
+}
+const frameOf = (timecode: string) => {
+  const [h, m, sec, f] = timecode.split(' / ')[0]!.split(':').map(Number) as [number, number, number, number];
+  return ((h * 60 + m) * 60 + sec) * FPS + f;
+};
 
 const readProject = (): ProjectDocument => {
   const r = parseProjectText(readFileSync(path.join(projectDir, 'project.json'), 'utf8'));
@@ -353,6 +369,100 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(texts.map((x) => [x.text!.value, x.text!.fontFamily, x.text!.fontSize]).sort((a, b) => (a[0] as string).localeCompare(b[0] as string))).toEqual(
       lines.map((l) => [l.value, l.family, SIZE]).sort((a, b) => (a[0] as string).localeCompare(b[0] as string)),
     );
+  });
+
+  it('step 5: each character gets three position keys with ease in-out and a motion preset; the inspector shows the evaluated value (ANIM-03, ANIM-04)', async () => {
+    const { page } = L!;
+    const inspector = page.getByRole('complementary', { name: 'Inspector' });
+    for (const [name, points] of Object.entries(WALK)) {
+      await page.getByRole('treeitem', { name: new RegExp(name) }).first().click();
+      for (const [i, [x, y]] of points.entries()) {
+        await seekTo(page, i * 2);
+        await expect.poll(() => page.getByTestId('timecode').innerText()).toContain(`00:00:0${i * 2}:00`);
+        if (i === 0) {
+          // The first key is made with the property's key button; the later ones by editing the animated value.
+          for (const prop of ['X', 'Y']) await inspector.getByRole('button', { name: `Add ${prop} keyframe at the playhead` }).click();
+        }
+        for (const [label, v] of [['X', x], ['Y', y]] as const) {
+          const f = inspectorField(page, label);
+          await f.fill(String(v));
+          await f.press('Enter');
+          await expect.poll(() => f.inputValue()).toBe(String(v));
+        }
+        await inspector.getByLabel(/^Ease to the next keyframe/).selectOption({ label: 'Ease in-out' });
+      }
+      // One motion preset, applied after the walk so it does not replace the position keys.
+      await seekTo(page, 5);
+      await expect.poll(() => page.getByTestId('timecode').innerText()).toContain('00:00:05:00');
+      await page.getByRole('button', { name: 'Apply Bounce at the playhead' }).click();
+    }
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const doc = readProject();
+    for (const [name, points] of Object.entries(WALK)) {
+      const layer = Object.values(doc.entities.layers).find((l) => l.kind === 'character' && l.name === name)!;
+      for (const prop of ['x', 'y'] as const) {
+        const keys = layer.anim[prop]!.keys;
+        const walk = keys.filter((k) => k.t % (2 * TIMEBASE) === 0 && k.t <= 4 * TIMEBASE);
+        expect(walk.map((k) => k.value), `${name} ${prop} keys at 0, 2 and 4 s`).toEqual(points.map((p) => p[prop === 'x' ? 0 : 1]));
+        expect(walk.map((k) => k.ease), `${name} ${prop} ease`).toEqual(['inOut', 'inOut', 'inOut']);
+      }
+      // The preset added keys from 5 s on.
+      expect(Object.values(layer.anim).some((a) => a.keys.some((k) => k.t >= 5 * TIMEBASE)), `${name}: preset keys`).toBe(true);
+    }
+    results.measure('5', 'animated characters', Object.keys(WALK).length);
+
+    // At three pseudo-random frames inside the walk, the inspector shows what the evaluator gives for the saved keys.
+    const next = seeded(20261215);
+    const frames: number[] = [];
+    while (frames.length < 3) {
+      const f = 1 + Math.floor(next() * (4 * FPS - 2));
+      if (f % (2 * FPS) !== 0 && !frames.includes(f)) frames.push(f);
+    }
+    for (const [name] of Object.entries(WALK)) {
+      await page.getByRole('treeitem', { name: new RegExp(name) }).first().click();
+      const layer = Object.values(doc.entities.layers).find((l) => l.kind === 'character' && l.name === name)!;
+      for (const f of frames) {
+        await seekTo(page, f / FPS);
+        const shown = await page.getByTestId('timecode').innerText();
+        const at = frameOf(shown); // the click snaps to a frame; the evaluator is asked for that frame
+        for (const [label, prop] of [['X', 'x'], ['Y', 'y']] as const) {
+          const want = interpolate(layer.anim[prop]!.keys, Math.round((at * TIMEBASE) / FPS))!;
+          await expect.poll(async () => Math.abs(Number(await inspectorField(page, label).inputValue()) - want), { message: `${name} ${label} at frame ${at}` }).toBeLessThanOrEqual(0.01);
+        }
+      }
+    }
+    results.measure('5', 'frames checked for the evaluated value', frames.join(', '));
+
+    // Scrub time: from each pointer event on the ruler to the second animation frame after it (±16.7 ms). TE-03's 50 ms
+    // (POC_PLAN §4.3) is PROPOSED, so the value is recorded without a pass mark. It covers the app's state and layout
+    // update, not the GPU's presentation of the picture.
+    const ruler = (await page.getByTestId('ruler').boundingBox())!;
+    await page.evaluate(() => {
+      const w = window as unknown as { __scrub: { ms: number; changed: boolean }[] };
+      w.__scrub = [];
+      const tc = document.querySelector('[data-testid="timecode"]')!;
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          const t0 = e.timeStamp;
+          const before = tc.textContent;
+          requestAnimationFrame(() => requestAnimationFrame((t) => w.__scrub.push({ ms: t - t0, changed: tc.textContent !== before })));
+        },
+        true,
+      );
+    });
+    await page.mouse.move(ruler.x + 40, ruler.y + 10);
+    await page.mouse.down();
+    for (let i = 0; i < 60; i++) {
+      await page.mouse.move(ruler.x + 40 + i * 6, ruler.y + 10);
+      await page.waitForTimeout(20);
+    }
+    await page.mouse.up();
+    const scrub = (await page.evaluate(() => (window as unknown as { __scrub: { ms: number; changed: boolean }[] }).__scrub)).filter((x) => x.changed).map((x) => x.ms).sort((a, b) => a - b);
+    expect(scrub.length, 'scrub moves that changed the playhead').toBeGreaterThan(30);
+    const q = (p: number) => scrub[Math.floor(p * (scrub.length - 1))]!.toFixed(1);
+    results.measure('5', 'scrub, pointer event to the second frame after it', `p50 ${q(0.5)}, p95 ${q(0.95)}, max ${q(1)}`, 'ms', `${scrub.length} moves; TE-03 target 50 ms is PROPOSED; no pass mark`);
   });
 
   it('made no request outside the app', () => {

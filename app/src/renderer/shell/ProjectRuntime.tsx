@@ -10,6 +10,7 @@ import { useProjectStore } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
 import { watchTasks } from '../state/taskStore';
 import { useShortcuts } from '../shortcuts';
+import { CommandPalette } from './CommandPalette';
 import { autosaveTick, discardRecovery, redo, restoreRecovery, saveProject, undo } from '../state/projectActions';
 
 const TONE: Record<ToastTone, { icon: IconName; cls: string }> = {
@@ -181,6 +182,7 @@ export function ProjectRuntime() {
     'edit.undo': () => undo(),
     'edit.redo': () => redo(),
     'app.settings': () => void navigate('/settings'),
+    'app.palette': () => useUiStore.getState().setPaletteOpen(true),
   });
 
   return (
@@ -188,6 +190,7 @@ export function ProjectRuntime() {
       <ToastHost />
       <ConfirmHost />
       <RecoveryPrompt />
+      <CommandPalette />
     </>
   );
 }

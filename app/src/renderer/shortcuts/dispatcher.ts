@@ -32,6 +32,10 @@ export interface ShortcutDispatcher<Id extends string> {
   keyText(actionId: Id): string;
   /** The accessible name of that binding (DD-26); '' when it has none. */
   spokenKeys(actionId: Id): string;
+  /** True while a screen has a handler for the action, that is, the action works here (REQ-04 AC1). */
+  has(actionId: Id): boolean;
+  /** Runs an action without a key press, for the command palette. `target` stands in for the event's target. */
+  run(actionId: Id, target: Element | null): boolean;
   /** Handles one key event; true when an action ran (the event is then default-prevented). */
   handle(e: KeyboardEvent): boolean;
   /** Listens on a window in the bubble phase; returns the function that stops listening. */
@@ -99,6 +103,14 @@ export function createShortcutDispatcher<Id extends string>(actions: Readonly<Re
     bindings: () => bindings,
     keyText: (actionId) => bindingText(bindings[actionId][0] ?? ''),
     spokenKeys: (actionId) => bindingSpoken(bindings[actionId][0] ?? ''),
+    has: (actionId) => (handlers.get(actionId)?.length ?? 0) > 0,
+    run(actionId, target) {
+      const e = new KeyboardEvent('keydown');
+      Object.defineProperty(e, 'target', { value: target });
+      const stack = handlers.get(actionId) ?? [];
+      for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!(e) !== false) return true;
+      return false;
+    },
     handle(e) {
       if (e.defaultPrevented || e.isComposing || e.key === 'Process') return false;
       const chord = chordFromKey(e);

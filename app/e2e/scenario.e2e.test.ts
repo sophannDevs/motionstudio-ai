@@ -11,7 +11,9 @@ import { apply, evaluate, multiply } from '../src/shared/evaluator';
 import type { Page } from 'playwright';
 import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart } from './support/pack';
 import { Recorder } from './support/recorder';
-import { createProject } from './support/ui';
+import { createProject, inspectorField } from './support/ui';
+import { inkBox } from './support/media';
+import { BG, referenceInk, screenGray } from './support/text';
 
 const hasProbe = !!(await devTools()).ffprobe;
 if (!hasProbe) console.warn(`scenario e2e skipped: ffprobe was not found in ${DEV_TOOLS_WHERE}`);
@@ -294,6 +296,63 @@ describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
     if (turn < -180) turn += 360;
     results.measure('3', 'face turn when the head turns 20°', Math.round(turn * 100) / 100, '°');
     expect(Math.abs(Math.abs(turn) - 20)).toBeLessThan(0.5);
+  });
+
+  it('step 4: a Khmer line and a Korean line as text layers, drawn with the bundled fonts (ANIM-05 AC1, SYS-06)', async () => {
+    const { page } = L!;
+    const SIZE = 56;
+    const lines = [
+      { name: 'Khmer', value: pack.text.km, family: 'Noto Sans Khmer', y: 120 },
+      { name: 'Korean', value: pack.text.ko, family: 'Noto Sans KR', y: 960 },
+    ];
+    await page.getByRole('navigation', { name: 'Editor panels' }).getByRole('button', { name: 'Text', exact: true }).click();
+    for (const l of lines) {
+      await page.getByRole('button', { name: 'Add title text' }).click();
+      const words = page.getByRole('textbox', { name: 'Text', exact: true });
+      await words.fill(l.value);
+      await words.press('Tab');
+      // The title's font does not cover the script; the inspector offers the bundled one.
+      await page.getByRole('button', { name: `Use ${l.family}` }).click();
+      await expect.poll(() => page.getByRole('combobox', { name: 'Font' }).inputValue()).toBe(l.family);
+      for (const [label, v] of [['Size', String(SIZE)]] as const) {
+        const f = page.getByRole('textbox', { name: label, exact: true });
+        await f.fill(v);
+        await f.press('Enter');
+      }
+      const hex = page.getByRole('textbox', { name: 'Colour hex value' });
+      await hex.fill('FFFFFF');
+      await hex.press('Enter');
+      for (const [label, v] of [['X', '960'], ['Y', String(l.y)]] as const) {
+        const f = inspectorField(page, label);
+        await f.fill(v);
+        await f.press('Enter');
+      }
+    }
+    // Nothing selected, so no selection box is drawn over the text.
+    const overlay = page.getByTestId('stage-overlay');
+    const box = (await overlay.boundingBox())!;
+    await page.mouse.click(box.x + box.width - 6, box.y + box.height / 2);
+    await page.waitForTimeout(1500); // let the first frames and any font loads settle
+    const dpr = await page.evaluate(() => window.devicePixelRatio);
+    const scale = (box.width / 1920) * dpr;
+    const gray = await screenGray(L!.app, page.getByTestId('stage-canvas'));
+    for (const l of lines) {
+      const ref = await referenceInk(page, `${SIZE}px "${l.family}"`, l.value);
+      expect(ref.loaded, `${l.name}: the bundled face loads`).toBe(true);
+      const band = inkBox(gray, BG, Math.round((l.y - 120) * scale), Math.round((l.y + 120) * scale));
+      expect(band, `${l.name}: ink on the canvas`).not.toBeNull();
+      const want = { w: (ref.gray.w - 8) * scale, h: (ref.gray.h - 8) * scale };
+      results.measure('4', `${l.name} ink on the canvas`, `${band!.w}×${band!.h}`, 'px', `reference ${ref.gray.w - 8}×${ref.gray.h - 8}, scaled ${want.w.toFixed(1)}×${want.h.toFixed(1)}, scale ${scale.toFixed(3)}`);
+      // Same font, nothing clipped: the same ink size within 4 px and 4 % (the stage texture is scaled down).
+      expect(Math.abs(band!.w - want.w), `${l.name}: width`).toBeLessThanOrEqual(4 + 0.04 * want.w);
+      expect(Math.abs(band!.h - want.h), `${l.name}: height`).toBeLessThanOrEqual(4 + 0.04 * want.h);
+    }
+    await page.keyboard.press('Control+s');
+    await page.locator('[data-save-state="saved"]').waitFor();
+    const texts = Object.values(readProject().entities.layers).filter((x) => x.kind === 'text');
+    expect(texts.map((x) => [x.text!.value, x.text!.fontFamily, x.text!.fontSize]).sort((a, b) => (a[0] as string).localeCompare(b[0] as string))).toEqual(
+      lines.map((l) => [l.value, l.family, SIZE]).sort((a, b) => (a[0] as string).localeCompare(b[0] as string)),
+    );
   });
 
   it('made no request outside the app', () => {

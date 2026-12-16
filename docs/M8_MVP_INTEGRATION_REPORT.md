@@ -194,7 +194,10 @@ The review's should-fix notes, all still open:
   - Mac key text reads "Ctrl" until DEV-034.
 - **Not run on macOS:** DEV-002, DEV-059 and DEV-082 ran on Windows only.
 - **Not tested:** refusing a link as the settings file, on Windows; the menu's native keys on a packaged build.
-- **Recent projects:** Home can briefly show a deleted project again while it is moved to the trash (`app/src/main/project/service.ts:702-718`). It is unchanged; its test now waits for both steps.
+- **Recent projects:** Home could briefly show a deleted project again while it was moved to the trash (`finishDelete` in `app/src/main/project/service.ts`).
+  - **Fixed after M8,** on 2026-12-16 (branch `fix/recent-project-delete`): the project stays hidden, and refuses open, rename and a second delete, until the move ends.
+  - If the move fails, it shows again.
+  - Two service tests cover both cases.
 
 ## 11. Remaining risks
 
@@ -213,7 +216,7 @@ The review's should-fix notes, all still open:
 5. **Who reviews the Khmer** as a native reader (ANIM-05 AC2).
 6. **DEV-082's open questions:** the preset range reading; a fallback font list now or later (TR-24); design records F1, F2, F7, F8 and F9.
 7. **The Settings screen's differences from the design** (SCREEN_SPECIFICATIONS SCR-13, M8 note).
-8. **The recent-projects glitch in §10:** fix it now or in a later milestone.
+8. **The recent-projects glitch in §10:** decided. The owner had it fixed on 2026-12-16, after M8 (§10).
 9. **`MOTIONSTUDIO_AI_MASTER_CONTEXT.md`:** decided. The owner had it removed on 2026-12-16, because it contained a local folder path and the repository is public. History is not rewritten, so it stays in the earlier commits (`fa7e12a`).
 10. **Approve M8:** decided. The owner approved M8 on 2026-12-16 ("approve M8, keep the rest open"). Decisions 2 and 5 to 8 stay open. The pull request to `main` waits for the owner's merge.
 
@@ -230,3 +233,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | 2026-12-16 | §12 decision 4 settled: the 3 s to 9 s range and the 10 s export are accepted (owner); §7 and §9 updated |
 | 2026-12-16 | §12 decisions 1 and 3 settled: DEV-160 is closed by the owner without a recorded run, with G4 waived and no criterion status changed; header, §2, §6, §7 and §9 updated |
 | 2026-12-16 | Approved by the owner ("approve M8, keep the rest open"); decisions 2 and 5 to 8 stay open |
+| 2026-12-16 | After M8: decision 8 settled, the recent-projects glitch is fixed (§10) |

@@ -8,6 +8,18 @@ The Phase 10 readiness check (DEV-170): is Phase 9 ready for release testing? Wr
 - **Scope:** Prompt 10 §5 only ("Verify Phase 9 readiness"). Not the release testing plan (§6), the full application audit (§7) or the traceability audit (§8).
 - **Related:** [M9_PLAN.md](05-development/tasks/M9_PLAN.md) · [RELEASE_PROCESS.md](07-operations/RELEASE_PROCESS.md) · [MVP_SCOPE.md](01-product/MVP_SCOPE.md) · [ACCEPTANCE_CRITERIA.md](06-quality/ACCEPTANCE_CRITERIA.md)
 
+**Note (2026-12-16, after #18).** The release-checklist dry run, [DEV-151](05-development/tasks/DEV-151.md), merged after this check. It ran against the same commit, `c5e9624`, and overtakes these statements, which are left as they were checked:
+- §4.8, SR-38, and §14 item 3: `pnpm audit`, chosen by the owner, found 0 advisories in the 25 production packages (DEV-151.md:111).
+- §4.8, SR-10, and §14 item 6: Electron 45.7.0 is a supported major (DEV-151.md:114).
+- §4.8, §14 item 2: the fuses were read back from the `c5e9624` build itself, PASS for the unsigned build (DEV-151.md:110).
+- §4.10, LIC-02: the third-party notices are now generated, by `pnpm notices`. They are not yet reviewed, shown in the app or installed. Electron's own notice files exist ([LICENSES.md](06-quality/LICENSES.md) §11).
+- §4.13 and §6:
+  - DEV-151 is no longer an open approval: it is in progress.
+  - The dependency-audit tool is chosen.
+  - SR-38 is met for this build.
+
+**The classification does not change.** None of these touches the Must features, the scenario run or the desktop runs. DEV-151 itself rates acceptance FAIL (DEV-151.md:86).
+
 ## 1. Result
 
 **NOT READY.** Critical implementation requirements are incomplete. As Prompt 10 §5 directs, the affected work returns to Phase 9 (§5).
@@ -509,4 +521,5 @@ Citation aliases:
 |---|---|
 | 2026-12-16 | Created for DEV-170 (Phase 10 readiness check): NOT READY, as a draft for the owner's approval |
 | 2026-12-16 | Approved by the owner ("approve DEV-170, commit and push the branch"); the decisions D1 to D9 stay open |
+| 2026-12-16 | Note after #18 (DEV-151): the statements it overtakes on SR-38, SR-10, the fuses, LIC-02 and DEV-151 are listed; the classification is unchanged |
 | 2026-12-16 | qa-engineer evidence review (PASS WITH FIXES) applied: ANIM-04 AC1–2 and ASSET-03 AC3 rated PARTIAL (Must totals recomputed: 12 features fully met, 8 strict); §5 lists every open criterion; SECURITY §14 item 1 PARTIAL; startup-guard wording, DEC-046 and DEC-047, pnpm note, readiness definition and citations corrected |

@@ -1,6 +1,6 @@
 # Plan · M9 Release readiness
 
-- **Status:** APPROVED by the owner, 2026-12-16 ("approve option A with the waivers and electron-builder"): option A, the stage-1 waivers of DEV-033, DEV-034 and the rest of DEV-110 (Needs approval 3), and electron-builder 26.x (Needs approval 4). Needs approval 2 and 5 to 9, and the commits in 10, are still open · **Date:** 2026-12-16 · **Branch:** `chore/m9-release-readiness`, from `14a0db3` (the M8 merge on `origin/main`), in its own worktree; the owner approved starting stage 1 on a new branch in its own worktree
+- **Status:** APPROVED by the owner, 2026-12-16 ("approve option A with the waivers and electron-builder"): option A, the stage-1 waivers of DEV-033, DEV-034 and the rest of DEV-110 (Needs approval 3), and electron-builder 26.x (Needs approval 4). Needs approval 2 was approved on 2026-12-16 ("approve DEV-151 and start the release-checklist dry run"). Needs approval 5 to 9 are still open, and each commit, push and merge in 10 is asked for when it is due · **Date:** 2026-12-16 · **Branch:** `chore/m9-release-readiness`, from `14a0db3` (the M8 merge on `origin/main`), in its own worktree; the owner approved starting stage 1 on a new branch in its own worktree
 - **Where this plan was written:** outside the repository while another session worked in the main checkout, then moved here once approved.
 - **Records:** [DEV-150](DEV-150.md) (MS-11: installers and updates). Proposed new ID: DEV-151, release-checklist readiness (Needs approval 2).
 - **Brief:** "M9 Release readiness": MS-11 plus RELEASE_PROCESS; "needs DEV-033 and DEV-034" ([ROADMAP.md](../ROADMAP.md) §6).
@@ -119,7 +119,7 @@
 - **Step 5, install tests (TC-004): BLOCKED** for the same reason.
 - **Desktop tests** (`test:e2e`) after the stage-1 code change: **BLOCKED** on the development PC for the same reason.
 - **Allowed on the development PC:** building and packaging without starting the app (`build`, `package:win`), `check` and `test`.
-- **Step 6:** waits for Needs approval 2 (DEV-151).
+- **Step 6:** approved by the owner on 2026-12-16 ("approve DEV-151 and start the release-checklist dry run"). The dry run is recorded in [DEV-151](DEV-151.md): 28 items, 4 PASS, 3 FAIL, 16 BLOCKED, 2 NOT_RUN and 3 NOT_APPLICABLE. The owner chose `pnpm audit` for the dependency audit (SR-38): the production packages have no advisories.
 - **Step 7:** in progress. The M9 report, INDEX and CLAUDE.md wait for the end of stage 1.
 
 **Stage 2: after your decisions.** This approval does not cover it; it gets its own plan.
@@ -241,3 +241,4 @@ Nothing is installed until you approve. `pnpm install` in the new worktree only 
 | 2026-12-16 | Approved by the owner: option A, the stage-1 waivers and electron-builder; moved into the repository on `chore/m9-release-readiness` |
 | 2026-12-16 | Needs approval 5: note that tests opening the app window do not run on the development PC |
 | 2026-12-16 | Stage 1 status: steps 1 to 3 done; the smoke test of the current build, TC-004 and the desktop tests BLOCKED until another Windows machine or a virtual machine is named |
+| 2026-12-16 | Needs approval 2 approved (DEV-151); stage 1 step 6: the dry run recorded |

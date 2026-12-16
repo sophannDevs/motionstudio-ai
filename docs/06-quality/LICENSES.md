@@ -144,6 +144,20 @@ A technical-researcher review for DEV-033, accessed 2026-12-16; the build findin
 12. How should the notices for Electron's FFmpeg and our separate FFmpeg be arranged?
 13. Which MinGW-w64 runtime notices apply to a Windows self-build?
 
+## 11. Release-checklist dry run (DEV-151, 2026-12-16)
+
+The first notices were generated for review from the M9 stage 1 Windows build (`main` at `c5e9624`). Where each §6 item stands: [DEV-151](../05-development/tasks/DEV-151.md).
+- **Generator:** `pnpm notices` (from `app/`) runs `app/scripts/third-party-notices.mjs`. It walks the production dependencies and writes the git-ignored `app/release/third-party-notices.txt` with each package's licence and notice files.
+- **Shipped packages** (TESTED):
+  - The generator finds 25 production packages, the same count as `pnpm licenses list --prod`.
+  - Two hold only type declarations and do not ship: `@types/earcut` and `@webgpu/types`.
+  - The 23 that ship: 17 MIT, 3 OFL-1.1 (the fonts, LIC-03), 2 ISC and 1 BSD-3-Clause. Every one has a licence file.
+- **LIC-02 names only direct packages.** The packages pixi.js brings in ship too, among them `earcut` (ISC) and `tiny-lru` (BSD-3-Clause, whose notice must come with a binary distribution). They are in the generated notices.
+- **Electron's notices** (TESTED, file listing; this answers part of the NV in LIC-02):
+  - The build folder holds `LICENSE.electron.txt` and `LICENSES.chromium.html`, which has 503 entries, among them `ffmpeg`, `Node.js` and `OpenH264`.
+  - Whether Electron 45's binary contains OpenH264 is NOT VERIFIED; it bears on question 10 above and on PQ-16.
+- **Still open for §6 item 1:** the notices are not reviewed, not shown in the app (no About) and not installed beside Electron's two files.
+
 ---
 
 ## Change history
@@ -156,3 +170,4 @@ A technical-researcher review for DEV-033, accessed 2026-12-16; the build findin
 | 2026-12-12 | Phase 8: §9 distribution status for the MVP |
 | 2026-12-15 | M8: §9, the fixture pack's status (DEV-002) |
 | 2026-12-16 | §10 added: DEV-033 research on FFmpeg licence obligations and codec patents, with draft questions for the legal review (PQ-16) |
+| 2026-12-16 | §11 added: release-checklist dry run (DEV-151), the first generated notices, the shipped package set and Electron's notice files |

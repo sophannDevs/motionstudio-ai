@@ -12,6 +12,7 @@
     "package:win": "electron-vite build && electron-builder --win nsis --x64 --publish never",
     "typecheck": "tsc -p tsconfig.shared.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "lint:imports": "node scripts/check-imports.mjs",
+    "notices": "node scripts/third-party-notices.mjs",
     "fixtures": "node scripts/make-fixture-pack.mjs",
     "test": "vitest run --project unit --project dom",
     "test:e2e": "vitest run --project e2e",

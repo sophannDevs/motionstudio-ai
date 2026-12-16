@@ -189,6 +189,7 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | Desktop tests | `pnpm build && pnpm test:e2e` | Playwright launches the built app from `app/` in a throwaway user-data folder. Screenshots go to `test-results/screens/` |
 | Fixture pack | `pnpm fixtures` | Rewrites `e2e/fixtures/pack/` from `scripts/make-fixture-pack.mjs` (DEV-002). Run it after changing the script and commit both; `test/unit/fixturePack.test.ts` fails while they differ |
 | Windows installer | `pnpm package:win` | Builds, then packages with electron-builder (`electron-builder.yml`, DEC-028) into `release/` (git-ignored): `win-unpacked/` and an unsigned NSIS installer for internal alpha builds (DEV-150). The first run downloads electron-builder's build tools ([DEPENDENCIES.md](DEPENDENCIES.md) §4). macOS cannot be packaged on Windows |
+| Third-party notices | `pnpm notices` | Writes `release/third-party-notices.txt` from the production packages, for review (LICENSES.md §11). Opens no window |
 | Packaged smoke test | `node scripts/smoke-packaged.mjs --out <folder>` | Windows only, after `pnpm package:win`. Starts `release/win-unpacked` from outside, because Playwright cannot drive a build whose inspect fuse is off, and checks the fuses, the refused debugging switches (also on a copy renamed to `electron.exe`), the packed requires, single instance and the start log (SECURITY.md §14). Writes `smoke-results.json` and a screenshot of the app's window. It opens the app window several times, so it does not run on the development PC |
 
 - Vite prints a warning about loading `vitest.config.mts` as CommonJS; set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to hide it. The warning is cosmetic.
@@ -211,3 +212,4 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | 2026-12-14 | M8: §10, where development builds look for FFmpeg (DEC-044 note) |
 | 2026-12-15 | M8: §10, the `pnpm fixtures` command (DEV-002) |
 | 2026-12-16 | M9 (DEV-150): §10, the Windows installer and packaged smoke-test commands, and `allowBuilds` in `pnpm-workspace.yaml` |
+| 2026-12-16 | DEV-151: §10, the third-party notices command |

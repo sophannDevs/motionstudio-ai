@@ -186,3 +186,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-15 | M8: DEV-057 approved by the owner, Done |
 | 2026-12-16 | M8: DEV-160 completes without a Windows run of the scenario (owner decision); the M8 report records Windows as not run |
 | 2026-12-16 | M8: DEV-160 closed by the owner without a recorded run of the scenario (G4 waived; no criterion status changes), Done |
+| 2026-12-16 | M8 approved by the owner ("approve M8, keep the rest open"); the open decisions in the M8 report §12 stay open |

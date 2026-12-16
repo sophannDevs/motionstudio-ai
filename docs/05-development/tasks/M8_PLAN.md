@@ -145,3 +145,4 @@ Reviews: security (the settings service and channels), UI (the new screens again
 |---|---|
 | 2026-12-14 | Created (M8, task plan) |
 | 2026-12-14 | Approved by the owner as recommended (option A) |
+| 2026-12-16 | M8 approved by the owner (M8 report §12) |

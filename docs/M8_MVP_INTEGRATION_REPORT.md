@@ -1,6 +1,6 @@
 # M8 MVP integration report (Phase 9)
 
-- **Status:** DRAFT, for the owner's review · **Date:** 2026-12-16 · **Branch:** `feat/req-04-mvp-integration` (from `main` at `dfd8c92`)
+- **Status:** APPROVED by the owner, 2026-12-16 ("approve M8, keep the rest open"; the open decisions in §12 stay open) · **Date:** 2026-12-16 · **Branch:** `feat/req-04-mvp-integration` (from `main` at `dfd8c92`)
 - **No recorded scenario run:** the owner closed DEV-160 without one on 2026-12-16, with gate G4 waived (§7). Every scenario value in this report comes from text the macOS session wrote, not from a run's output. No criterion status changes.
 - **Plans:**
   - [M8_PLAN.md](05-development/tasks/M8_PLAN.md), approved by the owner on 2026-12-14 ("approve as recommended");
@@ -215,7 +215,7 @@ The review's should-fix notes, all still open:
 7. **The Settings screen's differences from the design** (SCREEN_SPECIFICATIONS SCR-13, M8 note).
 8. **The recent-projects glitch in §10:** fix it now or in a later milestone.
 9. **`MOTIONSTUDIO_AI_MASTER_CONTEXT.md`:** decided. The owner had it removed on 2026-12-16, because it contained a local folder path and the repository is public. History is not rewritten, so it stays in the earlier commits (`fa7e12a`).
-10. **Approve M8** and its pull request to `main`.
+10. **Approve M8:** decided. The owner approved M8 on 2026-12-16 ("approve M8, keep the rest open"). Decisions 2 and 5 to 8 stay open. The pull request to `main` waits for the owner's merge.
 
 ## 13. Next milestone
 
@@ -229,3 +229,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | 2026-12-16 | §12 decision 9 settled: the master context file is removed (owner) |
 | 2026-12-16 | §12 decision 4 settled: the 3 s to 9 s range and the 10 s export are accepted (owner); §7 and §9 updated |
 | 2026-12-16 | §12 decisions 1 and 3 settled: DEV-160 is closed by the owner without a recorded run, with G4 waived and no criterion status changed; header, §2, §6, §7 and §9 updated |
+| 2026-12-16 | Approved by the owner ("approve M8, keep the rest open"); decisions 2 and 5 to 8 stay open |

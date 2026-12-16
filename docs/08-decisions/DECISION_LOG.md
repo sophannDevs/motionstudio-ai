@@ -61,7 +61,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 | [DEC-044](#dec-044--development-ffmpeg-from-a-fixed-path-list-videotoolbox-only) | Development FFmpeg from a fixed path list, VideoToolbox only | PROPOSED | Approved for development (owner, 2026-12-13, M4 plan) | DEV-033 (LGPL build) |
 | [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Owner chose "as built" for the MVP (2026-12-14, M6 report §10) | Rigging feedback |
-| [DEC-046](#dec-046--m8-motion-presets-and-text-layers-as-built) | M8 motion presets and text layers as built | PROPOSED | Built in M8 (DEV-082); awaiting the owner's review | Native-reader review (ANIM-05 AC2); macOS |
+| [DEC-046](#dec-046--m8-motion-presets-and-text-layers-as-built) | M8 motion presets and text layers as built | PROPOSED | Built in M8 (DEV-082); M8 approved by the owner (2026-12-16), the range question open | Native-reader review (ANIM-05 AC2); macOS |
 | [DEC-047](#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) | One shortcut registry with scopes and physical-key bindings | PROPOSED | Approved for M8 (owner, 2026-12-15, DEV-057 and DEV-059 review) | DEV-057 (REQ-04 AC1 to AC5) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
@@ -1639,6 +1639,8 @@ The status stays PROPOSED.
 3. The same checks pass on macOS.
 4. The owner approves, including whether "from the playhead for the preset's length" meets ANIM-04's "over the chosen range".
 
+**Note (2026-12-16).** The owner approved M8 ("approve M8, keep the rest open", [M8 report](../M8_MVP_INTEGRATION_REPORT.md) §12). The range question of item 4 and the native reader of item 2 stay open, and macOS is not run, so the status stays PROPOSED.
+
 ---
 
 ## DEC-047 · One shortcut registry with scopes and physical-key bindings
@@ -1746,3 +1748,4 @@ The status stays PROPOSED.
 | 2026-12-15 | M8, DEV-059: as-built note on DEC-023; status unchanged |
 | 2026-12-15 | M8, DEV-057: built note on DEC-047 (item 8 researched and built, validation status, local Alt+arrow handlers); status unchanged |
 | 2026-12-15 | M8, DEV-057 review: second note on DEC-047 (Alt+arrow handlers stay local and are listed in Settings; review fixes); status unchanged |
+| 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |

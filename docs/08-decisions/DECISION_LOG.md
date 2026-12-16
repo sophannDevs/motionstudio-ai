@@ -1190,6 +1190,16 @@ The status stays PROPOSED.
 
 **Phase 8 note (2026-12-12).** No LGPL build was tested (PF-10); no ready-made macOS LGPL build was found in Phase 7, so one may have to be built from source with the encoder list limited to platform encoders (VideoToolbox on macOS). A fallback that avoids shipping FFmpeg for encoding is WebCodecs in the export window, which TE-11 ran as an alternative, plus an MP4 muxer; it is not evaluated for licence or quality. Legal review (PQ-16) is still required before release.
 
+**Note (2026-12-16, DEV-033 research).** Read-only research, recorded in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §7.1 and [LICENSES.md](../06-quality/LICENSES.md) §10; nothing was built or tested.
+- **BtbN's "lgpl" build** (an alternative above) is still LGPL v3 and still compiles in OpenH264. It also compiles in opencore-amr and gmp. It ships no source, and its daily builds are deleted after 14 days.
+- **Other builders:** gyan.dev's builds are all GPLv3. No ready-made LGPL build exists for macOS on Apple silicon.
+- **FFmpeg 9.1's configure:** Media Foundation, VideoToolbox, AMF, ffnvcodec, libvpl and OpenH264 are on none of the version3, GPL or non-free lists. So a build without OpenH264, opencore-amr and gmp reports "LGPL version 2.1 or later".
+- **Proposed route (PROPOSED):** a minimal shared FFmpeg 9.1, built by us on each platform from the signed release tarball, with a pinned configure line and the source hosted with the binaries. BtbN's build is for comparison only.
+- **WebCodecs** stays a weak fallback: H.264 support is optional in its specification.
+- **Next:** three experiments are proposed in TECH_STACK §7.1, each needing the owner's approval. The legal review (PQ-16) is still required; 13 draft questions are in LICENSES §10.
+
+The status stays PROPOSED.
+
 ---
 
 ## DEC-030 · App pages served from a custom app protocol
@@ -1761,3 +1771,4 @@ The status stays PROPOSED.
 | 2026-12-15 | M8, DEV-057 review: second note on DEC-047 (Alt+arrow handlers stay local and are listed in Settings; review fixes); status unchanged |
 | 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |
 | 2026-12-16 | M9 stage 1, DEV-150: note on DEC-028 (unsigned Windows packaging run, fuses read back, smoke test); status unchanged |
+| 2026-12-16 | DEV-033 research: note on DEC-029 (builders, configure licence lists, a proposed self-built LGPL 2.1+ route); status unchanged |

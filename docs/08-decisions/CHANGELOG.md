@@ -1,6 +1,6 @@
 # Changelog
 
-A record of notable changes to the MotionStudio AI repository, grouped by phase. There is no application code and no released version yet, so entries are phases and commits, not software releases. Once releases exist, release notes follow [RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) and are added here under version headings.
+A record of notable changes to the MotionStudio AI repository, grouped by phase. No version has been released yet, so most entries are phases and commits; the 0.1.0 internal alpha entry is a draft of the first release notes. Once releases exist, release notes follow [RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) and are added here under version headings.
 
 - **Status:** DRAFT · **Responsible role:** Lead orchestrator · **Date:** 2026-12-11
 - **Source of truth:** the Git history (`git log --all`). Every entry here cites its commit, and the counts come from `git show --stat`.
@@ -19,9 +19,9 @@ Draft release notes for the owner's review (DEV-151). The build is for the owner
   - characters ([M6](../M6_CHARACTERS_REPORT.md));
   - MVP integration: motion presets, text layers, settings and the application menu ([M8](../M8_MVP_INTEGRATION_REPORT.md)).
 - **Fix since M8:** a deleted project stays hidden while it moves to the trash (`695757c`).
-- **Security:** Electron fuses are set at package time. A packaged build refuses remote-debugging switches at startup ([SECURITY.md](../06-quality/SECURITY.md) §14 note).
+- **Security:** Electron fuses are set at package time. The packaged app is built to refuse remote-debugging switches at startup; that was tested on an earlier stage-1 build, not yet on this one ([SECURITY.md](../06-quality/SECURITY.md) §14 note).
 - **Known issues:**
-  - **No export from the installed app.** No FFmpeg is bundled until DEV-033, so the pre-export check reports that no H.264 encoder is available (DEC-044 item 2).
+  - **No export from the installed app.** No FFmpeg is bundled until DEV-033, so the pre-export check is expected to report that no H.264 encoder is available (DEC-044 item 2). An earlier stage-1 build logged no encoder; this build has not been started.
   - **Platforms:** Windows only; the macOS build needs a Mac (DEV-034).
   - **Unfinished scope:** some Must features are not built, and some criteria are partial ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md) conflict 1).
   - **Untested install:** installing, updating and uninstalling have not been tested (TC-004).
@@ -119,3 +119,4 @@ Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 
 | 2026-12-11 | Stage H added; commit ID for Stage G |
 | 2026-12-11 | Stage J added; commit ID for Stage H |
 | 2026-12-16 | Draft entry for the 0.1.0 internal alpha (M9 stage 1, DEV-151); Phases 7 to 9 still have no entries |
+| 2026-12-16 | DEV-151 review: preamble brought up to date; the alpha entry says which behaviour was tested on an earlier build |

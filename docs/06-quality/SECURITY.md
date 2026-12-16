@@ -286,6 +286,7 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
     - F4: more switches are refused.
   - **Written, not run:** the smoke checks for the `-` and `/` forms, port 0, `--remote-debugging-pipe` and the renamed copy. They have not run on the current build, because the owner does not want the app window opened on this PC. They need another machine.
 - **Elevation helper:** the installer no longer carries `elevate.exe` (`packElevateHelper: false`, review F2). Checked in the build output.
+- **Item 6, Electron version (DEV-151, 2026-12-16):** PASS. Electron 45.7.0 is a supported major: https://releases.electronjs.org/ lists 45, 44 and 43 as the stable lines, and https://endoflife.date/electron gives 27 Apr 2027 as the planned end of support for 45 (both accessed 2026-12-16). This replaces "not checked" above.
 - **Item 3, dependency audit (DEV-151, 2026-12-16):** PASS. The owner chose pnpm's built-in `pnpm audit`.
   - The 25 production packages have 0 advisories.
   - The 26 advisories in build tools (21 high, 5 moderate) all come through electron-builder's dependencies (`tar`, `minimatch`, `glob`, `semver`), and none of those packages ships. The detail is in [DEV-151](../05-development/tasks/DEV-151.md).
@@ -378,3 +379,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-15 | M8, DEV-057 review: §3 as-built note (full screen, review result); §14 item 8 and Q-05 (remote debugging) |
 | 2026-12-16 | M9 stage 1, DEV-150: §14 note (item statuses on the unsigned Windows package, the startup switch guard, `elevate.exe` removed, SR-43 open); Q-05 answered |
 | 2026-12-16 | DEV-151: §14 note, item 3 (dependency audit with `pnpm audit`: no advisories in production packages; build-tool advisories recorded) |
+| 2026-12-16 | DEV-151 review: §14 note, item 6 (Electron version) checked |

@@ -119,7 +119,7 @@
 - **Step 5, install tests (TC-004): BLOCKED** for the same reason.
 - **Desktop tests** (`test:e2e`) after the stage-1 code change: **BLOCKED** on the development PC for the same reason.
 - **Allowed on the development PC:** building and packaging without starting the app (`build`, `package:win`), `check` and `test`.
-- **Step 6:** approved by the owner on 2026-12-16 ("approve DEV-151 and start the release-checklist dry run"). The dry run is recorded in [DEV-151](DEV-151.md): 28 items, 4 PASS, 3 FAIL, 16 BLOCKED, 2 NOT_RUN and 3 NOT_APPLICABLE. The owner chose `pnpm audit` for the dependency audit (SR-38): the production packages have no advisories.
+- **Step 6:** approved by the owner on 2026-12-16 ("approve DEV-151 and start the release-checklist dry run"). The dry run is recorded in [DEV-151](DEV-151.md): 28 items, 5 PASS, 3 FAIL, 16 BLOCKED, 2 NOT_RUN and 2 NOT_APPLICABLE. The owner chose `pnpm audit` for the dependency audit (SR-38): the production packages have no advisories. DEV-151 was approved as completed on 2026-12-16; its BLOCKED rows stay open.
 - **Step 7:** in progress. The M9 report, INDEX and CLAUDE.md wait for the end of stage 1.
 
 **Stage 2: after your decisions.** This approval does not cover it; it gets its own plan.
@@ -242,3 +242,5 @@ Nothing is installed until you approve. `pnpm install` in the new worktree only 
 | 2026-12-16 | Needs approval 5: note that tests opening the app window do not run on the development PC |
 | 2026-12-16 | Stage 1 status: steps 1 to 3 done; the smoke test of the current build, TC-004 and the desktop tests BLOCKED until another Windows machine or a virtual machine is named |
 | 2026-12-16 | Needs approval 2 approved (DEV-151); stage 1 step 6: the dry run recorded |
+| 2026-12-16 | Stage 1 step 6: dry-run totals updated after the DEV-151 review |
+| 2026-12-16 | Stage 1 step 6 done: DEV-151 approved as completed |

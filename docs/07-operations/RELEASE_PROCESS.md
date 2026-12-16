@@ -69,6 +69,19 @@ The release checklist (§3) gains these items for the MVP:
 - the release check that lists sidecar job kinds (SR-46), once a sidecar ships;
 - every check on each MVP platform (DEC-032).
 
+## 7. Dry run on the first alpha (2026-12-16)
+
+DEV-151 ran the §3 and §6 checklist, with SECURITY.md §14 and LICENSES.md §6, on the unsigned M9 stage 1 Windows build (`main` at `c5e9624`).
+- **Result:** 28 items: 4 PASS, 3 FAIL, 16 BLOCKED, 2 NOT_RUN and 3 NOT_APPLICABLE. The per-item table is in [DEV-151](../05-development/tasks/DEV-151.md).
+- **FAIL:**
+  - acceptance: some Must features are not built, and some criteria are partial;
+  - licences: the third-party notices are not reviewed, shown in the app or installed.
+- **Most BLOCKED items wait for one of these:**
+  - a Windows machine other than the development PC, for anything that opens the app;
+  - signing (PQ-05);
+  - the FFmpeg build (DEV-033);
+  - a Mac (DEV-034).
+
 ---
 
 ## Change history
@@ -77,3 +90,4 @@ The release checklist (§3) gains these items for the MVP:
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-12 | Phase 8: §6 release checklist additions |
+| 2026-12-16 | §7: the first dry run of the checklist (DEV-151) |

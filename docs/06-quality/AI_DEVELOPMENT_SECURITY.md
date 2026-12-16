@@ -98,6 +98,13 @@ Unit and component tests, `build` and packaging are not blocked.
 - TESTED in the main checkout: a matching command against a missing folder was denied.
 - They are guard rails (§3.4): a packaged app or an installer started another way is not covered.
 
+**Personal hook (2026-12-16, owner request).** The app window still appeared, most likely from a packaged smoke test that started the packaged app with a command no deny rule matched.
+- **Where it runs:** both personal files (the main checkout and the M9 worktree) now also run a PreToolUse hook for Bash and PowerShell. Its script is kept outside the repository, in the user-level Claude folder (`~/.claude/hooks/`) on that machine.
+- **What it blocks** (exit 2): commands that run the desktop tests, `dev`, `preview` or `electron .`, or the packaged smoke test; and commands that name the packaged app or its installer (`MotionStudio AI….exe`, or a `.exe` in `win-unpacked`).
+- **What it allows:** `check`, `test`, `build` and `package:win`.
+- **Limits:** like the shell guard hook, it fails open on unreadable input and is a pattern check (§3.4). A test that starts the app internally, behind a command that does not name it, is not caught.
+- **TESTED:** 20 sample commands piped to the script without running them (12 blocked and 8 allowed, as expected); in the main checkout, a harmless command naming the packaged app was blocked live. In the M9 worktree it is NOT VERIFIED.
+
 No committed rule changed.
 
 **Shell guard hook (Phase 6).** `scripts/harness/hooks/guard-bash.js` runs before Bash and PowerShell commands and exits 2 on force pushes, history rewriting, tag and branch deletion, `reset --hard`, `clean`, `rm` on the root or home directory, and shell writes into `design/prototype/`. It fails open on unreadable input so it cannot stop all shell use. It is a pattern check that can be evaded; the permission rules remain the main control. Live loading is not yet verified (KI-17).
@@ -219,3 +226,4 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 | 2026-12-13 | M2: §10 rule that agent skills shipped in packages are not installed |
 | 2026-12-14 | M8: §3.3 records the current personal allow list (`git add` only); no committed rule changed |
 | 2026-12-16 | §3.3 records the owner-requested personal deny list (desktop tests and app launch, on one development machine); no committed rule changed |
+| 2026-12-16 | §3.3: the personal hook that blocks commands which open the app on that machine; no committed rule changed |

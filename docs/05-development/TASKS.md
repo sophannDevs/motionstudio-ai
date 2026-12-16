@@ -81,15 +81,16 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-048 | Task service with progress, cancel and history | MS-01 | TASK-01 | DEV-042 | TASK-01 criteria pass | M | Done (M4, approved 2026-12-13) |
 | DEV-049 | Export window and FFmpeg pipeline | MS-01 | EXPORT-01 | DEV-046, DEV-047, DEV-048 | EXPORT-01 criteria pass on each MVP platform available, with the development FFmpeg build; the shippable LGPL build is DEV-033 and gates release, not this task | L | Done for macOS (M4, approved 2026-12-13; Windows under B-05, LGPL build DEV-033) |
 | DEV-050 | Local-only guarantee and its test | MS-01 | MODEL-04 | DEV-040 | No outbound request during the MS-01 checks | S | Done (owner approved M1, 2026-12-13). WebRTC over TCP open (M1 report §9) |
-| DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started |
-| DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02 |
-| DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | Not started |
+| DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started (the MG-2 exit) |
+| DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02. The rest (components and the design audit) is in MG-1, plan approved 2026-12-16 ([MUST_GAPS_PLAN.md](tasks/MUST_GAPS_PLAN.md)) |
+| DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | In progress (MG-1, plan approved 2026-12-16; DEV-055 waived for it) |
 | DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Done (M8, approved 2026-12-15); REQ-04 AC1, AC2 and AC5 PARTIAL |
-| DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Not started |
+| DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | In progress (MG-1, plan approved 2026-12-16; DEV-055 waived for it) |
 | DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | Done (M8 subset, approved 2026-12-15) |
 | DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | Done (M2 part, approved 2026-12-13) |
-| DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Not started |
+| DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Not started (the MG-1 exit) |
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
+| DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | In progress (MG-1, plan approved 2026-12-16) |
 
 ## 6. Later milestones
 
@@ -106,12 +107,15 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-091 | Audio playback, audio clips and Preview (M4 part of MS-05) | MS-05 | AUDIO-01, AUDIO-02, TIME-01 (AC3), TIME-06 | DEV-047, DEV-071 | Their criteria pass | L | Done (M4 part, approved 2026-12-13) |
 | DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Done (M6, approved 2026-12-14; CHAR-03 AC2 for expressions and CHAR-04 AC1 e2e moved to a later milestone) |
 | DEV-110 | Build MS-07: export and tasks | MS-07 | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | DEV-061, DEV-070, DEV-090 | ROADMAP §3 criteria hold | L | Done (M4 subset, approved 2026-12-13) |
+| DEV-111 | Export Manager, Task center, estimates and range: the rest of DEV-110 | MS-07 | EXPORT-02 to EXPORT-04, TASK-02, TASK-03, TIME-04 | DEV-061 | Their criteria the readiness report left open (§5) pass | L | Not started (MG-2, planned after MG-1) |
 | DEV-120 | Build MS-08: models (only if a gated feature needs it) | MS-08 | MODEL-01 to MODEL-03, SYS-09 | DEV-061, DEV-025 | ROADMAP §3 criteria hold | M | Blocked: no gated feature has passed |
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
 | DEV-150 | Build MS-11: installers and updates (Windows and macOS) | MS-11 | SYS-11; PQ-05; DEC-032 | DEV-100, DEV-110, DEV-033, DEV-034 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | In progress (M9 stage 1, approved 2026-12-16: an unsigned Windows installer; DEV-033, DEV-034 and the rest of DEV-110 waived for stage 1 only). The packaged smoke test, TC-004 and the desktop tests are BLOCKED until the owner names another Windows machine or a virtual machine |
 | DEV-151 | Release-checklist readiness: a dry run of the release checklist (M9 stage 1) | MS-11 | RELEASE_PROCESS §3 and §6; SECURITY §14; LICENSES §6; SR-38; LIC-02 | DEV-150 (its stage-1 build; not a blocking dependency) | Every item of RELEASE_PROCESS §3 and §6 and SECURITY §14 is marked PASS, FAIL, BLOCKED or NOT_RUN with its evidence; third-party notices are generated for review; a CHANGELOG entry is written for the alpha (M9_PLAN stage 1 step 6) | S | Done (M9 stage 1; approved by the owner 2026-12-16; the BLOCKED checklist rows stay open) |
 | DEV-160 | MVP integration: the MVP_SCOPE §4 scenario (M8) | M8 | MVP_SCOPE §4; TIME-01, TIME-02, AUDIO-01, CHAR-03, CAM-02 | DEV-002, DEV-057, DEV-059, DEV-082 | The ten steps pass on each MVP platform available, with the documented fallbacks; values from TE-xx recorded | L | Done (M8, closed by the owner 2026-12-16 without a recorded run; G4 waived, criteria unproven) |
+| DEV-161 | Close-out of the criteria left open with no task | MG-1 | TIME-01, TIME-02, TIME-03, ANIM-01, ANIM-03, ANIM-04, ANIM-07, CAM-01, CAM-02, AUDIO-01, AUDIO-02, CHAR-03, ASSET-03, PROJ-02, PROJ-03, TIME-05 (AC2), SYS-06 (AC1, AC3) | DEV-160 | Each criterion passes, or stays open with its reason recorded (readiness report §5) | L | In progress (MG-1, plan approved 2026-12-16) |
+| DEV-162 | Recorded run of the MVP scenario (TC-001), steps 1 to 12 | MG-2 | MVP_SCOPE §4; MODEL-04 (AC1) | DEV-111, DEV-161 | Every step recorded on each machine available, with its result kept | M | Not started (MG-2, planned after MG-1) |
 
 MS-12 (Could) and MS-13 (Deferred) get tasks only when the owner schedules them.
 
@@ -204,3 +208,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-16 | DEV-151 approved by the owner, Done |
 | 2026-12-16 | §8 added: Phase 10, with DEV-170 (the readiness check, plan approved by the owner); IDs from DEV-170 reserved for Phase 10 |
 | 2026-12-16 | DEV-170 approved by the owner, Done: Phase 9 NOT READY for release testing |
+| 2026-12-16 | Must gaps plan (MG-1 in full, MG-2 in outline) approved by the owner: DEV-063, DEV-111, DEV-161 and DEV-162 added; DEV-055 waived for DEV-056 and DEV-058; DEV-056, DEV-058, DEV-063 and DEV-161 in progress |

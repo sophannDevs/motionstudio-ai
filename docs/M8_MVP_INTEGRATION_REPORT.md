@@ -221,7 +221,7 @@ The review's should-fix notes, all still open:
 6. **DEV-082's open questions:** the preset range reading; a fallback font list now or later (TR-24); design records F1, F2, F7, F8 and F9.
 7. **The Settings screen's differences from the design** (SCREEN_SPECIFICATIONS SCR-13, M8 note).
 8. **The recent-projects glitch in §10:** fix it now or in a later milestone.
-9. **`MOTIONSTUDIO_AI_MASTER_CONTEXT.md` is tracked** at the repository root (`fa7e12a`, pushed). It contains a local folder path, and the repository is public. It can be removed in a new commit; history is not rewritten, so it stays in earlier commits.
+9. **`MOTIONSTUDIO_AI_MASTER_CONTEXT.md`:** decided. The owner had it removed on 2026-12-16, because it contained a local folder path and the repository is public. History is not rewritten, so it stays in the earlier commits (`fa7e12a`).
 10. **Approve M8** and its pull request to `main`, after decision 1.
 
 ## 13. Next milestone
@@ -233,3 +233,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | Date | Change |
 |---|---|
 | 2026-12-16 | Created as a draft at the end of M8; DEV-160 awaits a recorded scenario run |
+| 2026-12-16 | §12 decision 9 settled: the master context file is removed (owner) |

@@ -4,7 +4,9 @@
 // DD-18: review notes, the workflow bar, subtitles and speed. Playback is the editor's, so the place, the range
 // and the loop carry over between the two screens.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { NavLink, useNavigate } from 'react-router';
+import { WorkflowBar } from '../../shell/WorkflowBar';
+import { href, useGo } from '../../nav';
+import { NavLink } from 'react-router';
 import { evaluate, sceneStarts } from '../../../shared/evaluator';
 import { BUILTIN_PRESETS } from '../../../shared/export';
 import type { ProjectDocument } from '../../../shared/schema';
@@ -51,7 +53,7 @@ export function PreviewScreen() {
   const projectId = useProjectStore((s) => s.projectId);
   const availability = useProjectStore((s) => s.availability);
   const tick = useEditorStore((s) => s.playhead);
-  const navigate = useNavigate();
+  const go = useGo();
   const [quality, setQuality] = useState<Quality>(1);
   const [safe, setSafe] = useState(false);
   const [aspect, setAspect] = useState<AspectId>('none');
@@ -90,8 +92,9 @@ export function PreviewScreen() {
     return (
       <div className="flex h-full flex-col bg-app">
         <PreviewHeader />
+        <WorkflowBar step={8} />
         <div className="flex flex-1 items-center justify-center p-24">
-          <EmptyState icon="editor" title="No project is open" action={<Button variant="primary" onClick={() => navigate('/home')}>Go to Home</Button>}>
+          <EmptyState icon="editor" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
             Open a project on Home to preview it here.
           </EmptyState>
         </div>
@@ -101,6 +104,7 @@ export function PreviewScreen() {
   return (
     <div className="flex h-full flex-col bg-app">
       <PreviewHeader onExport={() => setExportOpen(true)} />
+      <WorkflowBar step={8} />
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 flex-col">
           <PreviewStage doc={doc} session={session} tick={tick} ctx={ctx} quality={quality} safe={safe} aspect={aspect} />
@@ -117,7 +121,7 @@ export function PreviewScreen() {
 function PreviewHeader({ onExport }: { onExport?: () => void }) {
   return (
     <header className="flex h-44 shrink-0 items-center gap-12 border-b border-line-subtle bg-app px-12" data-component="AppHeader">
-      <NavLink to="/home" className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
+      <NavLink to={href({ to: 'home' })} className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
         <span className="flex h-24 w-24 items-center justify-center rounded-md bg-accent text-ctl-md font-bold text-fg" aria-hidden="true">
           M
         </span>
@@ -127,7 +131,7 @@ function PreviewHeader({ onExport }: { onExport?: () => void }) {
       <div className="flex-1" />
       <TaskButton />
       <SettingsButton />
-      <NavLink to="/editor" className="flex h-28 items-center gap-6 rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
+      <NavLink to={href({ to: 'editor' })} className="flex h-28 items-center gap-6 rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="chevronLeft" size={13} />
         Back to editor
       </NavLink>

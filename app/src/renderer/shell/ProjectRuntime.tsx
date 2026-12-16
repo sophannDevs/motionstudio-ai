@@ -1,7 +1,8 @@
 // App-wide pieces that work for the open project: toasts, confirmations, the recovery offer, the quit
 // guard (IPC-86), autosave (PROJ-04) and the M1 keyboard shortcuts (the full registry is DEV-057).
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useGo } from '../nav';
+
 import { Button, Dialog, Icon, IconButton, type IconName } from '../ui';
 import { cx } from '../ui/cx';
 import { useToastStore, type ToastTone } from '../state/toastStore';
@@ -120,7 +121,7 @@ function RecoveryPrompt() {
 }
 
 export function ProjectRuntime() {
-  const navigate = useNavigate();
+  const go = useGo();
   const autosaveSeconds = useUiStore((s) => s.appInfo?.autosaveSeconds ?? 120);
   const hasProject = useProjectStore((s) => s.projectId !== null);
 
@@ -177,11 +178,11 @@ export function ProjectRuntime() {
   // File, history and app shortcuts, through the registry so that Settings can rebind them (SYS-03).
   useShortcuts({
     'project.save': () => void saveProject(),
-    'project.open': () => void navigate('/home?open=1'),
-    'project.new': () => void navigate('/home?new=1'),
+    'project.open': () => void go({ to: 'home', open: true }),
+    'project.new': () => void go({ to: 'home', create: true }),
     'edit.undo': () => undo(),
     'edit.redo': () => redo(),
-    'app.settings': () => void navigate('/settings'),
+    'app.settings': () => void go({ to: 'settings' }),
     'app.palette': () => useUiStore.getState().setPaletteOpen(true),
   });
 

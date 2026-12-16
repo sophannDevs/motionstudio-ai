@@ -3,7 +3,7 @@
 // each action's key text from the registry. It is a modal dialog, so every other shortcut scope is suspended while
 // it is open. A screen reader hears the highlighted result and how many results match (DD-26).
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { canGoBack, canGoForward, useGo } from '../nav';
 import { cx } from '../ui/cx';
 import { filterEntries, paletteEntries, shortcuts, type PaletteEntry } from '../shortcuts';
 import { useUiStore } from '../state/uiStore';
@@ -11,7 +11,7 @@ import { useUiStore } from '../state/uiStore';
 export function CommandPalette() {
   const open = useUiStore((s) => s.paletteOpen);
   const setOpen = useUiStore((s) => s.setPaletteOpen);
-  const navigate = useNavigate();
+  const go = useGo();
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<Element | null>(null);
   const [query, setQuery] = useState('');
@@ -19,7 +19,7 @@ export function CommandPalette() {
   const listId = useId();
 
   // Read when the palette opens: which actions work depends on the screen behind it.
-  const entries = useMemo(() => (open ? paletteEntries(shortcuts) : []), [open]);
+  const entries = useMemo(() => (open ? paletteEntries(shortcuts, { back: canGoBack(), forward: canGoForward() }) : []), [open]);
   const results = useMemo(() => filterEntries(entries, query), [entries, query]);
 
   useEffect(() => {
@@ -47,7 +47,8 @@ export function CommandPalette() {
     setOpen(false);
     // After the dialog has closed and focus has returned, so that an action sees the element it was opened from.
     setTimeout(() => {
-      if (entry.kind === 'screen') navigate(entry.path);
+      if (entry.kind === 'screen') go(entry.route);
+      else if (entry.kind === 'history') go[entry.direction]();
       else shortcuts.run(entry.actionId, from instanceof HTMLElement && from.isConnected ? from : document.activeElement);
     }, 0);
   };

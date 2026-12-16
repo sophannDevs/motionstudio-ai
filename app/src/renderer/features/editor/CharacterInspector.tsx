@@ -2,7 +2,8 @@
 // its pose at the playhead (keys, rotation clamped to its limits with a message), and choose each swap set's
 // variant at the playhead (hold keys). The rest pose and the sets themselves are edited in Character Studio.
 import { useEffect, useId, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useGo } from '../../nav';
+
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { partValueAt } from '../../../shared/commands';
 import { swapVariantAt, type PartProp } from '../../../shared/evaluator';
@@ -72,7 +73,7 @@ function PartField({ layer, partId, prop, unit, factor, tick, readOnly, value, o
 }
 
 export function CharacterInspector({ doc, layer, tick, readOnly }: { doc: ProjectDocument; layer: Layer; tick: number; readOnly: boolean }) {
-  const navigate = useNavigate();
+  const go = useGo();
   const partId = useEditorStore((s) => s.part);
   const selectPart = useEditorStore((s) => s.selectPart);
   const [message, setMessage] = useState<string | null>(null);
@@ -152,7 +153,7 @@ export function CharacterInspector({ doc, layer, tick, readOnly }: { doc: Projec
           {sets.length > 0 ? <p className="text-[11px] text-fg-3">A change is a hold keyframe: it swaps at exactly the playhead’s frame.</p> : null}
         </>
       )}
-      <Button size="sm" icon="characters" onClick={() => navigate(`/characters/${c.id}/${rig ? 'rigging' : 'overview'}`)}>
+      <Button size="sm" icon="characters" onClick={() => go({ to: 'characters', id: c.id, tab: rig ? 'rigging' : 'overview' })}>
         Open in Character Studio
       </Button>
     </fieldset>

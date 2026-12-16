@@ -3,7 +3,8 @@
 // "Simulated" label, the 236 px section navigation with only Keyboard shortcuts built and the other sections listed
 // as planned with a reason, and an 880 px column. Loading, a failed load, and a damaged, newer, unusable or
 // unwritable settings file each have a state (SCR-13 "states to add"; DATABASE_SCHEMA §6).
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
+import { href, useGo } from '../../nav';
 import type { SettingsNotice, SettingsSave } from '../../../shared/schema';
 import { AppHeader } from '../../shell/AppHeader';
 import { HelpDialog } from '../../shell/HelpDialog';
@@ -74,19 +75,19 @@ function SaveState() {
 }
 
 function HeaderActions() {
-  const navigate = useNavigate();
+  const go = useGo();
   const projectOpen = useProjectStore((s) => s.doc !== null);
   return (
     <>
       <SaveState />
-      <Button size="sm" variant="ghost" icon="home" onClick={() => navigate('/home')}>
+      <Button size="sm" variant="ghost" icon="home" onClick={() => go({ to: 'home' })}>
         Home
       </Button>
       {/* The design's header links (Settings.dc.html:46), disabled with a reason when they cannot be used. */}
       <Button size="sm" disabledReason="The AI Model Manager comes in a later version.">
         AI Models
       </Button>
-      <Button size="sm" icon="editor" {...(projectOpen ? {} : { disabledReason: 'Open or create a project first.' })} onClick={() => navigate('/editor')}>
+      <Button size="sm" icon="editor" {...(projectOpen ? {} : { disabledReason: 'Open or create a project first.' })} onClick={() => go({ to: 'editor' })}>
         Open editor
       </Button>
     </>
@@ -110,7 +111,7 @@ function SettingsNav({ current }: { current: string }) {
           ) : (
             <li key={s.id}>
               <Link
-                to={`/settings/${s.id}`}
+                to={href({ to: 'settings', section: s.id })}
                 aria-current={current === s.id ? 'page' : undefined}
                 className={cx('flex h-32 items-center gap-9 rounded-md px-10 text-body', current === s.id ? 'bg-selected font-semibold text-fg' : 'text-fg-2 hover:bg-raised')}
               >
@@ -166,7 +167,7 @@ function Body() {
 
 export function SettingsScreen() {
   const { section } = useParams();
-  if (section !== 'shortcuts') return <Navigate to="/settings/shortcuts" replace />;
+  if (section !== 'shortcuts') return <Navigate to={href({ to: 'settings', section: 'shortcuts' })} replace />;
   return (
     <div className="flex h-full flex-col bg-app">
       <AppHeader title="Settings" leading={<span className="text-label text-fg-2">App preferences</span>} actions={<HeaderActions />} />

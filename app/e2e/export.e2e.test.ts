@@ -143,7 +143,7 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
 
   it('previews at Full and ½ quality and loops the in/out range (TIME-06)', async () => {
     const { page } = L!;
-    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step (DEV-056)
     const canvas = page.getByTestId('preview-canvas');
     await canvas.waitFor();
     const backing = () => canvas.evaluate((c: HTMLCanvasElement) => [c.width, c.height]);

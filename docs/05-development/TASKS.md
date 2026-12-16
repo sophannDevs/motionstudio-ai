@@ -110,6 +110,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
 | DEV-150 | Build MS-11: installers and updates (Windows and macOS) | MS-11 | SYS-11; PQ-05; DEC-032 | DEV-100, DEV-110, DEV-033, DEV-034 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | In progress (M9 stage 1, approved 2026-12-16: an unsigned Windows installer; DEV-033, DEV-034 and the rest of DEV-110 waived for stage 1 only). The packaged smoke test, TC-004 and the desktop tests are BLOCKED until the owner names another Windows machine or a virtual machine |
+| DEV-151 | Release-checklist readiness: a dry run of the release checklist (M9 stage 1) | MS-11 | RELEASE_PROCESS §3 and §6; SECURITY §14; LICENSES §6; SR-38; LIC-02 | DEV-150 (its stage-1 build; not a blocking dependency) | Every item of RELEASE_PROCESS §3 and §6 and SECURITY §14 is marked PASS, FAIL, BLOCKED or NOT_RUN with its evidence; third-party notices are generated for review; a CHANGELOG entry is written for the alpha (M9_PLAN stage 1 step 6) | S | In progress (approved by the owner 2026-12-16; dry run recorded in the task record) |
 | DEV-160 | MVP integration: the MVP_SCOPE §4 scenario (M8) | M8 | MVP_SCOPE §4; TIME-01, TIME-02, AUDIO-01, CHAR-03, CAM-02 | DEV-002, DEV-057, DEV-059, DEV-082 | The ten steps pass on each MVP platform available, with the documented fallbacks; values from TE-xx recorded | L | Done (M8, closed by the owner 2026-12-16 without a recorded run; G4 waived, criteria unproven) |
 
 MS-12 (Could) and MS-13 (Deferred) get tasks only when the owner schedules them.
@@ -141,6 +142,14 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 - **Why it is still 18.** The Phase 7 tasks name "both tiers" in their "done when", so they stay Blocked on B-05 and B-06, and DEV-025 and DEV-030 depend on them. The preparation tasks DEV-001 to DEV-009 were not re-checked here and keep their recorded status.
 - **The path from Phase 9's start:** if the owner signs off DEV-025 and DEV-030 on the macOS evidence, with the tier parts carried as release conditions, the remaining chain is the 12 tasks DEV-030 → DEV-040 → DEV-041 → DEV-043 → DEV-046 → DEV-047 → DEV-049 → DEV-051 → DEV-080 → DEV-090 → DEV-110 → DEV-150. Source of this figure: an earlier run of the same script on 2026-12-12, when DEV-010, DEV-011, DEV-013, DEV-024 and DEV-025 were briefly marked Done (corrected since). Because DEV-030 depends only on DEV-025, the chain from DEV-030 onward does not change.
 - **Off the chain but before release:** DEV-032 (part animation, before MS-06), DEV-033 (LGPL FFmpeg and legal review) and DEV-034 (macOS hardware, Apple account, shortcut mapping) feed DEV-150.
+
+## 8. Phase 10: testing and production release
+
+Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only its readiness check has started; Phase 10 testing waits for its result and the owner's approval. IDs from DEV-170 onward are reserved for Phase 10.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-170 | Phase 10 readiness check: is Phase 9 ready for release testing? | 10 (readiness check only) | Prompt 10 §5; ROADMAP §1 (Phase 9 exit); RELEASE_PROCESS §3 and §6; DEC-032 | — | A report classifies Phase 9 as READY FOR RELEASE TESTING, READY WITH CONDITIONS or NOT READY, with evidence for each item of Prompt 10 §5, and lists by DEV ID the work that returns to Phase 9; the owner approves | M | Done (approved by the owner, 2026-12-16): Phase 9 NOT READY for release testing; decisions D1 to D9 open ([report](../RELEASE_TESTING_READINESS_REPORT.md); [plan](tasks/DEV-170.plan.md)) |
 
 ---
 
@@ -190,3 +199,6 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-16 | M9 planned and approved by the owner (option A, stage 1): DEV-150 in progress; DEV-033, DEV-034 and the rest of DEV-110 waived for stage 1 only |
 | 2026-12-16 | DEV-150: the packaged smoke test, TC-004 and the desktop tests BLOCKED on the development PC (the owner does not want the app window there) |
 | 2026-12-16 | DEV-033: read-only research recorded; the build, the experiments and the legal review have not started |
+| 2026-12-16 | DEV-151 added with the owner's approval (release-checklist dry run, M9 stage 1 step 6); in progress |
+| 2026-12-16 | §8 added: Phase 10, with DEV-170 (the readiness check, plan approved by the owner); IDs from DEV-170 reserved for Phase 10 |
+| 2026-12-16 | DEV-170 approved by the owner, Done: Phase 9 NOT READY for release testing |

@@ -1,0 +1,150 @@
+{
+  "task": "DEV-170",
+  "requirements": [
+    "DEC-032",
+    "DEC-029"
+  ],
+  "date": "2026-12-16",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "c5e9624",
+    "branch": "docs/phase10-readiness-check",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 157 files, 1783 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "tsc -p tsconfig.shared.json --noEmit (app/, via node_modules; pnpm not installed)",
+      "exit_code": 0,
+      "summary": "0 errors"
+    },
+    {
+      "cmd": "tsc -p tsconfig.node.json --noEmit",
+      "exit_code": 0,
+      "summary": "0 errors"
+    },
+    {
+      "cmd": "tsc -p tsconfig.web.json --noEmit",
+      "exit_code": 0,
+      "summary": "0 errors"
+    },
+    {
+      "cmd": "tsc -p tsconfig.e2e.json --noEmit",
+      "exit_code": 0,
+      "summary": "0 errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (app/)",
+      "exit_code": 0,
+      "summary": "153 files checked, 0 problems"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (app/)",
+      "exit_code": 0,
+      "summary": "42 files; 635 passed, 5 skipped (640); skips: service.test.ts:86,:118,:528 and storage.test.ts:95 on win32, protocol.test.ts:41 without file links"
+    },
+    {
+      "cmd": "electron-vite build (app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built to the git-ignored out/"
+    },
+    {
+      "cmd": "report count script (RELEASE_TESTING_READINESS_REPORT section 2 one-liner)",
+      "exit_code": 0,
+      "summary": "45 features; MET 40, MET* 21, PARTIAL 36, NOT BUILT 15, NOT VERIFIED 9, DEFERRED 1 (122)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no application code in a research task (Phase 6)"
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no behaviour to test in a research task; acceptance is by review of the document"
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "qa-engineer agent, 2026-12-16",
+        "summary": "Interpretation, not observed evidence. Verdict PASS WITH FIXES: NOT READY is supported; no claim contradicts it and no criterion is lowered. It checked about 40 citations (4 wrong, 1 unsupported) and re-ran the Appendix A and B counts, the TASKS.md status counts and the decision-log count, all matching. Required fixes, all applied: (R1) section 5 omitted open criteria; it now lists every one and names Appendix A as the full list. (R2) the startup-guard sentence contradicted SECURITY.md:282; reworded. (R3) ANIM-04 counted as met on an unconfirmed reading, and ASSET-03 AC3 as met although 'restores its uses' is never exercised; both rated PARTIAL and totals recomputed (12 features fully met, 8 strict). Minor fixes applied: the missing-criteria count is computed (32), SECURITY section 14 item 1 is PARTIAL, DEC-046 and DEC-047 added, the pnpm note, the baseline-from-code wording, citations (M8:190,213; M4:171; DEV-057.json:83,88; DEV-160.json:78 at 8ec4665), the READY FOR RELEASE TESTING definition, and the link count. Hygiene: no local paths, emails or secrets found."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation; the app checks were run on Windows 11 at c5e9624 for the readiness check (G3 and G4 do not apply to a research task); not run: desktop tests, dev, preview, packaging, smoke test, TC-004 (app window, owner 2026-12-16), dependency audit (owner)"
+}

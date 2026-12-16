@@ -11,7 +11,9 @@ import { setStageFactory } from '../../src/renderer/features/editor/stageContext
 import { seek } from '../../src/renderer/features/editor/timelineActions';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
+import { audioEngine, PEAKS_PER_SECOND } from '../../src/renderer/audio/engine';
 import { audibleTracks } from '../../src/shared/audio';
+import { setAudioSpans } from '../../src/shared/commands';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
@@ -198,5 +200,61 @@ describe('Library audio (ASSET-02)', () => {
     fireEvent.click(within(details).getByRole('button', { name: 'Add as music' }));
     expect(Object.values(doc().entities.audioClips)).toHaveLength(1);
     expect(doc().entities.audioTracks[doc().order.audioTracks[0]!]!.kind).toBe('music');
+  });
+});
+
+describe('waveforms (AUDIO-01 AC2, DEV-161)', () => {
+  it('draws a waveform in every audio clip, each from its own part of its source', async () => {
+    // jsdom has no Web Audio or canvas: the engine's decoded buffers and peaks, and each canvas's 2D context, are
+    // stand-ins. `talk` is a steady half-scale tone; `beat` is silent for 5 s, then near full scale.
+    const pairs = (seconds: number, level: (s: number) => number) => {
+      const n = seconds * PEAKS_PER_SECOND;
+      const p = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) [p[i * 2], p[i * 2 + 1]] = [-level(i / PEAKS_PER_SECOND), level(i / PEAKS_PER_SECOND)];
+      return p;
+    };
+    const sources: Record<string, { duration: number; peaks: Float32Array }> = {
+      talk: { duration: 3, peaks: pairs(3, () => 0.5) },
+      beat: { duration: 20, peaks: pairs(20, (s) => (s < 5 ? 0 : 0.9)) },
+    };
+    vi.spyOn(audioEngine, 'buffer').mockImplementation((id) => (sources[id] ? ({ duration: sources[id].duration } as AudioBuffer) : undefined));
+    vi.spyOn(audioEngine, 'peaksOf').mockImplementation((id) => sources[id]?.peaks);
+    const W = 100;
+    const H = 20;
+    const bars = new Map<HTMLCanvasElement, number[]>();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      const list: number[] = [];
+      bars.set(this, list);
+      return { clearRect: () => list.splice(0), fillRect: (_x: number, _y: number, _w: number, h: number) => void list.push(h), fillStyle: '' } as unknown as CanvasRenderingContext2D;
+    } as never);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(W);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(H);
+    try {
+      editor();
+      seek(0);
+      fireEvent.click(screen.getByRole('button', { name: 'Add talk.wav as voiceover' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Add beat.wav as music' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Add beat.wav as music' }));
+      await waitFor(() => expect(Object.keys(doc().entities.audioClips)).toHaveLength(3));
+      // The second beat clip plays the source from 5 s, for 5 s.
+      const [, second] = Object.values(doc().entities.audioClips).filter((c) => c.source.assetId === 'beat');
+      store().apply('trim', setAudioSpans([{ id: second!.id, start: 0, duration: 5 * TIMEBASE, trimIn: 5 * TIMEBASE }]));
+      const drawn = (clip: Element) => {
+        const canvas = clip.querySelector('canvas')!;
+        expect(canvas, 'a waveform canvas in the clip').toBeTruthy();
+        return (bars.get(canvas) ?? []).map((h) => Math.round(h * 1000) / 1000); // Float32 peaks
+      };
+      const clips = within(audioTracks()).getAllByRole('button', { name: /^Audio clip/ });
+      expect(clips).toHaveLength(3);
+      await waitFor(() => clips.forEach((c) => expect(drawn(c)).toHaveLength(W)));
+      // One bar per pixel, as tall as the source at that point (2·level·H/2).
+      const [talk, beatWhole, beatLate] = ['Voiceover', 'Music”', 'Music 2'].map((t) => drawn(clips.find((c) => c.getAttribute('aria-label')!.includes(`on “${t}`))!));
+      expect(new Set(talk)).toEqual(new Set([10]));
+      expect(beatWhole!.slice(0, 50).every((h) => h === 1)).toBe(true); // silence: the 1 px floor
+      expect(beatWhole!.slice(50).every((h) => h === 18)).toBe(true);
+      expect(new Set(beatLate)).toEqual(new Set([18]));
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

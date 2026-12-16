@@ -13,6 +13,7 @@ import { audioEngine } from '../../audio/engine';
 import type { EvalContext } from '../../../shared/evaluator';
 import type { DisplayList } from '../../../shared/evaluator';
 import type { Quality, StageRenderer } from '../../stage/StageRenderer';
+import { SAFE_AREAS, safeAreaCorners } from '../../stage/safeAreas';
 import { useProjectStore } from '../../state/projectStore';
 import { useKeyLabel, useShortcuts } from '../../shortcuts';
 import { ProjectChip } from '../../shell/ProjectChip';
@@ -43,8 +44,6 @@ const ASPECTS = [
   { id: '4:5', label: '4:5', ratio: 4 / 5 },
 ] as const;
 type AspectId = (typeof ASPECTS)[number]['id'];
-/** Action-safe and title-safe frames, as in the editor. */
-const SAFE = [0.93, 0.9] as const;
 
 export function PreviewScreen() {
   const doc = useProjectStore((s) => s.doc);
@@ -195,7 +194,11 @@ function PreviewStage({ doc, session, tick, ctx, quality, safe, aspect }: { doc:
 
   const dispW = Math.round(W * fit);
   const dispH = Math.round(H * fit);
-  const rect = (k: number) => ({ x: (W * (1 - k)) / 2, y: (H * (1 - k)) / 2, width: W * k, height: H * k });
+  // Action-safe and title-safe frames, from the same definition as the editor's (CAM-02 AC2).
+  const rect = (k: number) => {
+    const [tl, , br] = safeAreaCorners(k, W, H) as [{ x: number; y: number }, unknown, { x: number; y: number }];
+    return { x: tl.x, y: tl.y, width: br.x - tl.x, height: br.y - tl.y };
+  };
   const ratio = ASPECTS.find((a) => a.id === aspect)?.ratio ?? 0;
   const crop = ratio > 0 ? (ratio < W / H ? { width: H * ratio, height: H } : { width: W, height: W / ratio }) : null;
   const px = (n: number) => n / fit;
@@ -204,7 +207,7 @@ function PreviewStage({ doc, session, tick, ctx, quality, safe, aspect }: { doc:
       <div className="relative" style={{ width: dispW, height: dispH }}>
         <canvas ref={canvasRef} data-testid="preview-canvas" data-quality={quality} className="absolute inset-0 h-full w-full" style={{ width: dispW, height: dispH }} aria-label={`Preview of the frame at ${timecode(tick, doc.settings.fps)}`} role="img" />
         <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-          {safe ? SAFE.map((k) => <rect key={k} data-safe-area={k} {...rect(k)} fill="none" stroke="var(--color-fg-3)" strokeWidth={px(1)} strokeDasharray={`${px(3)} ${px(3)}`} />) : null}
+          {safe ? SAFE_AREAS.map((k) => <rect key={k} data-safe-area={k} {...rect(k)} fill="none" stroke="var(--color-fg-3)" strokeWidth={px(1)} strokeDasharray={`${px(3)} ${px(3)}`} />) : null}
           {crop ? (
             <g data-aspect-guide={aspect}>
               <path

@@ -107,6 +107,8 @@ Blockers disable both submit buttons and are listed by name (IS:473). The **esti
 | Presets | Each MVP preset produces its documented size, frame rate and codecs (EXPORT-02 criterion 1) | TE-07 |
 | Encoders | `auto` picks the hardware encoder and falls back; `software` completes on the minimum tier (EXPORT-01 criterion 2) | TE-07, TE-12 |
 | Parity | Exported frames equal preview frames within codec tolerance | TE-14 |
+
+**Codec tolerance for parity (PROPOSED, owner's choice of 2026-12-16, DEV-161):** PSNR of at least 40 dB over the whole frame, comparing the decoded export frame with the rendered frame after the export's own 4:2:0 BT.709 conversion (the same FFmpeg arguments with the video stored uncompressed). Only what the encoder loses counts. A whole-frame RGB comparison was considered first and dropped: on a cartoon-like 1080p frame the 4:2:0 conversion alone measured 39.99 dB, so it could fail at any bitrate. Measured with the development FFmpeg (VideoToolbox, Standard, 8 Mb/s, macOS): 44.02 dB or better (`app/test/unit/exportEncode.test.ts`). The renderer half, that the export window draws what Preview draws, needs the desktop e2e tests.
 | Sync | Audio in the MP4 is within ±1 frame of the picture (EXPORT-01 criterion 1) | TE-11 |
 | Cancel and failure | Cancel leaves no partial file; a forced encoder failure shows its error and Retry | TE-07 |
 | Pre-flight | Each blocker in §2 blocks both submit paths | TE-08 |
@@ -134,3 +136,4 @@ Export hardening from Phase 7 is DEC-035: copied frames over the port (PF-14), b
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-13 | M4 plan approval: §9 aspect and queue questions decided (DD-19) |
 | 2026-12-15 | M8 (DEV-082): §2 font warning for text layers |
+| 2026-12-16 | §8: the codec tolerance for parity, PROPOSED (DEV-161, ANIM-07 AC1) |

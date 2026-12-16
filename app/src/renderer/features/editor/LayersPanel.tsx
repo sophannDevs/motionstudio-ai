@@ -1,8 +1,10 @@
 // Project layers (ANIM-01, SCR-08): one list in z-order, the same order the canvas draws (front at the top).
 // A tree with multi-select; rename, hide, lock, group, duplicate, delete and reorder, each one undo step.
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+// Dragging a row reorders it among its siblings: the canvas and the timeline read the same tree, so both
+// orders change in one undo step (TIME-01 AC1, ANIM-01 AC2, MVP_SCOPE §4 step 8).
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
-import { isLocked } from '../../../shared/commands';
+import { isLocked, moveLayerTo, parentOf } from '../../../shared/commands';
 import { walkLayers } from '../../../shared/evaluator';
 import { Icon, IconButton, type IconName } from '../../ui';
 import { useKeyLabel } from '../../shortcuts';
@@ -13,6 +15,9 @@ import {
   deleteSelection,
   duplicateSelection,
   groupSelection,
+  labelFor,
+  layerName,
+  refuseLocked,
   renameLayerTo,
   reorderSelection,
   setLockedFor,
@@ -48,6 +53,41 @@ function rowsOf(doc: ProjectDocument, collapsed: ReadonlySet<string>): Row[] {
   return rows;
 }
 
+/** A row's height in px (`h-30`); a drag moves one row per ROW_H. */
+const ROW_H = 30;
+/** Pointer travel before a press becomes a drag, so click and double-click still select and rename. */
+const DRAG_PX = 4;
+
+interface RowDrag {
+  id: string;
+  parentId: string | null;
+  y0: number;
+  from: number;
+  to: number;
+  started: boolean;
+}
+
+const siblingsOf = (doc: ProjectDocument, parentId: string | null): readonly string[] =>
+  parentId === null ? doc.order.visualRoot : (doc.entities.layers[parentId]?.children ?? []);
+
+/**
+ * Where a dragged layer lands among its siblings, `steps` rows from where it started. The rows shown may hide
+ * collapsed or filtered layers, so the row under the pointer is mapped to the sibling that holds it; a row
+ * outside the parent sends the layer to that end. Nothing goes in front of the camera (REQ-03 AC4).
+ */
+export function dropIndex(doc: ProjectDocument, shown: readonly string[], d: Pick<RowDrag, 'id' | 'parentId' | 'from'>, steps: number): number {
+  const list = siblingsOf(doc, d.parentId);
+  const floor = d.parentId === null && doc.entities.layers[list[0] ?? '']?.kind === 'camera' ? 1 : 0;
+  const clamp = (i: number) => Math.max(floor, Math.min(list.length - 1, i));
+  const i0 = shown.indexOf(d.id);
+  if (i0 < 0 || steps === 0) return d.from;
+  const target = shown[Math.max(0, Math.min(shown.length - 1, i0 + steps))]!;
+  let at: string | null = target;
+  while (at !== null && !list.includes(at)) at = parentOf(doc, at);
+  if (at === null) return clamp(steps < 0 ? floor : list.length - 1);
+  return clamp(list.indexOf(at));
+}
+
 export function LayersPanel({ doc }: { doc: ProjectDocument }) {
   const { keyLabel } = useKeyLabel();
   const selection = useEditorStore((s) => s.selection);
@@ -60,6 +100,8 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
   const [focusId, setFocusId] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const anchor = useRef<string | null>(null);
+  const drag = useRef<RowDrag | null>(null);
+  const [drop, setDrop] = useState<string | null>(null);
 
   const q = filter.trim().toLowerCase();
   const rows = rowsOf(doc, q ? new Set() : collapsed).filter((r) => !q || r.layer.name.toLowerCase().includes(q));
@@ -124,6 +166,39 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
     }
   };
 
+  const startDrag = (e: ReactPointerEvent<HTMLElement>, layer: Layer, parentId: string | null) => {
+    if (e.button !== 0 || layer.kind === 'camera' || renaming) return;
+    const from = siblingsOf(doc, parentId).indexOf(layer.id);
+    drag.current = { id: layer.id, parentId, y0: e.clientY, from, to: from, started: false };
+  };
+
+  const moveDrag = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    // The button was released outside the list before the drag started: forget the press.
+    if (e.buttons === 0) {
+      drag.current = null;
+      return;
+    }
+    const dy = e.clientY - d.y0;
+    if (!d.started) {
+      if (Math.abs(dy) < DRAG_PX) return;
+      d.started = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    d.to = dropIndex(doc, ids, d, Math.round(dy / ROW_H));
+    setDrop(d.to !== d.from ? (siblingsOf(doc, d.parentId)[d.to] ?? null) : null);
+  };
+
+  const endDrag = () => {
+    const d = drag.current;
+    drag.current = null;
+    setDrop(null);
+    if (!d?.started || d.to === d.from || refuseLocked(doc, [d.id])) return;
+    useProjectStore.getState().apply(labelFor('Reorder', doc, [d.id]), moveLayerTo(d.id, d.to));
+    useEditorStore.getState().announce(`Moved “${layerName(doc, d.id)}”`);
+  };
+
   const sel = selection.filter((id) => doc.entities.layers[id]);
   const hasSel = sel.length > 0;
   const nonCamera = sel.some((id) => doc.entities.layers[id]?.kind !== 'camera');
@@ -159,9 +234,12 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
         aria-multiselectable="true"
         className="min-h-0 flex-1 overflow-y-auto px-6 pb-8"
         onKeyDown={onKey}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
       >
         {rows.length === 0 ? <li className="px-8 py-12 text-label text-fg-3">{q ? 'No layers match.' : 'No layers yet. Add an image from Backgrounds or Objects.'}</li> : null}
-        {rows.map(({ layer, depth }) => {
+        {rows.map(({ layer, depth, parentId }) => {
           const selected = selection.includes(layer.id);
           const lockedHere = isLocked(doc, layer.id);
           const isCamera = layer.kind === 'camera';
@@ -176,11 +254,15 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
               tabIndex={layer.id === current ? 0 : -1}
               onClick={(e) => click(layer.id, e)}
               onDoubleClick={() => !isCamera && setRenaming(layer.id)}
+              onPointerDown={(e) => startDrag(e, layer, parentId)}
+              {...(drop === layer.id ? { 'data-drop': '' } : {})}
               className={cx(
                 'group flex h-30 cursor-default items-center gap-6 rounded-md border-l-2 pr-4 text-label outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 // DD-07: selection is shown by a bar as well as the tint.
                 selected ? 'border-accent bg-selected text-fg' : 'border-transparent text-fg-2 hover:bg-raised',
                 !layer.visible && 'opacity-60',
+                // The row the dragged layer will take, outlined as in the timeline's track drag.
+                drop === layer.id && 'outline outline-1 outline-accent',
               )}
               style={{ paddingLeft: 6 + depth * 14 }}
             >

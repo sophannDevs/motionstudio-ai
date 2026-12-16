@@ -9,7 +9,7 @@ The tools, versions and configuration of the MotionStudio AI development environ
 
 - **Tools are installed and verified.**
   - Claude Code 2.1.222, Node.js 24.22.1, Python 3.12.10, uv 0.11.15 and Git 2.53 are installed and were version-checked.
-  - The GitHub CLI (`gh`) is not installed.
+  - The GitHub CLI (`gh`) was not installed in Phase 4. Version 2.106.1 was installed on 2026-12-16 (§2, §8).
 - **No application dependencies are installed.** There is no `package.json`, no lockfile and no Python environment yet, by design: the app is not scaffolded.
 - **The Claude Code version is behind the documentation.** The documentation describes releases up to 2.1.345, while the installed version is 2.1.222. Every configuration feature used here was therefore **validated by running it on 2.1.222** (§4). Unknown configuration fields are ignored without an error, so reading the documentation alone is not enough.
 - **Project configuration is committed.** It lives in `CLAUDE.md`, `.claude/` and `.mcp.json`. Personal settings live in `.claude/settings.local.json`, which is not committed.
@@ -25,7 +25,7 @@ The tools, versions and configuration of the MotionStudio AI development environ
 | Python | 3.12.10 | `python --version` | Design checks; `tools/docs/check_docs.py`; future sidecars |
 | uv | 0.11.15 | `uv --version` | Candidate Python environment manager (not used yet) |
 | Git | 2.53.0.windows.2 | `git --version` | Version control |
-| GitHub CLI | not installed | `gh --version` failed | Not needed in this phase (MCP_CONFIGURATION §3.3) |
+| GitHub CLI | 2.106.1, installed 2026-12-16 (not installed in Phase 4) | `gh --version`; install date from the Windows uninstall registry; `winget list --id GitHub.cli` | Pull requests, CI checks and repository settings from the terminal, in place of a GitHub MCP server (MCP_CONFIGURATION §3.3). Signed in to the owner's GitHub account; the login is kept in the Windows credential store (AI_DEVELOPMENT_SECURITY §6) |
 | Shells | Windows PowerShell 5.1; Git Bash | Session environment | Both are available to Claude Code as tools |
 
 **Hardware.** The reference machine in the initialization report (R-06) has an RTX 4060 Laptop GPU with 8 GB of VRAM. This was not re-checked in Phase 4, and the AI experiments must confirm the target hardware (PROTOTYPE_ASSESSMENT §14, condition 6).
@@ -136,7 +136,11 @@ Sources were read on 2026-12-11. "Validated" means the feature was exercised on 
 
 - **Version lag:** Claude Code is 2.1.222, below several documented features (§3).
 - **Shell rules are guard rails, not a security boundary.** Command forms such as refspec deletion (`git push origin :branch`) cannot be written as a safe deny rule (AI_DEVELOPMENT_SECURITY §3.4).
-- **No `gh` CLI.** Pull requests are opened in the GitHub web interface.
+- **`gh` is signed in to the owner's account (since 2026-12-16).**
+  - Any process that runs as the owner can act on GitHub with that login, Claude Code included.
+  - The approval rules in CLAUDE.md still apply to pushes, pull requests and merges.
+  - No permission rule covers `gh` yet (AI_DEVELOPMENT_SECURITY §9, SEC-04).
+  - A shell started before the install does not find `gh` on its PATH. Restart the editor, or call it from its install folder under Program Files.
 - **`core.autocrlf=true`** is set system-wide by Git for Windows. The root `.gitattributes` now fixes line endings in the repository.
 - **Account-level setup** loads in this project too. What is blocked and why is in AI_DEVELOPMENT_SECURITY §5.
 
@@ -213,3 +217,4 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | 2026-12-15 | M8: §10, the `pnpm fixtures` command (DEV-002) |
 | 2026-12-16 | M9 (DEV-150): §10, the Windows installer and packaged smoke-test commands, and `allowBuilds` in `pnpm-workspace.yaml` |
 | 2026-12-16 | DEV-151: §10, the third-party notices command |
+| 2026-12-16 | §1, §2, §8: the GitHub CLI 2.106.1 (installed 2026-12-16, signed in to the owner's account); the Phase 4 "not installed" rows updated |

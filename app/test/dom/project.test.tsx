@@ -11,7 +11,7 @@ import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { NewProjectDialog } from '../../src/renderer/features/home/NewProjectDialog';
 import { RecentProjects } from '../../src/renderer/features/home/RecentProjects';
 import { LibraryScreen } from '../../src/renderer/features/library/LibraryScreen';
-import { NEW_PROJECT_DEFAULTS, appError, newProjectDocument, ok, type Asset, type MsApi, type OpenedProject, type RecentView } from '../../src/shared/schema';
+import { NEW_PROJECT_DEFAULTS, TIMEBASE, appError, serializeProject, newProjectDocument, ok, type Asset, type MsApi, type OpenedProject, type RecentView } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
 const NOW = '2026-12-12T10:00:00.000Z';
@@ -404,6 +404,36 @@ describe('Asset Library (DEV-070 subset)', () => {
     expect(t).toMatchObject({ title: 'Deleted “b.png”', timeout: 10_000, action: { label: 'Undo' } });
     act(() => t.action!.run());
     expect(useProjectStore.getState().doc?.entities.assets.b).toBeDefined();
+  });
+  it('a refused delete changes nothing; Undo of a delete restores the project exactly, and a clip’s own image counts as a use (ASSET-03 AC3, DEV-161)', () => {
+    const o = opened();
+    o.document.entities.assets.a = asset('a');
+    o.document.entities.assets.b = asset('b');
+    o.document.entities.assets.c = asset('c');
+    const layer = Object.values(o.document.entities.layers)[0]!;
+    o.document.entities.layers.img = { ...layer, id: 'img', kind: 'object', name: 'Background', assetId: 'a' };
+    o.document.order.visualRoot.push('img');
+    o.document.entities.clips.k1 = { id: 'k1', layerId: 'img', start: 0, duration: TIMEBASE, assetId: 'c' };
+    useProjectStore.getState().load(o);
+    // As written to project.json (keys sorted: a map's insertion order carries no meaning).
+    const docText = () => serializeProject(useProjectStore.getState().doc!);
+    const before = docText();
+    show();
+    // Used by a layer, and used only by a clip: both refused, and the document is untouched.
+    for (const [name, title] of [[/a\.png/, 'Background'], [/c\.png/, 'Background']] as const) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+      expect(toasts().at(-1)).toMatchObject({ title: 'This asset is in use', detail: `Remove it from ${title} first.` });
+      expect(docText()).toBe(before);
+    }
+    // Unused: deleted, then Undo gives back the same record and the same project, field for field.
+    const record = structuredClone(useProjectStore.getState().doc!.entities.assets.b);
+    fireEvent.click(screen.getByRole('button', { name: /b\.png/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(useProjectStore.getState().doc?.entities.assets.b).toBeUndefined();
+    act(() => toasts().at(-1)!.action!.run());
+    expect(useProjectStore.getState().doc?.entities.assets.b).toEqual(record);
+    expect(docText()).toBe(before);
   });
   it('marks missing files and offers Relink', async () => {
     const o = opened({ availability: { a: 'missing' } });

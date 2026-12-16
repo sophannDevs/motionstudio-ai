@@ -1,8 +1,9 @@
 // DEV-050: the request filter allows only the app's own schemes (and the dev server in development).
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { createRequestFilter, decideRequest } from '../../src/main/network';
+import { PRODUCTION_CSP } from '../../src/main/protocol';
 
 describe('decideRequest', () => {
   it.each(['app://motionstudio/index.html', 'ms-media://abcdefghijklmnop/asset/a1', 'data:image/png;base64,AA', 'blob:app://motionstudio/1', 'devtools://devtools/x'])(
@@ -67,5 +68,79 @@ describe('no network code in the app (MODEL-04 AC2)', () => {
     const calls = [...src.matchAll(/\bfetch\((`[^`]*`)\)/g)].map((m) => m[1]);
     expect(calls).toEqual(['`ms-media://${encodeURIComponent(session)}/asset/${encodeURIComponent(assetId)}`']);
     expect(src).not.toMatch(/autoUpdater|XMLHttpRequest|new WebSocket|net\./);
+  });
+});
+
+describe('fonts are bundled, and none is fetched from the network (SYS-06 AC1, DEV-161)', () => {
+  const app = join(__dirname, '..', '..');
+  const FAMILIES = { Inter: 'inter', 'Noto Sans Khmer': 'noto-sans-khmer', 'Noto Sans KR': 'noto-sans-kr' } as const;
+  /** The @fontsource stylesheets a renderer entry imports: package and weight file. */
+  const sheetsOf = (entry: string) => [...readFileSync(join(app, 'src', 'renderer', entry), 'utf8').matchAll(/^import '@fontsource\/([a-z-]+)\/([\w-]+\.css)';$/gm)].map((m) => ({ pkg: m[1]!, file: m[2]! }));
+  const remote = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i; // any scheme (http:, https:, data:…) or a protocol-relative URL
+
+  it('every family a text layer can use is imported from a bundled package, in the app and in the export window', () => {
+    for (const entry of ['main.tsx', 'exportWindow.ts']) {
+      const pkgs = new Set(sheetsOf(entry).map((s) => s.pkg));
+      expect([...pkgs].sort(), entry).toEqual(Object.values(FAMILIES).sort());
+    }
+  });
+
+  it('each imported stylesheet names only font files inside its package, and they exist', () => {
+    const sheets = [...sheetsOf('main.tsx'), ...sheetsOf('exportWindow.ts')];
+    expect(sheets.length).toBeGreaterThanOrEqual(Object.keys(FAMILIES).length);
+    let files = 0;
+    for (const { pkg, file } of sheets) {
+      const dir = join(app, 'node_modules', '@fontsource', pkg);
+      const css = readFileSync(join(dir, file), 'utf8');
+      const urls = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]!);
+      expect(urls.length, `${pkg}/${file}`).toBeGreaterThan(0);
+      for (const u of urls) {
+        expect(remote.test(u), `${pkg}/${file}: ${u}`).toBe(false);
+        expect(statSync(join(dir, u)).isFile(), `${pkg}/${file}: ${u}`).toBe(true);
+        files++;
+      }
+      expect(css).not.toMatch(/@import/);
+    }
+    expect(files).toBeGreaterThan(0);
+  });
+
+  it('the app’s own styles load no font or stylesheet from a URL', () => {
+    for (const f of [join(app, 'src', 'renderer', 'styles', 'index.css'), join(app, '..', 'design', 'assets', 'tokens', 'tokens.css')]) {
+      const css = readFileSync(f, 'utf8');
+      for (const m of css.matchAll(/@import\s+(?:url\()?\s*['"]([^'"]+)['"]/g)) expect(remote.test(m[1]!), `${f}: @import ${m[1]}`).toBe(false);
+      for (const m of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) expect(remote.test(m[1]!), `${f}: url(${m[1]})`).toBe(false);
+    }
+  });
+
+  it('the content security policy allows fonts from the app only, in production and in development', () => {
+    const fontSrc = (csp: string) => csp.split(';').map((d) => d.trim()).filter((d) => d.startsWith('font-src'));
+    expect(fontSrc(PRODUCTION_CSP)).toEqual(["font-src 'self'"]);
+    expect(PRODUCTION_CSP).toMatch(/default-src 'none'/);
+    // Development changes script, style and connect sources only (src/main/index.ts).
+    const main = readFileSync(join(app, 'src', 'main', 'index.ts'), 'utf8');
+    const dev = main.match(/const devCsp = PRODUCTION_CSP([\s\S]*?);\n/)![1]!;
+    expect(dev).not.toMatch(/font-src/);
+  });
+
+  // The built renderer, when there is one (electron-vite build): its stylesheets name only bundled font files.
+  const out = join(app, 'out', 'renderer');
+  it.skipIf(!existsSync(out))('the built renderer names only font files it ships', () => {
+    const all = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? all(join(dir, n)) : [join(dir, n)]));
+    const built = all(out);
+    const cssFiles = built.filter((f) => f.endsWith('.css'));
+    expect(cssFiles.length).toBeGreaterThan(0);
+    let fonts = 0;
+    for (const f of cssFiles) {
+      const css = readFileSync(f, 'utf8');
+      for (const m of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+        const u = m[1]!;
+        expect(remote.test(u), `${f}: ${u}`).toBe(false);
+        if (/\.woff2?$/.test(u)) {
+          expect(existsSync(join(dirname(f), u)), `${f}: ${u}`).toBe(true);
+          fonts++;
+        }
+      }
+    }
+    expect(fonts).toBeGreaterThan(0);
   });
 });

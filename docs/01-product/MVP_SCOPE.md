@@ -77,6 +77,8 @@ The requirement texts are not changed; this table records which criteria the MVP
 | REQ-05 | AC3 as written (the auto-rig example) | Auto-rig is Deferred; the criterion is reworded per RA-10 | CHAR-08 |
 | REQ-07 | AC4 (arm IK, line 181); sprite sheets and skeletal rigs in the character support line (line 173) | Owner decision 3 | CHAR-08 |
 | REQ-07 | AC1 on the minimum tier | The criterion names the recommended hardware; minimum-tier targets come from TE-03 (RA-12) | [PERFORMANCE.md](../06-quality/PERFORMANCE.md) |
+| REQ-07 | Motion-path display, in the keyframe model of the expected behaviour (line 172); FEATURES ANIM-03 and PRD FR-07 | Not built. ANIM-03 AC1 is read as the easing criterion it states (every easing type interpolates as specified), which the evaluator tests meet; owner, 2026-12-16 (DEV-161) | Not scheduled |
+| REQ-06 | AC4 (line 160) for an asset that is in use: "restores the asset and its uses exactly" (ASSET-03 AC3) | Deleting an asset that a layer, clip, audio clip or character uses is refused with a message, so no delete removes uses. ASSET-03 AC3 is read as met by that refusal and by Undo restoring an unused asset exactly; owner, 2026-12-16 (DEV-161) | Not scheduled |
 | REQ-08 | AC5 (paid-request confirmation); the cloud, Whisper, MediaPipe and image-generation parts of the expected behaviour | Cloud and those runtimes are Deferred | MODEL-05, SUB-04, CHAR-08, AI-04 |
 | REQ-09 | AC2 (cloning with consent) | Cloning is Deferred | VOICE-08 |
 | REQ-08 | The AI Director and structured-plan part of the expected behaviour (line 195) | Deferred (decision 7, TE-04 FAIL) | AI-01, AI-02 |
@@ -225,3 +227,4 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 | 2026-12-12 | Phase 8 review: §3 rows for REQ-08 and REQ-09 criteria outside the MVP after decisions 7 and 8; status line |
 | 2026-12-12 | Decision 9: the owner confirmed macOS is added, not swapped |
 | 2026-12-14 | PQ-08 answered by the owner (M8 plan) |
+| 2026-12-16 | §3: rows for the motion-path display (ANIM-03 AC1 reading) and for deleting an asset in use (ASSET-03 AC3 reading), both decided by the owner for DEV-161 |

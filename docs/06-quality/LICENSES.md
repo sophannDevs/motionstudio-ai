@@ -111,6 +111,39 @@ Nothing is declared commercially safe until the release legal review (§6). "Shi
 
 **Unresolved legal questions:** PQ-16 (FFmpeg build, H.264 and AAC patents), PQ-18 (Piper), VoxCPM2 terms and training data. They block release, not architecture.
 
+## 10. DEV-033 research (2026-12-16)
+
+A technical-researcher review for DEV-033, accessed 2026-12-16; the build findings are in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §7.1.
+- **It records what the sources say. It is not legal advice.**
+- The legal texts were read through a summarising tool, so read them in full before the legal review relies on them.
+- The rows above keep their original text.
+
+| ID | Finding | Source (accessed 2026-12-16) | Status |
+|---|---|---|---|
+| LIC-04 | **FFmpeg's legal page** has 18 checklist items and no date. Those that bind a shipped build: the exact source, the configure line and a diff, on the same server as the binary; a notice on the download page, in the About box and in the EULA; no reverse-engineering ban; no renaming or obfuscating the libraries; the same for each LGPL library compiled in. Three items name LGPL 2.1. The page never mentions version 3, or running `ffmpeg` as a separate program | https://ffmpeg.org/legal.html | VERIFIED |
+| LIC-04 | **BtbN's "lgpl" builds** are LGPL v3 and contain OpenH264, opencore-amr and gmp (TECH_STACK §7.1). A self-built build without those parts reports LGPL 2.1 or later | BtbN scripts; FFmpeg `configure` at n9.1 | VERIFIED |
+| LIC-04 | **What LGPL v3 §4 adds, as read:** the library's notice wherever the app shows copyright notices at run time; copies of the GPL and LGPL; and "Installation Information" where GPL v3 §6 requires it (defined there for "User Products") | https://www.gnu.org/licenses/lgpl-3.0.en.html · https://www.gnu.org/licenses/gpl-3.0.txt | VERIFIED (as read); how it applies to the app is for PQ-16 |
+| LIC-05 | **Via LA AVC/H.264** (page updated 2026-11-01): up to 100,000 units a year free, per affiliated group; then USD 0.20 a unit, and USD 0.10 above 5 million; annual cap USD 9.75 million. A unit is an encoder, a decoder or both | https://www.via-la.com/licensing-2/avc-h-264/ | VERIFIED (page); only the licence agreement is definitive |
+| LIC-05 | **Via LA AAC:** makers of end-user encoders and decoders need a licence. USD 0.98 down to USD 0.10 a unit. Initial fee USD 15,000, or USD 1,000 for small entities (15 or fewer employees and under USD 1 million revenue). No free tier is stated | https://www.via-la.com/licensing-2/aac/ | VERIFIED (page, undated) |
+| LIC-05 | **Microsoft's notice** licenses H.264 "for the personal and non-commercial use of a consumer". It does not say who holds the licence when a third-party app calls the Windows encoder. No Apple statement was read: the macOS licence PDF could not be read | https://www.microsoft.com/licensing/terms/product/Notices/OL | VERIFIED (notice); the app's position NOT VERIFIED |
+| LIC-05 | **OpenH264:** Cisco pays the fees only for its own binary, downloaded separately to the user's device. A product built from the source is not covered | https://www.openh264.org/BINARY_LICENSE.txt · https://www.openh264.org/faq.html | VERIFIED |
+| LIC-02 | **Electron 45** builds Chromium's FFmpeg with proprietary codecs. That library's licences are BSD-2-Clause, BSD-3-Clause, ISC, LGPL-2.1 and MIT. Electron's documentation says nothing on third-party notices | https://raw.githubusercontent.com/electron/electron/v45.0.0/build/args/all.gn · https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/refs/heads/master/README.chromium | VERIFIED; notices NOT VERIFIED |
+
+**Draft questions for the legal review (PQ-16).**
+1. Does starting `ffmpeg` as a separate program, with arguments and pipes, bring LGPL duties onto the app, or only onto us as distributors of FFmpeg?
+2. Is an LGPL 2.1-or-later build preferable to LGPL v3, given the app's own licence (LIC-01, PQ-03)?
+3. Under LGPL v3, is a desktop app a "User Product" that needs "Installation Information"?
+4. Does LGPL v3's patent language interact with any codec licence held by us, Microsoft or Apple?
+5. Is hosting the exact source ourselves enough, given that BtbN ships no source and deletes daily builds?
+6. How must the notices on the download page, in the About box and in the EULA be worded, for LGPL 2.1 and for v3?
+7. On macOS, does changing a library's install name count as renaming it under the checklist?
+8. Is the app an H.264 "unit" when it calls the operating system's encoder, and does the free tier apply? What do Microsoft's consumer notice and Apple's licence mean for a commercial app?
+9. Does shipping FFmpeg's `aac` encoder make the app an AAC encoder product? Would the operating system's AAC encoder change that?
+10. Is a build with OpenH264 compiled in, even unused, a problem?
+11. Do exported videos raise H.264 distribution fees for users?
+12. How should the notices for Electron's FFmpeg and our separate FFmpeg be arranged?
+13. Which MinGW-w64 runtime notices apply to a Windows self-build?
+
 ---
 
 ## Change history
@@ -122,3 +155,4 @@ Nothing is declared commercially safe until the release legal review (§6). "Shi
 | 2026-12-12 | §8 added in Phase 7, Stage I: licence verification from the Stage H review |
 | 2026-12-12 | Phase 8: §9 distribution status for the MVP |
 | 2026-12-15 | M8: §9, the fixture pack's status (DEV-002) |
+| 2026-12-16 | §10 added: DEV-033 research on FFmpeg licence obligations and codec patents, with draft questions for the legal review (PQ-16) |

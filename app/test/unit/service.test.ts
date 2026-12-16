@@ -278,9 +278,7 @@ describe('recent projects (PROJ-02)', () => {
     expect(s.undoDelete(keep!.recentId).ok).toBe(true);
     await s.scheduleDelete(gone!.recentId);
     // The 50 ms window, then a move in the background: wait for it rather than for a fixed time, which a busy
-    // full run outlasted (2026-12-15).
-    // The recent entry is removed just after the move, so both are awaited (a list taken between the two still
-    // shows the project: service.ts finishDelete, found 2026-12-15, reported to the owner).
+    // full run outlasted (2026-12-15). The recent entry is removed just after the move, so both are awaited.
     await vi.waitFor(
       async () => {
         expect(trashed).toEqual([join(projects, 'Gone.msproj')]);
@@ -289,6 +287,63 @@ describe('recent projects (PROJ-02)', () => {
       { timeout: 5000 },
     );
     expect(s.undoDelete(gone!.recentId).ok).toBe(false); // too late
+  });
+  it('a project stays hidden while it is moved to the trash, and cannot be opened, renamed or deleted again', async () => {
+    // The move is held open until the test releases it (a slow disk or a large folder).
+    let moves = 0;
+    let release!: () => void;
+    let begun!: () => void;
+    const moving = new Promise<void>((r) => (begun = r));
+    const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+    const s = makeService({
+      log,
+      trash: async (p) => {
+        moves++;
+        const held = new Promise<void>((r) => (release = r));
+        begun();
+        await held;
+        trashed.push(p);
+        await rm(p, { recursive: true, force: true });
+      },
+    });
+    await s.init();
+    const p = await created(s, 'Slow');
+    await s.close(W, p.projectId);
+    const [entry] = await s.listRecent();
+    await s.scheduleDelete(entry!.recentId);
+    await moving; // the Undo window is over and the move has begun
+    expect(await s.listRecent(), 'hidden during the move').toEqual([]);
+    expect((await s.openRecent(W, entry!.recentId)).ok).toBe(false);
+    expect((await s.rename(entry!.recentId, 'Other')).ok).toBe(false);
+    expect(s.undoDelete(entry!.recentId).ok, 'too late to undo').toBe(false);
+    expect((await s.scheduleDelete(entry!.recentId)).ok, 'already being deleted').toBe(true);
+    release();
+    await vi.waitFor(() => expect(log.info).toHaveBeenCalledWith('project', 'moved to the trash', { projectId: p.projectId }), { timeout: 5000 });
+    expect(trashed).toEqual([join(projects, 'Slow.msproj')]);
+    expect(await s.listRecent(), 'gone after the move').toEqual([]);
+    await new Promise((r) => setTimeout(r, 150)); // three Undo windows: a second delete would have started by now
+    expect(moves, 'one move only').toBe(1);
+  });
+  it('a project whose move to the trash fails shows again in the list', async () => {
+    let begun!: () => void;
+    const moving = new Promise<void>((r) => (begun = r));
+    const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+    const s = makeService({
+      log,
+      trash: async () => {
+        begun();
+        throw Object.assign(new Error('denied'), { code: 'EACCES' });
+      },
+    });
+    await s.init();
+    const p = await created(s, 'Stays');
+    await s.close(W, p.projectId);
+    const [entry] = await s.listRecent();
+    await s.scheduleDelete(entry!.recentId);
+    await moving;
+    await vi.waitFor(() => expect(log.warn).toHaveBeenCalledWith('project', 'move to the trash failed', expect.anything()), { timeout: 5000 });
+    expect((await s.listRecent()).map((r) => [r.name, r.status])).toEqual([['Stays', 'ok']]);
+    expect((await s.openRecent(W, entry!.recentId)).ok, 'it can be opened again').toBe(true);
   });
   it('opening a project in its delete window cancels the delete; rename waits too', async () => {
     const s = makeService({ deleteDelayMs: 80 });

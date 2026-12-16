@@ -110,7 +110,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
 | DEV-150 | Build MS-11: installers and updates (Windows and macOS) | MS-11 | SYS-11; PQ-05; DEC-032 | DEV-100, DEV-110, DEV-033, DEV-034 | ROADMAP §3 criteria hold; the full MVP_SCOPE §4 scenario passes on both tiers | M | Not started |
-| DEV-160 | MVP integration: the MVP_SCOPE §4 scenario (M8) | M8 | MVP_SCOPE §4; TIME-01, TIME-02, AUDIO-01, CHAR-03, CAM-02 | DEV-002, DEV-057, DEV-059, DEV-082 | The ten steps pass on each MVP platform available, with the documented fallbacks; values from TE-xx recorded | L | In progress (M8) |
+| DEV-160 | MVP integration: the MVP_SCOPE §4 scenario (M8) | M8 | MVP_SCOPE §4; TIME-01, TIME-02, AUDIO-01, CHAR-03, CAM-02 | DEV-002, DEV-057, DEV-059, DEV-082 | The ten steps pass on each MVP platform available, with the documented fallbacks; values from TE-xx recorded | L | Done (M8, closed by the owner 2026-12-16 without a recorded run; G4 waived, criteria unproven) |
 
 MS-12 (Could) and MS-13 (Deferred) get tasks only when the owner schedules them.
 
@@ -185,3 +185,4 @@ Tasks on a longest chain (26): DEV-001, DEV-003, DEV-004, DEV-013 to DEV-017, DE
 | 2026-12-15 | M8: DEV-057 (shortcut registry, palette and application menu) built, tested and reviewed; ready for approval |
 | 2026-12-15 | M8: DEV-057 approved by the owner, Done |
 | 2026-12-16 | M8: DEV-160 completes without a Windows run of the scenario (owner decision); the M8 report records Windows as not run |
+| 2026-12-16 | M8: DEV-160 closed by the owner without a recorded run of the scenario (G4 waived; no criterion status changes), Done |

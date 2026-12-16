@@ -1,13 +1,13 @@
 # M8 MVP integration report (Phase 9)
 
 - **Status:** DRAFT, for the owner's review · **Date:** 2026-12-16 · **Branch:** `feat/req-04-mvp-integration` (from `main` at `dfd8c92`)
-- **Not complete:** DEV-160 has no recorded run of the scenario test (§6, decision 1 in §12). Every scenario value in this report comes from text the macOS session wrote. None comes from a run's output.
+- **No recorded scenario run:** the owner closed DEV-160 without one on 2026-12-16, with gate G4 waived (§7). Every scenario value in this report comes from text the macOS session wrote, not from a run's output. No criterion status changes.
 - **Plans:**
   - [M8_PLAN.md](05-development/tasks/M8_PLAN.md), approved by the owner on 2026-12-14 ("approve as recommended");
   - [DEV-160.plan.md](05-development/tasks/DEV-160.plan.md), approved on 2026-12-15 (questions 1 to 5).
 - **Tasks:**
   - Done: [DEV-002](05-development/tasks/DEV-002.md) (fixture pack), [DEV-057](05-development/tasks/DEV-057.md) (shortcut registry, palette, menu), [DEV-059](05-development/tasks/DEV-059.md) (settings, M8 subset) and [DEV-082](05-development/tasks/DEV-082.md) (motion presets and text layers);
-  - In progress: [DEV-160](05-development/tasks/DEV-160.md) (the scenario).
+  - Done with a waiver: [DEV-160](05-development/tasks/DEV-160.md) (the scenario), closed by the owner without a recorded run.
 - **Decisions:**
   - DEC-046 and DEC-047 were added (PROPOSED), with notes on DEC-023 and DEC-044 ([DECISION_LOG.md](08-decisions/DECISION_LOG.md));
   - the design decisions DD-21 to DD-27 were added ([DESIGN_DECISIONS.md](../design/docs/DESIGN_DECISIONS.md)).
@@ -48,8 +48,8 @@ Criteria from FEATURES §8. The details and evidence are in each task record.
 | DEV-057 | REQ-04 AC3, AC4 | Met | Conflict with Replace and Cancel; no single-letter key fires in text fields or during IME composition |
 | DEV-057 | REQ-04 AC1, AC2, AC5 | PARTIAL, as planned | No Help to list the keys; no menu accelerators; local Alt+arrow keys ignore a rebinding (owner, 2026-12-15); workspaces are out of scope |
 | DEV-059 | SYS-05 AC1 | Met on Windows | Rebinding is written to `settings.json`, never to `project.json`, and survives a restart; Reset restores the default. AC2 (folders) is not in M8 |
-| DEV-160 | Steps 1 to 10 on each MVP platform available | Not complete | macOS: no recorded output. Windows: not run (owner, 2026-12-16) |
-| DEV-160 | TIME-01, TIME-02, AUDIO-01, CHAR-03 AC2, CAM-02 | Proposed only | §3; statuses change only with the owner's approval |
+| DEV-160 | Steps 1 to 10 on each MVP platform available | Not proven; G4 waived by the owner | macOS: no recorded output. Windows: not run (owner, 2026-12-16) |
+| DEV-160 | TIME-01, TIME-02, AUDIO-01, CHAR-03 AC2, CAM-02 | Proposed only; unchanged | §3; the owner closed DEV-160 with no criterion status changed |
 
 ## 3. The scenario, step by step
 
@@ -124,7 +124,7 @@ MVP_SCOPE §4 asks for these values without a pass mark. The test prints them to
 
 **macOS (Darwin), 2026-12-15,** as recorded by the session that worked there:
 - DEV-057's evidence records 41 unit and component files, 628 tests, and 14 desktop files, 76 tests passed, before the scenario was added.
-- **The scenario's macOS run left no output in the repository.** Its steps and values are described in the DEV-160 commit messages and the plan, which is not evidence of a run (decision 1 in §12).
+- **The scenario's macOS run left no output in the repository.** Its steps and values are described in the DEV-160 commit messages and the plan, which is not evidence of a run. The owner closed DEV-160 without one (§7).
 
 ## 7. Deviations and decisions during M8
 
@@ -145,7 +145,8 @@ Owner decisions, in order:
   - **DEV-160 plan:** steps 11 and 12 reduced; both characters built in the UI; no measurement hook; existing tests not edited.
 - **2026-12-16:**
   - the scenario is not run on Windows in M8. This is an exception to ROADMAP §6's "each MVP platform and tier available";
-  - **step 9 and steps 11 and 12:** the range 00:03:00 to 00:09:00, instead of an end at 00:12:00, and a 10 s export, instead of MVP_SCOPE's 15 s, are accepted. The scenario scene is 10 s long. MVP_SCOPE §4 is not edited ([DEV-160.md](05-development/tasks/DEV-160.md)).
+  - **step 9 and steps 11 and 12:** the range 00:03:00 to 00:09:00, instead of an end at 00:12:00, and a 10 s export, instead of MVP_SCOPE's 15 s, are accepted. The scenario scene is 10 s long. MVP_SCOPE §4 is not edited ([DEV-160.md](05-development/tasks/DEV-160.md));
+  - **DEV-160 is closed without a recorded run of the scenario,** and gate G4 is waived, not passed. No criterion status changes, and the scenario values stay NOT VERIFIED. The harness has no waiver status, so `evidence/DEV-160.json` records G4 as NOT_APPLICABLE with the waiver as its reason. This deviates from QUALITY_GATES §1.
 
 ## 8. Security controls
 
@@ -174,7 +175,7 @@ Each review is the named agent's interpretation and is recorded under G2 in the 
 The DEV-160 findings and what was done about them:
 - **TIME-01 AC1 was proposed as closed:** corrected to partial.
 - **The 3 s to 9 s range and the 10 s file were recorded nowhere:** the owner accepted both on 2026-12-16 (§7).
-- **No run is recorded:** for the owner, decision 1.
+- **No run is recorded:** the owner closed DEV-160 without one and waived G4 on 2026-12-16 (§7).
 
 The review's should-fix notes, all still open:
 - tolerances of 40 per colour channel in places;
@@ -205,22 +206,16 @@ The review's should-fix notes, all still open:
 
 ## 12. Owner decisions needed
 
-1. **A recorded scenario run.** DEV-160 cannot be completed with evidence without one.
-   - Recommended: run it once on the Mac and keep the output:
-     `pnpm exec vitest run --project e2e e2e/scenario.e2e.test.ts --silent=false > scenario-run.log 2>&1`, run from `app/`.
-     The values are the `[scenario]` lines, and the result is the summary at the end. The log then goes into DEV-160's evidence.
-   - Alternatives:
-     - allow one run on Windows for the record only, which reverses the 2026-12-16 decision;
-     - close DEV-160 without a recorded run, with no criterion status changed.
+1. **A recorded scenario run:** decided. The owner closed DEV-160 without one on 2026-12-16, with G4 waived. The run can still be recorded later from `app/`, with `pnpm exec vitest run --project e2e e2e/scenario.e2e.test.ts --silent=false > scenario-run.log 2>&1` on macOS.
 2. **TIME-01 AC1:** a drag in the Layers panel. Recommended: build it in a later milestone and keep TIME-01 AC1 partial. The alternative is to reword MVP_SCOPE step 8.
-3. **The proposed criteria statuses in §3,** after decision 1. FEATURES.md changes only with your approval.
+3. **The proposed criteria statuses in §3:** decided. None changes, because DEV-160 is closed without a recorded run.
 4. **Step 9's range and the 10 s file:** decided. The owner accepted 00:03:00 to 00:09:00 and a 10 s export on 2026-12-16.
 5. **Who reviews the Khmer** as a native reader (ANIM-05 AC2).
 6. **DEV-082's open questions:** the preset range reading; a fallback font list now or later (TR-24); design records F1, F2, F7, F8 and F9.
 7. **The Settings screen's differences from the design** (SCREEN_SPECIFICATIONS SCR-13, M8 note).
 8. **The recent-projects glitch in §10:** fix it now or in a later milestone.
 9. **`MOTIONSTUDIO_AI_MASTER_CONTEXT.md`:** decided. The owner had it removed on 2026-12-16, because it contained a local folder path and the repository is public. History is not rewritten, so it stays in the earlier commits (`fa7e12a`).
-10. **Approve M8** and its pull request to `main`, after decision 1.
+10. **Approve M8** and its pull request to `main`.
 
 ## 13. Next milestone
 
@@ -233,3 +228,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | 2026-12-16 | Created as a draft at the end of M8; DEV-160 awaits a recorded scenario run |
 | 2026-12-16 | §12 decision 9 settled: the master context file is removed (owner) |
 | 2026-12-16 | §12 decision 4 settled: the 3 s to 9 s range and the 10 s export are accepted (owner); §7 and §9 updated |
+| 2026-12-16 | §12 decisions 1 and 3 settled: DEV-160 is closed by the owner without a recorded run, with G4 waived and no criterion status changed; header, §2, §6, §7 and §9 updated |

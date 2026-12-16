@@ -1,0 +1,141 @@
+{
+  "task": "DEV-160",
+  "requirements": [
+    "REQ-02",
+    "REQ-04",
+    "REQ-10"
+  ],
+  "date": "2026-12-16",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "88bd72d",
+    "branch": "feat/req-04-mvp-integration",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 152 files, 1729 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 93 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm check (from app/), Windows 11, at 88bd72d",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors; import-rule: 150 files checked, 0 problems; Test Files 41 passed (41); Tests 623 passed | 5 skipped (628). The 5 skipped tests are the link and read-only-folder tests that skip on Windows"
+    },
+    {
+      "cmd": "pnpm build (from app/), Windows 11, at 88bd72d",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "vitest run --project e2e (every desktop test file except e2e/scenario.e2e.test.ts, window hidden), Windows 11, 2026-12-16, at 6eb77d8",
+      "exit_code": 0,
+      "summary": "Test Files 15 passed (15); Tests 80 passed (80); 192 s. Files: audio, characterStudio, characters, crash, design, editor, export, launch, menu, palette, projects, settings, support/pack, text, timeline. 6eb77d8 differs from the closing commit in the app only by the Windows skip in e2e/scenario.e2e.test.ts (8ec4665)"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/scenario.e2e.test.ts, Windows 11, 2026-12-16, at 8ec4665",
+      "exit_code": 0,
+      "summary": "Test Files 1 skipped (1); Tests 13 skipped (13): the test skips itself on Windows by the owner's decision of 2026-12-16. Not a pass"
+    },
+    {
+      "cmd": "tsc -p tsconfig.e2e.json (from app/), at 8ec4665",
+      "exit_code": 0,
+      "summary": "no errors"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        12
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "WAIVED BY THE OWNER, NOT PASSED (2026-12-16: 'close DEV-160 without a recorded' run; 'Complete with a waiver'). The harness has no waiver status, so NOT_APPLICABLE carries the waiver; this deviates from QUALITY_GATES 1. No acceptance criterion is proven by a recorded run: the macOS run of 2026-12-15 left no output in the repository (the test deletes its results file), and the scenario is not run on Windows (owner, 2026-12-16). The criteria statuses in DEV-160.plan.md stay proposals and no status in FEATURES.md changes. Related evidence, not a pass of the scenario: commands 10 and 11."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "qa-engineer agent, 2026-12-16",
+        "summary": "Interpretation, not observed evidence; a static read of app/e2e/scenario.e2e.test.ts and DEV-160.plan.md, nothing run. It agreed with the proposed statuses except three blocking findings, settled as follows: (1) TIME-01 AC1 was proposed as closed, but the test drags a timeline track (scenario.e2e.test.ts:765-772) and the Layers panel has no drag (LayersPanel.tsx:152-153); corrected to Partial in the plan (8ec4665). (2) Steps 9 and 12 use 00:03:00 to 00:09:00 and a 10 s file where MVP_SCOPE 4 says 00:12:00 and 15 s, recorded nowhere; accepted by the owner on 2026-12-16 (88bd72d). (3) No recorded run; waived by the owner on 2026-12-16 (G4). Should-fix notes, open: fixed waits, colour tolerances of 40, no per-test timeout while step 11 waits up to 180 s, the results file deleted after the run, weak checks for AUDIO-01 AC2 and CAM-02 AC2. Architecture: the scenario commits add test code only and no test-only hook in the app (plan question 3); the main session checked git diff --stat 58d8555..HEAD -- app/src (empty)."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

@@ -112,6 +112,16 @@
    - notes in DEPLOYMENT, TEST_PLAN and SECURITY §14;
    - an M9 report, INDEX, and the "Current stage" in CLAUDE.md.
 
+**Stage 1 status (2026-12-16).** The commits are on `chore/m9-release-readiness`.
+- **Steps 1 to 3:** done.
+- **Step 4, packaged smoke test:** the script is written (`app/scripts/smoke-packaged.mjs`). An earlier build passed 10 of 10 checks.
+  - **BLOCKED** for the current build, with the security-review fixes: the owner does not want the app window opened on the development PC (2026-12-16), so these steps wait until the owner names another Windows 11 machine or a virtual machine (M9_PLAN Needs approval 5).
+- **Step 5, install tests (TC-004): BLOCKED** for the same reason.
+- **Desktop tests** (`test:e2e`) after the stage-1 code change: **BLOCKED** on the development PC for the same reason.
+- **Allowed on the development PC:** building and packaging without starting the app (`build`, `package:win`), `check` and `test`.
+- **Step 6:** waits for Needs approval 2 (DEV-151).
+- **Step 7:** in progress. The M9 report, INDEX and CLAUDE.md wait for the end of stage 1.
+
 **Stage 2: after your decisions.** This approval does not cover it; it gets its own plan.
 - **DEV-033:** the LGPL FFmpeg in `resources/bin` for each platform, its encoders, and the legal review.
 - **Windows signing** (SR-51, PQ-05), applied after the fuses, to the installer and every bundled executable.
@@ -230,3 +240,4 @@ Nothing is installed until you approve. `pnpm install` in the new worktree only 
 | 2026-12-16 | Created (M9, task plan), outside the repository while another session uses the main checkout |
 | 2026-12-16 | Approved by the owner: option A, the stage-1 waivers and electron-builder; moved into the repository on `chore/m9-release-readiness` |
 | 2026-12-16 | Needs approval 5: note that tests opening the app window do not run on the development PC |
+| 2026-12-16 | Stage 1 status: steps 1 to 3 done; the smoke test of the current build, TC-004 and the desktop tests BLOCKED until another Windows machine or a virtual machine is named |

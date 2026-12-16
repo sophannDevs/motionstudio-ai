@@ -149,9 +149,11 @@ A technical-researcher review for DEV-033, accessed 2026-12-16; the build findin
 The first notices were generated for review from the M9 stage 1 Windows build (`main` at `c5e9624`). Where each §6 item stands: [DEV-151](../05-development/tasks/DEV-151.md).
 - **Generator:** `pnpm notices` (from `app/`) runs `app/scripts/third-party-notices.mjs`. It walks the production dependencies and writes the git-ignored `app/release/third-party-notices.txt` with each package's licence and notice files.
 - **Shipped packages** (TESTED):
-  - The generator finds 25 production packages, the same count as `pnpm licenses list --prod`.
-  - Two hold only type declarations and do not ship: `@types/earcut` and `@webgpu/types`.
-  - The 23 that ship: 17 MIT, 3 OFL-1.1 (the fonts, LIC-03), 2 ISC and 1 BSD-3-Clause. Every one has a licence file.
+  - The generator finds the 25 production packages (the same count as `pnpm licenses list --prod`).
+  - It also finds `tailwindcss` 4.3.5, a development dependency whose base CSS ships in the renderer with its licence banner.
+  - Two production packages hold only type declarations and do not ship: `@types/earcut` and `@webgpu/types`.
+  - The 24 that ship: 18 MIT, 3 OFL-1.1 (the fonts, LIC-03), 2 ISC and 1 BSD-3-Clause. Every one has a licence file.
+  - A bundled package without a licence banner is not found, so the review compares the notices with the built `out/` folder.
 - **LIC-02 names only direct packages.** The packages pixi.js brings in ship too, among them `earcut` (ISC) and `tiny-lru` (BSD-3-Clause, whose notice must come with a binary distribution). They are in the generated notices.
 - **Electron's notices** (TESTED, file listing; this answers part of the NV in LIC-02):
   - The build folder holds `LICENSE.electron.txt` and `LICENSES.chromium.html`, which has 503 entries, among them `ffmpeg`, `Node.js` and `OpenH264`.
@@ -171,3 +173,4 @@ The first notices were generated for review from the M9 stage 1 Windows build (`
 | 2026-12-15 | M8: §9, the fixture pack's status (DEV-002) |
 | 2026-12-16 | §10 added: DEV-033 research on FFmpeg licence obligations and codec patents, with draft questions for the legal review (PQ-16) |
 | 2026-12-16 | §11 added: release-checklist dry run (DEV-151), the first generated notices, the shipped package set and Electron's notice files |
+| 2026-12-16 | DEV-151 review: §11 counts updated (Tailwind CSS found in the built renderer) |

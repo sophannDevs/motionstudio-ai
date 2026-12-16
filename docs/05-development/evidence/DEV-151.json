@@ -1,0 +1,187 @@
+{
+  "task": "DEV-151",
+  "requirements": [
+    "SR-10",
+    "SR-38",
+    "SR-46",
+    "SR-48",
+    "SR-51",
+    "LIC-02",
+    "LIC-03",
+    "LIC-04",
+    "DEC-028",
+    "DEC-032"
+  ],
+  "date": "2026-12-16",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "410e37b",
+    "branch": "chore/dev-151-completion",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 0 files, 0 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 93 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "check_docs.py, run on a copy of the tracked and untracked (not ignored) files of this branch",
+      "exit_code": 0,
+      "summary": "check_docs: 155 files, 1761 relative links, 0 problems. Added by hand: check_docs.py skips every path containing .claude/worktrees, so the run above, inside the worktree, checked 0 files and is not evidence"
+    },
+    {
+      "cmd": "pnpm check (from app/), Windows 11, chore/dev-151-completion with the completion changes",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors; import-rule: 153 files checked, 0 problems; Test Files 42 passed (42); Tests 635 passed | 5 skipped (640)"
+    },
+    {
+      "cmd": "node --check scripts/third-party-notices.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "syntax ok"
+    },
+    {
+      "cmd": "pnpm notices (from app/), with the completion changes",
+      "exit_code": 0,
+      "summary": "26 packages, 24 shipped (18 MIT, 3 OFL-1.1, 2 ISC, 1 BSD-3-Clause), 2 type-only, bundled build-time: tailwindcss@4.3.5; none without a licence file"
+    },
+    {
+      "cmd": "pnpm package:win (from app/), at c5e9624",
+      "exit_code": 0,
+      "summary": "installer MotionStudio-AI-Setup-0.1.0-unsigned.exe 132,144,304 bytes; app.asar 19,567,060 bytes; no launch"
+    },
+    {
+      "cmd": "@electron/fuses read on release/win-unpacked (built at c5e9624)",
+      "exit_code": 0,
+      "summary": "RunAsNode Disabled; EnableCookieEncryption Enabled; EnableNodeOptionsEnvironmentVariable Disabled; EnableNodeCliInspectArguments Disabled; EnableEmbeddedAsarIntegrityValidation Enabled; OnlyLoadAppFromAsar Enabled; LoadBrowserProcessSpecificV8Snapshot Disabled; GrantFileProtocolExtraPrivileges Disabled"
+    },
+    {
+      "cmd": "@electron/asar list and extract-file out/main/index.js on the c5e9624 app.asar",
+      "exit_code": 0,
+      "summary": "1,335 entries (out, node_modules with zod only, package.json); outside Electron and node: built-ins the main bundle requires only zod; the startup guard is present"
+    },
+    {
+      "cmd": "pnpm licenses list --prod --json --offline (from app/), at 410e37b",
+      "exit_code": 0,
+      "summary": "25 packages"
+    },
+    {
+      "cmd": "pnpm audit --prod --json (from app/), at 410e37b",
+      "exit_code": 0,
+      "summary": "0 advisories in 25 production packages"
+    },
+    {
+      "cmd": "pnpm audit --json (from app/), at 410e37b",
+      "exit_code": 1,
+      "summary": "26 advisories (21 high, 5 moderate) in 449 development packages, all through electron-builder 26.18.0 (app-builder-lib, dmg-builder): tar 7.5.24 x22, minimatch 9.0.9/10.2.6 x2, glob 7.2.3, semver 7.7.4. Exit 1 because advisories exist; none is in a shipped package (SR-38)"
+    },
+    {
+      "cmd": "git tag -l, at 410e37b",
+      "exit_code": 0,
+      "summary": "design-v2-baseline"
+    },
+    {
+      "cmd": "grep -rniE <TECH_STACK section 12 exclusions and model-file extensions> src out package.json (from app/), at 410e37b",
+      "exit_code": 1,
+      "summary": "no match (grep exits 1 when nothing matches, which is the expected result for DEV-151 item L4)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "note": "The in-worktree check_docs run checked 0 files (the tool skips .claude/worktrees); the copy run is the documentation evidence"
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "node --check, a run of the generator, pnpm check",
+      "commands": [
+        9,
+        10,
+        11
+      ],
+      "note": "The task is a doc task, but it adds a build helper (app/scripts/third-party-notices.mjs) and a package.json script, so G3 was run rather than skipped (G2 review finding 2)"
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no behaviour to test in a doc task; acceptance is by review of the document"
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "review",
+      "review": {
+        "by": "system-architect (advisory agent), 2026-12-16",
+        "summary": "Interpretation, not observed evidence. Verdict PASS WITH NOTES: no PROPOSED decision or process is presented as accepted (RELEASE_PROCESS, DEC-028, DEC-029, DEC-032 stay PROPOSED); totals match the tables; nothing contradicts the architecture (resources/bin, no Python or models, DEC-028). 12 non-blocking findings, all addressed in the completion changes: evidence commands added; G3 run; Tailwind CSS added to the notices; CHANGELOG wording on untested behaviour; SECURITY section 14 item 6; R5/R6 double counting stated; L3 open question named; L4 PASS from a code search; linter gap recorded; link count corrected; extra status word and PROPOSED checklist stated; P3 citations corrected. The reviewer could not run commands."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

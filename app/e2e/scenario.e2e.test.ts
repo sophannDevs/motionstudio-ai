@@ -21,11 +21,15 @@ const FFMPEG = tools.ffmpeg;
 const FFPROBE = tools.ffprobe;
 const hasProbe = !!FFPROBE;
 if (!hasProbe) console.warn(`scenario e2e skipped: ffprobe was not found in ${DEV_TOOLS_WHERE}`);
+// Owner decision (2026-12-16, DEV-160 record): the scenario is not run on Windows in M8.
+const onWindows = process.platform === 'win32';
+if (onWindows) console.warn('scenario e2e skipped on Windows: the owner decided on 2026-12-16 not to run it there in M8 (DEV-160)');
+const runs = hasProbe && !onWindows;
 
 const pack = loadPack();
 const NAME = 'Kafka lesson';
 const root = tempDir('ms-e2e-scenario-');
-if (!hasProbe) removeDir(root); // the hooks below do not run when every test is skipped
+if (!runs) removeDir(root); // the hooks below do not run when every test is skipped
 const projectsDir = path.join(root, 'projects');
 const projectDir = path.join(projectsDir, `${NAME}.msproj`);
 const userData = path.join(root, 'user-data');
@@ -216,7 +220,7 @@ async function start(env: Record<string, string> = {}) {
 }
 
 beforeAll(async () => {
-  if (!hasProbe) return;
+  if (!runs) return;
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(userData, { recursive: true });
   await start();
@@ -227,7 +231,7 @@ afterAll(async () => {
   removeDir(root);
 });
 
-describe.skipIf(!hasProbe)('the MVP scenario (MVP_SCOPE §4)', () => {
+describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
   it('step 1: creates a 1920×1080, 30 fps, 48 kHz project, saved, and lists it after a relaunch (PROJ-01 to PROJ-03)', async () => {
     const { page } = L!;
     await results.time('1', 'create project, wall clock', () => createProject(page, NAME));

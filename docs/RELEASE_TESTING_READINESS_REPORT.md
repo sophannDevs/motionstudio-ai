@@ -20,6 +20,16 @@ The Phase 10 readiness check (DEV-170): is Phase 9 ready for release testing? Wr
 
 **The classification does not change.** None of these touches the Must features, the scenario run or the desktop runs. DEV-151 itself rates acceptance FAIL (DEV-151.md:86).
 
+**Note (2026-12-16, after #21).** DEV-151 was completed after the note above was written.
+- **Status:** the owner approved it on 2026-12-16, so it is Done, not in progress (DEV-151.md:5, :15).
+- **Moved rows:** its review fixes moved the rows cited above. By row ID, they are now:
+  - S3, the dependency audit: DEV-151.md:116 (was :111);
+  - S6, the Electron version: DEV-151.md:119 (was :114);
+  - S2, the fuses: DEV-151.md:115 (was :110);
+  - R3, acceptance FAIL: DEV-151.md:91 (was :86).
+- **Notices:** the review also added Tailwind CSS to the generated notices, so 24 packages ship ([LICENSES.md](06-quality/LICENSES.md) §11).
+- **The classification still does not change.**
+
 ## 1. Result
 
 **NOT READY.** Critical implementation requirements are incomplete. As Prompt 10 §5 directs, the affected work returns to Phase 9 (§5).
@@ -523,3 +533,4 @@ Citation aliases:
 | 2026-12-16 | Approved by the owner ("approve DEV-170, commit and push the branch"); the decisions D1 to D9 stay open |
 | 2026-12-16 | Note after #18 (DEV-151): the statements it overtakes on SR-38, SR-10, the fuses, LIC-02 and DEV-151 are listed; the classification is unchanged |
 | 2026-12-16 | qa-engineer evidence review (PASS WITH FIXES) applied: ANIM-04 AC1–2 and ASSET-03 AC3 rated PARTIAL (Must totals recomputed: 12 features fully met, 8 strict); §5 lists every open criterion; SECURITY §14 item 1 PARTIAL; startup-guard wording, DEC-046 and DEC-047, pnpm note, readiness definition and citations corrected |
+| 2026-12-16 | Note after #21: DEV-151 is Done; the DEV-151 rows cited in the note after #18 moved, and their new lines are given by row ID |

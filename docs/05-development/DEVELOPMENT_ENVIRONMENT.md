@@ -179,7 +179,7 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 
 | Task | Command (from `app/`) | What it does |
 |---|---|---|
-| Install | `pnpm install` | Installs the pinned packages. `pnpm-workspace.yaml` allows the build scripts of `electron` (downloads the Electron 45.7.0 binary) and `esbuild` |
+| Install | `pnpm install` | Installs the pinned packages. `pnpm-workspace.yaml` allows the build scripts of `electron` (downloads the Electron 45.7.0 binary) and `esbuild`, and denies `electron-winstaller`'s (`allowBuilds`, since M9: pnpm 11 removed the earlier `onlyBuiltDependencies` key, so pnpm 12 skipped Electron's download in a fresh install) |
 | Start (development) | `pnpm dev` | electron-vite starts the Vite server on a loopback port and launches Electron with hot reload. Logs go to the app data folder, in `logs/main.log` |
 | Type check | `pnpm typecheck` | Four checks: `src/shared` with no host globals, then main and preload, renderer, and e2e |
 | Import rules | `pnpm lint:imports` | `scripts/check-imports.mjs`: the ARCHITECTURE §15 dependency rules |
@@ -188,10 +188,12 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | Production build | `pnpm build` | Writes `out/main`, `out/preload` and `out/renderer` |
 | Desktop tests | `pnpm build && pnpm test:e2e` | Playwright launches the built app from `app/` in a throwaway user-data folder. Screenshots go to `test-results/screens/` |
 | Fixture pack | `pnpm fixtures` | Rewrites `e2e/fixtures/pack/` from `scripts/make-fixture-pack.mjs` (DEV-002). Run it after changing the script and commit both; `test/unit/fixturePack.test.ts` fails while they differ |
+| Windows installer | `pnpm package:win` | Builds, then packages with electron-builder (`electron-builder.yml`, DEC-028) into `release/` (git-ignored): `win-unpacked/` and an unsigned NSIS installer for internal alpha builds (DEV-150). The first run downloads electron-builder's build tools ([DEPENDENCIES.md](DEPENDENCIES.md) §4). macOS cannot be packaged on Windows |
+| Packaged smoke test | `node scripts/smoke-packaged.mjs --out <folder>` | Windows only, after `pnpm package:win`. Starts `release/win-unpacked` from outside, because Playwright cannot drive a build whose inspect fuse is off, and checks the fuses, the refused debugging switches (also on a copy renamed to `electron.exe`), the packed requires, single instance and the start log (SECURITY.md §14). Writes `smoke-results.json` and a screenshot of the app's window. It opens the app window several times, so it does not run on the development PC |
 
 - Vite prints a warning about loading `vitest.config.mts` as CommonJS; set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to hide it. The warning is cosmetic.
 - No linter or formatter yet (owner decision, M0 plan); `tsc` and the import-rule script are the static checks.
-- Packaging (electron-builder) is not set up.
+- Packaging: Windows only, unsigned, since M9 stage 1 (DEV-150). Signing, notarization and the macOS build are M9 stage 2.
 - **Development FFmpeg (DEC-044).** Audio import, MP4 export and some desktop tests need `ffmpeg` and `ffprobe`. A development build looks only in fixed folders, never in PATH:
   - macOS: `/opt/homebrew/bin` or `/usr/local/bin`;
   - Windows: `app/vendor/ffmpeg/bin`. Copy `ffmpeg.exe` and `ffprobe.exe` there; git ignores the folder.
@@ -208,3 +210,4 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | 2026-12-12 | M0 (Phase 9): §10 added with the app's real commands |
 | 2026-12-14 | M8: §10, where development builds look for FFmpeg (DEC-044 note) |
 | 2026-12-15 | M8: §10, the `pnpm fixtures` command (DEV-002) |
+| 2026-12-16 | M9 (DEV-150): §10, the Windows installer and packaged smoke-test commands, and `allowBuilds` in `pnpm-workspace.yaml` |

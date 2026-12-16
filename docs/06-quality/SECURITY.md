@@ -270,6 +270,24 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 7. **Application menu:** the release build offers no Reload or developer-tools menu item or shortcut (DEC-047 item 8). Built and tested for structure (2026-12-15); the keystroke check on a packaged build, on each platform, is still to run.
 8. **Remote debugging:** a packaged build ignores or refuses `--remote-debugging-port`. NOT VERIFIED that `devTools: false` covers it (DEV-057 security review, F4; Q-05).
 
+**Note (2026-12-16, M9 stage 1, DEV-150).** Where the items stand on the first unsigned Windows package (`pnpm package:win`, [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §14). A security review of the stage-1 change found nothing blocking; its statuses are used below.
+- **Item 1:** PARTIAL. The packaged build starts in production mode with no error in its log, but the SR-01 to SR-08 check has not run as a release-build check.
+- **Item 2:** PASS for the unsigned build (TESTED). electron-builder's `electronFuses` option sets the values in the table, and `@electron/fuses read` reads them back from the built executable. `nodeCliInspect` is off in the packaged build, so the end-to-end tests run against the unpackaged build (Q-01). Read the fuses again after signing.
+- **Items 3 and 5:** not run.
+- **Item 4:** blocked on PQ-05. SR-51 covers the uninstaller as well.
+- **Item 6:** not checked in stage 1.
+- **Item 7:** not run on a packaged build.
+- **Item 8:** TESTED, and Q-05 is answered. An earlier package answered on `--remote-debugging-port`, so `devTools: false` does not cover it.
+  - **The fix:** a packaged build now refuses a list of switches at startup (`app/src/main/switches.ts` and `startupGuard.ts`, imported first). It removes the switches, writes one line to stderr and exits with code 1 before any window or service starts.
+  - **Result:** with that guard, the packaged smoke test found port 9333 closed and the app quit with exit code 1.
+  - **Changed after that run** (review findings):
+    - F1: a copy renamed to `electron.exe` is still treated as packaged, because the app is loaded from an `.asar`;
+    - F3: the guard runs first;
+    - F4: more switches are refused.
+  - **Written, not run:** the smoke checks for the `-` and `/` forms, port 0, `--remote-debugging-pipe` and the renamed copy. They have not run on the current build, because the owner does not want the app window opened on this PC. They need another machine.
+- **Elevation helper:** the installer no longer carries `elevate.exe` (`packElevateHelper: false`, review F2). Checked in the build output.
+- **SR-43 stays open.** No FFmpeg is bundled yet. When DEV-033 adds it to `resources\bin`, a per-user install leaves that folder writable by the user. The lookup checks only that the file exists and can run (`app/src/main/supervisor/tools.ts:24-44`); there is no hash check yet.
+
 ## 15. Open questions
 
 | ID | Question | Recommendation | Owner |
@@ -278,7 +296,7 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
 | Q-02 | Is any relaxation of the CSP acceptable (`'unsafe-inline'` styles, `blob:`)? | Only what TE-08 shows is needed, each with its reason | Owner |
 | Q-03 | Does the app need any Chromium permission at all (SR-07)? | None in the MVP, unless output-device selection needs one | Developer, in TE-08 |
 | Q-04 | SR-08 (the app's pages served from a custom app protocol) is a new architectural proposal; ARCHITECTURE and IPC_SPEC cover only `ms-media:` | Done in Stage J: logged as DEC-030 (PROPOSED) and added to ARCHITECTURE ARC-01. The owner approves DEC-030 | Owner |
-| Q-05 | Does a packaged build ignore `--remote-debugging-port`, or must the app refuse it at startup (or a fuse)? | Research it, then test on a packaged build; add the result to §14 item 8 | Developer |
+| Q-05 | Does a packaged build ignore `--remote-debugging-port`, or must the app refuse it at startup (or a fuse)? | Research it, then test on a packaged build; add the result to §14 item 8. **Answered (2026-12-16, DEV-150):** a packaged build answered on the port, so the app now refuses it at startup (§14 note) | Developer |
 
 ## 16. Sources
 
@@ -355,3 +373,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-15 | M8, DEV-059: §3 evidence note (security review after the build, F1 to F5 fixed, what stays open) |
 | 2026-12-15 | M8, DEV-057: §3 as-built note on the application menu and `devTools`; §14 item 7 status |
 | 2026-12-15 | M8, DEV-057 review: §3 as-built note (full screen, review result); §14 item 8 and Q-05 (remote debugging) |
+| 2026-12-16 | M9 stage 1, DEV-150: §14 note (item statuses on the unsigned Windows package, the startup switch guard, `elevate.exe` removed, SR-43 open); Q-05 answered |

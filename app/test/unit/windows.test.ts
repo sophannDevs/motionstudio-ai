@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const windows: { webContents: { id: number; mainFrame: object }; isDestroyed: () => boolean; on: () => void; once: () => void; loadURL: () => Promise<void> }[] = [];
 const created: { webPreferences?: Record<string, unknown> }[] = [];
-const appState = { isPackaged: false };
+// getAppPath: windows.ts asks whether the build is packaged through isPackagedBuild (DEV-150).
+const appState = { isPackaged: false, getAppPath: () => '/app' };
 vi.mock('electron', () => ({
   app: appState,
   BrowserWindow: class {

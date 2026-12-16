@@ -73,7 +73,7 @@ M0 built the app in `app/`, which met the "first screen build" trigger. The ques
 | The only way to reach a running app is `--cdp-endpoint` (Chrome DevTools Protocol attach) | VERIFIED | README |
 | Attaching to the app needs it started with Electron's `--remote-debugging-port`, which "enables remote debugging over HTTP on the specified port". CDP reaches renderer pages only, not the main process | NOT VERIFIED: inferred from Electron's switch documentation and third-party reports, not stated by an official source | Electron command-line switches |
 | The app's main process sets no remote-debugging switch | VERIFIED | `app/src/main/` (searched 2026-12-12) |
-| The e2e tests already launch the real app with the library's `_electron.launch`, which needs no debugging port. That API is experimental and supports Electron v32 and later | VERIFIED | `app/e2e/helpers.ts:21`; Playwright Electron API |
+| The e2e tests already launch the real app with the library's `_electron.launch`, which needs no debugging port. That API is experimental and supports Electron v32 and later | VERIFIED. **Corrected 2026-12-16:** the caller passes no port, but Playwright 1.66.0 passes `--inspect=0 --remote-debugging-port=0` itself (https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright-core/src/server/electron/electron.ts, accessed 2026-12-16; DEV-150 research). So it cannot drive a packaged build that refuses the switch or has the inspect fuse off | `app/e2e/helpers.ts:21`; Playwright Electron API |
 | The README says it "is not a security boundary". `--allowed-origins` allows every origin by default and is not a boundary either. File access is limited to the workspace roots by default | VERIFIED | README |
 | Licence: Apache-2.0, Microsoft | VERIFIED | repository LICENSE; npm `license` field |
 | Open issue #1899 reports clicks hanging when attached through `--cdp-endpoint` | NOT VERIFIED: the issue was not opened directly | issue #1899 |
@@ -183,3 +183,4 @@ The owner's account adds MCP servers and claude.ai connectors to every session, 
 |---|---|
 | 2026-12-11 | Created in Phase 4: Context7 configured and validated; five connectors deferred or rejected; account-level connectors blocked in this project |
 | 2026-12-12 | Playwright MCP re-evaluated for the Electron app (§3.2.1): stays DEFERRED; §1 revisit trigger updated; sources added to §7 |
+| 2026-12-16 | §3.2.1: corrected the claim that `_electron.launch` needs no debugging port (DEV-150 research) |

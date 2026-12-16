@@ -110,6 +110,40 @@ macOS on Apple silicon joined the MVP (DEC-032).
 - **Updates:** user-started checks as on Windows (§5).
 - **Not tested:** nothing was packaged in Phase 7.
 
+## 14. M9 stage 1: the first Windows package (2026-12-16)
+
+The owner approved M9 stage 1 ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md), DEV-150): an unsigned installer for internal alpha builds. The earlier sections stay as written; this section records what was built and what is now known.
+
+**Tested on Windows 11** (`pnpm package:win`, then `app/scripts/smoke-packaged.mjs`):
+- **§2 Packaging.** electron-builder 26.18.0 builds `MotionStudio-AI-Setup-0.1.0-unsigned.exe` from `app/electron-builder.yml`. The current build is 132,144,024 bytes (file size in the build folder).
+  - The archive holds only `out/`, `package.json` and `zod`, the one package the main process loads at run time: 19,566,642 bytes.
+  - `@electron/asar list` shows 1,335 entries, folders included: the `out` folder and 587 entries below it, the `node_modules` folder and 745 below it (all `zod`), and `package.json`.
+  - Outside Electron and Node's built-ins, the packed main and preload code require only `zod` 4.6.7, which is packed and has no dependencies (security review F5, checked in the archive).
+  - No executable is unpacked yet: FFmpeg arrives with DEV-033, and until then the packaged app reports that no H.264 encoder is available (DEC-044 item 2).
+- **Fuses** are applied by electron-builder before signing, and read back from the executable (SECURITY.md §14 item 2).
+- **§3 One instance:** a second launch quits and the first keeps running.
+- **Build-time downloads:** the first build downloads electron-builder's NSIS tools ([DEPENDENCIES.md](../05-development/DEPENDENCIES.md) §4).
+- **`elevate.exe`:** electron-builder adds it to `resources/` even with elevation turned off. `packElevateHelper: false` now leaves it out; the current build's `resources/` holds only `app.asar` (security review F2).
+- **Smoke test:** the last run, on a 132,193,298-byte build, passed 10 of 10 checks: production mode, no FFmpeg, no log errors, a screenshot of Home, one instance, remote debugging refused, `--inspect`, `ELECTRON_RUN_AS_NODE` and `NODE_OPTIONS` ignored, and a changed `app.asar` refused.
+  - **Changed since that run:** the security-review fixes (SECURITY.md §14 note), and new checks for the `-` and `/` switch forms, port 0, `--remote-debugging-pipe`, the packed requires and a copy renamed to `electron.exe`.
+  - **Not run on the current build:** the owner does not want the app window opened on the development PC, so the smoke test must run on another Windows 11 machine.
+
+**Configured, but not yet seen at install time.** TC-004 waits for the owner's choice of a clean Windows 11 environment.
+- **§3 Installation:** per-user, with no "all users" page (`app/packaging/installer.nsh`), no administrator rights, a folder choice, a Start-menu shortcut and no desktop shortcut.
+- **Default folder:** electron-builder's source puts a per-user install in the `UserProgramFiles` known folder, with `%LOCALAPPDATA%\Programs` as the fallback (VERIFIED in its source, DEV-150 research).
+- **§8 Uninstall** keeps app data: `deleteAppDataOnUninstall` defaults to false.
+  - electron-builder offers no checkbox to remove app data, so the §8 proposal of an unticked checkbox is not available.
+  - Its documentation says the option applies to one-click installers only, but its source applies it in any mode (CONFLICTING).
+
+**Verified from sources, not tested:** electron-builder refuses to build the macOS target on Windows, so the §13 DMG needs a Mac (DEV-150 research).
+
+**Still open:**
+- the smoke test of the current build, on a machine other than the development PC;
+- signing (§6, PQ-05);
+- the update channel (§5, PQ-04);
+- the install tests (§10);
+- the macOS build (§13).
+
 ---
 
 ## Change history
@@ -121,3 +155,5 @@ macOS on Apple silicon joined the MVP (DEC-032).
 | 2026-12-11 | Stage J: DEC-028 now exists in the decision log |
 | 2026-12-12 | Phase 8: §13 macOS packaging and signing |
 | 2026-12-12 | Phase 8 review: §1 platform line updated for macOS |
+| 2026-12-16 | M9 stage 1 (DEV-150): §14, the first Windows package and what it showed |
+| 2026-12-16 | M9 stage 1, security review: §14 updated (`elevate.exe` left out, packed requires checked, smoke test of the current build not run on the development PC) |

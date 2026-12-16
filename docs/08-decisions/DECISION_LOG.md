@@ -1144,6 +1144,17 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 
 **Phase 8 note (2026-12-12).** macOS joined the MVP (owner, 2026-12-12). electron-builder also produces the macOS app and DMG; signing and notarization are SR-48 and need an Apple developer account, which is the owner's decision. Nothing was packaged in Phase 7; see DEC-032.
 
+**Note (2026-12-16, M9 stage 1, DEV-150).** The owner approved electron-builder 26.18.0 with the M9 plan. The Windows packaging part of validation item 1 has run in part, on Windows 11 (TESTED):
+- `pnpm package:win` builds an unsigned NSIS installer from `app/electron-builder.yml`. The installer is configured as per-user, with a folder choice, no desktop shortcut, and app data kept on uninstall. None of this has been seen at install time yet.
+- The fuses of SECURITY.md §14 item 2 are applied by electron-builder's `electronFuses` option and read back from the built executable.
+- The packaged smoke test (`app/scripts/smoke-packaged.mjs`) passed 10 of 10 checks on an earlier build. The current build, with the security-review fixes, has not been smoke-tested: the owner does not want the app window opened on the development PC ([DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §14).
+- Executables are not unpacked yet, because no FFmpeg is bundled before DEV-033.
+- The archive is reduced to `out/` and `zod`: 19,566,642 bytes in the current build, against 195,230,926 with every production dependency. The installer is 132,144,024 bytes.
+- Installing, updating and uninstalling (TC-004) have not run.
+- electron-builder cannot build the macOS target on Windows (its source, DEV-150 research), so the DMG needs a Mac.
+
+The status stays PROPOSED.
+
 ---
 
 ## DEC-029 · LGPL FFmpeg build
@@ -1749,3 +1760,4 @@ The status stays PROPOSED.
 | 2026-12-15 | M8, DEV-057: built note on DEC-047 (item 8 researched and built, validation status, local Alt+arrow handlers); status unchanged |
 | 2026-12-15 | M8, DEV-057 review: second note on DEC-047 (Alt+arrow handlers stay local and are listed in Settings; review fixes); status unchanged |
 | 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |
+| 2026-12-16 | M9 stage 1, DEV-150: note on DEC-028 (unsigned Windows packaging run, fuses read back, smoke test); status unchanged |

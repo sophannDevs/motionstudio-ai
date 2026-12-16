@@ -6,6 +6,28 @@ A record of notable changes to the MotionStudio AI repository, grouped by phase.
 - **Source of truth:** the Git history (`git log --all`). Every entry here cites its commit, and the counts come from `git show --stat`.
 - **Related:** [DECISION_LOG.md](DECISION_LOG.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [INDEX.md](../INDEX.md)
 
+## Unreleased: 0.1.0 internal alpha (M9 stage 1)
+
+Draft release notes for the owner's review (DEV-151). The build is for the owner only (internal alpha, [RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md) §2). Nothing is tagged or published (PQ-06).
+
+- **Build:** `MotionStudio-AI-Setup-0.1.0-unsigned.exe` from `main` at `c5e9624` (`pnpm package:win`). Windows 11 x64, installed per user. It is unsigned, so Windows SmartScreen warns ([DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §6, §14).
+- **Features** (each milestone approved by the owner):
+  - projects and assets ([M1](../M1_PROJECTS_ASSETS_REPORT.md));
+  - the scene editor ([M2](../M2_SCENE_EDITOR_REPORT.md));
+  - the timeline and animation ([M3](../M3_TIMELINE_ANIMATION_REPORT.md));
+  - audio and export ([M4](../M4_AUDIO_EXPORT_REPORT.md));
+  - characters ([M6](../M6_CHARACTERS_REPORT.md));
+  - MVP integration: motion presets, text layers, settings and the application menu ([M8](../M8_MVP_INTEGRATION_REPORT.md)).
+- **Fix since M8:** a deleted project stays hidden while it moves to the trash (`695757c`).
+- **Security:** Electron fuses are set at package time. A packaged build refuses remote-debugging switches at startup ([SECURITY.md](../06-quality/SECURITY.md) §14 note).
+- **Known issues:**
+  - **No export from the installed app.** No FFmpeg is bundled until DEV-033, so the pre-export check reports that no H.264 encoder is available (DEC-044 item 2).
+  - **Platforms:** Windows only; the macOS build needs a Mac (DEV-034).
+  - **Unfinished scope:** some Must features are not built, and some criteria are partial ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md) conflict 1).
+  - **Untested install:** installing, updating and uninstalling have not been tested (TC-004).
+  - **Full list:** [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Where each release item stands: [DEV-151](../05-development/tasks/DEV-151.md).
+- **Migration notes:** none. This is the first build, and project files are `schemaVersion` 1.
+
 ## Unreleased: Phase 6, agent harness engineering
 
 Branch `chore/agent-harness`, created from `main` at `2b18413`. Not committed yet; the owner decides when.
@@ -96,3 +118,4 @@ Commit `41a3bfb` on `main`, tagged `design-v2-baseline`, 2026-12-11: 351 files, 
 | 2026-12-11 | Stage G added; commit IDs for Stages E and F |
 | 2026-12-11 | Stage H added; commit ID for Stage G |
 | 2026-12-11 | Stage J added; commit ID for Stage H |
+| 2026-12-16 | Draft entry for the 0.1.0 internal alpha (M9 stage 1, DEV-151); Phases 7 to 9 still have no entries |

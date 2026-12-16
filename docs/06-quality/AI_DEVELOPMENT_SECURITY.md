@@ -84,6 +84,8 @@ Read-only Git (`status`, `log`, `diff`, `show`, `ls-files`, `rev-parse`, `check-
 
 **Personal allow list (Phase 7, 2026-12-12, owner request).** The owner's git-ignored `.claude/settings.local.json` allows, with no prompt: the experiment workspace's own Vitest, Vite build and TypeScript checker run through `node node_modules/...`; read-only Git (`status`, `log`, `diff`, `check-ignore`, `branch --show-current`); `ffprobe`; and `npm view`. These run tools that are already installed and download nothing. The committed ask rules on `pnpm` and `npx` stay, so installs still prompt. The Electron download script was left off the list on purpose, because it fetches a runtime. The file is personal and not committed; this note records what it contains.
 
+**Personal allow list (M8, 2026-12-14, owner request).** The Phase 7 list above is no longer in the file. The personal file now allows only `git add` (Bash and PowerShell), which stages files and runs nothing else. The owner also asked for `pnpm` checks and `git commit` without a prompt. A personal allow rule cannot do that: ask rules are checked before allow rules, in every settings scope (https://code.claude.com/docs/en/permissions, accessed 2026-12-14). The committed ask rules on `pnpm` and `git commit` stay (`.claude/rules/ai-config.md`), so those commands still prompt. No committed rule changed.
+
 **Shell guard hook (Phase 6).** `scripts/harness/hooks/guard-bash.js` runs before Bash and PowerShell commands and exits 2 on force pushes, history rewriting, tag and branch deletion, `reset --hard`, `clean`, `rm` on the root or home directory, and shell writes into `design/prototype/`. It fails open on unreadable input so it cannot stop all shell use. It is a pattern check that can be evaded; the permission rules remain the main control. Live loading is not yet verified (KI-17).
 
 ### 3.4 Limits (stated plainly)
@@ -201,3 +203,4 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 | 2026-12-12 | Phase 6: allow rules for the harness scripts and tests; the shell guard hook described in §3.3 (DEC-031) |
 | 2026-12-12 | Phase 7: §3.3 records the owner-requested personal allow list for the experiment workspace; no committed rule changed |
 | 2026-12-13 | M2: §10 rule that agent skills shipped in packages are not installed |
+| 2026-12-14 | M8: §3.3 records the current personal allow list (`git add` only); no committed rule changed |

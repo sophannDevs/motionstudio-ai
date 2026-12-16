@@ -5,19 +5,20 @@
 // both must show that part's colour (H.264 is lossy, so "identical" is checked within a tolerance; M6 plan).
 // Needs the development FFmpeg (DEC-044); skipped without it.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
 import { PART_IMAGES, addCharacterLayer, cutoutCharacter, type PartImageName } from '../test/support/rig';
 import { apply, evaluate, invert, multiply, type DisplayItem } from '../src/shared/evaluator';
 import { TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
 
-const FFMPEG = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find((p) => existsSync(p));
-if (!FFMPEG) console.warn('characters e2e skipped: FFmpeg was not found in /opt/homebrew/bin or /usr/local/bin');
+const FFMPEG = (await devTools()).ffmpeg;
+if (!FFMPEG) console.warn(`characters e2e skipped: FFmpeg was not found in ${DEV_TOOLS_WHERE}`);
 
 const root = tempDir('ms-e2e-m6-');
+if (!FFMPEG) removeDir(root); // the hooks below do not run when every test is skipped
 const userData = path.join(root, 'user');
 const projectsDir = path.join(root, 'projects');
 const mediaDir = path.join(root, 'media');
@@ -96,8 +97,8 @@ beforeAll(async () => {
   await stubDialogs(L.app, { folder: projectsDir, files: Object.keys(PART_IMAGES).map((n) => path.join(mediaDir, `${n}.png`)) });
 });
 afterAll(async () => {
-  await L?.app.evaluate(({ app }) => app.exit(0)).catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  await L?.exit();
+  removeDir(root);
 });
 
 describe.skipIf(!FFMPEG)('cut-out part animation (DEV-032)', () => {

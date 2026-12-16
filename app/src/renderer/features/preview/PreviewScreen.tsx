@@ -3,7 +3,7 @@
 // (RA-07), safe areas and aspect guides, mute, and an aside with the Export check (EXPORT-05). Left out by
 // DD-18: review notes, the workflow bar, subtitles and speed. Playback is the editor's, so the place, the range
 // and the loop carry over between the two screens.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { evaluate, sceneStarts } from '../../../shared/evaluator';
 import { BUILTIN_PRESETS } from '../../../shared/export';
@@ -14,14 +14,17 @@ import type { EvalContext } from '../../../shared/evaluator';
 import type { DisplayList } from '../../../shared/evaluator';
 import type { Quality, StageRenderer } from '../../stage/StageRenderer';
 import { useProjectStore } from '../../state/projectStore';
+import { useKeyLabel, useShortcuts } from '../../shortcuts';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { TaskButton } from '../../shell/TaskPopover';
+import { SettingsButton } from '../../shell/SettingsButton';
 import { Button, EmptyState, Icon, IconButton } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useSize } from '../editor/CanvasView';
 import { currentScene } from '../editor/editorActions';
 import { useEditorStore } from '../editor/editorStore';
 import { editorContext, stageFactory } from '../editor/stageContext';
+import { useFontsVersion } from '../editor/useFontsVersion';
 import { seekTo, stepFrames, toggleLoop, togglePlay } from '../editor/timelineActions';
 import { useProjectPlayback } from '../editor/useProjectPlayback';
 import { ExportDialog } from '../export/ExportDialog';
@@ -43,8 +46,6 @@ type AspectId = (typeof ASPECTS)[number]['id'];
 /** Action-safe and title-safe frames, as in the editor. */
 const SAFE = [0.93, 0.9] as const;
 
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
-
 export function PreviewScreen() {
   const doc = useProjectStore((s) => s.doc);
   const session = useProjectStore((s) => s.session);
@@ -65,8 +66,26 @@ export function PreviewScreen() {
   // Mute belongs to Preview: the editor always plays the mix.
   useEffect(() => () => audioEngine.setMuted(false), []);
 
+  // Playback keys, through the registry so that Settings can rebind them (SYS-03). A focused button keeps Space.
+  const onButton = (e: { target: EventTarget | null }) => e.target instanceof HTMLElement && (e.target.tagName === 'BUTTON' || e.target.getAttribute('role') === 'button');
+  const fps = doc?.settings.fps ?? 30;
+  useShortcuts({
+    'playback.toggle': (e) => (onButton(e) ? false : togglePlay()),
+    'playback.start': () => seekTo(0),
+    'playback.end': () => (doc ? seekTo(lastFrameTick(doc)) : false),
+    'playback.previousFrame': () => stepFrames(-1),
+    'playback.nextFrame': () => stepFrames(1),
+    'playback.backSecond': () => stepFrames(-fps),
+    'playback.forwardSecond': () => stepFrames(fps),
+    'playback.loop': () => toggleLoop(),
+    'playback.mute': () => setMuted(!audioEngine.muted),
+    'project.export': () => (doc ? setExportOpen(true) : false),
+  });
+
   const missing = useMemo(() => new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k)), [availability]);
-  const ctx = useMemo(() => editorContext(missing), [missing]);
+  const fontsVersion = useFontsVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsVersion makes text be measured again once its faces load
+  const ctx = useMemo(() => editorContext(missing), [missing, fontsVersion]);
 
   if (!doc || !session)
     return (
@@ -80,29 +99,8 @@ export function PreviewScreen() {
       </div>
     );
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (isTyping(e.target) || e.defaultPrevented || e.nativeEvent.isComposing || e.altKey) return;
-    const k = e.key;
-    const mod = e.metaKey || e.ctrlKey;
-    const onButton = (e.target as HTMLElement).tagName === 'BUTTON' || (e.target as HTMLElement).getAttribute('role') === 'button';
-    const run = (fn: () => void) => {
-      e.preventDefault();
-      fn();
-    };
-    if (mod) {
-      if (!e.shiftKey && k.toLowerCase() === 'e') run(() => setExportOpen(true));
-      return;
-    }
-    if (k === ' ' && !onButton) return run(togglePlay);
-    if (k === 'Home') return run(() => seekTo(0));
-    if (k === 'End') return run(() => seekTo(lastFrameTick(doc)));
-    if (k === 'ArrowLeft' || k === 'ArrowRight') return run(() => stepFrames((k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? doc.settings.fps : 1)));
-    if (k.toLowerCase() === 'l' && !e.shiftKey) return run(toggleLoop);
-    if (k.toLowerCase() === 'm' && !e.shiftKey) return run(() => setMuted(!audioEngine.muted));
-  };
-
   return (
-    <div className="flex h-full flex-col bg-app" onKeyDown={onKeyDown}>
+    <div className="flex h-full flex-col bg-app">
       <PreviewHeader onExport={() => setExportOpen(true)} />
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 flex-col">
@@ -129,6 +127,7 @@ function PreviewHeader({ onExport }: { onExport?: () => void }) {
       <ProjectChip />
       <div className="flex-1" />
       <TaskButton />
+      <SettingsButton />
       <NavLink to="/editor" className="flex h-28 items-center gap-6 rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="chevronLeft" size={13} />
         Back to editor
@@ -283,6 +282,7 @@ function Controls(props: {
   muted: boolean;
   setMuted: (m: boolean) => void;
 }) {
+  const { keyLabel } = useKeyLabel();
   const { doc } = props;
   const tick = useEditorStore((s) => s.playhead);
   const playing = useEditorStore((s) => s.playing);
@@ -295,13 +295,13 @@ function Controls(props: {
   return (
     <div className="flex shrink-0 flex-col gap-8 bg-panel px-16 pb-10 pt-8" role="toolbar" aria-label="Playback">
       <div className="flex flex-wrap items-center gap-6">
-        <IconButton icon="toStart" label="Go to start (Home)" onClick={() => seekTo(0)} />
-        <IconButton icon="stepBack" label="Previous frame (←)" onClick={() => stepFrames(-1)} />
-        <button type="button" aria-label={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={togglePlay} className="flex h-36 w-36 items-center justify-center rounded-full bg-accent text-fg hover:opacity-90">
+        <IconButton icon="toStart" label={keyLabel('Go to start', 'playback.start')} onClick={() => seekTo(0)} />
+        <IconButton icon="stepBack" label={keyLabel('Previous frame', 'playback.previousFrame')} onClick={() => stepFrames(-1)} />
+        <button type="button" aria-label={keyLabel(playing ? 'Pause' : 'Play', 'playback.toggle')} onClick={togglePlay} className="flex h-36 w-36 items-center justify-center rounded-full bg-accent text-fg hover:opacity-90">
           <Icon name={playing ? 'pause' : 'play'} size={15} />
         </button>
-        <IconButton icon="stepForward" label="Next frame (→)" onClick={() => stepFrames(1)} />
-        <IconButton icon="toEnd" label="Go to end (End)" onClick={() => seekTo(lastFrameTick(doc))} />
+        <IconButton icon="stepForward" label={keyLabel('Next frame', 'playback.nextFrame')} onClick={() => stepFrames(1)} />
+        <IconButton icon="toEnd" label={keyLabel('Go to end', 'playback.end')} onClick={() => seekTo(lastFrameTick(doc))} />
         <span className="ml-8 text-body font-semibold tabular-nums text-fg" data-testid="preview-timecode">
           {timecode(tick, fps)}
         </span>
@@ -310,7 +310,7 @@ function Controls(props: {
           {scene ? ` · Scene ${sceneIndex + 1} · ${scene.title}` : ''}
         </span>
         <div className="flex-1" />
-        <button type="button" aria-pressed={loop} onClick={toggleLoop} className={toggle(loop)} title={doc.range ? 'Loop the in/out range (L)' : 'Loop the project (L)'}>
+        <button type="button" aria-pressed={loop} onClick={toggleLoop} className={toggle(loop)} title={keyLabel(doc.range ? 'Loop the in/out range' : 'Loop the project', 'playback.loop')}>
           <Icon name="loop" size={13} />
           Loop
         </button>
@@ -337,7 +337,7 @@ function Controls(props: {
             ))}
           </select>
         </label>
-        <IconButton icon={props.muted ? 'mute' : 'sfx'} label="Mute (M)" aria-pressed={props.muted} onClick={() => props.setMuted(!props.muted)} className={props.muted ? 'text-accent-text' : undefined} />
+        <IconButton icon={props.muted ? 'mute' : 'sfx'} label={keyLabel('Mute', 'playback.mute')} aria-pressed={props.muted} onClick={() => props.setMuted(!props.muted)} className={props.muted ? 'text-accent-text' : undefined} />
         <span className="text-label text-fg-3" data-testid="preview-range">
           {doc.range ? `Range ${timecode(doc.range.in, fps)} – ${timecode(doc.range.out, fps)}${loop ? ', looping' : ''}` : 'No in/out range: set one in the editor with I and O.'}
         </span>

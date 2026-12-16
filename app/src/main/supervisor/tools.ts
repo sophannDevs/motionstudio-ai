@@ -12,15 +12,22 @@ export type ToolProcess = ChildProcess;
 export type ToolTable = Partial<Record<ToolId, string>>;
 
 /**
- * Development builds look in Homebrew's folders only (DEC-044) [A]; a packaged build looks only in its own
- * unpacked `bin` folder, which stays empty until DEV-033 ships the LGPL build. Nothing comes from PATH, the
- * environment, a setting or a project.
+ * Development builds look in fixed folders only (DEC-044) [A]: Homebrew's on macOS, and on Windows the one
+ * folder `vendor/ffmpeg/bin` inside the app folder, which git ignores and the developer fills (DEC-044 note,
+ * 2026-12-14). A packaged build looks only in its own unpacked `bin` folder, which stays empty until DEV-033
+ * ships the LGPL build. Nothing comes from PATH, the environment, a setting or a project.
  */
 export const DEV_TOOL_DIRS = ['/opt/homebrew/bin', '/usr/local/bin'] as const;
+/** The Windows development folder, under the app folder (`app.getAppPath()` in a development build). */
+export const WIN_DEV_TOOL_DIR = ['vendor', 'ffmpeg', 'bin'] as const;
 
-export async function findTools(opts: { packaged: boolean; resourcesPath: string; platform: string }): Promise<ToolTable> {
+export async function findTools(opts: { packaged: boolean; resourcesPath: string; platform: string; appPath: string }): Promise<ToolTable> {
   const exe = (id: ToolId) => (opts.platform === 'win32' ? `${id}.exe` : id);
-  const dirs = opts.packaged ? [join(opts.resourcesPath, 'bin')] : opts.platform === 'win32' ? [] : [...DEV_TOOL_DIRS];
+  const dirs = opts.packaged
+    ? [join(opts.resourcesPath, 'bin')]
+    : opts.platform === 'win32'
+      ? [join(opts.appPath, ...WIN_DEV_TOOL_DIR)]
+      : [...DEV_TOOL_DIRS];
   const table: ToolTable = {};
   for (const id of ['ffmpeg', 'ffprobe'] as const) {
     for (const dir of dirs) {

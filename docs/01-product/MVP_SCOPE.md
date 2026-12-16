@@ -197,7 +197,8 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 
 **Status (2026-12-11):**
 - **Accepted by the owner as recommended:** PQ-07, PQ-10, PQ-11, PQ-12, PQ-13 and PQ-14.
-- **Still open:** PQ-08, PQ-09, PQ-15 and PQ-16.
+- **Answered 2026-12-14 (M8 plan):** PQ-08, the three presets that apply to all layers: Slide in, Fade out and Bounce (`design/docs/DESIGN_DECISIONS.md` DD-22).
+- **Still open:** PQ-09, PQ-15 and PQ-16.
 
 | ID | Question | Recommendation | Blocks |
 |---|---|---|---|
@@ -223,3 +224,4 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 | 2026-12-12 | Phase 8: owner decisions 7 to 10 (AI Director deferred, gate outcomes confirmed, macOS added, decisions stay PROPOSED); §2 recounted; §5.1 added |
 | 2026-12-12 | Phase 8 review: §3 rows for REQ-08 and REQ-09 criteria outside the MVP after decisions 7 and 8; status line |
 | 2026-12-12 | Decision 9: the owner confirmed macOS is added, not swapped |
+| 2026-12-14 | PQ-08 answered by the owner (M8 plan) |

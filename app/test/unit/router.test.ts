@@ -7,6 +7,7 @@ import { GrantStore } from '../../src/main/grants';
 import { ProjectService } from '../../src/main/project/service';
 import { createTaskService } from '../../src/main/tasks/service';
 import { createExportService } from '../../src/main/export/service';
+import { SettingsStore } from '../../src/main/storage/settings';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -42,6 +43,7 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     dialogs: { chooseFolder: async () => null, openImages: async () => [], saveVideo: async () => null },
     tasks: createTaskService({ newId: () => 'task1' }),
     exports: createExportService({ tasks: createTaskService({ newId: () => 'task2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
+    settings: new SettingsStore({ appDataDir: join(tmpdir(), 'ms-router-test-unused'), appVersion: '0.1.0', log }),
     quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);

@@ -1,0 +1,220 @@
+{
+  "task": "DEV-057",
+  "requirements": [
+    "REQ-04"
+  ],
+  "date": "2026-12-15",
+  "environment": {
+    "os": "macOS (Darwin)",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py",
+    "node": "24.13.1",
+    "electron": "45.7.0"
+  },
+  "git": {
+    "commit": "c34f3a1",
+    "branch": "feat/req-04-mvp-integration",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 150 files, 1699 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 92 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "tsc -p tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json, tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 150 files checked, 0 problems"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 41 passed (41); Tests 619 passed (619). Added by this task: palette 11, editor keys 7 (Export dialog, tooltips, REQ-04 AC2 snapping rebinding, gear, typing), dispatcher Khmer and Korean layouts 2, menu 9, window DevTools 2"
+    },
+    {
+      "cmd": "electron-vite build (from app/), after pnpm install --frozen-lockfile added pixi.js on this Mac",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "vitest run --project e2e (all desktop tests), first run after the menu change",
+      "exit_code": 1,
+      "summary": "Tests 5 failed in editor.e2e and text.e2e. Run alone, both files passed (15 tests); the cause was not found"
+    },
+    {
+      "cmd": "vitest run --project e2e (all desktop tests), second and third runs",
+      "exit_code": 0,
+      "summary": "Test Files 14 passed (14); Tests 76 passed (76) both times. Added by this task: palette.e2e (Ctrl+K, run an action, Ctrl+, opens Settings) and menu.e2e (no View menu, no zoom or full-screen items, Reload and DevTools only under Develop). settings.e2e now opens Settings through the gear"
+    },
+    {
+      "cmd": "mutation check: dispatcher with the modal suspension switched off, then test/dom/editorKeys.test.tsx",
+      "exit_code": 1,
+      "summary": "the Export-dialog test failed as it should; the dispatcher was restored and the test passed"
+    },
+    {
+      "cmd": "mutation check: menu template with a View menu added, then test/unit/menu.test.ts",
+      "exit_code": 1,
+      "summary": "3 tests failed as they should; the template was restored and 9 passed"
+    },
+    {
+      "cmd": "probe of Menu.getApplicationMenu() in a launched development build (read-only script outside the repository)",
+      "exit_code": 0,
+      "summary": "the default menu has Reload CmdOrCtrl+R, Force Reload, Toggle Developer Tools Alt+Command+I, Actual Size, Zoom In, Zoom Out and Toggle Full Screen (Electron 45.7.0, macOS)"
+    },
+    {
+      "cmd": "tsc -p tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json, tsconfig.e2e.json --noEmit (from app/), after the review fixes",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/), after the review fixes",
+      "exit_code": 0,
+      "summary": "import-rule: 150 files checked, 0 problems"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), after the review fixes",
+      "exit_code": 0,
+      "summary": "Test Files 41 passed (41); Tests 628 passed (628). Review fixes added: palette 3 (scroll into view, only options in the listbox, activedescendant), dispatcher run() 4, Settings local keys 1, editor keys 1 (playback hints); the Export-dialog test now mounts the project shell with an undo and redo control"
+    },
+    {
+      "cmd": "electron-vite build (from app/), after the review fixes",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "vitest run --project e2e (all desktop tests), after the review fixes",
+      "exit_code": 0,
+      "summary": "Test Files 14 passed (14); Tests 76 passed (76)"
+    },
+    {
+      "cmd": "mutation check: dispatcher run() without its modal, dialog and focus checks, then test/dom/shortcuts.test.tsx",
+      "exit_code": 1,
+      "summary": "3 tests failed as they should; run() was restored and 27 passed"
+    },
+    {
+      "cmd": "verify_package.py --no-write, after DD-27 was added to design/docs/DESIGN_DECISIONS.md",
+      "exit_code": 0,
+      "summary": "13 checks pass; hands-on review in the Claude Design canvas, screen-reader testing and performance are not covered"
+    },
+    {
+      "cmd": "python3 tools/docs/check_docs.py, after the review notes",
+      "exit_code": 0,
+      "summary": "check_docs: 150 files, 1699 relative links, 0 problems"
+    },
+    {
+      "cmd": "python3 scripts/harness/check_ids.py, after the review notes",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "python3 scripts/harness/check_index.py, after the review notes",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 92 documents, all exist and none is unlisted"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        24,
+        25,
+        26
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        17,
+        18
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        19,
+        20,
+        21
+      ],
+      "note": "REQ-04 as the M8 plan expects: AC3 and AC4 met; AC1, AC2 and AC5 PARTIAL (no Help, no menu accelerator, no workspaces; the Alt+arrow handlers stay local by the owner's decision of 2026-12-15 and are listed in Settings). AC2 is shown at the screen with snapping and at the dispatcher with Split, not yet end to end with Split in the desktop app (DEV-160 step 8). NOT VERIFIED: native keystrokes on a packaged build, copy and paste without a menu, and --remote-debugging-port. Not run: Windows. The mutation checks (commands 12, 13 and 22) failed on purpose and G4 does not cite them."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer and ui-ux-reviewer agents, 2026-12-15",
+        "summary": "Interpretation, not observed evidence. Security: no blocking finding, risk LOW. Fixed: F1 run() skipped the modal, dialog-scope and focus checks of a key press; F2 the Export-dialog test did not cover the project shell's undo and redo (it now does, with a control); F5 the full-screen wording. Open: F3 the release menu is tested for structure only, not on a packaged build (SECURITY.md 14 item 7, manual run); F4 --remote-debugging-port, NOT VERIFIED (SECURITY.md 14 item 8, Q-05). UI/UX: two blocking differences, both fixed: B1 the highlighted palette row now scrolls into view; B2 the empty message left the listbox. Also fixed: aria-expanded follows the result count, aria-activedescendant never points at a missing row, a long label shows in full on hover, and the playback tooltips read the registry. Accepted by the owner as DD-27: no row or search icon, plainer hints, the selected colour, 32 px rows, the gear icon. The Alt+arrow handlers in the layer tree and timeline stay local by the owner's decision, listed in Settings; REQ-04 AC2 stays PARTIAL. Not verified by the reviewers: contrast, the selected colour, screen-reader output. The fixes were not reviewed again."
+      },
+      "commands": [
+        19,
+        20,
+        21
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

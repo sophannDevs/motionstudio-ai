@@ -1,18 +1,20 @@
 // Export rules and the FFmpeg arguments (EXPORT-01, EXPORT-03, EXPORT-05; DEC-044). The last test runs the
-// development FFmpeg on synthetic bottom-up RGBA frames and checks the MP4 with ffprobe: codecs, size, rate,
+// development FFmpeg, with the platform's H.264 encoder, on synthetic bottom-up RGBA frames and checks the MP4
+// with ffprobe: codecs, size, rate,
 // duration, and that the picture is the right way up with the right colours.
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ffmpegArgs, hasExportEncoders, type EncodeSpec } from '../../src/main/export/ffmpegArgs';
-import { runTool } from '../../src/main/supervisor/tools';
+import { ffmpegArgs, hasExportEncoders, videoEncoderFor, type EncodeSpec } from '../../src/main/export/ffmpegArgs';
+import { findTools, runTool } from '../../src/main/supervisor/tools';
 import { encodeWavFloat, wavBytes } from '../../src/shared/audio';
 import { BUILTIN_PRESETS, frameCount, outputName, preflight, presetFits, resolveRange, usedAssets } from '../../src/shared/export';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, type Asset, type ProjectDocument } from '../../src/shared/schema';
 
-const FFMPEG = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find((p) => existsSync(p));
-const FFPROBE = ['/opt/homebrew/bin/ffprobe', '/usr/local/bin/ffprobe'].find((p) => existsSync(p));
+// The development FFmpeg, found as the app finds it (DEC-044), and this platform's encoder.
+const { ffmpeg: FFMPEG, ffprobe: FFPROBE } = await findTools({ packaged: false, resourcesPath: '', platform: process.platform, appPath: join(__dirname, '../..') });
+const ENCODER = videoEncoderFor(process.platform);
 
 const doc = (): ProjectDocument => newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Demo', settings: NEW_PROJECT_DEFAULTS.settings, now: '2026-12-13T10:00:00.000Z', appVersion: '0.1.0' });
 
@@ -74,10 +76,29 @@ describe('export rules (EXPORT-03, EXPORT-05)', () => {
     const q = preflight(d, { range: { problem: 'The in/out range is empty.' }, fileName: '', missing: new Set(), encoder: true });
     expect(q.map((x) => x.code)).toEqual(['emptyRange', 'badName']);
   });
+
+  it('warns when a text layer in the range has letters its font does not include (DEV-082, SYS-06)', () => {
+    const d = doc();
+    const text = (id: string, value: string, fontFamily: 'Inter' | 'Noto Sans Khmer' | 'Noto Sans KR', start: number, visible = true) => {
+      d.entities.layers[id] = { id, name: id, kind: 'text', visible, locked: false, text: { value, fontFamily, fontSize: 40, color: '#FFFFFF', align: 'center' }, base: {}, anim: {}, blendMode: 'normal' };
+      d.entities.clips[`c${id}`] = { id: `c${id}`, layerId: id, start, duration: TIMEBASE };
+    };
+    text('khmerInInter', 'Hello សួស្តី', 'Inter', 0);
+    text('mixed', 'សួស្តី 안녕', 'Noto Sans Khmer', 0);
+    text('fine', 'សួស្តី', 'Noto Sans Khmer', 0);
+    text('hidden', '안녕', 'Inter', 0, false);
+    text('later', '안녕', 'Inter', 8 * TIMEBASE);
+    const p = preflight(d, { range: { start: 0, end: 5 * TIMEBASE }, fileName: 'film', missing: new Set(), encoder: true }).filter((x) => x.code === 'font');
+    expect(p.map((x) => [x.kind, x.message])).toEqual([
+      ['warning', '“khmerInInter” has Khmer letters in Inter, which does not include them. Choose Noto Sans Khmer in Properties to export them with the bundled font.'],
+      ['warning', '“mixed” has Korean letters in Noto Sans Khmer, which does not include them. Choose Noto Sans KR in Properties to export them with the bundled font.'],
+    ]);
+  });
 });
 
 describe('FFmpeg arguments (DEC-044)', () => {
   const spec: EncodeSpec = {
+    encoder: 'h264_videotoolbox',
     srcWidth: 64,
     srcHeight: 48,
     width: 65,
@@ -90,7 +111,7 @@ describe('FFmpeg arguments (DEC-044)', () => {
     audioPath: '/staging/mix.wav',
     outputPath: '/out/.film.mp4.partial',
   };
-  it('uses only VideoToolbox and AAC, the file and pipe protocols, even sizes, and file: paths', () => {
+  it('uses only the given H.264 encoder and AAC, the file and pipe protocols, even sizes, and file: paths', () => {
     const a = ffmpegArgs(spec);
     expect(a).not.toContain('libx264');
     expect(a[a.indexOf('-c:v') + 1]).toBe('h264_videotoolbox');
@@ -100,14 +121,27 @@ describe('FFmpeg arguments (DEC-044)', () => {
     expect(a).toContain('file:/staging/mix.wav');
     expect(a.at(-1)).toBe('file:/out/.film.mp4.partial');
     expect(() => ffmpegArgs({ ...spec, frames: 0 })).toThrow();
+    const mf = ffmpegArgs({ ...spec, encoder: 'h264_mf' });
+    expect(mf[mf.indexOf('-c:v') + 1]).toBe('h264_mf');
+    expect(mf).not.toContain('h264_videotoolbox');
+  });
+  it('picks VideoToolbox on macOS, Media Foundation on Windows, and nothing elsewhere', () => {
+    expect(videoEncoderFor('darwin')).toBe('h264_videotoolbox');
+    expect(videoEncoderFor('win32')).toBe('h264_mf');
+    expect(videoEncoderFor('linux')).toBeUndefined();
   });
   it('reads the encoder list', () => {
-    expect(hasExportEncoders(' V....D h264_videotoolbox    VideoToolbox H.264 Encoder\n A....D aac   AAC (Advanced Audio Coding)\n')).toBe(true);
-    expect(hasExportEncoders(' A....D aac   AAC\n')).toBe(false);
+    const mac = ' V....D h264_videotoolbox    VideoToolbox H.264 Encoder\n A....D aac   AAC (Advanced Audio Coding)\n';
+    // FFmpeg on Windows ends its lines with CRLF.
+    const win = ' V....D h264_mf              H264 via MediaFoundation (codec h264)\r\n A....D aac                  AAC (Advanced Audio Coding)\r\n';
+    expect(hasExportEncoders(mac, 'h264_videotoolbox')).toBe(true);
+    expect(hasExportEncoders(mac, 'h264_mf')).toBe(false);
+    expect(hasExportEncoders(win, 'h264_mf')).toBe(true);
+    expect(hasExportEncoders(' A....D aac   AAC\n', 'h264_videotoolbox')).toBe(false);
   });
 });
 
-describe.skipIf(!FFMPEG || !FFPROBE)('encoding with the development FFmpeg', () => {
+describe.skipIf(!FFMPEG || !FFPROBE || !ENCODER)(`encoding with the development FFmpeg (${ENCODER ?? 'no encoder'})`, () => {
   it('writes an H.264 and AAC MP4 of the right size, rate and length, the right way up', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ms-encode-'));
     try {
@@ -129,7 +163,7 @@ describe.skipIf(!FFMPEG || !FFPROBE)('encoding with the development FFmpeg', () 
           frame.set(red ? [220, 30, 30, 255] : [20, 20, 200, 255], (y * w + x) * 4);
         }
       const out = join(dir, 'out.mp4');
-      const args = ffmpegArgs({ srcWidth: w, srcHeight: h, width: w, height: h, fps: 30, frames, sampleRate: rate, videoKbps: 800, audioKbps: 128, audioPath: join(dir, 'mix.wav'), outputPath: out });
+      const args = ffmpegArgs({ encoder: ENCODER!, srcWidth: w, srcHeight: h, width: w, height: h, fps: 30, frames, sampleRate: rate, videoKbps: 800, audioKbps: 128, audioPath: join(dir, 'mix.wav'), outputPath: out });
       const r = await runTool(FFMPEG!, args, {
         cwd: dir,
         timeoutMs: 60_000,

@@ -1,0 +1,354 @@
+// Motion presets and text layers (DEV-082: ANIM-04 AC1 and AC2, ANIM-05, SYS-06 AC1). Every result must pass
+// the project rules; key times and values are hand-computed from the preset table (ANIMATION_ENGINE §8).
+import { describe, expect, it } from 'vitest';
+import { applyPatches, enablePatches, produce, produceWithPatches } from 'immer';
+import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, secondsToTicks, validateProject, type Asset, type ProjectDocument } from '../../src/shared/schema';
+import {
+  MOTION_PRESETS,
+  TEXT_DEFAULTS,
+  addImageLayer,
+  addKeys,
+  addTextLayer,
+  applyPreset,
+  fontForScript,
+  groupLayers,
+  normalizeSettings,
+  presetById,
+  presetProblem,
+  presetProps,
+  presetRange,
+  presetSize,
+  setLocked,
+  setProps,
+  setText,
+  textLayerName,
+  textProblem,
+  writeProps,
+  type MotionPreset,
+  type PresetSettings,
+} from '../../src/shared/commands';
+import { evaluate, layerFrames, propAt, type EvalContext } from '../../src/shared/evaluator';
+import { frameToTick } from '../../src/shared/time';
+
+const ctx: EvalContext = { purpose: 'editor', textMetrics: (t) => ({ width: t.value.length * 10, height: t.fontSize }), missing: new Set() };
+const S = (s: number) => secondsToTicks(s);
+const F = (frame: number) => frameToTick(frame, 30);
+
+function asset(id: string, w = 400, h = 200): Asset {
+  return {
+    id,
+    kind: 'image',
+    name: `${id}.png`,
+    storage: 'copied',
+    path: `assets/images/${id}.png`,
+    sizeBytes: 10,
+    sha256: 'a'.repeat(64),
+    mime: 'image/png',
+    image: { width: w, height: h, hasAlpha: true },
+    origin: { kind: 'import' },
+    importedAt: '2026-12-13T09:00:00.000Z',
+  };
+}
+
+/** A 1920 × 1080, 30 fps project with one 400 × 200 object `L` at the centre (960, 540), shown for 10 s. */
+function base(): ProjectDocument {
+  const d = newProjectDocument({ ids: { project: 'p', scene: 's1', camera: 'cam' }, name: 'T', settings: NEW_PROJECT_DEFAULTS.settings, now: '2026-12-13T09:00:00.000Z', appVersion: '0.1.0' });
+  d.entities.assets.ob = asset('ob');
+  return produce(d, addImageLayer({ id: 'L', clipId: 'C', kind: 'object', asset: d.entities.assets.ob!, span: { start: 0, duration: S(10) } }));
+}
+
+let n = 0;
+const ids = () => `k${++n}`;
+const valid = (d: ProjectDocument) => {
+  const r = validateProject(d);
+  expect(r.ok ? [] : r.problems).toEqual([]);
+};
+const P = (id: string): MotionPreset => presetById(id)!;
+const SIZE = { width: 400, height: 200 };
+const apply = (d: ProjectDocument, id: string, settings: Partial<PresetSettings>, start: number, layerId = 'L') =>
+  produce(d, applyPreset({ layerId, preset: P(id), settings, start, size: SIZE, newId: ids }));
+const keys = (d: ProjectDocument, prop: string, layerId = 'L') => (d.entities.layers[layerId]!.anim[prop]?.keys ?? []).map((k) => [k.t, k.value, k.ease]);
+
+describe('the preset list (PQ-08)', () => {
+  it('has the three all-layer presets of the design, with their lengths', () => {
+    expect(MOTION_PRESETS.map((p) => [p.name, p.seconds, p.loops])).toEqual([
+      ['Slide in', 0.6, false],
+      ['Fade out', 0.5, false],
+      ['Bounce', 1.4, true],
+    ]);
+  });
+  it('clamps settings: speed 0.25–2, loops 1–10 and only for looping presets, a known direction', () => {
+    expect(normalizeSettings(P('bounce'), { speed: 5, loops: 99, direction: 'down' })).toEqual({ speed: 2, loops: 10, direction: 'down' });
+    expect(normalizeSettings(P('bounce'), { speed: 0.1, loops: 0 })).toEqual({ speed: 0.25, loops: 1, direction: 'up' });
+    expect(normalizeSettings(P('slide-in'), { loops: 3, direction: 'sideways' as never })).toEqual({ speed: 1, loops: 1, direction: 'right' });
+    expect(normalizeSettings(P('fade-out'), { speed: Number.NaN })).toEqual({ speed: 1, loops: 1, direction: 'right' });
+    expect(normalizeSettings(P('bounce'), { loops: 2.6, speed: 1.3 })).toEqual({ speed: 1.3, loops: 3, direction: 'up' });
+    expect(normalizeSettings(P('bounce'), { loops: Number.NaN })).toEqual({ speed: 1, loops: 1, direction: 'up' });
+    expect(presetById('spin')).toBeUndefined();
+  });
+  it('keys position along the direction, and opacity when it fades', () => {
+    expect(presetProps(P('slide-in'), 'left')).toEqual(['x', 'opacity']);
+    expect(presetProps(P('fade-out'), 'up')).toEqual(['y', 'opacity']);
+    expect(presetProps(P('bounce'), 'up')).toEqual(['y']);
+  });
+});
+
+describe('applying a preset bakes editable keys (ANIM-04 AC1)', () => {
+  it('Slide in: from 40 % of the width behind, faded out, to where the layer is by 60 %', () => {
+    const d = apply(base(), 'slide-in', {}, S(1));
+    valid(d);
+    // 0.6 s from 1 s; the 60 % key is at 1.36 s = frame 40.8, snapped to 41.
+    expect(keys(d, 'x')).toEqual([
+      [S(1), 960 - 160, 'out'],
+      [F(41), 960, 'linear'],
+      [S(1.6), 960, 'linear'],
+    ]);
+    expect(keys(d, 'opacity')).toEqual([
+      [S(1), 0, 'out'],
+      [F(41), 1, 'linear'],
+      [S(1.6), 1, 'linear'],
+    ]);
+    // The keys are ordinary keys: they draw like hand-made ones, and the layer lands where it was.
+    const L = d.entities.layers.L!;
+    expect(propAt(L, 'x', S(1))).toBe(800);
+    expect(propAt(L, 'x', S(1.6))).toBe(960);
+    expect(propAt(L, 'opacity', S(1))).toBe(0);
+    expect(evaluate(d, S(2), ctx).items.find((i) => i.layerId === 'L')!.opacity).toBe(1);
+  });
+
+  it('Fade out: opacity to 0 while moving 40 % of the width', () => {
+    const d = apply(base(), 'fade-out', {}, S(2));
+    valid(d);
+    expect(keys(d, 'x')).toEqual([
+      [S(2), 960, 'in'],
+      [S(2.5), 1120, 'linear'],
+    ]);
+    expect(keys(d, 'opacity')).toEqual([
+      [S(2), 1, 'in'],
+      [S(2.5), 0, 'linear'],
+    ]);
+  });
+
+  it('Bounce: up 30 % of the height at 40 % of each 1.4 s cycle, and back', () => {
+    const d = apply(base(), 'bounce', { loops: 2 }, 0);
+    valid(d);
+    // 0.56 s = frame 16.8 → 17; 1.96 s = frame 58.8 → 59; 2.8 s = frame 84.
+    expect(keys(d, 'y')).toEqual([
+      [0, 540, 'inOut'],
+      [F(17), 480, 'inOut'],
+      [F(42), 540, 'inOut'],
+      [F(59), 480, 'inOut'],
+      [F(84), 540, 'linear'],
+    ]);
+    expect(d.entities.layers.L!.anim.x).toBeUndefined();
+    expect(d.entities.layers.L!.anim.opacity).toBeUndefined();
+  });
+
+  it('is one recipe, so one undo step: undoing it restores the document exactly', () => {
+    enablePatches();
+    const before = base();
+    const [after, , inverse] = produceWithPatches(before, applyPreset({ layerId: 'L', preset: P('bounce'), settings: { loops: 3 }, start: S(1), size: SIZE, newId: ids }));
+    expect(after).not.toEqual(before);
+    expect(applyPatches(after, inverse)).toEqual(before);
+    // Every key has its own ID (PROJECT_SCHEMA §9).
+    const all = Object.values(after.entities.layers.L!.anim).flatMap((t) => t.keys.map((k) => k.id));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('is relative to the layer at the playhead: keyed position and opacity are kept as the end values', () => {
+    let d = base();
+    d = produce(d, setProps({ L: { opacity: 0.5 } }));
+    d = produce(d, writeProps({ L: { x: 100 } }, 0, ids));
+    d = produce(d, addKeys('L', ['x'], 0, ids));
+    d = produce(d, writeProps({ L: { x: 500 } }, S(2), ids));
+    // Where the layer is comes from the keys the preset keeps: a key inside the range is replaced and not counted.
+    const xAt1 = propAt(d.entities.layers.L!, 'x', S(1));
+    expect(xAt1).toBe(300);
+    d = produce(d, writeProps({ L: { x: 9999 } }, S(1.2), ids)); // inside the range: replaced
+    d = apply(d, 'slide-in', {}, S(1));
+    valid(d);
+    expect(keys(d, 'x')).toEqual([
+      [0, 100, 'linear'],
+      [S(1), xAt1 - 160, 'out'],
+      [F(41), xAt1, 'linear'],
+      [S(1.6), xAt1, 'linear'],
+      [S(2), 500, 'linear'],
+    ]);
+    expect(keys(d, 'opacity').map((k) => k[1])).toEqual([0, 0.5, 0.5]);
+  });
+
+  it('applying it again at the same playhead gives the same keys, not a compounded motion', () => {
+    const once = apply(base(), 'slide-in', {}, S(1));
+    const twice = apply(once, 'slide-in', {}, S(1));
+    expect(keys(twice, 'x')).toEqual(keys(once, 'x'));
+    expect(keys(twice, 'opacity')).toEqual(keys(once, 'opacity'));
+    // A shorter run over the first one replaces only the keys in its own range (to 1.3 s) and starts from where the
+    // layer is without them; the first run's keys at frame 41 and 1.6 s stay.
+    const faster = apply(once, 'slide-in', { speed: 2 }, S(1));
+    expect(keys(faster, 'x')).toEqual([
+      [S(1), 800, 'out'],
+      [F(35), 960, 'linear'],
+      [S(1.3), 960, 'linear'],
+      [F(41), 960, 'linear'],
+      [S(1.6), 960, 'linear'],
+    ]);
+    expect(keys(faster, 'opacity').map((k) => k[1])).toEqual([0, 1, 1, 1, 1]);
+  });
+
+  it('replaces keys exactly at the first and last key times, and keeps keys just outside', () => {
+    let d = base();
+    for (const t of [S(1) - 1, S(1), S(1.6), S(1.6) + 1]) d = produce(d, (x) => void (x.entities.layers.L!.anim.x = { keys: [...(x.entities.layers.L!.anim.x?.keys ?? []), { id: `h${t}`, t, value: 960, ease: 'linear' }] }));
+    d = apply(d, 'slide-in', {}, S(1));
+    const ids = d.entities.layers.L!.anim.x!.keys.map((k) => k.id);
+    expect(ids).toContain(`h${S(1) - 1}`);
+    expect(ids).toContain(`h${S(1.6) + 1}`);
+    expect(ids).not.toContain(`h${S(1)}`);
+    expect(ids).not.toContain(`h${S(1.6)}`);
+    valid(d);
+  });
+
+  it('before its first key an entrance holds that key: the layer is hidden and offset until the playhead', () => {
+    const d = apply(base(), 'slide-in', {}, S(2));
+    expect(propAt(d.entities.layers.L!, 'opacity', 0)).toBe(0);
+    expect(propAt(d.entities.layers.L!, 'x', 0)).toBe(800);
+  });
+
+  it('snaps to the frame grid of the project (24 fps)', () => {
+    let d = base();
+    d = produce(d, (x) => void (x.settings.fps = 24));
+    d = apply(d, 'slide-in', {}, S(1));
+    // The end, 1.6 s, is frame 38.4 → 38; 60 % of the 14 frames from frame 24 is 8.4 → frame 32.
+    expect(keys(d, 'x').map((k) => k[0])).toEqual([S(1), frameToTick(32, 24), frameToTick(38, 24)]);
+    valid(d);
+  });
+
+  it('refuses the camera, locked layers and layers inside locked groups, and changes nothing', () => {
+    let d = base();
+    expect(presetProblem(d, null)).toBe('Select a layer to apply a preset to.');
+    expect(presetProblem(d, 'cam')).toBe('Presets do not apply to the camera.');
+    expect(apply(d, 'slide-in', {}, 0, 'cam')).toBe(d);
+    d = produce(d, groupLayers(['L'], 'G', 'Group'));
+    d = produce(d, setLocked(['G'], true));
+    expect(presetProblem(d, 'L')).toBe('“ob” is locked.');
+    expect(apply(d, 'slide-in', {}, 0)).toBe(d);
+  });
+});
+
+describe('settings change the keys as documented (ANIM-04 AC2)', () => {
+  it('speed divides the length: Slide in at 2× takes 0.3 s, at 0.5× 1.2 s', () => {
+    expect(presetRange(P('slide-in'), normalizeSettings(P('slide-in'), { speed: 2 }), S(1), 30)).toEqual({ start: S(1), end: S(1.3) });
+    expect(presetRange(P('slide-in'), normalizeSettings(P('slide-in'), { speed: 0.5 }), S(1), 30)).toEqual({ start: S(1), end: S(2.2) });
+    const d = apply(base(), 'slide-in', { speed: 2 }, S(1));
+    // 60 % of 0.3 s = 0.18 s = frame 35.4 → 35.
+    expect(keys(d, 'x').map((k) => k[0])).toEqual([S(1), F(35), S(1.3)]);
+  });
+
+  it('loops repeat the cycle end to end, up to 10', () => {
+    const d = apply(base(), 'bounce', { loops: 10 }, 0);
+    valid(d);
+    expect(keys(d, 'y')).toHaveLength(21);
+    expect(keys(d, 'y').at(-1)![0]).toBe(S(14));
+    expect(keys(d, 'y').filter((k) => k[1] === 480)).toHaveLength(10);
+  });
+
+  it('direction is the way the layer travels: left, right, up or down', () => {
+    expect(keys(apply(base(), 'slide-in', { direction: 'left' }, 0), 'x')[0]![1]).toBe(960 + 160);
+    expect(keys(apply(base(), 'slide-in', { direction: 'up' }, 0), 'y')[0]![1]).toBe(540 + 80);
+    expect(keys(apply(base(), 'slide-in', { direction: 'down' }, 0), 'y')[0]![1]).toBe(540 - 80);
+    expect(keys(apply(base(), 'fade-out', { direction: 'left' }, 0), 'x').at(-1)![1]).toBe(960 - 160);
+    expect(keys(apply(base(), 'bounce', { direction: 'down' }, 0), 'y')[1]![1]).toBe(540 + 60);
+    expect(keys(apply(base(), 'bounce', { direction: 'right' }, 0), 'x')[1]![1]).toBe(960 + 120);
+  });
+
+  it('starts on the frame grid and is deterministic', () => {
+    const a = apply(base(), 'fade-out', {}, S(1) + 7);
+    expect(keys(a, 'x')[0]![0]).toBe(S(1));
+    n = 0;
+    const b = JSON.stringify(apply(base(), 'bounce', { loops: 4, speed: 1.5 }, S(0.5)));
+    n = 0;
+    expect(JSON.stringify(apply(base(), 'bounce', { loops: 4, speed: 1.5 }, S(0.5)))).toBe(b);
+  });
+
+  it('offsets are fractions of the layer size as drawn; groups use a quarter of the canvas', () => {
+    expect(presetSize(400, 200, -0.5, 2, { width: 1920, height: 1080 })).toEqual({ width: 200, height: 400 });
+    expect(presetSize(0, 0, 1, 1, { width: 1920, height: 1080 })).toEqual({ width: 480, height: 270 });
+  });
+});
+
+describe('text layers (ANIM-05, SYS-06 AC1)', () => {
+  it('adds a text layer at the centre, in front, with one clip, that passes the project rules', () => {
+    const d = produce(base(), addTextLayer({ id: 'T', clipId: 'TC', span: { start: 0, duration: S(10) } }));
+    valid(d);
+    expect(d.entities.layers.T).toMatchObject({ kind: 'text', name: 'Text', text: TEXT_DEFAULTS, base: { x: 960, y: 540 } });
+    expect(d.order.visualRoot.slice(0, 3)).toEqual(['cam', 'T', 'L']);
+    expect(d.entities.clips.TC).toEqual({ id: 'TC', layerId: 'T', start: 0, duration: S(10) });
+    expect(layerFrames(d, 0, ctx).get('T')!.width).toBe(40);
+  });
+
+  it('goes directly in front of the selected layer, never in front of the camera', () => {
+    let d = produce(base(), groupLayers(['L'], 'G', 'Group'));
+    d = produce(d, addTextLayer({ id: 'T', clipId: 'TC', span: { start: 0, duration: S(1) }, above: 'L' }));
+    expect(d.entities.layers.G!.children).toEqual(['T', 'L']);
+    d = produce(d, addTextLayer({ id: 'U', clipId: 'UC', span: { start: 0, duration: S(1) }, above: 'cam' }));
+    expect(d.order.visualRoot[0]).toBe('cam');
+    expect(d.order.visualRoot[1]).toBe('U');
+    valid(d);
+  });
+
+  it('sets the text, font, size, colour and alignment, and refuses invalid values', () => {
+    let d = produce(base(), addTextLayer({ id: 'T', clipId: 'TC', span: { start: 0, duration: S(1) } }));
+    d = produce(d, setText('T', { value: 'សួស្តី\nline two', fontFamily: 'Noto Sans Khmer', fontSize: 56, color: '#FFAA00', align: 'left' }));
+    valid(d);
+    expect(d.entities.layers.T!.text).toEqual({ value: 'សួស្តី\nline two', fontFamily: 'Noto Sans Khmer', fontSize: 56, color: '#FFAA00', align: 'left' });
+    // The name followed the text while it was the text's.
+    expect(d.entities.layers.T!.name).toBe('សួស្តី');
+    for (const bad of [{ value: '  ' }, { value: 'x'.repeat(5001) }, { fontSize: 0 }, { fontSize: 1001 }, { color: 'red' }, { fontFamily: 'Arial' as never }, { align: 'justify' as never }]) {
+      expect(textProblem(bad)).not.toBeNull();
+      expect(produce(d, setText('T', bad))).toBe(d);
+    }
+    expect(textProblem({ fontSize: 1000, value: 'x'.repeat(5000) })).toBeNull();
+  });
+
+  it('ignores fields given as undefined, and renames a long text to 40 characters at a cluster boundary', () => {
+    let d = produce(base(), addTextLayer({ id: 'T', clipId: 'TC', span: { start: 0, duration: S(1) } }));
+    // A caller outside TypeScript's checks may pass undefined.
+    d = produce(d, setText('T', { value: undefined, fontSize: 40 } as unknown as { fontSize: number }));
+    expect(d.entities.layers.T!.text).toMatchObject({ value: 'Text', fontSize: 40 });
+    valid(d);
+    d = produce(d, setText('T', { value: 'A'.repeat(60) }));
+    expect(d.entities.layers.T!.name).toBe(`${'A'.repeat(39)}…`);
+    // 38 letters, then ក្ស (ka, coeng, sa): the name keeps the cluster whole or drops it, never ends on the coeng.
+    const value = `${'a'.repeat(38)}ក្ស${'b'.repeat(10)}`;
+    const name = textLayerName(value);
+    expect(name.endsWith('…')).toBe(true);
+    expect(value.startsWith(name.slice(0, -1))).toBe(true);
+    expect(name.slice(0, -1).endsWith('\u17D2')).toBe(false);
+  });
+
+  it('keeps a name the user gave', () => {
+    let d = produce(base(), addTextLayer({ id: 'T', clipId: 'TC', span: { start: 0, duration: S(1) } }));
+    d = produce(d, (x) => {
+      x.entities.layers.T!.name = 'Title';
+    });
+    d = produce(d, setText('T', { value: 'Hello' }));
+    expect(d.entities.layers.T!.name).toBe('Title');
+  });
+
+  it('suggests the bundled font for Khmer and Hangul (SYS-06 AC1)', () => {
+    expect(fontForScript('សួស្តី')).toBe('Noto Sans Khmer');
+    expect(fontForScript('안녕하세요')).toBe('Noto Sans KR');
+    expect(fontForScript('Hello')).toBeNull();
+    expect(textLayerName('\n  ' + 'a'.repeat(50))).toBe(`${'a'.repeat(39)}…`);
+  });
+
+  it('a text layer takes presets like any layer', () => {
+    let d = produce(base(), addTextLayer({ id: 'T', clipId: 'TC', span: { start: 0, duration: S(10) } }));
+    d = produce(d, applyPreset({ layerId: 'T', preset: P('slide-in'), settings: {}, start: 0, size: { width: 40, height: 72 }, newId: ids }));
+    valid(d);
+    expect(keys(d, 'x', 'T')[0]![1]).toBe(960 - 16);
+  });
+});
+
+it('one tick is 1/TIMEBASE s (sanity for the hand-computed frames)', () => {
+  expect(F(41)).toBe(Math.round((41 * TIMEBASE) / 30));
+});

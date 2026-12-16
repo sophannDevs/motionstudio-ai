@@ -13,6 +13,8 @@ import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActio
 import { addKeyAtPlayhead, removeKeyAtPlayhead, setEaseFor } from './timelineActions';
 import { AudioInspector } from './AudioInspector';
 import { CharacterInspector } from './CharacterInspector';
+import { TextInspector } from './TextInspector';
+import { PresetSection } from './PresetSection';
 
 interface FieldDef {
   prop: LayerProp;
@@ -173,6 +175,7 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
           {layer.locked ? 'Locked. Unlock it to edit.' : 'Locked by its group. Unlock the group to edit.'}
         </p>
       ) : null}
+      {layer.kind === 'text' && layer.text ? <TextInspector layer={layer} readOnly={locked} /> : null}
       {(camera ? CAMERA_FIELDS : FIELDS).map((group) => (
         <fieldset key={group.title} className="flex flex-col gap-6">
           <legend className="mb-6 text-[11px] font-semibold uppercase tracking-wide text-fg-3">{group.title}</legend>
@@ -184,6 +187,7 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
         </fieldset>
       ))}
       {layer.kind === 'character' ? <CharacterInspector doc={doc} layer={layer} tick={tick} readOnly={locked} /> : null}
+      {camera ? null : <PresetSection layer={layer} readOnly={locked} />}
       <AnimationSection doc={doc} layer={layer} tick={tick} readOnly={locked} />
     </div>
   );

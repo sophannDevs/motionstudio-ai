@@ -1,0 +1,1691 @@
+# MotionStudio AI — Phase 10: Testing, Quality Assurance, and Production Release
+
+## 1. Role
+
+Act as a senior QA architect, software test engineer, desktop application engineer, AI evaluation engineer, cybersecurity engineer, performance engineer, DevOps engineer, release manager, and product quality lead.
+
+Use the existing MotionStudio AI Development Agent Harness, specialized agents, approved skills, MCP connectors, engineering workflows, quality gates, and project documentation.
+
+Your responsibility is to verify, stabilize, optimize, package, and prepare MotionStudio AI for its first approved production release.
+
+Prioritize actual verification evidence, application reliability, user safety, and release quality.
+
+Do not introduce unrelated new features during this phase.
+
+## 2. Project context
+
+MotionStudio AI is a local-first, AI-powered desktop animation and video editing application.
+
+The following phases are expected to have been completed:
+
+- Phase 1: Initial UI/UX design.
+- Phase 2: UI/UX review and improvements.
+- Phase 3: Full prototype assessment.
+- Phase 4: AI development environment setup.
+- Phase 5: Complete project documentation.
+- Phase 6: Agent Harness Engineering.
+- Phase 7: Technical Research and Proof of Concept.
+- Phase 8: Architecture Finalization.
+- Phase 9: MVP Production Development.
+
+Phase 9 includes:
+
+- M0: Production Foundation.
+- M1: Project and Asset Management.
+- M2: Scene Editor.
+- M3: Timeline and Animation.
+- M4: Audio and Video Export.
+- M5: Local AI Infrastructure.
+- M6: Character and Voice Studio.
+- M7: AI Director.
+- M8: MVP Integration.
+- M9: Release Readiness.
+
+Verify actual completion status.
+
+Do not assume that a milestone is complete merely because its documentation exists.
+
+## 3. Primary objectives
+
+- Verify all approved MVP requirements.
+- Audit the actual production implementation.
+- Identify incomplete and simulated functionality.
+- Perform comprehensive functional testing.
+- Perform integration and regression testing.
+- Perform end-to-end testing.
+- Evaluate actual local AI models.
+- Verify multilingual capabilities.
+- Verify animation and rendering correctness.
+- Verify audio and video synchronization.
+- Perform security testing.
+- Perform performance testing.
+- Verify project recovery.
+- Resolve release-blocking defects.
+- Build and verify desktop installers.
+- Prepare user documentation.
+- Prepare alpha and beta testing.
+- Prepare the approved production release.
+- Establish post-release maintenance procedures.
+
+## 4. Load existing project context
+
+Inspect the actual repository and relevant authoritative documents.
+
+Read:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- docs/INDEX.md.
+- Approved product requirements.
+- Approved MVP scope.
+- Architecture readiness report.
+- Approved technology stack.
+- Architecture decision records.
+- Project schema.
+- Database schema.
+- IPC specifications.
+- Engine specifications.
+- AI Director Harness specification.
+- Development Agent Harness documentation.
+- Phase 7 experiment results.
+- Phase 9 milestone completion reports.
+- Test plan.
+- Acceptance criteria.
+- Traceability matrix.
+- Performance requirements.
+- Security documentation.
+- Licensing documentation.
+- Deployment documentation.
+- Release process.
+- Known issues.
+- Decision log.
+
+Adapt file paths to the actual repository.
+
+Do not recreate existing documentation unnecessarily.
+
+## 5. Verify Phase 9 readiness
+
+Inspect the production source code, application build, milestone reports, and actual test results.
+
+Verify:
+
+- All approved MVP milestones.
+- Required features.
+- Existing automated tests.
+- Known defects.
+- Unfinished functionality.
+- Architecture deviations.
+- Design deviations.
+- Security findings.
+- Performance limitations.
+- Licensing status.
+- Supported operating systems.
+- Git status.
+- Release dependencies.
+
+Classify readiness as:
+
+- READY FOR RELEASE TESTING.
+- READY WITH CONDITIONS.
+- NOT READY.
+
+If critical implementation requirements remain incomplete, report the blocker and return the affected work to Phase 9.
+
+Do not hide missing functionality by reducing acceptance criteria.
+
+## 6. Prepare the release testing plan
+
+Prepare an evidence-based release testing plan.
+
+For each test area, define:
+
+- Test objective.
+- Related requirement IDs.
+- Test cases.
+- Test environment.
+- Required fixtures.
+- Expected results.
+- Execution method.
+- Acceptance criteria.
+- Responsible agent.
+- Required evidence.
+- Dependencies.
+- Release-blocking conditions.
+
+Prioritize critical user workflows and high-risk functionality.
+
+Present the plan for approval before consequential changes.
+
+## 7. Full application audit
+
+Review the complete production implementation.
+
+Classify every approved feature as:
+
+- FULLY IMPLEMENTED.
+- PARTIALLY IMPLEMENTED.
+- NOT IMPLEMENTED.
+- SIMULATED.
+- IMPLEMENTED BUT NOT VERIFIED.
+- DEFERRED WITH APPROVAL.
+- BLOCKED.
+
+Inspect actual source code and runtime behavior.
+
+Identify:
+
+- Placeholder screens.
+- Fake data.
+- Hardcoded demo responses.
+- Mock AI providers.
+- Simulated progress indicators.
+- Fake export operations.
+- Unconnected buttons.
+- Incomplete error handling.
+- Missing validation.
+- Unsupported functionality presented as available.
+- Dead code.
+- Unused dependencies.
+- Missing tests.
+
+Distinguish intentional test fixtures from production functionality.
+
+Do not release simulated functionality as real functionality.
+
+## 8. Requirement traceability audit
+
+Verify the relationship between:
+
+Product requirement → Feature → User story → Screen → Architecture component → Implementation task → Production code → Test case → Acceptance criteria → Verification evidence.
+
+Identify:
+
+- Requirements without implementation.
+- Implementation without requirements.
+- Requirements without tests.
+- Tests without execution evidence.
+- Missing acceptance criteria.
+- Unapproved scope changes.
+
+Reuse existing requirement and task IDs.
+
+Do not classify a requirement as verified without supporting evidence.
+
+## 9. Desktop application testing
+
+Test the actual desktop application.
+
+Verify:
+
+- Application startup.
+- Application shutdown.
+- Window creation.
+- Window resizing.
+- Window controls.
+- Navigation.
+- Theme behavior.
+- Application settings.
+- Keyboard shortcuts.
+- Error dialogs.
+- Loading states.
+- Empty states.
+- Notifications.
+- Resource cleanup.
+- Unexpected termination.
+- Restart behavior.
+
+Verify that the application does not leave unnecessary background processes running.
+
+Do not treat browser-only testing as proof that the desktop application works.
+
+## 10. Project management testing
+
+Test:
+
+- Create project.
+- Open project.
+- Save project.
+- Save as.
+- Rename project.
+- Duplicate project.
+- Delete project.
+- Recent projects.
+- Project settings.
+- Project duration.
+- Canvas resolution.
+- Aspect ratio.
+- Frame rate.
+- Autosave.
+- Project recovery.
+- Project schema validation.
+- Project migration.
+- Missing assets.
+- Corrupted project files.
+- Invalid project references.
+
+Verify that saved projects remain editable after reopening.
+
+Test projects stored in paths containing spaces, Unicode characters, Khmer text, and Korean text.
+
+Use isolated test directories.
+
+Do not modify or delete real user projects.
+
+## 11. Asset management testing
+
+Test supported asset operations.
+
+Include:
+
+- Image importing.
+- Transparent PNG importing.
+- Background importing.
+- Character importing.
+- Audio importing.
+- Supported video importing.
+- Asset preview.
+- Asset renaming.
+- Asset replacement.
+- Asset deletion.
+- Duplicate assets.
+- Missing assets.
+- Invalid files.
+- Unsupported formats.
+- Large files.
+- Asset relocation.
+- Asset persistence.
+
+Verify that deleting or replacing an asset does not silently corrupt project references.
+
+Test background removal only when included in the approved MVP.
+
+## 12. Scene editor testing
+
+Verify:
+
+- Scene creation.
+- Scene duplication.
+- Scene deletion.
+- Layer creation.
+- Layer selection.
+- Layer ordering.
+- Layer visibility.
+- Layer locking.
+- Position.
+- Scale.
+- Rotation.
+- Opacity.
+- Anchor points.
+- Parent-child transformations where supported.
+- Camera transformations.
+- Canvas zoom.
+- Canvas pan.
+- Selection handles.
+- Undo and redo.
+- Scene persistence.
+
+Test overlapping layers and multiple characters.
+
+Verify that the scene editor, layer panel, timeline, preview, and export use consistent project state.
+
+Verify actual production acceptance criteria for REQ-01.
+
+## 13. Timeline and animation testing
+
+Verify:
+
+- Playback.
+- Pause.
+- Seeking.
+- Frame stepping.
+- Looping.
+- Playhead positioning.
+- Track creation.
+- Track ordering.
+- Track visibility.
+- Track locking.
+- Clip movement.
+- Clip trimming.
+- Keyframe creation.
+- Keyframe editing.
+- Keyframe deletion.
+- Interpolation.
+- Easing.
+- Camera animation.
+- In/out ranges.
+- Undo and redo.
+
+Test:
+
+- First frame.
+- Last frame.
+- Empty timeline.
+- Multiple keyframes at the same time.
+- Invalid keyframe values.
+- Zero-duration clips.
+- Long projects.
+- Reverse seeking.
+- Rapid editing during playback.
+
+Use deterministic fixtures to verify that equivalent project state and evaluation time produce equivalent animation state.
+
+Verify that preview and export use compatible animation evaluation logic.
+
+## 14. Character animation testing
+
+Verify the approved character animation capabilities.
+
+Test:
+
+- Character importing.
+- Character preparation.
+- Character body parts.
+- Character hierarchy.
+- Joint transformations.
+- Pivot points.
+- Character poses.
+- Character movement.
+- Facial expressions where supported.
+- Mouth shapes where supported.
+- Reusable animations.
+- Character replacement.
+- Multiple characters.
+
+Test only supported rigging capabilities.
+
+Do not claim automatic rigging works for arbitrary images unless actual testing supports that claim.
+
+Document manual preparation requirements and known limitations.
+
+## 15. Audio engine testing
+
+Test:
+
+- Audio importing.
+- Dialogue clips.
+- Music tracks.
+- Sound effects.
+- Audio playback.
+- Audio seeking.
+- Volume.
+- Mute.
+- Audio trimming.
+- Fade in and fade out.
+- Audio mixing.
+- Waveform generation.
+- Audio synchronization.
+- Multiple audio tracks.
+- Missing audio files.
+- Invalid audio files.
+
+Measure synchronization between animation, dialogue, sound effects, and exported video.
+
+Use the approved synchronization tolerances.
+
+Test both short and longer projects.
+
+## 16. Local AI infrastructure testing
+
+Test actual approved local AI infrastructure.
+
+Verify:
+
+- Model discovery.
+- Model installation.
+- Model integrity verification.
+- Model loading.
+- Model unloading.
+- Model metadata.
+- Hardware compatibility checks.
+- AI worker startup.
+- AI worker shutdown.
+- Worker health checks.
+- Job queue.
+- Progress reporting.
+- Cancellation.
+- Timeout handling.
+- Worker crash recovery.
+- Resource cleanup.
+- CPU and GPU execution modes where supported.
+- Insufficient memory handling.
+- Insufficient disk space handling.
+
+Verify that the application remains usable when optional models are unavailable.
+
+Do not automatically download large models without approval.
+
+Do not silently switch to paid cloud APIs.
+
+## 17. AI Director evaluation
+
+Evaluate the actual production AI Director.
+
+Use the approved Application AI Director Harness.
+
+Test:
+
+- Simple animation prompts.
+- Multiple animation commands.
+- Character movement.
+- Camera movement.
+- Scene modifications.
+- Keyframe generation.
+- Dialogue-related commands.
+- Selective regeneration.
+- Invalid prompts.
+- Ambiguous prompts.
+- Unsupported requests.
+- Invalid model output.
+- Nonexistent asset references.
+- Invalid scene references.
+- Invalid layer references.
+- Out-of-range animation values.
+- Unauthorized operations.
+
+Verify the complete workflow:
+
+User prompt → Scoped context → AI model → Structured animation plan → Schema validation → Semantic validation → Dry-run preview → User approval → Atomic execution → Editable project changes → Verification.
+
+Verify:
+
+- AI changes remain editable.
+- AI changes can be undone.
+- Unrelated scenes are not modified.
+- Unrelated layers are not modified.
+- Rejected plans do not change project state.
+- Failed commands do not leave partial changes.
+- Stale plans cannot silently overwrite newer project changes.
+- AI output cannot execute arbitrary code.
+- AI output cannot access unrelated files.
+
+Evaluate actual model behavior separately from mocked provider tests.
+
+Record prompt examples, model versions, hardware, execution results, and known limitations.
+
+## 18. Voice generation evaluation
+
+Evaluate the actual approved voice generation provider.
+
+Where VoxCPM2 is selected, verify its implemented capabilities rather than relying on model descriptions.
+
+Test:
+
+- Single-speaker dialogue.
+- Multiple speakers.
+- Speaker consistency.
+- Audio quality.
+- Pronunciation.
+- Long text.
+- Short text.
+- Punctuation.
+- Dialogue timing.
+- Voice generation cancellation.
+- Invalid input.
+- Model failure.
+- Resource usage.
+- Generated audio persistence.
+
+Evaluate language support separately for:
+
+- English.
+- Khmer.
+- Korean.
+
+Use human review by competent speakers where available.
+
+Do not claim that a language passes quality requirements if only audio generation has been verified.
+
+Verify consent requirements for reference voices and voice cloning.
+
+Do not use unauthorized personal voice recordings.
+
+## 19. Background removal evaluation
+
+Test the approved background removal model.
+
+Use representative, appropriately licensed test images.
+
+Include:
+
+- Simple backgrounds.
+- Complex backgrounds.
+- Human characters.
+- Cartoon characters.
+- Hair and fine edges.
+- Similar foreground and background colors.
+- Transparent objects.
+- Low-resolution images.
+- Large images.
+
+Verify:
+
+- Mask quality.
+- Alpha channel correctness.
+- Transparent output.
+- Original asset preservation.
+- Generated asset registration.
+- Cancellation.
+- Error handling.
+- Memory usage.
+
+Document unsupported image categories and observed quality limitations.
+
+## 20. Lip synchronization evaluation
+
+Evaluate the approved lip synchronization implementation.
+
+Verify:
+
+- Mouth shape timing.
+- Audio alignment.
+- Silence handling.
+- Short dialogue.
+- Long dialogue.
+- Multiple speakers.
+- Manual correction.
+- Timeline integration.
+- Preview consistency.
+- Export consistency.
+
+Evaluate supported languages individually.
+
+Distinguish basic amplitude-based mouth movement from language-aware phoneme-to-viseme synchronization.
+
+Do not claim accurate multilingual lip synchronization without actual supporting evidence.
+
+## 21. Subtitle and localization testing
+
+Test approved subtitle and localization features.
+
+Verify:
+
+- English text.
+- Khmer text.
+- Korean text.
+- Unicode handling.
+- Font availability.
+- Khmer text shaping.
+- Korean text rendering.
+- Line wrapping.
+- Subtitle timing.
+- Subtitle editing.
+- Multiple language tracks.
+- Subtitle styling.
+- Subtitle preview.
+- Burned-in subtitles.
+- Separate subtitle files where supported.
+
+Test long sentences, punctuation, mixed-language text, and missing fonts.
+
+Verify that exported subtitles match the intended preview.
+
+Document language-specific limitations.
+
+## 22. Video export testing
+
+Test the actual production export pipeline.
+
+Verify:
+
+- Export configuration.
+- Project snapshot creation.
+- Export range.
+- Frame evaluation.
+- Frame rendering.
+- Audio mixing.
+- Subtitle rendering.
+- FFmpeg execution.
+- Encoding.
+- Progress reporting.
+- Cancellation.
+- Temporary file cleanup.
+- Output verification.
+
+Test approved combinations of:
+
+- Resolution.
+- Aspect ratio.
+- Frame rate.
+- Video codec.
+- Audio codec.
+- Quality settings.
+
+Where approved, include:
+
+- 1920 × 1080 landscape.
+- 1080 × 1920 portrait.
+- 1080 × 1080 square.
+
+Use actual media inspection tools to verify:
+
+- File format.
+- Resolution.
+- Duration.
+- Frame rate.
+- Video codec.
+- Audio codec.
+- Audio presence.
+- Frame count where applicable.
+
+Verify that exported files can be opened and played.
+
+Do not classify a file as a successful export merely because an MP4 file exists.
+
+Test interrupted exports, insufficient disk space, invalid destinations, and cancellation.
+
+## 23. Preview and export consistency
+
+Compare representative preview frames against corresponding exported frames.
+
+Verify:
+
+- Layer positions.
+- Layer ordering.
+- Character transformations.
+- Camera position.
+- Camera zoom.
+- Opacity.
+- Animation timing.
+- Subtitle placement.
+- Audio synchronization.
+
+Use deterministic comparison methods where appropriate.
+
+Account for approved encoding, color, and rendering tolerances.
+
+Document differences and their causes.
+
+Treat significant unintended preview/export inconsistencies as release-blocking defects.
+
+## 24. Complete end-to-end MVP workflow
+
+Create a real animation project using the production application.
+
+The reference workflow should include:
+
+1. Launch MotionStudio AI.
+2. Create a new project.
+3. Select an approved resolution and frame rate.
+4. Import a background.
+5. Import two characters.
+6. Arrange independent layers.
+7. Create animation keyframes.
+8. Add character movement.
+9. Add camera animation.
+10. Add dialogue.
+11. Generate or import audio.
+12. Add subtitles where approved.
+13. Use the AI Director where approved.
+14. Review generated animation commands.
+15. Approve and apply the commands.
+16. Edit generated keyframes manually.
+17. Preview the animation.
+18. Save the project.
+19. Close the application.
+20. Reopen the saved project.
+21. Verify project integrity.
+22. Export a real 1080p MP4 video.
+23. Play and inspect the exported video.
+
+Adapt this workflow to the approved MVP scope.
+
+Use the existing Apache Kafka demonstration project where appropriate, but also test an independently created project.
+
+Do not rely exclusively on preconfigured demo data.
+
+Preserve actual verification evidence, including screenshots, project fixtures, logs, and exported media where appropriate.
+
+## 25. Regression testing
+
+Run the complete approved automated regression suite.
+
+Include:
+
+- Unit tests.
+- Contract tests.
+- Schema validation tests.
+- Integration tests.
+- IPC tests.
+- Persistence tests.
+- Migration tests.
+- Animation determinism tests.
+- Timeline tests.
+- Renderer tests.
+- AI command validation tests.
+- Audio tests.
+- Export tests.
+- UI tests.
+- End-to-end tests.
+- Recovery tests.
+
+Review defects discovered during previous milestones.
+
+Add regression tests for confirmed defects where practical.
+
+Do not remove meaningful tests to obtain passing results.
+
+Do not classify skipped tests as passed.
+
+## 26. Security audit
+
+Perform a production security review.
+
+Inspect:
+
+- Electron configuration.
+- Renderer isolation.
+- Preload APIs.
+- IPC validation.
+- IPC sender restrictions.
+- Filesystem permissions.
+- Path traversal protection.
+- Project file validation.
+- Imported asset validation.
+- AI command validation.
+- Prompt injection handling.
+- Model integrity verification.
+- Worker communication.
+- Network exposure.
+- External link handling.
+- Content Security Policy.
+- Dependency vulnerabilities.
+- Temporary files.
+- Sensitive logs.
+- Voice recordings.
+- Credentials.
+- Update mechanisms.
+
+Use approved security testing tools and isolated test fixtures.
+
+Do not disable security controls to resolve compatibility problems.
+
+Document findings by severity, affected component, evidence, impact, remediation, and verification status.
+
+Resolve all confirmed release-blocking security findings.
+
+## 27. Privacy verification
+
+Verify the local-first privacy requirements.
+
+Confirm:
+
+- User projects remain local unless the user explicitly chooses an external operation.
+- Imported images remain local.
+- Voice recordings remain local.
+- Generated media remains local.
+- AI inference follows the selected provider configuration.
+- External network requests are documented.
+- Telemetry is not mandatory.
+- Sensitive logs are redacted.
+- Temporary files are handled safely.
+- Paid cloud providers are never activated silently.
+
+Test offline operation for the approved local workflow after required dependencies and models are installed.
+
+Document features that require an internet connection.
+
+## 28. Performance testing
+
+Use the approved performance requirements and hardware profiles.
+
+Measure:
+
+- Application startup time.
+- Idle memory usage.
+- Project loading time.
+- Project saving time.
+- Canvas rendering performance.
+- Timeline responsiveness.
+- Playback frame rate.
+- Local LLM inference latency.
+- Voice generation latency.
+- Background removal latency.
+- Model loading time.
+- Peak RAM.
+- Peak GPU memory.
+- Export duration.
+- Temporary disk usage.
+
+Record:
+
+- Hardware configuration.
+- Operating system.
+- Application version.
+- Model versions.
+- Project characteristics.
+- Test duration.
+- Actual measured results.
+
+Separate measured results from estimates.
+
+Compare results against approved performance thresholds.
+
+Do not invent benchmarks.
+
+## 29. Stress and stability testing
+
+Test representative high-load conditions.
+
+Include:
+
+- Many layers.
+- Many keyframes.
+- Multiple scenes.
+- Large images.
+- Long timelines.
+- Multiple audio tracks.
+- Repeated project opening and closing.
+- Repeated model loading and unloading.
+- Repeated AI jobs.
+- Repeated exports.
+- Long editing sessions.
+- Low-memory conditions.
+- Insufficient disk space.
+
+Use controlled resource limits.
+
+Inspect:
+
+- Memory leaks.
+- GPU resource leaks.
+- Orphaned processes.
+- UI freezes.
+- Worker crashes.
+- Unresponsive operations.
+- Temporary file accumulation.
+
+Do not perform destructive testing on real user data.
+
+## 30. Recovery and data integrity testing
+
+Verify recovery from:
+
+- Unexpected application termination.
+- Interrupted project saving.
+- Interrupted autosave.
+- Corrupted project data.
+- Missing assets.
+- Invalid schema versions.
+- Worker crashes.
+- Interrupted AI jobs.
+- Interrupted model downloads.
+- Interrupted exports.
+- Insufficient disk space.
+
+Verify that the application provides understandable recovery options.
+
+Confirm that recovery does not silently overwrite valid project data.
+
+Treat reproducible project data loss as a release-blocking defect.
+
+## 31. UI/UX and accessibility testing
+
+Compare the production application with the approved design handoff.
+
+Review:
+
+- Layout.
+- Colors.
+- Typography.
+- Spacing.
+- Component consistency.
+- Navigation.
+- Panel behavior.
+- Window resizing.
+- Keyboard navigation.
+- Focus indicators.
+- Contrast.
+- Tooltips.
+- Error messages.
+- Loading states.
+- Empty states.
+- Progress indicators.
+- Confirmation dialogs.
+- Disabled features.
+
+Use actual screenshots and runtime interaction.
+
+Test approved window sizes.
+
+Document intentional design deviations.
+
+Do not modify the original design prototype to conceal implementation defects.
+
+## 32. Compatibility testing
+
+Verify only operating systems and hardware configurations included in the approved release scope.
+
+Evaluate:
+
+- Windows versions.
+- macOS versions where approved.
+- Linux distributions where approved.
+- CPU architecture.
+- GPU compatibility.
+- Graphics drivers.
+- Available RAM.
+- Available GPU memory.
+- Disk space.
+- Display scaling.
+- Screen resolution.
+
+Classify each environment as:
+
+- VERIFIED SUPPORTED.
+- SUPPORTED WITH LIMITATIONS.
+- NOT VERIFIED.
+- UNSUPPORTED.
+
+Do not advertise untested platforms as fully supported.
+
+If the first release is Windows-only, explicitly document that limitation.
+
+## 33. Licensing and distribution review
+
+Review all production dependencies and distributed assets.
+
+Include:
+
+- Desktop runtime.
+- Frontend libraries.
+- Rendering libraries.
+- Python dependencies.
+- AI model code.
+- AI model weights.
+- FFmpeg binaries.
+- Codec configuration.
+- Fonts.
+- Icons.
+- Images.
+- Audio samples.
+- Character assets.
+- Third-party demo content.
+
+Verify:
+
+- Commercial usage permissions.
+- Redistribution permissions.
+- Attribution requirements.
+- Required license notices.
+- Source disclosure obligations where applicable.
+- Model-specific restrictions.
+- Codec and patent considerations.
+
+Generate or update the software bill of materials where practical.
+
+Do not distribute components with unresolved redistribution rights.
+
+Escalate unresolved legal questions for appropriate human review.
+
+## 34. Defect management
+
+Maintain a release defect register.
+
+For each defect, record:
+
+- Defect ID.
+- Title.
+- Severity.
+- Priority.
+- Affected feature.
+- Related requirement.
+- Environment.
+- Reproduction steps.
+- Expected behavior.
+- Actual behavior.
+- Root cause.
+- Proposed fix.
+- Fix status.
+- Regression test.
+- Verification evidence.
+- Release impact.
+
+Use severity classifications:
+
+- CRITICAL.
+- HIGH.
+- MEDIUM.
+- LOW.
+
+Critical examples include:
+
+- Project data loss.
+- Application startup failure.
+- Arbitrary command execution.
+- Unauthorized data exposure.
+- Corrupted exports.
+- Complete failure of an essential MVP workflow.
+
+Do not downgrade defects merely to satisfy release criteria.
+
+## 35. Defect resolution workflow
+
+For every confirmed release-blocking defect:
+
+1. Reproduce the defect.
+2. Collect evidence.
+3. Identify the root cause.
+4. Prepare a focused fix.
+5. Review security and architecture impact.
+6. Implement the fix.
+7. Add or update regression tests.
+8. Execute relevant tests.
+9. Verify the original reproduction scenario.
+10. Update defect status.
+
+Avoid unrelated refactoring during release stabilization.
+
+Do not silently change approved product behavior.
+
+## 36. Packaging and installer preparation
+
+Use the approved packaging architecture.
+
+Where Electron Builder is selected, configure the approved distribution targets.
+
+Verify:
+
+- Application metadata.
+- Application name.
+- Version.
+- Application icon.
+- Production dependencies.
+- Required runtime files.
+- Python runtime where required.
+- FFmpeg binaries.
+- Model management components.
+- License notices.
+- Installer configuration.
+- Application data directories.
+- Default settings.
+
+Do not bundle unnecessary development dependencies.
+
+Do not bundle large AI model weights unless explicitly approved and legally permitted.
+
+Do not configure paid signing services without approval.
+
+## 37. Installation testing
+
+Test the packaged application on a clean supported environment where available.
+
+Verify:
+
+- Installer execution.
+- Installation directory.
+- Application shortcuts.
+- First launch.
+- Initial configuration.
+- Model setup.
+- Project creation.
+- Asset importing.
+- Application restart.
+- Local AI operation where approved.
+- Video export.
+- Uninstallation.
+- User data preservation.
+- Reinstallation.
+- Upgrade from an earlier test version where applicable.
+
+Do not treat a development build as equivalent to a verified installer.
+
+Document any installation environments that could not be tested.
+
+## 38. Release versioning
+
+Follow the approved project versioning policy.
+
+A possible release sequence is:
+
+- 0.1.0-alpha.1
+- 0.1.0-alpha.2
+- 0.1.0-beta.1
+- 0.1.0-rc.1
+- 0.1.0
+
+Use the actual project versioning convention.
+
+Do not label an unstable MVP as a mature 1.0.0 release without approval.
+
+Define:
+
+- Version numbering.
+- Release channels.
+- Release tags.
+- Build identifiers.
+- Changelog format.
+- Compatibility requirements.
+- Upgrade policy.
+- Rollback policy.
+
+## 39. Alpha testing
+
+Prepare an internal alpha release.
+
+The objective is to identify critical functional and stability problems.
+
+Prepare:
+
+- Alpha installer.
+- Installation instructions.
+- Supported environment information.
+- Known limitations.
+- Test scenarios.
+- Feedback template.
+- Defect reporting instructions.
+
+Do not publicly distribute the alpha release without approval.
+
+Record actual alpha feedback.
+
+Do not invent tester feedback or mark alpha testing complete without evidence.
+
+## 40. Beta testing
+
+After resolving alpha release blockers, prepare a limited beta release.
+
+Focus on:
+
+- Real user workflows.
+- Usability.
+- Installation experience.
+- Hardware compatibility.
+- Animation quality.
+- AI output quality.
+- Voice quality.
+- Export reliability.
+- Performance.
+- Documentation clarity.
+
+Prepare a feedback collection process.
+
+Define beta exit criteria.
+
+Obtain approval before distributing builds or collecting external user data.
+
+## 41. Release candidate
+
+Prepare a release candidate after the required testing stages.
+
+The release candidate must:
+
+- Contain only approved features.
+- Include verified defect fixes.
+- Pass required regression tests.
+- Pass security review.
+- Pass licensing review.
+- Pass installation testing.
+- Include release notes.
+- Include known limitations.
+- Include user documentation.
+- Have reproducible build instructions.
+
+Any material change to the release candidate must trigger appropriate re-verification.
+
+Do not publish the release candidate automatically.
+
+## 42. Release quality gates
+
+Define measurable release gates based on the approved requirements.
+
+Require:
+
+- All critical MVP acceptance criteria verified.
+- No unresolved critical defects.
+- No unresolved release-blocking high-severity defects.
+- Required automated tests passing.
+- Complete end-to-end MVP workflow verified.
+- Real MP4 export verified.
+- Project save and reopen verified.
+- Project recovery verified.
+- Required security controls verified.
+- Licensing requirements satisfied.
+- Supported platform installation verified.
+- Approved performance requirements satisfied or exceptions accepted.
+- Known limitations documented.
+- Required human approvals obtained.
+
+A high automated test coverage percentage alone is not sufficient proof of release quality.
+
+Do not bypass a failed quality gate without explicit approval.
+
+## 43. User documentation
+
+Prepare or update:
+
+- Installation guide.
+- Getting started guide.
+- System requirements.
+- Project creation guide.
+- Asset importing guide.
+- Scene editor guide.
+- Timeline and keyframe guide.
+- Character Studio guide.
+- Voice Studio guide.
+- AI Director guide.
+- Local model setup guide.
+- Subtitle guide.
+- Video export guide.
+- Keyboard shortcut reference.
+- Troubleshooting guide.
+- Frequently asked questions.
+- Privacy information.
+- Known limitations.
+
+Document only actual supported functionality.
+
+Use clear language suitable for non-technical users.
+
+Where practical, include screenshots from the verified production application.
+
+## 44. Release notes
+
+Prepare release notes containing:
+
+- Application version.
+- Release date when approved.
+- Release channel.
+- New features.
+- Supported functionality.
+- Improvements.
+- Fixed defects.
+- System requirements.
+- Installation instructions.
+- Known issues.
+- Unsupported functionality.
+- AI model requirements.
+- Upgrade considerations.
+- Privacy information.
+- Third-party license notices.
+
+Do not describe planned features as released features.
+
+## 45. Release artifact verification
+
+For every release artifact, record:
+
+- Filename.
+- Application version.
+- Target operating system.
+- CPU architecture.
+- Build configuration.
+- Source commit.
+- Build date.
+- File size.
+- SHA-256 checksum.
+- Signing status.
+- Verification status.
+- Known limitations.
+
+Generate actual checksums from the produced files.
+
+Do not invent artifact paths or claim files exist without verification.
+
+Clearly distinguish unsigned development installers from signed production installers.
+
+## 46. Git and release workflow
+
+Follow the approved Git policy.
+
+Use appropriate branches, such as:
+
+- release/0.1.0
+- fix/release-blocker-description
+
+Preserve existing repository history and baseline tags.
+
+Verify:
+
+- Working tree status.
+- Source commit.
+- Release branch.
+- Version consistency.
+- Changelog.
+- Dependency lockfiles.
+- Build configuration.
+- Secret scanning.
+- Release artifact references.
+
+Do not commit large model weights or generated media unless explicitly approved.
+
+Do not force push, rewrite history, or modify existing tags.
+
+Prepare release tags only after approval.
+
+Do not automatically publish GitHub releases or make the repository public.
+
+## 47. Post-release maintenance preparation
+
+Prepare a lightweight maintenance workflow.
+
+Include:
+
+- Defect reporting.
+- Issue triage.
+- Reproduction.
+- Root cause analysis.
+- Hotfix development.
+- Regression testing.
+- Security updates.
+- Dependency updates.
+- AI model compatibility updates.
+- Performance monitoring.
+- User feedback review.
+- Release versioning.
+- Backup and rollback procedures.
+
+Use privacy-preserving local diagnostics.
+
+Do not introduce mandatory telemetry.
+
+Prepare a post-MVP backlog without implementing unrelated features.
+
+## 48. Agent responsibilities
+
+Use the existing approved agent registry.
+
+Lead Orchestrator:
+
+- Manage release testing.
+- Coordinate agents.
+- Track release blockers.
+- Consolidate evidence.
+
+QA Engineer:
+
+- Functional testing.
+- Regression testing.
+- Integration testing.
+- End-to-end testing.
+- Acceptance criteria verification.
+
+Security Reviewer:
+
+- Security audit.
+- IPC review.
+- AI command safety.
+- Dependency security.
+- Privacy verification.
+
+System Architect:
+
+- Architecture compliance.
+- Data integrity.
+- Engine consistency.
+- Release architecture review.
+
+UI/UX Reviewer:
+
+- Design fidelity.
+- Usability.
+- Accessibility.
+- User-facing error handling.
+
+Technical Researcher:
+
+- Specific technical investigations.
+- Model compatibility.
+- Licensing evidence.
+- Dependency compatibility.
+
+Product Manager:
+
+- MVP scope verification.
+- User acceptance criteria.
+- Release prioritization.
+- Known limitation review.
+
+Use only actual available agents.
+
+Do not fabricate agent reviews.
+
+## 49. Required documentation
+
+Update existing authoritative documents.
+
+Create new documents only where needed.
+
+Ensure coverage of:
+
+- docs/06-quality/FINAL_TEST_REPORT.md.
+- docs/06-quality/REGRESSION_TEST_REPORT.md.
+- docs/06-quality/AI_EVALUATION_REPORT.md.
+- docs/06-quality/PERFORMANCE_TEST_REPORT.md.
+- docs/06-quality/SECURITY_AUDIT_REPORT.md.
+- docs/06-quality/COMPATIBILITY_REPORT.md.
+- docs/06-quality/DEFECT_REGISTER.md.
+- docs/06-quality/RELEASE_QUALITY_GATES.md.
+- docs/07-operations/INSTALLATION_GUIDE.md.
+- docs/07-operations/USER_GUIDE.md.
+- docs/07-operations/RELEASE_CHECKLIST.md.
+- docs/07-operations/RELEASE_ARTIFACTS.md.
+- docs/07-operations/ALPHA_TEST_REPORT.md.
+- docs/07-operations/BETA_TEST_REPORT.md.
+- docs/07-operations/MAINTENANCE_PLAN.md.
+- CHANGELOG.md.
+
+Update:
+
+- TEST_PLAN.md.
+- ACCEPTANCE_CRITERIA.md.
+- TRACEABILITY_MATRIX.md.
+- PERFORMANCE.md.
+- SECURITY.md.
+- LICENSES.md.
+- KNOWN_ISSUES.md.
+- DECISION_LOG.md.
+- README.md.
+- docs/INDEX.md.
+
+Adapt paths to the actual repository.
+
+Avoid duplicate sources of truth.
+
+## 50. Execution stages
+
+Execute Phase 10 incrementally.
+
+### Stage 10.1 — Full Application Audit
+
+- Verify Phase 9 completion.
+- Audit production functionality.
+- Review requirements.
+- Identify missing features.
+- Prepare release testing plan.
+
+### Stage 10.2 — Functional and Regression Testing
+
+- Execute functional tests.
+- Execute integration tests.
+- Execute regression tests.
+- Verify complete MVP workflow.
+- Resolve functional blockers.
+
+### Stage 10.3 — AI Quality Evaluation
+
+- Evaluate actual local AI models.
+- Verify AI Director safety.
+- Evaluate voice generation.
+- Evaluate multilingual capabilities.
+- Evaluate background removal and lip synchronization where approved.
+
+### Stage 10.4 — Security and Performance
+
+- Perform security audit.
+- Verify privacy requirements.
+- Measure performance.
+- Perform stress testing.
+- Verify project recovery.
+- Resolve release blockers.
+
+### Stage 10.5 — Packaging and Installation
+
+- Prepare production packaging.
+- Build installers.
+- Verify clean installation.
+- Verify packaged application behavior.
+- Prepare release artifact metadata.
+
+### Stage 10.6 — Alpha and Beta Testing
+
+- Prepare approved test builds.
+- Collect actual tester feedback.
+- Resolve blocking defects.
+- Verify fixes.
+- Prepare release candidate.
+
+### Stage 10.7 — Production Release
+
+- Verify release quality gates.
+- Prepare final release notes.
+- Prepare final release artifacts.
+- Prepare maintenance procedures.
+- Obtain final approval.
+- Publish only when explicitly authorized.
+
+Do not skip required stages.
+
+Stop at approval gates and external testing dependencies.
+
+## 51. Required final readiness report
+
+Create:
+
+docs/RELEASE_READINESS_REPORT.md
+
+Include:
+
+1. Executive summary.
+2. Application version.
+3. Source commit.
+4. Phase 9 completion verification.
+5. Approved release scope.
+6. Implemented features.
+7. Deferred features.
+8. Functional test results.
+9. Integration test results.
+10. Regression test results.
+11. End-to-end test results.
+12. AI Director evaluation.
+13. Local AI model evaluation.
+14. Voice generation evaluation.
+15. Multilingual evaluation.
+16. Animation correctness results.
+17. Export verification results.
+18. Performance benchmarks.
+19. Stress test results.
+20. Security audit findings.
+21. Privacy verification.
+22. Licensing status.
+23. Compatibility results.
+24. Recovery test results.
+25. UI/UX review.
+26. Defect summary.
+27. Resolved release blockers.
+28. Remaining defects.
+29. Installer verification.
+30. Release artifact details.
+31. Alpha testing results.
+32. Beta testing results.
+33. User documentation status.
+34. Requirement traceability status.
+35. Release quality gate results.
+36. Known limitations.
+37. Unverified assumptions.
+38. Remaining risks.
+39. Required approvals.
+40. Recommended release decision.
+41. Post-release maintenance plan.
+
+Provide one release classification:
+
+- READY FOR ALPHA.
+- READY FOR BETA.
+- READY FOR RELEASE CANDIDATE.
+- READY FOR PRODUCTION RELEASE.
+- READY WITH CONDITIONS.
+- NOT READY FOR RELEASE.
+
+Select the classification supported by actual evidence.
+
+## 52. Completion criteria
+
+Phase 10 is complete when:
+
+- Approved MVP functionality is verified.
+- Critical end-to-end workflows pass.
+- Required regression tests pass.
+- Actual local AI capabilities are evaluated.
+- Unsupported capabilities are documented.
+- Animation and export consistency is verified.
+- Project persistence and recovery are verified.
+- Security requirements are satisfied.
+- Licensing requirements are satisfied.
+- Required performance thresholds are satisfied.
+- Supported installation environments are verified.
+- Release-blocking defects are resolved.
+- Required alpha and beta testing is completed or explicitly waived.
+- Release artifacts are verified.
+- User documentation is completed.
+- Release notes are completed.
+- Maintenance procedures are prepared.
+- Release quality gates are satisfied.
+- Required human approvals are obtained.
+- RELEASE_READINESS_REPORT.md is completed.
+- Production release is explicitly authorized and its outcome recorded.
+
+## 53. Restrictions
+
+- Do not introduce unrelated new features.
+- Do not silently change the approved MVP scope.
+- Do not silently change the approved architecture.
+- Do not weaken security controls.
+- Do not disable meaningful tests.
+- Do not fabricate test results.
+- Do not fabricate benchmarks.
+- Do not fabricate AI evaluation results.
+- Do not fabricate alpha or beta feedback.
+- Do not claim untested platform compatibility.
+- Do not claim unsupported language capabilities.
+- Do not expose secrets or private user data.
+- Do not upload project assets to external services without approval.
+- Do not introduce mandatory paid services.
+- Do not distribute unapproved model weights.
+- Do not publish installers automatically.
+- Do not publish GitHub releases automatically.
+- Do not make the repository public.
+- Do not declare production readiness while critical blockers remain.
+
+## 54. Final instruction
+
+Begin by inspecting the actual production repository, Phase 9 milestone completion reports, approved MVP scope, architecture documentation, test plan, acceptance criteria, known issues, and Git status.
+
+First, complete Stage 10.1 — Full Application Audit.
+
+Prepare:
+
+- Actual implementation status.
+- Missing or incomplete functionality.
+- Existing test results.
+- Critical release risks.
+- Required testing environments.
+- Release testing plan.
+- Required human approvals.
+
+Present the findings for my review.
+
+After approval, execute the remaining release testing stages incrementally using the existing MotionStudio AI Development Agent Harness.
+
+Resolve confirmed release-blocking defects.
+
+Use actual application execution, test results, benchmarks, installer verification, and human evaluation evidence.
+
+Stop at external testing and release approval gates.
+
+Prepare RELEASE_READINESS_REPORT.md.
+
+Do not publish the application until I explicitly approve the final release.
+
+After the first approved production release, the next phase will be Phase 11 — Maintenance and Continuous Improvement.

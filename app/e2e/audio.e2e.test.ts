@@ -2,16 +2,17 @@
 // decoded through ms-media: for its waveform, added to the timeline as music (AUDIO-02), played (AUDIO-01) and
 // saved. Needs FFmpeg's ffprobe in a development folder (DEC-044); without it the tests are skipped and say so.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { wav } from '../test/support/audio';
 import { TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
 
-const hasProbe = ['/opt/homebrew/bin/ffprobe', '/usr/local/bin/ffprobe'].some((p) => existsSync(p));
-if (!hasProbe) console.warn('audio e2e skipped: ffprobe was not found in /opt/homebrew/bin or /usr/local/bin');
+const hasProbe = !!(await devTools()).ffprobe;
+if (!hasProbe) console.warn(`audio e2e skipped: ffprobe was not found in ${DEV_TOOLS_WHERE}`);
 
 const root = tempDir('ms-e2e-m4a-');
+if (!hasProbe) removeDir(root); // the hooks below do not run when every test is skipped
 const projectsDir = path.join(root, 'projects');
 const mediaDir = path.join(root, 'media');
 const projectDir = path.join(projectsDir, 'Sound film.msproj');
@@ -42,8 +43,8 @@ beforeAll(async () => {
   await stubDialogs(L.app, { folder: projectsDir, files: [tone] });
 });
 afterAll(async () => {
-  await L?.app.evaluate(({ app }) => app.exit(0)).catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  await L?.exit();
+  removeDir(root);
 });
 
 describe.skipIf(!hasProbe)('audio in the desktop app', () => {

@@ -616,6 +616,8 @@ The example is illustrative (a 0.5 s fade at 30 fps would be 14,112,000 ticks; t
 - The applied preset is copied into `entities.presets`, so the project stays readable when the app's library changes. `Clip.presetId` records it for display only.
 - MD §4 does not define presets; this is a new definition.
 
+**Note (M8, DEV-082, 2026-12-15).** Not built in the MVP. The MVP presets are defined in app code with their own shape (`MotionPreset`, `app/src/shared/commands/presets.ts`); applying one bakes keys, and nothing about the preset is saved: `entities.presets` stays empty (§15) and clips have no `presetId`. The copy into the project and `Clip.presetId` return with user-defined presets. How the MVP presets bake: [ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) §8; DEC-046.
+
 ### 7.13 Motion path
 
 A motion path is **derived** from a layer's `x` and `y` keys and is not saved (IS:191 shows it for display only).
@@ -1146,3 +1148,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-12 | Phase 8 architect review: part scale multiplies; §10 save line points to the revision; seed fixture converted to the MVP subset; open items before DEV-044 |
 | 2026-12-12 | Recovery location and folder suffix decided by the owner (DEV-035) |
 | 2026-12-13 | M6: §9 note on the stricter v1 rules (prototype-named IDs, number bounds, rig limits) |
+| 2026-12-15 | M8 (DEV-082): §7.12 note, presets are not saved in the MVP |

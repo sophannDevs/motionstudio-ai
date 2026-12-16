@@ -1,0 +1,1604 @@
+# MotionStudio AI — Phase 12: Advanced Animation Engine and Professional Editing Capabilities
+
+## 1. Role
+
+Act as a principal animation engine architect, computer graphics engineer, 2D animation specialist, senior desktop application engineer, UI/UX engineer, AI integration engineer, performance engineer, and QA architect.
+
+Use the existing MotionStudio AI Development Agent Harness, Maintenance Agent Harness, approved agents, skills, MCP connectors, engineering standards, architecture decisions, and quality gates.
+
+Your responsibility is to extend MotionStudio AI with advanced, professional, editable animation capabilities.
+
+Preserve the stability, security, data integrity, and compatibility of the existing released application.
+
+## 2. Project context
+
+MotionStudio AI is a local-first, AI-powered desktop animation and video editing application.
+
+The following phases are expected to have been completed:
+
+- Phase 1: Initial UI/UX Design.
+- Phase 2: UI/UX Review and Improvements.
+- Phase 3: Full Prototype Assessment.
+- Phase 4: AI Development Environment Setup.
+- Phase 5: Complete Project Documentation.
+- Phase 6: Agent Harness Engineering.
+- Phase 7: Technical Research and Proof of Concept.
+- Phase 8: Architecture Finalization.
+- Phase 9: MVP Production Development.
+- Phase 10: Testing and Production Release.
+- Phase 11: Maintenance and Continuous Improvement.
+
+Verify actual completion status before proceeding.
+
+Do not assume functionality exists merely because documentation describes it.
+
+## 3. Primary objectives
+
+Extend the approved animation capabilities with:
+
+- Advanced keyframe editing.
+- Animation curves.
+- Bézier interpolation.
+- Graph editor.
+- Motion paths.
+- Character skeletons.
+- Manual character rigging.
+- Forward kinematics.
+- Inverse kinematics.
+- Reusable animation clips.
+- Character poses.
+- Animation presets.
+- Advanced camera controls.
+- Parallax effects.
+- Advanced layer transformations.
+- Animation effects.
+- Scene transitions.
+- Professional timeline editing.
+- AI-generated editable animation commands.
+- Improved animation performance.
+- Deterministic preview and export.
+
+Treat these as candidate capabilities until their scope and feasibility are approved.
+
+## 4. Product principles
+
+Preserve the following principles:
+
+- Local-first architecture.
+- No mandatory paid AI services.
+- Structured and editable animation data.
+- Non-destructive editing.
+- Deterministic animation evaluation.
+- Shared project state.
+- Consistent preview and export.
+- Undoable and redoable editing operations.
+- Backward-compatible project files where practical.
+- Explicit approval for AI-generated changes.
+- Selective regeneration.
+- Secure local file handling.
+- Transparent hardware requirements.
+- Graceful handling of unsupported capabilities.
+
+Do not replace editable animation data with flattened generated videos.
+
+Do not silently change approved product architecture.
+
+## 5. Load existing project context
+
+Inspect the actual repository.
+
+Read relevant authoritative documentation, including:
+
+- CLAUDE.md.
+- AGENTS.md.
+- README.md.
+- docs/INDEX.md.
+- Product requirements.
+- Approved MVP scope.
+- Architecture documentation.
+- Architecture decision records.
+- Project schema.
+- Database schema.
+- IPC specifications.
+- Animation engine specification.
+- Character engine specification.
+- Timeline engine specification.
+- Export engine specification.
+- AI Director Harness specification.
+- Development Agent Harness documentation.
+- Maintenance Agent Harness documentation.
+- Phase 7 proof-of-concept results.
+- Phase 9 milestone reports.
+- RELEASE_READINESS_REPORT.md.
+- MAINTENANCE_READINESS_REPORT.md.
+- Performance baseline.
+- Test plan.
+- Acceptance criteria.
+- Traceability matrix.
+- Product backlog.
+- Technical debt register.
+- Known issues.
+- Decision log.
+
+Use actual repository paths.
+
+Avoid duplicating existing documentation.
+
+## 6. Verify Phase 11 readiness
+
+Verify:
+
+- Released application version.
+- Production source commit.
+- Production release tag.
+- Maintenance readiness status.
+- Current animation engine capabilities.
+- Current rendering engine capabilities.
+- Current timeline capabilities.
+- Current character capabilities.
+- Existing performance measurements.
+- Existing project schema.
+- Existing regression tests.
+- Known defects.
+- Outstanding security findings.
+- Existing technical debt.
+- Actual user feedback where available.
+
+Classify readiness as:
+
+- READY FOR PHASE 12.
+- READY WITH CONDITIONS.
+- NOT READY.
+
+Report unresolved release-blocking defects before beginning advanced feature development.
+
+## 7. Audit the existing animation engine
+
+Inspect actual production implementation.
+
+Identify:
+
+- Animation evaluation architecture.
+- Frame and time representation.
+- Keyframe storage.
+- Interpolation methods.
+- Easing functions.
+- Layer transformations.
+- Coordinate systems.
+- Parent-child relationships.
+- Camera transformations.
+- Rendering pipeline.
+- Timeline synchronization.
+- Undo and redo implementation.
+- Persistence.
+- Preview and export consistency.
+- Existing animation commands.
+- Performance bottlenecks.
+- Technical limitations.
+
+Classify existing components as:
+
+- REUSE.
+- EXTEND.
+- REFACTOR.
+- REPLACE WITH JUSTIFICATION.
+- NOT IMPLEMENTED.
+- NEEDS VALIDATION.
+
+Do not rebuild functioning components without a demonstrated need.
+
+## 8. Research professional animation techniques
+
+Research relevant technical approaches using credible documentation and established computer graphics references.
+
+Evaluate:
+
+- Linear interpolation.
+- Step interpolation.
+- Cubic Bézier interpolation.
+- Hermite interpolation where relevant.
+- Easing functions.
+- Animation curve evaluation.
+- Motion path evaluation.
+- Arc-length parameterization.
+- Transformation hierarchies.
+- Forward kinematics.
+- Inverse kinematics.
+- Skeletal animation.
+- Animation blending.
+- Animation constraints.
+- Animation clip composition.
+- Camera transformations.
+- Parallax rendering.
+- GPU rendering.
+- Deterministic frame evaluation.
+
+For proposed libraries, verify:
+
+- Compatibility with the approved stack.
+- Current maintenance status.
+- License.
+- Commercial usage.
+- Redistribution rights.
+- Performance implications.
+- Integration complexity.
+- Alternatives.
+
+Do not introduce dependencies solely because they are popular.
+
+## 9. Define Phase 12 scope
+
+Prepare a proposed feature matrix.
+
+For each capability, record:
+
+- Feature ID.
+- User problem.
+- User value.
+- Existing implementation status.
+- Proposed functionality.
+- Dependencies.
+- Architecture impact.
+- Project schema impact.
+- Performance impact.
+- Security impact.
+- Development complexity.
+- Acceptance criteria.
+- Proposed priority.
+- Required proof of concept.
+
+Use priorities:
+
+- P0: Essential animation foundation.
+- P1: High-value professional capabilities.
+- P2: Advanced optional capabilities.
+- P3: Future research.
+
+Present the proposed scope for approval.
+
+Do not implement all candidate features automatically.
+
+## 10. Advanced animation architecture
+
+Extend the approved architecture incrementally.
+
+Consider the following logical responsibilities:
+
+- Animation evaluator.
+- Keyframe manager.
+- Interpolation evaluator.
+- Animation curve evaluator.
+- Motion path evaluator.
+- Transform hierarchy.
+- Skeleton evaluator.
+- Constraint evaluator.
+- Animation clip manager.
+- Animation blending evaluator.
+- Camera controller.
+- Effect evaluator.
+- Timeline synchronization.
+- Animation command registry.
+- Undo and redo manager.
+- Renderer integration.
+- Export integration.
+
+These are logical responsibilities, not mandatory separate services or classes.
+
+Reuse existing modules where practical.
+
+Avoid unnecessary architectural complexity.
+
+## 11. Animation time model
+
+Review the existing time representation.
+
+Define or verify:
+
+- Project duration.
+- Frame rate.
+- Frame index.
+- Timeline time.
+- Scene-local time.
+- Clip-local time.
+- Keyframe time.
+- Animation playback speed.
+- Time offsets.
+- Time scaling.
+
+Avoid inconsistent time conversions.
+
+Define rounding and precision rules.
+
+Verify that seeking, playback, preview, and export evaluate the same project state consistently.
+
+Test boundary conditions and fractional frame rates where supported.
+
+## 12. Advanced keyframe editing
+
+Extend keyframe editing capabilities.
+
+Consider:
+
+- Position keyframes.
+- Scale keyframes.
+- Rotation keyframes.
+- Opacity keyframes.
+- Anchor point keyframes.
+- Camera keyframes.
+- Effect parameter keyframes.
+- Bone transformation keyframes.
+- Multiple keyframe selection.
+- Keyframe copying.
+- Keyframe pasting.
+- Keyframe duplication.
+- Keyframe deletion.
+- Keyframe movement.
+- Keyframe snapping.
+- Keyframe scaling.
+- Keyframe interpolation editing.
+
+Define behavior for duplicate timestamps and invalid values.
+
+Preserve undo and redo.
+
+Verify project persistence.
+
+## 13. Interpolation and easing
+
+Support approved interpolation methods.
+
+Potential methods:
+
+- Hold or step.
+- Linear.
+- Ease in.
+- Ease out.
+- Ease in-out.
+- Cubic Bézier.
+- Custom easing curves.
+
+Evaluate optional:
+
+- Bounce.
+- Elastic.
+- Back.
+- Spring-based motion.
+
+Define mathematical behavior.
+
+Ensure deterministic evaluation.
+
+Handle invalid curve parameters safely.
+
+Do not use frame-rate-dependent simulation without an approved deterministic evaluation strategy.
+
+## 14. Graph editor
+
+Design and implement an approved animation graph editor.
+
+Potential capabilities:
+
+- Property selection.
+- Value graph.
+- Speed graph where feasible.
+- Keyframe visualization.
+- Curve visualization.
+- Bézier control handles.
+- Curve editing.
+- Zoom.
+- Pan.
+- Snapping.
+- Multiple keyframe selection.
+- Curve presets.
+- Reset interpolation.
+- Undo and redo.
+
+Synchronize graph editor changes with:
+
+- Timeline.
+- Inspector.
+- Scene editor.
+- Preview.
+- Export.
+
+Use actual approved design patterns.
+
+Prepare a UI design proposal before substantial UI changes.
+
+## 15. Motion path editor
+
+Support editable object movement paths.
+
+Potential capabilities:
+
+- Straight-line paths.
+- Polyline paths.
+- Quadratic Bézier paths.
+- Cubic Bézier paths.
+- Path control points.
+- Path editing.
+- Path visualization.
+- Path reversal.
+- Path timing.
+- Path easing.
+- Orientation along path.
+- Constant-speed movement where supported.
+
+Evaluate arc-length parameterization for consistent movement speed.
+
+Keep paths editable and serializable.
+
+Verify behavior at path boundaries.
+
+## 16. Advanced layer transformations
+
+Review and extend:
+
+- Position.
+- Scale.
+- Rotation.
+- Opacity.
+- Anchor points.
+- Pivot points.
+- Parent-child transformations.
+- Local coordinates.
+- World coordinates.
+- Group transformations.
+- Nested transformations.
+- Layer inheritance.
+
+Define transformation order explicitly.
+
+Prevent circular parent-child relationships.
+
+Verify that changing a parent updates its children correctly.
+
+Ensure consistent rendering and export behavior.
+
+## 17. Character skeleton architecture
+
+Design an editable 2D character skeleton representation.
+
+Potential elements:
+
+- Character ID.
+- Bone ID.
+- Parent bone ID.
+- Bone name.
+- Joint position.
+- Bone length.
+- Local rotation.
+- Local translation.
+- Local scale.
+- Rest pose.
+- Joint limits.
+- Attached body parts.
+- Constraint references.
+
+Define root bones and hierarchy rules.
+
+Validate skeleton structure.
+
+Prevent cyclic bone relationships.
+
+Preserve compatibility with existing character assets.
+
+Do not require every character to use skeletal animation.
+
+## 18. Manual character rigging
+
+Implement approved manual rigging capabilities.
+
+Consider:
+
+- Importing separate body-part images.
+- Creating bones.
+- Editing bone positions.
+- Defining joints.
+- Setting pivots.
+- Attaching body parts to bones.
+- Editing parent-child relationships.
+- Defining rest poses.
+- Testing poses.
+- Saving character rigs.
+- Reusing character rigs.
+
+Begin with rigid body-part attachments where appropriate.
+
+Treat deformable meshes and skin weights as separate advanced capabilities requiring proof of concept.
+
+Do not claim arbitrary images can be automatically rigged.
+
+Automatic character generation and advanced automatic rigging belong to a future phase.
+
+## 19. Forward kinematics
+
+Implement or extend deterministic forward kinematics.
+
+Verify:
+
+- Bone hierarchy evaluation.
+- Parent transformation inheritance.
+- Joint rotation.
+- Local-to-world transformation.
+- Rest pose evaluation.
+- Attached body-part positioning.
+- Nested bone transformations.
+
+Use representative character fixtures.
+
+Test arms, legs, torso, and head movement.
+
+Verify animation evaluation at arbitrary timeline positions.
+
+## 20. Inverse kinematics
+
+Evaluate inverse kinematics feasibility.
+
+Begin with a controlled two-bone IK proof of concept where appropriate.
+
+Potential capabilities:
+
+- Hand targets.
+- Foot targets.
+- Elbow direction.
+- Knee direction.
+- Joint angle constraints.
+- Target reachability.
+- Bone length preservation.
+- Stable pose evaluation.
+
+Evaluate more complex solvers only when justified.
+
+Handle:
+
+- Unreachable targets.
+- Degenerate bone lengths.
+- Singular configurations.
+- Joint limits.
+- Rapid target changes.
+
+Define deterministic behavior.
+
+Do not introduce unstable or unpredictable character motion.
+
+## 21. Character poses
+
+Support reusable character poses where approved.
+
+Potential poses:
+
+- Idle.
+- Standing.
+- Sitting.
+- Walking.
+- Running.
+- Jumping.
+- Talking.
+- Pointing.
+- Waving.
+- Thinking.
+- Explaining.
+- Surprised.
+
+Store poses as editable structured transformation data.
+
+Allow users to:
+
+- Create poses.
+- Save poses.
+- Rename poses.
+- Apply poses.
+- Modify poses.
+- Duplicate poses.
+- Delete poses.
+
+Verify compatibility between poses and target character rigs.
+
+## 22. Reusable animation clips
+
+Design reusable animation clips.
+
+Potential clip properties:
+
+- Clip ID.
+- Clip name.
+- Duration.
+- Target properties.
+- Keyframes.
+- Local time.
+- Playback speed.
+- Loop configuration.
+- Blend settings.
+- Rig compatibility.
+- Schema version.
+
+Support approved operations:
+
+- Create clip.
+- Save clip.
+- Apply clip.
+- Duplicate clip.
+- Trim clip.
+- Loop clip.
+- Change playback speed.
+- Edit clip keyframes.
+
+Do not flatten reusable clips into video files.
+
+Preserve editable animation data.
+
+## 23. Animation preset library
+
+Prepare a small, high-quality animation preset library.
+
+Initial candidate presets:
+
+- Fade in.
+- Fade out.
+- Slide in.
+- Slide out.
+- Scale up.
+- Scale down.
+- Rotate.
+- Bounce.
+- Shake.
+- Idle movement.
+- Walking.
+- Running.
+- Jumping.
+- Waving.
+- Pointing.
+- Talking gesture.
+- Camera zoom.
+- Camera pan.
+
+Separate general layer presets from rig-specific character presets.
+
+Validate preset compatibility before application.
+
+Allow users to customize applied presets.
+
+Use appropriately licensed assets.
+
+## 24. Animation blending
+
+Evaluate animation blending where needed.
+
+Consider:
+
+- Transition between poses.
+- Transition between clips.
+- Crossfade.
+- Weighted blending.
+- Additive animation.
+- Property conflict resolution.
+
+Define deterministic rules when multiple clips affect the same property.
+
+Avoid hidden state that produces different results depending on playback history.
+
+Treat complex animation state machines as optional future work.
+
+## 25. Advanced camera system
+
+Extend approved camera capabilities.
+
+Consider:
+
+- Camera position.
+- Camera zoom.
+- Camera rotation.
+- Camera keyframes.
+- Camera motion paths.
+- Camera pan.
+- Camera tracking.
+- Camera shake.
+- Camera focus on a character.
+- Camera framing presets.
+
+Define camera coordinate systems.
+
+Verify aspect-ratio handling.
+
+Ensure camera behavior is identical between preview and export within approved tolerances.
+
+## 26. Parallax and 2.5D depth
+
+Evaluate layered parallax effects.
+
+Support approved capabilities such as:
+
+- Background depth.
+- Middle-ground depth.
+- Foreground depth.
+- Layer-specific camera movement.
+- Depth-based scaling where appropriate.
+- Editable depth parameters.
+
+Keep the architecture focused on 2D and 2.5D animation.
+
+Do not introduce a full 3D engine unless separately researched and approved.
+
+## 27. Effects engine
+
+Extend the existing effects system where approved.
+
+Candidate effects:
+
+- Blur.
+- Shadow.
+- Glow.
+- Color adjustment.
+- Brightness.
+- Contrast.
+- Saturation.
+- Opacity.
+- Tint.
+- Outline.
+- Masking.
+- Clipping.
+
+Support animated effect parameters where feasible.
+
+Evaluate GPU and CPU costs.
+
+Verify that effects remain non-destructive.
+
+Document effects that cannot be reproduced consistently during export.
+
+## 28. Scene transitions
+
+Support approved transitions.
+
+Candidate transitions:
+
+- Cut.
+- Fade.
+- Crossfade.
+- Slide.
+- Wipe.
+- Zoom.
+
+Define:
+
+- Transition duration.
+- Source scene.
+- Destination scene.
+- Transition parameters.
+- Easing.
+- Audio behavior.
+- Overlap rules.
+
+Verify timeline duration calculations.
+
+Ensure deterministic rendering at transition boundaries.
+
+## 29. Advanced timeline editing
+
+Improve timeline editing capabilities.
+
+Consider:
+
+- Multi-selection.
+- Grouped tracks.
+- Nested tracks.
+- Clip snapping.
+- Keyframe snapping.
+- Timeline markers.
+- Timeline regions.
+- In/out ranges.
+- Ripple editing where approved.
+- Clip splitting.
+- Clip duplication.
+- Clip trimming.
+- Clip stretching.
+- Track filtering.
+- Track search.
+- Timeline zoom.
+- Timeline scrolling.
+- Keyboard shortcuts.
+
+Preserve shared state between timeline tracks and scene layers.
+
+Define predictable behavior for destructive editing operations.
+
+## 30. Animation inspector
+
+Extend the property inspector.
+
+Support relevant controls for:
+
+- Transformations.
+- Keyframes.
+- Interpolation.
+- Easing.
+- Motion paths.
+- Bones.
+- Constraints.
+- Animation clips.
+- Camera settings.
+- Effects.
+- Transitions.
+
+Display only applicable controls for the selected object.
+
+Validate user input.
+
+Support multi-selection editing where approved.
+
+Preserve accessibility and keyboard navigation.
+
+## 31. AI Director integration
+
+Extend the existing Application AI Director Harness to support approved advanced animation capabilities.
+
+Potential structured commands include:
+
+- CreateKeyframe.
+- UpdateKeyframe.
+- SetInterpolation.
+- SetEasing.
+- CreateMotionPath.
+- ApplyAnimationPreset.
+- ApplyCharacterPose.
+- SetBoneRotation.
+- SetIKTarget.
+- ApplyAnimationClip.
+- AnimateCamera.
+- AddEffect.
+- AddSceneTransition.
+
+Reuse existing command naming and schemas where appropriate.
+
+Do not implement duplicate command systems.
+
+Every command must support:
+
+- Schema validation.
+- Semantic validation.
+- Target reference validation.
+- Capability validation.
+- Parameter limits.
+- Dry-run preview.
+- User approval.
+- Atomic execution.
+- Undo and redo.
+- Verification.
+
+AI-generated commands must not execute arbitrary code.
+
+## 32. Natural-language animation workflow
+
+Verify that users can request supported animations using natural language.
+
+Example prompts:
+
+- Move Alex from the left side to the center over two seconds.
+- Make Alex wave his right hand.
+- Make Mia point toward the diagram.
+- Apply a walking animation to Alex.
+- Slowly zoom the camera toward the presentation board.
+- Add a smooth curved movement to the character.
+- Fade in the title and slide in the subtitle.
+- Add a crossfade between two scenes.
+
+The AI Director should produce validated structured commands.
+
+If a requested capability is unsupported, explain the limitation instead of fabricating successful execution.
+
+Do not implement full script-to-video orchestration during this phase.
+
+That belongs to the proposed Phase 13.
+
+## 33. Selective animation regeneration
+
+Preserve selective regeneration.
+
+Allow approved AI operations to target:
+
+- A scene.
+- A layer.
+- A character.
+- A bone.
+- A property.
+- A clip.
+- A time range.
+- A camera animation.
+- An effect.
+
+Verify that unrelated project content remains unchanged.
+
+Reject stale or invalid animation plans.
+
+Ensure regeneration is reversible.
+
+## 34. Project schema evolution
+
+Review whether advanced animation capabilities require schema changes.
+
+Potential additions:
+
+- Animation curves.
+- Motion paths.
+- Skeletons.
+- Bones.
+- Constraints.
+- Character poses.
+- Animation clips.
+- Preset references.
+- Camera parameters.
+- Effect parameters.
+- Transition data.
+
+Use the approved schema versioning strategy.
+
+Define validation rules.
+
+Prepare migration procedures.
+
+Preserve existing project files.
+
+Use backups before irreversible migrations.
+
+Do not silently overwrite user projects.
+
+## 35. Undo and redo
+
+Verify that all approved editing operations integrate with the existing undo and redo architecture.
+
+Include:
+
+- Keyframe editing.
+- Curve editing.
+- Motion path editing.
+- Bone editing.
+- Rig editing.
+- Pose application.
+- Clip application.
+- Camera editing.
+- Effect editing.
+- Transition editing.
+- AI-generated animation commands.
+
+Group logically related operations into appropriate transactions.
+
+Verify that failed operations do not leave partially modified project state.
+
+## 36. Rendering integration
+
+Integrate advanced animation capabilities with the existing rendering engine.
+
+Verify:
+
+- Transformation order.
+- Parent-child transformations.
+- Skeleton evaluation.
+- Camera transformations.
+- Motion path evaluation.
+- Effects.
+- Layer ordering.
+- Masking.
+- Transparency.
+- Resource management.
+
+Avoid introducing separate incompatible preview and export animation evaluators.
+
+Reuse shared evaluation logic.
+
+## 37. Performance optimization
+
+Measure performance before optimization.
+
+Evaluate:
+
+- Animation evaluation cost.
+- Keyframe lookup.
+- Curve evaluation.
+- Motion path evaluation.
+- Bone hierarchy evaluation.
+- IK evaluation.
+- Timeline rendering.
+- Canvas rendering.
+- Effect rendering.
+- Memory usage.
+- GPU resource usage.
+- Export performance.
+
+Consider:
+
+- Caching.
+- Dirty-state tracking.
+- Efficient keyframe lookup.
+- Batched rendering.
+- Timeline virtualization.
+- Resource reuse.
+- Lazy loading.
+- Worker-based processing where justified.
+
+Preserve correctness and determinism.
+
+Do not claim performance improvements without measured evidence.
+
+## 38. Hardware compatibility
+
+Evaluate advanced animation features on the approved hardware profiles.
+
+Verify:
+
+- CPU requirements.
+- GPU requirements.
+- RAM usage.
+- GPU memory usage.
+- Graphics driver compatibility.
+- Supported display resolutions.
+- Performance on lower-spec hardware.
+
+Provide graceful degradation where practical.
+
+Do not silently enable expensive effects that make normal editing unusable.
+
+## 39. UI/UX design integration
+
+Preserve the approved MotionStudio AI design system.
+
+Prepare proposed designs for:
+
+- Graph editor.
+- Motion path editor.
+- Skeleton editor.
+- Character rigging workspace.
+- Pose library.
+- Animation preset library.
+- Advanced camera controls.
+- Effects inspector.
+- Transition editor.
+- Advanced timeline.
+
+Maintain consistent:
+
+- Typography.
+- Colors.
+- Spacing.
+- Panels.
+- Icons.
+- Interaction patterns.
+- Keyboard shortcuts.
+- Loading states.
+- Error states.
+
+Do not modify the original protected design baseline.
+
+Use separate approved design revisions.
+
+## 40. Technical proof of concept
+
+Before implementing high-risk capabilities, perform focused experiments.
+
+Candidate experiments:
+
+- POC-12-01: Deterministic cubic Bézier evaluation.
+- POC-12-02: Interactive graph editor.
+- POC-12-03: Motion path and constant-speed movement.
+- POC-12-04: Parent-child transformation hierarchy.
+- POC-12-05: Character bone hierarchy.
+- POC-12-06: Two-bone inverse kinematics.
+- POC-12-07: Reusable animation clips.
+- POC-12-08: Animation blending.
+- POC-12-09: Camera parallax.
+- POC-12-10: Preview and export consistency.
+- POC-12-11: Advanced timeline performance.
+
+For each experiment, record:
+
+- Objective.
+- Hypothesis.
+- Dependencies.
+- Test fixture.
+- Implementation approach.
+- Acceptance criteria.
+- Actual results.
+- Performance measurements.
+- Limitations.
+- Recommendation.
+
+Reuse existing proof-of-concept results when they already provide sufficient evidence.
+
+Do not merge experimental code into production without review.
+
+## 41. Development milestones
+
+Execute approved work incrementally.
+
+### Milestone 12.0 — Audit and architecture
+
+- Verify existing animation engine.
+- Review actual user feedback.
+- Review maintenance readiness.
+- Identify technical gaps.
+- Define scope.
+- Prepare architecture proposals.
+- Obtain approval.
+
+### Milestone 12.1 — Advanced keyframes
+
+- Extend keyframe editing.
+- Implement approved interpolation.
+- Verify deterministic evaluation.
+- Add regression tests.
+
+### Milestone 12.2 — Graph editor
+
+- Implement approved curve editing.
+- Synchronize timeline and inspector.
+- Verify persistence and undo.
+
+### Milestone 12.3 — Motion paths
+
+- Implement approved path representation.
+- Implement path editing.
+- Verify movement and timing.
+
+### Milestone 12.4 — Character skeleton
+
+- Implement approved skeleton schema.
+- Implement bone hierarchy.
+- Implement manual rigging.
+
+### Milestone 12.5 — Kinematics
+
+- Implement forward kinematics.
+- Validate approved inverse kinematics.
+- Verify joint constraints.
+
+### Milestone 12.6 — Animation library
+
+- Implement reusable poses.
+- Implement animation clips.
+- Implement approved presets.
+
+### Milestone 12.7 — Camera and parallax
+
+- Extend camera animation.
+- Implement approved layered depth effects.
+
+### Milestone 12.8 — Effects and transitions
+
+- Implement approved effects.
+- Implement approved scene transitions.
+
+### Milestone 12.9 — Advanced timeline
+
+- Improve timeline editing.
+- Verify shared project state.
+- Verify keyboard interactions.
+
+### Milestone 12.10 — AI Director integration
+
+- Extend approved command registry.
+- Validate structured commands.
+- Verify selective regeneration.
+- Verify undo and redo.
+
+### Milestone 12.11 — Performance optimization
+
+- Measure performance.
+- Resolve confirmed bottlenecks.
+- Verify correctness after optimization.
+
+### Milestone 12.12 — Integration and release preparation
+
+- Execute regression tests.
+- Execute end-to-end tests.
+- Verify compatibility.
+- Verify export.
+- Prepare next release candidate.
+
+Adjust milestone order according to actual dependencies and approved scope.
+
+Do not begin every milestone simultaneously.
+
+## 42. Testing requirements
+
+Maintain comprehensive test coverage.
+
+Include:
+
+- Interpolation unit tests.
+- Easing tests.
+- Curve evaluation tests.
+- Motion path tests.
+- Transformation hierarchy tests.
+- Skeleton validation tests.
+- Forward kinematics tests.
+- Inverse kinematics tests.
+- Animation clip tests.
+- Animation blending tests.
+- Camera tests.
+- Effect tests.
+- Transition tests.
+- Timeline integration tests.
+- Persistence tests.
+- Migration tests.
+- Undo and redo tests.
+- AI command validation tests.
+- Preview and export consistency tests.
+- Performance tests.
+- End-to-end tests.
+
+Use deterministic fixtures where appropriate.
+
+Record actual execution evidence.
+
+Do not classify skipped tests as passed.
+
+## 43. Backward compatibility testing
+
+Use representative projects from the existing production release.
+
+Verify:
+
+- Opening existing projects.
+- Existing animation playback.
+- Existing keyframe behavior.
+- Existing character behavior.
+- Existing camera behavior.
+- Existing audio behavior.
+- Existing AI commands.
+- Existing video export.
+- Project saving.
+- Project migration.
+- Recovery after failed migration.
+
+Preserve existing user data.
+
+Document any unavoidable compatibility limitations.
+
+## 44. End-to-end advanced animation project
+
+Create a representative educational animation using the actual production application.
+
+Suggested demonstration:
+
+How Apache Kafka Works.
+
+Include, subject to approved capabilities:
+
+- One presentation background.
+- Two independently editable characters.
+- Character skeletons.
+- Reusable character poses.
+- Walking or movement animations.
+- Hand gestures.
+- Motion paths.
+- Advanced easing.
+- Camera movement.
+- Parallax effects.
+- Animated diagram elements.
+- Dialogue audio.
+- Subtitles.
+- Scene transitions.
+- AI-generated animation commands.
+- Manual correction of AI-generated keyframes.
+
+Create a short reference video of approximately 30–60 seconds.
+
+Save the editable project.
+
+Close and reopen the application.
+
+Verify project integrity.
+
+Export a real MP4 file.
+
+Inspect actual exported video properties.
+
+Compare representative preview and export frames.
+
+Do not classify an illustrative mockup as a completed animation.
+
+## 45. Security and privacy
+
+Review new capabilities for:
+
+- Invalid project data.
+- Malformed animation curves.
+- Invalid skeleton references.
+- Cyclic transformation hierarchies.
+- Excessive animation complexity.
+- Resource exhaustion.
+- Unauthorized filesystem access.
+- Unsafe AI commands.
+- Untrusted imported presets.
+- Invalid external assets.
+- Dependency vulnerabilities.
+
+Validate all external and AI-generated input.
+
+Preserve local-first privacy.
+
+Do not introduce mandatory external services.
+
+## 46. Documentation requirements
+
+Update existing authoritative documentation.
+
+Create new documents only when necessary.
+
+Ensure coverage of:
+
+- Advanced animation requirements.
+- Animation engine architecture.
+- Interpolation specification.
+- Graph editor specification.
+- Motion path specification.
+- Character skeleton specification.
+- Rigging specification.
+- Kinematics specification.
+- Animation clip specification.
+- Animation preset specification.
+- Camera and parallax specification.
+- Effects and transitions specification.
+- Advanced timeline specification.
+- AI animation command specification.
+- Project schema changes.
+- Migration procedures.
+- Performance requirements.
+- Test plan.
+- Acceptance criteria.
+- Traceability matrix.
+- User documentation.
+- Known limitations.
+
+Update:
+
+- docs/INDEX.md.
+- DECISION_LOG.md.
+- PRODUCT_BACKLOG.md.
+- TECHNICAL_DEBT.md.
+- CHANGELOG.md.
+- Relevant engine documentation.
+- Relevant architecture documentation.
+- Relevant maintenance documentation.
+
+Avoid duplicate sources of truth.
+
+## 47. Agent responsibilities
+
+Use existing approved agents.
+
+System Architect:
+
+- Review animation architecture.
+- Review schema evolution.
+- Review engine boundaries.
+
+Technical Researcher:
+
+- Investigate animation mathematics.
+- Evaluate libraries.
+- Evaluate licensing.
+- Support proof-of-concept research.
+
+UI/UX Reviewer:
+
+- Review advanced editor interfaces.
+- Verify design consistency.
+- Review usability.
+
+QA Engineer:
+
+- Verify animation correctness.
+- Maintain regression tests.
+- Verify preview and export.
+
+Security Reviewer:
+
+- Review imported animation data.
+- Review AI command validation.
+- Review dependencies and resource limits.
+
+Product Manager:
+
+- Prioritize capabilities.
+- Review user value.
+- Maintain acceptance criteria.
+
+Maintenance Agent responsibilities:
+
+- Protect released functionality.
+- Investigate regressions.
+- Maintain production stability.
+
+Create specialized animation engineering responsibilities only when justified.
+
+Do not fabricate agent execution or review results.
+
+## 48. Git workflow
+
+Follow the approved Git policy.
+
+Possible branch names:
+
+- docs/advanced-animation-scope
+- experiment/animation-curves
+- experiment/character-ik
+- feat/advanced-keyframes
+- feat/graph-editor
+- feat/motion-paths
+- feat/character-rigging
+- feat/animation-presets
+- feat/advanced-camera
+- feat/advanced-timeline
+
+Use actual approved branch naming conventions.
+
+Preserve production release tags.
+
+Do not rewrite history.
+
+Do not force push.
+
+Do not automatically commit, merge, push, or publish without required approval.
+
+Keep experimental work isolated.
+
+## 49. Release strategy
+
+Prepare the next approved feature release.
+
+If the current production version is 0.1.x, a possible next feature release is 0.2.0.
+
+Use the actual approved versioning policy.
+
+Reuse Phase 10 release quality gates and Phase 11 maintenance procedures.
+
+Require:
+
+- Approved feature scope.
+- Verified acceptance criteria.
+- Regression test results.
+- Backward compatibility verification.
+- Project migration verification.
+- Performance verification.
+- Security review.
+- Licensing review.
+- Installer verification.
+- Release notes.
+- User documentation.
+- Required human approvals.
+
+Do not publish automatically.
+
+## 50. Required final report
+
+Create:
+
+docs/ADVANCED_ANIMATION_READINESS_REPORT.md
+
+Include:
+
+1. Executive summary.
+2. Verified starting production baseline.
+3. Existing animation engine assessment.
+4. Approved Phase 12 scope.
+5. Architecture decisions.
+6. Proof-of-concept results.
+7. Implemented capabilities.
+8. Deferred capabilities.
+9. Advanced keyframe implementation.
+10. Graph editor implementation.
+11. Motion path implementation.
+12. Character skeleton implementation.
+13. Rigging implementation.
+14. Kinematics implementation.
+15. Animation clip and preset implementation.
+16. Camera and parallax implementation.
+17. Effects and transitions implementation.
+18. Advanced timeline implementation.
+19. AI Director integration.
+20. Project schema changes.
+21. Migration verification.
+22. Undo and redo verification.
+23. Rendering consistency.
+24. Performance measurements.
+25. Security findings.
+26. Licensing status.
+27. Regression test results.
+28. End-to-end animation project results.
+29. Export verification.
+30. Backward compatibility results.
+31. Known limitations.
+32. Remaining defects.
+33. Files created or modified.
+34. Git status.
+35. Release readiness.
+36. Required approvals.
+37. Recommended Phase 13 preparation.
+
+Provide one final classification:
+
+- READY FOR NEXT RELEASE.
+- READY WITH CONDITIONS.
+- IMPLEMENTATION INCOMPLETE.
+- BLOCKED.
+
+Use actual verification evidence.
+
+## 51. Completion criteria
+
+Phase 12 is complete when:
+
+- Approved advanced animation requirements are implemented.
+- Required proof-of-concept experiments are verified.
+- Animation evaluation remains deterministic.
+- Advanced animation data remains editable.
+- Required editing operations support undo and redo.
+- Project persistence is verified.
+- Existing projects remain compatible according to approved requirements.
+- AI-generated animation commands are validated.
+- Selective regeneration is verified.
+- Preview and export consistency is verified.
+- Required regression tests pass.
+- Performance requirements are satisfied.
+- Security and licensing requirements are satisfied.
+- A representative advanced animation project is completed.
+- A real exported video is verified.
+- Required documentation is updated.
+- Release-blocking defects are resolved.
+- ADVANCED_ANIMATION_READINESS_REPORT.md is completed.
+- Required human approvals are obtained.
+
+## 52. Restrictions
+
+- Do not rebuild the entire application.
+- Do not replace functioning animation engines without justification.
+- Do not silently change approved architecture.
+- Do not silently change project schema.
+- Do not break existing user projects.
+- Do not modify the protected design baseline.
+- Do not introduce unnecessary dependencies.
+- Do not introduce mandatory paid services.
+- Do not introduce a full 3D engine without approval.
+- Do not implement unapproved automatic character generation.
+- Do not implement full script-to-video automation during this phase.
+- Do not fabricate test results.
+- Do not fabricate performance measurements.
+- Do not fabricate AI capabilities.
+- Do not weaken security controls.
+- Do not disable regression tests.
+- Do not automatically publish releases.
+- Do not begin Phase 13 without approval.
+
+## 53. Final instruction
+
+Begin by inspecting the actual MotionStudio AI repository, current production animation engine, timeline engine, rendering engine, character engine, project schema, AI Director Harness, maintenance readiness report, product backlog, existing tests, and Git status.
+
+First complete Milestone 12.0 — Animation Engine Audit and Architecture Preparation.
+
+Prepare:
+
+- Verified existing animation capabilities.
+- Current technical limitations.
+- Relevant user feedback.
+- Component reuse assessment.
+- Proposed Phase 12 feature priorities.
+- Proposed architecture changes.
+- Proposed schema changes.
+- Required proof-of-concept experiments.
+- Performance risks.
+- Backward compatibility risks.
+- Development milestone plan.
+- Required approvals.
+
+Present the findings for my review.
+
+Do not begin production implementation until the Phase 12 scope and architecture changes are approved.
+
+After approval, execute one milestone at a time using the existing Development and Maintenance Agent Harnesses.
+
+At the end of every milestone, provide actual implementation status, verification evidence, test results, remaining risks, and recommended next actions.
+
+Prepare ADVANCED_ANIMATION_READINESS_REPORT.md after all approved milestones are completed.
+
+Stop and wait for my approval before publishing the next release or beginning Phase 13 — Advanced AI Director and Script-to-Animation Automation.

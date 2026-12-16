@@ -13,9 +13,11 @@ export interface UiState {
   theme: 'dark';
   sidebarCollapsed: boolean;
   helpOpen: boolean;
+  paletteOpen: boolean;
   setReady: (info: AppInfo) => void;
   setFailed: (error: AppError) => void;
   setHelpOpen: (open: boolean) => void;
+  setPaletteOpen: (open: boolean) => void;
   toggleSidebar: () => void;
 }
 
@@ -27,9 +29,11 @@ export const createUiStore = () =>
     theme: 'dark',
     sidebarCollapsed: false,
     helpOpen: false,
+    paletteOpen: false,
     setReady: (info) => set({ status: 'ready', appInfo: info, startupError: null }),
     setFailed: (error) => set({ status: 'failed', startupError: error }),
     setHelpOpen: (open) => set({ helpOpen: open }),
+    setPaletteOpen: (open) => set({ paletteOpen: open }),
     toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   }));
 

@@ -2,12 +2,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const windows: { webContents: { id: number; mainFrame: object }; isDestroyed: () => boolean; on: () => void; once: () => void; loadURL: () => Promise<void> }[] = [];
+const created: { webPreferences?: Record<string, unknown> }[] = [];
+const appState = { isPackaged: false };
 vi.mock('electron', () => ({
+  app: appState,
   BrowserWindow: class {
     static getAllWindows = () => windows;
-    webContents: { id: number; mainFrame: object; on: () => void };
-    constructor() {
-      this.webContents = { id: windows.length + 1, mainFrame: { origin: 'app://bundle' }, on: () => {} };
+    webContents: { id: number; mainFrame: object; on: () => void; setWebRTCIPHandlingPolicy: () => void };
+    constructor(options: { webPreferences?: Record<string, unknown> }) {
+      created.push(options);
+      this.webContents = { id: windows.length + 1, mainFrame: { origin: 'app://bundle' }, on: () => {}, setWebRTCIPHandlingPolicy: () => {} };
       windows.push(this as never);
     }
     isDestroyed = () => false;
@@ -17,7 +21,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-const { createEditorWindow, makeSenderResolver } = await import('../../src/main/windows');
+const { createEditorWindow, createExportWindow, makeSenderResolver } = await import('../../src/main/windows');
 const { loopbackDevUrl } = await import('../../src/main/config');
 
 describe('makeSenderResolver', () => {
@@ -46,5 +50,25 @@ describe('loopbackDevUrl (security review F1)', () => {
     expect(loopbackDevUrl('file:///x')).toBeUndefined();
     expect(loopbackDevUrl('not a url')).toBeUndefined();
     expect(loopbackDevUrl(undefined)).toBeUndefined();
+  });
+});
+
+describe('developer tools (DEV-057, DEC-047 item 8)', () => {
+  const opts = { preloadPath: 'preload.js', url: 'app://bundle/index.html', allowedOrigin: 'app://bundle', onCrash: () => {} };
+  it('are on in a development run and off in a packaged build, for the editor window', () => {
+    appState.isPackaged = false;
+    createEditorWindow(opts);
+    expect(created.at(-1)!.webPreferences!['devTools']).toBe(true);
+    appState.isPackaged = true;
+    createEditorWindow(opts);
+    expect(created.at(-1)!.webPreferences!['devTools']).toBe(false);
+    appState.isPackaged = false;
+  });
+
+  it('are off in a packaged build for the export window too', () => {
+    appState.isPackaged = true;
+    createExportWindow({ preloadPath: 'preload.js', url: 'app://bundle/export.html', width: 640, height: 360, onGone: () => {} });
+    expect(created.at(-1)!.webPreferences!['devTools']).toBe(false);
+    appState.isPackaged = false;
   });
 });

@@ -55,6 +55,18 @@ const api: MsApi = {
     }),
   }),
   recent: Object.freeze({ list: none(CH.recentList), remove: call(CH.recentRemove) }),
+  settings: Object.freeze({
+    get: none(CH.settingsGet),
+    set: call(CH.settingsSet),
+    reset: call(CH.settingsReset),
+    onChanged: (cb) => {
+      const listener = (_e: unknown, payload: unknown) => cb(payload as never);
+      ipcRenderer.on(EV.settingsChanged, listener);
+      return () => {
+        ipcRenderer.removeListener(EV.settingsChanged, listener);
+      };
+    },
+  }),
   assets: Object.freeze({
     import: call(CH.assetsImport),
     relink: call(CH.assetsRelink),

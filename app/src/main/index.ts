@@ -1,5 +1,5 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, session, shell } from 'electron';
 import { findTools, runTool } from './supervisor/tools';
 import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
 import { existsSync } from 'node:fs';
@@ -7,14 +7,16 @@ import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
+import { appMenuTemplate } from './menu';
 import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
 import { coalesce, createTaskService, type TaskService } from './tasks/service';
 import { createExportService } from './export/service';
-import { hasExportEncoders } from './export/ffmpegArgs';
+import { hasExportEncoders, videoEncoderFor } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
+import { SettingsStore } from './storage/settings';
 import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
 import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
@@ -34,6 +36,9 @@ let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
 let service: ProjectService | undefined;
+let settings: SettingsStore | undefined;
+/** The settings flush on quit: idle, running, or done for the quit now going on (security review F1). */
+let settingsQuit: 'idle' | 'flushing' | 'flushed' = 'idle';
 let tasks: TaskService;
 let quitRequested = false;
 let deletesFlushed = false;
@@ -41,6 +46,10 @@ let tasksStopped = false;
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
 const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
 const QUIT_ANSWER_MS = 10_000;
+/** Projects whose window has closed but whose close (lock, recovery snapshot) has not finished. */
+const closingProjects = new Set<Promise<unknown>>();
+/** The longest the quit waits for those closes [A]. */
+const CLOSE_WAIT_MS = 5_000;
 
 /** True when the window's page still runs script within 3 s (a hung or crashed renderer does not). */
 function rendererAlive(win: BrowserWindow): Promise<boolean> {
@@ -59,6 +68,12 @@ function fatal(title: string, detail: string): never {
   dialog.showErrorBox(`MotionStudio AI: ${title}`, detail);
   app.exit(1);
   throw new Error(title);
+}
+
+// DEC-047 item 8: set before Electron can install its default menu, which has Reload and Toggle Developer Tools.
+{
+  const template = appMenuTemplate({ platform: process.platform, dev: !app.isPackaged });
+  Menu.setApplicationMenu(template ? Menu.buildFromTemplate(template) : null);
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -133,20 +148,23 @@ async function start() {
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
 
   // DEC-044: FFmpeg and ffprobe from a fixed table only; none in a packaged build until DEV-033.
-  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform });
+  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform, appPath: app.getAppPath() });
   logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
   const ffprobe = tools.ffprobe;
   // The export encoders are checked once (EXPORT-05 "no encoder"); the result is logged without paths.
+  const videoEncoder = videoEncoderFor(process.platform);
   let encoderOk = false;
   if (tools.ffmpeg) {
-    const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
-    encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'));
+    if (videoEncoder) {
+      const r = await runTool(tools.ffmpeg, ['-hide_banner', '-encoders'], { timeoutMs: 15_000, maxStdout: 1024 * 1024 });
+      encoderOk = r.outcome === 'ok' && hasExportEncoders(r.stdout.toString('utf8'), videoEncoder);
+    }
     // The tool's version, from its first line only (DEC-044 item 5; API_SPEC §5).
     const v = await runTool(tools.ffmpeg, ['-version'], { timeoutMs: 15_000, maxStdout: 64 * 1024 });
     const version = /^ffmpeg version (\S{1,40})/.exec(v.stdout.toString('utf8'))?.[1] ?? 'unknown';
     logger.info('tools', 'ffmpeg version', { version });
   }
-  logger.info('tools', 'export encoders', { available: encoderOk });
+  logger.info('tools', 'export encoders', { available: encoderOk, video: videoEncoder ?? 'none' });
   const projects = new ProjectService({
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
@@ -167,6 +185,17 @@ async function start() {
   });
   service = projects;
   await projects.init();
+  // App settings (DEC-023): read once before the window opens; every change goes to the editor window (IPC-82).
+  const store = new SettingsStore({
+    appDataDir: app.getPath('userData'),
+    appVersion: config.appVersion,
+    log: logger,
+    onChange: (s) => {
+      if (editor && !editor.isDestroyed()) editor.webContents.send(EV.settingsChanged, s);
+    },
+  });
+  await store.load();
+  settings = store;
   protocol.handle(MEDIA_SCHEME, createMediaHandler(projects, devUrl ? new URL(devUrl).origin : APP_ORIGIN));
   const grants = new GrantStore();
   const winOf = (windowId: number) => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.webContents.id === windowId);
@@ -205,9 +234,10 @@ async function start() {
     encoder: () => encoderOk,
     context: (projectId, windowId, ids) => projects.exportContext(projectId, windowId, ids),
     jobDeps: () =>
-      tools.ffmpeg && encoderOk
+      tools.ffmpeg && videoEncoder && encoderOk
         ? {
             ffmpeg: tools.ffmpeg,
+            videoEncoder,
             stagingRoot: join(app.getPath('userData'), 'staging'),
             log: logger,
             openWindow: (jobId, onGone) => {
@@ -222,6 +252,7 @@ async function start() {
   const handlers = createHandlers({
     tasks,
     exports,
+    settings: store,
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,
@@ -393,9 +424,11 @@ async function start() {
       editor = null;
       closeGuard.delete(windowId);
       grants.dropWindow(windowId);
-      void projects.closeWindow(windowId).then(() => {
+      const closing = projects.closeWindow(windowId).then(() => {
         if (quitRequested && process.platform === 'darwin') app.quit();
       });
+      closingProjects.add(closing);
+      void closing.finally(() => closingProjects.delete(closing));
     });
     // DEV-050: WebRTC traffic does not pass the request filter. This stops UDP and local-address exposure;
     // TCP to a peer is still possible (Electron web-contents.md, accessed 2026-12-12).
@@ -430,11 +463,39 @@ app.on('before-quit', (ev) => {
     wait();
     return;
   }
+  // A settings change still waiting for its coalesced write is written before the app exits (DEC-023 note).
+  if (settingsQuit === 'flushing') {
+    ev.preventDefault(); // this quit goes on once the flush ends
+    return;
+  }
+  if (settings?.pending && settingsQuit === 'idle') {
+    ev.preventDefault();
+    settingsQuit = 'flushing';
+    void settings.flush().finally(() => {
+      settingsQuit = 'flushed';
+      app.quit();
+    });
+    return;
+  }
+  // This quit goes on; if a later step cancels it, the next quit flushes again.
+  settingsQuit = 'idle';
   // Deletions still inside their Undo window are carried out before the app exits.
   if (service && !deletesFlushed) {
     ev.preventDefault();
     deletesFlushed = true;
     void service.flushDeletes().finally(() => app.quit());
+    return;
+  }
+  // A project whose window just closed is still being closed (lock released, recovery snapshot dropped or
+  // kept). Outside macOS the last window's close quits the app at once, so the exit waits for it, at most
+  // CLOSE_WAIT_MS [A] so that quitting can never hang (Windows check, M6 report §6.1).
+  if (closingProjects.size > 0) {
+    ev.preventDefault();
+    const pending = [...closingProjects];
+    void Promise.race([Promise.allSettled(pending), new Promise((r) => setTimeout(r, CLOSE_WAIT_MS))]).finally(() => {
+      for (const p of pending) closingProjects.delete(p); // a close that ran past the cap is not waited for again
+      app.quit();
+    });
     return;
   }
   log?.info('app', 'shutting down');

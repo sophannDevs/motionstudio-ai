@@ -6,6 +6,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { routes } from './router';
 import { useUiStore } from './state/uiStore';
 import { contractMismatch, getAppInfo, logToMain } from './ipc/client';
+import { watchSettings } from './state/settingsStore';
 import { ErrorState, Spinner } from './ui';
 import { appError } from '../shared/schema';
 
@@ -14,6 +15,7 @@ function Startup({ children }: { children: React.ReactNode }) {
   const error = useUiStore((s) => s.startupError);
   useEffect(() => {
     let live = true;
+    let stopSettings = () => undefined as void;
     void getAppInfo().then((r) => {
       if (!live) return;
       const { setReady, setFailed } = useUiStore.getState();
@@ -27,9 +29,11 @@ function Startup({ children }: { children: React.ReactNode }) {
         return;
       }
       setReady(r.value);
+      stopSettings = watchSettings(); // app settings and the saved shortcut bindings (DEC-023)
     });
     return () => {
       live = false;
+      stopSettings();
     };
   }, []);
 

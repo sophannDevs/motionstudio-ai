@@ -218,6 +218,19 @@ The dialogs themselves only produce grants; the channel that uses a grant carrie
 | IPC-75 | `storage:usage` / `storage:clearCache` | — | `{ cacheBytes, modelsBytes, freeBytes }` / — | D0 / D1 | E | Must | SYS-05 |
 | IPC-76 | `data:deleteAiData` | — | `{ removedBytes }` | D3 | E | Should | Settings › Privacy |
 
+**M8 note (2026-12-15, DEV-057 and DEV-059 review; approved by the owner).** M8 builds IPC-70 to IPC-72 and the IPC-82 event; IPC-73 (importing and exporting shortcuts) is out of DEV-057's scope.
+- **IPC-71** uses a strict schema: only the sections M8 builds. In `shortcuts`, only action IDs from the registry, at most 2 bindings per action, each at most 32 characters in the binding format of [DEC-047](../08-decisions/DECISION_LOG.md#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings), and no reserved binding. The `shortcuts` section is replaced as a whole. The payload limit is about 16 KB, not the 1 MB default (§10).
+- Main validates the merged settings before writing, coalesces writes to one every 500 ms (DEC-023) and sends IPC-82 to every editor window.
+- Errors name no path.
+- **IPC-83** (`menu:command`): if the menu that replaces Electron's default one (DEC-047 item 8) has items, they send registry action IDs through it.
+
+**As built (2026-12-15, DEV-059).** Three points differ from the table above:
+- **IPC-70, IPC-71 and IPC-72 return a `SettingsSnapshot`, and IPC-82 carries one.** A snapshot is `{ settings, save, notice, seq }`, not bare `AppSettings` (`app/src/shared/schema/settings.ts:47`). The renderer shows the real save state (saved, saving, failed, read-only) and any file notice from it. It ignores a snapshot older than the one it has.
+- **Main checks the registry; the channel schema checks only the shape.** The IPC-71 schema checks the action-ID format, at most 2 bindings of at most 32 characters, and at most 200 actions. Main then checks the action IDs, fixed actions, reserved bindings, repeats and conflicts against the registry (`app/src/main/storage/settings.ts:52-63`). The reason is the import layers: `shared/schema` may not import `shared/shortcuts`. A refusal is `E_INVALID` with problems such as `timeline.split: reserved`, and never echoes a binding.
+- **IPC-82 goes to the editor window only** (`app/src/main/index.ts:187`). The app has one editor window, and the export window gets no settings.
+
+The payload limit is `SETTINGS_IPC_MAX_BYTES`, 16 KB (`app/src/shared/schema/settings.ts:11`; `app/src/shared/schema/channels.ts:120-122`).
+
 ### 7.9 Hardware, models and AI (Should, except hardware)
 
 | ID | Channel | Request | Response | Level | Window | Tier | Feature |
@@ -382,3 +395,5 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-11 | Stage H: the CSP reference points to SECURITY §3; Q-01 notes SR-06 and SR-15 |
 | 2026-12-11 | Stage J: DEC-019 now exists in the decision log |
 | 2026-12-12 | M1 note (DEC-040): IPC-18, IPC-19, IPC-20, IPC-22, IPC-24, IPC-80, IPC-85 and IPC-86 as built |
+| 2026-12-15 | M8, DEV-057 and DEV-059 review: §7.8 note (IPC-71 limits; IPC-73 not in M8; use of IPC-82 and IPC-83) |
+| 2026-12-15 | M8, DEV-059: §7.8 as-built note (snapshot responses, the registry check in main, IPC-82 to the editor window) |

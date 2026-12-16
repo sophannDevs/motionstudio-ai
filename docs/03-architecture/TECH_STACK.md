@@ -76,6 +76,7 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 | Zustand 5.1 and Immer 11.2 | Zustand's store can be read outside React (the engine can subscribe). Selectors that return new objects loop unless `useShallow` is used. Immer's `produceWithPatches` gives patches and inverse patches once `enablePatches()` is called | Patch-based undo (TIME-05); the one-history design in [ARCHITECTURE.md](ARCHITECTURE.md) |
 | zod 4.6 | `z.toJSONSchema()` emits JSON Schema draft 2020-12 | One schema source for the project file, IPC payloads and the AI command plan. Whether Ollama accepts the generated schemas as they are is NV (TE-04) |
 | PixiJS 8.23 | WebGL is "recommended"; WebGPU and Canvas are experimental. Text is rasterised through the Canvas 2D API, so the browser's shaping applies (Khmer: NV). `BitmapText` cannot shape complex scripts. WebGL context loss is restored automatically. Unpacked size 80.4 MB. Performance on Intel integrated graphics: NV | Assume WebGL. Keep the renderer behind the `StageRenderer` interface (DEC-008 consequences). TE-03 runs on the minimum laptop |
+| PixiJS 8.23 text (M8 note, DEV-082, 2026-12-15) | TESTED on Windows 11: Khmer and Korean match the browser's own Canvas 2D rendering on the canvas and in export once the bundled faces are loaded ([ANIMATION_ENGINE.md](../04-engines/ANIMATION_ENGINE.md) §7). PixiJS sizes a line from a Latin sample (`CanvasTextMetrics.measureFont`), which clipped Khmer stacks | The app replaces `measureFont`, a public static that is not a documented extension point (DEC-046). Keep PixiJS pinned exactly; an upgrade must pass the Khmer export check in `app/e2e/text.e2e.test.ts` |
 | GSAP | 3.15.1. Its "Standard" licence is not an open-source licence and **prohibits use in tools that let users build visual animations without code** | **Not adopted** (§12) |
 
 ## 5. Storage
@@ -329,3 +330,4 @@ Statuses: **PROPOSED FOR APPROVAL** (evidence supports it; owner approves), **WI
 | 2026-12-12 | Phase 7, Stage I: pointer to the technology decision matrix added before §14; no candidate changed |
 | 2026-12-12 | Phase 8: §15 proposed production stack with statuses from Phase 7 evidence |
 | 2026-12-12 | TE-02 thresholds confirmed (DEV-035) |
+| 2026-12-15 | M8 (DEV-082): §4 note on PixiJS text and the `measureFont` replacement |

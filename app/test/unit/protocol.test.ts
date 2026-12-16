@@ -4,6 +4,19 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createAppProtocolHandler, PRODUCTION_CSP, resolveInside } from '../../src/main/protocol';
 
+/** Windows allows file symlinks only with Developer Mode or administrator rights; elsewhere they always work. */
+const canLinkFiles = (() => {
+  const d = mkdtempSync(path.join(tmpdir(), 'ms-proto-probe-'));
+  try {
+    symlinkSync(path.join(d, 'target'), path.join(d, 'link'), 'file');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+})();
+
 let base: string;
 let root: string;
 beforeAll(() => {
@@ -13,8 +26,9 @@ beforeAll(() => {
   writeFileSync(path.join(root, 'index.html'), '<!doctype html>');
   writeFileSync(path.join(root, 'assets', 'a.js'), 'x');
   writeFileSync(path.join(base, 'secret.txt'), 'secret');
-  symlinkSync(path.join(base, 'secret.txt'), path.join(root, 'link.txt'));
-  symlinkSync(base, path.join(root, 'dirlink'));
+  if (canLinkFiles) symlinkSync(path.join(base, 'secret.txt'), path.join(root, 'link.txt'), 'file');
+  // On Windows a junction needs no rights, so it is the directory link anyone can make there.
+  symlinkSync(base, path.join(root, 'dirlink'), process.platform === 'win32' ? 'junction' : 'dir');
 });
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
@@ -24,7 +38,10 @@ describe('resolveInside (SR-41)', () => {
     expect(await resolveInside(root, '/')).toMatch(/index\.html$/);
     expect(await resolveInside(root, '/assets/a.js')).toMatch(/a\.js$/);
   });
-  it.each(['/../secret.txt', '/%2e%2e/secret.txt', '/..%2fsecret.txt', '/assets/../../secret.txt', '/link.txt', '/dirlink/secret.txt', '/C:/x', '/a\\..\\b', '/%00', '/assets', '/missing.js', '/%E0%A4%A'])(
+  it.skipIf(!canLinkFiles)('refuses /link.txt (a file symlink out of the root)', async () => {
+    expect(await resolveInside(root, '/link.txt')).toBeNull();
+  });
+  it.each(['/../secret.txt', '/%2e%2e/secret.txt', '/..%2fsecret.txt', '/assets/../../secret.txt', '/dirlink/secret.txt', '/C:/x', '/a\\..\\b', '/%00', '/assets', '/missing.js', '/%E0%A4%A'])(
     'refuses %s',
     async (p) => {
       expect(await resolveInside(root, p)).toBeNull();

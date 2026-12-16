@@ -40,7 +40,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-020](#dec-020--sidecar-protocol-json-rpc-20-over-stdio) | Sidecar protocol: JSON-RPC 2.0 over stdio | PROPOSED | Not yet reviewed | TE-06 |
 | [DEC-021](#dec-021--one-evaluator-and-renderer-for-preview-and-export-through-a-hidden-export-window) | One evaluator and renderer for preview and export | PROPOSED | Not yet reviewed | TE-11, TE-14 |
 | [DEC-022](#dec-022--the-audio-output-clock-drives-playback) | The audio output clock drives playback | PROPOSED | Not yet reviewed | TE-11 |
-| [DEC-023](#dec-023--one-settings-service-in-the-main-process) | One settings service in the main process | PROPOSED | Not yet reviewed; DD-10, DD-11 and DD-13 fix some of its values | REQ-04 and REQ-10 tests |
+| [DEC-023](#dec-023--one-settings-service-in-the-main-process) | One settings service in the main process | PROPOSED | Rules for the M8 subset approved (owner, 2026-12-15; see the note); DD-10, DD-11 and DD-13 fix some of its values | REQ-04 and REQ-10 tests |
 | [DEC-024](#dec-024--job-scheduling-by-resource-class-and-memory) | Job scheduling by resource class and memory | PROPOSED | Resource classes decided (DD-05, 2026-12-11) | TE-04, TE-12 |
 | [DEC-025](#dec-025--local-only-ai-in-the-mvp) | Local-only AI in the MVP | PROPOSED | Scope of "Local only" accepted (PQ-10, 2026-12-11) | Network-monitoring test |
 | [DEC-026](#dec-026--cut-out-characters-as-the-mvp-character-model) | Cut-out characters as the MVP character model | PROPOSED | Decided as design decision DD-01 (2026-12-11) | REQ-07 tests with a fixture pack |
@@ -61,6 +61,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-043](#dec-043--m3-key-timeline-and-playback-rules-as-built) | M3 key, timeline and playback rules as built | PROPOSED | Approved as built for M3 (owner, 2026-12-13) | M4 (audio clock, export) |
 | [DEC-044](#dec-044--development-ffmpeg-from-a-fixed-path-list-videotoolbox-only) | Development FFmpeg from a fixed path list, VideoToolbox only | PROPOSED | Approved for development (owner, 2026-12-13, M4 plan) | DEV-033 (LGPL build) |
 | [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Owner chose "as built" for the MVP (2026-12-14, M6 report §10) | Rigging feedback |
+| [DEC-046](#dec-046--m8-motion-presets-and-text-layers-as-built) | M8 motion presets and text layers as built | PROPOSED | Built in M8 (DEV-082); M8 approved by the owner (2026-12-16), the range question open | Native-reader review (ANIM-05 AC2); macOS |
+| [DEC-047](#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) | One shortcut registry with scopes and physical-key bindings | PROPOSED | Approved for M8 (owner, 2026-12-15, DEV-057 and DEV-059 review) | DEV-057 (REQ-04 AC1 to AC5) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -976,6 +978,21 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 1. No experiment in [POC_PLAN.md](../05-development/POC_PLAN.md) is assigned. The REQ-04 and REQ-10 acceptance tests cover it.
 2. The owner approves the open defaults (DATABASE_SCHEMA Q-01, Q-02).
 
+**Note (2026-12-15, M8, DEV-057 and DEV-059 review).** The architecture, security and UI reviewers checked the M8 subset before it is built, and the owner approved their rules ("approve all decisions as recommended"). The status stays PROPOSED.
+- Shortcut bindings are stored as [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §5.1 says: overrides only, and an empty list means unbound. The rules for bindings are in DEC-047.
+- `settings:set` (IPC-71) replaces the `shortcuts` section as a whole. Main validates the merged settings before writing, within the limits of [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8.
+- The file's size is checked before it is read. A newer `schemaVersion` is opened read-only and never written (DATABASE_SCHEMA §6). The recent-projects store does not do this yet: it treats a newer file as damaged and ignores a failed set-aside (`app/src/main/storage/recent.ts:20`, `:57`), so the settings service must not copy it.
+- Writes are coalesced to one every 500 ms, as proposed above, and a pending write is flushed on quit.
+- `settings:changed` (IPC-82) tells every editor window about a change. It is not yet in `app/src/shared/schema/channelNames.ts`.
+- Errors and logs name the store and an error code, never a path or a value.
+
+**Note (2026-12-15, M8, DEV-059 as built).** The service is `app/src/main/storage/settings.ts`, and the status stays PROPOSED.
+- The channels return, and IPC-82 carries, a snapshot with the save state and any file notice ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8, as-built note).
+- `settings:changed` is now in `app/src/shared/schema/channelNames.ts`.
+- A newer file means defaults for the session, never written. A link or folder makes the session read-only ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §6, settings note).
+- The flush on quit runs again for each quit until a write fails ([SECURITY.md](../06-quality/SECURITY.md) §3, M8 evidence).
+- DEV-059's tests are evidence toward the REQ-10 validation above; REQ-04's tests come with DEV-057.
+
 ---
 
 ## DEC-024 · Job scheduling by resource class and memory
@@ -1543,6 +1560,23 @@ The status stays PROPOSED.
 
 **Note (2026-12-13, as built).** `findTools` in `app/src/main/supervisor/tools.ts` follows items 1 and 2. The encoders are checked once at startup, and the version's first line is logged. The arguments select only `h264_videotoolbox` and `aac`, and a unit test runs a real encode checked with ffprobe (`app/test/unit/exportEncode.test.ts`). The status stays PROPOSED.
 
+**Note (2026-12-14, M8, Windows development).** For Windows development builds the owner chose one fixed folder inside the repository (M8, DEV-160). Item 1 now also lists, on Windows only, `vendor/ffmpeg/bin` under the app folder (`app.getAppPath()`, which is `app/` in a development build) **[A]**, where the developer copies `ffmpeg.exe` and `ffprobe.exe` (`app/src/main/supervisor/tools.ts:22`, `:24`).
+- Git ignores `app/vendor/` (`.gitignore:12`), and the packaging in DEV-033 must leave it out, so item 4 still holds.
+- PATH, the environment, settings and projects are still never read, and packaged builds are unchanged.
+- The desktop tests now use the app's own lookup (`app/e2e/helpers.ts:33`) instead of their own macOS paths.
+- Item 3 is unchanged, so MP4 export on Windows still stops at "No H.264 encoder is available" until a Windows encoder is decided.
+
+The status stays PROPOSED.
+
+**Note (2026-12-14, M8, Windows encoder).** The owner chose Windows Media Foundation (`h264_mf`) for MP4 export on Windows, the fallback DEC-029 proposes. This replaces the last bullet of the note above.
+- Item 3 now reads: video uses `h264_videotoolbox` on macOS and `h264_mf` on Windows; audio uses only `aac`. libx264 and other GPL components are still never selected (`app/src/main/export/ffmpegArgs.ts:12`, `:78`).
+- The startup check looks for the platform's encoder (`:111`). Other platforms have none, so their pre-export check blocks.
+- The hardware encoders (Quick Sync, NVENC, AMF) wait for B-05 and B-06.
+- A unit test encodes with the development FFmpeg's encoder and checks the MP4 with ffprobe and a decoded frame (`app/test/unit/exportEncode.test.ts:126`). It ran and passed with `h264_mf` on Windows 11 on 2026-12-14.
+- Whether `h264_mf` encodes every preset on both hardware tiers is still NOT VERIFIED (TE-07, TE-12).
+
+The status stays PROPOSED.
+
 ## DEC-045 · Re-parenting a part keeps its rest pose
 
 **Status:** PROPOSED · **Date:** 2026-12-13 · **Related:** CHAR-02, DEC-034; CHARACTER_ENGINE §3; DEV-100; [M6 report](../M6_CHARACTERS_REPORT.md) §4, §10.
@@ -1562,6 +1596,119 @@ The status stays PROPOSED.
 **Validation required before acceptance.** The owner's review, and feedback from rigging real characters.
 
 **Note (2026-12-14).** The owner chose to keep the rest pose as built for the MVP ([M6 report](../M6_CHARACTERS_REPORT.md) §10 item 2; "Yes, approve M6 and all seven as recommended"). Feedback from rigging real characters is still needed, so the status stays PROPOSED.
+
+---
+
+## DEC-046 · M8 motion presets and text layers as built
+
+**Status:** PROPOSED · **Date:** 2026-12-15 · **Related:** ANIM-04, ANIM-05, SYS-06, ARC-32, PQ-08, DD-21, DD-22, TR-12, TR-24; ANIMATION_ENGINE §7, §8; PROJECT_SCHEMA §7.12, §15; TECH_STACK §4; DEV-082.
+
+**Context.** DEV-082 adds the three PQ-08 presets and text layers. The specifications do not say where the MVP presets are defined, what applying a preset again does, how the stage measures a text box, or when a font counts as loaded. The architecture review of DEV-082 (2026-12-15) asked for these rules to be recorded.
+
+**Proposal.**
+1. **Presets are defined in app code** (`app/src/shared/commands/presets.ts`). Each has keys at fractions of one cycle, with an ease, an offset as a fraction of the layer's size and, for Slide in and Fade out, an opacity.
+   - Applying one writes keys of X or Y position (and opacity when the preset has it) from the playhead for loops × length ÷ speed, snapped to frames. It is one undo step named after the preset (DD-21).
+   - Nothing about the preset is saved: `entities.presets` stays empty and clips have no `presetId` (PROJECT_SCHEMA §7.12 note).
+2. **Values are relative** to the layer's value at the start, read with the preset's own range left out. Applying the same preset again at the same place gives the same keys; it does not add to the earlier offset. Keys inside the range are replaced; keys outside it are kept.
+3. **Settings:** speed 0.25× to 2×; loops 1 to 10, for the looping preset only; direction of travel left, right, up or down.
+4. **Text box.** The stage measures text with the rules PixiJS uses to draw it, in one module that the editor, Preview and export share (`app/src/renderer/stage/textMetrics.ts`):
+   - width: the widest line, each line the larger of its advance and its ink width;
+   - height: the number of lines × the line height, which is the larger of a Latin sample's ink and the font's own ascent plus descent.
+   - The app replaces PixiJS's `CanvasTextMetrics.measureFont` to give that line height (`app/src/renderer/stage/pixiStage.ts`). It is a public static, not a documented extension point.
+5. **Font readiness** is decided from `document.fonts.load()`: a family and set of characters is ready when every face it returns has the status `loaded`.
+   - `document.fonts.check()` is not used: a system font of the same name made it report true.
+   - Until then the layer draws nothing. The export window waits for every text layer's fonts and fails the export if one does not load.
+   - Readiness is remembered per family and set of characters, for at most 4096 entries; the oldest is dropped first.
+6. **One family per layer, with no fallback list.** The inspector offers the bundled font for a script it finds, and export's pre-flight check warns for each layer and script (EXPORT_ENGINE §2; TR-24).
+
+**Alternatives considered.**
+- *Save presets in the project* (`entities.presets` and `Clip.presetId`, PROJECT_SCHEMA §7.12): the MVP schema keeps them empty and no screen shows a clip's preset. Deferred to user-defined presets.
+- *Offset from the current value, earlier preset keys included:* each new application moved the layer further (review finding); rejected.
+- *Keep PixiJS's own `measureFont`:* it clipped Khmer stacks by 2 px in export (TR-12 note in [INITIAL_TECHNICAL_RISKS.md](../03-architecture/INITIAL_TECHNICAL_RISKS.md) §9); rejected.
+- *`document.fonts.check()`:* reported a system font as the bundled one; rejected.
+- *A fallback font list per layer:* would fix mixed scripts in one layer, but changes the schema; left to the owner (TR-24).
+
+**Consequences.**
+- PixiJS stays pinned exactly; an upgrade must pass the Khmer export check in `app/e2e/text.e2e.test.ts` (TECH_STACK §4 note).
+- An applied preset cannot be edited or removed as one unit; its keys are ordinary keys.
+- Letters outside a layer's font depend on the computer's fonts (TR-24).
+
+**Validation required before acceptance.**
+1. DEV-082's tests for ANIM-04 AC1 and AC2, ANIM-05 AC1 and SYS-06 AC1 and AC2 pass (Windows 11, 2026-12-15; [DEV-082](../05-development/tasks/DEV-082.md)).
+2. A native reader reviews the Khmer rendering (ANIM-05 AC2).
+3. The same checks pass on macOS.
+4. The owner approves, including whether "from the playhead for the preset's length" meets ANIM-04's "over the chosen range".
+
+**Note (2026-12-16).** The owner approved M8 ("approve M8, keep the rest open", [M8 report](../M8_MVP_INTEGRATION_REPORT.md) §12). The range question of item 4 and the native reader of item 2 stay open, and macOS is not run, so the status stays PROPOSED.
+
+---
+
+## DEC-047 · One shortcut registry with scopes and physical-key bindings
+
+**Status:** PROPOSED · **Date:** 2026-12-15 · **Related:** REQ-04, SYS-03, ARC-26, DEC-023, DD-08, DD-23, DEV-057, DEV-059, DEV-034; [M8_PLAN.md](../05-development/tasks/M8_PLAN.md).
+
+**Context.**
+- The shortcuts are written in several key handlers: the editor (`app/src/renderer/features/editor/EditorScreen.tsx`), the project shell (`app/src/renderer/shell/ProjectRuntime.tsx:179-204`: Ctrl+S, Z, Y, O and N), Preview, the layers panel and the timeline. REQ-04 asks for one registry that every screen, Settings and the command palette use.
+- The architecture, security and UI reviewers checked DEV-057 and DEV-059 before they are built. The owner approved their recommendations on 2026-12-15 ("approve all decisions as recommended").
+
+**Proposal.**
+1. **Where it lives.**
+   - `app/src/shared/shortcuts/` holds the action table (action ID, label, scope, default bindings, whether the action is fixed, whether it may run while typing), the binding format, the conflict check and the schema of saved overrides. It is shared because main validates writes with it.
+   - `app/src/renderer/shortcuts/` holds the effective bindings (defaults plus overrides), one window `keydown` dispatcher, and the key text that Settings, the palette and tooltips show. Screens register handlers for actions and no longer read keys themselves.
+2. **Names.** "Shortcut", "action ID" and "binding"; never "command" or "key", which already name undoable edits (`app/src/shared/commands/`) and animation keys.
+3. **Bindings use physical keys** (`KeyboardEvent.code`) in a fixed modifier order, for example `Mod+Shift+KeyB`. `Mod` matches Ctrl or Cmd, as the code does today; Settings shows "Ctrl" until DEV-034 settles macOS. Key events during IME composition are ignored (ARC-26).
+4. **Scopes and conflicts.**
+   - The global scope contains the editor, which contains the canvas, the timeline and the layers panel. Preview is a scope of its own. An open dialog suspends every other scope.
+   - The most specific scope runs first.
+   - **A conflict** is the same binding in the same scope, or in a scope that contains it or that it contains (owner, D1). Sibling scopes may share a binding.
+   - Replace leaves the other action unbound; Cancel changes nothing; Reset restores one action or the whole section.
+5. **Typing guard,** in the dispatcher only: a binding without Ctrl or Cmd never fires while a text field has focus. An action may opt in; Save does, Undo does not.
+6. **Reserved bindings** cannot be assigned, and main refuses them as well as the interface (owner, D2; DD-23): Esc and Tab, which the design reserves; reload, developer tools and quit; the clipboard, select-all and undo keys; and any binding with Ctrl+Alt, which is AltGr on many layouts. The exact list is fixed with DEV-057's tests.
+7. **Moved into the registry in M8:** the shortcuts of the editor, Preview, the project shell, the layers panel and the timeline. **Kept local and listed read-only in Settings:** Esc cancelling a canvas drag, tree navigation, Enter and Esc in text fields, and the dialog, menu and tab keys.
+8. **Electron's default menu is replaced** (owner, D7). When an app sets no menu, Electron installs a default one whose View menu has Reload and Toggle Developer Tools ([menu API](https://github.com/electron/electron/blob/main/docs/api/menu.md) and [menus tutorial](https://github.com/electron/electron/blob/main/docs/tutorial/menus.md), accessed 2026-12-15). The app sets none: `app/src/main/` has no `setApplicationMenu` or `removeMenu`, and the windows set no menu option (`app/src/main/windows.ts:17-38`). DEV-057 replaces it after technical research; whether macOS needs the Edit menu for copy and paste is NOT VERIFIED.
+9. **Ctrl+K** opens the palette and can be rebound, with Reset (owner, D5).
+10. **Persistence** follows DEC-023 and DATABASE_SCHEMA §5.1: overrides only, from action ID to bindings, with an empty list meaning unbound.
+
+**Alternatives considered.**
+- *A hotkey library:* a new dependency, and M8 plans none ([M8_PLAN.md](../05-development/tasks/M8_PLAN.md), "Dependencies to install").
+- *Each screen reads a shared map in its own handler:* the handlers drift apart, against REQ-04 AC1 and AC2.
+- *Electron menu accelerators:* they have no focus scopes and do not see text-field focus.
+- *Conflicts across the whole app,* as in the prototype: stricter than REQ-04's "within a scope", and sibling scopes such as Preview and the editor could not share a key.
+- *Conflicts only in the same scope,* REQ-04's wording: a binding in both the editor and the canvas scope would hide one of the two without a warning.
+
+**Consequences.**
+- One `keydown` listener for shortcuts; every shortcut needs an action ID.
+- The M2 and M3 keyboard tests must pass unchanged after the move.
+- The handlers in the editor and Preview move after DEV-082 is committed, because DEV-082 changes those files.
+- The dialog scope fixes a likely bug, found by reading the code and not yet run: the Export dialog sits inside the editor's key handler and handles only Tab (`app/src/renderer/ui/Dialog.tsx:51-64`), so keys such as S may reach the editor while the dialog has focus. DEV-057 adds a test for it first.
+
+**Validation required before acceptance.**
+1. DEV-057's tests for REQ-04 AC1 to AC5 (AC1, AC2 and AC5 are expected PARTIAL; see DEV-057).
+2. The M2 and M3 keyboard tests pass unchanged.
+3. A test with a Khmer or Korean keyboard layout shows that bindings still match.
+4. The owner approves.
+
+**Note (2026-12-15, DEV-057, built; status stays PROPOSED).**
+- **Built:** the registry, the dispatcher with scopes and the typing guard, the project shell, Preview and the editor on the registry, the palette (item 9) and tooltips that read the registry. Validation items 1 to 3 have tests ([DEV-057.md](../05-development/tasks/DEV-057.md) completion summary). Two things differ from the text above: the Export-dialog case is now tested, and some Alt+arrow handlers in the layer tree and the timeline stay local (`app/src/renderer/features/editor/LayersPanel.tsx:103`, `Timeline.tsx:284`, `:339`, `:472`); the owner decides whether they move into the registry.
+- **Item 8, researched and built.** The app sets its own menu at startup, before Electron installs the default one (`app/src/main/menu.ts`): macOS has the app, Edit and Window role menus and no View menu; Windows and Linux have no menu; a development run adds a Develop menu with Reload, Force Reload and Toggle Developer Tools. Windows set `devTools` off when the app is packaged.
+
+  | Claim | Status | Source | Accessed |
+  |---|---|---|---|
+  | The default menu has File, Edit, View and Window; it is installed only if the app set no menu | VERIFIED | [menu API](https://github.com/electron/electron/blob/main/docs/api/menu.md), `shell/browser/api/electron_api_menu.cc` (main branch, no version shown) | 2026-12-15 |
+  | `Menu.setApplicationMenu(null)` suppresses the default menu, and on Windows and Linux removes the menu bar | VERIFIED | the same page | 2026-12-15 |
+  | `webPreferences.devTools: false` stops `openDevTools()`; it does not stop `executeJavaScript` | VERIFIED | [web-preferences](https://github.com/electron/electron/blob/main/docs/api/structures/web-preferences.md), `electron_api_web_contents.cc` | 2026-12-15 |
+  | The running app's default menu has Reload (CmdOrCtrl+R), Force Reload, Toggle Developer Tools (Alt+Command+I), Actual Size, Zoom In, Zoom Out and Toggle Full Screen | TESTED | a probe of the built app on macOS, Electron 45.7.0, a development run | 2026-12-15 |
+  | The built menu has no such item: unit test on all three platforms and a desktop test (`app/test/unit/menu.test.ts`, `app/e2e/menu.e2e.test.ts`) | TESTED | macOS, Electron 45.7.0 | 2026-12-15 |
+  | macOS needs an Edit menu for copy, paste and undo in text fields | NOT VERIFIED | the pages do not say | 2026-12-15 |
+  | Copy and paste work in text fields on Windows and Linux with no menu | NOT VERIFIED | not stated, not tested | 2026-12-15 |
+  | What menu remains on macOS after `setApplicationMenu(null)` | NOT VERIFIED | the page describes Windows and Linux only | 2026-12-15 |
+  | A real Cmd or Ctrl+Z reaches the app's undo, not the Edit menu's | NOT VERIFIED | automation cannot send native menu keys | 2026-12-15 |
+
+  The three NOT VERIFIED behaviours need a manual run of real keystrokes on a packaged build on each platform (SECURITY.md §14 item 7). The Edit menu stays on macOS until then.
+
+**Note (2026-12-15, DEV-057 review).**
+- **Owner decision:** the Alt+arrow handlers in the layer tree and the timeline stay local. Settings lists them read-only under "Keys that work only where they apply" (`app/src/renderer/features/settings/ShortcutsSection.tsx`), and REQ-04 AC2 stays PARTIAL for M8. Moving them into the registry is left to a later milestone. This adds them to the local keys of item 7.
+- **Review fixes:** the palette's `run()` now applies the limits of a key press (no dialog action, nothing while a modal is open, focus scopes), the playback tooltips read the registry, and the palette scrolls its highlighted row into view.
 
 ---
 
@@ -1594,3 +1741,11 @@ The status stays PROPOSED.
 | 2026-12-13 | M6 plan: note on DEC-034 (build on it; DEV-032 validates item 2); status unchanged |
 | 2026-12-13 | M6 as built: note on DEC-034 (item 2 evidence; part edits always key); DEC-045 added (PROPOSED) |
 | 2026-12-14 | M6 approved by the owner: notes on DEC-034 and DEC-045; statuses unchanged |
+| 2026-12-14 | M8: note on DEC-044 (the Windows development folder); status unchanged |
+| 2026-12-14 | M8: note on DEC-044 (`h264_mf` on Windows); status unchanged |
+| 2026-12-15 | M8, DEV-057 and DEV-059 review: DEC-047 added (PROPOSED; approved for M8 by the owner); note on DEC-023; status unchanged |
+| 2026-12-15 | M8, DEV-082: DEC-046 added (PROPOSED) |
+| 2026-12-15 | M8, DEV-059: as-built note on DEC-023; status unchanged |
+| 2026-12-15 | M8, DEV-057: built note on DEC-047 (item 8 researched and built, validation status, local Alt+arrow handlers); status unchanged |
+| 2026-12-15 | M8, DEV-057 review: second note on DEC-047 (Alt+arrow handlers stay local and are listed in Settings; review fixes); status unchanged |
+| 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |

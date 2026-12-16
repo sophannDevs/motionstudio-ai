@@ -3,9 +3,20 @@
 // replaces PixiJS's generated code, so the CSP keeps 'unsafe-eval' out (SECURITY §3).
 import 'pixi.js/unsafe-eval';
 import 'pixi.js/advanced-blend-modes';
-import { Container, Graphics, Matrix, Sprite, Text, Texture, autoDetectRenderer, type Renderer } from 'pixi.js';
-import type { DisplayItem, DisplayList } from '../../shared/evaluator';
+import { CanvasTextMetrics, Container, Graphics, Matrix, Sprite, Text, Texture, autoDetectRenderer, type Renderer } from 'pixi.js';
+import type { DisplayItem, DisplayList, TextContent } from '../../shared/evaluator';
+import { fontHeight, fontsFailed, fontsReady, loadFonts, onFontsLoaded } from './fonts';
 import type { ImageUrl, StageOptions, StageRenderer } from './StageRenderer';
+
+// Text textures get the height fontHeight gives (the font's own ascent and descent when larger than PixiJS's Latin
+// sample), so Khmer stacks are not clipped (DEV-082). The editor's text box uses the same height (textMetrics.ts).
+// measureFont is a public static of PixiJS 8.23 but not a documented extension point, and this replaces it for every
+// text in the window: a PixiJS upgrade must keep the Khmer export check in e2e/text.e2e.test.ts passing (DEC-046).
+const measureLatinSample = CanvasTextMetrics.measureFont.bind(CanvasTextMetrics);
+CanvasTextMetrics.measureFont = (font: string) => {
+  const h = fontHeight(font);
+  return h ? { ascent: h.ascent, descent: h.descent, fontSize: h.ascent + h.descent } : measureLatinSample(font);
+};
 
 type Entry = { state: 'loading' } | { state: 'ok'; texture: Texture } | { state: 'failed' };
 
@@ -38,6 +49,21 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
   };
 
   const settled = new Map<string, Promise<void>>();
+
+  // A text waits for its faces (fonts.ts). Once they load, the frame is drawn again, like a texture that finished
+  // loading; fonts.ts forgets the heights it measured before. clearMetrics() clears PixiJS's own font cache, used
+  // only on the fallback path, not its per-text measurement cache: a text drawn before its faces loaded was not
+  // drawn at all (nodeFor), so no text was measured with a fallback font.
+  const offFonts = onFontsLoaded(() => {
+    if (disposed) return;
+    CanvasTextMetrics.clearMetrics();
+    for (const h of textureHandlers) h();
+  });
+  const textState = (t: TextContent): 'ok' | 'wait' => {
+    if (fontsReady(t) || fontsFailed(t)) return 'ok';
+    void loadFonts(t);
+    return 'wait';
+  };
 
   function load(assetId: string): Entry {
     const hit = textures.get(assetId);
@@ -85,11 +111,12 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
   function nodeFor(item: DisplayItem): Container {
     const c = item.content;
     const id = nodeId(item);
+    const textOk = c.kind === 'text' && textState(c.text) === 'ok';
     const key =
       c.kind === 'image'
         ? `${id}|img|${c.assetId}|${textures.get(c.assetId)?.state ?? 'none'}`
         : c.kind === 'text'
-          ? `${id}|text|${JSON.stringify(c.text)}`
+          ? `${id}|text|${textOk ? 'ok' : 'wait'}|${JSON.stringify(c.text)}`
           : `${id}|ph|${c.width}x${c.height}|${c.label}`;
     const old = nodes.get(id);
     if (old && old.label === key) return old;
@@ -108,9 +135,11 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
       node = placeholder(Math.min(c.box.width, MAX_TEXT_PX), Math.min(c.box.height, MAX_TEXT_PX), 'Text too large to draw');
     } else if (c.kind === 'text') {
       node = new Container();
-      node.addChild(
-        new Text({ text: c.text.value, style: { fontFamily: c.text.fontFamily, fontSize: c.text.fontSize, fill: c.text.color, align: c.text.align } }),
-      );
+      // Nothing is drawn until the faces have loaded, so no frame shows the text in a fallback font.
+      if (textOk)
+        node.addChild(
+          new Text({ text: c.text.value, style: { fontFamily: c.text.fontFamily, fontSize: c.text.fontSize, fill: c.text.color, align: c.text.align } }),
+        );
     } else node = placeholder(c.width, c.height, c.label);
     node.label = key;
     nodes.set(id, node);
@@ -172,6 +201,12 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
       return assetIds.filter((id) => textures.get(id)?.state !== 'ok');
     },
 
+    async preloadText(texts) {
+      const ok = await Promise.all(texts.map((t) => loadFonts(t)));
+      CanvasTextMetrics.clearMetrics();
+      return texts.filter((_, i) => !ok[i]);
+    },
+
     readPixels() {
       // The drawing buffer is still intact right after render() in the same task, so no preserveDrawingBuffer.
       const gl = (renderer as unknown as { gl?: WebGL2RenderingContext } | null)?.gl;
@@ -212,6 +247,7 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
 
     dispose() {
       disposed = true;
+      offFonts();
       canvas?.removeEventListener('webglcontextlost', onLost);
       canvas?.removeEventListener('webglcontextrestored', onRestored);
       for (const node of nodes.values()) node.destroy({ children: true });

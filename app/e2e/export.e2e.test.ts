@@ -4,19 +4,19 @@
 // decoded frame shows the picture the right way up, and the click lands within one frame of 0.5 s. A second,
 // longer export is cancelled and leaves no file. Needs the development FFmpeg (DEC-044); skipped without it.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import type { Page } from 'playwright';
-import { launch, stubDialogs, tempDir, type Launched } from './helpers';
+import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { png } from '../test/support/images';
 import { wav } from '../test/support/audio';
 
-const FFMPEG = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find((p) => existsSync(p));
-const FFPROBE = ['/opt/homebrew/bin/ffprobe', '/usr/local/bin/ffprobe'].find((p) => existsSync(p));
-if (!FFMPEG || !FFPROBE) console.warn('export e2e skipped: FFmpeg was not found in /opt/homebrew/bin or /usr/local/bin');
+const { ffmpeg: FFMPEG, ffprobe: FFPROBE } = await devTools();
+if (!FFMPEG || !FFPROBE) console.warn(`export e2e skipped: FFmpeg was not found in ${DEV_TOOLS_WHERE}`);
 
 const root = tempDir('ms-e2e-m4x-');
+if (!FFMPEG || !FFPROBE) removeDir(root); // the hooks below do not run when every test is skipped
 const projectsDir = path.join(root, 'projects');
 const mediaDir = path.join(root, 'media');
 const outDir = path.join(root, 'out');
@@ -57,8 +57,8 @@ beforeAll(async () => {
   await stubDialogs(L.app, { folder: projectsDir, files: ['blue.png', 'red.png', 'click.wav'].map((f) => path.join(mediaDir, f)) });
 });
 afterAll(async () => {
-  await L?.app.evaluate(({ app }) => app.exit(0)).catch(() => undefined);
-  rmSync(root, { recursive: true, force: true });
+  await L?.exit();
+  removeDir(root);
 });
 
 describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {

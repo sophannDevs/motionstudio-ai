@@ -5,6 +5,7 @@ import type { InvokeName, RequestOf, ResponseOf } from './channels';
 import type { BeforeQuitEvent } from './projectIpc';
 import type { Result } from './errors';
 import type { TaskSnapshot } from './tasks';
+import type { SettingsSnapshot } from './settings';
 
 type Call<K extends InvokeName> = RequestOf<K> extends undefined
   ? () => Promise<Result<ResponseOf<K>>>
@@ -51,6 +52,13 @@ export interface MsApi {
     };
   };
   readonly recent: { readonly list: Call<typeof CH.recentList>; readonly remove: Call<typeof CH.recentRemove> };
+  readonly settings: {
+    readonly get: Call<typeof CH.settingsGet>;
+    readonly set: Call<typeof CH.settingsSet>;
+    readonly reset: Call<typeof CH.settingsReset>;
+    /** Subscribes to settings changes (IPC-82); returns the unsubscribe function. */
+    readonly onChanged: (cb: (s: SettingsSnapshot) => void) => () => void;
+  };
   readonly assets: {
     readonly import: Call<typeof CH.assetsImport>;
     readonly relink: Call<typeof CH.assetsRelink>;

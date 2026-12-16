@@ -172,6 +172,8 @@ The accent name, workspace ID and the 120 s autosave are illustrative. **The opt
 - Paths are no longer fixed defaults on a D: drive; they are chosen at first run (C-12).
 - **Shortcuts store overrides only,** so a changed default reaches users who never rebound that key. The design lists 43 actions in Settings and binds more in the editor (H02); the registry reconciles them (ARC-26).
 
+**M8 as built (2026-12-15, DEV-059).** The file holds only `format`, `schemaVersion` (1), `savedBy` and `shortcuts`, and its schema refuses any other key (`app/src/main/storage/settings.ts`). The other sections come with their Settings sections. The file is read only if it is at most 256 KB (`app/src/shared/schema/settings.ts:9`). Keys are written in a fixed order, and an action back on its defaults is dropped, so the file holds overrides only.
+
 ### 5.2 Recent projects (`recent.json`)
 
 Owner: the app index (ARC-31).
@@ -320,6 +322,15 @@ interface ModelRegistry extends StoreEnvelope<'modelRegistry'> {
 
 Set-aside files are kept for 7 days and then deleted **[A]**.
 
+**Settings as built (2026-12-15, M8, DEV-059; `app/src/main/storage/settings.ts`).** The table above holds, with these additions:
+- **The version is read first.** A file whose `format` matches and whose `schemaVersion` is newer counts as newer before any other check. It is never judged damaged for a key or field this version does not know.
+- **A link or a folder** in place of `settings.json` is not read. Settings stay read-only for the session, with a banner. The opened file must be the one checked (same device and file ID), and links are not followed where the platform allows (macOS).
+- **A damaged file that cannot be set aside** leaves the session read-only, so nothing replaces it.
+- **A backup from a newer version.** When the file is damaged and its `.bak` is newer, nothing is set aside or written.
+- **A restored backup** is written back to `settings.json`.
+- **A file over 256 KB counts as damaged and is set aside** without being read. A newer version's file that large would also be set aside. This is a known limit.
+- **Set-aside settings files** (`settings.corrupt-<time>.json`) are deleted at the next start once they are 7 days old.
+
 ## 7. Versioning and migration
 
 - Each store has its own integer `schemaVersion`, separate from the project's and from the IPC contract.
@@ -360,3 +371,4 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 | 2026-12-11 | Created in Phase 5, Stage E: app data layout, the atomic-write protocol and save order (§4), eight stores, corruption handling, migration, the case against a database in the MVP, privacy |
 | 2026-12-11 | Stage F: export-preset storage settled (Q-04) |
 | 2026-12-12 | M1 note on §4.1 step 4 as built (copy, flush, rename to `.bak`) |
+| 2026-12-15 | M8, DEV-059: §5.1 and §6 notes on the settings file as built |

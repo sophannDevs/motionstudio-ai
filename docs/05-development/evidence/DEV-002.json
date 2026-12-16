@@ -1,0 +1,150 @@
+{
+  "task": "DEV-002",
+  "requirements": [
+    "MR-10",
+    "TR-22"
+  ],
+  "date": "2026-12-15",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "d15889d",
+    "branch": "feat/req-04-mvp-integration",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 150 files, 1672 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 92 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm typecheck (from app/)",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors"
+    },
+    {
+      "cmd": "pnpm lint:imports",
+      "exit_code": 0,
+      "summary": "import-rule: 123 files checked, 0 problems"
+    },
+    {
+      "cmd": "pnpm test (vitest, unit and dom projects)",
+      "exit_code": 0,
+      "summary": "Test Files  31 passed (31) Tests  451 passed | 5 skipped (456)"
+    },
+    {
+      "cmd": "pnpm exec vitest run --project unit test/unit/fixturePack.test.ts",
+      "exit_code": 0,
+      "summary": "Test Files  1 passed (1) Tests  6 passed (6)"
+    },
+    {
+      "cmd": "pnpm fixtures, then compare SHA-256 of every pack file before and after",
+      "exit_code": 0,
+      "summary": "regenerated pack identical"
+    },
+    {
+      "cmd": "7 mutations of make-fixture-pack.mjs (head off-centre, a leg parented to the head, torso drawn over the head, mouth above the eyes, onsets labelled 10 ms late, both arms on the left, a leg at the waist), each regenerated and tested, then the script restored",
+      "exit_code": 0,
+      "summary": "each mutation: Tests  1 failed | 5 passed (6); restored: Tests  6 passed (6)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks. No app code changed; the production build and the desktop tests were not re-run for this task."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        11,
+        12,
+        13
+      ],
+      "note": "app/test/unit/fixturePack.test.ts (6 tests): the committed pack equals the generator's output (PNG by header and pixels, WAV within 1 per sample, other files byte for byte, no extra files); the MVP_SCOPE §4 contents; probeImage and audioHeader accept every image and WAV, with each image at its part's size, and refuse the GIF; both rigs pass validateProject; the rig geometry (joins, draw order, standing bounds); each WAV starts a burst at every listed onset to the sample and nowhere else. The criterion's 'English WAV lines' is met with tones (owner, M8 plan, conflict 7) and 'under a licence' as the project's own work with no licence chosen (LIC-01). Windows 11 only; macOS not run for this task."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "qa-engineer agent, 2026-12-15",
+        "summary": "Interpretation, not observed evidence. Verdict PASS WITH NOTES: every item of the criterion present; regeneration identical and the test passing (re-run by the agent); ffprobe read both WAVs as pcm_s16le mono 48000 and 44100 Hz, 4.0 s, and ffmpeg decoded all 21 PNGs; no local paths, personal data or secrets. Findings and what was done: (1) 'English WAV lines' and 'under a licence' met only in form: recorded in the task record for the owner; tones cannot serve DEV-009. (2) the rig test checked structure only: a geometry test added, 7 mutations now fail it. (3) LICENSES wording 'open' changed to 'not yet chosen'. (4) only the first onset was exact: every onset is now exact and extra bursts fail. (5) the full import path is not exercised: left to the M8 scenario test (DEV-160). (6) WAV byte comparison across platforms NOT VERIFIED: now compared within 1 per sample; dot files ignored. (7) arm and leg images are identical left and right: accepted."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

@@ -1,0 +1,602 @@
+{
+  "format": "motionstudio.fixturePack",
+  "version": 1,
+  "generator": "app/scripts/make-fixture-pack.mjs",
+  "background": {
+    "file": "background-classroom.png",
+    "width": 1920,
+    "height": 1080
+  },
+  "characters": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "cue": 1,
+      "colours": {
+        "skin": "#E6B48F",
+        "shirt": "#4F7BD8",
+        "trousers": "#2E3A4F",
+        "hair": "#3B2A20",
+        "shoe": "#1E1E24"
+      },
+      "rig": {
+        "parts": [
+          {
+            "id": "torso",
+            "name": "Torso",
+            "size": {
+              "width": 160,
+              "height": 240
+            },
+            "file": "alex-torso.png",
+            "pivot": {
+              "x": 80,
+              "y": 0
+            },
+            "rest": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          },
+          {
+            "id": "head",
+            "name": "Head",
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "parentId": "torso",
+            "file": "alex-head.png",
+            "pivot": {
+              "x": 60,
+              "y": 116
+            },
+            "rest": {
+              "x": 80,
+              "y": 6,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -30,
+              "max": 30
+            }
+          },
+          {
+            "id": "face",
+            "name": "Face",
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "parentId": "head",
+            "swapSetId": "expressions",
+            "pivot": {
+              "x": 60,
+              "y": 30
+            },
+            "rest": {
+              "x": 60,
+              "y": 56,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          },
+          {
+            "id": "mouth",
+            "name": "Mouth",
+            "size": {
+              "width": 60,
+              "height": 40
+            },
+            "parentId": "head",
+            "swapSetId": "mouths",
+            "pivot": {
+              "x": 30,
+              "y": 20
+            },
+            "rest": {
+              "x": 60,
+              "y": 90,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          },
+          {
+            "id": "arm-left",
+            "name": "Left arm",
+            "size": {
+              "width": 44,
+              "height": 150
+            },
+            "parentId": "torso",
+            "file": "alex-arm-left.png",
+            "pivot": {
+              "x": 22,
+              "y": 14
+            },
+            "rest": {
+              "x": 14,
+              "y": 26,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -120,
+              "max": 120
+            }
+          },
+          {
+            "id": "arm-right",
+            "name": "Right arm",
+            "size": {
+              "width": 44,
+              "height": 150
+            },
+            "parentId": "torso",
+            "file": "alex-arm-right.png",
+            "pivot": {
+              "x": 22,
+              "y": 14
+            },
+            "rest": {
+              "x": 146,
+              "y": 26,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -120,
+              "max": 120
+            }
+          },
+          {
+            "id": "leg-left",
+            "name": "Left leg",
+            "size": {
+              "width": 52,
+              "height": 190
+            },
+            "parentId": "torso",
+            "file": "alex-leg-left.png",
+            "pivot": {
+              "x": 26,
+              "y": 14
+            },
+            "rest": {
+              "x": 52,
+              "y": 226,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -45,
+              "max": 45
+            }
+          },
+          {
+            "id": "leg-right",
+            "name": "Right leg",
+            "size": {
+              "width": 52,
+              "height": 190
+            },
+            "parentId": "torso",
+            "file": "alex-leg-right.png",
+            "pivot": {
+              "x": 26,
+              "y": 14
+            },
+            "rest": {
+              "x": 108,
+              "y": 226,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -45,
+              "max": 45
+            }
+          }
+        ],
+        "drawOrder": [
+          "leg-left",
+          "leg-right",
+          "arm-left",
+          "torso",
+          "head",
+          "face",
+          "mouth",
+          "arm-right"
+        ],
+        "swapSets": [
+          {
+            "id": "expressions",
+            "slot": "expression",
+            "name": "Expressions",
+            "defaultVariantId": "neutral",
+            "variants": [
+              {
+                "id": "neutral",
+                "name": "Neutral",
+                "expression": "neutral",
+                "file": "alex-face-neutral.png"
+              },
+              {
+                "id": "happy",
+                "name": "Happy",
+                "expression": "happy",
+                "file": "alex-face-happy.png"
+              }
+            ]
+          },
+          {
+            "id": "mouths",
+            "slot": "mouth",
+            "name": "Mouths",
+            "defaultVariantId": "rest",
+            "variants": [
+              {
+                "id": "rest",
+                "name": "Rest",
+                "mouthShape": "rest",
+                "file": "alex-mouth-rest.png"
+              },
+              {
+                "id": "ai",
+                "name": "A/I",
+                "mouthShape": "AI",
+                "file": "alex-mouth-ai.png"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mia",
+      "name": "Mia",
+      "cue": 2,
+      "colours": {
+        "skin": "#F0C3A0",
+        "shirt": "#2FB5A6",
+        "trousers": "#5B4B8A",
+        "hair": "#7A3E1D",
+        "shoe": "#3A2A2A"
+      },
+      "rig": {
+        "parts": [
+          {
+            "id": "torso",
+            "name": "Torso",
+            "size": {
+              "width": 160,
+              "height": 240
+            },
+            "file": "mia-torso.png",
+            "pivot": {
+              "x": 80,
+              "y": 0
+            },
+            "rest": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          },
+          {
+            "id": "head",
+            "name": "Head",
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "parentId": "torso",
+            "file": "mia-head.png",
+            "pivot": {
+              "x": 60,
+              "y": 116
+            },
+            "rest": {
+              "x": 80,
+              "y": 6,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -30,
+              "max": 30
+            }
+          },
+          {
+            "id": "face",
+            "name": "Face",
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "parentId": "head",
+            "swapSetId": "expressions",
+            "pivot": {
+              "x": 60,
+              "y": 30
+            },
+            "rest": {
+              "x": 60,
+              "y": 56,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          },
+          {
+            "id": "mouth",
+            "name": "Mouth",
+            "size": {
+              "width": 60,
+              "height": 40
+            },
+            "parentId": "head",
+            "swapSetId": "mouths",
+            "pivot": {
+              "x": 30,
+              "y": 20
+            },
+            "rest": {
+              "x": 60,
+              "y": 90,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          },
+          {
+            "id": "arm-left",
+            "name": "Left arm",
+            "size": {
+              "width": 44,
+              "height": 150
+            },
+            "parentId": "torso",
+            "file": "mia-arm-left.png",
+            "pivot": {
+              "x": 22,
+              "y": 14
+            },
+            "rest": {
+              "x": 14,
+              "y": 26,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -120,
+              "max": 120
+            }
+          },
+          {
+            "id": "arm-right",
+            "name": "Right arm",
+            "size": {
+              "width": 44,
+              "height": 150
+            },
+            "parentId": "torso",
+            "file": "mia-arm-right.png",
+            "pivot": {
+              "x": 22,
+              "y": 14
+            },
+            "rest": {
+              "x": 146,
+              "y": 26,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -120,
+              "max": 120
+            }
+          },
+          {
+            "id": "leg-left",
+            "name": "Left leg",
+            "size": {
+              "width": 52,
+              "height": 190
+            },
+            "parentId": "torso",
+            "file": "mia-leg-left.png",
+            "pivot": {
+              "x": 26,
+              "y": 14
+            },
+            "rest": {
+              "x": 52,
+              "y": 226,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -45,
+              "max": 45
+            }
+          },
+          {
+            "id": "leg-right",
+            "name": "Right leg",
+            "size": {
+              "width": 52,
+              "height": 190
+            },
+            "parentId": "torso",
+            "file": "mia-leg-right.png",
+            "pivot": {
+              "x": 26,
+              "y": 14
+            },
+            "rest": {
+              "x": 108,
+              "y": 226,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            "rotationLimits": {
+              "min": -45,
+              "max": 45
+            }
+          }
+        ],
+        "drawOrder": [
+          "leg-left",
+          "leg-right",
+          "arm-left",
+          "torso",
+          "head",
+          "face",
+          "mouth",
+          "arm-right"
+        ],
+        "swapSets": [
+          {
+            "id": "expressions",
+            "slot": "expression",
+            "name": "Expressions",
+            "defaultVariantId": "neutral",
+            "variants": [
+              {
+                "id": "neutral",
+                "name": "Neutral",
+                "expression": "neutral",
+                "file": "mia-face-neutral.png"
+              },
+              {
+                "id": "happy",
+                "name": "Happy",
+                "expression": "happy",
+                "file": "mia-face-happy.png"
+              }
+            ]
+          },
+          {
+            "id": "mouths",
+            "slot": "mouth",
+            "name": "Mouths",
+            "defaultVariantId": "rest",
+            "variants": [
+              {
+                "id": "rest",
+                "name": "Rest",
+                "mouthShape": "rest",
+                "file": "mia-mouth-rest.png"
+              },
+              {
+                "id": "ai",
+                "name": "A/I",
+                "mouthShape": "AI",
+                "file": "mia-mouth-ai.png"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "audio": [
+    {
+      "file": "line01-alex.wav",
+      "speaker": "Alex",
+      "cue": 1,
+      "text": "Hi! Today we're learning how Apache Kafka works.",
+      "sampleRate": 48000,
+      "channels": 1,
+      "seconds": 4,
+      "toneHz": 220,
+      "onsets": [
+        0.4,
+        0.9,
+        1.5,
+        2.1,
+        2.8
+      ],
+      "burstSeconds": 0.3
+    },
+    {
+      "file": "line02-mia.wav",
+      "speaker": "Mia",
+      "cue": 2,
+      "text": "What exactly is Apache Kafka?",
+      "sampleRate": 44100,
+      "channels": 1,
+      "seconds": 4,
+      "toneHz": 330,
+      "onsets": [
+        0.3,
+        0.85,
+        1.6,
+        2.3
+      ],
+      "burstSeconds": 0.35
+    }
+  ],
+  "unsupported": {
+    "file": "storyboard.gif",
+    "reason": "GIF is not an image type the app imports."
+  },
+  "text": {
+    "source": "design/docs/MOCK_DATA_SPEC.md:46",
+    "km": "សួស្តី! ថ្ងៃនេះយើងរៀនពីរបៀបដែល Apache Kafka ដំណើរការ។",
+    "ko": "안녕하세요! 오늘은 Apache Kafka의 작동 방식을 배워요.",
+    "files": {
+      "km": "text-km.txt",
+      "ko": "text-ko.txt"
+    }
+  },
+  "files": [
+    "README.md",
+    "alex-arm-left.png",
+    "alex-arm-right.png",
+    "alex-face-happy.png",
+    "alex-face-neutral.png",
+    "alex-head.png",
+    "alex-leg-left.png",
+    "alex-leg-right.png",
+    "alex-mouth-ai.png",
+    "alex-mouth-rest.png",
+    "alex-torso.png",
+    "background-classroom.png",
+    "line01-alex.wav",
+    "line02-mia.wav",
+    "mia-arm-left.png",
+    "mia-arm-right.png",
+    "mia-face-happy.png",
+    "mia-face-neutral.png",
+    "mia-head.png",
+    "mia-leg-left.png",
+    "mia-leg-right.png",
+    "mia-mouth-ai.png",
+    "mia-mouth-rest.png",
+    "mia-torso.png",
+    "pack.json",
+    "storyboard.gif",
+    "text-km.txt",
+    "text-ko.txt"
+  ]
+}

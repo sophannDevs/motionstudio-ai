@@ -1,23 +1,10 @@
-// The evaluator context for the editor and the stage factory. Text is measured with Canvas 2D, the same
-// shaping the renderer's text uses (TECH_STACK §4); tests swap the factory because jsdom has no WebGL.
-import type { EvalContext, TextContent } from '../../../shared/evaluator';
+// The evaluator context for the editor and the stage factory. Text is measured by the stage's text-metrics module,
+// the same rules the renderer's text uses (ARC-32); tests swap the factory because jsdom has no WebGL.
+import type { EvalContext } from '../../../shared/evaluator';
+import { measureText } from '../../stage/textMetrics';
 import type { ImageUrl, StageRenderer } from '../../stage/StageRenderer';
 
-let measure: CanvasRenderingContext2D | null | undefined;
-
-export function measureText(t: TextContent): { width: number; height: number } {
-  if (measure === undefined) {
-    try {
-      measure = typeof document !== 'undefined' && typeof navigator !== 'undefined' && !/jsdom/.test(navigator.userAgent) ? document.createElement('canvas').getContext('2d') : null;
-    } catch {
-      measure = null;
-    }
-  }
-  const lines = t.value.split('\n');
-  if (!measure) return { width: Math.max(...lines.map((l) => l.length)) * t.fontSize * 0.6, height: lines.length * t.fontSize * 1.2 };
-  measure.font = `${t.fontSize}px "${t.fontFamily}"`;
-  return { width: Math.max(...lines.map((l) => measure!.measureText(l).width)), height: lines.length * t.fontSize * 1.2 };
-}
+export { measureText };
 
 export function editorContext(missing: ReadonlySet<string>): EvalContext {
   return { purpose: 'editor', textMetrics: measureText, missing };

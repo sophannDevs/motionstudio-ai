@@ -21,7 +21,7 @@ export const RangeChoiceSchema = z.discriminatedUnion('kind', [
 
 export const PreflightProblemSchema = z.strictObject({
   kind: z.enum(['blocker', 'warning']),
-  code: z.enum(['missingMedia', 'placeholder', 'emptyRange', 'badName', 'noEncoder', 'rangeCut', 'preset']),
+  code: z.enum(['missingMedia', 'placeholder', 'emptyRange', 'badName', 'noEncoder', 'rangeCut', 'preset', 'font']),
   message: z.string().max(500),
   fix: z.strictObject({ label: z.string().max(80), route: z.string().max(200) }).optional(),
 });

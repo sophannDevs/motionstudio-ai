@@ -1,0 +1,176 @@
+{
+  "task": "DEV-059",
+  "requirements": [
+    "REQ-10",
+    "REQ-04"
+  ],
+  "date": "2026-12-15",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "28b7415",
+    "branch": "feat/req-04-mvp-integration",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 150 files, 1697 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 92 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm check (from app/), first full run with DEV-059",
+      "exit_code": 2,
+      "summary": "typecheck failed: test/dom/settings.test.tsx assigned to read-only MsApi properties (TS2540, 6 places). Fixed in the test with its own mutable settings fake"
+    },
+    {
+      "cmd": "pnpm check (from app/), after the security and design review fixes",
+      "exit_code": 1,
+      "summary": "import-rule: 145 files, 0 problems; Tests 1 failed | 582 passed | 5 skipped (588). The failure was test/unit/service.test.ts (recent-project delete): the test waited for the move to the trash, then read the recent list before the service removed the entry. Fixed in the test (it waits for both); the service's window is reported to the owner, not changed"
+    },
+    {
+      "cmd": "pnpm check (from app/), final",
+      "exit_code": 0,
+      "summary": "4 tsc projects, no errors; import-rule: 145 files checked, 0 problems; Test Files 38 passed (38) Tests 583 passed | 5 skipped (588)"
+    },
+    {
+      "cmd": "pnpm build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "pnpm exec vitest run --project unit test/unit/settingsStore.test.ts",
+      "exit_code": 0,
+      "summary": "Tests 26 passed (26): 21 service tests (defaults, round trip, reset, coalescing, flush during a write, refusals, damaged files set aside, oversized file, backup restored, set-aside failure, newer file byte-identical, newer file with a refused key, newer backup, folder refused, write failures at each atomic-write step, older failed write, no path or value in logs, 7-day cleanup, change events) and 5 channel tests (editor allowed, export window E_SENDER, bad payloads E_INVALID, payload over 16 KB refused, no path or binding in errors). The link sub-case returned early: creating a link fails with EPERM on this Windows 11 machine"
+    },
+    {
+      "cmd": "pnpm exec vitest run --project dom test/dom/settings.test.tsx test/dom/app.test.tsx",
+      "exit_code": 0,
+      "summary": "Test Files 2 passed (2) Tests 31 passed (31): 21 Settings tests (redirect, planned sections, header links disabled with reasons, save state, loading and failed load with Try again, six file notices, failed write, older snapshot ignored, table and fixed rows, Import and Export disabled with reasons, search and category, recording Ctrl+B, Esc, modifiers alone, unusable key, reserved keys, conflict with Cancel and Replace and Undo, sibling scopes, refused save, row reset and reset conflict, Reset all with Esc and focus) and 10 app tests"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/settings.e2e.test.ts (window hidden), first run",
+      "exit_code": 1,
+      "summary": "2 failed: the test looked for a Settings link in the editor, which has none (the editor's gear and Ctrl+, come with DEV-057). The test now goes through the Asset Library and the sidebar"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/settings.e2e.test.ts (window hidden)",
+      "exit_code": 0,
+      "summary": "Tests 2 passed (2): Split rebound to Ctrl+B is written to settings.json in the user-data folder; after a text layer is added and the project saved with Ctrl+S, project.json changed and holds no binding; after a restart the binding is still Custom Ctrl+B; Reset restores S and settings.json holds no override"
+    },
+    {
+      "cmd": "vitest run --project e2e (all desktop tests, window hidden), first run",
+      "exit_code": 1,
+      "summary": "Tests 5 failed | 69 passed (74): design.e2e.test.ts waited for an h1 inside main on Settings and expected Settings to be unbuilt (its first failure left the page without the sidebar, so 3 later tests failed too); launch.e2e.test.ts listed the bridge without settings. Both tests updated for the built screen"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/design.e2e.test.ts e2e/launch.e2e.test.ts (window hidden)",
+      "exit_code": 0,
+      "summary": "Test Files 2 passed (2) Tests 20 passed (20), including the colour and control-size audit of the Settings screen (REQ-12 AC1) and the frozen bridge with settings: get, onChanged, reset, set (SR-09)"
+    },
+    {
+      "cmd": "vitest run --project e2e (all desktop tests, window hidden), final",
+      "exit_code": 0,
+      "summary": "Test Files 12 passed (12) Tests 74 passed (74), 222 s, Windows 11"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks. Earlier runs failed (commands 8 and 9) and were fixed as their summaries say."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        12,
+        13,
+        15,
+        18
+      ],
+      "note": "SYS-05 AC1 (preferences persist in the app data folder, never in project files; REQ-10): app/e2e/settings.e2e.test.ts writes a rebinding to settings.json in the user-data folder, saves the project and finds no binding in project.json, finds the binding after a restart, and Reset restores the default; app/test/unit/settingsStore.test.ts covers the file rules of DATABASE_SCHEMA 6 and the channel rules of IPC_SPEC 7.8. SYS-05 AC2 (folder settings) is not in M8. The owner's test list is covered except the link sub-case, which could not run on this machine (EPERM). Not run: macOS. Known gap: the editor and Preview keep their default keys until DEV-057 moves their handlers to the dispatcher; the screen says so."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer and ui-ux-reviewer agents, 2026-12-15",
+        "summary": "Interpretation, not observed evidence. Security: no blocking finding, risk LOW; every condition of SECURITY.md 3 (M8 note) found met in the code. Fixed: F1 the flush on quit could be skipped after a cancelled quit (now per quit, and a flush writes changes that arrive during it); F2 a link swapped in after the check (same device and file ID required, O_NOFOLLOW where defined); F3 a newer file judged damaged (version read first; a damaged file with a newer backup changes nothing); F4 single read (now a loop); F5 an older failed write left the state saving (only the latest write decides). Open: F6 link test not run on Windows; F7 IPC-71's refusal has no store name (strict details schema); an oversized newer file is set aside. UI/UX: no blocking finding; the conditions met except planned reasons shown only as tooltip and screen-reader text (PARTLY MET). Fixed: header links AI Models and Open editor shown and disabled with a reason, the hint line under the table, 34 px navigation pitch, Esc closes the Reset all confirm, focus returns after Cancel, Reset all and a row reset, the main landmark no longer named by a heading that is absent while loading,Try again after a failed load, the AI section's reason, the temporary note's wording. For the owner (SCREEN_SPECIFICATIONS SCR-13 note): header height and logo, no settings search, the Master list line after DEV-057, no danger button or tint tokens, planned reasons not visible. The main session ran every command listed here."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

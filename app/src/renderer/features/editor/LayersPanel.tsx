@@ -5,6 +5,7 @@ import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { isLocked } from '../../../shared/commands';
 import { walkLayers } from '../../../shared/evaluator';
 import { Icon, IconButton, type IconName } from '../../ui';
+import { useKeyLabel } from '../../shortcuts';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
 import { useProjectStore } from '../../state/projectStore';
@@ -48,6 +49,7 @@ function rowsOf(doc: ProjectDocument, collapsed: ReadonlySet<string>): Row[] {
 }
 
 export function LayersPanel({ doc }: { doc: ProjectDocument }) {
+  const { keyLabel } = useKeyLabel();
   const selection = useEditorStore((s) => s.selection);
   const availability = useProjectStore((s) => s.availability);
   const missing = new Set(Object.entries(availability).filter(([, v]) => v === 'missing').map(([k]) => k));
@@ -133,10 +135,10 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
         <h2 id="layers-title" className="flex-1 text-body font-semibold text-fg">
           Project layers
         </h2>
-        <IconButton icon="group" label="Group (Ctrl+G)" disabled={!nonCamera} onClick={groupSelection} />
-        <IconButton icon="ungroup" label="Ungroup (Ctrl+Shift+G)" disabled={!oneGroup} onClick={ungroupSelection} />
-        <IconButton icon="duplicate" label="Duplicate (Ctrl+D)" disabled={!nonCamera} onClick={duplicateSelection} />
-        <IconButton icon="trash" label="Delete (Delete)" disabled={!nonCamera} onClick={deleteSelection} />
+        <IconButton icon="group" label={keyLabel('Group', 'layer.group')} disabled={!nonCamera} onClick={groupSelection} />
+        <IconButton icon="ungroup" label={keyLabel('Ungroup', 'layer.ungroup')} disabled={!oneGroup} onClick={ungroupSelection} />
+        <IconButton icon="duplicate" label={keyLabel('Duplicate', 'edit.duplicate')} disabled={!nonCamera} onClick={duplicateSelection} />
+        <IconButton icon="trash" label={keyLabel('Delete', 'edit.delete')} disabled={!nonCamera} onClick={deleteSelection} />
       </div>
       <div className="flex shrink-0 items-center gap-4 px-12 py-6">
         <input
@@ -147,8 +149,8 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
           aria-label="Filter layers"
           className="h-26 min-w-0 flex-1 rounded-md border border-line bg-panel px-8 text-label text-fg placeholder:text-fg-muted focus:border-accent"
         />
-        <IconButton icon="forward" label="Bring forward (Alt+↑)" disabled={!nonCamera} onClick={() => reorderSelection('forward')} />
-        <IconButton icon="backward" label="Send backward (Alt+↓)" disabled={!nonCamera} onClick={() => reorderSelection('backward')} />
+        <IconButton icon="forward" label={keyLabel('Bring forward', 'layer.forward')} disabled={!nonCamera} onClick={() => reorderSelection('forward')} />
+        <IconButton icon="backward" label={keyLabel('Send backward', 'layer.backward')} disabled={!nonCamera} onClick={() => reorderSelection('backward')} />
       </div>
       <ul
         ref={listRef}

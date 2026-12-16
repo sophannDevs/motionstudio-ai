@@ -280,7 +280,7 @@ Recounted by the same script on 2026-12-12, after the owner moved AI-01 and AI-0
 
 **Open questions affecting features:**
 - Decided on 2026-12-11: DQ-13, DQ-14 and DQ-17 (`design/docs/DESIGN_DECISIONS.md`); PQ-07 and PQ-10 ([MVP_SCOPE.md](MVP_SCOPE.md) §7).
-- Still open: DQ-21 (motion presets) and DQ-25 (Workflow bar completion) in [DESIGN_GAP_ANALYSIS.md](../02-design/DESIGN_GAP_ANALYSIS.md) §7; PQ-08 (the motion-preset subset) and PQ-09 (the English voice quality bar) in [MVP_SCOPE.md](MVP_SCOPE.md) §7.
+- Still open: DQ-25 (Workflow bar completion) in [DESIGN_GAP_ANALYSIS.md](../02-design/DESIGN_GAP_ANALYSIS.md) §7; PQ-09 (the English voice quality bar) in [MVP_SCOPE.md](MVP_SCOPE.md) §7. DQ-21 and PQ-08 were settled on 2026-12-14 (DD-21, DD-22).
 
 ---
 
@@ -291,3 +291,4 @@ Recounted by the same script on 2026-12-12, after the owner moved AI-01 and AI-0
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-11 | Checkpoint 1: STORY-01 confirmed as Should; lead adjustments and DQ-13, DQ-14, DQ-17, PQ-07, PQ-10 marked as decided by the owner |
 | 2026-12-12 | Phase 8: AI-01 and AI-02 moved from Should to Deferred (owner, after TE-04 FAIL); §9 recounted; SYS-11 covers macOS (owner added macOS); AI-01, AI-02 milestone MS-13 (Phase 8 review) |
+| 2026-12-14 | DQ-21 and PQ-08 marked settled (M8 plan, DD-21 and DD-22) |

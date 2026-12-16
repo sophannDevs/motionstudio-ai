@@ -81,7 +81,8 @@ describe('the tool runner (API_SPEC §2.2, SR-52)', () => {
     const fail = await runTool(NODE, ['-e', 'console.error("bad /Users/someone/x.wav"); process.exit(3)'], { timeoutMs: 10_000 });
     expect([fail.outcome, fail.code]).toEqual(['failed', 3]);
     expect(redactPaths(fail.stderrTail, [])).toBe('bad <path>\n');
-  });
+    // Four Node processes in turn: each start can take over a second in a busy full run on Windows (2026-12-15).
+  }, 30_000);
   it('ends the whole process group on cancel', async () => {
     if (process.platform === 'win32') return;
     const pidFile = join(root, 'child.pid');
@@ -97,12 +98,24 @@ describe('the tool runner (API_SPEC §2.2, SR-52)', () => {
   it('a packaged build looks only in its own bin folder; nothing comes from PATH (DEC-044)', async () => {
     const bin = join(root, 'bin');
     await mkdir(bin);
-    expect(await findTools({ packaged: true, resourcesPath: root, platform: 'darwin' })).toEqual({});
+    expect(await findTools({ packaged: true, resourcesPath: root, platform: 'darwin', appPath: root })).toEqual({});
     await writeFile(join(bin, 'ffprobe'), '#!/bin/sh\n');
     await writeFile(join(bin, 'ffmpeg'), 'not executable');
     await chmod(join(bin, 'ffprobe'), 0o755);
-    expect(await findTools({ packaged: true, resourcesPath: root, platform: 'darwin' })).toEqual({ ffprobe: join(bin, 'ffprobe') });
-    expect(await findTools({ packaged: false, resourcesPath: root, platform: 'win32' })).toEqual({});
+    // Windows has no execute bit, so there the non-executable file is found too; elsewhere it is skipped.
+    const found = process.platform === 'win32' ? { ffprobe: join(bin, 'ffprobe'), ffmpeg: join(bin, 'ffmpeg') } : { ffprobe: join(bin, 'ffprobe') };
+    expect(await findTools({ packaged: true, resourcesPath: root, platform: 'darwin', appPath: root })).toEqual(found);
+  });
+  it('a Windows development build looks only in vendor/ffmpeg/bin under the app folder (DEC-044 note)', async () => {
+    const vendor = join(root, 'vendor', 'ffmpeg', 'bin');
+    await mkdir(join(root, 'bin'));
+    await writeFile(join(root, 'bin', 'ffmpeg.exe'), 'stub'); // a packaged build's folder: not used here
+    await mkdir(vendor, { recursive: true });
+    const win = { packaged: false, resourcesPath: root, platform: 'win32', appPath: root };
+    expect(await findTools(win)).toEqual({});
+    await writeFile(join(vendor, 'ffprobe.exe'), 'stub');
+    await chmod(join(vendor, 'ffprobe.exe'), 0o755);
+    expect(await findTools(win)).toEqual({ ffprobe: join(vendor, 'ffprobe.exe') });
   });
 });
 
@@ -185,7 +198,7 @@ describe('ms-media: serves audio only when its header matches', () => {
 });
 
 describe('the development ffprobe, when installed (DEC-044)', async () => {
-  const tools = await findTools({ packaged: false, resourcesPath: '', platform: process.platform });
+  const tools = await findTools({ packaged: false, resourcesPath: '', platform: process.platform, appPath: join(__dirname, '../..') });
   it.skipIf(!tools.ffprobe)('probes a real WAV', async () => {
     const file = join(root, 'tone.wav');
     await writeFile(file, wav({ seconds: 1.5, sampleRate: 44100, channels: 2 }));

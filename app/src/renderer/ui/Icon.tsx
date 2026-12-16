@@ -78,6 +78,16 @@ import {
   Headphones,
   Square,
   AudioLines,
+  Type,
+  TextAlignStart,
+  TextAlignCenter,
+  TextAlignEnd,
+  Activity,
+  Keyboard,
+  Zap,
+  Database,
+  Shield,
+  RotateCcw,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -160,6 +170,16 @@ const ICONS = {
   stop: Square,
   audio: AudioLines,
   chevronLeft: ChevronLeft,
+  text: Type,
+  alignLeft: TextAlignStart,
+  alignCenter: TextAlignCenter,
+  alignRight: TextAlignEnd,
+  motion: Activity,
+  keyboard: Keyboard,
+  performance: Zap,
+  storage: Database,
+  privacy: Shield,
+  reset: RotateCcw,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

@@ -86,6 +86,20 @@ Read-only Git (`status`, `log`, `diff`, `show`, `ls-files`, `rev-parse`, `check-
 
 **Personal allow list (M8, 2026-12-14, owner request).** The Phase 7 list above is no longer in the file. The personal file now allows only `git add` (Bash and PowerShell), which stages files and runs nothing else. The owner also asked for `pnpm` checks and `git commit` without a prompt. A personal allow rule cannot do that: ask rules are checked before allow rules, in every settings scope (https://code.claude.com/docs/en/permissions, accessed 2026-12-14). The committed ask rules on `pnpm` and `git commit` stay (`.claude/rules/ai-config.md`), so those commands still prompt. No committed rule changed.
 
+**Personal deny list (2026-12-16, owner request).** On one Windows development machine the owner does not want the app window to appear while Claude works. The personal file there also denies, for Bash and PowerShell, the commands that open the app:
+- the desktop tests: `test:e2e`, and Vitest's `--project e2e`;
+- `dev` and `preview`, with or without `-C app`;
+- `electron-vite dev` and `preview` through `npx`, and `electron .`.
+
+Unit and component tests, `build` and packaging are not blocked.
+- The rules were first added to the user-level settings, then moved the same day to this project's personal file, so they do not affect other projects on that machine.
+- Other machines, including the macOS development machine, do not have them, so the desktop tests run there as before.
+- The same list, with the 12 MCP blocks of §3.1, was copied into the personal file of the M9 worktree (`.claude/worktrees/m9-release-readiness`). Whether a session in a worktree reads that file rather than the main checkout's is NOT VERIFIED.
+- TESTED in the main checkout: a matching command against a missing folder was denied.
+- They are guard rails (§3.4): a packaged app or an installer started another way is not covered.
+
+No committed rule changed.
+
 **Shell guard hook (Phase 6).** `scripts/harness/hooks/guard-bash.js` runs before Bash and PowerShell commands and exits 2 on force pushes, history rewriting, tag and branch deletion, `reset --hard`, `clean`, `rm` on the root or home directory, and shell writes into `design/prototype/`. It fails open on unreadable input so it cannot stop all shell use. It is a pattern check that can be evaded; the permission rules remain the main control. Live loading is not yet verified (KI-17).
 
 ### 3.4 Limits (stated plainly)
@@ -204,3 +218,4 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 | 2026-12-12 | Phase 7: §3.3 records the owner-requested personal allow list for the experiment workspace; no committed rule changed |
 | 2026-12-13 | M2: §10 rule that agent skills shipped in packages are not installed |
 | 2026-12-14 | M8: §3.3 records the current personal allow list (`git add` only); no committed rule changed |
+| 2026-12-16 | §3.3 records the owner-requested personal deny list (desktop tests and app launch, on one development machine); no committed rule changed |

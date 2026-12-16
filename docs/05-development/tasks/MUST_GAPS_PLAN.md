@@ -1,6 +1,7 @@
 # Plan · Must gaps (MG-1 in full, MG-2 in outline)
 
 - **Status:** APPROVED by the owner, 2026-12-16 ("approve the plan with the recommended answers"). Settled: Needs approval 1, 2, 3, 5, 6, 9 and 10, and in 7 the Edit menu and the ANIM-04 reading. Still open, because they had no recommended answer: 4 (Alt+←/→), the ANIM-03 and ASSET-03 readings in 7, and 8 (no machine named, so MG-1 exits with conditions). Each commit, push and merge is asked for when it is due · **Date:** 2026-12-16 · **Branch:** `feat/req-05-must-gaps-1`, from `6e46f66` (`main` after #22)
+- **Update (2026-12-16):** Needs approval 8 is settled. The owner named their home PC, a Windows machine, as the D5 machine. Where this plan says no machine is named, it describes the state at approval.
 - **Where this plan was written:** outside the repository, then moved here once approved.
 - **Brief:** the owner asked to "plan the Must gaps milestone". The work is the list the Phase 10 readiness check returned to Phase 9 ([RELEASE_TESTING_READINESS_REPORT.md](../../RELEASE_TESTING_READINESS_REPORT.md) §5). Decision D1 there suggests "one 'Must gaps' milestone before M9 stage 2", following M8_PLAN option B (`M8_PLAN.md:64`).
 - **Records:**
@@ -277,6 +278,9 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
    - ANIM-03 AC1 and ASSET-03 AC3: how each is met;
    - ANIM-04: the preset range from the playhead (part of D2).
 8. **D5:** a machine for stage C. Without one, MG-1 exits with conditions.
+   - **Settled (2026-12-16):** the owner's home PC, running Windows. Stage C can run there once stage A is built; nothing has run there for MG-1 yet.
+   - Whether it is also B-05 is not decided.
+   - The scenario test still skips itself on Windows (DEV-160 record), so recording DEV-162 there would need that decision changed.
 9. **Design deviations:** fix the header heights and record DQ-07 (recommended).
 10. **Branch and commits:**
     - `feat/req-05-must-gaps-1`, with a commit after each stage-A item;
@@ -291,3 +295,4 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
 |---|---|
 | 2026-12-16 | Drafted outside the repository from the product-manager, system-architect and ui-ux-reviewer reports |
 | 2026-12-16 | Approved by the owner with the recommended answers and moved here; records created; IPC-75 corrected to the channel IPC_SPEC already specifies; the harness quirk added to Risks |
+| 2026-12-16 | D5 settled: the owner named their Windows home PC for the desktop checks |

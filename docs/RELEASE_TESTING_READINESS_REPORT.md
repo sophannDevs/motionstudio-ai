@@ -453,6 +453,7 @@ These would remain once §5 is done, and would make the result READY WITH CONDIT
 - **D3:** settled with new IDs, because COMPLETED tasks cannot be reopened. DEV-161 takes the criteria with no open task, and DEV-162 the scenario recording. DEV-063 and DEV-111 take the rest of DEV-059 and DEV-110.
 - **D6:** in part. DQ-05, DQ-25, and DQ-24 with Q-04 have answers; DQ-01 stays open.
 - **D5:** no machine named, so MG-1 exits with conditions.
+  - **Later the same day:** the owner named their home PC, a Windows machine, for D5. Whether it is also B-05 is not decided. No run is recorded from it for this work yet.
 - **Still open:** D4, D7, D8 and D9.
 
 ---
@@ -543,3 +544,4 @@ Citation aliases:
 | 2026-12-16 | qa-engineer evidence review (PASS WITH FIXES) applied: ANIM-04 AC1–2 and ASSET-03 AC3 rated PARTIAL (Must totals recomputed: 12 features fully met, 8 strict); §5 lists every open criterion; SECURITY §14 item 1 PARTIAL; startup-guard wording, DEC-046 and DEC-047, pnpm note, readiness definition and citations corrected |
 | 2026-12-16 | Note after #21: DEV-151 is Done; the DEV-151 rows cited in the note after #18 moved, and their new lines are given by row ID |
 | 2026-12-16 | Note in §8: the owner approved the Must gaps plan; D1 and D3 are settled, D2 and D6 in part |
+| 2026-12-16 | §8 note: the owner named a machine for D5 (their Windows home PC); the classification is unchanged |

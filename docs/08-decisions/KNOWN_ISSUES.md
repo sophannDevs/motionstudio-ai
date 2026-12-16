@@ -48,6 +48,10 @@ Each item says where it is tracked, and links there instead of copying the detai
 | KI-22 | **The MVP now has two platforms but evidence for one.** macOS joined the MVP (DEC-032); every result is macOS, and Windows has none | Windows-specific behaviour (NTFS, junctions, process trees, encoders, NSIS) is unverified | Windows decisions stay PROPOSED; macOS results recorded | DEC-032; PERFORMANCE §8 | B-05, B-06 |
 | KI-23 | **No macOS hardware tier is defined,** and no Apple developer account exists | macOS performance has no pass marks; a macOS build cannot be notarized | Values recorded, not passed | DEV-034 | Owner |
 | KI-24 | **Cut-out part animation is unproven end to end** | CHAR-02 and CHAR-03 rest on the schema contract and the design, not on rendered evidence | Part key paths added (DEC-034) | ARCHITECTURE §16.3 | DEV-032 |
+| KI-25 | **SR-49 is not enforced.** Linked asset paths read from a project file are trusted when the project opens, with no grant on this machine (`app/src/main/project/service.ts:276`, against SECURITY §17) | A crafted project can make the app read any image or audio file the user can read | None | [RELEASE_TESTING_READINESS_REPORT.md](../RELEASE_TESTING_READINESS_REPORT.md) §4.4, §4.8 | Owner: build the grant or waive it for the MVP (decision D4) |
+| KI-26 | **`taskkill` is started by its bare name** on Windows (`app/src/main/supervisor/tools.ts:75`), although the file says nothing comes from PATH (`:18`) | A `taskkill.exe` placed earlier in the search path would run instead | None | Readiness report §4.8 (N-1) | Fix before signing |
+| KI-27 | **A test passes on Windows without asserting anything** (`app/test/unit/audioImport.test.ts:87` returns early on win32) | The run counts it as passed; process-group cancel is not tested on Windows | None | Readiness report §3, §4.3 | Mark it skipped on Windows, or test the Windows path |
+| KI-28 | **Statuses written before Phase 9 are stale:** this page's header, SECURITY.md's status line and §17 "Status now" column, DEVELOPMENT_ENVIRONMENT §10 ("Windows is not tested"), and two notes in the M8 report §6 | Readers can take implemented controls for planned ones, and miss shipped limitations | Listed in the readiness report | Readiness report §4.4 | Owner: update now, or replace with Phase 10's defect register (decision D8) |
 
 **Phase 8 notes (2026-12-12).** KI-19: AI-01 and AI-02 are Deferred by the owner, so the issue no longer affects the MVP. KI-20: resolved in the schema (PROJECT_SCHEMA §15, DEC-034; contract 51 of 51); it stays open until production saves one document (DEV-044). KI-01: DEC-031 to DEC-038 are PROPOSED too, by owner decision.
 
@@ -84,3 +88,4 @@ Each item says where it is tracked, and links there instead of copying the detai
 | 2026-12-12 | Phase 6: KI-17 and KI-18 added |
 | 2026-12-12 | Phase 7, Stage I: KI-19 to KI-21 added; dated notes on KI-01, KI-02, KI-03, KI-06 and KI-08 |
 | 2026-12-12 | Phase 8: KI-22 to KI-24 added; Phase 8 notes on KI-01, KI-19, KI-20 |
+| 2026-12-16 | Phase 10 readiness check (DEV-170): KI-25 to KI-28 added; the header and the earlier rows are not updated (KI-28) |

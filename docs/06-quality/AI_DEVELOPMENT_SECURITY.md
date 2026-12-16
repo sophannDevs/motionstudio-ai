@@ -139,6 +139,10 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 ## 6. Credentials and secrets
 
 - **No credentials are needed in this phase, and none are stored in the repository.** The initialization report (§9) and this phase's checks found none.
+- **The GitHub CLI login (2026-12-16).**
+  - `gh` is signed in to the owner's GitHub account on the Windows development machine. Its login is kept in the Windows credential store, outside the repository.
+  - Agents never read, print or copy it. `gh auth status` shows the account without the token.
+  - What an agent may do with it is open (SEC-04).
 - **Future keys** (a Context7 key, a GitHub token, cloud AI keys):
   - stored only in the user's environment or the OS credential store;
   - referenced as `${VAR}` in `.mcp.json`;
@@ -197,6 +201,7 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 |---|---|---|---|
 | SEC-01 | LOW | Deny rules missed `git push … +refspec` (force), refspec deletion (`:branch`) and `git -C … push` | **Fixed** (2026-12-11): `+refspec` denied, and `git -C *` set to ask, for both shells. Refspec deletion has no safe pattern (§3.4); every push still asks. Server-side rulesets recommended (§7) |
 | SEC-02 | LOW | The PowerShell ask list lacked `bun`/`bunx`, and neither shell covered `pipx`, `conda` or `python3 -m pip` | **Fixed** (2026-12-11) |
+| SEC-04 | MEDIUM | `gh` is installed and signed in to the owner's account (2026-12-16), but no deny or ask rule covers it. `gh pr merge`, `gh release create`, `gh repo edit`, `gh repo delete` and `gh api` write calls would therefore pass the shell rules that stop the matching `git` commands (§3.1, §3.2); only CLAUDE.md's approval rules and the auto-mode check stand in the way | **Open.** Proposed, not applied: ask for every `gh` command that writes (`gh pr create`, `merge`, `close`, `gh release`, `gh api`, `gh repo` other than `view`), and deny `gh repo delete` and `gh repo edit --visibility`, for both shells. Applying them changes `.claude/settings.json` and needs the owner's approval, then a run to validate them (§8). GitHub rulesets on `main` and tags remain the real protection (§3.4) |
 | SEC-03 | Escalation | The artifacts and Claude Docs connectors are not blocked, and their instructions encourage publishing pages without being asked, which sends project content to claude.ai | **Mitigated** by a `CLAUDE.md` rule (publish nothing unless the owner asks). **Owner decision:** also block them in the personal settings file |
 
 ## 10. Handling untrusted content
@@ -227,3 +232,4 @@ Every agent inherits the session's permission rules, so the deny and ask rules a
 | 2026-12-14 | M8: §3.3 records the current personal allow list (`git add` only); no committed rule changed |
 | 2026-12-16 | §3.3 records the owner-requested personal deny list (desktop tests and app launch, on one development machine); no committed rule changed |
 | 2026-12-16 | §3.3: the personal hook that blocks commands which open the app on that machine; no committed rule changed |
+| 2026-12-16 | §6: the GitHub CLI login; §9: SEC-04 (no permission rule covers `gh`), with proposed rules not yet applied |

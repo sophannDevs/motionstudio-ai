@@ -151,6 +151,57 @@ Every entry is a **candidate**: decisions DEC-001 to DEC-030 are PROPOSED, and n
 | Node wrappers | `fluent-ffmpeg` is archived and unmaintained; `ffmpeg-static` ships GPL binaries; `ffmpeg.wasm` is slow and limited to 2 GB | Call the bundled `ffmpeg.exe` directly through the process supervisor |
 | WebCodecs | No codec is guaranteed. Electron builds with proprietary codecs and OpenH264, but whether H.264 encoding works in Electron 45 on the minimum laptop is NOT TESTED | An alternative export path measured in TE-11 |
 
+### 7.1 DEV-033 research (2026-12-16)
+
+A technical-researcher review for DEV-033 (an LGPL FFmpeg for each MVP platform), accessed 2026-12-16.
+- **Read only:** nothing was downloaded or built, so nothing here is TESTED.
+- **Re-read before acceptance:** pages were read through a summarising fetch tool. Read the sources directly before a decision built on them is accepted.
+- **Scope:** the rows above keep their original text; this section adds to them. Licence and patent findings are in [LICENSES.md](../06-quality/LICENSES.md) §10.
+
+| Finding | Source (accessed 2026-12-16) | Status |
+|---|---|---|
+| FFmpeg 9.1 is the current stable release (2026-11-20). Releases are PGP-signed, and `ffmpeg-9.1.tar.xz.asc` exists; no signature was checked | https://ffmpeg.org/download.html | VERIFIED |
+| ffmpeg.org links gyan.dev and BtbN for Windows, and only evermeet.cx for macOS | https://ffmpeg.org/download.html | VERIFIED |
+| **gyan.dev** (unreadable in Phase 5): "All builds are 64-bit, static and licensed as GPLv3". It has no LGPL FFmpeg build | https://www.gyan.dev/ffmpeg/builds/ | VERIFIED |
+| **evermeet.cx:** Intel x86_64 only, configured with `--enable-gpl --enable-version3`; no arm64 builds are planned | https://evermeet.cx/ffmpeg/ | VERIFIED |
+| **BtbN `lgpl` variants:** still `--enable-version3` (LGPL v3). OpenH264, opencore-amr and gmp are compiled into every variant; on win64 also AMF, ffnvcodec and libvpl. Only the licence file goes into the zip; no source is offered. No macOS builds. Daily builds are kept 14 days, and the last of each month for two years. In release `autobuild-2026-12-15-12-47`, `ffmpeg-n9.1-latest-win64-lgpl-shared-9.1.zip` is 78.8 MiB | https://github.com/BtbN/FFmpeg-Builds (README, `variants/` and `scripts.d/` on master; releases page) | VERIFIED (scripts on master, not the release's tag). Whether the win64 build has `h264_mf`: NOT VERIFIED |
+| **Martin Riedl** publishes macOS arm64 9.1 builds. No licence or LGPL variant is stated, and the build script adds `--enable-gpl` for x264 and x265 | https://ffmpeg.martin-riedl.de/ | VERIFIED (page, script); the binaries' configure line NOT VERIFIED |
+| **FFmpeg 9.1 `configure`:** none of `mediafoundation`, `videotoolbox`, `audiotoolbox`, `amf`, `ffnvcodec`, `libvpl`, `libmfx` or `libopenh264` is on the GPL, version3 or non-free lists. The version3 list includes gmp and the opencore-amr libraries. Without those options a build reports "LGPL version 2.1 or later" | https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.1/configure | VERIFIED; the legal effect is for PQ-16 |
+| **A minimal shared build is supported:** `--disable-everything`, the per-component `--enable-encoder=` (and similar) switches, `--enable-shared --disable-static`, `--disable-network`. `--disable-autodetect` also turns off Media Foundation and VideoToolbox, which must then be enabled explicitly. Every component the app uses is declared in 9.1 | `configure`, `allcodecs.c`, `allformats.c` and `allfilters.c` at tag n9.1 | VERIFIED (declarations); the build NOT TESTED |
+| **Toolchains:** for Windows, MSYS2 MinGW-w64, MSVC (`--toolchain=msvc`) or a Linux cross-compile; for macOS, Xcode's toolchain. The FFmpeg wiki guides were blocked to automated access | https://ffmpeg.org/platform.html | VERIFIED (platform page); wiki NOT VERIFIED |
+| **Windows H.264 encoder:** Microsoft documents an inbox software encoder, and a certified hardware encoder is used instead when present. FFmpeg's `h264_mf` leaves hardware encoding off by default (`hw_encoding` 0) | https://learn.microsoft.com/en-us/windows/win32/medfound/h-264-video-encoder · https://ffmpeg.org/ffmpeg-codecs.html | VERIFIED; which encoder runs on each tier NOT TESTED |
+| **Windows N editions** lack Media Foundation and the H.264 and AAC codecs until the Media Feature Pack is installed | https://support.microsoft.com/en-us/windows/experience/platform-variants/media-feature-pack-for-windows-n | VERIFIED; the page does not name the encoder |
+| **macOS signing:** notarization needs a Developer ID, the hardened runtime and valid signatures on every executable. Sign from the inside out, without `--deep`; changing an install name breaks a signature. Under the hardened runtime, libraries must share the app's Team ID. Apple places helper tools in `Contents/MacOS` or `Helpers`, libraries in `Frameworks`, and "everything that's not code" in Resources | developer.apple.com: notarizing macOS software, creating distribution-signed code, hardened runtime, placing content in a bundle | VERIFIED; whether electron-builder signs executables in `extraResources` NOT VERIFIED |
+| **WebCodecs fallback:** H.264 support is optional in the spec. Chrome 158 encodes H.264 in hardware on some GPUs and otherwise falls back to a software encoder that the source does not name. Muxers: Mediabunny (MPL-2.0); mp4-muxer (MIT, deprecated); mp4box.js (BSD-3-Clause) | https://www.w3.org/TR/webcodecs-avc-codec-registration/ · https://developer.chrome.com/blog/d3d12-video-encoding · the muxers' repositories | VERIFIED; the macOS path NOT VERIFIED |
+
+**Proposed route (PROPOSED, not decided).**
+- Build a minimal shared FFmpeg 9.1 on each platform from the signed release tarball.
+- Pin a configure line with no `--enable-version3`, no OpenH264, and no GPL or non-free parts.
+- Host the exact source and configure text with the binaries (LIC-04).
+- Use BtbN's build only for comparison until PQ-16 clears LGPL v3 and OpenH264.
+
+This fits DEC-029. A dated note on DEC-029 waits until the M9 branch, which edits the decision log, is merged.
+
+**Risks found.**
+- No ready-made LGPL build exists for macOS on Apple silicon, so macOS depends on our own build and signing chain.
+- The planned `resources/bin` folder is not where Apple places code. Signing and notarizing FFmpeg's libraries there is untested (SR-48).
+- `h264_mf` speed on the minimum tier is unmeasured, and N editions may have no H.264 or AAC encoder.
+- A `--disable-everything` line can miss a needed part; only a test finds it.
+
+**Proposed experiments.** IDs are not yet assigned. Each needs the owner's approval for its downloads, tools or account.
+1. **Windows build:** build it (or inspect BtbN's, for comparison). Encode every Must preset with `h264_mf` and `aac` on each tier available, and on a Windows 11 N virtual machine with and without the Media Feature Pack.
+   - Pass: `-encoders` lists both encoders; `-L` reports LGPL 2.1 or later; `-buildconf` shows no `--enable-gpl`, `--enable-nonfree`, `--enable-version3` or `--enable-libopenh264`; ffprobe confirms the output.
+2. **macOS build:** build on Apple silicon with VideoToolbox. Sign and notarize it in a test bundle in two placements, then spawn it from the hardened-runtime app. It needs the Apple developer account (DEV-034).
+   - Pass: notarization accepted; arm64 only; no absolute build paths; the spawn works under library validation.
+3. **Minimal configure line:** check that one line covers export and audio import (WAV, MP3, Ogg Vorbis, FLAC).
+   - Pass: every feature works, and a release check of `-buildconf` and `-L` passes.
+
+**Not verified:**
+- BtbN's real configure line and encoder list;
+- the FFmpeg wiki;
+- how electron-builder signs macOS executables;
+- whether `h264_mf` picks hardware or software.
+
 ## 8. Fonts
 
 | Font | Licence | Size (@fontsource variable) | Notes |
@@ -331,3 +382,4 @@ Statuses: **PROPOSED FOR APPROVAL** (evidence supports it; owner approves), **WI
 | 2026-12-12 | Phase 8: §15 proposed production stack with statuses from Phase 7 evidence |
 | 2026-12-12 | TE-02 thresholds confirmed (DEV-035) |
 | 2026-12-15 | M8 (DEV-082): §4 note on PixiJS text and the `measureFont` replacement |
+| 2026-12-16 | §7.1 added: DEV-033 research on LGPL FFmpeg builds for Windows and macOS (builders, configure, signing, a proposed route and experiments) |

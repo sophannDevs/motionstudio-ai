@@ -1,6 +1,9 @@
 # Standalone pnpm project for the production app (DEC-037). Not linked to experiments/.
 packages:
   - "."
-onlyBuiltDependencies:
-  - electron
-  - esbuild
+# Which packages may run install scripts. pnpm 11 replaced `onlyBuiltDependencies` with `allowBuilds`
+# (https://pnpm.io/blog/releases/11.0, accessed 2026-12-16); pnpm 12 ignores the old key.
+allowBuilds:
+  electron: true # downloads the Electron binary
+  esbuild: true
+  electron-winstaller: false # Squirrel.Windows helper pulled in by electron-builder; the NSIS target does not use it (DEV-150)

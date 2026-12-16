@@ -1,0 +1,63 @@
+# Packaging (DEC-028, PROPOSED; DEV-150, M9 stage 1): an unsigned NSIS installer for internal alpha builds.
+# Option names and defaults come from the electron-builder v26 documentation and source
+# (https://www.electron.build/v26/docs/, accessed 2026-12-16); the claims are listed in the DEV-150 evidence.
+# The v27 pages that electron.build shows by default do not apply to 26.x.
+
+# Placeholder: it decides the Windows app identity and the installer's upgrade identity, so the owner
+# confirms it before any public build (M9 report).
+appId: com.motionstudio-ai.desktop
+productName: MotionStudio AI
+
+directories:
+  output: release # git-ignored
+  buildResources: packaging
+
+# Only the electron-vite output and package.json. app/vendor/ (the development FFmpeg, DEC-044), tests, e2e
+# and fixtures are not listed, so they are not packaged.
+# electron-builder adds every production dependency, but the renderer's packages are already bundled into
+# out/renderer by Vite. The main process loads only zod at run time (the requires in out/main/index.js), so
+# node_modules is reduced to zod. A new runtime dependency of main must be added here.
+files:
+  - out/**/*
+  - package.json
+  - "!node_modules${/*}"
+  - node_modules/zod${/*}
+asar: true
+npmRebuild: false # no native modules
+
+# No FFmpeg is bundled yet: packaged builds look only in resources/bin (DEC-044 item 2), which DEV-033 fills
+# with the LGPL build in stage 2. Until then the pre-export check reports that no H.264 encoder is available.
+
+# SECURITY.md §14 item 2. electron-builder applies these after packing and before any signing.
+# wasmTrapHandlers and loadBrowserProcessSpecificV8Snapshot keep Electron's defaults.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+# Per-user, no administrator rights, folder choice, Start-menu shortcut (DEPLOYMENT.md §3).
+# App data is kept on uninstall (DEPLOYMENT.md §8; deleteAppDataOnUninstall defaults to false).
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createStartMenuShortcut: true
+  createDesktopShortcut: false
+  include: packaging/installer.nsh
+  # electron-builder otherwise adds elevate.exe to resources/ for per-machine installs, which this installer
+  # never does; signed under SR-51 it would be an elevation launcher (security review F2).
+  packElevateHelper: false
+  # Unsigned alpha builds are labelled so (DEPLOYMENT.md §6).
+  artifactName: MotionStudio-AI-Setup-${version}-unsigned.${ext}
+
+publish: null

@@ -1,4 +1,6 @@
 // Main process: lifecycle, security baseline, IPC and the editor window (ARC-01, DEV-040).
+// First: a packaged build started with a refused switch quits before anything else runs (DEV-150).
+import { refusedAtStartup } from './startupGuard';
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, session, shell } from 'electron';
 import { findTools, runTool } from './supervisor/tools';
 import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
@@ -23,6 +25,10 @@ import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '..
 import { resolveLink } from './links';
 import { APP_ORIGIN, APP_SCHEME, PRODUCTION_CSP, createAppProtocolHandler, rendererDirFrom, rendererIndexUrl } from './protocol';
 import { assertSecurePreferences, createEditorWindow, createExportWindow, makeSenderResolver, preloadPathFrom } from './windows';
+import { isPackagedBuild } from './packaged';
+
+/** A packaged build, including a renamed copy of one (security review F1, DEV-150). */
+const packaged = isPackagedBuild();
 
 // Must run before 'ready' (E-05). bypassCSP is not set.
 protocol.registerSchemesAsPrivileged([
@@ -30,7 +36,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ]);
 
-const devUrl = !app.isPackaged ? loopbackDevUrl(process.env['ELECTRON_RENDERER_URL']) : undefined;
+const devUrl = !packaged ? loopbackDevUrl(process.env['ELECTRON_RENDERER_URL']) : undefined;
 let log: Logger | undefined;
 let editor: BrowserWindow | null = null;
 let crashReloads = 0;
@@ -72,11 +78,13 @@ function fatal(title: string, detail: string): never {
 
 // DEC-047 item 8: set before Electron can install its default menu, which has Reload and Toggle Developer Tools.
 {
-  const template = appMenuTemplate({ platform: process.platform, dev: !app.isPackaged });
+  const template = appMenuTemplate({ platform: process.platform, dev: !packaged });
   Menu.setApplicationMenu(template ? Menu.buildFromTemplate(template) : null);
 }
 
-if (!app.requestSingleInstanceLock()) {
+if (refusedAtStartup) {
+  // startupGuard has already asked the app to exit; start nothing (security review F3).
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
@@ -116,7 +124,7 @@ async function start() {
   app.setAppLogsPath(join(app.getPath('userData'), 'logs'));
   const built = buildConfig({
     appVersion: app.getVersion(),
-    isPackaged: app.isPackaged,
+    isPackaged: packaged,
     rendererUrl: devUrl,
     platform: process.platform,
     env: process.env,
@@ -148,7 +156,7 @@ async function start() {
   protocol.handle(APP_SCHEME, createAppProtocolHandler(rendererDirFrom(mainDir)));
 
   // DEC-044: FFmpeg and ffprobe from a fixed table only; none in a packaged build until DEV-033.
-  const tools = await findTools({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, platform: process.platform, appPath: app.getAppPath() });
+  const tools = await findTools({ packaged, resourcesPath: process.resourcesPath, platform: process.platform, appPath: app.getAppPath() });
   logger.info('tools', 'tool lookup', { ffmpeg: Boolean(tools.ffmpeg), ffprobe: Boolean(tools.ffprobe) });
   const ffprobe = tools.ffprobe;
   // The export encoders are checked once (EXPORT-05 "no encoder"); the result is logged without paths.
@@ -201,7 +209,7 @@ async function start() {
   const winOf = (windowId: number) => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.webContents.id === windowId);
   // Tests may shorten the autosave interval in unpackaged builds only.
   const autosaveEnv = Number(process.env['MS_AUTOSAVE_SECONDS']);
-  const autosaveSeconds = !app.isPackaged && Number.isInteger(autosaveEnv) && autosaveEnv >= 5 ? autosaveEnv : 120;
+  const autosaveSeconds = !packaged && Number.isInteger(autosaveEnv) && autosaveEnv >= 5 ? autosaveEnv : 120;
 
   if (devUrl) {
     // Development only: Vite serves the page, so the CSP is added as a header here. React Fast Refresh

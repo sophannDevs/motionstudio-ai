@@ -107,6 +107,8 @@ export class ProjectService {
   private readonly writes = new WriteQueue();
   readonly recent: RecentStore;
   private readonly pendingDelete = new Map<string, NodeJS.Timeout>();
+  /** Recent entries whose folder is being moved to the trash: hidden, and closed to other actions, until the move ends. */
+  private readonly deleting = new Set<string>();
 
   constructor(private readonly d: ServiceDeps) {
     this.recent = new RecentStore(d.appDataDir, d.appVersion, (m) => d.log.warn('recent', m));
@@ -364,7 +366,7 @@ export class ProjectService {
 
   async openRecent(windowId: number, recentId: string): Promise<Result<OpenedProject>> {
     const e = this.recent.get(recentId);
-    if (!e || this.pendingDelete.has(recentId)) return fail('E_NOT_FOUND');
+    if (!e || this.isDeleting(recentId)) return fail('E_NOT_FOUND');
     return this.openDir(windowId, e.path);
   }
 
@@ -605,14 +607,19 @@ export class ProjectService {
   // ---------- recent projects: rename, duplicate, delete (PROJ-02) ----------
 
   async listRecent(): Promise<RecentView[]> {
-    return this.recent.views(new Set(this.pendingDelete.keys()));
+    return this.recent.views(new Set([...this.pendingDelete.keys(), ...this.deleting]));
+  }
+
+  /** In its Undo window, or being moved to the trash. */
+  private isDeleting(recentId: string): boolean {
+    return this.pendingDelete.has(recentId) || this.deleting.has(recentId);
   }
 
   async rename(recentId: string, name: string): Promise<Result<RecentView>> {
     const e = this.recent.get(recentId);
     if (!e) return fail('E_NOT_FOUND');
     if (this.isOpenDir(e.path)) return fail('E_CONFLICT', { message: 'Close the project before renaming it.' });
-    if (this.pendingDelete.has(recentId)) return fail('E_NOT_FOUND');
+    if (this.isDeleting(recentId)) return fail('E_NOT_FOUND');
     const problem = projectNameProblem(name);
     if (problem) return fail('E_INVALID', { message: problem, details: { field: 'name' } });
     const nfc = name.normalize('NFC');
@@ -684,7 +691,7 @@ export class ProjectService {
     const e = this.recent.get(recentId);
     if (!e) return fail('E_NOT_FOUND');
     if (this.isOpenDir(e.path)) return fail('E_CONFLICT', { message: 'Close the project before deleting it.' });
-    if (this.pendingDelete.has(recentId)) return ok(null);
+    if (this.isDeleting(recentId)) return ok(null);
     const timer = setTimeout(() => void this.finishDelete(recentId), this.d.deleteDelayMs ?? 10_000);
     this.pendingDelete.set(recentId, timer);
     return ok(null);
@@ -708,6 +715,9 @@ export class ProjectService {
       this.d.log.warn('project', 'delete skipped: the project was opened during the Undo window');
       return;
     }
+    // Hidden until its entry is removed, so a list taken during the move does not show the project again. No await
+    // separates this from leaving pendingDelete above, so there is no moment in which it is visible.
+    this.deleting.add(recentId);
     try {
       try {
         await stat(e.path);
@@ -719,7 +729,10 @@ export class ProjectService {
       await rm(this.recoveryDir(e.projectId), { recursive: true, force: true }).catch(() => undefined);
       this.d.log.info('project', 'moved to the trash', { projectId: e.projectId });
     } catch (err) {
+      // Its entry is kept, so the project shows again (as missing if the folder had already moved).
       this.d.log.warn('project', 'move to the trash failed', { reason: ioMessage(err) });
+    } finally {
+      this.deleting.delete(recentId);
     }
   }
 

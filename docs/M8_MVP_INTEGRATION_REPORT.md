@@ -65,9 +65,9 @@ The test's steps follow MVP_SCOPE §4. "Not checked" lists what the QA review (2
 | 6 Camera | Pan, zoom 100 to 150 % and roll; the 15° limit refused; Camera view pixels where the evaluator puts each part | Pan values |
 | 7 Dialogue | Both WAVs on the Voiceover track at 1 s and 5 s; mouth keys by hand, open and closed at each of the pack's 9 onsets (`pack.json`: 5 and 4); live sync sampled | Speaker-to-screen sync (NOT VERIFIED) |
 | 8 Edit | Trim snapped to the playhead, S splits, a **timeline track** drag with one Ctrl+Z and Redo, Split rebound to Ctrl+B | A drag in the Layers panel, which has no drag; the track order after Redo |
-| 9 Range | I and O at 00:03:00 and 00:09:00, Preview loops, Export opens on the range, Alt+X clears it | 00:12:00, because the scene is 10 s; Export's start time |
+| 9 Range | I and O at 00:03:00 and 00:09:00, Preview loops, Export opens on the range, Alt+X clears it | 00:12:00, because the scene is 10 s (accepted by the owner, §7); Export's start time |
 | 10 Save and recover | Save, quit and reopen; an unsaved edit recovered after a kill, with the recovery copy less than 8 s behind | After reopening, only the names of layers, clips and audio clips and the range label are compared: not keys, rigs or camera values. The range was already cleared in step 9 |
-| 11, 12 (reduced) | H.264 MP4 at 1080p30 through the Export dialog; ffprobe; dialogue onsets in the file; text and camera frames | Export Manager, completion toast, cancel and restart; the 15 s length |
+| 11, 12 (reduced) | H.264 MP4 at 1080p30 through the Export dialog; ffprobe; dialogue onsets in the file; text and camera frames | Export Manager, completion toast, cancel and restart; the 15 s length (10 s accepted by the owner, §7) |
 
 **Proposed criteria statuses** ([DEV-160.plan.md](05-development/tasks/DEV-160.plan.md), corrected after the QA review):
 - **closed:** TIME-02 AC2, AUDIO-01 AC2, CHAR-03 AC2, CAM-02 AC1 and AC2;
@@ -143,11 +143,9 @@ Owner decisions, in order:
   - **DEV-057 review:** DD-27, accepted differences of the palette and the gear;
   - **Alt+arrow keys** in the layer tree and timeline stay local;
   - **DEV-160 plan:** steps 11 and 12 reduced; both characters built in the UI; no measurement hook; existing tests not edited.
-- **2026-12-16:** the scenario is not run on Windows in M8. This is an exception to ROADMAP §6's "each MVP platform and tier available".
-
-Choices that no document records:
-- **Step 9 range:** I and O at 00:03:00 and 00:09:00, instead of 00:12:00, because the scenario scene is 10 s. Commit `ecd66d2` says the owner chose 3 s to 9 s; no document records it.
-- **Steps 11 and 12:** the file is 10 s long, not MVP_SCOPE's 15 s.
+- **2026-12-16:**
+  - the scenario is not run on Windows in M8. This is an exception to ROADMAP §6's "each MVP platform and tier available";
+  - **step 9 and steps 11 and 12:** the range 00:03:00 to 00:09:00, instead of an end at 00:12:00, and a 10 s export, instead of MVP_SCOPE's 15 s, are accepted. The scenario scene is 10 s long. MVP_SCOPE §4 is not edited ([DEV-160.md](05-development/tasks/DEV-160.md)).
 
 ## 8. Security controls
 
@@ -175,7 +173,7 @@ Each review is the named agent's interpretation and is recorded under G2 in the 
 
 The DEV-160 findings and what was done about them:
 - **TIME-01 AC1 was proposed as closed:** corrected to partial.
-- **The 3 s to 9 s range and the 10 s file are recorded nowhere:** for the owner, decision 4 in §12.
+- **The 3 s to 9 s range and the 10 s file were recorded nowhere:** the owner accepted both on 2026-12-16 (§7).
 - **No run is recorded:** for the owner, decision 1.
 
 The review's should-fix notes, all still open:
@@ -216,7 +214,7 @@ The review's should-fix notes, all still open:
      - close DEV-160 without a recorded run, with no criterion status changed.
 2. **TIME-01 AC1:** a drag in the Layers panel. Recommended: build it in a later milestone and keep TIME-01 AC1 partial. The alternative is to reword MVP_SCOPE step 8.
 3. **The proposed criteria statuses in §3,** after decision 1. FEATURES.md changes only with your approval.
-4. **Step 9's range and the 10 s file.** Confirm 00:03:00 to 00:09:00 and a 10 s export, or ask for a 15 s scene with the range ending at 00:12:00.
+4. **Step 9's range and the 10 s file:** decided. The owner accepted 00:03:00 to 00:09:00 and a 10 s export on 2026-12-16.
 5. **Who reviews the Khmer** as a native reader (ANIM-05 AC2).
 6. **DEV-082's open questions:** the preset range reading; a fallback font list now or later (TR-24); design records F1, F2, F7, F8 and F9.
 7. **The Settings screen's differences from the design** (SCREEN_SPECIFICATIONS SCR-13, M8 note).
@@ -234,3 +232,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 |---|---|
 | 2026-12-16 | Created as a draft at the end of M8; DEV-160 awaits a recorded scenario run |
 | 2026-12-16 | §12 decision 9 settled: the master context file is removed (owner) |
+| 2026-12-16 | §12 decision 4 settled: the 3 s to 9 s range and the 10 s export are accepted (owner); §7 and §9 updated |

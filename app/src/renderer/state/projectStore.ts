@@ -4,6 +4,7 @@
 import { applyPatches, enablePatches, produce, produceWithPatches, type Draft, type Patch } from 'immer';
 import { create } from 'zustand';
 import type { Asset, OpenedProject, ProjectDocument } from '../../shared/schema';
+import { captureSelection, restoreSelection, type SelectionSnapshot } from './selectionScopes';
 
 enablePatches();
 
@@ -11,13 +12,26 @@ enablePatches();
 export const HISTORY_LIMIT = 100;
 
 export interface HistoryEntry {
+  /** Unique in this store; a toast's Undo is bound to it (REQ-06; DEC-049). A merged entry keeps its first ID. */
+  id: number;
   label: string;
   patches: Patch[];
   inverse: Patch[];
   /** Edits with the same key within MERGE_WINDOW_MS join this entry (a run of nudges, DEV-060). */
   mergeKey?: string;
   at: number;
+  /** The selection when the command started; undo restores it (REQ-06 AC4; PROJECT_SCHEMA §7.24). */
+  selectionBefore?: SelectionSnapshot;
+  /** The selection when the command was undone; redo restores it. */
+  selectionAfter?: SelectionSnapshot;
 }
+
+/** How the store reads and restores the selection: the registered scopes by default (selectionScopes.ts). */
+export interface SelectionPort {
+  capture: () => SelectionSnapshot;
+  restore: (s: SelectionSnapshot | undefined) => void;
+}
+const SCOPES: SelectionPort = { capture: captureSelection, restore: restoreSelection };
 
 /** Repeated edits with one merge key this close together are one undo step. */
 export const MERGE_WINDOW_MS = 1500; // PROJECT_SCHEMA §7.24, INTERACTION_SPEC §4
@@ -25,6 +39,7 @@ export const MERGE_WINDOW_MS = 1500; // PROJECT_SCHEMA §7.24, INTERACTION_SPEC 
 /** A gesture in progress (a drag): previews change the document; commit makes one undo step. */
 interface Gesture {
   label: string;
+  selectionBefore: SelectionSnapshot;
   base: ProjectDocument;
   patches: Patch[];
   inverse: Patch[];
@@ -52,6 +67,8 @@ export interface ProjectState {
   recoveryAt: string | null;
   openedFromBackup: boolean;
   gesture: Gesture | null;
+  /** The entry the last apply or commit made or extended; null when it changed nothing, or after undo and redo. */
+  lastApplied: number | null;
 
   load: (p: OpenedProject) => void;
   unload: () => void;
@@ -91,6 +108,7 @@ const EMPTY = {
   recoveryAt: null,
   openedFromBackup: false,
   gesture: null,
+  lastApplied: null,
 };
 
 function saveStateAfterEdit(revision: number, savedRevision: number, prev: SaveState): SaveState {
@@ -98,8 +116,9 @@ function saveStateAfterEdit(revision: number, savedRevision: number, prev: SaveS
   return prev.kind === 'saving' ? prev : { kind: 'unsaved' };
 }
 
-export const createProjectStore = (now: () => number = Date.now) =>
-  create<ProjectState>()((set, get) => ({
+export const createProjectStore = (now: () => number = Date.now, selection: SelectionPort = SCOPES) => {
+  let nextId = 1;
+  return create<ProjectState>()((set, get) => ({
     ...EMPTY,
 
     load: (p) =>
@@ -123,20 +142,24 @@ export const createProjectStore = (now: () => number = Date.now) =>
       const { doc, revision, past, savedRevision, save } = get();
       if (!doc) return false;
       const [next, patches, inverse] = produceWithPatches(doc, recipe);
-      if (patches.length === 0) return false;
+      if (patches.length === 0) {
+        set({ lastApplied: null });
+        return false;
+      }
       const rev = revision + 1;
       const at = now();
       const last = past[past.length - 1];
       const merge = opts?.mergeKey !== undefined && last?.mergeKey === opts.mergeKey && get().future.length === 0 && at - last.at <= MERGE_WINDOW_MS;
       const entry: HistoryEntry = merge
-        ? { label: last.label, patches: [...last.patches, ...patches], inverse: [...inverse, ...last.inverse], mergeKey: last.mergeKey!, at }
-        : { label, patches, inverse, ...(opts?.mergeKey !== undefined ? { mergeKey: opts.mergeKey } : {}), at };
+        ? { id: last.id, label: last.label, patches: [...last.patches, ...patches], inverse: [...inverse, ...last.inverse], ...(last.mergeKey !== undefined ? { mergeKey: last.mergeKey } : {}), at, ...(last.selectionBefore ? { selectionBefore: last.selectionBefore } : {}) }
+        : { id: nextId++, label, patches, inverse, ...(opts?.mergeKey !== undefined ? { mergeKey: opts.mergeKey } : {}), at, selectionBefore: selection.capture() };
       set({
         doc: next,
         revision: rev,
         past: (merge ? [...past.slice(0, -1), entry] : [...past, entry]).slice(-HISTORY_LIMIT),
         future: [],
         save: saveStateAfterEdit(rev, savedRevision, save),
+        lastApplied: entry.id,
       });
       return true;
     },
@@ -145,7 +168,7 @@ export const createProjectStore = (now: () => number = Date.now) =>
       const { doc, gesture } = get();
       if (gesture) get().commit();
       if (!doc) return;
-      set({ gesture: { label, base: get().doc!, patches: [], inverse: [] } });
+      set({ gesture: { label, selectionBefore: selection.capture(), base: get().doc!, patches: [], inverse: [] } });
     },
 
     preview: (recipe) => {
@@ -159,16 +182,18 @@ export const createProjectStore = (now: () => number = Date.now) =>
       const { gesture, revision, past, savedRevision, save } = get();
       if (!gesture) return false;
       if (gesture.patches.length === 0) {
-        set({ gesture: null, doc: gesture.base });
+        set({ gesture: null, doc: gesture.base, lastApplied: null });
         return false;
       }
       const rev = revision + 1;
+      const id = nextId++;
       set({
         gesture: null,
         revision: rev,
-        past: [...past, { label: gesture.label, patches: gesture.patches, inverse: gesture.inverse, at: now() }].slice(-HISTORY_LIMIT),
+        past: [...past, { id, label: gesture.label, patches: gesture.patches, inverse: gesture.inverse, at: now(), selectionBefore: gesture.selectionBefore }].slice(-HISTORY_LIMIT),
         future: [],
         save: saveStateAfterEdit(rev, savedRevision, save),
+        lastApplied: id,
       });
       return true;
     },
@@ -181,8 +206,9 @@ export const createProjectStore = (now: () => number = Date.now) =>
     undo: () => {
       get().cancel();
       const { doc, past, future, revision, savedRevision, save } = get();
-      const entry = past[past.length - 1];
-      if (!doc || !entry) return null;
+      const top = past[past.length - 1];
+      if (!doc || !top) return null;
+      const entry: HistoryEntry = { ...top, selectionAfter: selection.capture() };
       const rev = revision + 1;
       set({
         doc: applyPatches(doc, entry.inverse),
@@ -190,7 +216,9 @@ export const createProjectStore = (now: () => number = Date.now) =>
         future: [entry, ...future],
         revision: rev,
         save: saveStateAfterEdit(rev, savedRevision, save),
+        lastApplied: null,
       });
+      selection.restore(entry.selectionBefore);
       return entry.label;
     },
 
@@ -206,12 +234,14 @@ export const createProjectStore = (now: () => number = Date.now) =>
         future: future.slice(1),
         revision: rev,
         save: saveStateAfterEdit(rev, savedRevision, save),
+        lastApplied: null,
       });
+      selection.restore(entry.selectionAfter);
       return entry.label;
     },
 
     replaceDocument: (doc, revision) =>
-      set((s) => ({ doc, revision: Math.max(revision, s.revision) + 1, past: [], future: [], gesture: null, save: { kind: 'unsaved' } })),
+      set((s) => ({ doc, revision: Math.max(revision, s.revision) + 1, past: [], future: [], gesture: null, lastApplied: null, save: { kind: 'unsaved' } })),
 
     stamp: (at, appVersion) =>
       set((s) =>
@@ -231,6 +261,7 @@ export const createProjectStore = (now: () => number = Date.now) =>
     setAvailability: (changes) => set((s) => ({ availability: { ...s.availability, ...changes } })),
     clearRecovery: () => set({ recoveryAt: null }),
   }));
+};
 
 export const useProjectStore = createProjectStore();
 

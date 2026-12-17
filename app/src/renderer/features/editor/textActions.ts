@@ -17,7 +17,7 @@ import type { TextContent } from '../../../shared/evaluator';
 import { layerFrames, propAt } from '../../../shared/evaluator';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
-import { undoAction } from '../../state/projectActions';
+import { commandToast } from '../../state/projectActions';
 import { useEditorStore } from './editorStore';
 import { currentScene, layerName, newId, refuseLocked } from './editorActions';
 import { editorContext } from './stageContext';
@@ -89,7 +89,7 @@ export function applyPresetTo(layerId: string | null | undefined, presetId: stri
   if (!doc || !preset) return false;
   const problem = presetProblem(doc, layerId);
   if (problem) {
-    toast({ tone: 'warning', title: `${preset.name} was not applied`, detail: problem, timeout: 4000 });
+    toast({ tone: 'warning', title: `${preset.name} was not applied`, detail: problem });
     return false;
   }
   const id = layerId!;
@@ -100,7 +100,7 @@ export function applyPresetTo(layerId: string | null | undefined, presetId: stri
   const ok = project().apply(`Apply ${preset.name} to “${layerName(doc, id)}”`, applyPreset({ layerId: id, preset, settings, start: tick, size, newId: () => newId('key') }));
   if (ok) {
     editor().announce(`${preset.name} applied to ${layerName(doc, id)}`);
-    toast({ tone: 'success', title: `Applied ${preset.name} to “${layerName(doc, id)}”`, detail: 'The keys are in the timeline and can be edited.', action: { label: 'Undo', run: undoAction() }, timeout: 5000 });
+    commandToast({ tone: 'success', title: `Applied ${preset.name} to “${layerName(doc, id)}”`, detail: 'The keys are in the timeline and can be edited.' });
   }
   return ok;
 }

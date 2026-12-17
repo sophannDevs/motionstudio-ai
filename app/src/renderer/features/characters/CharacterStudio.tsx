@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { WorkflowBar } from '../../shell/WorkflowBar';
 import { LEAVE_OK, href, useGo } from '../../nav';
+import { registerSelectionScope } from '../../state/selectionScopes';
 import { Navigate, useParams } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
@@ -372,6 +373,20 @@ export function CharacterStudio() {
   const tab = (CHARACTER_TABS.find((t) => t.id === params.tab)?.id ?? null) as CharacterTab | null;
   const c = params.id && doc ? doc.entities.characters[params.id] : undefined;
   const readiness = useMemo(() => (doc && c ? characterReadiness(doc, c) : null), [doc, c]);
+  // Undo brings back the character and tab a command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
+  const shown = useRef({ id: params.id, tab, go });
+  shown.current = { id: params.id, tab, go };
+  useEffect(
+    () =>
+      registerSelectionScope('characters', {
+        capture: () => ({ id: shown.current.id, tab: shown.current.tab }),
+        restore: (snap) => {
+          const { id, tab: t } = snap as { id?: string; tab: CharacterTab | null };
+          if (id && (id !== shown.current.id || t !== shown.current.tab)) shown.current.go({ to: 'characters', id, tab: t ?? 'overview' }, { replace: true });
+        },
+      }),
+    [],
+  );
 
   if (!doc)
     return (

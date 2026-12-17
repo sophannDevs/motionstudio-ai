@@ -1,7 +1,8 @@
 // Character Studio · Rigging, reduced to pivots, parents and rotation limits (CHAR-02; DD-20;
 // characters-rigging.png). The hierarchy on the left, the rig at rest in the middle (drag the pivot), and the
 // selected part's settings on the right. Every change is one undo step; re-parenting refuses cycles.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { registerSelectionScope } from '../../state/selectionScopes';
 import { Button, EmptyState } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
@@ -39,6 +40,17 @@ export function RiggingTab({ c }: { c: Character }) {
   const apply = useProjectStore((s) => s.apply);
   const rig = c.rig;
   const [selected, setSelected] = useState<string | null>(() => rig?.drawOrder.at(-1) ?? null);
+  // Undo brings back the part a command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+  useEffect(
+    () =>
+      registerSelectionScope('rigging', {
+        capture: () => selectedRef.current,
+        restore: (snap) => setSelected(snap as string | null),
+      }),
+    [],
+  );
   if (c.kind !== 'cutout' || !rig) return <NeedsCutout c={c} />;
   if (rig.drawOrder.length === 0)
     return (

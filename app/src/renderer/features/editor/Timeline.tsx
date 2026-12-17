@@ -474,7 +474,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     if (d.kind === 'scrub' || !d.started) return;
     if (project().commit()) editor().announce(project().past.at(-1)?.label ?? '');
     // The last position that was refused is reported, never dropped silently (TIME-02 AC3).
-    if (d.problem) toast({ tone: 'warning', title: d.problem, timeout: 3500 });
+    if (d.problem) toast({ tone: 'warning', title: d.problem });
   }
 
   const onClipKey = (e: KeyboardEvent<HTMLElement>, clipId: string) => {

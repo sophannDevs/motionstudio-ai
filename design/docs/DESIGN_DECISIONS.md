@@ -27,7 +27,7 @@ The owner accepted each recommendation below as written.
 | DD-12 | One custom canvas size limit applies everywhere: **Export's 16–7680 × 16–4320 px** | Home's New project dialog (was 16–8192) | DQ-15 |
 | DD-13 | The undo depth defaults to **100**; the Settings range stays 50–500 | Settings default (was 200) | DQ-04 |
 
-Still open: DQ-05 (toast durations), DQ-07 (delete confirmation), DQ-22 (whether exports take a GPU slot; the queue part is DD-19), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
+Still open (DQ-05 was settled as DD-28 on 2026-12-17): DQ-07 (delete confirmation), DQ-22 (whether exports take a GPU slot; the queue part is DD-19), DQ-23 (window below 1280×720), DQ-24 (Khmer duration estimates), DQ-25 (Workflow bar completion rules), and the earlier DQ-01, DQ-02, DQ-06, DQ-09 and DQ-11.
 
 ## Decisions of 2026-12-13 (M1 review, M2, M3 and M4 plans)
 
@@ -64,6 +64,14 @@ The owner approved the review's recommendations for the shortcut registry, the c
 | DD-26 | **Palette accessibility** without a visual change: screen readers are told which result is highlighted and how many results match, and each shortcut is read as one name, for example "Control plus Shift plus Z" | The command palette and the key chips | — |
 | DD-27 | **Command palette and Settings gear: accepted differences** from `main-command-palette.png` and the prototype header (owner, DEV-057 review): no leading icon on a palette row and no search icon in the input; a row's hint is its category, or "Go to" for a screen, not "File · opens Home"; the highlighted row uses the app's selected colour and rows are 32 px high; the editor and Preview headers carry the Settings gear icon, where the prototype header has the sliders icon. The AI Director text and the AI Director, voice and planned-screen rows stay out (DD-24) | The command palette's rows and input; the editor and Preview headers | — |
 
+## Decisions of 2026-12-17 (DEV-058 plan)
+
+The owner approved the DQ-05 answer on 2026-12-16 (`docs/05-development/tasks/MUST_GAPS_PLAN.md`, MG-1) and the DEV-058 plan on 2026-12-17 with the recommended answer to each question (`docs/05-development/tasks/DEV-058.md`, Task plan, Q1 to Q4).
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-28 | **Toast durations and stacking.** A plain toast stays 2.6 s, one with an action or Undo 5 s (DS:356); an error stays until dismissed. Callers cannot set a duration. The countdown pauses while the pointer or keyboard focus is on the toast. One toast is shown at a time, at bottom-centre: a new toast replaces the one shown (DS:355). Errors are kept apart: one error is shown with the current toast, later errors wait for it to be dismissed, so an error never holds back a delete toast's Undo. Every delete of layers, keys, clips, audio clips, assets, characters, parts, swap images and swap sets shows an Undo toast; a key removed with the diamond is a toggle and gets none | The production note's queue (RQ:149) is replaced by "replace, errors apart"; the 10 s delete toasts become 5 s | DQ-05 |
+
 ---
 
 ## Change history
@@ -80,3 +88,4 @@ The owner approved the review's recommendations for the shortcut registry, the c
 | 2026-12-14 | DD-21 (DQ-21: presets bake keys) and DD-22 (reduced screens in M8; the PQ-08 presets) added; DQ-21 removed from the open list (owner, M8 plan approval) |
 | 2026-12-15 | DD-23 to DD-26 added: reserved shortcuts, no AI Director or voice entries, Privacy & security listed as planned, palette accessibility (owner, DEV-057 and DEV-059 review) |
 | 2026-12-15 | DD-27 added: the command palette and Settings gear differences from the prototype are accepted (owner, DEV-057 review) |
+| 2026-12-17 | DD-28 added: toast durations and stacking; DQ-05 removed from the open list (owner, DQ-05 answer and DEV-058 plan approval) |

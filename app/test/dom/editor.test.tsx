@@ -11,6 +11,7 @@ import { useToastStore } from '../../src/renderer/state/toastStore';
 import type { DisplayList } from '../../src/shared/evaluator';
 import { NEW_PROJECT_DEFAULTS, newProjectDocument, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
+import { undoCommand } from '../../src/renderer/state/projectActions';
 
 const NOW = '2026-12-13T10:00:00.000Z';
 const rendered: DisplayList[] = [];
@@ -50,7 +51,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'msApi', { value: fakeApi(), configurable: true });
   useProjectStore.getState().unload();
   useEditorStore.getState().reset(null);
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   rendered.length = 0;
   setStageFactory(async () => ({
     init: vi.fn(async () => undefined),
@@ -153,7 +154,7 @@ describe('editor (SCR-08, DD-15)', () => {
     expect(Object.values(doc().entities.layers).some((l) => l.kind === 'object')).toBe(false);
     const t = useToastStore.getState().toasts.at(-1)!;
     expect(t.title).toBe('Deleted “desk”');
-    act(() => t.action!.run());
+    act(() => undoCommand(t.undo!));
     expect(Object.values(doc().entities.layers).some((l) => l.kind === 'object')).toBe(true);
   });
 

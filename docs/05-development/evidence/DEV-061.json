@@ -1,0 +1,178 @@
+{
+  "task": "DEV-061",
+  "requirements": [
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-10",
+    "REQ-12"
+  ],
+  "date": "2026-12-17",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "db1f6c8",
+    "branch": "docs/dev-061-mg1-exit",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 169 files, 1883 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 95 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "pnpm install --frozen-lockfile (app/, owner-approved)",
+      "exit_code": 0,
+      "summary": "lockfile packages installed; install scripts of pixi.js and skills held back, not approved"
+    },
+    {
+      "cmd": "tsc -p tsconfig.shared.json --noEmit",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "tsc -p tsconfig.node.json --noEmit",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "tsc -p tsconfig.web.json --noEmit",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "tsc -p tsconfig.e2e.json --noEmit",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "tsc -p tsconfig.json --noEmit (references)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs",
+      "exit_code": 0,
+      "summary": "import-rule: 171 files checked, 0 problems"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (run 1)",
+      "exit_code": 1,
+      "summary": "Test Files 2 failed | 53 passed (55); Tests 747 passed | 1 skipped (748). service.test.ts and settingsStore.test.ts failed to load: 'Electron failed to install correctly'. The electron package's path.txt and dist carry the time 23:46:42, after the run started at 23:46:36, although pnpm had reported Done with exit 0. Cause NOT VERIFIED"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (run 2)",
+      "exit_code": 0,
+      "summary": "Test Files 55 passed (55); Tests 814 passed (814)"
+    },
+    {
+      "cmd": "electron-vite build",
+      "exit_code": 0,
+      "summary": "three bundles built"
+    },
+    {
+      "cmd": "python3 inline script: MVP_SCOPE §4 step tags (ranges expanded) mapped to the FEATURES MS column",
+      "exit_code": 0,
+      "summary": "87 features with an MS value; no step's features are all in MS-01 or MS-02 (step 8: MS-02, MS-05; step 11: MS-01, MS-02, MS-07; step 12 has no tags)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no application code in a doc task (Phase 6)",
+      "note": "Doc task, so not applicable to its own change. For ROADMAP §3 item 4 the app checks were run at db1f6c8 in app/: commands [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]. No linter by owner decision in M0 (DEV-063.json G3)."
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no behaviour to test in a doc task; acceptance is by review of the document",
+      "note": "Doc task. The e2e suite and the design audit were NOT RUN: stage C on the owner's Windows PC (D5)."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "qa-engineer agent, 2026-12-17",
+        "summary": "Interpretation, not observed evidence; the agent ran no commands. PASS WITH FIXES, no blocking finding: no rating stronger than its source, no MS-02 criterion missing, check results consistent with the recorded commands. Fixed after it: sources for TIME-05 AC1 and SYS-03 AC3-4 (no per-criterion records), the limits of SYS-02 AC1 and the KI-30 caveat on SYS-04 AC4, the Windows wording (earlier milestones ran on Windows; MG-1 code has not), 'clean worktree' reworded, stage C screenshot comparisons and DEV-063's native dialogs added, the flaky test cross-referenced, TIME-03 AC3 and ANIM-07 AC2 (DEV-031) listed, the scenario script recorded."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and the criteria ratings are interpretation of the task evidence files. macOS only; the MG-1 code has not run on Windows.",
+  "criteria": {
+    "ROADMAP §3 item 1 (features)": "NOT MET in full. MET or MET (proposal) on macOS: TIME-05 AC1, AC2, AC4 (MET*, D7 open); SYS-02 AC1 (with DEV-056's limits); SYS-03 AC3-4; SYS-04 AC1, AC2, AC4 (AC4 except Home's delete, KI-30); SYS-05 AC1-2; SYS-08 AC1-2. OPEN for stage C: SYS-01 AC1, SYS-04 AC3. OPEN, not built or failing: SYS-01 AC2 (REQ-12 AC5, DEV-064), SYS-02 AC3. PARTIAL, accepted in M8: SYS-03 AC1, AC2, AC5. Moved: SYS-02 AC2 (MG-2), TIME-05 AC3 (Deferred). Detail: MG1_SHELL_NOTIFICATIONS_REPORT.md §2",
+    "ROADMAP §3 item 2 (scenario steps)": "No step due: by script (command 18), no MVP_SCOPE §4 step uses only MS-01 and MS-02 features. The scenario recording is DEV-162 (MG-2)",
+    "ROADMAP §3 item 3 (screens)": "NOT RUN: stage C (D5)",
+    "ROADMAP §3 item 4 (checks)": "Type check, import rules, unit and dom tests (run 2) and the build exit 0; unit and dom run 1 exit 1 ('Electron failed to install correctly'; cause NOT VERIFIED); e2e NOT RUN (stage C); no linter (M0 decision); docs and design checks exit 0",
+    "ROADMAP §3 item 5 (documents)": "Updated: TASKS.md, MUST_GAPS_PLAN, KNOWN_ISSUES (KI-30), INDEX, the MG-1 report. ROADMAP §6 and CLAUDE.md wait for the owner's signature",
+    "ROADMAP §3 item 6 (approval)": "Waiting for the owner"
+  }
+}

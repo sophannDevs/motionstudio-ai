@@ -691,7 +691,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     };
     await page.getByRole('application', { name: /Canvas/ }).focus();
     await live('Editor', 'timecode');
-    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step (DEV-056)
     await page.getByTestId('preview-canvas').waitFor();
     await page.getByTestId('scrub-bar').focus();
     await live('Preview', 'preview-timecode');
@@ -845,7 +845,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
 
     // Preview loops the range: from 8 s, the playhead passes 9 s, wraps to 3 s and never leaves the range.
     await seekTo(page, 8);
-    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step (DEV-056)
     await page.getByTestId('preview-canvas').waitFor();
     await page.getByTestId('scrub-bar').focus();
     await page.keyboard.press('l');
@@ -1050,7 +1050,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(names, 'the open mouth is among the points at 1.5 s').toContain('alex-mouth-ai.png');
     expect(names, 'the Happy face is among the points at 1.5 s').toContain('alex-face-happy.png');
     expect(names, 'Mia is still on her Neutral face').not.toContain('mia-face-happy.png');
-    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step (DEV-056)
     const previewCanvas = page.getByTestId('preview-canvas');
     await previewCanvas.waitFor();
     await until(async () => (await previewCanvas.evaluate((c: HTMLCanvasElement) => c.width)) === 1920);

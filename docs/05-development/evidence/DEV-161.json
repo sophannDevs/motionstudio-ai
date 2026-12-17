@@ -110,6 +110,11 @@
       "cmd": "after merging origin/feat/req-05-must-gaps-1 (c0452a5) as 395f84c: tsc on 4 configs, check-imports.mjs, electron-vite build, vitest --project unit --project dom repeated, validate_task, check_docs, check_ids, check_index, verify_package, run_gates (no --write), macOS, 2026-12-17",
       "exit_code": 1,
       "summary": "tsc 0 on all four; import-rule: 169 files, 0 problems; build 0; vitest: 14 full runs, 12 with 806 passed (806) and 2 with 1 failed | 805 passed, the failure each time in test/unit/service.test.ts 'delete waits for the Undo window, then moves the folder to the trash; Undo keeps it (DQ-07)'. That test passed 5 of 5 times run alone. Its failure message was not captured. This branch changes nothing under app/src/main or in service.test.ts. The cause is NOT VERIFIED: the test's 50 ms Undo window under a busy full run is a guess. Docs and IDs: 0 problems; check_docs 168 files, 1857 links; G1, G5, G6 PASS"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), macOS, D5, 2026-12-18",
+      "exit_code": 0,
+      "summary": "Full e2e suite (`pnpm -C app test:e2e`, macOS, D5): first run 13 of 99 failed, all from tests not updated for MG-1 changes (DEV-056 workflow bar: a smaller canvas and three links named Preview; DEV-063: the storage API, IPC-75 and IPC-77, and settings schemaVersion 2) and a quit prompt left open by the design audit. Fixed in the tests on fix/e2e-after-mg1; then 16 files, 99 of 99 passed."
     }
   ],
   "gates": {
@@ -156,7 +161,7 @@
     },
     "G4": {
       "status": "NOT_RUN",
-      "reason": "The e2e suite runs only on the owner's Windows PC (stage C, D5); nothing was run there for DEV-161. The timeline, editor and scenario e2e files have not run against the changed move snapping or the Layers drag."
+      "reason": "Updated 2026-12-18: the e2e suite ran on this Mac (now D5) and passed in full, 99 of 99, after test fixes (see commands). G4 stays NOT_RUN because the hands-on stage C criteria (TIME-03, AUDIO-01 AC1, AUDIO-02 AC2 heard, CHAR-03 AC2, PROJ-02 AC3, ANIM-07 renderer hook, SYS-06 AC3) have no passing test yet."
     },
     "G2": {
       "status": "PASS",

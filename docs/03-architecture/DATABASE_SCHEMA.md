@@ -174,6 +174,8 @@ The accent name, workspace ID and the 120 s autosave are illustrative. **The opt
 
 **M8 as built (2026-12-15, DEV-059).** The file holds only `format`, `schemaVersion` (1), `savedBy` and `shortcuts`, and its schema refuses any other key (`app/src/main/storage/settings.ts`). The other sections come with their Settings sections. The file is read only if it is at most 256 KB (`app/src/shared/schema/settings.ts:9`). Keys are written in a fixed order, and an action back on its defaults is dropped, so the file holds overrides only.
 
+**Schema version 2 as built (2026-12-16, DEV-063).** The file adds `storage`, holding `projectsFolder` and `exportsFolder` only. Each is optional; an unset folder means the dialog starts where the system chooses. A path must be absolute, without NUL and at most 4096 characters **[A]**; anything else counts as damaged (`app/src/main/storage/settings.ts:72`). `cacheFolder`, `modelsFolder` and `cacheMaxAgeDays` are not in the schema. The app cache is the fixed folder `app-cache` in app data. It is not named `cache`, because Chromium keeps a `Cache` folder there and macOS ignores case. The folders are not chosen at first run, since SYS-09 is not built.
+
 ### 5.2 Recent projects (`recent.json`)
 
 Owner: the app index (ARC-31).
@@ -334,6 +336,7 @@ Set-aside files are kept for 7 days and then deleted **[A]**.
 ## 7. Versioning and migration
 
 - Each store has its own integer `schemaVersion`, separate from the project's and from the IPC contract.
+- **The first migration (2026-12-16, DEV-063):** settings 1 → 2, `migrateSettingsV1toV2` (`app/src/shared/schema/settings.ts:54`). It adds an empty `storage` and runs before validation, for `settings.json` and for its `.bak` (`app/src/main/storage/settings.ts:382`). A migrated file is written as version 2 only at the next change, and version 3 or later still counts as newer. Fixture tests: `app/test/unit/settingsFolders.test.ts`.
 - Migrations are pure functions N → N+1 in `src/shared`, run before validation, as for projects (PS §11). Each has a fixture test.
 - App data is never downgraded. A downgraded app treats newer files as in §6.
 
@@ -372,3 +375,4 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 | 2026-12-11 | Stage F: export-preset storage settled (Q-04) |
 | 2026-12-12 | M1 note on §4.1 step 4 as built (copy, flush, rename to `.bak`) |
 | 2026-12-15 | M8, DEV-059: §5.1 and §6 notes on the settings file as built |
+| 2026-12-16 | MG-1, DEV-063: §5.1 note on schema version 2 (the folders, the app cache folder); §7 note on the first migration |

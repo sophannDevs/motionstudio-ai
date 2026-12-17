@@ -4,8 +4,11 @@ import {
   IPC_CONTRACT_VERSION,
   PlatformSchema,
   fail,
+  folderUsable,
   ok,
   type ChannelName,
+  type FolderCheck,
+  type FolderKey,
   type Grant,
   type LogWriteRequest,
   type OpenExternalRequest,
@@ -20,13 +23,14 @@ import type { TaskService } from '../tasks/service';
 import type { ExportService } from '../export/service';
 import { jobForWindow, windowFailed } from '../export/job';
 import type { SettingsStore } from '../storage/settings';
+import { cacheBytes, checkFolder, clearCache, freeBytes } from '../storage/folders';
 
 export interface DialogPort {
-  /** A folder picked by the user, or null when cancelled. */
-  chooseFolder: (windowId: number, title: string) => Promise<string | null>;
+  /** A folder picked by the user, or null when cancelled. `startIn` is a checked folder setting (DEV-063 Q5). */
+  chooseFolder: (windowId: number, title: string, startIn?: string) => Promise<string | null>;
   openImages: (windowId: number, multiple: boolean, filters?: 'images' | 'media') => Promise<string[]>;
-  /** An MP4 path to write, or null when cancelled. */
-  saveVideo: (windowId: number, suggestedName: string) => Promise<string | null>;
+  /** An MP4 path to write, or null when cancelled. `startIn` is the checked exports folder (DEV-063 Q5). */
+  saveVideo: (windowId: number, suggestedName: string, startIn?: string) => Promise<string | null>;
 }
 
 export interface HandlerDeps {
@@ -42,6 +46,13 @@ export interface HandlerDeps {
   tasks: TaskService;
   exports: ExportService;
   settings: SettingsStore;
+  /** The app data folder, which holds the app cache folder (IPC-75). */
+  appDataDir: string;
+  /** Test hook: how a folder is checked (SYS-05 AC2); `checkFolder` by default. */
+  checkFolder?: (path: string) => Promise<FolderCheck>;
+  /** A folder's check is reused this long by IPC-75 and the dialogs, so a loop cannot churn the folder (5 s) [A]. */
+  checkReuseMs?: number;
+  now?: () => number;
   /** The renderer answered the quit guard (IPC-86). */
   quit: (windowId: number, proceed: boolean) => void;
 }
@@ -52,6 +63,33 @@ export function createHandlers(d: HandlerDeps) {
   const { grants, service } = d;
   const take = (g: Grant, s: SenderInfo, purposes: Grant['purpose'][]) => grants.take(g, s.windowId, purposes);
   const mine = (projectId: string | undefined, s: SenderInfo) => projectId !== undefined && service.ownedBy(projectId, s.windowId);
+  const check = d.checkFolder ?? ((p: string) => checkFolder(p));
+  const now = d.now ?? Date.now;
+  const reuseMs = d.checkReuseMs ?? 5000;
+  /** The last check per path, shared by concurrent callers (security review F1: the probe writes a file). */
+  const recent = new Map<string, { at: number; result: Promise<FolderCheck> }>();
+  const freshCheck = (p: string): Promise<FolderCheck> => {
+    const result = check(p);
+    recent.set(p, { at: now(), result });
+    return result;
+  };
+  const reusedCheck = (p: string): Promise<FolderCheck> => {
+    const r = recent.get(p);
+    if (r && now() - r.at < reuseMs) return r.result;
+    const result = check(p);
+    recent.set(p, { at: now(), result });
+    if (recent.size > 8) recent.delete(recent.keys().next().value as string);
+    return result;
+  };
+  /** A folder setting's path if it is set and usable now; otherwise the dialog starts where the system chooses. */
+  const startIn = async (key: FolderKey): Promise<string | undefined> => {
+    const p = d.settings.folderPath(key);
+    return p !== undefined && folderUsable(await reusedCheck(p)) ? p : undefined;
+  };
+  const checkSet = async (key: FolderKey): Promise<FolderCheck | null> => {
+    const p = d.settings.folderPath(key);
+    return p === undefined ? null : reusedCheck(p);
+  };
 
   const invoke: Record<string, Handler> = {
     [CH.appInfo]: () => {
@@ -83,9 +121,13 @@ export function createHandlers(d: HandlerDeps) {
       const dir = await d.dialogs.chooseFolder(s.windowId, 'Open project');
       return ok(dir ? grants.issue(s.windowId, dir, 'folder', 'project') : null);
     },
-    [CH.dialogsChooseFolder]: async (_input, s) => {
-      const dir = await d.dialogs.chooseFolder(s.windowId, 'Choose where to save the project');
-      return ok(dir ? grants.issue(s.windowId, dir, 'folder', 'project') : null);
+    [CH.dialogsChooseFolder]: async (input, s) => {
+      const { purpose } = input as In<typeof CH.dialogsChooseFolder>;
+      const dir =
+        purpose === 'project'
+          ? await d.dialogs.chooseFolder(s.windowId, 'Choose where to save the project', await startIn('projectsFolder'))
+          : await d.dialogs.chooseFolder(s.windowId, 'Choose a folder');
+      return ok(dir ? grants.issue(s.windowId, dir, 'folder', purpose) : null);
     },
     [CH.dialogsOpenFiles]: async (input, s) => {
       const req = input as In<typeof CH.dialogsOpenFiles>;
@@ -151,6 +193,22 @@ export function createHandlers(d: HandlerDeps) {
       return patch.shortcuts === undefined ? ok(d.settings.snapshot()) : d.settings.setShortcuts(patch.shortcuts);
     },
     [CH.settingsReset]: (input) => d.settings.reset((input as In<typeof CH.settingsReset>).section),
+    // IPC-77 (DEV-063 Q2): a folder from a settingsFolder grant, saved only if it exists and is writable (SYS-05 AC2).
+    [CH.settingsSetFolder]: async (input, s) => {
+      const req = input as In<typeof CH.settingsSetFolder>;
+      if (req.folder === null) return ok({ snapshot: d.settings.setFolder(req.key, null), saved: true, check: null });
+      const path = take(req.folder, s, ['settingsFolder']);
+      if (!path) return fail('E_GRANT');
+      const c = await freshCheck(path);
+      if (!folderUsable(c)) return ok({ snapshot: d.settings.snapshot(), saved: false, check: c });
+      return ok({ snapshot: d.settings.setFolder(req.key, path), saved: true, check: c });
+    },
+    // IPC-75 (D1 as built: rate-limited, since the folder check writes a probe file; security review F1): the app cache folder, no models in the MVP, the app data disk's free space, and each set folder's check.
+    [CH.storageUsage]: async () => {
+      const [cache, free, projectsFolder, exportsFolder] = await Promise.all([cacheBytes(d.appDataDir), freeBytes(d.appDataDir), checkSet('projectsFolder'), checkSet('exportsFolder')]);
+      return ok({ cacheBytes: cache, modelsBytes: 0, freeBytes: free, folders: { projectsFolder, exportsFolder } });
+    },
+    [CH.storageClearCache]: async () => ok(await clearCache(d.appDataDir)),
 
     // Assets (§7.3).
     [CH.assetsImport]: async (input, s) => {
@@ -178,7 +236,7 @@ export function createHandlers(d: HandlerDeps) {
     [CH.dialogsSaveFile]: async (input, s) => {
       const req = input as In<typeof CH.dialogsSaveFile>;
       // The native dialog asks before replacing an existing file, so an overwrite is always the user's choice.
-      const file = await d.dialogs.saveVideo(s.windowId, req.suggestedName);
+      const file = await d.dialogs.saveVideo(s.windowId, req.suggestedName, await startIn('exportsFolder'));
       return ok(file ? grants.issue(s.windowId, file, 'saveFile', 'exportOutput') : null);
     },
     [CH.exportPreflight]: (input, s) => d.exports.preflight(s.windowId, input as In<typeof CH.exportPreflight>),
@@ -252,6 +310,10 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
         return own(input, s) && g((input as In<typeof CH.assetsReplace>).file, s, ['relink', 'import']);
       case CH.exportStart:
         return own(input, s) && g((input as In<typeof CH.exportStart>).output, s, ['exportOutput']);
+      case CH.settingsSetFolder: {
+        const f = (input as In<typeof CH.settingsSetFolder>).folder;
+        return f === null || (f.kind === 'folder' && g(f, s, ['settingsFolder']));
+      }
       case CH.projectRename:
       case CH.projectDuplicate:
       case CH.projectDelete:

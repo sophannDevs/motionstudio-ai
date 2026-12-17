@@ -1,0 +1,147 @@
+{
+  "task": "DEV-063",
+  "requirements": [
+    "REQ-10"
+  ],
+  "date": "2026-12-17",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "d462bd4",
+    "branch": "feat/req-10-settings-folders",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 165 files, 1837 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.json, tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-17",
+      "exit_code": 0,
+      "summary": "5 configs, no errors (tsconfig.base.json is the shared base, not a check target)"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 159 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), macOS",
+      "exit_code": 0,
+      "summary": "Test Files 45 passed (45); Tests 695 passed (695). Baseline before DEV-063: 43 files, 662 tests. New: test/unit/settingsFolders.test.ts (21 tests), test/dom/settingsSections.test.tsx (12 tests); updated: settingsStore.test.ts, settings.test.tsx, router.test.ts, fakeApi.ts"
+    },
+    {
+      "cmd": "ELECTRON_RUN_AS_NODE=1 electron -p process.versions.node (from app/)",
+      "exit_code": 0,
+      "summary": "24.23.0; fs.promises.statfs is a function (added in Node v18.15.0, https://nodejs.org/api/fs.html, via Context7, 2026-12-16)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        11
+      ],
+      "note": "SYS-05 AC2, the task's one criterion, has passing unit and dom tests on macOS (see criteria). Not run: the e2e suite and anything on Windows (stage C, D5), which leaves out the read-only folder test (skipped on Windows by design), the 'dir' and 'junction' link cases of clearCache, and the native folder dialogs with a start folder."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer agent, 2026-12-16; ui-ux-reviewer agent, 2026-12-16",
+        "summary": "security-reviewer: Interpretation, not observed evidence; the agent ran nothing. No blocking finding; risk low. Fixed: F1 storage:usage made D1 (rate-limited) and folder checks reused for 5 s [A], because the check writes a probe file (test at settingsFolders.test.ts:334); F2 clearCache link tests also run with 'junction' links (:160, :180), not run on Windows; F3 the cache folder's identity is checked again before each removal; F4 the probe file is removed only after this call created it. Not changed, noted for the owner: F5 UNC and \\\\?\\ paths are accepted from settings.json (refusing them would break a network folder the user chose); F6 a drive or share root shows its root path as its name (for example D:\\). F7 was already covered by the IPC_SPEC as-built note. | ui-ux-reviewer: Interpretation, not observed evidence; the agent could not run the app. No blocking finding. Fixed: Escape closes the Clear cache confirmation and focus returns to its button; persistent status and alert regions, with a failed clear as an alert; long folder names wrap; the About link error is an alert; platform shown as macOS, Windows or Linux; Try again when usage cannot be read, and 'Not checked' on the folders; Clear cache busy while it runs and the confirmation names the size seen when it opened; folder buttons named per folder; folder label weight 500. Open for the owner: the 'Open-source licences' list named only OFL and Electron while lucide-react (ISC) ships, so the heading is now 'Licence texts' and the Lucide licence is not linked; the design's 'Reset section' and 'Move models' are absent; no screenshot comparison was made, as the app was not run."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "Stage A1 item 4 of MG-1. Owner-approved plan answers Q1-Q7 (a), 2026-12-16. All results are from macOS unit and dom tests; the app was not launched and no screen was compared with design/screenshots. MVP_SCOPE §3 rows were not added: no requirement criterion is left unmet by the hidden rows (REQ-10 AC1-AC4).",
+  "criteria": {
+    "SYS-05 AC2": "MET here (proposal for the owner): folder settings are checked in main for existence (settingsFolders.test.ts:136, :272), writability (:128 by probe file; :149 read-only folder, macOS only) and free space (:128 statfs, :143 below 1 GiB is kept with a warning); a refused folder is not saved (:272; settingsSections.test.tsx:101); each set folder's state is shown when Storage opens (settingsSections.test.tsx:109, :166). Not run on Windows."
+  }
+}

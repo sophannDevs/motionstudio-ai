@@ -993,6 +993,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - The flush on quit runs again for each quit until a write fails ([SECURITY.md](../06-quality/SECURITY.md) §3, M8 evidence).
 - DEV-059's tests are evidence toward the REQ-10 validation above; REQ-04's tests come with DEV-057.
 
+**Note (2026-12-16, MG-1, DEV-063 as built; owner's answers Q1 to Q5).** The status stays PROPOSED.
+- **Folder settings** are set only from a `settingsFolder` grant, through IPC-77, and are checked in main for existence, writability and free space (SYS-05 AC2). A missing folder, a file, or a folder that cannot be written is refused. Less than 1 GiB free **[A]** is kept, with a warning.
+- **Writability is proved by creating and removing a file,** not by `access(W_OK)`, which can misreport Windows permissions.
+- **Folder paths stay in main.** The renderer sees each folder's name ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8, DEV-063 note).
+- **Settings `schemaVersion` 2** has a pure v1 → v2 migration ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §7). A build that knows only version 1 opens a version 2 file read-only, with the "newer" banner, as §6 intends.
+- **The settings are read.** The project and export dialogs start in the set folders, so they are not stored unused (CMP-69).
+
 ---
 
 ## DEC-024 · Job scheduling by resource class and memory
@@ -1772,3 +1779,4 @@ The status stays PROPOSED.
 | 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |
 | 2026-12-16 | M9 stage 1, DEV-150: note on DEC-028 (unsigned Windows packaging run, fuses read back, smoke test); status unchanged |
 | 2026-12-16 | DEV-033 research: note on DEC-029 (builders, configure licence lists, a proposed self-built LGPL 2.1+ route); status unchanged |
+| 2026-12-16 | MG-1, DEV-063: note on DEC-023 (folder settings, their checks, schema version 2); status unchanged |

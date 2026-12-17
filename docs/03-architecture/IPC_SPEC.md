@@ -231,6 +231,15 @@ The dialogs themselves only produce grants; the channel that uses a grant carrie
 
 The payload limit is `SETTINGS_IPC_MAX_BYTES`, 16 KB (`app/src/shared/schema/settings.ts:11`; `app/src/shared/schema/channels.ts:120-122`).
 
+**As built (2026-12-16, DEV-063; owner's answers Q1 to Q5).** Folder settings and IPC-75:
+- **The `settingsFolder` grant purpose** is built (§6). IPC-52 now issues the purpose it is asked for, `project` or `settingsFolder` (`app/src/main/ipc/handlers.ts:104`).
+- **IPC-77 `settings:setFolder`** (new, D2): `{ key: 'projectsFolder' | 'exportsFolder', folder: Grant | null }` → `{ snapshot, saved, check }`. The D2 check accepts only a `folder` grant with purpose `settingsFolder`, issued to this window; `null` clears the folder (`:293`). Main checks the folder and saves it only if it exists, is a folder and is writable; otherwise `saved` is false and the setting is unchanged (`:177`).
+- **The renderer never receives a folder path.** In the snapshot, a folder is `{ displayName }` (`app/src/main/storage/settings.ts:224`), and its state comes from IPC-75 and IPC-77.
+- **IPC-75 `storage:usage` also returns `folders`**, each folder's check (`state`, `freeBytes`) or null. `cacheBytes` measures the app cache folder `app-cache` in app data; `modelsBytes` is 0, since no models ship; `freeBytes` is for the app data disk, or null if the disk cannot report it (`app/src/shared/schema/settings.ts:121`; `app/src/main/ipc/handlers.ts:187`).
+- **`storage:usage` is D1, not D0** (security review F1). Checking a folder creates and removes a probe file, so the call has a side effect and is rate-limited. IPC-75 and the dialogs reuse a folder's check for 5 s **[A]**; IPC-77 always checks afresh.
+- **`storage:clearCache` (D1)** removes the contents of `app-cache` only. Links inside it are removed, not followed, and a cache folder that is itself a link is left alone. The folder's identity is checked again before each removal (`app/src/main/storage/folders.ts`, `clearCache`). Junctions are tested only where the tests run; Windows has not run them yet.
+- **The New project, Save As and export dialogs** start in the projects or exports folder while that folder passes its check (DEV-063 Q5).
+
 ### 7.9 Hardware, models and AI (Should, except hardware)
 
 | ID | Channel | Request | Response | Level | Window | Tier | Feature |
@@ -397,3 +406,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-12 | M1 note (DEC-040): IPC-18, IPC-19, IPC-20, IPC-22, IPC-24, IPC-80, IPC-85 and IPC-86 as built |
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: §7.8 note (IPC-71 limits; IPC-73 not in M8; use of IPC-82 and IPC-83) |
 | 2026-12-15 | M8, DEV-059: §7.8 as-built note (snapshot responses, the registry check in main, IPC-82 to the editor window) |
+| 2026-12-16 | MG-1, DEV-063: §7.8 as-built note (the `settingsFolder` grant, IPC-77 `settings:setFolder`, IPC-75 as built with folder checks) |

@@ -44,6 +44,7 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     tasks: createTaskService({ newId: () => 'task1' }),
     exports: createExportService({ tasks: createTaskService({ newId: () => 'task2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
     settings: new SettingsStore({ appDataDir: join(tmpdir(), 'ms-router-test-unused'), appVersion: '0.1.0', log }),
+    appDataDir: join(tmpdir(), 'ms-router-test-unused'),
     quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);

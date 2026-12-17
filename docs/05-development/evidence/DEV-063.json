@@ -79,6 +79,11 @@
       "cmd": "ELECTRON_RUN_AS_NODE=1 electron -p process.versions.node (from app/)",
       "exit_code": 0,
       "summary": "24.23.0; fs.promises.statfs is a function (added in Node v18.15.0, https://nodejs.org/api/fs.html, via Context7, 2026-12-16)"
+    },
+    {
+      "cmd": "after merging origin/feat/req-05-must-gaps-1 at ccaee69 (DEV-056): tsc (5 configs), check-imports.mjs, electron-vite build, vitest unit and dom (from app/), macOS, 2026-12-17",
+      "exit_code": 0,
+      "summary": "no type errors; import-rule: 166 files checked, 0 problems; build exit 0; Test Files 48 passed (48), Tests 772 passed (772)"
     }
   ],
   "gates": {
@@ -117,7 +122,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
     },

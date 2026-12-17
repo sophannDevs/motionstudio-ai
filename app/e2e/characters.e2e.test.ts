@@ -177,7 +177,7 @@ describe.skipIf(!FFMPEG)('cut-out part animation (DEV-032)', () => {
 
   it('shows the same frames in Preview as in the export', async () => {
     const { page } = L!;
-    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step (DEV-056)
     const canvas = page.getByTestId('preview-canvas');
     await canvas.waitFor();
     await until(async () => (await canvas.evaluate((c: HTMLCanvasElement) => c.width)) === W);

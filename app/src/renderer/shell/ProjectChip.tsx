@@ -1,7 +1,7 @@
 // The project chip in the AppHeader of project screens: name, an honest save state (PROJ-03 AC3) and the
 // project actions. Save state: Unsaved changes → Saving… → Saved (time) → Save failed (reason, Retry).
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useGo } from '../nav';
 import { Button, Dialog, Icon, IconButton, Menu } from '../ui';
 import { cx } from '../ui/cx';
 import { useProjectStore, type SaveState } from '../state/projectStore';
@@ -83,7 +83,7 @@ export function ProjectChip() {
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
   const [saveAs, setSaveAs] = useState(false);
-  const navigate = useNavigate();
+  const go = useGo();
   if (!name) return null;
   const tone = save.kind === 'failed' ? 'text-error-text' : save.kind === 'saved' ? 'text-fg-3' : 'text-warning-text';
   return (
@@ -110,7 +110,7 @@ export function ProjectChip() {
             items={[
               { label: 'Save', hint: keyHint('project.save'), run: () => void saveProject() },
               { label: 'Save As…', run: () => setSaveAs(true) },
-              { label: 'Close project', run: () => void closeProject().then((closed) => closed && navigate('/home')) },
+              { label: 'Close project', run: () => void go.after(closeProject, { to: 'home' }) },
             ]}
           />
         ) : null}

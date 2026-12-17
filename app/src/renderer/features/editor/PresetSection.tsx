@@ -1,15 +1,16 @@
 // The inspector's motion presets (ANIM-04; main-animation-inspector.png): each button bakes the preset into the
 // layer's keys at the playhead with its default settings. Speed, loops and direction are set in the Motion
 // Library, which the link opens.
-import { useNavigate } from 'react-router';
+
 import type { Layer } from '../../../shared/schema';
+import { useGo } from '../../nav';
 import { MOTION_PRESETS } from '../../../shared/commands';
 import { Icon } from '../../ui';
 import { useEditorStore } from './editorStore';
 import { applyPresetTo, presetReview } from './textActions';
 
 export function PresetSection({ layer, readOnly }: { layer: Layer; readOnly: boolean }) {
-  const navigate = useNavigate();
+  const go = useGo();
   // The review text depends on the playhead (the range starts there).
   useEditorStore((s) => s.playhead);
   return (
@@ -18,7 +19,7 @@ export function PresetSection({ layer, readOnly }: { layer: Layer; readOnly: boo
         <h3 id={`presets-${layer.id}`} className="text-[11px] font-semibold uppercase tracking-wide text-fg-3">
           Animation presets
         </h3>
-        <button type="button" onClick={() => navigate('/library?tab=motion')} className="text-label font-medium text-accent-text hover:underline">
+        <button type="button" onClick={() => go({ to: 'library', tab: 'motion' })} className="text-label font-medium text-accent-text hover:underline">
           Motion library
         </button>
       </div>

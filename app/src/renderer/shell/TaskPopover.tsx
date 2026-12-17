@@ -2,7 +2,7 @@
 // progress, Cancel while it is queued or running, and for a failure its message, Retry and the fix link.
 // Esc or a click outside closes it, and focus returns to the button (REQ-12 AC2).
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { parseRoute, useGo } from '../nav';
 import type { BackgroundTask } from '../../shared/schema';
 import { isActive } from '../../shared/schema';
 import { Button, Icon } from '../ui';
@@ -49,7 +49,7 @@ export function TaskButton() {
 
 function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onClose: () => void; opener: React.RefObject<HTMLButtonElement | null> }) {
   const ref = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
+  const go = useGo();
   useEffect(() => {
     ref.current?.focus();
     const outside = (e: MouseEvent) => {
@@ -128,7 +128,9 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
                         variant="ghost"
                         onClick={() => {
                           onClose();
-                          navigate(t.error!.fix!.route);
+                          // The target comes from main: it is used only when it names one of the app's routes.
+                          const to = parseRoute(t.error!.fix!.route);
+                          if (to) go(to);
                         }}
                       >
                         {t.error.fix.label}

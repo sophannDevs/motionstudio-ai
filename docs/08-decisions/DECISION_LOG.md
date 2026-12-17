@@ -63,6 +63,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Owner chose "as built" for the MVP (2026-12-14, M6 report §10) | Rigging feedback |
 | [DEC-046](#dec-046--m8-motion-presets-and-text-layers-as-built) | M8 motion presets and text layers as built | PROPOSED | Built in M8 (DEV-082); M8 approved by the owner (2026-12-16), the range question open | Native-reader review (ANIM-05 AC2); macOS |
 | [DEC-047](#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) | One shortcut registry with scopes and physical-key bindings | PROPOSED | Approved for M8 (owner, 2026-12-15, DEV-057 and DEV-059 review) | DEV-057 (REQ-04 AC1 to AC5) |
+| [DEC-048](#dec-048--navigation-shell-typed-routes-one-leave-guard-the-route-from-the-hash) | Navigation shell: typed routes, one leave guard, the route from the hash | PROPOSED | Not yet reviewed (approach approved with the DEV-056 plan, owner, 2026-12-16) | DEV-056 (REQ-05 AC1, AC2, AC4; SYS-02) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1740,6 +1741,33 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-048 · Navigation shell: typed routes, one leave guard, the route from the hash
+
+**Status:** PROPOSED · **Date:** 2026-12-16 · **Related:** SYS-02, SYS-08, REQ-05, Q-04, DQ-25, DD-02; DEC-047; DEV-056; [MUST_GAPS_PLAN.md](../05-development/tasks/MUST_GAPS_PLAN.md) (Decision A); [DEV-056 record](../05-development/tasks/DEV-056.md).
+
+**Context.** The app had plain routes (`app/src/renderer/router.tsx`) and 31 `navigate()` calls with a literal path. REQ-05 asks for deep links to tabs and items, a leave guard from every source, back and forward, and the route kept on reload. In react-router 8.5.4 a router uses only the last blocker registered with it and warns "A router only supports one blocker at a time" (`app/node_modules/react-router/dist/development/lib/router/router.js:1341`).
+
+**Proposal.**
+- **Typed routes** (`app/src/renderer/nav/routes.ts`): every destination is built by `href(route)` and checked by `parseRoute(path)`. A grep test fails on a literal path outside `nav/` and the route table.
+- **One leave guard:** a pathless root layout (`nav/RootLayout.tsx`) wraps every route and holds the only `useBlocker`. Screens and dialogs register guards (`useLeaveGuard`). A source with a side effect asks first (`go.after`, for example Close project) and then navigates with `LEAVE_OK`.
+- **Back and Forward:** the root layout follows the router's entries, so the palette offers Go back and Go forward only when there is somewhere to go. No keys yet: Alt+←/→ waits for the owner (MUST_GAPS_PLAN, Needs approval 4).
+- **Route on reload:** the hash router keeps the route in the URL, so a reload restores it. A relaunch loads the index without a hash and follows "On launch" (the approved Q-04 reading). The hash is validated at start, and an unknown route opens Home. Nothing is stored in `localStorage`, which changes MUST_GAPS_PLAN's Decision A (owner, 2026-12-16, DEV-056 Q2).
+
+**Alternatives considered.**
+- *A `useBlocker` in each guarded screen:* only the last one would work.
+- *The route copied to `localStorage`:* it would also bring the route back after a relaunch, against the approved reading, and it adds a stored value that has to be validated.
+- *Paths as strings with a lint rule:* no lint plugin is assumed (DEC-037), and a typed builder also checks the tab and item values.
+
+**Consequences.**
+- A new screen adds its route to `nav/routes.ts`, and a new unsaved state calls `useLeaveGuard`.
+- A second `useBlocker` anywhere would silently disable the guard, and a test forbids it.
+- A fix link that comes from main (a task's `fix.route`) is used only when `parseRoute` accepts it.
+- After a crash reload no project is open, so a restored editor route shows "No project is open" until the recovery offer reopens it.
+
+**Validation required before acceptance.** The owner's review; the DEV-056 dom and unit tests; a security-reviewer pass on route validation (MUST_GAPS_PLAN, Security); a reload checked on the desktop machine (stage C).
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1779,4 +1807,5 @@ The status stays PROPOSED.
 | 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |
 | 2026-12-16 | M9 stage 1, DEV-150: note on DEC-028 (unsigned Windows packaging run, fuses read back, smoke test); status unchanged |
 | 2026-12-16 | DEV-033 research: note on DEC-029 (builders, configure licence lists, a proposed self-built LGPL 2.1+ route); status unchanged |
+| 2026-12-16 | MG-1, DEV-056: DEC-048 added (navigation shell), PROPOSED |
 | 2026-12-16 | MG-1, DEV-063: note on DEC-023 (folder settings, their checks, schema version 2); status unchanged |

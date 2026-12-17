@@ -131,6 +131,7 @@ describe('Preview (TIME-06)', () => {
         <EditorScreen />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('link', { name: 'Preview' }).getAttribute('href')).toBe('/preview');
+    // The header's link; the Workflow bar has a Preview step too (DEV-056).
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Preview' }).getAttribute('href')).toBe('/preview');
   });
 });

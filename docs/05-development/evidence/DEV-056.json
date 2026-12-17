@@ -1,0 +1,145 @@
+{
+  "task": "DEV-056",
+  "requirements": [
+    "REQ-05"
+  ],
+  "date": "2026-12-16",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "d462bd4",
+    "branch": "feat/req-05-dev-056-nav",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 165 files, 1839 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-16",
+      "exit_code": 0,
+      "summary": "4 configs, no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 161 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built; run before the tests so the built-renderer font test runs"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), macOS",
+      "exit_code": 0,
+      "summary": "Final run after the review fixes: Test Files 46 passed (46); Tests 739 passed (739). Baseline at d462bd4: 43 files, 662 tests. New: test/unit/routes.test.ts, test/dom/nav.test.tsx, test/dom/workflowBar.test.tsx; changed: test/dom/preview.test.tsx (the header's Preview link, scoped to the banner). Flaky: test/unit/service.test.ts 'delete waits for the Undo window…' failed in 2 of 4 full runs and passed 3 of 3 alone. app/src/main is unchanged since d462bd4. Cause not verified (possibly the order of two projects created moments apart; extra load from the new tests is not ruled out); the baseline was not run"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "The e2e suite runs only on the owner's Windows PC (stage C, D5); nothing was run there for DEV-056. Two e2e steps were changed to click the header's Preview link (characters.e2e.test.ts:180, export.e2e.test.ts:146), because the Workflow bar adds a second link named Preview; they typecheck but have not run. Checked by reading app/e2e: pointer clicks are measured from element bounding boxes (e.g. timeline.e2e.test.ts:59-61, editor.e2e.test.ts:54), so the bar's downward shift should not break them; no e2e step uses getByText with a step name. Risk not ruled out: the 40 px bar takes height from the editor, so at 1280×720 the timeline and canvas are smaller."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "ui-ux-reviewer and security-reviewer agents, 2026-12-16 (read-only, static)",
+        "summary": "security-reviewer: low risk, nothing blocking; no route is stored. Fixed: S1 LEAVE_OK on a history entry let a later Back skip the guard; it now passes only non-POP navigations (RootLayout.tsx), with a dom test that fails without the fix. S2 ExportCheck now navigates to href(parseRoute(fix.route)), the normalized path. N1 IDs that Object.prototype holds (constructor, __proto__, toString) are refused (routes.ts), with unit cases. ui-ux-reviewer: matches SCR-15 on the nav, label, pill and dot sizes, aria-current, done as icon and text, and skipping. Fixed: the focus ring could be clipped by the scrolling list (4 px list padding); min-h-40 instead of a fixed height; no native title on unavailable steps, so one tooltip shows; the reason stays linked by aria-describedby (tested). Not changed, noted: the done dot uses bg-raised because no success-background token exists (the prototype uses #163222); the 'step with a warning' state is not built; SCR-15 also places the bar on Home's project-created summary, Storyboard, Voice and Audio & Text: the app has no project-created summary (New project opens the editor) and the other screens are not in the MVP."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "Stage A1 item 1 of MG-1 (DEV-056) and DEV-055's WorkflowBar component. Built: nav/ (typed routes, one blocker in a root layout, guard registry, history trail); the 31 literal navigate() calls and the literal NavLink/Link/Navigate targets moved to href(); deep links /library?asset= and /editor?export=1; start-route validation (hash; no localStorage); Go back and Go forward in the palette without keys; the Workflow bar on Library, Characters, the editor and Preview; leave guards on the New project and New character dialogs. Owner answers of 2026-12-16 (Q1 to Q5) are in the record. Statuses marked MET here are proposals for the owner, from unit and dom tests on macOS.",
+  "task_status": "IN_PROGRESS (SYS-02 AC3 waits for the owner's Alt+←/→ answer)",
+  "criteria": {
+    "SYS-02 AC1 (REQ-05 AC1)": "MET here for the C06 links into MVP screens and every built route: typed builders, round-trip and rejection tests (routes.test.ts); the Library Motion tab, a linked asset, a character tab, a Settings section and the Export dialog open from their links (nav.test.tsx 'deep links'). C06 links into Voice, Subtitles and Models are outside the MVP (ACCEPTANCE_CRITERIA REQ-05 AC1 row)",
+    "SYS-02 AC1 (REQ-05 AC2)": "MET here as approved for Q-04 (MVP_SCOPE §3 row). The New project and New character dialogs with edits block any router navigation, a programmatic Back included, and ask 'Leave …?' with Stay and Leave; Stay keeps the edits. No real source can reach them while the modal is open (the palette shortcut is suspended under a modal, DEC-047 item 4; the page behind is inert), so they are a safety net. That every source passes through the guard (Workflow bar, header, palette, Back, project menu) is shown with a test guard on the editor (nav.test.tsx 'the leave guard from every source'). Whether the Windows mouse back button reaches the router is not verified",
+    "SYS-02 AC1 (REQ-05 AC4)": "MET here for reload as approved (Q-04, DEC-048): the hash is kept and validated at start (routes.test.ts 'start route'). A real window reload was not run (stage C)",
+    "SYS-02 AC2 (RA-10 AC3)": "Not in DEV-056: the Task center fix link is MG-2 (DEV-111). TaskPopover's fix link now passes parseRoute",
+    "SYS-02 AC3": "OPEN: Go back and Go forward work from the palette (nav.test.tsx 'Back and Forward'); the Alt+← and Alt+→ keys wait for the owner's answer",
+    "SYS-08 AC1": "MET here with the DQ-25 rule as approved (Q3): completion from project data, and an export task of this project for Export, shown with a check icon and the word done (workflowBar.test.tsx)",
+    "SYS-08 AC2": "MET here: Prompt, Storyboard and Voices are disabled with a reason reachable by keyboard; Back and Next skip them (workflowBar.test.tsx)"
+  }
+}

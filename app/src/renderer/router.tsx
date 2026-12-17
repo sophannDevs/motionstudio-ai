@@ -1,4 +1,5 @@
-// Hash routing (DEPENDENCIES T-20: hash or memory history). Deep links and the leave guard are DEV-056.
+// Hash routing (DEPENDENCIES T-20: hash or memory history). One pathless root layout wraps every route, so the
+// leave guard and Back and Forward work on every screen (DEV-056, Decision A). Paths are built in `nav/routes.ts`.
 import { Navigate, type RouteObject } from 'react-router';
 import { AppShell } from './shell/AppShell';
 import { HomeScreen } from './features/home/HomeScreen';
@@ -10,8 +11,9 @@ import { NotAvailableScreen } from './features/unavailable/NotAvailableScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { NotFound, RouteError } from './ErrorBoundary';
 import { SCREENS } from './shell/screens';
+import { RootLayout } from './nav/RootLayout';
 
-export const routes: RouteObject[] = [
+const screens: RouteObject[] = [
   // The editor has its own rail and header, so it is outside the app sidebar (SCR-08, DD-15).
   { path: '/editor', element: <EditorShell />, errorElement: <RouteError /> },
   { path: '/preview', element: <EditorShell><PreviewScreen /></EditorShell>, errorElement: <RouteError /> },
@@ -39,3 +41,5 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
+
+export const routes: RouteObject[] = [{ element: <RootLayout />, errorElement: <RouteError />, children: screens }];

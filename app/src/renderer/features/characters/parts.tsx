@@ -1,6 +1,7 @@
 // Building blocks for Character Studio (SCR-04, DD-20): image thumbnails, type and readiness badges, a number
 // field that commits once, the Library image picker, and a rig preview drawn with the shared evaluator.
 import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useLeaveGuard } from '../../nav';
 import { Button, Dialog, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import type { Asset, ProjectDocument } from '../../../shared/schema';
@@ -105,6 +106,8 @@ export function ImagePicker({ open, title, multiple, confirm, onClose, onPick, e
   useEffect(() => {
     if (open) setChosen([]);
   }, [open]);
+  // The leave guard (REQ-05 AC2, Q-04): a chosen image is not used yet, so leaving asks first.
+  useLeaveGuard(open && chosen.length > 0, { title: `Leave ${title}?`, body: 'The chosen images have not been used yet. If you leave, the choice is lost.' });
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : multiple ? [...c, id] : [id]));
   const doImport = async () => {
     setBusy(true);

@@ -274,7 +274,7 @@ describe('Khmer and Korean text on the stage (DEV-082: ANIM-05 AC1, SYS-06 AC2)'
 
   it('Preview draws each line at the size of the browser’s own rendering (SYS-06 AC2)', async () => {
     const { page } = L!;
-    await page.getByRole('link', { name: 'Preview' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step (DEV-056)
     const canvas = page.getByTestId('preview-canvas');
     await canvas.waitFor();
     await page.waitForTimeout(1500); // let the first frames and any font loads settle

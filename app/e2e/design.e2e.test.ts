@@ -32,7 +32,8 @@ beforeAll(async () => {
   mkdirSync(SHOTS, { recursive: true });
 });
 afterAll(async () => {
-  await L?.close();
+  // The audit leaves its project with unsaved changes: quit without the quit prompt, as editor.e2e does.
+  await L?.exit();
 });
 
 async function setSize(w: number, h: number) {

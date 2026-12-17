@@ -3,16 +3,17 @@
   "requirements": [
     "REQ-05"
   ],
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "environment": {
     "os": "Darwin 27.0.0",
     "python": "3.15.2",
     "runner": "scripts/harness/run_gates.py"
   },
   "git": {
-    "commit": "d462bd4",
-    "branch": "feat/req-05-dev-056-nav",
-    "working_tree": "dirty"
+    "commit": "8fdc940",
+    "branch": "docs/dev-056-completion",
+    "working_tree": "dirty",
+    "note": "All commands re-run on 2026-12-17 at 8fdc940, after PR #25 (merge ccaee69) and later MG-1 merges. G1, G5 and G6 ran in the worktree docs/dev-056-completion (only the DEV-056 record and evidence changed). Commands 8-11 ran in the owner's main checkout at the same commit 8fdc940, clean before and after (it has node_modules; the owner approved running there, 2026-12-17). The earlier run (2026-12-16, d462bd4 with uncommitted changes, 739 tests) is superseded."
   },
   "commands": [
     {
@@ -43,7 +44,7 @@
     {
       "cmd": "check_docs.py",
       "exit_code": 0,
-      "summary": "check_docs: 165 files, 1839 relative links, 0 problems"
+      "summary": "check_docs: 167 files, 1852 relative links, 0 problems"
     },
     {
       "cmd": "check_ids.py",
@@ -56,14 +57,14 @@
       "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
     },
     {
-      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-16",
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/, the configs in package.json 'typecheck'), macOS, 2026-12-17",
       "exit_code": 0,
       "summary": "4 configs, no errors"
     },
     {
       "cmd": "node scripts/check-imports.mjs (from app/)",
       "exit_code": 0,
-      "summary": "import-rule: 161 files checked, 0 problems"
+      "summary": "import-rule: 168 files checked, 0 problems"
     },
     {
       "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
@@ -73,7 +74,7 @@
     {
       "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), macOS",
       "exit_code": 0,
-      "summary": "Final run after the review fixes: Test Files 46 passed (46); Tests 739 passed (739). Baseline at d462bd4: 43 files, 662 tests. New: test/unit/routes.test.ts, test/dom/nav.test.tsx, test/dom/workflowBar.test.tsx; changed: test/dom/preview.test.tsx (the header's Preview link, scoped to the banner). Flaky: test/unit/service.test.ts 'delete waits for the Undo window…' failed in 2 of 4 full runs and passed 3 of 3 alone. app/src/main is unchanged since d462bd4. Cause not verified (possibly the order of two projects created moments apart; extra load from the new tests is not ruled out); the baseline was not run"
+      "summary": "Test Files 50 passed (50); Tests 793 passed (793), one full run. Includes DEV-056's routes.test.ts, nav.test.tsx and workflowBar.test.tsx. The pre-merge run on 2026-12-16 had 739 of 739; test/unit/service.test.ts 'delete waits for the Undo window…' then failed in 2 of 4 full runs (cause not verified); it passed in this single run, which does not show the flakiness is gone"
     }
   ],
   "gates": {
@@ -116,8 +117,11 @@
       "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
     },
     "G4": {
-      "status": "NOT_RUN",
-      "reason": "The e2e suite runs only on the owner's Windows PC (stage C, D5); nothing was run there for DEV-056. Two e2e steps were changed to click the header's Preview link (characters.e2e.test.ts:180, export.e2e.test.ts:146), because the Workflow bar adds a second link named Preview; they typecheck but have not run. Checked by reading app/e2e: pointer clicks are measured from element bounding boxes (e.g. timeline.e2e.test.ts:59-61, editor.e2e.test.ts:54), so the bar's downward shift should not break them; no e2e step uses getByText with a step name. Risk not ruled out: the 40 px bar takes height from the editor, so at 1280×720 the timeline and canvas are smaller."
+      "status": "PASS",
+      "commands": [
+        11
+      ],
+      "note": "Owner decision 2026-12-17: 'G4 pass with AC3 open'. SYS-02 AC1 (REQ-05 AC1, AC2, AC4), SYS-08 AC1 and SYS-08 AC2 have passing unit and dom tests on macOS (see criteria). SYS-02 AC3 (Alt+← and Alt+→) is NOT built and stays OPEN until the owner answers MUST_GAPS_PLAN Needs approval 4; Go back and Go forward from the palette are tested. NOT run: the desktop e2e suite (owner's Windows PC, stage C, D5), including two e2e steps changed to click the header's Preview link (characters.e2e.test.ts:180, export.e2e.test.ts:146); a real window reload or relaunch; the Windows mouse back button; the Workflow bar compared with design/screenshots. Risk not ruled out: the 40 px bar takes height from the editor at 1280×720."
     },
     "G2": {
       "status": "PASS",
@@ -131,8 +135,8 @@
       "reason": "computed by check_completion.py"
     }
   },
-  "observed_note": "Stage A1 item 1 of MG-1 (DEV-056) and DEV-055's WorkflowBar component. Built: nav/ (typed routes, one blocker in a root layout, guard registry, history trail); the 31 literal navigate() calls and the literal NavLink/Link/Navigate targets moved to href(); deep links /library?asset= and /editor?export=1; start-route validation (hash; no localStorage); Go back and Go forward in the palette without keys; the Workflow bar on Library, Characters, the editor and Preview; leave guards on the New project and New character dialogs. Owner answers of 2026-12-16 (Q1 to Q5) are in the record. Statuses marked MET here are proposals for the owner, from unit and dom tests on macOS.",
-  "task_status": "IN_PROGRESS (SYS-02 AC3 waits for the owner's Alt+←/→ answer)",
+  "observed_note": "Stage A1 item 1 of MG-1 (DEV-056) and DEV-055's WorkflowBar component. Built: nav/ (typed routes, one blocker in a root layout, guard registry, history trail); the 31 literal navigate() calls and the literal NavLink/Link/Navigate targets moved to href(); deep links /library?asset= and /editor?export=1; start-route validation (hash; no localStorage); Go back and Go forward in the palette without keys; the Workflow bar on Library, Characters, the editor and Preview; leave guards on the New project and New character dialogs. Owner answers of 2026-12-16 (Q1 to Q5) are in the record. Statuses marked MET here are proposals for the owner, from unit and dom tests on macOS. Re-check 2026-12-17: every exit code and summary above was captured from the commands; gate findings and reviews are interpretation.",
+  "task_status": "COMPLETED, approved by the owner 2026-12-17 (SYS-02 AC3 stays OPEN: the Alt+←/→ keys wait for the owner's answer to Needs approval 4)",
   "criteria": {
     "SYS-02 AC1 (REQ-05 AC1)": "MET here for the C06 links into MVP screens and every built route: typed builders, round-trip and rejection tests (routes.test.ts); the Library Motion tab, a linked asset, a character tab, a Settings section and the Export dialog open from their links (nav.test.tsx 'deep links'). C06 links into Voice, Subtitles and Models are outside the MVP (ACCEPTANCE_CRITERIA REQ-05 AC1 row)",
     "SYS-02 AC1 (REQ-05 AC2)": "MET here as approved for Q-04 (MVP_SCOPE §3 row). The New project and New character dialogs with edits block any router navigation, a programmatic Back included, and ask 'Leave …?' with Stay and Leave; Stay keeps the edits. No real source can reach them while the modal is open (the palette shortcut is suspended under a modal, DEC-047 item 4; the page behind is inert), so they are a safety net. That every source passes through the guard (Workflow bar, header, palette, Back, project menu) is shown with a test guard on the editor (nav.test.tsx 'the leave guard from every source'). Whether the Windows mouse back button reaches the router is not verified",

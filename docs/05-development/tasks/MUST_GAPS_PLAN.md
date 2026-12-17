@@ -3,7 +3,8 @@
 - **Status:** APPROVED by the owner, 2026-12-16 ("approve the plan with the recommended answers"). Settled: Needs approval 1, 2, 3, 5, 6, 9 and 10, and in 7 the Edit menu and the ANIM-04 reading. Still open, because they had no recommended answer: 4 (Alt+←/→), the ANIM-03 and ASSET-03 readings in 7, and 8 (no machine named, so MG-1 exits with conditions). Each commit, push and merge is asked for when it is due · **Date:** 2026-12-16 · **Branch:** `feat/req-05-must-gaps-1`, from `6e46f66` (`main` after #22)
 - **Update (2026-12-16):** Needs approval 8 is settled. The owner named their home PC, a Windows machine, as the D5 machine. Where this plan says no machine is named, it describes the state at approval.
 - **Update (2026-12-17):** the ANIM-03 and ASSET-03 readings in Needs approval 7 are settled (owner, 2026-12-16; `docs/01-product/MVP_SCOPE.md:80-81`). Needs approval 4 (Alt+←/→) is still open. At the MG-1 exit, the owner filed the header heights (Needs approval 9) and REQ-12 AC5 as DEV-064.
-- **Update (2026-12-18):** the owner uses only this Mac for the project ("in this project I use only in Mac", 2026-12-17) and chose to run the desktop checks here. This Mac is now the D5 machine, and app windows may run on it for those checks, which replaces the "no desktop runs here" rule below. Whether Windows stays an MVP platform is not decided: DEC-032 is unchanged, and the Windows-only checks (the Recycle Bin, Media Foundation) stay open.
+- **Update (2026-12-18):** the owner uses only this Mac for the project ("in this project I use only in Mac", 2026-12-17) and chose to run the desktop checks here. This Mac is now the D5 machine, and app windows may run on it for those checks, which replaces the "no desktop runs here" rule below. The Windows PC is no longer used.
+- **Update (2026-12-18, later):** the owner chose to keep Windows as an MVP platform (DEC-032 and DEV-035 unchanged) and only move stage C to the Mac. What only Windows can show waits for B-05, as Needs approval 8 lists.
 - **Where this plan was written:** outside the repository, then moved here once approved.
 - **Brief:** the owner asked to "plan the Must gaps milestone". The work is the list the Phase 10 readiness check returned to Phase 9 ([RELEASE_TESTING_READINESS_REPORT.md](../../RELEASE_TESTING_READINESS_REPORT.md) §5). Decision D1 there suggests "one 'Must gaps' milestone before M9 stage 2", following M8_PLAN option B (`M8_PLAN.md:64`).
 - **Records:**
@@ -117,6 +118,7 @@ U = unit or component test, which runs here. D = desktop run, which needs D5.
 - The SYS-04 AC3 screen-reader pass (NVDA or Narrator).
 - Relaunch restore.
 - TIME-03 recorded on Windows, the real Recycle Bin (PROJ-02 AC3), and live audio sync (AUDIO-01 AC1).
+- *Update (2026-12-18):* D5 is the owner's Mac. The items that name Windows are split in Needs approval 8.
 
 **Exit:** DEV-061 against ROADMAP §3, signed with conditions if stage C has not run.
 
@@ -283,6 +285,11 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
    - **Settled (2026-12-16):** the owner's home PC, running Windows. Stage C can run there once stage A is built; nothing has run there for MG-1 yet.
    - Whether it is also B-05 is not decided.
    - The scenario test still skips itself on Windows (DEV-160 record), so recording DEV-162 there would need that decision changed.
+   - **Changed (2026-12-18):** the owner will use only their Mac, so **D5 is the owner's Mac** and the Windows PC is no longer used. Windows stays an MVP platform (DEV-035). Nothing in stage C has been recorded from the Windows PC. Stage C items, sorted:
+     - **Run on the Mac:** the design audit and screenshot comparison; the e2e suite (G4); relaunch restore; TIME-03 AC1–2; AUDIO-01 AC1; AUDIO-02 AC2 (Web Audio half); CHAR-03 AC2; ANIM-07 AC1 (renderer half, on VideoToolbox); SYS-06 AC3 (real metrics).
+     - **Partial on the Mac, Windows half open under B-05.** The criterion names Windows, and its wording is unchanged: PROJ-02 AC3 (the Trash, not the Recycle Bin, `docs/01-product/FEATURES.md:169`); SYS-04 AC3 and NFR-08 (VoiceOver, not NVDA or Narrator, `docs/01-product/PRD.md:139`); SYS-02 AC1's Windows mouse back button.
+     - **Windows only, waits for B-05:** TIME-03 recorded on Windows; DEV-063's junction cases, UNC paths (F5) and drive-root names (F6); the ANIM-07 parity test on Media Foundation; the Windows half of the font-fallback check.
+     - The scenario test skips itself only on Windows (`app/e2e/scenario.e2e.test.ts:25`), so it runs on the Mac.
 9. **Design deviations:** fix the header heights and record DQ-07 (recommended).
 10. **Branch and commits:**
     - `feat/req-05-must-gaps-1`, with a commit after each stage-A item;
@@ -301,3 +308,4 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
 | 2026-12-17 | DEV-061: records line brought up to date; dated update on the settled readings and DEV-064 |
 | 2026-12-18 | DEV-061 signed: MG-1 exits with conditions |
 | 2026-12-18 | D5 changed to this Mac by the owner; desktop checks may run here; Windows platform scope not changed |
+| 2026-12-18 | Windows kept as an MVP platform (owner); stage C items sorted into Mac, Mac-partial and Windows-only (Needs approval 8) |

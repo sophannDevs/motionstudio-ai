@@ -2,6 +2,7 @@
 // the project store; this store holds only what the editor shows.
 import { create } from 'zustand';
 import type { KeyRef } from '../../../shared/commands';
+import { registerSelectionScope } from '../../state/selectionScopes';
 
 export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio' | 'text';
 export type CanvasMode = 'camera' | 'stage';
@@ -95,3 +96,13 @@ export const useEditorStore = create<EditorState>()((set) => ({
   setSafeAreas: (safeAreas) => set({ safeAreas }),
   setZoom: (zoom) => set({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) }),
 }));
+
+// Undo brings back the selection the command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
+type EditorSelection = Pick<EditorState, 'selection' | 'clips' | 'keys' | 'audioTrack' | 'part'>;
+registerSelectionScope('editor', {
+  capture: (): EditorSelection => {
+    const { selection, clips, keys, audioTrack, part } = useEditorStore.getState();
+    return { selection, clips, keys, audioTrack, part };
+  },
+  restore: (snapshot) => useEditorStore.setState(snapshot as EditorSelection),
+});

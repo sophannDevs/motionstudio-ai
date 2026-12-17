@@ -48,7 +48,7 @@ export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: (
         toast({ tone: 'error', title: 'The export could not start', detail: r.error.message });
         return;
       }
-      toast({ tone: 'info', title: 'Export started', detail: 'Follow it in Tasks, in the editor header.', timeout: 5000 });
+      toast({ tone: 'info', title: 'Export started', detail: 'Follow it in Tasks, in the editor header.' });
       onClose();
     } finally {
       setBusy(false);

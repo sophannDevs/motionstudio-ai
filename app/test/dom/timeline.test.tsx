@@ -41,7 +41,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'msApi', { value: fakeApi(), configurable: true });
   store().unload();
   ed().reset(null);
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   setStageFactory(async () => ({
     init: vi.fn(async () => undefined),
     render: vi.fn(),

@@ -38,7 +38,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'msApi', { value: fakeApi(), configurable: true });
   store().unload();
   ed().reset(null);
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   shortcuts.setOverrides({});
   setStageFactory(async () => ({
     init: vi.fn(async () => undefined),

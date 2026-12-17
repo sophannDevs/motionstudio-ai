@@ -1,9 +1,10 @@
 // The root layout route (DEV-056, Decision A). It wraps every screen, including the editor, Preview and
 // Settings, and holds the app's only `useBlocker`: a router uses only the last blocker registered with it
 // (react-router 8.5.4, `router.js:1341`), so no screen calls `useBlocker` itself (a test checks this).
+// It also mounts the app's one toast host, so every screen shows toasts the same way (REQ-06 AC1; DEV-058).
 import { useEffect } from 'react';
 import { Outlet, useBlocker, useLocation, useNavigationType } from 'react-router';
-import { Button, Dialog } from '../ui';
+import { Button, Dialog, ToastHost } from '../ui';
 import { activeGuard, isLeaveOk, useLeavePrompt, type LeaveGuardDef } from './guard';
 import { followHistory, useHistoryTrail } from './history';
 
@@ -59,6 +60,7 @@ export function RootLayout() {
   return (
     <>
       <Outlet />
+      <ToastHost />
       {blocked ? (
         <LeaveDialog guard={blocked} onStay={() => blocker.reset?.()} onLeave={() => blocker.proceed?.()} />
       ) : (

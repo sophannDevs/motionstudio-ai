@@ -2,7 +2,7 @@
 // Every call goes through window.msApi and handles both Result branches (IPC_SPEC §9).
 import { appError, type AppError, type Asset, type Grant, type MsApi, type OpenedProject, type ProjectSettings, type Result } from '../../shared/schema';
 import { commands, useProjectStore } from './projectStore';
-import { toast } from './toastStore';
+import { toast, type ToastInput } from './toastStore';
 import { ask } from './confirmStore';
 import { useUiStore } from './uiStore';
 
@@ -91,13 +91,28 @@ function recoveryPending(): boolean {
   return true;
 }
 
-/** An Undo button for one command: it undoes that command only while it is still the latest one. */
-export function undoAction(): () => void {
-  const entry = store().past.at(-1);
-  return () => {
-    if (entry && store().past.at(-1) === entry) undo();
-    else toast({ tone: 'info', title: 'Other changes came after it', detail: 'Use Undo in the header to step back.' });
-  };
+/**
+ * A toast's Undo (REQ-06; DEV-058, owner's answer Q5): it reverts exactly the history entry it announced,
+ * and only while that entry is the newest one. There is no selective undo: when later changes came after
+ * it, or it was already undone, the toast says so and changes nothing.
+ */
+export function undoCommand(id: number): void {
+  const { past, future } = store();
+  if (past.at(-1)?.id === id) {
+    undo();
+    return;
+  }
+  if (future.some((e) => e.id === id)) toast({ tone: 'info', title: 'Already undone' });
+  else toast({ tone: 'info', title: 'Later changes came after it', detail: 'Use Undo in the header to step back.' });
+}
+
+/**
+ * Shows a toast whose Undo is bound to the command the last apply or commit made. When that changed nothing,
+ * the toast has no Undo, so it can never revert an earlier, unrelated command.
+ */
+export function commandToast(t: Omit<ToastInput, 'undo' | 'action'>): number {
+  const id = store().lastApplied ?? undefined;
+  return toast(id === undefined ? t : { ...t, undo: id });
 }
 
 /** PROJ-03: Unsaved changes → Saving… → Saved (time) → Save failed (reason, Retry). */
@@ -182,11 +197,11 @@ export async function discardRecovery(): Promise<void> {
 
 export function undo(): void {
   const label = store().undo();
-  if (label) toast({ tone: 'info', title: `Undid “${label}”`, timeout: 2500 });
+  if (label) toast({ tone: 'info', title: `Undid “${label}”` });
 }
 export function redo(): void {
   const label = store().redo();
-  if (label) toast({ tone: 'info', title: `Redid “${label}”`, timeout: 2500 });
+  if (label) toast({ tone: 'info', title: `Redid “${label}”` });
 }
 
 // ---------- assets (ASSET-01, ASSET-03, PROJ-05) ----------
@@ -256,7 +271,8 @@ export async function replaceAsset(assetId: string): Promise<void> {
     toast({ tone: 'error', title: 'Replace failed', detail: r.error.message });
     return;
   }
-  store().apply(`Replace ${r.value.asset.name}`, commands.updateAsset(r.value.asset));
+  const changed = store().apply(`Replace ${r.value.asset.name}`, commands.updateAsset(r.value.asset));
   store().setAvailability({ [assetId]: 'ok' });
-  toast({ tone: 'success', title: 'Asset replaced', action: { label: 'Undo', run: undoAction() } });
+  if (changed) commandToast({ tone: 'success', title: 'Asset replaced' });
+  else toast({ tone: 'success', title: 'Asset replaced' });
 }

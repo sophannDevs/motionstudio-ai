@@ -83,5 +83,5 @@ export function clearSwapKey(layerId: string, setId: string): void {
 
 /** Shows the limit message as a short toast (canvas edits). */
 export function warnLimit(message: string | null): void {
-  if (message) toast({ tone: 'warning', title: 'Rotation limited', detail: message, timeout: 3000 });
+  if (message) toast({ tone: 'warning', title: 'Rotation limited', detail: message });
 }

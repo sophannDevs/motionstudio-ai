@@ -1,0 +1,142 @@
+{
+  "task": "DEV-058",
+  "requirements": [
+    "REQ-06"
+  ],
+  "date": "2026-12-17",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "b38e7aa",
+    "branch": "feat/req-05-dev-058-toasts",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 166 files, 1848 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.json, tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-17",
+      "exit_code": 0,
+      "summary": "5 configs, no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 168 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), macOS",
+      "exit_code": 0,
+      "summary": "Test Files 50 passed (50); Tests 793 passed (793). Baseline before DEV-058: 48 files, 772 tests. New: test/unit/toasts.test.ts (10 tests), test/dom/toasts.test.tsx (8 tests); updated: project, characters, editor, text, settings and six other dom tests (toast reset with clear(); undo by ID). One earlier full run had an ENOTEMPTY temp-folder failure in service.test.ts that did not repeat in two unit re-runs and the later full runs."
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        11
+      ],
+      "note": "REQ-06 AC1, AC2 and AC4 have passing unit and dom tests on macOS (see criteria). AC3 is covered by DOM role tests only: the NVDA or Narrator pass needs the owner's Windows PC (D5) and has NOT run, so AC3 stays open per the task's own criterion. Not run: e2e and anything on Windows; the app was not launched and the toast was not compared with design/screenshots."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "ui-ux-reviewer agent, 2026-12-17; qa-engineer agent, 2026-12-17",
+        "summary": "Interpretation, not observed evidence, except qa-engineer's re-run checks (5 tsc configs, import check, 792 tests, all exit 0, before the later fixes). Fixed after review: the error cap dropped the error on screen (toastStore; test in toasts.test.ts); long titles now wrap; width capped at min(680px, 90vw); merged history entries no longer carry a stale selectionAfter; tests added for removing a part, swap image and swap set with Undo, the Rigging part selection, and Redo after a character delete. Not changed, for the owner: F1 the toast uses the tokens-only dark card, not the prototype's light inverted surface (no tokens for its colours; the light status tokens exist only under the light theme and there is no light success token); F4 errors use the warning icon because no x-circle icon is in the set (the 'Error:' label tells them apart); F5 shadow-menu stands in for the toast shadow; F3 a 5 s toast is last in tab order, so keyboard users reach Undo through Ctrl+Z or the header Undo; the project-delete toast is not a history step and has no position or selection test."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation Stage A2 item of MG-1 (DEV-058). Owner-approved plan answers Q1-Q8 (a), 2026-12-17. All results are from macOS unit and dom tests; the app was not launched.",
+  "criteria": {
+    "REQ-06 AC1": "MET (proposal for the owner): one host, ui/ToastHost.tsx, mounted once in nav/RootLayout.tsx (toasts.test.tsx:44 across a navigation); a source scan finds no other reader of the toast list, no caller-set duration and no other Notifications region (toasts.test.ts, 'one notification system').",
+    "REQ-06 AC2": "MET (proposal): durations come only from toastDuration (2.6 s, 5 s with an action or Undo, errors stay; toasts.test.ts 'toast durations'); the host's timers with fake timers, and pause on hover (toasts.test.tsx 'a plain toast leaves after 2.6 s'); one toast at a time with errors apart (DD-28; toasts.test.ts).",
+    "REQ-06 AC3": "OPEN: role=alert with aria-live=assertive for errors and role=status with aria-live=polite for the rest, both always mounted (toasts.test.tsx 'errors are announced'). The screen-reader pass (NVDA or Narrator, D5) has not run.",
+    "REQ-06 AC4": "MET (proposal): Undo bound to a history ID restores the document and the selection for layers, keys, clips and audio clips (toasts.test.tsx), assets with the Library selection (project.test.tsx), characters with the screen's character (characters.test.tsx), parts with the Rigging selection, swap images and swap sets (characters.test.tsx); refusals after a later change, after Ctrl+Z, and binding again after Redo (project.test.tsx, toasts.test.tsx); no Undo for a command that changed nothing (project.test.tsx). The project delete on Home is not a history step: its Undo asks main to restore it (project.test.tsx), with no selection test."
+  }
+}

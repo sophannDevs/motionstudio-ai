@@ -86,7 +86,7 @@ const lastSet = () => vi.mocked(settings.set).mock.lastCall?.[0].patch.shortcuts
 
 beforeEach(() => {
   useSettingsStore.setState({ status: 'loading', snapshot: null, error: null });
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   shortcuts.setOverrides({});
 });
 afterEach(() => {
@@ -144,7 +144,7 @@ describe('Settings, reduced in M8 (SCR-13, DD-22, DD-25)', () => {
     expect(saveState().textContent).toBe('Loading settings…');
     await act(async () => answer(fail('E_INTERNAL', { message: 'Something went wrong.' })));
     expect(screen.getByText('Settings could not be loaded')).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toContain('Something went wrong.');
+    expect(within(screen.getByRole('main')).getByRole('alert').textContent).toContain('Something went wrong.');
     expect(saveState().textContent).toBe('Settings are not available');
     expect(saveState().dataset.save).toBe('failed');
     // Try again asks main once more.

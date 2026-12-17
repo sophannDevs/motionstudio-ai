@@ -18,12 +18,13 @@ import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
 import { timecode } from '../../../shared/time';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
+import { commandToast } from '../../state/projectActions';
 import { useEditorStore } from './editorStore';
 import { newId } from './editorActions';
 
 const project = () => useProjectStore.getState();
 const editor = () => useEditorStore.getState();
-const say = (title: string): void => void toast({ tone: 'info', title, timeout: 3500 });
+const say = (title: string): void => void toast({ tone: 'info', title });
 const frame = (doc: ProjectDocument) => TIMEBASE / doc.settings.fps;
 
 export const KIND_LABEL: Record<AudioTrackKind, string> = { voiceover: 'voiceover', music: 'music', sfx: 'sound effect' };
@@ -35,7 +36,7 @@ export const selectedAudio = (doc: ProjectDocument): string[] => editor().clips.
 export function refuseLockedTracks(doc: ProjectDocument, trackIds: readonly string[]): boolean {
   const locked = [...new Set(trackIds)].map((id) => doc.entities.audioTracks[id]).find((t) => t?.locked);
   if (!locked) return false;
-  toast({ tone: 'warning', title: `“${locked.name}” is locked`, detail: 'Unlock the track to edit it.', timeout: 3500 });
+  toast({ tone: 'warning', title: `“${locked.name}” is locked`, detail: 'Unlock the track to edit it.' });
   return true;
 }
 
@@ -114,7 +115,8 @@ export function splitAudioAtPlayhead(ids: readonly string[], trackId?: string): 
 export function deleteAudio(ids: readonly string[]): void {
   const doc = project().doc;
   if (!doc || ids.length === 0 || refuseLockedTracks(doc, tracksOf(doc, ids))) return;
-  project().apply(ids.length === 1 ? 'Delete audio clip' : `Delete ${ids.length} audio clips`, deleteAudioClips(ids));
+  if (project().apply(ids.length === 1 ? 'Delete audio clip' : `Delete ${ids.length} audio clips`, deleteAudioClips(ids)))
+    commandToast({ tone: 'success', title: ids.length === 1 ? 'Deleted audio clip' : `Deleted ${ids.length} audio clips` });
   editor().selectClips([]);
 }
 

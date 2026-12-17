@@ -3,7 +3,7 @@
 // audio, a per-file failure summary, missing badges with Relink (PROJ-05), and rename, replace and delete with
 // Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). Video, fonts, effects and
 // templates come later; their categories say so.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { WorkflowBar } from '../../shell/WorkflowBar';
 import { useGo } from '../../nav';
 import { useSearchParams } from 'react-router';
@@ -12,8 +12,9 @@ import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { assetUses, commands, useProjectStore } from '../../state/projectStore';
-import { importImages, relinkAsset, replaceAsset, undoAction } from '../../state/projectActions';
+import { importImages, relinkAsset, replaceAsset, commandToast } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
+import { registerSelectionScope } from '../../state/selectionScopes';
 import { addAssetToScene } from '../editor/editorActions';
 import { addAudioToTimeline } from '../editor/audioActions';
 import { formatSeconds } from '../editor/AssetPanel';
@@ -98,8 +99,8 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
       toast({ tone: 'warning', title: 'This asset is in use', detail: `Remove it from ${uses.join(', ')} first.` });
       return;
     }
-    apply(`Delete ${asset.name}`, commands.deleteAsset(asset.id));
-    toast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'Its file is removed when the project closes.', timeout: 10_000, action: { label: 'Undo', run: undoAction() } });
+    if (!apply(`Delete ${asset.name}`, commands.deleteAsset(asset.id))) return;
+    commandToast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'Its file is removed when the project closes.' });
     document.querySelector<HTMLElement>('ul[data-assets] button')?.focus();
   };
   const missing = availability === 'missing';
@@ -211,6 +212,17 @@ export function LibraryScreen() {
   const session = useProjectStore((s) => s.session);
   const availability = useProjectStore((s) => s.availability);
   const [selected, setSelected] = useState<string | null>(null);
+  // Undo brings back the asset a command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+  useEffect(
+    () =>
+      registerSelectionScope('library', {
+        capture: () => selectedRef.current,
+        restore: (snap) => setSelected(snap as string | null),
+      }),
+    [],
+  );
   const [link, setLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');

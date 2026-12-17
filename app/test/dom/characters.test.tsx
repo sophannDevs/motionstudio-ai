@@ -14,6 +14,8 @@ import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { NEW_PROJECT_DEFAULTS, newProjectDocument, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { addPart, addSwapSet, createCharacter, deleteCharacter, renameCharacter, updatePart } from '../../src/shared/commands';
 import { fakeApi } from './fakeApi';
+import { undoCommand } from '../../src/renderer/state/projectActions';
+import { addSwapSetFrom, removePartAction, removeSwapSetAction, removeVariantAction } from '../../src/renderer/features/characters/characterActions';
 
 const NOW = '2026-12-13T10:00:00.000Z';
 
@@ -46,7 +48,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'msApi', { value: fakeApi(), configurable: true });
   store().unload();
   useEditorStore.getState().reset(null);
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   setStageFactory(async () => ({
     init: vi.fn(async () => undefined),
     render: vi.fn(),
@@ -107,7 +109,7 @@ describe('Character Studio records (CHAR-01)', () => {
     const name = screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement;
     fireEvent.change(name, { target: { value: 'ALEX' } });
     fireEvent.blur(name);
-    expect(screen.getByRole('alert').textContent).toMatch(/already called “ALEX”/);
+    expect(within(screen.getByRole('main')).getByRole('alert').textContent).toMatch(/already called “ALEX”/);
     expect(name.value).toBe('head');
     fireEvent.change(name, { target: { value: 'Mia' } });
     fireEvent.blur(name);
@@ -122,8 +124,16 @@ describe('Character Studio records (CHAR-01)', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Delete' })));
     await waitFor(() => expect(castNames()).toEqual(['alex', 'Mia']));
     const undo = toasts().find((t) => t.title === 'Deleted “Mia copy”')!;
-    act(() => undo.action!.run());
+    expect(screen.queryByRole('heading', { level: 1, name: 'Mia copy' })).toBeNull();
+    act(() => undoCommand(undo.undo!));
     await waitFor(() => expect(castNames()).toEqual(['alex', 'Mia', 'Mia copy']));
+    // Undo brings back the character that was shown when it was deleted (REQ-06 AC4; DEV-058).
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mia copy' })).toBeTruthy();
+    // Redo deletes it again and goes back to the character shown when Undo ran, which still exists.
+    act(() => void store().redo());
+    await waitFor(() => expect(castNames()).toEqual(['alex', 'Mia']));
+    expect(screen.queryByRole('heading', { level: 1, name: 'Mia copy' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'alex' })).toBeTruthy();
     valid();
   });
 
@@ -216,6 +226,41 @@ describe('parts, rigging and sets (CHAR-02, CHAR-03, CHAR-04)', () => {
     fireEvent.change(px, { target: { value: '10' } });
     fireEvent.blur(px);
     expect(rig().parts[rig().drawOrder[2]!]!.pivot.x).toBe(10);
+    valid();
+  });
+
+  it('removing a part, a swap image or a swap set shows an Undo that restores it exactly; Rigging selects the part again (REQ-06 AC4)', async () => {
+    const { router, id } = await withParts();
+    const rig = () => doc().entities.characters[id]!.rig!;
+    const lastUndo = () => toasts().at(-1)!.undo!;
+    // A part, with the Rigging selection.
+    await act(async () => router.navigate(`/characters/${id}/rigging`));
+    const parts = () => within(screen.getByRole('list', { name: 'Parts' }));
+    const arm = Object.values(rig().parts).find((p) => p.name === 'arm')!.id;
+    fireEvent.click(parts().getByRole('button', { name: /arm/ }));
+    let before = JSON.stringify(doc());
+    act(() => removePartAction(id, arm));
+    expect(rig().parts[arm]).toBeUndefined();
+    expect(toasts().at(-1)?.title).toBe('Removed “arm”');
+    fireEvent.click(parts().getByRole('button', { name: /head/ }));
+    act(() => undoCommand(lastUndo()));
+    expect(doc()).toEqual(JSON.parse(before));
+    expect(parts().getByRole('button', { name: /arm/ }).getAttribute('aria-current')).toBe('true');
+    // A swap image, then the whole set.
+    const head = Object.values(rig().parts).find((p) => p.name === 'head')!.id;
+    const assets = doc().entities.assets;
+    let setId: string | null = null;
+    act(() => void (setId = addSwapSetFrom(id, 'mouth', [assets.mouthRest!, assets.mouthAI!], { parentId: head })));
+    const variant = rig().swapSets[setId!]!.variants[1]!;
+    before = JSON.stringify(doc());
+    act(() => removeVariantAction(id, setId!, variant.id));
+    expect(rig().swapSets[setId!]!.variants).toHaveLength(1);
+    act(() => undoCommand(lastUndo()));
+    expect(doc()).toEqual(JSON.parse(before));
+    act(() => removeSwapSetAction(id, setId!));
+    expect(rig().swapSets[setId!]).toBeUndefined();
+    act(() => undoCommand(lastUndo()));
+    expect(doc()).toEqual(JSON.parse(before));
     valid();
   });
 

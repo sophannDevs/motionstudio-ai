@@ -2,7 +2,7 @@
 // tracks with mute, solo and lock, keyboard move, split and delete of audio clips, clip gain, and the Library's
 // Audio category. jsdom has no Web Audio, so playback and waveforms are covered by the e2e tests.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
 import { LibraryScreen } from '../../src/renderer/features/library/LibraryScreen';
@@ -256,5 +256,79 @@ describe('waveforms (AUDIO-01 AC2, DEV-161)', () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+});
+
+describe('moving an audio clip by dragging (TIME-02 AC1, AC2; DEV-161)', () => {
+  const S = TIMEBASE;
+  const PPS = 80; // the initial zoom, px per second
+  const HEADER = 200;
+  /** talk at 1–3 s with 0.5 s trimmed from its source; beat at 5–7 s on another track. */
+  async function twoClips() {
+    editor();
+    seek(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Add talk.wav as voiceover' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add beat.wav as music' }));
+    await waitFor(() => expect(Object.keys(doc().entities.audioClips)).toHaveLength(2));
+    const idOf = (assetId: string) => Object.values(doc().entities.audioClips).find((c) => c.source.assetId === assetId)!.id;
+    const t = idOf('talk');
+    const b = idOf('beat');
+    act(() => void store().apply('setup', setAudioSpans([{ id: t, start: 1 * S, duration: 2 * S, trimIn: S / 2 }, { id: b, start: 5 * S, duration: 2 * S, trimIn: 0 }])));
+    act(() => seek(0));
+    return { t, b };
+  }
+  /** Drags the middle of an audio clip by dx px; jsdom has no layout, so its box is given from its times. */
+  function dragClip(clipId: string, dx: number, extra: { altKey?: boolean } = {}) {
+    const el = audioTracks().querySelector<HTMLElement>(`[data-audio-clip="${clipId}"]`)!;
+    const c = doc().entities.audioClips[clipId]!;
+    const left = HEADER + (c.start / S) * PPS;
+    const right = left + (c.duration / S) * PPS;
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left, right, top: 0, bottom: 34, width: right - left, height: 34, x: left, y: 0, toJSON: () => ({}) });
+    const x0 = (left + right) / 2;
+    fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: x0 });
+    fireEvent.pointerMove(el, { pointerId: 1, clientX: x0 + dx / 2, ...extra });
+    fireEvent.pointerMove(el, { pointerId: 1, clientX: x0 + dx, ...extra });
+    fireEvent.pointerUp(el, { pointerId: 1, clientX: x0 + dx, ...extra });
+  }
+
+  it('lands on a frame, keeps its length and source offset, and is one undo step', async () => {
+    const { t } = await twoClips();
+    const past = store().past.length;
+    dragClip(t, 1.5 * PPS + 1); // 1.5125 s: between frames
+    const c = doc().entities.audioClips[t]!;
+    expect(c.start).toBe(75 * FRAME); // 2.5125 s → frame 75 (2.5 s)
+    expect(c.duration).toBe(2 * S);
+    expect(c.trimIn).toBe(S / 2);
+    expect(store().past.length).toBe(past + 1);
+    expect(store().past.at(-1)?.label).toBe('Move audio clip');
+    valid();
+    act(() => void store().undo());
+    expect(doc().entities.audioClips[t]!.start).toBe(1 * S);
+  });
+
+  it('with snapping on, the start snaps to another clip’s edge within 6 px; with Alt or snapping off, it does not', async () => {
+    const { t } = await twoClips();
+    const dx = 6 * PPS + 4; // the start lands 4 px (1.5 frames) after beat's end at 7 s
+    expect(ed().snap).toBe(true);
+    dragClip(t, dx);
+    expect(doc().entities.audioClips[t]!.start).toBe(7 * S);
+    act(() => void store().undo());
+    dragClip(t, dx, { altKey: true });
+    expect(doc().entities.audioClips[t]!.start).toBe(212 * FRAME); // 7.05 s → the nearest frame
+    act(() => void store().undo());
+    fireEvent.click(screen.getByRole('button', { name: /^Snap/ }));
+    expect(ed().snap).toBe(false);
+    dragClip(t, dx);
+    expect(doc().entities.audioClips[t]!.start).toBe(212 * FRAME);
+    fireEvent.click(screen.getByRole('button', { name: /^Snap/ }));
+    expect(ed().snap).toBe(true);
+  });
+
+  it('with snapping on, the end snaps to another clip’s edge too', async () => {
+    const { t } = await twoClips();
+    dragClip(t, 2 * PPS - 4); // the end lands 4 px before beat's start at 5 s
+    const c = doc().entities.audioClips[t]!;
+    expect(c.start + c.duration).toBe(5 * S);
+    expect(c.trimIn).toBe(S / 2);
   });
 });

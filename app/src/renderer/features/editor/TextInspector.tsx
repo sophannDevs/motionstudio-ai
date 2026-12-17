@@ -127,6 +127,7 @@ function TextValue({ value, readOnly, fontFamily, describedBy, onCommit }: { val
         }
       }}
       style={{ fontFamily: `"${fontFamily}", Inter, sans-serif` }}
+      data-content="font"
       className="min-h-56 resize-y rounded-md border border-line bg-app px-8 py-6 text-body leading-snug text-fg focus:border-accent"
     />
   );

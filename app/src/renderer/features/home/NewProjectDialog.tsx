@@ -2,7 +2,7 @@
 // in the MVP; AI and Script are disabled with a reason, Template is Could (SCREEN_SPECIFICATIONS SCR-01).
 import { useMemo, useState } from 'react';
 import { useLeaveGuard } from '../../nav';
-import { Button, Dialog, Icon, type IconName } from '../../ui';
+import { Button, Dialog, Icon, Select, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
 import { CANVAS_LIMITS, NEW_PROJECT_DEFAULTS, projectNameProblem, type Grant, type ProjectSettings } from '../../../shared/schema';
 import { createProject, errorText, openProjectFromDialog } from '../../state/projectActions';
@@ -206,6 +206,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
                   onClick={() => setColour(c)}
                   className={cx('h-24 w-24 rounded-md border', colour === c ? 'border-accent ring-2 ring-accent' : 'border-line-strong')}
                   style={{ background: c }}
+                  data-content="colour"
                 />
               ))}
             </span>
@@ -267,23 +268,11 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
           </p>
           <label className="grid grid-cols-[120px_1fr] items-center gap-12 text-body text-fg-2">
             Frame rate
-            <select value={fps} onChange={(e) => setFps(Number(e.target.value) as (typeof FPS)[number])} className={field}>
-              {FPS.map((f) => (
-                <option key={f} value={f}>
-                  {f} fps
-                </option>
-              ))}
-            </select>
+            <Select value={fps} onChange={setFps} options={FPS.map((f) => ({ value: f, label: `${f} fps` }))} />
           </label>
           <label className="grid grid-cols-[120px_1fr] items-center gap-12 text-body text-fg-2">
             Audio sample rate
-            <select value={rate} onChange={(e) => setRate(Number(e.target.value) as (typeof RATES)[number])} className={field}>
-              {RATES.map((r) => (
-                <option key={r} value={r}>
-                  {r / 1000} kHz
-                </option>
-              ))}
-            </select>
+            <Select value={rate} onChange={setRate} options={RATES.map((r) => ({ value: r, label: `${r / 1000} kHz` }))} />
           </label>
           <div className="rounded-lg border border-line bg-panel px-12 py-10">
             <p className="text-body font-semibold text-fg">{name || 'Untitled project'}</p>

@@ -100,6 +100,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Keycaps use the UI face, as in the prototype (kbd: Inter), not Tailwind's monospace stack, which has no
+   Khmer or Korean fallback (REQ-12 AC1). */
+kbd {
+  font-family: var(--font-sans);
+}
+
 /* Focus ring: 2 px accent text colour (DS:403). */
 :focus-visible {
   outline: 2px solid var(--ms-accent-text);
@@ -112,6 +118,26 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Unknown progress (DS:140, keyframes `ind`): a 35 % bar sweeps the track. Under reduced motion it
+   stays still at the start instead of flickering through the global 0.01 ms rule (COMPONENT_INVENTORY §29). */
+@keyframes ms-indeterminate {
+  0% {
+    left: -35%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+.ms-indeterminate {
+  left: 0;
+  animation: ms-indeterminate 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-indeterminate {
+    animation: none !important;
   }
 }
 

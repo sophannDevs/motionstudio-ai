@@ -120,7 +120,7 @@ function TextPanel() {
               onClick={() => addText(s.id)}
               className="flex w-full flex-col gap-2 rounded-lg border border-line-subtle bg-card px-10 py-8 text-left hover:border-accent focus-visible:border-accent"
             >
-              <span className="truncate text-[17px] font-semibold text-fg" style={{ fontFamily: `"${s.text.fontFamily}"` }}>
+              <span className="truncate text-[17px] font-semibold text-fg" style={{ fontFamily: `"${s.text.fontFamily}"` }} data-content="font">
                 {s.sample}
               </span>
               <span className="truncate text-[11px] text-fg-3">{s.label}</span>

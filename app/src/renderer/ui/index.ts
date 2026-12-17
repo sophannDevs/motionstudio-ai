@@ -9,3 +9,5 @@ export { EmptyState, ErrorState, Spinner, StatusIndicator, type Status } from '.
 export { Icon, type IconName } from './Icon';
 export { WorkflowBar, neighbourStep, type WorkflowStep, type WorkflowBarProps } from './WorkflowBar';
 export { ToastHost } from './ToastHost';
+export { ProgressBar, type ProgressBarProps } from './ProgressBar';
+export { Select, type SelectOption, type SelectProps, type SelectValue } from './Select';

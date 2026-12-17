@@ -6,7 +6,7 @@ import { useId, useMemo, useState } from 'react';
 import { BUILTIN_PRESETS, QUALITIES, REFRAME_REASON, presetFits, resolveRange, frameCount, type ExportQuality, type RangeChoice } from '../../../shared/export';
 import { sceneStarts } from '../../../shared/evaluator';
 import { TIMEBASE, type ExportConfig, type ProjectDocument } from '../../../shared/schema';
-import { Button, Dialog } from '../../ui';
+import { Button, Dialog, Select } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
@@ -107,34 +107,19 @@ export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: (
         <div className="grid grid-cols-2 gap-12">
           <label className="flex flex-col gap-4 text-label text-fg-2">
             Range
-            <select
+            <Select
               value={range.kind === 'scene' ? `scene:${range.sceneId}` : range.kind}
-              onChange={(e) => {
-                const v = e.target.value;
-                setRange(v.startsWith('scene:') ? { kind: 'scene', sceneId: v.slice(6) } : v === 'inout' ? { kind: 'inout' } : { kind: 'project' });
-              }}
-              className="h-30 rounded-md border border-line bg-app px-8 text-body text-fg"
-            >
-              <option value="project">Whole project</option>
-              {scenes.map((s, i) => (
-                <option key={s.id} value={`scene:${s.id}`}>
-                  Scene {i + 1} · {s.title}
-                </option>
-              ))}
-              <option value="inout" disabled={!doc.range}>
-                In/out range{doc.range ? '' : ' (not set)'}
-              </option>
-            </select>
+              onChange={(v) => setRange(v.startsWith('scene:') ? { kind: 'scene', sceneId: v.slice(6) } : v === 'inout' ? { kind: 'inout' } : { kind: 'project' })}
+              options={[
+                { value: 'project', label: 'Whole project' },
+                ...scenes.map((s, i) => ({ value: `scene:${s.id}`, label: `Scene ${i + 1} · ${s.title}` })),
+                { value: 'inout', label: `In/out range${doc.range ? '' : ' (not set)'}`, disabled: !doc.range },
+              ]}
+            />
           </label>
           <label className="flex flex-col gap-4 text-label text-fg-2">
             Quality
-            <select value={quality} onChange={(e) => setQuality(e.target.value as ExportQuality)} className="h-30 rounded-md border border-line bg-app px-8 text-body text-fg">
-              {QUALITIES.map((q) => (
-                <option key={q} value={q}>
-                  {QUALITY_LABEL[q]}
-                </option>
-              ))}
-            </select>
+            <Select value={quality} onChange={setQuality} options={QUALITIES.map((q) => ({ value: q, label: QUALITY_LABEL[q] }))} />
           </label>
         </div>
         <p className="text-label text-fg-3" data-testid="export-summary">

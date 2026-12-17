@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { parseRoute, useGo } from '../nav';
 import type { BackgroundTask } from '../../shared/schema';
 import { isActive } from '../../shared/schema';
-import { Button, Icon } from '../ui';
+import { Button, Icon, ProgressBar } from '../ui';
 import { cx } from '../ui/cx';
 import { activeTasks, cancelTask, retryTask, useTaskStore } from '../state/taskStore';
 
@@ -90,17 +90,12 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
               </div>
               {isActive(t) ? (
                 <>
-                  <div
-                    role="progressbar"
-                    aria-label={`${t.name} progress`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.floor(t.progress * 100)}
-                    aria-valuetext={`${Math.floor(t.progress * 100)}%${t.stage ? `, ${t.stage}` : ''}`}
-                    className="h-4 overflow-hidden rounded-full bg-raised"
-                  >
-                    <div className="h-full bg-accent" style={{ width: `${t.progress * 100}%` }} />
-                  </div>
+                  <ProgressBar
+                    size={4}
+                    label={`${t.name} progress`}
+                    value={Math.floor(t.progress * 100) / 100}
+                    valueText={`${Math.floor(t.progress * 100)}%${t.stage ? `, ${t.stage}` : ''}`}
+                  />
                   <div className="flex items-center gap-8 text-[11px] text-fg-3">
                     <span className="flex-1">
                       {[t.stage ?? (t.status === 'queued' ? 'Waiting for the running export to finish' : ''), `${Math.floor(t.progress * 100)}%`].filter(Boolean).join(' · ')}

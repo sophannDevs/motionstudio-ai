@@ -1,0 +1,144 @@
+{
+  "task": "DEV-055",
+  "requirements": [
+    "REQ-12"
+  ],
+  "date": "2026-12-17",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "8fdc940",
+    "branch": "feat/req-12-dev-055-components",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 167 files, 1852 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.json, tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-17",
+      "exit_code": 0,
+      "summary": "5 configs, no errors (tsconfig.e2e.json covers the extended design audit)"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 170 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built; the ms-indeterminate rules are in the renderer CSS"
+    },
+    {
+      "cmd": "pnpm check (from app/), macOS, final run after the review fixes",
+      "exit_code": 0,
+      "summary": "typecheck, import rule and tests: Tests 801 passed (801). New: test/dom/progressSelect.test.tsx (7 tests), test/unit/progressMotion.test.ts (1 test). One earlier pnpm check run before the review fixes had 1 failed test out of 801 that was not captured by name; 8 later runs of pnpm test and this final run all passed, so the failure is unexplained and treated as intermittent"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        10,
+        11
+      ],
+      "note": "Unit and dom tests for ProgressBar and Select pass on macOS. NOT RUN: app/e2e/design.e2e.test.ts (the design audit and the screenshot comparison), which runs in stage C on the owner's Windows PC (D5). The app was not launched in this session."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "ui-ux-reviewer agent, 2026-12-17",
+        "summary": "Interpretation from reading the code; nothing run by the reviewer. No high findings. Fixed after review: option rows skipped in the colour audit; every Select height-checked on every audited screen; the Preview aside moved to its own test that pins the known 300 px; Select padding 9 px like .inp. Left as known gaps: raw text inputs are 30 px (design .inp is 28 px) and not height-checked; 8 raw selects remain in editor, Characters and Preview files until DEV-161 merges (Q2); the audit does not check gradients, shadows, SVG fills or pseudo-elements; the native select list cannot show the design's selected-row tick (custom Listbox out of scope)."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "Exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation. MG-1 stage A1 item 5 (DEV-055). Owner-approved plan answers Q1-Q6 (a), 2026-12-17. All results are from macOS unit and dom tests and a build; the e2e design audit was written and type-checked but not run.",
+  "criteria": {
+    "REQ-12 AC1": "OPEN: the automated audit now covers colours, control sizes (buttons 26/28/32, Select 28) and per-element Khmer and Korean font fallbacks on Home, every sidebar screen, Help, the New Project dialog, the editor, the Export dialog, Preview and the four Characters tabs (app/e2e/design.e2e.test.ts). It has not run; stage C (D5). Known gap: raw text inputs are not height-checked.",
+    "REQ-12 AC2": "Unchanged by this part: the Help dialog keyboard check (design.e2e.test.ts) and the Dialog dom test (components.test.tsx).",
+    "REQ-12 AC5": "OPEN: the editor and Preview draw their own header, not shell/AppHeader.tsx (EditorScreen.tsx:246, PreviewScreen.tsx:123). Left to the header work in stage A2 (Q5).",
+    "TASKS.md DEV-055 (screens match their screenshots)": "OPEN: region sizes from SCREEN_SPECIFICATIONS asserted for the editor (workflow bar, rail, playback, status), Characters (cast list) and Preview (aside, known 300 vs 320-380 px, pinned at 300 in its own test); screenshots are saved to test-results/screens/ for the side-by-side check. Not run; stage C. Header heights are not asserted (Q1).",
+    "SYS-01 components (ProgressBar, Select)": "MET for the component part (proposal for the owner): built from tokens, with dom and unit tests; adopted in TaskPopover, NewProjectDialog and ExportDialog (Q2)."
+  }
+}

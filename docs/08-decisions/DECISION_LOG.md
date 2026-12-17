@@ -65,6 +65,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-047](#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) | One shortcut registry with scopes and physical-key bindings | PROPOSED | Approved for M8 (owner, 2026-12-15, DEV-057 and DEV-059 review) | DEV-057 (REQ-04 AC1 to AC5) |
 | [DEC-048](#dec-048--navigation-shell-typed-routes-one-leave-guard-the-route-from-the-hash) | Navigation shell: typed routes, one leave guard, the route from the hash | PROPOSED | Not yet reviewed (approach approved with the DEV-056 plan, owner, 2026-12-16) | DEV-056 (REQ-05 AC1, AC2, AC4; SYS-02) |
 | [DEC-049](#dec-049--one-toast-system-with-undo-bound-to-a-history-entry) | One toast system, with Undo bound to a history entry | PROPOSED | Not yet reviewed (approach approved with the DEV-058 plan, owner, 2026-12-17) | DEV-058 (REQ-06 AC1 to AC4; SYS-04) |
+| [DEC-050](#dec-050--an-in-app-edit-menu-in-the-editor-header) | An in-app Edit menu in the editor header | PROPOSED | Not yet reviewed (approach approved with the DEV-161 plan, owner, 2026-12-17) | DEV-161 (TIME-05 AC2) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1797,6 +1798,39 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-050 · An in-app Edit menu in the editor header
+
+**Status:** PROPOSED · **Date:** 2026-12-17 · **Related:** TIME-05 AC2, REQ-04, INTERACTION_SPEC §10; DEC-047 item 8, DEC-049; MUST_GAPS_PLAN (conflict 8, Decision D); [DEV-161 record](../05-development/tasks/DEV-161.md).
+
+**Context.** TIME-05 AC2 says "The Edit menu shows the command name" (FEATURES §8), and INTERACTION_SPEC §10 says it shows "Undo <command name>". The app had no Edit menu where Windows users could see it. Windows and Linux set no application menu, and macOS has only the native Edit role menu, whose Undo does not name the command (DEC-047 item 8, `app/src/main/menu.ts`). Since M2, AC2 had been checked on the header's Undo and Redo buttons (M2 report:47). The design's editor header has a full menubar: File, Edit, View, Animation, AI and Help (`design/docs/SCREEN_INVENTORY.md:494`). The owner approved a small in-app Edit menu for MG-1 on 2026-12-16, and on 2026-12-17 chose an Edit menu only.
+
+**Proposal.**
+1. An "Edit" button in the editor header opens the shared `ui/Menu` (`app/src/renderer/features/editor/EditMenu.tsx`).
+2. Its items are "Undo <label>" and "Redo <label>". Each label comes from the one project history: the newest entry of `past` and the first entry of `future`. Each item shows the registry's key text for `edit.undo` or `edit.redo` and runs the same `undo()` or `redo()` as the keys and the header buttons.
+3. With an empty history, an item reads "Nothing to undo" or "Nothing to redo" and does nothing, so `ui/Menu` needs no disabled state.
+4. `main/menu.ts` is unchanged. The native macOS Edit role menu stays, because copy and paste in text fields may depend on it (NOT VERIFIED, DEC-047 item 8).
+
+**Alternatives considered.**
+- *The design's full menubar:* larger, overlaps DEV-055's header work, and most of its menus have no MVP commands yet (the AI menu is Deferred). The owner chose the Edit menu only.
+- *A native Edit menu with dynamic labels:* Windows has no menu bar by design (DEC-047 item 8), and Electron accelerators do not see focus scopes.
+- *Reading AC2 as met by the header buttons:* left an unproven "menu" criterion.
+
+**Consequences.**
+- During a gesture, the menu names the step before the gesture, because `undo()` first cancels the gesture and then undoes that step. A dom test covers this.
+- If the full menubar is built later, this menu becomes its Edit menu.
+- The ui-ux-reviewer's review on 2026-12-17 found the following:
+  - **Fixed:** ArrowDown on the button opens the menu, and the button stays highlighted while the menu is open. A command name longer than 36 graphemes is cut at a grapheme boundary and ends with an ellipsis.
+  - **Deviations recorded, not changed:**
+    - "Nothing to undo" is a focusable item with no `aria-disabled`, and it shows no toast (the owner's choice: no change to `ui/Menu`);
+    - there are no clipboard or selection items;
+    - the button is not a `role="menubar"` item, so ←/→ does nothing;
+    - the button is 28 px high, like the other header links, where the prototype's is 26 px.
+- Its placement next to the title is checked against the screenshots only in the desktop audit (stage C).
+
+**Validation required before acceptance.** The owner's review; `app/test/dom/editMenu.test.tsx`; the screenshot comparison in stage C (D5).
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1839,3 +1873,4 @@ The status stays PROPOSED.
 | 2026-12-16 | MG-1, DEV-056: DEC-048 added (navigation shell), PROPOSED |
 | 2026-12-16 | MG-1, DEV-063: note on DEC-023 (folder settings, their checks, schema version 2); status unchanged |
 | 2026-12-17 | MG-1, DEV-058: DEC-049 added (one toast system, Undo by history ID, selection scopes), PROPOSED; note on DEC-042 item 6 |
+| 2026-12-17 | MG-1, DEV-161: DEC-050 added (an in-app Edit menu in the editor header), PROPOSED |

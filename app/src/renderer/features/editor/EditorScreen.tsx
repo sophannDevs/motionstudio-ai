@@ -18,6 +18,7 @@ import { LayersPanel } from './LayersPanel';
 import { Inspector } from './Inspector';
 import { CanvasView } from './CanvasView';
 import { Timeline } from './Timeline';
+import { EditMenu } from './EditMenu';
 import { Transport } from './Transport';
 import { useProjectPlayback } from './useProjectPlayback';
 import { editorContext } from './stageContext';
@@ -250,6 +251,7 @@ function EditorHeader({ onExport }: { onExport?: () => void }) {
         </span>
       </NavLink>
       <h1 className="text-h2 font-semibold">Editor</h1>
+      <EditMenu />
       <ProjectChip />
       <div className="flex-1" />
       <TaskButton />

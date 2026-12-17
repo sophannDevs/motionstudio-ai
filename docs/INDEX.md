@@ -43,6 +43,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [M6_CHARACTERS_REPORT.md](M6_CHARACTERS_REPORT.md) | **Phase 9, M6.** Cut-out rig evaluation (DEV-032), the reduced Character Studio and character layers in the editor; test evidence, reviews and the owner decisions needed | 9 · M6 | Approved by the owner |
 | [M8_MVP_INTEGRATION_REPORT.md](M8_MVP_INTEGRATION_REPORT.md) | **Phase 9, M8.** The fixture pack, shortcuts, palette and menu, settings, presets and Khmer and Korean text, and the MVP_SCOPE §4 scenario test; test evidence, reviews and the owner decisions needed | 9 · M8 | Approved by the owner |
 | [RELEASE_TESTING_READINESS_REPORT.md](RELEASE_TESTING_READINESS_REPORT.md) | **Phase 10 readiness check (DEV-170).** Is Phase 9 ready for release testing? Classification NOT READY: the Must features criterion by criterion, test evidence, security, performance, licences, platforms, Git and release dependencies; the work returned to Phase 9 and the owner decisions needed | 10 · readiness check | Approved by the owner |
+| [MG1_SHELL_NOTIFICATIONS_REPORT.md](MG1_SHELL_NOTIFICATIONS_REPORT.md) | **Phase 9, MG-1.** The MS-02 exit (DEV-061): ROADMAP §3 checked against the task evidence, the checks run, and the conditions carried forward to stage C and MG-2 | 9 · MG-1 | For owner approval |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -226,3 +227,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-16 | M8 report status: approved by the owner |
 | 2026-12-16 | Phase 10 readiness check (DEV-170): RELEASE_TESTING_READINESS_REPORT added as a draft |
 | 2026-12-16 | Readiness report status: approved by the owner |
+| 2026-12-17 | MG-1 (Phase 9): MG1_SHELL_NOTIFICATIONS_REPORT added for the owner's approval (DEV-061) |

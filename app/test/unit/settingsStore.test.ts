@@ -46,7 +46,7 @@ describe('the settings service (DEC-023, DATABASE_SCHEMA §5.1 and §6)', () => 
   it('starts from defaults when there is no file, and writes nothing until a change', async () => {
     const s = make();
     await s.load();
-    expect(s.snapshot()).toEqual({ settings: { shortcuts: {} }, save: 'saved', notice: null, seq: 0 });
+    expect(s.snapshot()).toEqual({ settings: { shortcuts: {}, storage: { projectsFolder: null, exportsFolder: null } }, save: 'saved', notice: null, seq: 0 });
     expect(await readdir(dir)).toEqual([]);
   });
 
@@ -57,7 +57,7 @@ describe('the settings service (DEC-023, DATABASE_SCHEMA §5.1 and §6)', () => 
     expect(r.ok && r.value.save).toBe('saving');
     await until(() => s.snapshot().save === 'saved');
     const text = await readFile(file(), 'utf8');
-    expect(JSON.parse(text)).toEqual({ format: 'motionstudio.settings', schemaVersion: 1, savedBy: '0.1.0', shortcuts: { 'keyframe.add': [], 'timeline.split': ['Mod+KeyB'] } });
+    expect(JSON.parse(text)).toEqual({ format: 'motionstudio.settings', schemaVersion: 2, savedBy: '0.1.0', storage: {}, shortcuts: { 'keyframe.add': [], 'timeline.split': ['Mod+KeyB'] } });
     expect(text.indexOf('keyframe.add')).toBeLessThan(text.indexOf('timeline.split'));
     const again = make();
     await again.load();
@@ -195,7 +195,7 @@ describe('the settings service (DEC-023, DATABASE_SCHEMA §5.1 and §6)', () => 
   });
 
   it('opens a newer file read-only and leaves it byte-identical after changes and quit (DATABASE_SCHEMA §6)', async () => {
-    const newer = JSON.stringify({ format: 'motionstudio.settings', schemaVersion: 2, savedBy: '9.0.0', shortcuts: { 'timeline.split': ['Mod+KeyB'] }, future: { x: 1 } });
+    const newer = JSON.stringify({ format: 'motionstudio.settings', schemaVersion: 3, savedBy: '9.0.0', shortcuts: { 'timeline.split': ['Mod+KeyB'] }, future: { x: 1 } });
     await writeFile(file(), newer);
     const before = await stat(file());
     const s = make();
@@ -221,7 +221,7 @@ describe('the settings service (DEC-023, DATABASE_SCHEMA §5.1 and §6)', () => 
   });
 
   it('changes nothing when a damaged file has a backup from a newer version (F3)', async () => {
-    const bak = JSON.stringify({ format: 'motionstudio.settings', schemaVersion: 2, savedBy: '9.0.0', shortcuts: {} });
+    const bak = JSON.stringify({ format: 'motionstudio.settings', schemaVersion: 3, savedBy: '9.0.0', shortcuts: {} });
     await writeFile(`${file()}.bak`, bak);
     await writeFile(file(), '{damaged');
     const s = make();
@@ -382,6 +382,7 @@ describe('the settings channels (IPC-70 to IPC-72, IPC_SPEC §7.8)', () => {
       tasks: createTaskService({ newId: () => 't1' }),
       exports: createExportService({ tasks: createTaskService({ newId: () => 't2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
       settings,
+      appDataDir: dir,
       quit: () => undefined,
     });
     const router = createRouter<Frame>({

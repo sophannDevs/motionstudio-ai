@@ -13,7 +13,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { reloadSettings, useSettingsStore } from '../../state/settingsStore';
 import { Button, ErrorState, Icon, Spinner, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
-import { ShortcutsSection } from './ShortcutsSection';
+import { BUILT_SECTIONS, SectionBody } from './sections';
 
 interface SectionDef {
   id: string;
@@ -29,11 +29,11 @@ export const SETTINGS_NAV: readonly SectionDef[] = [
   { id: 'editor', label: 'Editor', icon: 'settings', planned: 'Defaults for new projects, autosave and undo depth.' },
   { id: 'performance', label: 'Performance', icon: 'performance', planned: 'Preview quality, hardware acceleration and resource limits.' },
   { id: 'ai', label: 'AI', icon: 'aiStudio', planned: 'AI models and their options come with the AI features of a later version.' },
-  { id: 'storage', label: 'Storage', icon: 'storage', planned: 'Project, export and cache folders.' },
+  { id: 'storage', label: 'Storage', icon: 'storage' },
   { id: 'privacy', label: 'Privacy & security', icon: 'privacy', planned: 'What is kept on this computer, and removing it.' },
   { id: 'shortcuts', label: 'Keyboard shortcuts', icon: 'keyboard' },
-  { id: 'help', label: 'Help & docs', icon: 'help', planned: 'Help articles and guides.' },
-  { id: 'about', label: 'About', icon: 'info', planned: 'Version, licences and updates.' },
+  { id: 'help', label: 'Help & docs', icon: 'help' },
+  { id: 'about', label: 'About', icon: 'info' },
 ];
 
 const SAVE_TEXT: Record<SettingsSave, string> = {
@@ -128,6 +128,7 @@ function SettingsNav({ current }: { current: string }) {
 }
 
 function Body() {
+  const { section = 'shortcuts' } = useParams();
   const status = useSettingsStore((s) => s.status);
   const snapshot = useSettingsStore((s) => s.snapshot);
   const error = useSettingsStore((s) => s.error);
@@ -160,14 +161,14 @@ function Body() {
           Your latest change could not be saved. It applies until you quit, and saving is tried again at your next change and when you quit.
         </p>
       ) : null}
-      <ShortcutsSection snapshot={snapshot} />
+      <SectionBody section={section} snapshot={snapshot} />
     </>
   );
 }
 
 export function SettingsScreen() {
   const { section } = useParams();
-  if (section !== 'shortcuts') return <Navigate to={href({ to: 'settings', section: 'shortcuts' })} replace />;
+  if (section === undefined || !BUILT_SECTIONS.has(section)) return <Navigate to={href({ to: 'settings', section: 'shortcuts' })} replace />;
   return (
     <div className="flex h-full flex-col bg-app">
       <AppHeader title="Settings" leading={<span className="text-label text-fg-2">App preferences</span>} actions={<HeaderActions />} />

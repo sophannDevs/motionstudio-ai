@@ -261,6 +261,7 @@ async function start() {
     tasks,
     exports,
     settings: store,
+    appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,
@@ -270,9 +271,9 @@ async function start() {
     grants,
     service: projects,
     dialogs: {
-      chooseFolder: async (windowId, title) => {
+      chooseFolder: async (windowId, title, startIn) => {
         const w = winOf(windowId);
-        const opts = { title, properties: ['openDirectory' as const, 'createDirectory' as const] };
+        const opts = { title, ...(startIn ? { defaultPath: startIn } : {}), properties: ['openDirectory' as const, 'createDirectory' as const] };
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
         return r.canceled ? null : (r.filePaths[0] ?? null);
       },
@@ -288,11 +289,11 @@ async function start() {
         const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
         return r.canceled ? [] : r.filePaths;
       },
-      saveVideo: async (windowId, suggestedName) => {
+      saveVideo: async (windowId, suggestedName, startIn) => {
         const w = winOf(windowId);
         const opts = {
           title: 'Export video',
-          defaultPath: join(app.getPath('videos'), basename(suggestedName) || 'Export.mp4'),
+          defaultPath: join(startIn ?? app.getPath('videos'), basename(suggestedName) || 'Export.mp4'),
           filters: [{ name: 'MP4 video', extensions: ['mp4'] }],
           properties: ['createDirectory' as const, 'showOverwriteConfirmation' as const],
         };

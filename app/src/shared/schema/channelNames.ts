@@ -24,6 +24,9 @@ export const CH = {
   settingsGet: 'settings:get', // IPC-70
   settingsSet: 'settings:set', // IPC-71
   settingsReset: 'settings:reset', // IPC-72
+  settingsSetFolder: 'settings:setFolder', // IPC-77 (DEV-063: a folder from a settingsFolder grant; D2)
+  storageUsage: 'storage:usage', // IPC-75
+  storageClearCache: 'storage:clearCache', // IPC-75
   assetsImport: 'assets:import', // IPC-20
   assetsRelink: 'assets:relink', // IPC-21
   assetsReplace: 'assets:replace', // IPC-22

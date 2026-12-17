@@ -6,7 +6,7 @@
 - **Where this plan was written:** outside the repository, then moved here once approved.
 - **Brief:** the owner asked to "plan the Must gaps milestone". The work is the list the Phase 10 readiness check returned to Phase 9 ([RELEASE_TESTING_READINESS_REPORT.md](../../RELEASE_TESTING_READINESS_REPORT.md) §5). Decision D1 there suggests "one 'Must gaps' milestone before M9 stage 2", following M8_PLAN option B (`M8_PLAN.md:64`).
 - **Records:**
-  - MG-1: [DEV-056](DEV-056.md), [DEV-058](DEV-058.md) and [DEV-063](DEV-063.md), COMPLETED; [DEV-055](DEV-055.md) and [DEV-161](DEV-161.md), IN_PROGRESS for stage C; [DEV-061](DEV-061.md), the exit, READY_FOR_APPROVAL ([MG1_SHELL_NOTIFICATIONS_REPORT.md](../../MG1_SHELL_NOTIFICATIONS_REPORT.md)) (updated 2026-12-17);
+  - MG-1: [DEV-056](DEV-056.md), [DEV-058](DEV-058.md) and [DEV-063](DEV-063.md), COMPLETED; [DEV-055](DEV-055.md) and [DEV-161](DEV-161.md), IN_PROGRESS for stage C; [DEV-061](DEV-061.md), the exit, COMPLETED: MS-02 exits with conditions, signed by the owner 2026-12-18 ([MG1_SHELL_NOTIFICATIONS_REPORT.md](../../MG1_SHELL_NOTIFICATIONS_REPORT.md)) (updated 2026-12-17);
   - MG-2: DEV-111 and DEV-162 are in TASKS.md; their records are created when MG-2 is planned.
 - **Agents used** (advisory; their reports are interpretation, not evidence):
   - product-manager: criteria, tasks, stages, IDs;
@@ -298,3 +298,4 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
 | 2026-12-16 | Approved by the owner with the recommended answers and moved here; records created; IPC-75 corrected to the channel IPC_SPEC already specifies; the harness quirk added to Risks |
 | 2026-12-16 | D5 settled: the owner named their Windows home PC for the desktop checks |
 | 2026-12-17 | DEV-061: records line brought up to date; dated update on the settled readings and DEV-064 |
+| 2026-12-18 | DEV-061 signed: MG-1 exits with conditions |

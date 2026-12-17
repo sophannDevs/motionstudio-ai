@@ -2,7 +2,7 @@
 
 The exit of MG-1, the first Must gaps milestone, checked against the ROADMAP §3 exit criteria for MS-02 (DEV-061).
 
-- **Status:** FOR OWNER APPROVAL. Recommended result: **MS-02 exits with conditions**, because stage C (the Windows PC, D5) has not run and five items are not built.
+- **Status:** APPROVED WITH CONDITIONS by the owner, 2026-12-18 ("sign the MS-02 exit with conditions"): **MS-02 exits with conditions A to C** (§4), because stage C (the Windows PC, D5) has not run and five items are not built.
 - **Responsible role:** Lead orchestrator · **Approver:** project owner · **Date:** 2026-12-17
 - **Readers:** the owner, who signs the exit; whoever plans MG-2 and stage C.
 - **Related:** [MUST_GAPS_PLAN.md](05-development/tasks/MUST_GAPS_PLAN.md) (MG-1, Exit) · [ROADMAP.md](05-development/ROADMAP.md) §3 and §6 · [DEV-061.md](05-development/tasks/DEV-061.md) (plan, approved 2026-12-17) · [DEV-061.json](05-development/evidence/DEV-061.json)
@@ -67,7 +67,7 @@ Updated by DEV-061: TASKS.md (rows DEV-055, DEV-061, DEV-161, and DEV-064 added)
 
 ### Item 6 · Approval
 
-Waiting for the owner.
+Signed by the owner on 2026-12-18, with conditions A to C.
 
 ## 3. Checks run
 
@@ -131,3 +131,4 @@ Run 1's two files include `test/unit/service.test.ts`, which holds the known fla
 | 2026-12-17 | Written for DEV-061: ROADMAP §3 checked for MS-02, checks run, conditions A to C; for the owner's approval |
 | 2026-12-17 | qa-engineer review (PASS WITH FIXES): sources for TIME-05 AC1 and SYS-03, limits on SYS-02 AC1 and SYS-04 AC4, Windows wording, stage C list, DEV-031 items |
 | 2026-12-17 | Run 1's cause marked NOT VERIFIED; the held-back package named; status brought up to date |
+| 2026-12-18 | Signed by the owner: MS-02 exits with conditions A to C |

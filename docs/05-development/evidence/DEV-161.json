@@ -11,9 +11,9 @@
     "runner": "scripts/harness/run_gates.py"
   },
   "git": {
-    "commit": "8fdc940",
+    "commit": "395f84c",
     "branch": "feat/req-03-dev-161-rest",
-    "working_tree": "dirty"
+    "working_tree": "dirty (these record updates)"
   },
   "commands": [
     {
@@ -105,6 +105,11 @@
       "cmd": "validate_task.py, check_docs.py, check_ids.py, check_index.py, verify_package.py --no-write, run_gates.py (no --write), 2026-12-17",
       "exit_code": 0,
       "summary": "record valid; check_docs: 167 files, 1854 relative links, 0 problems; no duplicate IDs in 6 registries; INDEX.md lists 94 documents; run_gates: G1, G5, G6 PASS"
+    },
+    {
+      "cmd": "after merging origin/feat/req-05-must-gaps-1 (c0452a5) as 395f84c: tsc on 4 configs, check-imports.mjs, electron-vite build, vitest --project unit --project dom repeated, validate_task, check_docs, check_ids, check_index, verify_package, run_gates (no --write), macOS, 2026-12-17",
+      "exit_code": 1,
+      "summary": "tsc 0 on all four; import-rule: 169 files, 0 problems; build 0; vitest: 14 full runs, 12 with 806 passed (806) and 2 with 1 failed | 805 passed, the failure each time in test/unit/service.test.ts 'delete waits for the Undo window, then moves the folder to the trash; Undo keeps it (DQ-07)'. That test passed 5 of 5 times run alone. Its failure message was not captured. This branch changes nothing under app/src/main or in service.test.ts. The cause is NOT VERIFIED: the test's 50 ms Undo window under a busy full run is a guess. Docs and IDs: 0 problems; check_docs 168 files, 1857 links; G1, G5, G6 PASS"
     }
   ],
   "gates": {

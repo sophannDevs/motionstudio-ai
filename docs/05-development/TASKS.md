@@ -83,14 +83,14 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-050 | Local-only guarantee and its test | MS-01 | MODEL-04 | DEV-040 | No outbound request during the MS-01 checks | S | Done (owner approved M1, 2026-12-13). WebRTC over TCP open (M1 report §9) |
 | DEV-051 | MS-01 exit | MS-01 | ROADMAP §3 | DEV-044, DEV-045, DEV-049, DEV-050 | ROADMAP §3 criteria hold; owner approves | S | Not started (the MG-2 exit) |
 | DEV-055 | App shell and component library from the tokens | MS-02 | SYS-01 | DEV-040 | SYS-01 criteria pass; screens match their screenshots | L | In progress. M0 part implemented (tokens, core components, shell, Home); full SYS-01 closes in MS-02. The rest (components and the design audit) is in MG-1, plan approved 2026-12-16 ([MUST_GAPS_PLAN.md](tasks/MUST_GAPS_PLAN.md)) |
-| DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | In progress (MG-1, plan approved 2026-12-16; DEV-055 waived for it) |
+| DEV-056 | Routing, deep links, leave guard and workflow bar | MS-02 | SYS-02, SYS-08 | DEV-055 | SYS-02 and SYS-08 criteria pass | M | Done (MG-1, approved by the owner 2026-12-17, PR #25 and #30; SYS-02 AC3, Alt+←/→, open until MUST_GAPS_PLAN Needs approval 4; stage C desktop checks not run) |
 | DEV-057 | Shortcut registry and command palette | MS-02 | SYS-03 | DEV-055 | SYS-03 criteria pass | M | Done (M8, approved 2026-12-15); REQ-04 AC1, AC2 and AC5 PARTIAL |
-| DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | In progress (MG-1, plan approved 2026-12-16; DEV-055 waived for it) |
+| DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Done (MG-1, approved by the owner 2026-12-17, PR #28 and #29; REQ-06 AC3, the screen-reader pass on D5, open) |
 | DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | Done (M8 subset, approved 2026-12-15) |
 | DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | Done (M2 part, approved 2026-12-13) |
 | DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Not started (the MG-1 exit) |
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
-| DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | In progress (MG-1, plan approved 2026-12-16) |
+| DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | Done (MG-1, approved by the owner 2026-12-17, PR #26 and #27; open items 1 to 3 of its completion summary stay open) |
 
 ## 6. Later milestones
 
@@ -210,3 +210,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-16 | DEV-170 approved by the owner, Done: Phase 9 NOT READY for release testing |
 | 2026-12-16 | Must gaps plan (MG-1 in full, MG-2 in outline) approved by the owner: DEV-063, DEV-111, DEV-161 and DEV-162 added; DEV-055 waived for DEV-056 and DEV-058; DEV-056, DEV-058, DEV-063 and DEV-161 in progress |
 | 2026-12-16 | DEV-161: stage A1 item 3 (Layers drag and the missing tests) built; the Edit menu (A2) and the desktop records (C) are open |
+| 2026-12-17 | DEV-056, DEV-058 and DEV-063 approved by the owner, Done (their records were completed in PR #30, #29 and #27); the open items are in each row |

@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { href } from '../nav';
 import { Icon } from '../ui';
 import { cx } from '../ui/cx';
 import { SCREENS } from './screens';
@@ -6,7 +7,7 @@ import { useUiStore } from '../state/uiStore';
 
 function Logo() {
   return (
-    <NavLink to="/home" className="flex h-58 items-center gap-10 px-18 text-h2 font-bold text-fg" aria-label="MotionStudio AI, go to Home">
+    <NavLink to={href({ to: 'home' })} className="flex h-58 items-center gap-10 px-18 text-h2 font-bold text-fg" aria-label="MotionStudio AI, go to Home">
       <span className="flex h-26 w-26 items-center justify-center rounded-md bg-accent text-ctl-md font-bold text-fg" aria-hidden="true">
         M
       </span>

@@ -1,6 +1,7 @@
 // New project dialog (SCR-01, PROJ-01; design: home-new-project-dialog.png). Blank and Import start modes are
 // in the MVP; AI and Script are disabled with a reason, Template is Could (SCREEN_SPECIFICATIONS SCR-01).
 import { useMemo, useState } from 'react';
+import { useLeaveGuard } from '../../nav';
 import { Button, Dialog, Icon, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
 import { CANVAS_LIMITS, NEW_PROJECT_DEFAULTS, projectNameProblem, type Grant, type ProjectSettings } from '../../../shared/schema';
@@ -44,6 +45,12 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
   const [rate, setRate] = useState<(typeof RATES)[number]>(48000);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; folder?: string; size?: string; form?: string }>({});
+
+  // The leave guard (REQ-05 AC2 on an MVP screen, Q-04): a form with edits asks before any navigation leaves it.
+  const edited =
+    open &&
+    (name !== NEW_PROJECT_DEFAULTS.name || description !== '' || folder !== null || colour !== COLOURS[0] || ratio !== '16:9' || size[0] !== 1920 || size[1] !== 1080 || fps !== 30 || rate !== 48000);
+  useLeaveGuard(edited, { title: 'Leave New project?', body: 'The new project has not been created. If you leave, its settings are lost.' });
 
   const isCustom = ratio === 'custom';
   const dims = useMemo<[number, number]>(() => (isCustom ? [Number(custom.w), Number(custom.h)] : size), [isCustom, custom, size]);

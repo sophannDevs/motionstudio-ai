@@ -1,7 +1,8 @@
 // Character Studio · Body parts (CHAR-02; DD-20): the parts a cut-out is made of, each an imported image. New
 // parts hang from a chosen parent; pivots and limits are set in Rigging.
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useGo } from '../../nav';
+
 import { Button, EmptyState } from '../../ui';
 import { useProjectStore } from '../../state/projectStore';
 import type { Character } from '../../../shared/evaluator';
@@ -11,13 +12,13 @@ import { AssetImage, ImagePicker } from './parts';
 
 /** Static characters are one image; parts, rigging and sets need a cut-out (CHARACTER_ENGINE §2). */
 export function NeedsCutout({ c }: { c: Character }) {
-  const navigate = useNavigate();
+  const go = useGo();
   return (
     <EmptyState
       icon="characters"
       title={`“${c.name}” is a static character`}
       action={
-        <Button variant="primary" onClick={() => convertToCutoutAction(c.id) && navigate(`/characters/${c.id}/parts`)}>
+        <Button variant="primary" onClick={() => convertToCutoutAction(c.id) && go({ to: 'characters', id: c.id, tab: 'parts' })}>
           Make cut-out
         </Button>
       }

@@ -1,7 +1,8 @@
 // SCR-01 Home (M1): New project and Open, the recent-projects list with search, and the quick starts.
 // Ctrl+N and Ctrl+O arrive here as ?new=1 and ?open=1 (IS:528: they must act, not only open the palette).
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { LEAVE_OK, useGo } from '../../nav';
+import { useSearchParams } from 'react-router';
 import { Button, Icon, type IconName } from '../../ui';
 import { AppHeader } from '../../shell/AppHeader';
 import { cx } from '../../ui/cx';
@@ -62,8 +63,8 @@ export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
   const [query, setQuery] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
-  const toEditor = () => navigate('/editor');
+  const go = useGo();
+  const toEditor = () => go({ to: 'editor' });
 
   const openFromDisk = async () => {
     const r = await openProjectFromDialog();
@@ -135,7 +136,7 @@ export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
           onClose={() => setCreating(false)}
           onCreated={() => {
             setCreating(false);
-            toEditor();
+            go({ to: 'editor' }, { state: LEAVE_OK }); // created: nothing is left to lose
           }}
         />
       ) : null}

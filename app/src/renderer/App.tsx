@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router/dom';
 import { createHashRouter } from 'react-router';
 import { ErrorBoundary } from './ErrorBoundary';
 import { routes } from './router';
+import { startPath } from './nav/routes';
 import { useUiStore } from './state/uiStore';
 import { contractMismatch, getAppInfo, logToMain } from './ipc/client';
 import { watchSettings } from './state/settingsStore';
@@ -55,7 +56,12 @@ function Startup({ children }: { children: React.ReactNode }) {
 }
 
 export function App() {
-  const router = useMemo(() => createHashRouter(routes), []);
+  const router = useMemo(() => {
+    // A reload keeps the route in the hash (REQ-05 AC4 as approved); a hash that names no route opens Home.
+    const fix = startPath(window.location.hash);
+    if (fix) window.history.replaceState(null, '', `#${fix}`);
+    return createHashRouter(routes);
+  }, []);
   return (
     <ErrorBoundary>
       <Startup>

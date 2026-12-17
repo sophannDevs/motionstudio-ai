@@ -2,6 +2,7 @@
 // because main knows which files exist and whether the encoder is there.
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
+import { href, parseRoute } from '../../nav';
 import { BUILTIN_PRESETS, presetFits, type RangeChoice } from '../../../shared/export';
 import type { ExportConfig, ProjectDocument } from '../../../shared/schema';
 import { Icon } from '../../ui';
@@ -71,8 +72,8 @@ function CheckResult({ problems }: { problems: Problem[] | null }) {
               <span className="sr-only">{p.kind === 'blocker' ? 'Blocks export: ' : 'Warning: '}</span>
               {p.message}
             </span>
-            {p.fix ? (
-              <NavLink to={p.fix.route} className="text-accent-text hover:underline">
+            {p.fix && parseRoute(p.fix.route) ? (
+              <NavLink to={href(parseRoute(p.fix.route)!)} className="text-accent-text hover:underline">
                 {p.fix.label} →
               </NavLink>
             ) : null}

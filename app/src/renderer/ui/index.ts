@@ -7,3 +7,4 @@ export { Menu, type MenuItem } from './Menu';
 export { Panel, Separator } from './Panel';
 export { EmptyState, ErrorState, Spinner, StatusIndicator, type Status } from './States';
 export { Icon, type IconName } from './Icon';
+export { WorkflowBar, neighbourStep, type WorkflowStep, type WorkflowBarProps } from './WorkflowBar';

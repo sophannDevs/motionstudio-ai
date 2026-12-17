@@ -2,6 +2,7 @@
 
 - **Status:** APPROVED by the owner, 2026-12-16 ("approve the plan with the recommended answers"). Settled: Needs approval 1, 2, 3, 5, 6, 9 and 10, and in 7 the Edit menu and the ANIM-04 reading. Still open, because they had no recommended answer: 4 (Alt+←/→), the ANIM-03 and ASSET-03 readings in 7, and 8 (no machine named, so MG-1 exits with conditions). Each commit, push and merge is asked for when it is due · **Date:** 2026-12-16 · **Branch:** `feat/req-05-must-gaps-1`, from `6e46f66` (`main` after #22)
 - **Update (2026-12-16):** Needs approval 8 is settled. The owner named their home PC, a Windows machine, as the D5 machine. Where this plan says no machine is named, it describes the state at approval.
+- **Update (2026-12-18):** the owner uses only this Mac for the project ("in this project I use only in Mac", 2026-12-17) and chose to run the desktop checks here. This Mac is now the D5 machine, and app windows may run on it for those checks, which replaces the "no desktop runs here" rule below. Whether Windows stays an MVP platform is not decided: DEC-032 is unchanged, and the Windows-only checks (the Recycle Bin, Media Foundation) stay open.
 - **Where this plan was written:** outside the repository, then moved here once approved.
 - **Brief:** the owner asked to "plan the Must gaps milestone". The work is the list the Phase 10 readiness check returned to Phase 9 ([RELEASE_TESTING_READINESS_REPORT.md](../../RELEASE_TESTING_READINESS_REPORT.md) §5). Decision D1 there suggests "one 'Must gaps' milestone before M9 stage 2", following M8_PLAN option B (`M8_PLAN.md:64`).
 - **Records:**
@@ -296,3 +297,4 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
 | 2026-12-16 | Drafted outside the repository from the product-manager, system-architect and ui-ux-reviewer reports |
 | 2026-12-16 | Approved by the owner with the recommended answers and moved here; records created; IPC-75 corrected to the channel IPC_SPEC already specifies; the harness quirk added to Risks |
 | 2026-12-16 | D5 settled: the owner named their Windows home PC for the desktop checks |
+| 2026-12-18 | D5 changed to this Mac by the owner; desktop checks may run here; Windows platform scope not changed |

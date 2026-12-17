@@ -88,7 +88,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-058 | Notifications | MS-02 | SYS-04 | DEV-055, DEV-060 | SYS-04 criteria pass | S | Done (MG-1, approved by the owner 2026-12-17, PR #28 and #29; REQ-06 AC3, the screen-reader pass on D5, open) |
 | DEV-059 | Settings, storage and help | MS-02 | SYS-05 | DEV-055 | SYS-05 criteria pass | M | Done (M8 subset, approved 2026-12-15) |
 | DEV-060 | Undo and redo for every editor | MS-02 | TIME-05 | DEV-043 | TIME-05 criteria pass | M | Done (M2 part, approved 2026-12-13) |
-| DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Ready for the owner's approval (the MG-1 exit, plan approved 2026-12-17); recommended: exit with conditions ([MG1_SHELL_NOTIFICATIONS_REPORT.md](../MG1_SHELL_NOTIFICATIONS_REPORT.md)) |
+| DEV-061 | MS-02 exit | MS-02 | ROADMAP §3 | DEV-056, DEV-057, DEV-058, DEV-059, DEV-060 | ROADMAP §3 criteria hold; owner approves | S | Done (the MG-1 exit, signed by the owner with conditions 2026-12-18, PR #34; conditions A to C in [MG1_SHELL_NOTIFICATIONS_REPORT.md](../MG1_SHELL_NOTIFICATIONS_REPORT.md) §4) |
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
 | DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | Done (MG-1, approved by the owner 2026-12-17, PR #26 and #27; open items 1 to 3 of its completion summary stay open) |
 | DEV-064 | Header heights and one AppHeader (the rest of DEV-055) | MS-02 | SYS-01 (REQ-12 AC5) | DEV-040 | The app header is 47 px and the editor and Preview headers 40 px (MUST_GAPS_PLAN Needs approval 9); the editor and Preview use the one AppHeader | S | Not started (filed by the owner at the MG-1 exit, 2026-12-17; to be scheduled: MG-2 or before M9 stage 2) |
@@ -213,3 +213,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-16 | DEV-161: stage A1 item 3 (Layers drag and the missing tests) built; the Edit menu (A2) and the desktop records (C) are open |
 | 2026-12-17 | DEV-056, DEV-058 and DEV-063 approved by the owner, Done (their records were completed in PR #30, #29 and #27); the open items are in each row |
 | 2026-12-17 | DEV-061 (MG-1 exit) ready for the owner's approval: DEV-055 and DEV-161 rows updated for PR #33 and #32; DEV-064 added for the header heights and REQ-12 AC5 (owner) |
+| 2026-12-18 | DEV-061 signed by the owner, Done: MS-02 exits with conditions; DEV-055 and DEV-161 stay in progress for stage C |

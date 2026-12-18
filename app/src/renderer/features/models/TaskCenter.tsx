@@ -74,14 +74,14 @@ export function TaskCenter({ focus }: { focus?: string | undefined }) {
       <AppHeader
         title="AI Models"
         leading={
-          <nav aria-label="AI Models" className="flex h-full items-stretch gap-4">
+          <nav aria-label="AI Models" className="flex h-full items-center gap-4">
             {TABS.map((t) =>
               t.reason ? (
                 <Button key={t.id} size="sm" variant="ghost" disabledReason={t.reason}>
                   {t.label}
                 </Button>
               ) : (
-                <span key={t.id} aria-current="page" className="flex items-center gap-6 border-b-2 border-accent px-8 text-body font-semibold text-fg">
+                <span key={t.id} aria-current="page" className="flex h-full items-center gap-6 self-stretch border-b-2 border-accent px-8 text-body font-semibold text-fg">
                   {t.label}
                   {running > 0 ? <span className="rounded-full bg-accent px-6 text-[11px] font-semibold text-fg">{running} running</span> : null}
                   {failed > 0 ? <span className="rounded-full bg-raised px-6 text-[11px] font-semibold text-error-text">{failed} failed</span> : null}
@@ -182,7 +182,7 @@ function TaskRow({ task: t, now, focused, project }: { task: BackgroundTask; now
           </div>
           <ProgressBar size={4} className="mt-4" label={`${t.name} progress`} value={pct / 100} valueText={`${pct}%${t.stage ? `, ${t.stage}` : ''}`} />
         </td>
-        <td className={cx(cell, 'text-label tabular-nums text-fg-2')}>{t.status === 'queued' ? 'Not started' : `Elapsed ${elapsed(t, now)}`}</td>
+        <td className={cx(cell, 'text-label tabular-nums text-fg-2')}>{t.status === 'queued' ? 'Not started' : t.error?.code === 'E_INTERRUPTED' ? 'Elapsed —' : `Elapsed ${elapsed(t, now)}`}</td>
         <td className={cell}>
           <TaskStatusChip status={t.status} />
         </td>

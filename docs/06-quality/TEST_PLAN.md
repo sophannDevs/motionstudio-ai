@@ -124,3 +124,4 @@ The repository is public, so test data contains no personal data, and every file
 | 2026-12-11 | Written in Phase 5, Stage H: principles, test levels, environments, test data, TC-001 to TC-010, entry and exit, evidence, defects and open questions |
 | 2026-12-11 | Stage J: KNOWN_ISSUES linked |
 | 2026-12-12 | Phase 8: §10 testing architecture for production |
+| 2026-12-18 | DEV-162: TC-001 recorded on the owner's Mac (`MS_SCENARIO_OUT`: screenshots, MP4, ffprobe, log kept outside the repository); TC-005 captured in two layers (in-app observers; `nettop` once a second, with a live positive control); the limits are in [DEV-162.json](../05-development/evidence/DEV-162.json) |

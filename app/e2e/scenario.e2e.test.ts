@@ -2,8 +2,11 @@
 // each step needs the project the step before it left. Steps 1 and 2 are here; the rest are added step by step.
 // Needs the development FFmpeg's ffprobe (DEC-044) for the audio import; without it the scenario is skipped and says so.
 // Values with no threshold are recorded to a results file in a temporary folder, not judged (MVP_SCOPE §4).
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+// DEV-162, the recorded run: with MS_SCENARIO_OUT=<folder> (outside the repository) the results, one screenshot per
+// step, the app's log, the exported MP4 with its ffprobe report and the network capture are kept there. Without it
+// the scenario behaves as before and keeps nothing.
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEV_TOOLS_WHERE, devTools, killApp, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
@@ -11,6 +14,7 @@ import { apply, evaluate, interpolate, invert, multiply } from '../src/shared/ev
 import type { Page } from 'playwright';
 import { importableFiles, loadPack, packFile, type PackCharacter, type PackPart } from './support/pack';
 import { Recorder } from './support/recorder';
+import { hookMainNetwork, isLocalEvent, readMainEvents, startNettop, type Netwatch, type NettopSummary } from './support/netwatch';
 import { createProject, inspectorField, screenRgb, seekTo, stubSave, until } from './support/ui';
 import { crop, decodeAudio, decodeFrameN, decodeImage, grayOf, inkBox, inkIoU, onsetsOf, probe } from './support/media';
 import { quantile, startSyncProbe, stopSyncProbe } from './support/sync';
@@ -33,8 +37,21 @@ if (!runs) removeDir(root); // the hooks below do not run when every test is ski
 const projectsDir = path.join(root, 'projects');
 const projectDir = path.join(projectsDir, `${NAME}.msproj`);
 const userData = path.join(root, 'user-data');
-const results = new Recorder(path.join(root, 'results', 'scenario.json'));
+/** Where the run's results are kept (DEV-162); undefined when the scenario is not a recorded run. */
+const OUT = process.env['MS_SCENARIO_OUT'] ? path.resolve(process.env['MS_SCENARIO_OUT']) : undefined;
+// The kept results (screenshots, logs, the MP4) must never land in the public repository.
+if (OUT && !path.relative(path.resolve(__dirname, '..', '..'), OUT).startsWith('..')) throw new Error('MS_SCENARIO_OUT must be outside the repository');
+const results = new Recorder(path.join(OUT ?? path.join(root, 'results'), 'scenario.json'));
+const mainNetLog = path.join(root, 'main-network.jsonl');
 const requests: string[] = [];
+let nettop: Netwatch | undefined;
+let nettopSummary: NettopSummary | undefined;
+/** A screenshot of the app's window, kept when the run is recorded. */
+async function snap(name: string) {
+  if (!OUT || !L) return;
+  mkdirSync(path.join(OUT, 'screenshots'), { recursive: true });
+  await L.page.screenshot({ path: path.join(OUT, 'screenshots', `${name}.png`) }).catch(() => undefined);
+}
 let L: Launched | undefined;
 
 /** Part names the app gives the images it adds: the file name without its extension. */
@@ -215,6 +232,7 @@ const readProject = (): ProjectDocument => {
 async function start(env: Record<string, string> = {}) {
   L = await launch({ userData, env });
   L.page.context().on('request', (r) => requests.push(r.url()));
+  await hookMainNetwork(L.app, mainNetLog);
   await stubDialogs(L.app, { folder: projectsDir, files: [...importableFiles(pack), packFile(pack.unsupported.file)] });
   return L;
 }
@@ -223,11 +241,26 @@ beforeAll(async () => {
   if (!runs) return;
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(userData, { recursive: true });
+  if (OUT) {
+    mkdirSync(OUT, { recursive: true });
+    nettop = startNettop(path.join(OUT, 'nettop.csv'));
+  }
   await start();
+});
+afterEach(async (ctx) => {
+  const n = /^step (\d+)/.exec(ctx.task.name)?.[1];
+  if (n) await snap(`step-${n.padStart(2, '0')}-end`);
 });
 afterAll(async () => {
   results.write();
   await L?.exit();
+  nettopSummary ??= await nettop?.stop();
+  if (OUT && runs) {
+    // The app's own log, with what it blocked, and the whole run's network summary.
+    const logs = path.join(userData, 'logs');
+    if (existsSync(logs)) cpSync(logs, path.join(OUT, 'app-log'), { recursive: true });
+  }
+  if (OUT && nettopSummary) writeFileSync(path.join(OUT, 'network-summary.json'), JSON.stringify({ nettop: nettopSummary, main: readMainEvents(mainNetLog), renderer: requests.map((u) => (/^(data|blob):/.test(u) ? u.split(':')[0] + ':' : u.replace(/^([a-z-]+:\/\/[^/?#]*).*$/, '$1'))) }, null, 2));
   removeDir(root);
 });
 
@@ -865,21 +898,40 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.getByRole('link', { name: 'Back to editor' }).click();
     await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
 
-    // Export opens on the range; Alt+X clears it and Export opens on the whole project.
-    const exportRange = async () => {
+    // Export opens on the range, with the custom range's fields (DEV-111, EXPORT-03 AC1); Alt+X in Export returns it to
+    // Entire project (MVP_SCOPE §4 step 9); Alt+X in the editor clears the project's range and Export opens on the whole project.
+    const openExport = async () => {
       await page.getByRole('button', { name: 'Export', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Export video' });
       await dialog.getByText('Ready to export.').waitFor();
-      const out = { range: await dialog.getByLabel('Range').inputValue(), summary: await dialog.getByTestId('export-summary').innerText() };
-      await page.keyboard.press('Escape');
-      await dialog.waitFor({ state: 'hidden' });
-      return out;
+      return dialog;
     };
-    expect(await exportRange()).toEqual({ range: 'inout', summary: '6.00 s · 180 frames at 30 fps · 1920×1080' });
+    const closeExport = async () => {
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog', { name: 'Export video' }).waitFor({ state: 'hidden' });
+    };
+    const dialog = await openExport();
+    expect(await dialog.getByLabel('Range').inputValue(), 'Export opens on the custom range').toBe('inout');
+    expect(await dialog.getByLabel('Start').inputValue(), 'the custom range starts at 00:03:00').toBe('00:00:03:00');
+    const endField = await dialog.getByLabel('End').inputValue();
+    results.measure('9', 'Export custom range fields', `${await dialog.getByLabel('Start').inputValue()} to ${endField}`, undefined, 'edited in Export (DEV-111)');
+    expect(endField, 'the custom range ends at 00:09:00 (out point 00:00:08:29 is inclusive)').toMatch(/^00:00:(09:00|08:29)$/);
+    expect(await dialog.getByTestId('export-summary').innerText()).toBe('6.00 s · 180 frames at 30 fps · 1920×1080');
+    await snap('step-09-export-custom-range');
+    await dialog.getByLabel('Start').focus();
+    await page.keyboard.press('Alt+x');
+    await expect.poll(() => dialog.getByLabel('Range').inputValue(), { message: 'Alt+X in Export returns it to Entire project' }).toBe('project');
+    expect(await dialog.getByTestId('export-summary').innerText()).toBe('10.00 s · 300 frames at 30 fps · 1920×1080');
+    results.measure('9', 'Alt+X in Export', 'Entire project, 10.00 s · 300 frames');
+    await snap('step-09-export-entire-project');
+    await closeExport();
     await canvasArea.focus();
     await page.keyboard.press('Alt+x');
     await expect(page.getByTestId('range-label').innerText()).resolves.toBe('No range');
-    expect(await exportRange()).toEqual({ range: 'project', summary: '10.00 s · 300 frames at 30 fps · 1920×1080' });
+    const again = await openExport();
+    expect(await again.getByLabel('Range').inputValue()).toBe('project');
+    expect(await again.getByTestId('export-summary').innerText()).toBe('10.00 s · 300 frames at 30 fps · 1920×1080');
+    await closeExport();
   });
 
   it('step 10: Ctrl+S, quit and reopen restores everything; an edit, a kill and a relaunch offer recovery (PROJ-03, PROJ-04)', async () => {
@@ -937,9 +989,9 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(after.audio).toEqual(before.audio);
   });
 
-  it.skipIf(!FFMPEG)('step 11: exports H.264 MP4 at 1080p30 and verifies it: size, rate, length, audio onsets, text and camera (EXPORT-01, EXPORT-04, TASK-01; step 12 reduced)', async () => {
+  it.skipIf(!FFMPEG)('step 11: exports H.264 MP4 at 1080p30, same task in the popover and the Export Manager, cancel at 50 % and restart; step 12 verifies the file: size, rate, length, audio onsets, text and camera (EXPORT-01 to EXPORT-04, TASK-01, TASK-03, SYS-04)', async () => {
     const { page } = L!;
-    const outFile = path.join(root, 'out', 'Kafka lesson.mp4');
+    const outFile = path.join(OUT ? path.join(OUT, 'export') : path.join(root, 'out'), 'Kafka lesson.mp4');
     mkdirSync(path.dirname(outFile), { recursive: true });
     // Step 10 left the layer that the recovery test added: take it away, so it does not cover the lines checked below.
     const known = [/^Camera/, /^Alex/, /^Mia/, new RegExp(`^${pack.text.km.slice(0, 4)}`), new RegExp(`^${pack.text.ko.slice(0, 4)}`)];
@@ -961,19 +1013,60 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     const t0 = performance.now();
     await dialog.getByRole('button', { name: 'Export now' }).click();
     await page.getByText('Export started').waitFor();
+
+    // The editor's task popover and the Export Manager show the same name, status and progress (TASK-03, DEV-111).
+    const percentOf = async (row: import('playwright').Locator) => Number(await row.getByRole('progressbar').getAttribute('aria-valuenow'));
     await page.getByRole('button', { name: /^Tasks/ }).click();
-    await page.locator('[data-status="done"]').first().waitFor({ timeout: 180_000 });
-    const wall = Math.round(performance.now() - t0);
-    // The editor's task list names the export and shows it done; the Export Manager (SCR-11) is not built.
-    const task = page.locator('[data-status="done"]').first();
-    results.measure('11', 'export wall clock, whole project 10 s at 1080p30', wall, 'ms', `${process.platform}; threshold from TE-07 not set`);
-    results.measure('11', 'task row in the editor', (await task.innerText()).replace(/\s+/g, ' ').trim());
-    results.notVerified('11', 'Export Manager shows the same task; completion toast; cancel at 50 % and restart', 'SCR-11 and TASK-03 are not built; cancel is covered by export.e2e');
-    await page.keyboard.press('Escape');
+    const popRow = page.getByRole('dialog', { name: 'Tasks' }).locator('[data-task][data-status="running"]');
+    await popRow.waitFor();
+    await until(async () => (await percentOf(popRow)) >= 10, 120_000, 'the export reaches 10 %');
+    const popName = (await popRow.locator('span').first().innerText()).trim();
+    const popPct = await percentOf(popRow);
+    await snap('step-11-task-popover');
+    await page.getByRole('dialog', { name: 'Tasks' }).getByRole('button', { name: 'Export Manager' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Export Manager' }).waitFor();
+    const mgrRow = page.locator('[data-export-row][data-status="running"]');
+    await mgrRow.waitFor();
+    const mgrName = (await mgrRow.locator('span.font-semibold').first().innerText()).trim();
+    const mgrPct = await percentOf(mgrRow);
+    expect(mgrName, 'the Export Manager names the same export as the popover').toBe(popName);
+    expect(await mgrRow.getAttribute('data-status'), 'the same status').toBe('running');
+    expect(Math.abs(mgrPct - popPct), 'progress read a moment apart is about the same').toBeLessThanOrEqual(25);
+    results.measure('11', 'popover and Export Manager show the same export', `“${popName}”, running, popover ${popPct} %, manager ${mgrPct} %`);
+    await snap('step-11-export-manager-running');
+
+    // Cancel at about 50 %: the partial file is removed (EXPORT-04 AC1).
+    await until(async () => (await percentOf(mgrRow)) >= 50, 180_000, 'the export reaches 50 %');
+    const cancelAt = await percentOf(mgrRow);
+    await mgrRow.getByRole('button', { name: `Cancel ${mgrName}` }).click();
+    await page.locator('[data-export-row][data-status="cancelled"]').waitFor({ timeout: 30_000 });
+    await snap('step-11-export-manager-cancelled');
+    await until(() => !existsSync(outFile), 10_000, 'the partial file is removed');
+    expect(existsSync(outFile), 'no file after the cancel').toBe(false);
+    expect(readdirSync(path.dirname(outFile)), 'no partial file beside it').toEqual([]);
+    expect(cancelAt, 'cancelled at about 50 %').toBeLessThanOrEqual(80);
+    results.measure('11', 'cancelled at', cancelAt, '%', 'no file or partial file left in the folder');
+
+    // Restart: the export completes, with a toast, and the Export Manager row is done.
+    const t1 = performance.now();
+    await page.locator('[data-export-row][data-status="cancelled"]').getByRole('button', { name: `Retry ${mgrName}` }).click();
+    await page.getByText('Export finished').first().waitFor({ timeout: 180_000 });
+    const wall = Math.round(performance.now() - t1);
+    await snap('step-11-export-finished-toast');
+    const doneRow = page.locator('[data-export-row][data-status="done"]').first();
+    await doneRow.waitFor();
+    expect(await doneRow.locator('span.font-semibold').first().innerText()).toBe(mgrName);
+    await snap('step-11-export-manager-done');
+    results.measure('11', 'export wall clock, whole project 10 s at 1080p30, the restarted run', wall, 'ms', `${process.platform}; threshold from TE-07 not set; the first run took ${Math.round(t1 - t0)} ms to the cancel, with the page changes`);
+    results.measure('11', 'export row after the restart', (await doneRow.innerText()).replace(/\s+/g, ' ').trim());
+    results.measure('11', 'completion toast', 'Export finished', undefined, 'shown when the restarted export completed');
+    await page.getByRole('button', { name: 'Open editor' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
     expect(existsSync(outFile)).toBe(true);
 
     // Step 12: the file measures 1920×1080, 30 fps, as long as the scene, with an AAC audio stream.
     const info = probe(FFPROBE!, outFile);
+    if (OUT) writeFileSync(path.join(OUT, 'ffprobe.json'), JSON.stringify(info, null, 2));
     const v = info.streams.find((x) => x['codec_type'] === 'video')!;
     const a = info.streams.find((x) => x['codec_type'] === 'audio')!;
     expect([v['codec_name'], v['width'], v['height'], v['r_frame_rate'], v['pix_fmt']]).toEqual(['h264', 1920, 1080, '30/1', 'yuv420p']);
@@ -1108,8 +1201,19 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(shift).toBeGreaterThan(50);
   });
 
-  it('made no request outside the app', () => {
+  it('made no request outside the app: not the renderer, not the main process, not any socket of the app or FFmpeg (MODEL-04 AC1)', async () => {
     const outside = requests.filter((u) => !/^(app|ms-media|devtools|data|blob):/.test(u));
-    expect(outside).toEqual([]);
+    expect(outside, 'renderer requests outside the app').toEqual([]);
+    const main = readMainEvents(mainNetLog);
+    results.measure('network', 'main process events (requests, connects, DNS lookups, http calls)', main.length, undefined, `${main.filter((e) => !isLocalEvent(e)).length} not local`);
+    expect(main.filter((e) => !isLocalEvent(e)), 'main-process network events that leave the machine').toEqual([]);
+    if (nettop) {
+      nettopSummary = await nettop.stop();
+      const n = nettopSummary;
+      results.measure('network', 'nettop: samples, watched pids, processes with sockets, connected sockets, not local', `${n.samples}, ${n.watchedPids}, ${n.processes.length}, ${n.sockets.length}, ${n.nonLocal.length}`, undefined, 'macOS nettop, once a second, the app’s process tree and FFmpeg');
+      expect(n.samples, 'nettop sampled the run').toBeGreaterThan(10);
+      expect(n.watchedPids, 'the app’s process tree was found (main, renderer, GPU, network, utility)').toBeGreaterThan(3);
+      expect(n.nonLocal, 'sockets to a non-local address').toEqual([]);
+    } else results.notVerified('network', 'nettop capture (TC-005)', 'not a recorded run: set MS_SCENARIO_OUT');
   });
 });

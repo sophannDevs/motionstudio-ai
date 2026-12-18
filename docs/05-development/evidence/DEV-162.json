@@ -1,0 +1,169 @@
+{
+  "task": "DEV-162",
+  "requirements": [
+    "REQ-08"
+  ],
+  "date": "2026-12-18",
+  "environment": {
+    "os": "Darwin 27.0.0 (the owner's Mac, D5)",
+    "runner": "vitest 5.1.2, Playwright, development FFmpeg"
+  },
+  "git": {
+    "branch": "feat/req-08-dev-162",
+    "working_tree": "dirty until the commit"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py docs/05-development/tasks/DEV-162.md",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 178 files checked, 0 problems"
+    },
+    {
+      "cmd": "electron-vite build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "868 passed (868), 62 files"
+    },
+    {
+      "cmd": "MS_SCENARIO_OUT=<folder outside the repository> vitest run --project e2e e2e/scenario.e2e.test.ts, macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "13 passed (13); kept: scenario.json, 18 screenshots, the exported MP4 (3.51 MB, 10.000 s, 1920x1080 30/1 H.264 + AAC), ffprobe.json, nettop.csv (watched processes only), network-summary.json, app log. Kept outside the repository; only values are quoted here"
+    },
+    {
+      "cmd": "vitest run --project e2e (from app/), macOS, 2026-12-18, nothing else running",
+      "exit_code": 0,
+      "summary": "108 passed (108), 18 files. An earlier full run, with my other test runs in parallel, failed 'edits the custom range in Export' on a timeout; it passed alone (8 of 8) and in this run"
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "design baseline verified"
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 175 files, 1914 relative links, 0 problems"
+    },
+    {
+      "cmd": "scripts/harness/check_ids.py",
+      "exit_code": 0,
+      "summary": "no duplicate IDs"
+    },
+    {
+      "cmd": "scripts/harness/check_index.py",
+      "exit_code": 0,
+      "summary": "INDEX.md consistent"
+    }
+  ],
+  "network": {
+    "renderer": "requests only to app:// and ms-media://; none outside the app",
+    "main_process": "428 events (requests, socket connects, DNS lookups, http calls) from Playwright-injected observers; 0 not local",
+    "nettop": "67 one-second samples, 162 process ids watched (the app's tree and FFmpeg), 5 processes with sockets, 14 connected sockets, all loopback (Playwright's debug connection), 0 non-local",
+    "positive_control": "e2e/support/netwatch.e2e.test.ts, live: a child process holding a loopback connection is seen by the same capture (5 of 5 passed). Found in this task: a long-running piped nettop buffers its output and a kill loses the tail, and the -m filters hid sockets; the capture now runs one 'nettop -x -L 1' per second with no -m",
+    "limits": "Sampling is once a second, so a connection shorter than that can be missed. DNS goes through the system resolver, which nettop does not attribute to the app. The in-app observers see Node net, dns, http/https and the default session's requests, not Chromium's network stack or FFmpeg's own sockets; those two are covered only by nettop. Not 'proved no network use'",
+    "claim": "MODEL-04 AC1: no connection to a non-local address was observed by nettop (1 s sampling) and no non-local request in the app, across the MVP scenario on one Mac"
+  },
+  "steps": {
+    "1": "create 178 ms; 1920x1080, 30 fps, 48 kHz, saved; listed after relaunch",
+    "2": "23 files imported, copied under assets/, unsupported file refused by name",
+    "3": "2 characters built; face turn 20 deg",
+    "4": "Khmer ink 876x46, Korean ink 876x40 against reference. Native reader: NOT VERIFIED (owner to read the exported frame and screenshots, plan question 3 (a))",
+    "5": "evaluated values checked at frames 62, 91, 40; scrub p50 13.0 ms, p95 15.4 ms (no pass mark)",
+    "6": "42 evaluator-colour samples in the Camera view; compared with the export in step 12",
+    "7": "clips start 0 frames from 1 s and 5 s; 18 mouth keys by hand; live sync p50 -24.8 ms (engine bookkeeping, not speaker to screen)",
+    "8": "trim, split, reorder (Mia, Alex, Mia, Alex with Undo and Redo), rebind Split",
+    "9": "Export custom range 00:00:03:00 to 00:00:09:00 (the owner's 2026-12-15 decision, not 00:12:00: NOT VERIFIED against the step text); Alt+X in Export returns to Entire project, 10.00 s, 300 frames",
+    "10": "save, quit, reopen; recovery offered after a kill, 4897 ms",
+    "11": "popover and Export Manager show the same export (22 % and 22 %); cancelled at 52 %, no file or partial file left; restart completed in 2824 ms, toast 'Export finished', Manager row Done",
+    "12": "1920x1080, 30/1, 10.000 s, AAC; audio onsets 0.02 and 0.06 frames; Khmer overlap 0.924, Korean 0.839; camera 44 points, largest colour difference 4. Length 15 s: NOT VERIFIED (10 s scene by decision)"
+  },
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "validate_task.py",
+      "commands": [
+        0
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "note": "tsc x4, import rule, build",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "note": "for the criteria below marked MET; the NOT VERIFIED items remain open",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "qa-engineer and security-reviewer agents, 2026-12-18 (interpretation, not tested evidence)",
+        "summary": "security-reviewer: app LOW, evidence claim MEDIUM; nothing ships in the app (no src/main change). N1 nettop saw 0 sockets of any kind and had no positive control: fixed (live control, capture rebuilt, run redone). N2 raw nettop.csv held every process on the machine: fixed (filtered to the watched processes). N3 MS_SCENARIO_OUT not checked to be outside the repo: fixed (the scenario refuses a path inside it). N4 renderer URL summary not fully stripped: fixed (origin only; data: and blob: reduced to the scheme). N5 hooks cover the default session and are installed after launch, DNS promises and dns.resolve are not patched: recorded as a limit. qa-engineer: steps 1, 2, 8, 9, 11, 12 and the network test show their criteria; loose points: step 9 accepts end 09:00 or 08:29, step 11 allows a 25-point gap between popover and manager and a cancel at 80 % or less; steps 3, 10 not re-read by the reviewer; the 15 s length, 12 s range end and native reader are NOT VERIFIED"
+      }
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "verify_package.py --no-write",
+      "commands": [
+        7
+      ]
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        8,
+        9,
+        10
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "criteria": {
+    "DEV-162 (TASKS.md): every step recorded on each machine available, results kept": "MET here for the Mac, the only machine available; no Windows run (B-05); the Intel tier is out of scope (B-06)",
+    "MODEL-04 AC1": "MET here within the limits under network.limits",
+    "MODEL-04 AC2": "NOT COVERED by the scenario"
+  },
+  "met_star_recheck": {
+    "note": "Mapped from the step titles and the assertions read for this task (steps 1, 2, 8, 9, 11, 12, network) and the QA review; steps 3, 5 and 10 were not re-read criterion by criterion. A criterion is listed COVERED only when an assertion in the scenario shows it.",
+    "PROJ-01": "AC1 and AC4 COVERED (step 1: schema-valid project, saved state); AC2 and AC3 NOT COVERED",
+    "PROJ-02": "AC1 COVERED (step 1: listed after a relaunch); AC2 and AC3 NOT COVERED",
+    "PROJ-03": "AC1 COVERED in part (step 10 restores the scene, layers, keys, clips and audio); AC2 and AC3 NOT COVERED beyond Saved",
+    "PROJ-05": "AC1 COVERED (step 2: relative copied paths under assets/, project reopens); AC2 and AC3 NOT COVERED",
+    "ASSET-01": "AC1 to AC4 COVERED (step 2: thumbnails, copies under assets/, the unsupported file refused by name in a batch that otherwise imports)",
+    "ASSET-03": "NOT COVERED",
+    "ANIM-02": "AC1 COVERED in part (step 5 inspector shows the evaluated value; step 8 drags); AC2 and AC3 NOT COVERED",
+    "TIME-05": "AC1 NOT COVERED (20 edits); step 8 does one Undo and Redo; AC4 (Ctrl+B rebind of Split) is a shortcut check, not a TIME-05 criterion",
+    "MODEL-04": "AC1 COVERED; AC2 NOT COVERED",
+    "REQ-10": "AC1 and AC4 COVERED in part by steps 1, 2 and 10"
+  },
+  "observed_note": "Task started after DEV-111 was Done. DEV-161 was waived by the owner for this task. The scenario keeps the owner's 2026-12-15 decisions (10 s scene, range 00:03:00 to 00:09:00) and its Windows skip.",
+  "task_status": "READY_FOR_APPROVAL"
+}

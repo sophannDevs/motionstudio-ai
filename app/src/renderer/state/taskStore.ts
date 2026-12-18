@@ -4,6 +4,7 @@
 // Export Manager read all of it, the editor's popover only this session's tasks of the open project.
 import { create } from 'zustand';
 import { isActive, type BackgroundTask, type TaskSnapshot } from '../../shared/schema';
+import { finishedExports } from './finishedExports';
 import { toast } from './toastStore';
 
 interface TaskState {
@@ -17,7 +18,9 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
   seq: -1,
   take: (s) => {
     if (s.seq <= get().seq) return;
+    const before = get().tasks;
     set({ tasks: s.tasks, seq: s.seq });
+    for (const t of finishedExports(before, s.tasks)) toast({ tone: 'success', title: 'Export finished', detail: t.name });
   },
 }));
 

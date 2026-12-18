@@ -91,6 +91,8 @@ export function exportJob(deps: ExportJobDeps, plan: ExportPlan): TaskJob {
     const onAbort = () => stop(null);
     run.signal.addEventListener('abort', onAbort, { once: true });
 
+    // Named before FFmpeg can create it, so a start after a crash deletes it (DATABASE_SCHEMA §5.5; DEV-111).
+    run.partialFile(temp);
     try {
       await mkdir(staging, { recursive: true });
       run.progress(0, 'Preparing');

@@ -1,5 +1,6 @@
 // Results and errors crossing IPC (IPC_SPEC §9). Pure TypeScript and zod only.
 import { z } from 'zod';
+import { parseRoute } from '../nav/routes';
 
 export const ERROR_CODES = [
   'E_SENDER',
@@ -50,6 +51,14 @@ const DEFAULT_MESSAGES: Readonly<Record<ErrorCode, string>> = {
   E_INTERNAL: 'Something went wrong inside the app. The problem was logged.',
 };
 
+/**
+ * A fix link (SYS-02 AC2, REQ-05 AC3; DEV-111): a label and a path that must name one of the app's typed routes,
+ * so main cannot send, and the renderer cannot follow, a target outside the route list. Build it with `href()`.
+ */
+export function fixLinkSchema(labelMax: number) {
+  return z.strictObject({ label: z.string().max(labelMax), route: z.string().max(200).refine((r) => parseRoute(r) !== null, 'not an app route') });
+}
+
 export const AppErrorSchema = z.strictObject({
   code: ErrorCodeSchema,
   message: z.string().max(500),
@@ -60,7 +69,7 @@ export const AppErrorSchema = z.strictObject({
       problems: z.array(z.string().max(300)).max(10).optional(),
     })
     .optional(),
-  fix: z.strictObject({ label: z.string().max(100), route: z.string().max(200) }).optional(),
+  fix: fixLinkSchema(100).optional(),
 });
 export type AppError = z.infer<typeof AppErrorSchema>;
 

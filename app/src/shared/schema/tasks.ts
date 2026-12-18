@@ -1,6 +1,7 @@
 // Background tasks (PROJECT_SCHEMA §7.22, TASK-01). Tasks belong to the main process; the renderer keeps a
 // read-only mirror from the `tasks:snapshot` event (IPC-81). Statuses are the six of DD-04.
 import { z } from 'zod';
+import { fixLinkSchema } from './errors';
 
 export const TASK_STATUSES = ['queued', 'running', 'paused', 'failed', 'done', 'cancelled'] as const;
 export const TaskStatusSchema = z.enum(TASK_STATUSES);
@@ -13,7 +14,7 @@ export const TaskErrorSchema = z.strictObject({
   code: Text(32),
   message: Text(2000),
   retryable: z.boolean(),
-  fix: z.strictObject({ label: Text(80), route: Text(200) }).optional(),
+  fix: fixLinkSchema(80).optional(),
 });
 export type TaskError = z.infer<typeof TaskErrorSchema>;
 
@@ -33,6 +34,8 @@ export const BackgroundTaskSchema = z.strictObject({
   endedAt: Text(40).optional(),
   error: TaskErrorSchema.optional(),
   resultRef: z.strictObject({ kind: z.enum(['asset', 'take', 'plan', 'file']), id: Id }).optional(),
+  /** Read from the task history at startup (DEV-111): no job is behind it, so it cannot be retried. Not in PS §7.22. */
+  restored: z.literal(true).optional(),
 });
 export type BackgroundTask = z.infer<typeof BackgroundTaskSchema>;
 
@@ -43,5 +46,6 @@ export const MAX_TASKS = 200;
 export const TaskListRequestSchema = z.strictObject({ scope: z.enum(['active', 'history']) });
 export const TaskListSchema = z.array(BackgroundTaskSchema).max(MAX_TASKS);
 export const TaskIdRequestSchema = z.strictObject({ taskId: Id });
+export const TaskClearHistoryResponseSchema = z.strictObject({ tasks: z.number().int().min(0), exports: z.number().int().min(0) });
 export const TaskSnapshotSchema = z.strictObject({ tasks: TaskListSchema, seq: z.number().int().min(0) });
 export type TaskSnapshot = z.infer<typeof TaskSnapshotSchema>;

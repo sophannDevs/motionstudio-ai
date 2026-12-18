@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { TaskButton } from '../../src/renderer/shell/TaskPopover';
 import { useTaskStore } from '../../src/renderer/state/taskStore';
+import { useProjectStore } from '../../src/renderer/state/projectStore';
 import type { BackgroundTask, MsApi } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
@@ -24,6 +25,7 @@ beforeEach(() => {
   api = fakeApi();
   Object.defineProperty(window, 'msApi', { value: api, configurable: true });
   useTaskStore.setState({ tasks: [], seq: -1 });
+  useProjectStore.setState({ projectId: 'p1' });
 });
 
 function show() {
@@ -71,5 +73,17 @@ describe('task popover (TASK-01)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tasks: 1 active' }));
     fireEvent.keyDown(screen.getByRole('dialog', { name: 'Tasks' }), { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Tasks' })).toBeNull();
+  });
+
+  it('lists only this session’s tasks of the open project; restored history and other projects stay in the Task center (DEV-111)', () => {
+    const restored: BackgroundTask = { ...failed, id: 'old', name: 'Export · Yesterday', restored: true, error: { code: 'E_INTERRUPTED', message: 'The app closed before this task finished.', retryable: false } };
+    const other: BackgroundTask = { ...running, id: 'o1', name: 'Export · Other', projectId: 'p2' };
+    useTaskStore.getState().take({ tasks: [restored, other], seq: 1 });
+    show();
+    // Neither counts: no active task of p1, and an earlier session's failure does not flag the button.
+    fireEvent.click(screen.getByRole('button', { name: 'Tasks' }));
+    const dialog = screen.getByRole('dialog', { name: 'Tasks' });
+    expect(within(dialog).queryByText('Export · Yesterday')).toBeNull();
+    expect(within(dialog).queryByText('Export · Other')).toBeNull();
   });
 });

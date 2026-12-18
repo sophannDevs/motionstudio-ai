@@ -18,7 +18,10 @@ export interface MsApi {
     /** Subscribes to the quit guard; returns the unsubscribe function. Only the payload is passed on (E-01). */
     readonly onBeforeQuit: (cb: (e: BeforeQuitEvent) => void) => () => void;
   };
-  readonly shell: { readonly openExternal: (req: { linkId: LinkId }) => Promise<Result<null>> };
+  readonly shell: {
+    readonly openExternal: (req: { linkId: LinkId }) => Promise<Result<null>>;
+    readonly showInFolder: Call<typeof CH.shellShowInFolder>;
+  };
   readonly log: { readonly write: (req: LogWriteRequest) => void };
   readonly dialogs: {
     readonly openProject: Call<typeof CH.dialogsOpenProject>;
@@ -29,6 +32,7 @@ export interface MsApi {
   readonly export: {
     readonly preflight: Call<typeof CH.exportPreflight>;
     readonly start: Call<typeof CH.exportStart>;
+    readonly history: Call<typeof CH.exportHistory>;
     /** The export window's channels; main refuses them from any other window (IPC_SPEC §7.5). */
     readonly window: {
       readonly ready: Call<typeof CH.exportWindowReady>;
@@ -73,6 +77,7 @@ export interface MsApi {
     readonly list: Call<typeof CH.tasksList>;
     readonly cancel: Call<typeof CH.tasksCancel>;
     readonly retry: Call<typeof CH.tasksRetry>;
+    readonly clearHistory: Call<typeof CH.tasksClearHistory>;
     /** Subscribes to task snapshots (IPC-81); returns the unsubscribe function. */
     readonly onSnapshot: (cb: (s: TaskSnapshot) => void) => () => void;
   };

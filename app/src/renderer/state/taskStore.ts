@@ -1,5 +1,7 @@
 // The renderer's read-only mirror of the task service (TASK-01; PROJECT_SCHEMA §7.22). Main sends whole
-// snapshots with a sequence number (IPC-81); an older snapshot never replaces a newer one.
+// snapshots with a sequence number (IPC-81); an older snapshot never replaces a newer one. The mirror holds the
+// active tasks of the open project and the finished history of every project (DEV-111); the Task center and the
+// Export Manager read all of it, the editor's popover only this session's tasks of the open project.
 import { create } from 'zustand';
 import { isActive, type BackgroundTask, type TaskSnapshot } from '../../shared/schema';
 import { toast } from './toastStore';
@@ -21,12 +23,18 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
 
 export const activeTasks = (tasks: readonly BackgroundTask[]) => tasks.filter(isActive);
 
+/** The popover's tasks: this session's tasks of the open project (restored history is in the Task center). */
+export const sessionTasks = (tasks: readonly BackgroundTask[], projectId: string | null) => tasks.filter((t) => !t.restored && projectId !== null && t.projectId === projectId);
+
+const byCreated = (a: BackgroundTask, b: BackgroundTask) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0);
+
 /** Subscribes to snapshots for the app's lifetime; returns the unsubscribe function. */
 export function watchTasks(): () => void {
   const api = window.msApi;
   if (!api) return () => undefined;
-  void api.tasks.list({ scope: 'active' }).then((r) => {
-    if (r.ok && useTaskStore.getState().seq < 0) useTaskStore.setState({ tasks: r.value });
+  void Promise.all([api.tasks.list({ scope: 'history' }), api.tasks.list({ scope: 'active' })]).then(([h, a]) => {
+    if (useTaskStore.getState().seq >= 0) return;
+    useTaskStore.setState({ tasks: [...(h.ok ? h.value : []), ...(a.ok ? a.value : [])].sort(byCreated) });
   });
   return api.tasks.onSnapshot((s) => useTaskStore.getState().take(s));
 }

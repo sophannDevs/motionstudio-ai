@@ -1,6 +1,7 @@
 // Export rules shared by the dialog and main (EXPORT_ENGINE §1, §2, §6; EXPORT-03, EXPORT-05). Pure functions:
 // the built-in presets, which of them fit the project, the range to export, the output file name, and the
 // pre-export check. Main runs the check again before it starts a job, so the renderer cannot skip it.
+import { href, parseRoute } from '../nav/routes';
 import { TIMEBASE, type ProjectDocument } from '../schema';
 import { projectDuration } from '../time';
 import { audibleTracks } from '../audio';
@@ -114,6 +115,12 @@ function textLayersIn(doc: ProjectDocument, start: number, end: number) {
 }
 
 /** The pre-export check (EXPORT-05; EXPORT_ENGINE §2). Blockers stop the export; warnings only inform. */
+/** The Library with the missing asset selected (REQ-05 AC3, SYS-02 AC2), or the Library when its ID cannot be linked. */
+function relinkRoute(assetId: string | undefined): string {
+  const to = assetId ? href({ to: 'library', asset: assetId }) : null;
+  return to && parseRoute(to) ? to : href({ to: 'library' });
+}
+
 export function preflight(doc: ProjectDocument, input: { range: ResolvedRange; fileName: string; missing: ReadonlySet<string>; encoder: boolean }): PreflightProblem[] {
   const out: PreflightProblem[] = [];
   if ('problem' in input.range) out.push({ kind: 'blocker', code: 'emptyRange', message: input.range.problem });
@@ -121,7 +128,7 @@ export function preflight(doc: ProjectDocument, input: { range: ResolvedRange; f
     if (input.range.note) out.push({ kind: 'warning', code: 'rangeCut', message: input.range.note });
     for (const id of usedAssets(doc, input.range.start, input.range.end)) {
       const a = doc.entities.assets[id];
-      if (!a || input.missing.has(id)) out.push({ kind: 'blocker', code: 'missingMedia', message: `A used file is missing: ${a?.name ?? 'an asset that was deleted'}.`, fix: { label: 'Relink media', route: '/library' } });
+      if (!a || input.missing.has(id)) out.push({ kind: 'blocker', code: 'missingMedia', message: `A used file is missing: ${a?.name ?? 'an asset that was deleted'}.`, fix: { label: 'Relink media', route: relinkRoute(a ? id : undefined) } });
       else if (a.placeholder) out.push({ kind: 'warning', code: 'placeholder', message: `${a.name} is a placeholder and exports as one.` });
     }
     // Letters a text layer's font does not cover are drawn with a font of this computer, which may differ on

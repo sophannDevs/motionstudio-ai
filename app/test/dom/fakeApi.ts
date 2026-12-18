@@ -16,12 +16,13 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
   const none = () => vi.fn(async () => ok(null) as never);
   return {
     app: { info: vi.fn(async () => (over.info ?? ok(INFO)) as never), quit: none(), onBeforeQuit: vi.fn(() => () => undefined) },
-    shell: { openExternal: vi.fn(async () => ok(null)) },
+    shell: { openExternal: vi.fn(async () => ok(null)), showInFolder: none() },
     log: { write: vi.fn((m) => over.write?.(m)) },
     dialogs: { openProject: none(), openFiles: vi.fn(async () => ok([]) as never), chooseFolder: none(), saveFile: none() },
     export: {
       preflight: vi.fn(async () => ok({ problems: [], frames: 300 }) as never),
       start: vi.fn(async () => ok({ taskId: 'task1' }) as never),
+      history: vi.fn(async () => ok([]) as never),
       window: { ready: none(), failed: none() },
     },
     project: {
@@ -46,6 +47,6 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
     },
     storage: { usage: none(), clearCache: none() },
     assets: { import: none(), relink: none(), replace: none() },
-    tasks: { list: vi.fn(async () => ok([]) as never), cancel: none(), retry: vi.fn(async () => ok({ taskId: 'retried' }) as never), onSnapshot: vi.fn(() => () => undefined) },
+    tasks: { list: vi.fn(async () => ok([]) as never), cancel: none(), retry: vi.fn(async () => ok({ taskId: 'retried' }) as never), clearHistory: vi.fn(async () => ok({ tasks: 0, exports: 0 }) as never), onSnapshot: vi.fn(() => () => undefined) },
   };
 }

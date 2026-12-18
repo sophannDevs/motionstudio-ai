@@ -5,7 +5,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, sessi
 import { findTools, runTool } from './supervisor/tools';
 import { audioHeader, parseProbe, probeArgs } from './assets/audioProbe';
 import { existsSync } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { rm, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { buildConfig, loopbackDevUrl } from './config';
 import { createLogger, type Logger } from './log';
@@ -13,15 +13,17 @@ import { appMenuTemplate } from './menu';
 import { createRouter } from './ipc/router';
 import { createHandlers, makeAuthorizeD2 } from './ipc/handlers';
 import { GrantStore } from './grants';
-import { coalesce, createTaskService, type TaskService } from './tasks/service';
-import { createExportService } from './export/service';
+import { coalesce, createTaskService, restoreTasks, STORED_MAX, StoredTaskSchema, type StoredTask, type TaskService } from './tasks/service';
+import { createExportService, ExportHistoryEntrySchema, type ExportHistoryEntry } from './export/service';
+import { removePartials } from './export/partials';
+import { JsonListStore } from './storage/history';
 import { hasExportEncoders, videoEncoderFor } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
 import { SettingsStore } from './storage/settings';
 import { createRequestFilter } from './network';
 import { MEDIA_SCHEME, createMediaHandler } from './media';
-import { CHANNELS, CH, EV, type ChannelName, type OpenExternalRequest } from '../shared/schema';
+import { CHANNELS, CH, EV, EXPORT_HISTORY_MAX, type ChannelName, type OpenExternalRequest } from '../shared/schema';
 import { resolveLink } from './links';
 import { APP_ORIGIN, APP_SCHEME, PRODUCTION_CSP, createAppProtocolHandler, rendererDirFrom, rendererIndexUrl } from './protocol';
 import { assertSecurePreferences, createEditorWindow, createExportWindow, makeSenderResolver, preloadPathFrom } from './windows';
@@ -49,6 +51,7 @@ let tasks: TaskService;
 let quitRequested = false;
 let deletesFlushed = false;
 let tasksStopped = false;
+let historySettled: () => Promise<void> = () => Promise.resolve();
 /** Quit guard state per window (IPC-86): closing is allowed once the renderer answers. */
 const closeGuard = new Map<number, { allow: boolean; askedAt: number }>();
 const QUIT_ANSWER_MS = 10_000;
@@ -230,10 +233,26 @@ async function start() {
   const sendSnapshot = coalesce(() => {
     const win = editor;
     if (!win || win.isDestroyed()) return;
-    const mine = tasks.all().filter((t) => t.projectId !== undefined && projects.ownedBy(t.projectId, win.webContents.id));
-    win.webContents.send(EV.tasksSnapshot, { tasks: mine.slice(-200), seq: ++snapshotSeq });
+    // Active tasks of the projects open in the window, and the finished history whatever is open (DEV-111).
+    const visible = tasks.visible(
+      (t) => t.projectId !== undefined && projects.ownedBy(t.projectId, win.webContents.id),
+      () => true,
+    );
+    win.webContents.send(EV.tasksSnapshot, { tasks: visible, seq: ++snapshotSeq });
   }, 250);
-  tasks = createTaskService({ newId: () => randomUUID(), changed: sendSnapshot, log: logger });
+  // The task and export histories (DATABASE_SCHEMA §5.3, §5.5; DEV-111). A task the last run left unfinished is
+  // recorded as interrupted, and its partial export file, if any, is deleted.
+  const appData = app.getPath('userData');
+  const onProblem = (msg: string) => logger.warn('storage', msg);
+  const taskStore = new JsonListStore<StoredTask>({ appDataDir: appData, file: 'tasks-history.json', format: 'tasksHistory', key: 'tasks', item: StoredTaskSchema, max: STORED_MAX, appVersion: config.appVersion, onProblem });
+  const exportStore = new JsonListStore<ExportHistoryEntry>({ appDataDir: appData, file: 'export-history.json', format: 'exportHistory', key: 'entries', item: ExportHistoryEntrySchema, max: EXPORT_HISTORY_MAX, appVersion: config.appVersion, onProblem });
+  await exportStore.load();
+  const restored = restoreTasks(await taskStore.load(), new Date().toISOString());
+  const refused = await removePartials(restored.partials);
+  if (refused > 0) logger.warn('tasks', 'partial paths refused', { count: refused });
+  tasks = createTaskService({ newId: () => randomUUID(), changed: sendSnapshot, log: logger, save: (list) => taskStore.replace(list), restored: restored.tasks });
+  // The interrupted tasks are written back at once, so the next start does not see them as active again.
+  if (restored.tasks.length > 0) await taskStore.replace(restored.tasks).catch(() => undefined);
   const pageBase = devUrl ? devUrl.replace(/\/?$/, '/') : `${APP_ORIGIN}/`;
   // Staging left by an export that did not finish (a crash or a forced quit) is removed at start (security review F2).
   void rm(join(app.getPath('userData'), 'staging'), { recursive: true, force: true }).catch(() => undefined);
@@ -241,6 +260,10 @@ async function start() {
     tasks,
     encoder: () => encoderOk,
     context: (projectId, windowId, ids) => projects.exportContext(projectId, windowId, ids),
+    history: exportStore,
+    newId: () => randomUUID(),
+    fileBytes: (p) => stat(p).then((s) => s.size, () => undefined),
+    log: logger,
     jobDeps: () =>
       tools.ffmpeg && videoEncoder && encoderOk
         ? {
@@ -257,9 +280,11 @@ async function start() {
           }
         : null,
   });
+  historySettled = () => Promise.all([tasks.settled(), taskStore.settled(), exports.settled()]).then(() => undefined);
   const handlers = createHandlers({
     tasks,
     exports,
+    showInFolder: (p) => shell.showItemInFolder(p),
     settings: store,
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
@@ -466,7 +491,12 @@ app.on('before-quit', (ev) => {
     tasks.cancelAll();
     const until = Date.now() + 10_000;
     const wait = (): void => {
-      if (tasks.activeCount() === 0 || Date.now() > until) return app.quit();
+      // The cancelled tasks' history entries are written before the app exits (DEV-111), within the same limit.
+      if (tasks.activeCount() === 0 || Date.now() > until) {
+        const left = Math.max(500, until - Date.now());
+        void Promise.race([historySettled(), new Promise((r) => setTimeout(r, left))]).finally(() => app.quit());
+        return;
+      }
       setTimeout(wait, 100);
     };
     wait();

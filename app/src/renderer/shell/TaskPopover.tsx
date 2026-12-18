@@ -1,13 +1,14 @@
 // The editor's task popover (TASK-01; SCR-08 header): every task of the open project with its status, stage and
 // progress, Cancel while it is queued or running, and for a failure its message, Retry and the fix link.
 // Esc or a click outside closes it, and focus returns to the button (REQ-12 AC2).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseRoute, useGo } from '../nav';
 import type { BackgroundTask } from '../../shared/schema';
 import { isActive } from '../../shared/schema';
 import { Button, Icon, ProgressBar } from '../ui';
 import { cx } from '../ui/cx';
-import { activeTasks, cancelTask, retryTask, useTaskStore } from '../state/taskStore';
+import { activeTasks, cancelTask, retryTask, sessionTasks, useTaskStore } from '../state/taskStore';
+import { useProjectStore } from '../state/projectStore';
 
 const STATUS: Record<BackgroundTask['status'], { label: string; cls: string }> = {
   queued: { label: 'Queued', cls: 'text-fg-3' },
@@ -19,7 +20,9 @@ const STATUS: Record<BackgroundTask['status'], { label: string; cls: string }> =
 };
 
 export function TaskButton() {
-  const tasks = useTaskStore((s) => s.tasks);
+  const all = useTaskStore((s) => s.tasks);
+  const projectId = useProjectStore((s) => s.projectId);
+  const tasks = useMemo(() => sessionTasks(all, projectId), [all, projectId]);
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const active = activeTasks(tasks);
@@ -134,7 +137,7 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
                   </div>
                 </>
               ) : null}
-              {t.status === 'cancelled' ? (
+              {t.status === 'cancelled' && !t.restored ? (
                 <div className="flex gap-6">
                   <Button size="sm" icon="relink" onClick={() => void retryTask(t.id)}>
                     Retry

@@ -6,6 +6,7 @@ import {
   fail,
   folderUsable,
   ok,
+  type BackgroundTask,
   type ChannelName,
   type FolderCheck,
   type FolderKey,
@@ -24,6 +25,9 @@ import type { ExportService } from '../export/service';
 import { jobForWindow, windowFailed } from '../export/job';
 import type { SettingsStore } from '../storage/settings';
 import { cacheBytes, checkFolder, clearCache, freeBytes } from '../storage/folders';
+import { stat } from 'node:fs/promises';
+
+const exists = (p: string) => stat(p).then((s) => s.isFile(), () => false);
 
 export interface DialogPort {
   /** A folder picked by the user, or null when cancelled. `startIn` is a checked folder setting (DEV-063 Q5). */
@@ -46,6 +50,10 @@ export interface HandlerDeps {
   tasks: TaskService;
   exports: ExportService;
   settings: SettingsStore;
+  /** IPC-05: shows a file in the system's file manager (Electron's shell.showItemInFolder). */
+  showInFolder?: (path: string) => void;
+  /** Test hook; a stat of the path by default. */
+  fileExists?: (path: string) => Promise<boolean>;
   /** The app data folder, which holds the app cache folder (IPC-75). */
   appDataDir: string;
   /** Test hook: how a folder is checked (SYS-05 AC2); `checkFolder` by default. */
@@ -113,6 +121,14 @@ export function createHandlers(d: HandlerDeps) {
       const url = resolveLink((input as OpenExternalRequest).linkId);
       if (!url) return fail('E_DENIED');
       await d.openExternal(url);
+      return ok(null);
+    },
+    // IPC-05 (DEV-111): the file of a finished export, found by its ID in main's own history.
+    [CH.shellShowInFolder]: async (input) => {
+      const path = d.exports.outputOf((input as In<typeof CH.shellShowInFolder>).target.exportId);
+      if (!path || !d.showInFolder) return fail('E_NOT_FOUND');
+      if (!(await (d.fileExists ?? exists)(path))) return fail('E_NOT_FOUND', { message: 'The exported file is no longer there. It may have been moved or deleted.' });
+      d.showInFolder(path);
       return ok(null);
     },
 
@@ -245,6 +261,7 @@ export function createHandlers(d: HandlerDeps) {
       const out = take(req.output, s, ['exportOutput']);
       return out ? d.exports.start(s.windowId, req, out) : fail('E_GRANT');
     },
+    [CH.exportHistory]: () => ok(d.exports.history()),
     [CH.exportWindowReady]: (input, s) => {
       const job = jobForWindow((input as In<typeof CH.exportWindowReady>).jobId, s.windowId);
       return job ? ok(job) : fail('E_NOT_FOUND');
@@ -254,10 +271,12 @@ export function createHandlers(d: HandlerDeps) {
       return windowFailed(req.jobId, s.windowId, req.message) ? ok(null) : fail('E_NOT_FOUND');
     },
 
-    // Tasks (§7.4). A window sees and acts on the tasks of the projects open in it.
+    // Tasks (§7.4). A window acts on, and sees the active tasks of, the projects open in it; finished tasks are
+    // history, shown in the Task center whichever project is open (DEV-111).
     [CH.tasksList]: (input, s) => {
       const { scope } = input as In<typeof CH.tasksList>;
-      return ok(d.tasks.list(scope).filter((t) => mine(t.projectId, s)).slice(-200));
+      const active = (t: BackgroundTask) => scope === 'active' && mine(t.projectId, s);
+      return ok(d.tasks.visible(active, () => scope === 'history'));
     },
     [CH.tasksCancel]: (input, s) => {
       const t = d.tasks.get((input as In<typeof CH.tasksCancel>).taskId);
@@ -269,7 +288,13 @@ export function createHandlers(d: HandlerDeps) {
       const t = d.tasks.get((input as In<typeof CH.tasksRetry>).taskId);
       if (!t || !mine(t.projectId, s)) return fail('E_NOT_FOUND');
       const id = d.tasks.retry(t.id);
-      return id ? ok({ taskId: id }) : fail('E_CONFLICT', { message: 'Only a failed or cancelled task can be retried.' });
+      return id ? ok({ taskId: id }) : fail('E_CONFLICT', { message: t.restored ? 'This task is from an earlier session and cannot be retried. Start it again.' : 'Only a failed or cancelled task can be retried.' });
+    },
+    // IPC-35: the task history and the export history (IPC_SPEC has no channel of its own for the latter).
+    [CH.tasksClearHistory]: async () => {
+      const tasks = d.tasks.clearHistory();
+      const exports = await d.exports.clearHistory();
+      return ok({ tasks, exports });
     },
   };
 
@@ -318,7 +343,8 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
       case CH.projectDuplicate:
       case CH.projectDelete:
       case CH.shellOpenExternal:
-        return true; // a recent entry is a path main already trusts (§6); openExternal uses a fixed table
+      case CH.shellShowInFolder:
+        return true; // a recent entry is a path main already trusts (§6); openExternal uses a fixed table; showInFolder names an export main looks up
       default:
         return false;
     }

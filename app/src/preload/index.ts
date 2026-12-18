@@ -25,7 +25,7 @@ const api: MsApi = {
       };
     },
   }),
-  shell: Object.freeze({ openExternal: (req) => ipcRenderer.invoke(CH.shellOpenExternal, req) }),
+  shell: Object.freeze({ openExternal: (req) => ipcRenderer.invoke(CH.shellOpenExternal, req), showInFolder: call(CH.shellShowInFolder) }),
   log: Object.freeze({ write: (req) => ipcRenderer.send(CH.logWrite, req) }),
   dialogs: Object.freeze({
     openProject: none(CH.dialogsOpenProject),
@@ -36,6 +36,7 @@ const api: MsApi = {
   export: Object.freeze({
     preflight: call(CH.exportPreflight),
     start: call(CH.exportStart),
+    history: none(CH.exportHistory),
     window: Object.freeze({ ready: call(CH.exportWindowReady), failed: call(CH.exportWindowFailed) }),
   }),
   project: Object.freeze({
@@ -78,6 +79,7 @@ const api: MsApi = {
     list: call(CH.tasksList),
     cancel: call(CH.tasksCancel),
     retry: call(CH.tasksRetry),
+    clearHistory: none(CH.tasksClearHistory),
     onSnapshot: (cb) => {
       const listener = (_e: unknown, payload: unknown) => cb(payload as never);
       ipcRenderer.on(EV.tasksSnapshot, listener);

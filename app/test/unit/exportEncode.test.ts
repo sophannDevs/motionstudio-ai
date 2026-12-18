@@ -12,6 +12,7 @@ import { findTools, runTool } from '../../src/main/supervisor/tools';
 import { encodeWavFloat, mixPlan, wavBytes } from '../../src/shared/audio';
 import { addAudioClip, setAudioClipGain, setAudioTrack } from '../../src/shared/commands';
 import { PARITY_PSNR_DB, psnr } from '../support/psnr';
+import { parseRoute } from '../../src/shared/nav/routes';
 import { BUILTIN_PRESETS, frameCount, videoKbps, outputName, preflight, presetFits, resolveRange, usedAssets } from '../../src/shared/export';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, type Asset, type ProjectDocument } from '../../src/shared/schema';
 
@@ -75,7 +76,9 @@ describe('export rules (EXPORT-03, EXPORT-05)', () => {
       ['warning', 'placeholder'],
       ['blocker', 'noEncoder'],
     ]);
-    expect(p[0]!.fix?.route).toBe('/library');
+    // DEV-111: the fix link names the missing asset, and it is one of the app's routes.
+    expect(p[0]!.fix?.route).toBe('/library?asset=sky');
+    expect(parseRoute(p[0]!.fix!.route)).toEqual({ to: 'library', asset: 'sky' });
     const q = preflight(d, { range: { problem: 'The in/out range is empty.' }, fileName: '', missing: new Set(), encoder: true });
     expect(q.map((x) => x.code)).toEqual(['emptyRange', 'badName']);
   });

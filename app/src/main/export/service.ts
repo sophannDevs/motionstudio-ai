@@ -1,16 +1,39 @@
 // Export in main (DEV-049, DEV-110): the pre-export check with main's own knowledge (which files exist, whether
 // the encoder is there), and starting a job on the task service. Main checks again at start, so the dialog
-// cannot skip a blocker (EXPORT-05).
+// cannot skip a blocker (EXPORT-05). DEV-111: every export that ends (done, failed, or cancelled, even while
+// still queued) is added to export-history.json (DATABASE_SCHEMA §5.3) when its task ends.
+import { basename } from 'node:path';
+import { z } from 'zod';
 import { BUILTIN_PRESETS, AUDIO_KBPS, frameCount, outputName, preflight, resolveRange, usedAssets, videoKbps, presetFits, REFRAME_REASON } from '../../shared/export';
 import { fail, ok, type ExportJob, type ProjectDocument, type Result } from '../../shared/schema';
 import { TIMEBASE } from '../../shared/schema';
 import type { RangeChoice } from '../../shared/export';
-import type { ExportConfig, PreflightProblemSchema } from '../../shared/schema';
-import type { z } from 'zod';
+import { ExportHistoryViewSchema, type BackgroundTask, type ExportConfig, type ExportHistoryView, type PreflightProblemSchema } from '../../shared/schema';
 import { TaskFailure, type TaskService } from '../tasks/service';
 import { exportJob, type ExportJobDeps } from './job';
 
 type Problem = z.infer<typeof PreflightProblemSchema>;
+
+/** An export-history.json entry (§5.3): the view plus the absolute output path, which stays in main. */
+export const ExportHistoryEntrySchema = ExportHistoryViewSchema.omit({ fileName: true }).extend({ outputPath: z.string().min(1).max(4096).optional() });
+export type ExportHistoryEntry = z.infer<typeof ExportHistoryEntrySchema>;
+
+export interface ExportHistoryPort {
+  all(): readonly ExportHistoryEntry[];
+  add(e: ExportHistoryEntry): Promise<void>;
+  replace(entries: readonly ExportHistoryEntry[]): Promise<void>;
+  settled(): Promise<void>;
+}
+
+/** What the history needs to know about a job, kept by its task tag so a Retry records the same export. */
+interface JobMeta {
+  projectId: string;
+  projectName: string;
+  presetName: string;
+  config: ExportConfig;
+  range: ExportHistoryEntry['range'];
+  outputPath: string;
+}
 
 export interface ExportServiceDeps {
   tasks: TaskService;
@@ -18,6 +41,11 @@ export interface ExportServiceDeps {
   encoder: () => boolean;
   context: (projectId: string, windowId: number, assetIds: Iterable<string>) => Promise<{ session: string; missing: Set<string> } | null>;
   jobDeps: () => ExportJobDeps | null;
+  history?: ExportHistoryPort;
+  newId?: () => string;
+  /** The size of a finished file, or undefined when it cannot be read. */
+  fileBytes?: (path: string) => Promise<number | undefined>;
+  log?: { warn: (s: string, m: string, e?: Record<string, unknown>) => void };
 }
 
 interface Request {
@@ -28,6 +56,41 @@ interface Request {
 }
 
 export function createExportService(d: ExportServiceDeps) {
+  const meta = new Map<string, JobMeta>();
+  let tagN = 0;
+  const ms = (iso: string | undefined) => (iso ? Date.parse(iso) : NaN);
+
+  async function record(t: BackgroundTask, m: JobMeta) {
+    if (!d.history || (t.status !== 'done' && t.status !== 'failed' && t.status !== 'cancelled')) return;
+    const end = ms(t.endedAt);
+    const began = ms(t.startedAt);
+    const durationMs = Number.isFinite(end) && Number.isFinite(began) ? Math.max(0, Math.round(end - began)) : 0;
+    const bytes = t.status === 'done' ? await d.fileBytes?.(m.outputPath) : undefined;
+    const entry: ExportHistoryEntry = {
+      exportId: d.newId?.() ?? `x-${t.id}`,
+      taskId: t.id,
+      projectId: m.projectId,
+      projectName: m.projectName,
+      presetName: m.presetName,
+      config: m.config,
+      range: m.range,
+      status: t.status,
+      ...(t.status === 'done' ? { outputPath: m.outputPath } : {}),
+      ...(bytes !== undefined ? { bytes } : {}),
+      durationMs,
+      finishedAt: t.endedAt ?? new Date().toISOString(),
+    };
+    await d.history.add(entry);
+  }
+  const recording = new Set<Promise<void>>();
+  d.tasks.onEnd((t, tag) => {
+    const m = tag !== undefined ? meta.get(tag) : undefined;
+    if (t.kind !== 'export' || !m) return;
+    const p = record(t, m).catch((err: unknown) => d.log?.warn('export', 'export history not written', { error: err instanceof Error ? err.name : typeof err }));
+    recording.add(p);
+    void p.finally(() => recording.delete(p));
+  });
+
   async function check(windowId: number, req: Request) {
     const preset = BUILTIN_PRESETS.find((p) => p.id === req.config.presetId)!;
     const range = resolveRange(req.document, req.range);
@@ -68,7 +131,16 @@ export function createExportService(d: ExportServiceDeps) {
       };
       const encode = exportJob(deps, { job, width: c.preset.width, height: c.preset.height, videoKbps: videoKbps(req.config.quality, c.preset.width, c.preset.height, fps), audioKbps: AUDIO_KBPS, outputPath });
       let first = true;
-      const taskId = d.tasks.submit({ kind: 'export', name: `Export · ${'name' in name ? name.name : 'video'}`, projectId: req.projectId, resourceClass: 'gpu' }, async (run) => {
+      const tag = `export-${++tagN}`;
+      meta.set(tag, {
+        projectId: req.projectId,
+        projectName: req.document.project.name,
+        presetName: c.preset.name,
+        config: req.config,
+        range: { kind: req.range.kind === 'inout' ? 'custom' : req.range.kind, startTick: c.range.start, endTick: c.range.end },
+        outputPath,
+      });
+      const taskId = d.tasks.submit({ kind: 'export', name: `Export · ${'name' in name ? name.name : 'video'}`, projectId: req.projectId, resourceClass: 'gpu', tag }, async (run) => {
         // Retry runs the same job: check again that the project is still open in this session and nothing is missing.
         if (!first) {
           const again = await check(windowId, req);
@@ -79,6 +151,27 @@ export function createExportService(d: ExportServiceDeps) {
         return encode(run);
       });
       return ok({ taskId });
+    },
+
+    /** IPC-42: the export history, newest first, without paths. */
+    history(): ExportHistoryView[] {
+      return (d.history?.all() ?? []).map(({ outputPath, ...e }) => (outputPath ? { ...e, fileName: basename(outputPath) } : e));
+    },
+    /** The output of a finished export, for Show in folder (IPC-05); main only. */
+    outputOf(exportId: string): string | undefined {
+      const e = d.history?.all().find((x) => x.exportId === exportId);
+      return e?.status === 'done' ? e.outputPath : undefined;
+    },
+    /** Resolves when every history entry of an ended export is written (quit waits for it). */
+    async settled(): Promise<void> {
+      await Promise.all([...recording]);
+      await d.history?.settled();
+    },
+    /** IPC-35 clears this too: entries go, the exported files stay (§5.3). Returns how many were removed. */
+    async clearHistory(): Promise<number> {
+      const n = d.history?.all().length ?? 0;
+      if (n > 0) await d.history!.replace([]);
+      return n;
     },
   };
 }

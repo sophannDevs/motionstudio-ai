@@ -3,6 +3,7 @@ export const CH = {
   appInfo: 'app:info', // IPC-01
   appQuit: 'app:quit', // IPC-86 reply
   shellOpenExternal: 'shell:openExternal', // IPC-04
+  shellShowInFolder: 'shell:showInFolder', // IPC-05 (DEV-111: `{ exportId }` targets only)
   logWrite: 'log:write', // IPC-60 (send, one-way)
   dialogsOpenProject: 'dialogs:openProject', // IPC-50
   dialogsOpenFiles: 'dialogs:openFiles', // IPC-51
@@ -33,8 +34,10 @@ export const CH = {
   tasksList: 'tasks:list', // IPC-30
   tasksCancel: 'tasks:cancel', // IPC-31
   tasksRetry: 'tasks:retry', // IPC-33
+  tasksClearHistory: 'tasks:clearHistory', // IPC-35 (DEV-111: also clears the export history)
   exportPreflight: 'export:preflight', // IPC-40
   exportStart: 'export:start', // IPC-41
+  exportHistory: 'export:history', // IPC-42
   dialogsSaveFile: 'dialogs:saveFile', // IPC-53
   exportWindowReady: 'export.window:ready', // IPC-44 `exportWindow:ready` (export window only)
   exportWindowFailed: 'export.window:failed', // IPC-45 `exportWindow:failed` (export window only)

@@ -2,6 +2,7 @@
 // window's two channels (IPC-44, IPC-45). The configuration is the reduced one of DD-18: a built-in preset,
 // a quality and a file name; the range is chosen per export.
 import { z } from 'zod';
+import { fixLinkSchema } from './errors';
 import { IdSchema, ProjectDocumentSchema } from './project';
 import { GrantSchema } from './projectIpc';
 
@@ -23,7 +24,7 @@ export const PreflightProblemSchema = z.strictObject({
   kind: z.enum(['blocker', 'warning']),
   code: z.enum(['missingMedia', 'placeholder', 'emptyRange', 'badName', 'noEncoder', 'rangeCut', 'preset', 'font']),
   message: z.string().max(500),
-  fix: z.strictObject({ label: z.string().max(80), route: z.string().max(200) }).optional(),
+  fix: fixLinkSchema(80).optional(),
 });
 
 export const ExportPreflightRequestSchema = z.strictObject({
@@ -39,6 +40,32 @@ export const ExportPreflightResponseSchema = z.strictObject({
 
 export const ExportStartRequestSchema = ExportPreflightRequestSchema.extend({ output: GrantSchema });
 export const ExportStartResponseSchema = z.strictObject({ taskId: IdSchema });
+
+/** Most entries export-history.json keeps (DATABASE_SCHEMA §5.3). */
+export const EXPORT_HISTORY_MAX = 500;
+/**
+ * One finished, failed or cancelled export as the renderer sees it (IPC-42, DB §5.3): the stored entry without
+ * its absolute output path and log reference (IPC_SPEC §6); `fileName` is the output's name only.
+ */
+export const ExportHistoryViewSchema = z.strictObject({
+  exportId: IdSchema,
+  taskId: z.string().min(1).max(64),
+  projectId: IdSchema,
+  projectName: z.string().max(255),
+  presetName: z.string().max(80),
+  config: ExportConfigSchema,
+  range: z.strictObject({ kind: z.enum(['project', 'scene', 'custom']), startTick: z.number().int().min(0), endTick: z.number().int().min(0) }),
+  status: z.enum(['done', 'failed', 'cancelled']),
+  fileName: z.string().max(255).optional(),
+  bytes: z.number().int().min(0).optional(),
+  durationMs: z.number().int().min(0),
+  finishedAt: z.string().max(40),
+});
+export type ExportHistoryView = z.infer<typeof ExportHistoryViewSchema>;
+export const ExportHistoryListSchema = z.array(ExportHistoryViewSchema).max(EXPORT_HISTORY_MAX);
+
+/** IPC-05, as built in DEV-111: an export from the history; `{ assetId }` and `{ log }` are not built. */
+export const ShowInFolderRequestSchema = z.strictObject({ target: z.strictObject({ exportId: IdSchema }) });
 
 export const SaveFileRequestSchema = z.strictObject({ purpose: z.literal('exportOutput'), suggestedName: z.string().max(255) });
 

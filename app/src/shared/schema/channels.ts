@@ -27,8 +27,9 @@ import {
   SnapshotResponseSchema,
 } from './projectIpc';
 import { CH, type ChannelName } from './channelNames';
-import { TaskIdRequestSchema, TaskListRequestSchema, TaskListSchema } from './tasks';
+import { TaskClearHistoryResponseSchema, TaskIdRequestSchema, TaskListRequestSchema, TaskListSchema } from './tasks';
 import {
+  ExportHistoryListSchema,
   ExportJobSchema,
   ExportPreflightRequestSchema,
   ExportPreflightResponseSchema,
@@ -37,6 +38,7 @@ import {
   ExportWindowFailedRequestSchema,
   ExportWindowReadyRequestSchema,
   SaveFileRequestSchema,
+  ShowInFolderRequestSchema,
 } from './exportIpc';
 import {
   SETTINGS_IPC_MAX_BYTES,
@@ -99,6 +101,8 @@ export const CHANNELS = {
     response: z.null(),
     maxBytes: ONE_MB,
   },
+  // IPC-05: only an export's ID for now; main looks the file up in its own history, the renderer names no path.
+  [CH.shellShowInFolder]: inv('IPC-05', 'D2', ShowInFolderRequestSchema, z.null()),
   [CH.logWrite]: {
     id: 'IPC-60',
     kind: 'send',
@@ -141,8 +145,10 @@ export const CHANNELS = {
   // D1, not D2 (IPC_SPEC): Retry reuses the job and the grants it was started with; the handler checks that the
   // task's project is open in the sender's window.
   [CH.tasksRetry]: inv('IPC-33', 'D1', TaskIdRequestSchema, TaskIdRequestSchema),
+  [CH.tasksClearHistory]: inv('IPC-35', 'D1', z.undefined(), TaskClearHistoryResponseSchema),
   [CH.exportPreflight]: inv('IPC-40', 'D0', ExportPreflightRequestSchema, ExportPreflightResponseSchema, DOC_BYTES),
   [CH.exportStart]: inv('IPC-41', 'D2', ExportStartRequestSchema, ExportStartResponseSchema, DOC_BYTES),
+  [CH.exportHistory]: inv('IPC-42', 'D0', z.undefined(), ExportHistoryListSchema, 4 * ONE_MB),
   [CH.dialogsSaveFile]: inv('IPC-53', 'D0', SaveFileRequestSchema, GrantSchema.nullable()),
   // The export window's only channels besides IPC-01 and IPC-60 (IPC_SPEC §7.5).
   [CH.exportWindowReady]: { ...inv('IPC-44', 'D0', ExportWindowReadyRequestSchema, ExportJobSchema, DOC_BYTES), windows: ['export'] },

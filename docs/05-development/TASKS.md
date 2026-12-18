@@ -108,7 +108,7 @@ Each is broken into tasks when its milestone starts, using the IDs reserved afte
 | DEV-091 | Audio playback, audio clips and Preview (M4 part of MS-05) | MS-05 | AUDIO-01, AUDIO-02, TIME-01 (AC3), TIME-06 | DEV-047, DEV-071 | Their criteria pass | L | Done (M4 part, approved 2026-12-13) |
 | DEV-100 | Build MS-06: characters | MS-06 | CHAR-01 to CHAR-04, CHAR-06, CHAR-07 | DEV-080, DEV-032 | ROADMAP §3 criteria hold | L | Done (M6, approved 2026-12-14; CHAR-03 AC2 for expressions and CHAR-04 AC1 e2e moved to a later milestone) |
 | DEV-110 | Build MS-07: export and tasks | MS-07 | EXPORT-02 to EXPORT-05, TASK-02, TASK-03 | DEV-061, DEV-070, DEV-090 | ROADMAP §3 criteria hold | L | Done (M4 subset, approved 2026-12-13) |
-| DEV-111 | Export Manager, Task center, estimates and range: the rest of DEV-110 | MS-07 | EXPORT-02 to EXPORT-04, TASK-02, TASK-03, TIME-04 | DEV-061 | Their criteria the readiness report left open (§5) pass | L | Not started (MG-2, plan approved 2026-12-18) |
+| DEV-111 | Export Manager, Task center, estimates and range: the rest of DEV-110 | MS-07 | EXPORT-02 to EXPORT-04, TASK-02, TASK-03, TIME-04 | DEV-061 | Their criteria the readiness report left open (§5) pass | L | In progress (MG-2; task plan approved 2026-12-18 under the standing MG-2 approval; stage A1 first, on `feat/req-11-dev-111`) |
 | DEV-120 | Build MS-08: models (only if a gated feature needs it) | MS-08 | MODEL-01 to MODEL-03, SYS-09 | DEV-061, DEV-025 | ROADMAP §3 criteria hold | M | Blocked: no gated feature has passed |
 | DEV-130 | Build MS-09: background removal (gated; the AI Director moved to MS-13 on 2026-12-12) | MS-09 | CHAR-05 | DEV-080, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: CHAR-05 gate not passed; AI-01, AI-02 Deferred |
 | DEV-140 | Build MS-10: voice and lip sync (gated) | MS-10 | VOICE-01 to VOICE-06, LIP-01, LIP-02 | DEV-090, DEV-100, DEV-120 | ROADMAP §3 criteria hold for the features that passed | L | Blocked: gates not passed (TE-05 listening, TE-13 accuracy) |
@@ -214,6 +214,7 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-17 | DEV-056, DEV-058 and DEV-063 approved by the owner, Done (their records were completed in PR #30, #29 and #27); the open items are in each row |
 | 2026-12-17 | DEV-061 (MG-1 exit) ready for the owner's approval: DEV-055 and DEV-161 rows updated for PR #33 and #32; DEV-064 added for the header heights and REQ-12 AC5 (owner) |
 | 2026-12-18 | DEV-061 signed by the owner, Done: MS-02 exits with conditions; DEV-055 and DEV-161 stay in progress for stage C |
+| 2026-12-18 | DEV-111 planned and started (stage A1) under the standing MG-2 approval |
 | 2026-12-18 | DEV-051 task plan approved by the owner with the recommended answers; it starts when DEV-111 and DEV-162 are Done |
 | 2026-12-18 | DEV-162 task plan approved by the owner with the recommended answers; it starts when DEV-111 is Done |
 | 2026-12-18 | DEV-064 built and approved by the owner, Done: plan approved with the recommended answers (Preview 47 px) |

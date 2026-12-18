@@ -1,0 +1,151 @@
+{
+  "task": "DEV-064",
+  "requirements": [
+    "REQ-12"
+  ],
+  "date": "2026-12-18",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "e9a51c9",
+    "branch": "feat/req-12-app-header",
+    "working_tree": "dirty",
+    "note": "Commands ran on 2026-12-18 in the owner's main checkout on feat/req-12-app-header, from main at e9a51c9, with the DEV-064 changes uncommitted."
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 174 files, 1905 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 95 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node_modules/.bin/tsc -p <config> --noEmit, for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "all four configs ok (the first web run failed on the new test's Node imports; fixed with import.meta.glob, then ok)"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 171 files checked, 0 problems"
+    },
+    {
+      "cmd": "node_modules/.bin/electron-vite build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built (3293 renderer modules)"
+    },
+    {
+      "cmd": "node_modules/.bin/vitest run --project unit --project dom (from app/), six full runs with the change",
+      "exit_code": 0,
+      "summary": "4 runs: 819 passed (819). 2 runs: 818 passed, 1 failed, both times test/unit/service.test.ts 'delete waits for the Undo window ... (DQ-07)'. That test alone: 3 of 3 passed. Same suite without the change (git stash, one run): 814 passed (814). The failing test covers the main-process project service, which this change does not touch; recorded as a flaky test, not fixed here."
+    },
+    {
+      "cmd": "node_modules/.bin/vitest run --project e2e e2e/design.e2e.test.ts e2e/editor.e2e.test.ts e2e/launch.e2e.test.ts (from app/), macOS",
+      "exit_code": 0,
+      "summary": "3 files, 37 passed (37), including the new header heights: editor 38-42, Preview and Characters 45-49, Home toolbar about 58"
+    },
+    {
+      "cmd": "node_modules/.bin/vitest run --project e2e e2e/scenario.e2e.test.ts (from app/), macOS",
+      "exit_code": 0,
+      "summary": "13 passed (13), 1 min 20 s"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks. One flaky unit test is recorded under the vitest command."
+    },
+    "G4": {
+      "status": "PASS",
+      "commands": [
+        11,
+        12,
+        13
+      ],
+      "note": "REQ-12 AC5 (one AppHeader): appHeader.test.tsx checks by a source scan that only shell/AppHeader.tsx marks a header AppHeader, and that the editor and Preview use it. Heights: dom tests on the classes, e2e measurements on macOS at 1440x900. NOT run: the other e2e files (audio, characterStudio, characters, crash, export, menu, palette, projects, settings, text, timeline); Windows; a pixel comparison with design/screenshots (stage C)."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "ui-ux-reviewer agent, 2026-12-18 (read-only, static; did not run the app or open the screenshots)",
+        "summary": "Interpretation, not observed evidence. REQ-12 AC5 and the approved heights met: one AppHeader (shell/AppHeader.tsx), standard h-47 px-18 (DESIGN_SYSTEM.md:215), editor h-40 (:447), Home a PageToolbar h-58; the editor and Preview use AppHeader; one banner and one h1 per screen. Low findings, not changed: F1 Preview title text-h2 -> text-h1, now consistent with the other 47 px screens (no design size found); F2 the action group gap on the editor and Preview is 8 px, was 12 px; F3 the logo alone links to Home, the prototype links logo and title. Checked by the main session: bg-app is #111318 (design/assets/tokens/tokens.css:3), the design's editor header colour. Open, outside DEV-064: the standard header colour in the design is #14161C (DESIGN_SYSTEM.md:215), the app uses #111318 on every screen; COMPONENT_INVENTORY's project, simulated, tabs and center props are not built; the PageToolbar keeps Home's 24 px padding."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

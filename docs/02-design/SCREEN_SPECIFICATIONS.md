@@ -205,7 +205,7 @@ Features: STORY-02, F-STB-01 to F-STB-07.
 | Features | SYS-03, SYS-05, SYS-10 (Deferred), F-SET-01 to F-SET-07 |
 
 **M8 note (2026-12-15, DEV-059).** M8 builds the Shortcuts section only: `/settings` opens `/settings/shortcuts`, and the other sections are listed as planned with a reason (DD-22, DD-25). The states to add for a corrupt, newer or unusable file, and for a failed write, are built. The UI reviewer compared the screen with `design/prototype/project/Settings.dc.html`. These differences are open for the owner:
-- **Header:** the shared AppHeader (REQ-12 AC5) is 58 px, not 47 px, and has no logo; a Home button takes the logo link's place. "AI Models" and "Open editor" are disabled with a reason when they cannot be used (`Settings.dc.html:40-46`).
+- **Header:** the shared AppHeader (REQ-12 AC5) is 58 px, not 47 px, and has no logo; a Home button takes the logo link's place. *2026-12-18, DEV-064:* the header is now 47 px with 18 px padding; it still shows no logo, because Settings sits beside the sidebar, whose logo row links to Home. "AI Models" and "Open editor" are disabled with a reason when they cannot be used (`Settings.dc.html:40-46`).
 - **Navigation:** there is no "Search settings" box, because only one section is built (`:50`).
 - **Shortcuts:** the "Master list" line waits for DEV-057, when the editor uses these keys (`:97`). A temporary note says that the editor keeps the default keys until then.
 - **Colours:** Reset all has no red border, and the confirm and conflict rows have no tinted background (`:101`, `:104`, `:117`). There is no danger button variant or tint token yet; the reviewer proposes adding them.
@@ -252,3 +252,4 @@ Neither is part of the product.
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-15 | M8, DEV-059: SCR-13 note (the reduced screen as built, and its differences from the design) |
 | 2026-12-16 | MG-1, DEV-063: SCR-13 note (Storage, Help & docs and About as built; the rows hidden under DQ-06) |
+| 2026-12-18 | MG-2, DEV-064: SCR-13 header note (47 px) |

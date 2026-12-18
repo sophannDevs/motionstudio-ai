@@ -141,8 +141,12 @@
       "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
     },
     "G4": {
-      "status": "NOT_RUN",
-      "reason": "The unit, dom and e2e tests pass on the Mac (commands 14, 15), but these criteria are not proven and the plan says they stay open: the size estimate within ±20 % (it is a ceiling: a 7 KB file against 1.0 MB for a blank scene), the time estimate beyond one measured export (115 Mpx/s), the Windows memory figure (B-05), and the Export Manager and Task center against the screenshots on screen (stage C). G4 is not set PASS."
+      "status": "PASS",
+      "commands": [
+        14,
+        15
+      ],
+      "note": "PASS for the criteria marked MET in `criteria`, which each have a passing test. Accepted by the owner on 2026-12-18 with these left OPEN and NOT proven: EXPORT-02 AC3 and REQ-11 AC4 (the size estimate is a ceiling, so the plan's ±20 % check is not met; time is measured on one export only), the Windows memory figure (B-05), and the Export Manager, Task center and Custom range against the screenshots on screen (stage C)."
     },
     "G2": {
       "status": "PASS",
@@ -157,7 +161,7 @@
     }
   },
   "observed_note": "Stage A1 and A2 of DEV-111 on feat/req-11-dev-111. Estimates and the Windows memory figure are limited as recorded in G4.",
-  "task_status": "VERIFYING",
+  "task_status": "COMPLETED",
   "criteria": {
     "EXPORT-02 AC1": "MET here: all 6 built-in presets exported through the development FFmpeg; size and fps checked with ffprobe (test/unit/exportPresets.test.ts, 6 passed)",
     "EXPORT-02 AC3": "PARTIAL: IPC-40 returns a size and time estimate shown in Export. Size is a ceiling (7 KB real vs 1.0 MB for a blank scene), time unproven beyond one export; the MG-2 plan's ±20 % check is NOT met (DEC-051)",
@@ -167,5 +171,11 @@
     "TASK-02 AC2": "MET here with a fake free-memory figure (test/unit/exportAdmission.test.ts); the real figure (Electron free + fileBacked + purgeable) was read once on one Mac. Windows NOT VERIFIED (B-05)",
     "TASK-03 AC2 / SYS-02 AC2 / REQ-05 AC3": "MET here: every failure carries a typed Fix link that parseRoute accepts, and one that names no route is dropped (history.test.ts, historyIpc.test.ts); REQ-05 AC3 is read as typed fix links (MVP_SCOPE §3)",
     "REQ-11 AC4": "PARTIAL: same as EXPORT-02 AC3"
+  },
+  "deviations": {
+    "S2": "Partial-file deletion checks the file name only, not the folder: an edited tasks-history.json can delete a file with a partial name in any folder. Needs write access to the app data folder. Recorded, not fixed (owner, 2026-12-18).",
+    "F6": "The Export Manager header has no Export / Export Manager tabs and no active or failed badges. Recorded, not fixed (owner, 2026-12-18).",
+    "F8": "Queued and running rows in the Export Manager show no detail line or thumbnail. Recorded, not fixed (owner, 2026-12-18).",
+    "other": "F5, F7, F9 and the missing states listed in the ui-ux-reviewer report are recorded as known differences for stage C."
   }
 }

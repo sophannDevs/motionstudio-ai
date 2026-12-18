@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { JsonListStore } from '../../src/main/storage/history';
-import { HISTORY, INTERRUPTED_MESSAGE, STORED_MAX, StoredTaskSchema, TaskFailure, createTaskService, restoreTasks, type StoredTask, type TaskRun } from '../../src/main/tasks/service';
+import { HISTORY, INTERRUPTED_MESSAGE, SLOTS, STORED_MAX, StoredTaskSchema, TaskFailure, createTaskService, restoreTasks, type StoredTask, type TaskRun } from '../../src/main/tasks/service';
 import { isPartialPath, removePartials } from '../../src/main/export/partials';
 import { createExportService, ExportHistoryEntrySchema, type ExportHistoryEntry } from '../../src/main/export/service';
 import { parseRoute } from '../../src/shared/nav/routes';
@@ -144,6 +144,26 @@ describe('the task service with a history (TASK-03)', () => {
     expect(s.visible(() => false, () => true)).toHaveLength(HISTORY);
     expect(s.clearHistory()).toBe(HISTORY);
     expect(s.all().map((x) => x.status)).toEqual(['running', 'queued']);
+  });
+
+  it('keeps jobs above a class limit queued, and starts the next when a slot frees (TASK-02 AC1)', async () => {
+    const { s } = service();
+    const finish: (() => void)[] = [];
+    const job = () => new Promise<void>((res) => finish.push(res));
+    const light = { ...spec, kind: 'export' as const, resourceClass: 'light' as const };
+    const ids = Array.from({ length: SLOTS.light + 2 }, () => s.submit(light, job));
+    const status = () => ids.map((id) => s.all().find((x) => x.id === id)!.status);
+    expect(status().filter((x) => x === 'running')).toHaveLength(SLOTS.light);
+    expect(status().filter((x) => x === 'queued')).toHaveLength(2);
+    finish[0]!();
+    await tick();
+    expect(status().filter((x) => x === 'running')).toHaveLength(SLOTS.light);
+    expect(status().filter((x) => x === 'queued')).toHaveLength(1);
+    // gpu and cpuHeavy run one at a time: the second waits.
+    const a = s.submit(spec, job);
+    const b = s.submit(spec, job);
+    expect([a, b].map((id) => s.all().find((x) => x.id === id)!.status)).toEqual(['running', 'queued']);
+    expect([SLOTS.gpu, SLOTS.cpuHeavy]).toEqual([1, 1]);
   });
 
   it('calls end listeners once with the task and its tag, also for a task cancelled while queued', () => {

@@ -66,6 +66,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-048](#dec-048--navigation-shell-typed-routes-one-leave-guard-the-route-from-the-hash) | Navigation shell: typed routes, one leave guard, the route from the hash | PROPOSED | Not yet reviewed (approach approved with the DEV-056 plan, owner, 2026-12-16) | DEV-056 (REQ-05 AC1, AC2, AC4; SYS-02) |
 | [DEC-049](#dec-049--one-toast-system-with-undo-bound-to-a-history-entry) | One toast system, with Undo bound to a history entry | PROPOSED | Not yet reviewed (approach approved with the DEV-058 plan, owner, 2026-12-17) | DEV-058 (REQ-06 AC1 to AC4; SYS-04) |
 | [DEC-050](#dec-050--an-in-app-edit-menu-in-the-editor-header) | An in-app Edit menu in the editor header | PROPOSED | Not yet reviewed (approach approved with the DEV-161 plan, owner, 2026-12-17) | DEV-161 (TIME-05 AC2) |
+| [DEC-051](#dec-051--export-estimates-and-memory-admission) | Export estimates and memory admission | PROPOSED | Not yet reviewed (approach approved with the MG-2 plan, owner, 2026-12-18) | DEV-111 (EXPORT-02 AC3, TASK-02 AC2) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1833,6 +1834,28 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-051 · Export estimates and memory admission
+
+**Status:** PROPOSED · **Date:** 2026-12-18 · **Related:** EXPORT-02 AC3, REQ-11 AC4, TASK-02 AC2, IPC-40; [DEV-111 record](../05-development/tasks/DEV-111.md) (conflicts 2 and 3).
+
+**Context.** IPC-40 may return an estimate (Should), and TASK-02 AC2 says a job whose memory need exceeds what is free is not started, with the reason shown. Node's `os.freemem()` and `process.availableMemory()` gave 0.57 GiB on a 18 GiB Mac whose `memory_pressure` reported 52 % free (tested 2026-12-18, Node v24.13.1), so neither can admit jobs on macOS. Electron 45.7.0's `process.getSystemMemoryInfo()` gave free 0.10, fileBacked 3.49 and purgeable 0.10 GiB on the same machine.
+
+**Proposal.**
+1. Free memory for admission is Electron's `free + fileBacked + purgeable` on macOS and `free` elsewhere (`main/index.ts`). With no usable figure, nothing is refused.
+2. An export needs `512 MiB + width × height × 4 × 8` bytes [A]. A larger need than the free figure adds a blocker, code `memory`, with the figures in its message. Start and Retry check again.
+3. The size estimate is the largest the preset's bitrate allows, `(video kbps + 192) × seconds / 8`, shown as "Up to about". The time estimate is pixels × frames divided by this machine's rate: the median of its last ten finished exports, or a seed of 100 Mpx/s [A] before any.
+
+**Alternatives considered.** `os.freemem()` (refuses jobs on a machine with room); a native call to `host_statistics64` (a native module, not needed); a fixed time per frame (ignores the preset's size).
+
+**Consequences.**
+- One 1080p30 export of 30 frames took 0.54 s (115 Mpx/s) and wrote 7 KB for a blank scene against an estimate of 1.0 MB, so the size is a ceiling and the ±20 % check of the MG-2 plan is not met for size. Time is unproven beyond that one export.
+- The Windows figure is NOT VERIFIED until B-05.
+- The need figure is an assumption, not a measurement of peak use.
+
+**Validation required before acceptance.** The owner's review; `app/test/unit/exportAdmission.test.ts`; peak memory of real exports on both platforms (B-05 for Windows).
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1877,3 +1900,4 @@ The status stays PROPOSED.
 | 2026-12-17 | MG-1, DEV-058: DEC-049 added (one toast system, Undo by history ID, selection scopes), PROPOSED; note on DEC-042 item 6 |
 | 2026-12-17 | MG-1, DEV-161: DEC-050 added (an in-app Edit menu in the editor header), PROPOSED |
 | 2026-12-18 | DEC-049: dated note on its validation, D5 now the owner's Mac |
+| 2026-12-18 | MG-2, DEV-111: DEC-051 added (export estimates and memory admission), PROPOSED |

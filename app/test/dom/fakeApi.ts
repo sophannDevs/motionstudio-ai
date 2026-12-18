@@ -20,7 +20,7 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
     log: { write: vi.fn((m) => over.write?.(m)) },
     dialogs: { openProject: none(), openFiles: vi.fn(async () => ok([]) as never), chooseFolder: none(), saveFile: none() },
     export: {
-      preflight: vi.fn(async () => ok({ problems: [], frames: 300 }) as never),
+      preflight: vi.fn(async () => ok({ problems: [], frames: 300, estimate: { bytes: 12_000_000, durationMs: 4000 } }) as never),
       start: vi.fn(async () => ok({ taskId: 'task1' }) as never),
       history: vi.fn(async () => ok([]) as never),
       window: { ready: none(), failed: none() },

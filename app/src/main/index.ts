@@ -261,6 +261,13 @@ async function start() {
     encoder: () => encoderOk,
     context: (projectId, windowId, ids) => projects.exportContext(projectId, windowId, ids),
     history: exportStore,
+    // Memory a job can use (DEV-111; tech-research 2026-12-18): Node's os.freemem counts cached memory as used on
+    // macOS, so there it is free + file cache + purgeable from Electron; elsewhere Electron's free figure.
+    freeMemory: () => {
+      const m = process.getSystemMemoryInfo();
+      const kb = process.platform === 'darwin' ? m.free + (m.fileBacked ?? 0) + (m.purgeable ?? 0) : m.free;
+      return Number.isFinite(kb) && kb > 0 ? kb * 1024 : undefined;
+    },
     newId: () => randomUUID(),
     fileBytes: (p) => stat(p).then((s) => s.size, () => undefined),
     log: logger,

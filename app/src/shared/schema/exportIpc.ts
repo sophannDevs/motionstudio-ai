@@ -22,7 +22,7 @@ export const RangeChoiceSchema = z.discriminatedUnion('kind', [
 
 export const PreflightProblemSchema = z.strictObject({
   kind: z.enum(['blocker', 'warning']),
-  code: z.enum(['missingMedia', 'placeholder', 'emptyRange', 'badName', 'noEncoder', 'rangeCut', 'preset', 'font']),
+  code: z.enum(['missingMedia', 'placeholder', 'emptyRange', 'badName', 'noEncoder', 'rangeCut', 'preset', 'font', 'memory']),
   message: z.string().max(500),
   fix: fixLinkSchema(80).optional(),
 });
@@ -36,6 +36,8 @@ export const ExportPreflightRequestSchema = z.strictObject({
 export const ExportPreflightResponseSchema = z.strictObject({
   problems: z.array(PreflightProblemSchema).max(500),
   frames: z.number().int().min(0),
+  /** Rough size and time for this export (IPC-40, Should): from the preset's bitrate and this machine's earlier exports. */
+  estimate: z.strictObject({ bytes: z.number().int().min(0), durationMs: z.number().int().min(0) }),
 });
 
 export const ExportStartRequestSchema = ExportPreflightRequestSchema.extend({ output: GrantSchema });

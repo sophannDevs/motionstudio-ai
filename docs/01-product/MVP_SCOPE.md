@@ -74,7 +74,7 @@ The requirement texts are not changed; this table records which criteria the MVP
 | Requirement | Criterion or clause | Why it is outside the MVP | Covered later by |
 |---|---|---|---|
 | REQ-01 | AC1, the Storyboard and AI Studio parts; AC4 (review notes) (lines 48, 51) | Those screens are Could or Deferred (RA-04) | STORY-02, AI-03, TIME-07 |
-| REQ-05 | AC3 as written (the auto-rig example) | Auto-rig is Deferred; the criterion is reworded per RA-10 | CHAR-08 |
+| REQ-05 | AC3 as written (the auto-rig example) | Auto-rig is Deferred; the criterion is reworded per RA-10. It is read as: every failed task's Fix link is a typed route that opens its owning screen, tab and item (`app/src/shared/nav/routes.ts`, checked by `parseRoute` in main and the renderer). No MVP task fails in Rigging, so the Rigging target is not built (owner, MG-2 plan question 6 (a), 2026-12-18; DEV-111) | CHAR-08 |
 | REQ-07 | AC4 (arm IK, line 181); sprite sheets and skeletal rigs in the character support line (line 173) | Owner decision 3 | CHAR-08 |
 | REQ-07 | AC1 on the minimum tier | The criterion names the recommended hardware; minimum-tier targets come from TE-03 (RA-12) | [PERFORMANCE.md](../06-quality/PERFORMANCE.md) |
 | REQ-07 | Motion-path display, in the keyframe model of the expected behaviour (line 172); FEATURES ANIM-03 and PRD FR-07 | Not built. ANIM-03 AC1 is read as the easing criterion it states (every easing type interpolates as specified), which the evaluator tests meet; owner, 2026-12-16 (DEV-161) | Not scheduled |
@@ -233,3 +233,4 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 | 2026-12-16 | §3: rows for the motion-path display (ANIM-03 AC1 reading) and for deleting an asset in use (ASSET-03 AC3 reading), both decided by the owner for DEV-161 |
 | 2026-12-16 | §3: rows for REQ-05 AC2 (the leave guard on MVP screens) and AC4 (reload, not relaunch), as the owner approved for Q-04 (DEV-056) |
 | 2026-12-17 | §3: row for SYS-06 AC3 (one shared text measure), as the owner approved for Q-04 and DQ-24 (DEV-161) |
+| 2026-12-18 | §3: REQ-05 AC3 row extended with the typed-fix-link reading, as the owner approved in the MG-2 plan (DEV-111) |

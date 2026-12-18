@@ -104,6 +104,7 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await expect(dialog.getByRole('radio', { name: /YouTube Shorts/ }).getAttribute('aria-disabled')).resolves.toBe('true');
     await dialog.getByText('Ready to export.').waitFor();
     await expect(dialog.getByTestId('export-summary').innerText()).resolves.toBe('1.00 s · 30 frames at 30 fps · 1920×1080');
+    await expect(dialog.getByTestId('export-estimate').innerText()).resolves.toMatch(/^Up to about [\d.]+ (MB|GB), [\w ]+ to export/);
     await dialog.getByRole('button', { name: 'Export now' }).click();
     await page.getByText('Export started').waitFor();
     await until(() => existsSync(out), 120_000);
@@ -222,6 +223,25 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await page.locator('[data-status="done"]').first().waitFor();
     await until(() => readdirSync(goneDir).length === 1);
     expect(readdirSync(goneDir)).toEqual(['Retried film.mp4']);
+  });
+
+  it('edits the custom range in Export: out-of-range values are corrected with a message, and Alt+X clears it (REQ-02, TIME-04)', async () => {
+    const { page } = L!;
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export video' });
+    await dialog.getByLabel('Range').selectOption('inout');
+    await expect(dialog.getByLabel('Start').inputValue()).resolves.toBe('00:00:00:00');
+    await dialog.getByLabel('End').fill('00:00:00:15');
+    await dialog.getByLabel('End').press('Enter');
+    await expect(dialog.getByTestId('export-summary').innerText()).resolves.toContain('0.50 s · 15 frames');
+    // Past the end of the project: cut, and said so.
+    await dialog.getByLabel('End').fill('59:00');
+    await dialog.getByLabel('End').press('Enter');
+    await page.getByText('Range corrected').waitFor();
+    await dialog.getByLabel('Start').press('Alt+x');
+    await expect(dialog.getByLabel('Range').inputValue()).resolves.toBe('project');
+    await expect(dialog.getByLabel('Start').count()).resolves.toBe(0);
+    await page.keyboard.press('Escape');
   });
 
   it('made no request outside the app, from the editor or the export window', () => {

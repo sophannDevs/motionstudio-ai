@@ -5,7 +5,7 @@
 import { basename } from 'node:path';
 import { href } from '../../shared/nav/routes';
 import { z } from 'zod';
-import { BUILTIN_PRESETS, AUDIO_KBPS, frameCount, outputName, preflight, resolveRange, usedAssets, videoKbps, presetFits, REFRAME_REASON } from '../../shared/export';
+import { BUILTIN_PRESETS, AUDIO_KBPS, SEED_PIXELS_PER_SECOND, estimateBytes, estimateMs, exportMemoryBytes, frameCount, outputName, preflight, resolveRange, usedAssets, videoKbps, presetFits, REFRAME_REASON } from '../../shared/export';
 import { fail, ok, type ExportJob, type ProjectDocument, type Result } from '../../shared/schema';
 import { TIMEBASE } from '../../shared/schema';
 import type { RangeChoice } from '../../shared/export';
@@ -43,6 +43,8 @@ export interface ExportServiceDeps {
   context: (projectId: string, windowId: number, assetIds: Iterable<string>) => Promise<{ session: string; missing: Set<string> } | null>;
   jobDeps: () => ExportJobDeps | null;
   history?: ExportHistoryPort;
+  /** Memory a new job can use, in bytes, or undefined when this platform gives no usable figure (TASK-02 AC2). */
+  freeMemory?: () => number | undefined;
   newId?: () => string;
   /** The size of a finished file, or undefined when it cannot be read. */
   fileBytes?: (path: string) => Promise<number | undefined>;
@@ -54,6 +56,22 @@ interface Request {
   document: ProjectDocument;
   config: ExportConfig;
   range: RangeChoice;
+}
+
+const gib = (n: number) => (n / 2 ** 30).toFixed(1);
+
+/** Pixels per second of this machine's finished exports (the last ten), or the seed before there is one. */
+export function measuredRate(entries: readonly ExportHistoryEntry[]): number {
+  const rates = entries
+    .filter((e) => e.status === 'done' && e.durationMs > 0)
+    .slice(0, 10)
+    .map((e) => {
+      const p = BUILTIN_PRESETS.find((x) => x.name === e.presetName);
+      return p ? (p.width * p.height * frameCount(e.range.startTick, e.range.endTick, p.fps)) / (e.durationMs / 1000) : 0;
+    })
+    .filter((r) => r > 0)
+    .sort((a, b) => a - b);
+  return rates.length ? rates[Math.floor(rates.length / 2)]! : SEED_PIXELS_PER_SECOND;
 }
 
 export function createExportService(d: ExportServiceDeps) {
@@ -101,14 +119,23 @@ export function createExportService(d: ExportServiceDeps) {
     const problems: Problem[] = preflight(req.document, { range, fileName: req.config.fileName, missing: ctx.missing, encoder: d.encoder() });
     if (!presetFits(preset, req.document.settings)) problems.unshift({ kind: 'blocker', code: 'preset', message: `${preset.name}: ${REFRAME_REASON}.` });
     const frames = 'problem' in range ? 0 : frameCount(range.start, range.end, preset.fps);
+    // A job that needs more memory than is free is not started, and the reason is shown (TASK-02 AC2).
+    const need = exportMemoryBytes(preset.width, preset.height);
+    const free = d.freeMemory?.();
+    if (free !== undefined && need > free) problems.push({ kind: 'blocker', code: 'memory', message: `Not enough free memory: this export needs about ${gib(need)} GB and ${gib(free)} GB is free. Close other apps and try again.` });
     return { preset, range, problems, frames, session: ctx.session };
   }
 
   return {
-    async preflight(windowId: number, req: Request): Promise<Result<{ problems: Problem[]; frames: number }>> {
+    async preflight(windowId: number, req: Request): Promise<Result<{ problems: Problem[]; frames: number; estimate: { bytes: number; durationMs: number } }>> {
       const c = await check(windowId, req);
       if (!c) return fail('E_NOT_FOUND');
-      return ok({ problems: c.problems, frames: c.frames });
+      const seconds = c.frames / c.preset.fps;
+      const estimate = {
+        bytes: estimateBytes(videoKbps(req.config.quality, c.preset.width, c.preset.height, c.preset.fps), seconds),
+        durationMs: estimateMs(c.preset.width, c.preset.height, c.frames, measuredRate(d.history?.all() ?? [])),
+      };
+      return ok({ problems: c.problems, frames: c.frames, estimate });
     },
 
     /** Starts the job after the same check; `outputPath` comes from the user's save grant. */
@@ -147,6 +174,8 @@ export function createExportService(d: ExportServiceDeps) {
         // Retry runs the same job: check again that the project is still open in this session and nothing is missing.
         if (!first) {
           const again = await check(windowId, req);
+          const memory = again?.problems.find((p) => p.code === 'memory');
+          if (memory && again?.session === c.session && again.problems.every((p) => p.code === 'memory' || p.kind !== 'blocker')) throw new TaskFailure({ code: 'E_UNAVAILABLE', message: memory.message, retryable: true });
           if (!again || again.session !== c.session || again.problems.some((p) => p.kind === 'blocker'))
             throw new TaskFailure({ code: 'E_CONFLICT', message: 'The project changed since this export started. Start the export again from the Export dialog.', retryable: false });
         }

@@ -43,6 +43,24 @@ export function videoKbps(quality: ExportQuality, width: number, height: number,
 }
 export const AUDIO_KBPS = 192;
 
+/** Largest output size for a length, from the preset's bitrates (EXPORT-02 AC3). The encoder averages less on simple pictures, so the file is often much smaller. */
+export function estimateBytes(kbpsVideo: number, seconds: number): number {
+  return Math.round(((kbpsVideo + AUDIO_KBPS) * 1000 * seconds) / 8);
+}
+
+/** Pixels per second the first estimate assumes before this machine has finished an export [A], seeded from one measured 1080p30 export on a MacBook (115 Mpx/s, 2026-12-18); later estimates use history. */
+export const SEED_PIXELS_PER_SECOND = 100_000_000;
+/** Time to export `frames` frames of a size at a measured or seeded rate in pixels per second. */
+export function estimateMs(width: number, height: number, frames: number, pixelsPerSecond: number): number {
+  return Math.round(((width * height * frames) / Math.max(1, pixelsPerSecond)) * 1000);
+}
+
+/** Memory one export needs [A]: a few frames in flight (RGBA, in both processes) plus the encoder's own use. */
+export const EXPORT_BASE_BYTES = 512 * 1024 * 1024;
+export function exportMemoryBytes(width: number, height: number): number {
+  return EXPORT_BASE_BYTES + width * height * 4 * 8;
+}
+
 export type RangeChoice = { kind: 'project' } | { kind: 'scene'; sceneId: string } | { kind: 'inout' };
 export type ResolvedRange = { start: number; end: number; note?: string } | { problem: string };
 

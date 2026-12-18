@@ -19,8 +19,16 @@ export function defaultConfig(doc: ProjectDocument): ExportConfig {
 
 /** The problems for this export, or null while the check runs. It runs again shortly after any input changes. */
 export function usePreflight(doc: ProjectDocument, config: ExportConfig, range: RangeChoice, enabled = true): Problem[] | null {
+  return usePreflightResult(doc, config, range, enabled)?.problems ?? null;
+}
+
+export type Estimate = { bytes: number; durationMs: number };
+
+/** The check with the size and time estimate (IPC-40); null while it runs. */
+export function usePreflightResult(doc: ProjectDocument, config: ExportConfig, range: RangeChoice, enabled = true): { problems: Problem[]; estimate: Estimate | null } | null {
   const projectId = useProjectStore((s) => s.projectId);
-  const [problems, setProblems] = useState<Problem[] | null>(null);
+  const [result, setResult] = useState<{ problems: Problem[]; estimate: Estimate | null } | null>(null);
+  const setProblems = (p: Problem[] | null, estimate: Estimate | null = null) => setResult(p ? { problems: p, estimate } : null);
   const { presetId, quality, fileName } = config;
   const rangeKey = JSON.stringify(range);
   useEffect(() => {
@@ -33,7 +41,7 @@ export function usePreflight(doc: ProjectDocument, config: ExportConfig, range: 
       if (!api) return setProblems(failed('The export check is not available in this window.'));
       api.export
         .preflight({ projectId, document: doc, config: { presetId, quality, fileName }, range: JSON.parse(rangeKey) as RangeChoice })
-        .then((r) => live && setProblems(r.ok ? r.value.problems : failed(r.error.message)))
+        .then((r) => live && (r.ok ? setProblems(r.value.problems, r.value.estimate) : setProblems(failed(r.error.message))))
         .catch(() => live && setProblems(failed('The export check could not run. Try again; if it keeps failing, check the log.')));
     }, 150);
     return () => {
@@ -41,7 +49,7 @@ export function usePreflight(doc: ProjectDocument, config: ExportConfig, range: 
       clearTimeout(t);
     };
   }, [enabled, projectId, doc, presetId, quality, fileName, rangeKey]);
-  return problems;
+  return result;
 }
 
 /** The check's result: "Checking…", "Ready to export." or the problems, blockers first, each with its fix. */

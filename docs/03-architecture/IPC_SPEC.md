@@ -185,6 +185,7 @@ The task list reaches the renderer through the `tasks:snapshot` event (IPC-81); 
 - `export:start` sends the document as it is at that moment. Main freezes it for the export window, so later edits do not change a running export (C-07).
 - The export window has **only** IPC-01, IPC-44, IPC-45 and IPC-60, plus the frame port (§8.2). Every other channel refuses its sender in step 1.
 - Export presets: built-in presets ship with the app, the user's own presets are in app data (DB §5.4), and a project keeps copies of the presets it uses ([EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §1). The range and output are per export.
+- **As built (2026-12-18, DEV-111).** IPC-40 returns `estimate` always: `bytes` is the largest the preset's bitrate allows, `durationMs` uses this machine's rate from its last ten finished exports (a seed before any). A job that needs more memory than is free adds a blocker with code `memory`; `export:start` refuses it too (DEC-051). `revision` is not sent: the request carries the document itself.
 
 ### 7.6 Dialogs (grant producers)
 
@@ -407,3 +408,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-15 | M8, DEV-057 and DEV-059 review: §7.8 note (IPC-71 limits; IPC-73 not in M8; use of IPC-82 and IPC-83) |
 | 2026-12-15 | M8, DEV-059: §7.8 as-built note (snapshot responses, the registry check in main, IPC-82 to the editor window) |
 | 2026-12-16 | MG-1, DEV-063: §7.8 as-built note (the `settingsFolder` grant, IPC-77 `settings:setFolder`, IPC-75 as built with folder checks) |
+| 2026-12-18 | MG-2, DEV-111: §7.5 as-built note (IPC-40 estimate and the memory blocker; DEC-051) |

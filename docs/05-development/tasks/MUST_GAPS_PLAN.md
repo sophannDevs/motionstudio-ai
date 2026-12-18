@@ -75,6 +75,7 @@ U = unit or component test, which runs here. D = desktop run, which needs D5.
 10. **Unrecorded design deviations** (from the ui-ux-reviewer; design values not re-read by me):
     - the app header is 58 px, the design's 47 px;
     - the editor header is 44 px, the design's 40 px;
+    - *2026-12-18 note:* the two header items are built by DEV-064 (MG-2): the standard header is 47 px, Preview included, the editor header 40 px, and Home has a page toolbar of about 58 px. Approved by the owner, 2026-12-18.
     - toasts stack at bottom-right; the design shows one at bottom-centre;
     - Export uses a native select, not scope chips and mm:ss fields.
 
@@ -310,3 +311,4 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
 | 2026-12-18 | D5 changed to this Mac by the owner; desktop checks may run here; Windows platform scope not changed |
 | 2026-12-18 | Windows kept as an MVP platform (owner); stage C items sorted into Mac, Mac-partial and Windows-only (Needs approval 8) |
 | 2026-12-18 | MG-2 outline points to MG2_PLAN (approved) |
+| 2026-12-18 | Conflict 10: the header items built by DEV-064 (note) |

@@ -137,7 +137,7 @@ describe('design system in the running app', () => {
     const g = await L.page.evaluate(() => {
       const box = (el: Element | null) => el?.getBoundingClientRect();
       const aside = box(document.querySelector('aside'))!;
-      const header = box(document.querySelector('[data-component="AppHeader"]'))!;
+      const header = box(document.querySelector('[data-component="PageToolbar"]'))!;
       const cards = Array.from(document.querySelectorAll('#quick-start + div > button')).map((b) => b.getBoundingClientRect());
       const np = box(Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'New Project') ?? null)!;
       return { asideW: aside.width, headerH: header.height, cardsX: cards.map((c) => Math.round(c.x)), cardsY: cards.map((c) => Math.round(c.y)), npRightGap: Math.round(window.innerWidth - np.right) };
@@ -301,9 +301,10 @@ describe('design system on the project screens (DEV-055)', () => {
   it('the editor passes the audit and keeps the region sizes of SCR-08', async () => {
     await L.page.getByRole('button', { name: 'Import', exact: true }).click();
     await L.page.getByText(`Imported ${Object.keys(PART_IMAGES).length} images`).waitFor();
-    // SCREEN_SPECIFICATIONS.md:120 (SI:492-504): bar 40, rail 60, playback 38, status 22. Header heights wait for
-    // stage A2 (DEV-055 Q1), so the editor header is not measured here.
+    // SCREEN_SPECIFICATIONS.md:120 (SI:492-504): bar 40, rail 60, playback 38, status 22. The editor header is the
+    // 40 px AppHeader variant (DESIGN_SYSTEM §13 item 7; DEV-064).
     const failures = await check('08-main-editor', [
+      { selector: '[data-component="AppHeader"][data-variant="editor"]', dim: 'height', min: 38, max: 42, source: 'editor header 40' },
       { selector: '[data-component="WorkflowBar"]', dim: 'height', min: 38, max: 42, source: 'workflow bar 40' },
       { selector: 'nav[aria-label="Editor panels"]', dim: 'width', min: 58, max: 62, source: 'rail 60' },
       { selector: 'main[aria-label="Canvas"] [role="toolbar"][aria-label="Playback"]', dim: 'height', min: 36, max: 40, source: 'playback 38' },
@@ -326,7 +327,8 @@ describe('design system on the project screens (DEV-055)', () => {
   it('Preview passes the audit and keeps the region sizes of SCR-10', async () => {
     await L.page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step
     await L.page.getByTestId('preview-canvas').waitFor();
-    expect(await check('10-preview')).toEqual([]);
+    // Preview uses the standard 47 px header (DESIGN_SYSTEM §6.1; DEV-064).
+    expect(await check('10-preview', [{ selector: '[data-component="AppHeader"][data-variant="standard"]', dim: 'height', min: 45, max: 49, source: 'header 47' }])).toEqual([]);
   });
 
   // SCREEN_SPECIFICATIONS.md:152 (SI:669) wants a 320–380 px aside. The app's is 300 px (PreviewScreen.tsx:366), a known
@@ -352,7 +354,10 @@ describe('design system on the project screens (DEV-055)', () => {
     for (const n of ['head', 'arm']) await parts.getByRole('button', { name: `${n}.png` }).click();
     await parts.getByRole('button', { name: 'Add parts (2)' }).click();
     // SCREEN_SPECIFICATIONS.md:79 (SI:224-228): a 232 px cast list.
-    const cast = [{ selector: 'nav[aria-label="Characters"]', dim: 'width' as const, min: 230, max: 234, source: 'cast list 232' }];
+    const cast = [
+      { selector: 'nav[aria-label="Characters"]', dim: 'width' as const, min: 230, max: 234, source: 'cast list 232' },
+      { selector: '[data-component="AppHeader"][data-variant="standard"]', dim: 'height' as const, min: 45, max: 49, source: 'header 47 (DEV-064)' },
+    ];
     for (const [tab, shot] of [
       ['Overview', '04-characters'],
       ['Body parts', 'characters-cutout'],

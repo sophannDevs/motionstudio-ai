@@ -86,7 +86,7 @@ export async function launch(opts: LaunchOptions = {}): Promise<Launched> {
   Object.assign(env, opts.env);
   const app = await electron.launch({ args: [APP_DIR, `--user-data-dir=${userData}`], env, cwd: APP_DIR });
   const page = await app.firstWindow();
-  await page.waitForSelector('[data-component="AppHeader"]', { timeout: 30_000 });
+  await page.waitForSelector('[data-component="AppHeader"], [data-component="PageToolbar"]', { timeout: 30_000 });
   // The design's viewport on every machine: a smaller screen shrinks the window, and with it the canvas
   // that the pixel and drag checks measure (Windows check, M6 report §6.1).
   await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]!.setContentSize(w!, h!), DESIGN_VIEWPORT);

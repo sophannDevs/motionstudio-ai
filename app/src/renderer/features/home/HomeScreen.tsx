@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { LEAVE_OK, useGo } from '../../nav';
 import { useSearchParams } from 'react-router';
 import { Button, Icon, type IconName } from '../../ui';
-import { AppHeader } from '../../shell/AppHeader';
+import { PageToolbar } from '../../shell/AppHeader';
 import { cx } from '../../ui/cx';
 import { NewProjectDialog } from './NewProjectDialog';
 import { RecentProjects } from './RecentProjects';
@@ -81,7 +81,7 @@ export function HomeScreen({ listOnly = false }: { listOnly?: boolean }) {
 
   return (
     <>
-      <AppHeader
+      <PageToolbar
         {...(listOnly ? { title: 'My Projects' } : {})}
         leading={
           <label className="flex h-30 w-420 items-center gap-8 rounded-md border border-line bg-panel px-10 text-fg-muted">

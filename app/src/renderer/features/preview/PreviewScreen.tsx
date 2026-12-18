@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { WorkflowBar } from '../../shell/WorkflowBar';
 import { href, useGo } from '../../nav';
 import { NavLink } from 'react-router';
+import { AppHeader } from '../../shell/AppHeader';
 import { evaluate, sceneStarts } from '../../../shared/evaluator';
 import { BUILTIN_PRESETS } from '../../../shared/export';
 import type { ProjectDocument } from '../../../shared/schema';
@@ -120,27 +121,30 @@ export function PreviewScreen() {
 
 function PreviewHeader({ onExport }: { onExport?: () => void }) {
   return (
-    <header className="flex h-44 shrink-0 items-center gap-12 border-b border-line-subtle bg-app px-12" data-component="AppHeader">
-      <NavLink to={href({ to: 'home' })} className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
-        <span className="flex h-24 w-24 items-center justify-center rounded-md bg-accent text-ctl-md font-bold text-fg" aria-hidden="true">
-          M
-        </span>
-      </NavLink>
-      <h1 className="text-h2 font-semibold">Preview</h1>
-      <ProjectChip />
-      <div className="flex-1" />
-      <TaskButton />
-      <SettingsButton />
-      <NavLink to={href({ to: 'editor' })} className="flex h-28 items-center gap-6 rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
-        <Icon name="chevronLeft" size={13} />
-        Back to editor
-      </NavLink>
-      {onExport ? (
-        <Button size="sm" variant="primary" icon="export" onClick={onExport}>
-          Export…
-        </Button>
-      ) : null}
-    </header>
+    <AppHeader
+      title="Preview"
+      homeLink
+      leading={
+        <>
+          <ProjectChip />
+        </>
+      }
+      actions={
+        <>
+          <TaskButton />
+          <SettingsButton />
+          <NavLink to={href({ to: 'editor' })} className="flex h-28 items-center gap-6 rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
+            <Icon name="chevronLeft" size={13} />
+            Back to editor
+          </NavLink>
+          {onExport ? (
+            <Button size="sm" variant="primary" icon="export" onClick={onExport}>
+              Export…
+            </Button>
+          ) : null}
+        </>
+      }
+    />
   );
 }
 

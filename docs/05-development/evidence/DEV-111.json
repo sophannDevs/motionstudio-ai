@@ -1,0 +1,171 @@
+{
+  "task": "DEV-111",
+  "requirements": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-05",
+    "REQ-11"
+  ],
+  "date": "2026-12-18",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "eef965d",
+    "branch": "feat/req-11-dev-111",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 175 files, 1910 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 95 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/), macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/), macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/), macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/), macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 177 files checked, 0 problems"
+    },
+    {
+      "cmd": "electron-vite build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), macOS, development FFmpeg with h264_videotoolbox",
+      "exit_code": 0,
+      "summary": "866 passed (866)"
+    },
+    {
+      "cmd": "vitest run --project e2e (from app/), macOS, 2026-12-18",
+      "exit_code": 0,
+      "summary": "103 passed (103), 17 files, including export, taskViews, design, launch (preload surface), scenario"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "The unit, dom and e2e tests pass on the Mac (commands 14, 15), but these criteria are not proven and the plan says they stay open: the size estimate within ±20 % (it is a ceiling: a 7 KB file against 1.0 MB for a blank scene), the time estimate beyond one measured export (115 Mpx/s), the Windows memory figure (B-05), and the Export Manager and Task center against the screenshots on screen (stage C). G4 is not set PASS."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "security-reviewer agent and ui-ux-reviewer agent, 2026-12-18 (interpretation, not tested evidence)",
+        "summary": "security-reviewer: overall LOW, nothing blocks. S1 (stored outputPath used unchecked): fixed, entries must be an absolute local .mp4 path (UNC and NUL refused; history.test.ts). S3 (history file read before its size): fixed, a file over 8 MB is set aside unread (history.test.ts). S2 (partial deletion checks the name only, so an edited tasks-history.json can delete a file with a partial name in any folder): NOT fixed, recorded for the owner; it needs write access to the app data folder. Owner note: finished tasks and export history show for every project in the session. Not verified: UNC behaviour on Windows, how complete redactPaths is, preload and remaining renderer code. ui-ux-reviewer: no high-severity finding; none of the known differences blocks. Fixed: F1 the range error is tied to its field (aria-describedby, only the failing field marked invalid); F2 a correction now shows a note beside the fields, not only a toast; F3 Alt+X works anywhere in the dialog while Custom range is chosen, plus a visible Clear range button; F4 format placeholder and hint, the error clears on edit; the page headers now read Export Manager and AI Model Manager like the sidebar. Not fixed: F5 Export now may ignore a click during the 150 ms re-check; F6 the Manager header has no Export / Export Manager tabs or active and failed badges; F7 no Copy details or Retry in the error box; F8 queued and running rows show no detail line, no thumbnail; F9 the Retry icon is a link glyph; no screenshots of the range fields, the range error or the memory blocker; no loading or history-error state in the Manager; no check below 1280 px. F6 and F8 need the owner to say deviation or defect."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "Stage A1 and A2 of DEV-111 on feat/req-11-dev-111. Estimates and the Windows memory figure are limited as recorded in G4.",
+  "task_status": "VERIFYING",
+  "criteria": {
+    "EXPORT-02 AC1": "MET here: all 6 built-in presets exported through the development FFmpeg; size and fps checked with ffprobe (test/unit/exportPresets.test.ts, 6 passed)",
+    "EXPORT-02 AC3": "PARTIAL: IPC-40 returns a size and time estimate shown in Export. Size is a ceiling (7 KB real vs 1.0 MB for a blank scene), time unproven beyond one export; the MG-2 plan's ±20 % check is NOT met (DEC-051)",
+    "EXPORT-03, TIME-04 (REQ-02 AC1-4)": "MET here: Custom range fields in Export edit the project range; out-of-range values are corrected with a note and a toast; Alt+X clears (e2e/export.e2e.test.ts, 'edits the custom range in Export'). Not run: screenshots of the fields",
+    "EXPORT-04 AC2 / TASK-03 AC1 (REQ-01 AC3)": "MET here: the popover, Task center and Export Manager read one task store and show the same name, status and progress (test/dom/taskViews.test.tsx, 9; e2e/taskViews.e2e.test.ts, 3)",
+    "TASK-02 AC1": "MET: jobs above a class's slots wait as queued, and the next starts when a slot frees (test/unit/history.test.ts)",
+    "TASK-02 AC2": "MET here with a fake free-memory figure (test/unit/exportAdmission.test.ts); the real figure (Electron free + fileBacked + purgeable) was read once on one Mac. Windows NOT VERIFIED (B-05)",
+    "TASK-03 AC2 / SYS-02 AC2 / REQ-05 AC3": "MET here: every failure carries a typed Fix link that parseRoute accepts, and one that names no route is dropped (history.test.ts, historyIpc.test.ts); REQ-05 AC3 is read as typed fix links (MVP_SCOPE §3)",
+    "REQ-11 AC4": "PARTIAL: same as EXPORT-02 AC3"
+  }
+}

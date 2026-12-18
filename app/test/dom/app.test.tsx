@@ -57,9 +57,7 @@ describe('navigation', () => {
       await act(async () => {
         fireEvent.click(a);
       });
-      // The Export Manager and the Task center carry their design headers, "Export" and "AI Models" (DEV-111).
-      const heading: Record<string, string> = { '/export/manager': 'Export', '/models/tasks': 'AI Models' };
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(heading[a.getAttribute('href') ?? ''] ?? a.textContent?.replace('(not available yet)', '').trim());
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(a.textContent?.replace('(not available yet)', '').trim());
       if (!built.has(a.getAttribute('href') ?? '')) expect(screen.getByRole('main').textContent).toMatch(/not available yet|not part of the MVP/i);
     }
   });

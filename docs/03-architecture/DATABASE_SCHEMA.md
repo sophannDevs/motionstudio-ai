@@ -246,6 +246,12 @@ interface TaskHistoryStore extends StoreEnvelope<'tasksHistory'> {
 - **At startup**, tasks that were `queued`, `running` or `paused` when the app stopped are not resumed. They are recorded as `failed` with the code `E_INTERRUPTED` and are retryable, so the user sees what did not finish.
 - An export that was running leaves a partial file. It is deleted at the next start, as after a failed export (ARCHITECTURE §9).
 
+**As built (2026-12-18, DEV-111; PROPOSED, for the G2 security review).** `export-history.json` and `tasks-history.json` use one store, `main/storage/history.ts` (`JsonListStore`, atomic writes, strict schema, newest first).
+- Both files are set aside whole when any entry is invalid, or when the file is over 8 MB (it is not read), as `recent.json` is; a stricter parser later could therefore drop a history once.
+- **Tasks:** written on every status change, not on progress, so `E_INTERRUPTED` works (§5.5 says only finished tasks are written). 200 finished tasks are kept; the file holds at most 300 entries, which includes tasks still active. A task still queued, running or paused at startup is recorded as `failed`, `E_INTERRUPTED`, `retryable: false` (the job is gone; §5.5 says retryable), marked `restored`, with a Fix link to Export. The partial file's path is stored in main (`partialPath`) and deleted at startup only when its name is `.<name>.<22 characters>.partial`.
+- **Exports:** written when the task ends, so a queued then cancelled export is recorded. `inout` is stored as `custom`. There is no `logRef` (no per-job log file exists). `outputPath` must be an absolute local `.mp4` path and stays in main; IPC-42 sends `fileName` only. An export interrupted by a restart gets no entry here (§5.3 says one per failed export); it shows in the Manager while its task is in the 200.
+- IPC-35 clears both histories.
+
 ### 5.6 Recovery snapshots (`recovery/<projectId>/`)
 
 Owner: persistence (ARC-07). Written on the autosave interval when the document's revision changed since the last snapshot or save (ARCHITECTURE §9).
@@ -376,3 +382,4 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 | 2026-12-12 | M1 note on §4.1 step 4 as built (copy, flush, rename to `.bak`) |
 | 2026-12-15 | M8, DEV-059: §5.1 and §6 notes on the settings file as built |
 | 2026-12-16 | MG-1, DEV-063: §5.1 note on schema version 2 (the folders, the app cache folder); §7 note on the first migration |
+| 2026-12-18 | MG-2, DEV-111: §5.3 and §5.5 as-built note (one list store, write rules, interrupted tasks, set-aside rules) |

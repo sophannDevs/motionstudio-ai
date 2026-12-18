@@ -183,7 +183,7 @@ describe('design system in the running app', () => {
         await L.page.getByRole('button', { name: 'Home', exact: true }).click();
         continue;
       }
-      if (label === 'My Projects' || label === 'Asset Library' || label === 'Character Library') continue; // built in M1 and M6
+      if (label === 'My Projects' || label === 'Asset Library' || label === 'Character Library' || label === 'Export Manager' || label === 'AI Model Manager') continue; // built in M1, M6 and DEV-111
       const text = await L.page.locator('main').innerText();
       expect(/not available yet|not part of the MVP/i.test(text)).toBe(true);
     }

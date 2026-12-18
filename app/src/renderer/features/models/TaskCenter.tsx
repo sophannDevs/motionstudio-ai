@@ -72,7 +72,7 @@ export function TaskCenter({ focus }: { focus?: string | undefined }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <AppHeader
-        title="AI Models"
+        title="AI Model Manager"
         leading={
           <nav aria-label="AI Models" className="flex h-full items-center gap-4">
             {TABS.map((t) =>

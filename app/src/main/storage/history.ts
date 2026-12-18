@@ -2,7 +2,7 @@
 // `export-history.json` (§5.3), on the pattern of recent.json. The file has the store envelope (§3); entries are
 // newest first and capped, the oldest dropped first. A damaged file, or one of another format or schema version,
 // is set aside as <name>.corrupt-<time>.json and the list starts empty (§6). Writes are atomic and queued.
-import { readFile, rename } from 'node:fs/promises';
+import { readFile, rename, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { WriteQueue, writeFileAtomic } from './atomic';
@@ -21,6 +21,9 @@ export interface ListStoreOptions<T> {
   onProblem?: (msg: string) => void;
 }
 
+/** Largest history file read; the caps keep a real one well under this [A]. */
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
+
 export class JsonListStore<T> {
   private items: T[] = [];
   private readonly queue = new WriteQueue();
@@ -34,9 +37,12 @@ export class JsonListStore<T> {
   }
 
   async load(): Promise<readonly T[]> {
-    let text: string;
+    let text = '';
     try {
-      text = await readFile(this.path, 'utf8');
+      // A file far larger than the caps allow is set aside unread (security review S3).
+      const tooBig = (await stat(this.path)).size > MAX_FILE_BYTES;
+      if (!tooBig) text = await readFile(this.path, 'utf8');
+      else text = '\0';
     } catch {
       this.items = [];
       return this.items;

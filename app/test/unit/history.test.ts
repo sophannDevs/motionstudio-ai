@@ -37,6 +37,19 @@ describe('the JSON list store', () => {
     expect(await store(dir).load()).toEqual([{ n: 4 }, { n: 3 }, { n: 2 }]);
   });
 
+  it('sets aside a file over 8 MB without reading it, and an export entry whose path is not a local .mp4 (security review S1, S3)', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'list.json'), 'x'.repeat(8 * 1024 * 1024 + 1));
+    const problems: string[] = [];
+    const s = new JsonListStore({ appDataDir: dir, file: 'list.json', format: 'list', key: 'items', item: Item, max: 3, appVersion: '0.1.0', onProblem: (m) => problems.push(m) });
+    expect(await s.load()).toEqual([]);
+    expect(problems).toHaveLength(1);
+    expect(readdirSync(dir).some((f) => /^list\.corrupt-\d+\.json$/.test(f))).toBe(true);
+    const base = { exportId: 'x1', taskId: 't1', projectId: 'p1', projectName: 'Demo', presetName: 'YouTube 16:9', config: { presetId: 'youtube', quality: 'standard', fileName: 'film' }, range: { kind: 'project', startTick: 0, endTick: 1 }, status: 'done', durationMs: 1, finishedAt: '2026-12-18T10:00:00Z' };
+    for (const [path, good] of [['/Users/me/Movies/film.mp4', true], ['\\\\host\\share\\film.mp4', false], ['//host/share/film.mp4', false], ['/Users/me/film.txt', false], ['relative/film.mp4', false]] as const)
+      expect(ExportHistoryEntrySchema.safeParse({ ...base, outputPath: path }).success, path).toBe(good);
+  });
+
   it('sets aside a damaged file, or one of another schema version, and starts empty', async () => {
     for (const body of ['{ not json', JSON.stringify({ format: 'motionstudio.list', schemaVersion: 2, savedBy: 'x', items: [] }), JSON.stringify({ format: 'motionstudio.other', schemaVersion: 1, savedBy: 'x', items: [] })]) {
       const dir = tempDir();

@@ -79,7 +79,16 @@ export function ExportDialog({ open, onClose, doc }: { open: boolean; onClose: (
         </>
       }
     >
-      <div className="flex flex-col gap-16">
+      <div
+        className="flex flex-col gap-16"
+        onKeyDown={(e) => {
+          if (e.altKey && e.code === 'KeyX' && range.kind === 'inout' && doc.range) {
+            e.preventDefault();
+            clearRange();
+            setRange({ kind: 'project' });
+          }
+        }}
+      >
         <fieldset className="flex flex-col gap-6">
           <legend className="pb-6 text-label font-semibold text-fg-2">Preset · MP4, H.264 and AAC</legend>
           <div className="grid grid-cols-3 gap-6" role="radiogroup" aria-label="Preset">
@@ -167,31 +176,42 @@ function formatDuration(ms: number): string {
 }
 
 /** Start and end of the custom range as timecodes. A value is checked when you leave the field or press Enter;
- * one outside the project is corrected, with a message (REQ-02 AC4). Alt+X clears the range. */
+ * one outside the project is corrected, and the note says so (REQ-02 AC4). Alt+X, or the button, clears the range. */
 function CustomRange({ doc, onClear }: { doc: ProjectDocument; onClear: () => void }) {
   const fps = doc.settings.fps;
   const r = doc.range!;
   const [text, setText] = useState({ in: timecode(r.in, fps), out: timecode(r.out, fps) });
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field: 'in' | 'out'; message: string } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const msgId = useId();
   useEffect(() => setText({ in: timecode(r.in, fps), out: timecode(r.out, fps) }), [r.in, r.out, fps]);
   const commit = () => {
     const a = parseTimecode(text.in, fps);
     const b = parseTimecode(text.out, fps);
     if (a === null || b === null) {
-      setError('Enter times as mm:ss:ff, for example 00:02:15.');
+      setError({ field: a === null ? 'in' : 'out', message: 'Enter times as mm:ss:ff, for example 00:02:15.' });
       return;
     }
     setError(null);
     setRangeTo({ in: a, out: b });
-    setText({ in: timecode(r.in, fps), out: timecode(r.out, fps) });
+    // The editor shows a toast when it changes the values; this note stays beside the fields, also when nothing changed.
+    const now = useProjectStore.getState().doc?.range;
+    const wanted = a <= b ? { in: a, out: b } : { in: b, out: a };
+    setNote(now && (now.in !== wanted.in || now.out !== wanted.out) ? `Corrected to ${timecode(now.in, fps)} – ${timecode(now.out, fps)}, inside the project.` : null);
+    if (now) setText({ in: timecode(now.in, fps), out: timecode(now.out, fps) });
   };
   const field = (key: 'in' | 'out', label: string) => (
     <label className="flex flex-col gap-4 text-label text-fg-2">
       {label}
       <input
         value={text[key]}
-        aria-invalid={error ? true : undefined}
-        onChange={(e) => setText({ ...text, [key]: e.target.value })}
+        placeholder="mm:ss:ff"
+        aria-invalid={error?.field === key ? true : undefined}
+        aria-describedby={msgId}
+        onChange={(e) => {
+          setError(null);
+          setText({ ...text, [key]: e.target.value });
+        }}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && commit()}
         className="h-30 rounded-md border border-line bg-app px-8 text-body text-fg outline-none focus:border-accent"
@@ -199,13 +219,28 @@ function CustomRange({ doc, onClear }: { doc: ProjectDocument; onClear: () => vo
     </label>
   );
   return (
-    <div className="flex flex-col gap-6" onKeyDown={(e) => { if (e.altKey && e.code === 'KeyX') { e.preventDefault(); onClear(); } }}>
+    <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-12">
         {field('in', 'Start')}
         {field('out', 'End')}
       </div>
-      <p className="text-[11px] text-fg-3">Same as the editor's in and out points. Alt+X clears them and exports the whole project.</p>
-      {error ? <p role="alert" className="text-label text-error-text">{error}</p> : null}
+      <div className="flex items-center justify-between gap-8">
+        <p id={msgId} className="text-[11px] text-fg-3">
+          Times are mm:ss:ff. Same as the editor's in and out points.
+        </p>
+        <Button variant="ghost" onClick={onClear}>
+          Clear range (Alt+X)
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="text-label text-error-text">
+          {error.message}
+        </p>
+      ) : note ? (
+        <p role="status" className="text-label text-warning-text">
+          {note}
+        </p>
+      ) : null}
     </div>
   );
 }

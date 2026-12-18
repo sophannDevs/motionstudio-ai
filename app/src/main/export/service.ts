@@ -2,7 +2,7 @@
 // the encoder is there), and starting a job on the task service. Main checks again at start, so the dialog
 // cannot skip a blocker (EXPORT-05). DEV-111: every export that ends (done, failed, or cancelled, even while
 // still queued) is added to export-history.json (DATABASE_SCHEMA §5.3) when its task ends.
-import { basename } from 'node:path';
+import { basename, isAbsolute } from 'node:path';
 import { href } from '../../shared/nav/routes';
 import { z } from 'zod';
 import { BUILTIN_PRESETS, AUDIO_KBPS, SEED_PIXELS_PER_SECOND, estimateBytes, estimateMs, exportMemoryBytes, frameCount, outputName, preflight, resolveRange, usedAssets, videoKbps, presetFits, REFRAME_REASON } from '../../shared/export';
@@ -15,8 +15,13 @@ import { exportJob, type ExportJobDeps } from './job';
 
 type Problem = z.infer<typeof PreflightProblemSchema>;
 
+/** An absolute local .mp4 path: no network (UNC) paths and no NUL, since the file is edited outside the app (security review S1). */
+export function isLocalMp4Path(p: string): boolean {
+  return isAbsolute(p) && !p.includes('\0') && !p.startsWith('\\\\') && !p.startsWith('//') && /\.mp4$/i.test(p);
+}
+
 /** An export-history.json entry (§5.3): the view plus the absolute output path, which stays in main. */
-export const ExportHistoryEntrySchema = ExportHistoryViewSchema.omit({ fileName: true }).extend({ outputPath: z.string().min(1).max(4096).optional() });
+export const ExportHistoryEntrySchema = ExportHistoryViewSchema.omit({ fileName: true }).extend({ outputPath: z.string().min(1).max(4096).refine(isLocalMp4Path, 'not a local .mp4 path').optional() });
 export type ExportHistoryEntry = z.infer<typeof ExportHistoryEntrySchema>;
 
 export interface ExportHistoryPort {

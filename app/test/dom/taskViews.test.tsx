@@ -63,7 +63,7 @@ function at(path: string) {
 describe('Export Manager (SCR-11, EXPORT-04)', () => {
   it('lists active exports first, then finished ones with their history, and an entry whose task is gone', async () => {
     at('/export/manager');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Export');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Export Manager');
     const list = await screen.findByRole('list', { name: 'Exports' });
     await waitFor(() => expect(list.querySelector('[data-export-row="gone"]')).toBeTruthy());
     const rows = Array.from(list.querySelectorAll('li')).map((li) => li.getAttribute('data-export-row'));
@@ -111,7 +111,7 @@ describe('Task center (SCR-12, TASK-03)', () => {
   it('opens from /models, lists every task with its project, and the unbuilt tabs say why', () => {
     const router = at('/models');
     expect(router.state.location.pathname).toBe('/models/tasks');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI Models');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI Model Manager');
     expect(screen.getByRole('button', { name: /^Models/ }).getAttribute('aria-disabled') ?? screen.getByRole('button', { name: /^Models/ }).hasAttribute('disabled')).toBeTruthy();
     expect(screen.getByTestId('task-summary').textContent).toBe('1 running · 1 queued · 2 failed');
     const rows = Array.from(document.querySelectorAll('[data-task-row]')).map((r) => r.getAttribute('data-task-row'));

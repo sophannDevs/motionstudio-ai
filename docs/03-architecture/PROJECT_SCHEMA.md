@@ -908,6 +908,8 @@ The name and progress come from the fixture (`design/assets/mock-data/Main.json`
 - The `rig` and `asr` kinds are Deferred.
 - `proxy` is Should (ANIM-07).
 
+**As built (2026-12-18, DEV-111).** `BackgroundTask` has one added optional field, `restored?: true`: the task is from an earlier session and has no Retry. A restart records an unfinished task as `failed` with `E_INTERRUPTED` and `retryable: false`. Every failure carries a typed `fix` (`fixLinkSchema`: the route must parse with `parseRoute`; the owning screen is named when the job names none). `memory` is not set by any job yet: the memory check is made before an export starts (DEC-051).
+
 ### 7.23 AI generation record (Should)
 
 Each piece of generated content has a provenance record in the project. That lets the interface mark AI output (`design/docs/MOCK_DATA_SPEC.md:7`) and keeps engine versions with the work (DEC-027, PROPOSED).
@@ -1152,3 +1154,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-13 | M6: §9 note on the stricter v1 rules (prototype-named IDs, number bounds, rig limits) |
 | 2026-12-15 | M8 (DEV-082): §7.12 note, presets are not saved in the MVP |
 | 2026-12-17 | DEV-058: §7.24 as-built note (history IDs, selection snapshots; DEC-049) |
+| 2026-12-18 | MG-2, DEV-111: §7.22 as-built note (`restored`, interrupted tasks, typed fix links) |

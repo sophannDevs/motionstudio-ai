@@ -50,14 +50,14 @@ describe('desktop launch', () => {
       app: ['info', 'onBeforeQuit', 'quit'],
       assets: ['import', 'relink', 'replace'],
       dialogs: ['chooseFolder', 'openFiles', 'openProject', 'saveFile'],
-      export: ['preflight', 'start', 'window'],
+      export: ['history', 'preflight', 'start', 'window'], // DEV-111: IPC-42
       log: ['write'],
       project: ['close', 'create', 'delete', 'duplicate', 'open', 'recovery', 'rename', 'save', 'saveAs', 'undoDelete'],
       recent: ['list', 'remove'],
       settings: ['get', 'onChanged', 'reset', 'set', 'setFolder'], // DEV-059: IPC-70 to IPC-72 and IPC-82; DEV-063: IPC-77
-      shell: ['openExternal'],
+      shell: ['openExternal', 'showInFolder'], // DEV-111: IPC-05 for an export
       storage: ['clearCache', 'usage'], // DEV-063: IPC-75
-      tasks: ['cancel', 'list', 'onSnapshot', 'retry'],
+      tasks: ['cancel', 'clearHistory', 'list', 'onSnapshot', 'retry'], // DEV-111: IPC-35
     });
   });
 

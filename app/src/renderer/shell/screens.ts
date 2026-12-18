@@ -26,8 +26,9 @@ export const SCREENS: readonly ScreenDef[] = [
   { id: 'library', path: '/library', label: 'Asset Library', icon: 'assets', group: 'main', screen: 'SCR-03', availability: { kind: 'built' } },
   { id: 'characters', path: '/characters', label: 'Character Library', icon: 'characters', group: 'main', screen: 'SCR-04', availability: { kind: 'built' } },
   { id: 'voice', path: '/voice', label: 'Voice Library', icon: 'voice', group: 'main', screen: 'SCR-07', availability: { kind: 'deferred', note: 'Voice is not part of the MVP: it ships no voice model.' } },
-  { id: 'export', path: '/export', label: 'Export Manager', icon: 'export', group: 'system', screen: 'SCR-11', availability: planned('Video export.') },
-  { id: 'models', path: '/models', label: 'AI Model Manager', icon: 'models', group: 'system', screen: 'SCR-12', availability: planned('A task center for long jobs.') },
+  { id: 'export', path: '/export/manager', label: 'Export Manager', icon: 'export', group: 'system', screen: 'SCR-11', availability: { kind: 'built' } },
+  // DEV-111: the Export Manager page and the Task center tab; the Models and Processing tabs are not built (SCR-12).
+  { id: 'models', path: '/models/tasks', label: 'AI Model Manager', icon: 'models', group: 'system', screen: 'SCR-12', availability: { kind: 'built' } },
   { id: 'settings', path: '/settings', label: 'Settings', icon: 'settings', group: 'system', screen: 'SCR-13', availability: { kind: 'built' } },
 ];
 

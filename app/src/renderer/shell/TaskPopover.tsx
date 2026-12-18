@@ -9,15 +9,8 @@ import { Button, Icon, ProgressBar } from '../ui';
 import { cx } from '../ui/cx';
 import { activeTasks, cancelTask, retryTask, sessionTasks, useTaskStore } from '../state/taskStore';
 import { useProjectStore } from '../state/projectStore';
+import { TASK_STATUS, percent } from './taskText';
 
-const STATUS: Record<BackgroundTask['status'], { label: string; cls: string }> = {
-  queued: { label: 'Queued', cls: 'text-fg-3' },
-  running: { label: 'Running', cls: 'text-accent-text' },
-  paused: { label: 'Paused', cls: 'text-warning-text' },
-  failed: { label: 'Failed', cls: 'text-error-text' },
-  done: { label: 'Done', cls: 'text-success-text' },
-  cancelled: { label: 'Cancelled', cls: 'text-fg-3' },
-};
 
 export function TaskButton() {
   const all = useTaskStore((s) => s.tasks);
@@ -43,7 +36,7 @@ export function TaskButton() {
         <Icon name={running ? 'spinner' : failed && active.length === 0 ? 'warning' : 'workflow'} size={13} className={running ? 'animate-spin' : undefined} />
         Tasks
         {active.length > 0 ? <span className="rounded-full bg-accent px-6 text-[11px] font-semibold text-fg">{active.length}</span> : null}
-        {running ? <span className="tabular-nums text-fg-3">{Math.floor(running.progress * 100)}%</span> : null}
+        {running ? <span className="tabular-nums text-fg-3">{percent(running)}%</span> : null}
       </button>
       {open ? <TaskPopover tasks={tasks} onClose={() => setOpen(false)} opener={button} /> : null}
     </div>
@@ -89,19 +82,19 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
             <li key={t.id} className="flex flex-col gap-4 border-b border-line-subtle px-12 py-8" data-task={t.id} data-status={t.status}>
               <div className="flex items-center gap-8">
                 <span className="min-w-0 flex-1 truncate text-label font-semibold text-fg">{t.name}</span>
-                <span className={cx('text-[11px]', STATUS[t.status].cls)}>{STATUS[t.status].label}</span>
+                <span className={cx('text-[11px]', TASK_STATUS[t.status].cls)}>{TASK_STATUS[t.status].label}</span>
               </div>
               {isActive(t) ? (
                 <>
                   <ProgressBar
                     size={4}
                     label={`${t.name} progress`}
-                    value={Math.floor(t.progress * 100) / 100}
-                    valueText={`${Math.floor(t.progress * 100)}%${t.stage ? `, ${t.stage}` : ''}`}
+                    value={percent(t) / 100}
+                    valueText={`${percent(t)}%${t.stage ? `, ${t.stage}` : ''}`}
                   />
                   <div className="flex items-center gap-8 text-[11px] text-fg-3">
                     <span className="flex-1">
-                      {[t.stage ?? (t.status === 'queued' ? 'Waiting for the running export to finish' : ''), `${Math.floor(t.progress * 100)}%`].filter(Boolean).join(' · ')}
+                      {[t.stage ?? (t.status === 'queued' ? 'Waiting for the running export to finish' : ''), `${percent(t)}%`].filter(Boolean).join(' · ')}
                     </span>
                     <Button size="sm" variant="ghost" onClick={() => void cancelTask(t.id)} {...(t.stage === 'Cancelling' ? { disabledReason: 'Cancelling…' } : {})}>
                       Cancel
@@ -148,6 +141,14 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
           ))}
         </ul>
       )}
+      <div className="flex gap-6 border-t border-line-subtle px-12 py-8">
+        <Button size="sm" variant="ghost" icon="external" onClick={() => { onClose(); go({ to: 'models', tab: 'tasks' }); }}>
+          Open Task center
+        </Button>
+        <Button size="sm" variant="ghost" icon="export" onClick={() => { onClose(); go({ to: 'exportManager' }); }}>
+          Export Manager
+        </Button>
+      </div>
     </div>
   );
 }

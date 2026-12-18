@@ -43,7 +43,9 @@ describe('palette entries', () => {
 
   it('has no AI Director, voice, planned or deferred entry (DD-24)', () => {
     const labels = paletteEntries(shortcuts).map((e) => e.label.toLowerCase());
-    expect(labels.filter((l) => /ai |director|voice|template|model/.test(l))).toEqual([]);
+    // The AI Model Manager entry opens the Task center, built since DEV-111 (SCR-12, MR-03); it is no AI action.
+    expect(labels.filter((l) => l !== 'ai model manager' && /ai |director|voice|template|model/.test(l))).toEqual([]);
+    expect(labels).toContain('ai model manager');
   });
 
   it('shows the key text of the current binding, so a rebinding shows here', () => {

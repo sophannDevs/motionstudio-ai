@@ -3,6 +3,7 @@
 // cannot skip a blocker (EXPORT-05). DEV-111: every export that ends (done, failed, or cancelled, even while
 // still queued) is added to export-history.json (DATABASE_SCHEMA §5.3) when its task ends.
 import { basename } from 'node:path';
+import { href } from '../../shared/nav/routes';
 import { z } from 'zod';
 import { BUILTIN_PRESETS, AUDIO_KBPS, frameCount, outputName, preflight, resolveRange, usedAssets, videoKbps, presetFits, REFRAME_REASON } from '../../shared/export';
 import { fail, ok, type ExportJob, type ProjectDocument, type Result } from '../../shared/schema';
@@ -140,7 +141,9 @@ export function createExportService(d: ExportServiceDeps) {
         range: { kind: req.range.kind === 'inout' ? 'custom' : req.range.kind, startTick: c.range.start, endTick: c.range.end },
         outputPath,
       });
-      const taskId = d.tasks.submit({ kind: 'export', name: `Export · ${'name' in name ? name.name : 'video'}`, projectId: req.projectId, resourceClass: 'gpu', tag }, async (run) => {
+      // Every export failure links back to the Export dialog, where it can be started again (TASK-03 AC2).
+      const fix = { label: 'Open Export', route: href({ to: 'editor', export: true }) };
+      const taskId = d.tasks.submit({ kind: 'export', name: `Export · ${'name' in name ? name.name : 'video'}`, projectId: req.projectId, resourceClass: 'gpu', tag, fix }, async (run) => {
         // Retry runs the same job: check again that the project is still open in this session and nothing is missing.
         if (!first) {
           const again = await check(windowId, req);

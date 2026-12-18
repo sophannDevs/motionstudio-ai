@@ -7,7 +7,7 @@
 // E_INTERRUPTED. Such a restored task has no job behind it and cannot be retried.
 import { z } from 'zod';
 import { href } from '../../shared/nav/routes';
-import { BackgroundTaskSchema, isActive, MAX_TASKS, type BackgroundTask, type TaskError } from '../../shared/schema';
+import { BackgroundTaskSchema, isActive, MAX_TASKS, TaskErrorSchema, type BackgroundTask, type TaskError } from '../../shared/schema';
 
 export interface TaskRun {
   /** This run's task ID: a retry is a new task with a new ID. */
@@ -29,6 +29,8 @@ export type TaskJob = (run: TaskRun) => Promise<TaskResult | void>;
 export type TaskSpec = Pick<BackgroundTask, 'kind' | 'name' | 'projectId' | 'resourceClass'> & {
   /** The caller's own key, kept for Retry and given to end listeners (the export history finds its job by it). */
   tag?: string;
+  /** The screen that owns this kind of task: the Fix link of any failure that names none (TASK-03 AC2, RA-10). */
+  fix?: TaskError['fix'];
 };
 
 /** A failure with words the user can act on. Anything else thrown becomes a generic message. */
@@ -77,6 +79,19 @@ export function restoreTasks(stored: readonly StoredTask[], nowIso: string): { t
     tasks.push({ ...rest, status: 'failed', endedAt: nowIso, error, restored: true });
   }
   return { tasks, partials };
+}
+
+const GENERIC: TaskError = { code: 'E_INTERNAL', message: 'The task failed unexpectedly. Try again; if it keeps failing, check the log.', retryable: true };
+
+/**
+ * A failure as it is stored and sent: checked against the schema, so a fix link that names no app route (SYS-02
+ * AC2) is dropped here, before it can reach tasks-history.json or a snapshot. Anything else invalid becomes the
+ * generic failure.
+ */
+export function checkedError(error: TaskError): TaskError {
+  if (TaskErrorSchema.safeParse(error).success) return error;
+  const { fix: _fix, ...rest } = error;
+  return TaskErrorSchema.safeParse(rest).success ? rest : GENERIC;
 }
 
 interface Entry {
@@ -207,9 +222,10 @@ export function createTaskService(d: TaskServiceDeps) {
       (err: unknown) => {
         if (e.abort.signal.aborted) return finish(e, { status: 'cancelled' });
         const error: TaskError =
-          err instanceof TaskFailure ? err.error : { code: 'E_INTERNAL', message: 'The task failed unexpectedly. Try again; if it keeps failing, check the log.', retryable: true };
+          err instanceof TaskFailure ? err.error : GENERIC;
         if (!(err instanceof TaskFailure)) d.log?.warn('tasks', 'task failed', { kind: e.task.kind, error: err instanceof Error ? err.name : typeof err });
-        finish(e, { status: 'failed', error });
+        const own = checkedError(error);
+        finish(e, { status: 'failed', error: own.fix || !e.spec.fix ? own : checkedError({ ...own, fix: e.spec.fix }) });
       },
     );
   }

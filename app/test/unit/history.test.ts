@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { JsonListStore } from '../../src/main/storage/history';
-import { HISTORY, INTERRUPTED_MESSAGE, STORED_MAX, StoredTaskSchema, createTaskService, restoreTasks, type StoredTask, type TaskRun } from '../../src/main/tasks/service';
+import { HISTORY, INTERRUPTED_MESSAGE, STORED_MAX, StoredTaskSchema, TaskFailure, createTaskService, restoreTasks, type StoredTask, type TaskRun } from '../../src/main/tasks/service';
 import { isPartialPath, removePartials } from '../../src/main/export/partials';
 import { createExportService, ExportHistoryEntrySchema, type ExportHistoryEntry } from '../../src/main/export/service';
 import { parseRoute } from '../../src/shared/nav/routes';
@@ -221,5 +221,40 @@ describe('the export history (EXPORT-04, §5.3)', () => {
     expect(exp.history()[0]).toMatchObject({ exportId: 'x9', fileName: 'film.mp4', bytes: 1234 });
     expect(exp.history()[0]).not.toHaveProperty('outputPath');
     expect(exp.outputOf('x9')).toBe('/Users/me/Movies/film.mp4');
+  });
+});
+
+describe('fix links on every failure (TASK-03 AC2, SYS-02 AC2)', () => {
+  const fail = (error: { code: string; message: string; retryable: boolean; fix?: { label: string; route: string } }) => () => Promise.reject(new TaskFailure(error));
+
+  it('a failure without a link gets its task’s owning screen; a link to no app route is dropped before it is stored', async () => {
+    const { s, saves } = service();
+    const owner = { label: 'Open Export', route: '/editor?export=1' };
+    const a = s.submit({ ...spec, fix: owner }, fail({ code: 'E_ENCODER', message: 'The encoder stopped.', retryable: true }));
+    const b = s.submit({ ...spec, fix: owner }, fail({ code: 'E_RENDER', message: 'x', retryable: false, fix: { label: 'Evil', route: 'https://example.com' } }));
+    const c = s.submit(spec, fail({ code: 'E_RENDER', message: 'x', retryable: false, fix: { label: 'Evil', route: '/nowhere' } }));
+    const d = s.submit({ ...spec, fix: owner }, () => Promise.reject(new Error('boom')));
+    for (let i = 0; i < 10; i++) await tick();
+    expect(s.get(a)!.error!.fix).toEqual(owner);
+    expect(s.get(b)!.error!.fix).toEqual(owner);
+    expect(s.get(c)!.error).toEqual({ code: 'E_RENDER', message: 'x', retryable: false });
+    expect(s.get(d)!.error).toMatchObject({ code: 'E_INTERNAL', fix: owner });
+    for (const x of saves.at(-1)!) expect(StoredTaskSchema.safeParse(x).success).toBe(true);
+    for (const id of [a, b, d]) expect(parseRoute(s.get(id)!.error!.fix!.route)).toEqual({ to: 'editor', export: true });
+  });
+
+  it('every export failure links to the Export dialog', async () => {
+    const { s } = service();
+    const exp = createExportService({
+      tasks: s,
+      encoder: () => true,
+      context: async () => ({ session: 'session-1', missing: new Set<string>() }),
+      jobDeps: () => ({ ffmpeg: 'ffmpeg', videoEncoder: 'h264_videotoolbox', stagingRoot: '/nonexistent\0', openWindow: () => { throw new Error('no window'); }, log: { info: vi.fn(), warn: vi.fn() } }),
+    });
+    const doc = newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Demo', settings: NEW_PROJECT_DEFAULTS.settings, now: '2026-12-18T10:00:00.000Z', appVersion: '0.1.0' });
+    const r = await exp.start(1, { projectId: 'p1', document: doc, config: { presetId: 'youtube', quality: 'standard', fileName: 'film' }, range: { kind: 'project' } }, '/tmp/out/film.mp4');
+    const id = r.ok ? r.value.taskId : '';
+    for (let i = 0; i < 10 && s.get(id)!.status !== 'failed'; i++) await tick();
+    expect(s.get(id)!.error!.fix).toEqual({ label: 'Open Export', route: '/editor?export=1' });
   });
 });

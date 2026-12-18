@@ -66,7 +66,7 @@ export function TaskCenter({ focus }: { focus?: string | undefined }) {
   const clear = async () => {
     const r = await window.msApi?.tasks.clearHistory();
     if (r && !r.ok) toast({ tone: 'error', title: 'The history could not be cleared', detail: r.error.message });
-    else if (r) toast({ tone: 'success', title: 'Task history cleared', detail: 'Running tasks and exported files were not touched.' });
+    else if (r) toast({ tone: 'success', title: 'History cleared', detail: 'Every finished task, exports included, was removed from the Task center and the Export Manager. Running tasks and exported files were not touched.' });
   };
 
   return (

@@ -89,7 +89,7 @@ export function ExportManager() {
   const clear = async () => {
     const r = await window.msApi?.tasks.clearHistory();
     if (r && !r.ok) toast({ tone: 'error', title: 'The history could not be cleared', detail: r.error.message });
-    else if (r) toast({ tone: 'success', title: 'Export history cleared', detail: 'The exported files were not touched.' });
+    else if (r) toast({ tone: 'success', title: 'History cleared', detail: 'Every finished task, exports included, was removed from the Export Manager and the Task center. The exported files were not touched.' });
     reload();
   };
 
@@ -139,7 +139,7 @@ export function ExportManager() {
           </Button>
         </div>
         <div className="flex items-center gap-12 rounded-lg border border-line bg-card px-16 py-10 text-label text-fg-2">
-          <span className="flex-1">Exports run one at a time. Every background task, exports included, is listed in the Task center. Clearing the history keeps the exported files.</span>
+          <span className="flex-1">Exports run one at a time. Every background task, exports included, is listed in the Task center. Clear history removes every finished task from both lists and keeps the exported files.</span>
           <Button size="sm" onClick={() => go({ to: 'models', tab: 'tasks' })}>
             Open Task center
           </Button>

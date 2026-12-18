@@ -13,6 +13,7 @@ import type { DisplayList } from '../../src/shared/evaluator';
 import { NEW_PROJECT_DEFAULTS, newProjectDocument, secondsToTicks, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { frameToTick } from '../../src/shared/time';
 import { fakeApi } from './fakeApi';
+import { undoCommand } from '../../src/renderer/state/projectActions';
 
 const NOW = '2026-12-15T10:00:00.000Z';
 const rendered: DisplayList[] = [];
@@ -59,7 +60,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'msApi', { value: fakeApi(), configurable: true });
   useProjectStore.getState().unload();
   useEditorStore.getState().reset(null);
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   rendered.length = 0;
   setStageFactory(async () => ({
     init: vi.fn(async () => undefined),
@@ -178,8 +179,8 @@ describe('motion presets in the editor (ANIM-04 AC1)', () => {
     expect(desk.anim.opacity!.keys.map((k) => k.value)).toEqual([0, 1, 1]);
     valid();
     // The toast says what happened and offers Undo, which removes every key in one step.
-    expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ tone: 'success', title: 'Applied Slide in to “desk”', action: { label: 'Undo' } });
-    act(() => useToastStore.getState().toasts.at(-1)!.action!.run());
+    expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ tone: 'success', title: 'Applied Slide in to “desk”', undo: expect.any(Number) });
+    act(() => undoCommand(useToastStore.getState().toasts.at(-1)!.undo!));
     expect(JSON.stringify(doc())).toBe(before);
   });
 

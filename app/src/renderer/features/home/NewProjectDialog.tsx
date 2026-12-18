@@ -1,7 +1,8 @@
 // New project dialog (SCR-01, PROJ-01; design: home-new-project-dialog.png). Blank and Import start modes are
 // in the MVP; AI and Script are disabled with a reason, Template is Could (SCREEN_SPECIFICATIONS SCR-01).
 import { useMemo, useState } from 'react';
-import { Button, Dialog, Icon, type IconName } from '../../ui';
+import { useLeaveGuard } from '../../nav';
+import { Button, Dialog, Icon, Select, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
 import { CANVAS_LIMITS, NEW_PROJECT_DEFAULTS, projectNameProblem, type Grant, type ProjectSettings } from '../../../shared/schema';
 import { createProject, errorText, openProjectFromDialog } from '../../state/projectActions';
@@ -44,6 +45,12 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
   const [rate, setRate] = useState<(typeof RATES)[number]>(48000);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; folder?: string; size?: string; form?: string }>({});
+
+  // The leave guard (REQ-05 AC2 on an MVP screen, Q-04): a form with edits asks before any navigation leaves it.
+  const edited =
+    open &&
+    (name !== NEW_PROJECT_DEFAULTS.name || description !== '' || folder !== null || colour !== COLOURS[0] || ratio !== '16:9' || size[0] !== 1920 || size[1] !== 1080 || fps !== 30 || rate !== 48000);
+  useLeaveGuard(edited, { title: 'Leave New project?', body: 'The new project has not been created. If you leave, its settings are lost.' });
 
   const isCustom = ratio === 'custom';
   const dims = useMemo<[number, number]>(() => (isCustom ? [Number(custom.w), Number(custom.h)] : size), [isCustom, custom, size]);
@@ -199,6 +206,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
                   onClick={() => setColour(c)}
                   className={cx('h-24 w-24 rounded-md border', colour === c ? 'border-accent ring-2 ring-accent' : 'border-line-strong')}
                   style={{ background: c }}
+                  data-content="colour"
                 />
               ))}
             </span>
@@ -260,23 +268,11 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
           </p>
           <label className="grid grid-cols-[120px_1fr] items-center gap-12 text-body text-fg-2">
             Frame rate
-            <select value={fps} onChange={(e) => setFps(Number(e.target.value) as (typeof FPS)[number])} className={field}>
-              {FPS.map((f) => (
-                <option key={f} value={f}>
-                  {f} fps
-                </option>
-              ))}
-            </select>
+            <Select value={fps} onChange={setFps} options={FPS.map((f) => ({ value: f, label: `${f} fps` }))} />
           </label>
           <label className="grid grid-cols-[120px_1fr] items-center gap-12 text-body text-fg-2">
             Audio sample rate
-            <select value={rate} onChange={(e) => setRate(Number(e.target.value) as (typeof RATES)[number])} className={field}>
-              {RATES.map((r) => (
-                <option key={r} value={r}>
-                  {r / 1000} kHz
-                </option>
-              ))}
-            </select>
+            <Select value={rate} onChange={setRate} options={RATES.map((r) => ({ value: r, label: `${r / 1000} kHz` }))} />
           </label>
           <div className="rounded-lg border border-line bg-panel px-12 py-10">
             <p className="text-body font-semibold text-fg">{name || 'Untitled project'}</p>

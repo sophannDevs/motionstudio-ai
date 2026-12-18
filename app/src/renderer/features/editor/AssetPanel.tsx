@@ -2,6 +2,7 @@
 // Images add a background or object layer in the current scene; characters add a character layer (CHAR-07);
 // text styles add a text layer (ANIM-05, DEV-082).
 import { useMemo, useState } from 'react';
+import { useGo } from '../../nav';
 import type { Asset, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
 import type { AudioTrackKind } from '../../../shared/commands';
@@ -13,7 +14,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { importImages } from '../../state/projectActions';
 import { useEditorStore, type RailTab } from './editorStore';
 import { addAssetToScene } from './editorActions';
-import { useNavigate } from 'react-router';
+
 import { characterReadiness, readinessLabel } from '../../../shared/character';
 import { addCharacterToScene } from '../characters/characterActions';
 import { addText, TEXT_STYLES } from './textActions';
@@ -55,7 +56,7 @@ export function Rail() {
 
 /** The cast, each with "Add to scene" (the scene at the playhead) and its readiness (CHAR-06, CHAR-07). */
 function CharacterPanel({ doc, session }: { doc: ProjectDocument; session: string }) {
-  const navigate = useNavigate();
+  const go = useGo();
   const cast = Object.values(doc.entities.characters)
     .filter((c) => c.kind !== 'voiceOnly')
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -65,7 +66,7 @@ function CharacterPanel({ doc, session }: { doc: ProjectDocument; session: strin
         <h2 id="assets-title" className="flex-1 text-body font-semibold text-fg">
           Characters
         </h2>
-        <Button size="sm" icon="characters" onClick={() => navigate('/characters')}>
+        <Button size="sm" icon="characters" onClick={() => go({ to: 'characters' })}>
           Character Studio
         </Button>
       </div>
@@ -119,7 +120,7 @@ function TextPanel() {
               onClick={() => addText(s.id)}
               className="flex w-full flex-col gap-2 rounded-lg border border-line-subtle bg-card px-10 py-8 text-left hover:border-accent focus-visible:border-accent"
             >
-              <span className="truncate text-[17px] font-semibold text-fg" style={{ fontFamily: `"${s.text.fontFamily}"` }}>
+              <span className="truncate text-[17px] font-semibold text-fg" style={{ fontFamily: `"${s.text.fontFamily}"` }} data-content="font">
                 {s.sample}
               </span>
               <span className="truncate text-[11px] text-fg-3">{s.label}</span>

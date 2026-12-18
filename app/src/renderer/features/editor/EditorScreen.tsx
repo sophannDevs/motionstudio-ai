@@ -1,8 +1,10 @@
 // The editor (SCR-08), reduced by DD-15 and DD-16: header, rail and asset panel, project layers, canvas with
 // the Camera and Stage views, transport, timeline, Properties inspector and status bar.
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { WorkflowBar } from '../../shell/WorkflowBar';
+import { href, useGo } from '../../nav';
 import { ExportDialog } from '../export/ExportDialog';
-import { NavLink, useNavigate } from 'react-router';
+import { NavLink, useSearchParams } from 'react-router';
 import { useProjectStore } from '../../state/projectStore';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
@@ -16,6 +18,7 @@ import { LayersPanel } from './LayersPanel';
 import { Inspector } from './Inspector';
 import { CanvasView } from './CanvasView';
 import { Timeline } from './Timeline';
+import { EditMenu } from './EditMenu';
 import { Transport } from './Transport';
 import { useProjectPlayback } from './useProjectPlayback';
 import { editorContext } from './stageContext';
@@ -61,8 +64,16 @@ export function EditorScreen() {
   const tick = useEditorStore((s) => s.playhead);
   const mode = useEditorStore((s) => s.mode);
   const safeAreas = useEditorStore((s) => s.safeAreas);
-  const navigate = useNavigate();
+  const go = useGo();
   const [exportOpen, setExportOpen] = useState(false);
+  // `/editor?export=1` opens the Export dialog: the Workflow bar's step 9 (DEV-056 record, Q4).
+  const [params, setParams] = useSearchParams();
+  const wantsExport = params.get('export') === '1';
+  useEffect(() => {
+    if (!wantsExport) return;
+    if (doc) setExportOpen(true);
+    setParams({}, { replace: true });
+  }, [wantsExport, doc, setParams]);
 
   useProjectPlayback(doc, session, projectId, tick);
 
@@ -133,8 +144,9 @@ export function EditorScreen() {
     return (
       <div className="flex h-full flex-col bg-app">
         <EditorHeader />
+        <WorkflowBar step={7} />
         <div className="flex flex-1 items-center justify-center p-24">
-          <EmptyState icon="editor" title="No project is open" action={<Button variant="primary" onClick={() => navigate('/home')}>Go to Home</Button>}>
+          <EmptyState icon="editor" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
             Create or open a project on Home, then arrange its scenes here.
           </EmptyState>
         </div>
@@ -164,6 +176,7 @@ export function EditorScreen() {
   return (
     <div className="flex h-full flex-col bg-app" onKeyDown={onKeyDown}>
       <EditorHeader onExport={() => setExportOpen(true)} />
+      <WorkflowBar step={7} />
       {exportOpen ? <ExportDialog open onClose={() => setExportOpen(false)} doc={doc} /> : null}
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
@@ -232,21 +245,22 @@ export function EditorScreen() {
 function EditorHeader({ onExport }: { onExport?: () => void }) {
   return (
     <header className="flex h-44 shrink-0 items-center gap-12 border-b border-line-subtle bg-app px-12" data-component="AppHeader">
-      <NavLink to="/home" className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
+      <NavLink to={href({ to: 'home' })} className="flex items-center gap-8 rounded-md px-4 text-body font-semibold text-fg hover:bg-raised" aria-label="MotionStudio AI, go to Home">
         <span className="flex h-24 w-24 items-center justify-center rounded-md bg-accent text-ctl-md font-bold text-fg" aria-hidden="true">
           M
         </span>
       </NavLink>
       <h1 className="text-h2 font-semibold">Editor</h1>
+      <EditMenu />
       <ProjectChip />
       <div className="flex-1" />
       <TaskButton />
       <SettingsButton />
-      <NavLink to="/preview" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
+      <NavLink to={href({ to: 'preview' })} className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="play" size={13} />
         Preview
       </NavLink>
-      <NavLink to="/library" className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
+      <NavLink to={href({ to: 'library' })} className="flex h-28 items-center gap-6 rounded-md px-8 text-label text-fg-2 hover:bg-raised hover:text-fg">
         <Icon name="assets" size={13} />
         Asset Library
       </NavLink>

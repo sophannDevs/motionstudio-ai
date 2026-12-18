@@ -22,7 +22,7 @@ import { applyLinear, invert, layerFrames, propAt, sceneStarts, type EvalContext
 import { projectDuration } from '../../../shared/time';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
-import { undoAction } from '../../state/projectActions';
+import { commandToast } from '../../state/projectActions';
 import { useEditorStore } from './editorStore';
 
 const project = () => useProjectStore.getState();
@@ -54,7 +54,6 @@ export function refuseLocked(doc: ProjectDocument, ids: readonly string[]): bool
     tone: 'warning',
     title: locked.length === 1 ? `“${layerName(doc, locked[0]!)}” is locked` : `${locked.length} layers are locked`,
     detail: 'Unlock it in Layers to edit it.',
-    timeout: 3500,
   });
   return true;
 }
@@ -89,12 +88,12 @@ export function deleteSelection(): void {
   const s = selection();
   if (!s) return;
   const ids = s.ids.filter((id) => s.doc.entities.layers[id]?.kind !== 'camera');
-  if (ids.length === 0) return void toast({ tone: 'info', title: 'The camera cannot be deleted', timeout: 3000 });
+  if (ids.length === 0) return void toast({ tone: 'info', title: 'The camera cannot be deleted' });
   if (refuseLocked(s.doc, ids)) return;
   const label = labelFor('Delete', s.doc, ids);
   if (project().apply(label, deleteLayers(ids))) {
     editor().select([]);
-    toast({ tone: 'success', title: label.replace('Delete', 'Deleted'), action: { label: 'Undo', run: undoAction() } });
+    commandToast({ tone: 'success', title: label.replace('Delete', 'Deleted') });
   }
 }
 
@@ -120,7 +119,7 @@ export function groupSelection(): void {
   if (!s) return;
   const ids = topLevel(s.doc, s.ids);
   if (!canGroup(s.doc, ids))
-    return void toast({ tone: 'info', title: 'Choose layers side by side to group', detail: 'Layers in different groups, and the camera, cannot be grouped together.', timeout: 4000 });
+    return void toast({ tone: 'info', title: 'Choose layers side by side to group', detail: 'Layers in different groups, and the camera, cannot be grouped together.' });
   if (refuseLocked(s.doc, ids)) return;
   const id = newId('group');
   const n = Object.values(s.doc.entities.layers).filter((l) => l.kind === 'group').length + 1;
@@ -131,7 +130,7 @@ export function ungroupSelection(): void {
   const s = selection();
   if (!s) return;
   const groups = s.ids.filter((id) => s.doc.entities.layers[id]?.kind === 'group');
-  if (groups.length !== 1) return void toast({ tone: 'info', title: 'Select one group to ungroup', timeout: 3000 });
+  if (groups.length !== 1) return void toast({ tone: 'info', title: 'Select one group to ungroup' });
   const g = groups[0]!;
   if (refuseLocked(s.doc, [g])) return;
   const children = s.doc.entities.layers[g]!.children ?? [];

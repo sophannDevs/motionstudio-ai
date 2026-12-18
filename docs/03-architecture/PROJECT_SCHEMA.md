@@ -964,6 +964,8 @@ interface History {
 - A toast's Undo button is bound to its command's ID, not to "the last command" (SYS-04).
 - Saving does not clear the history.
 
+**As built (2026-12-17, DEV-058; DEC-049).** `HistoryEntry` in `app/src/renderer/state/projectStore.ts` has a numeric `id`; a merged entry keeps its first ID. `selectionBefore` is a snapshot of each screen's registered selection scope, taken when the command or gesture starts. `selectionAfter` is taken when Undo runs, not when the command finishes, because callers change the selection after a command; Redo restores it. The field `inversePatches` is named `inverse`. A toast's Undo reverts its entry only while that entry is the newest; there is no selective undo.
+
 ## 8. State ownership
 
 Each fact has one owner. This table extends [ARCHITECTURE.md](ARCHITECTURE.md) §6.
@@ -1149,3 +1151,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-12 | Recovery location and folder suffix decided by the owner (DEV-035) |
 | 2026-12-13 | M6: §9 note on the stricter v1 rules (prototype-named IDs, number bounds, rig limits) |
 | 2026-12-15 | M8 (DEV-082): §7.12 note, presets are not saved in the MVP |
+| 2026-12-17 | DEV-058: §7.24 as-built note (history IDs, selection snapshots; DEC-049) |

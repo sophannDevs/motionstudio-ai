@@ -4,14 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { HISTORY_LIMIT, assetUses, commands, createProjectStore, useProjectStore } from '../../src/renderer/state/projectStore';
-import { autosaveTick, closeProject, importImages, saveProject, undoAction } from '../../src/renderer/state/projectActions';
+import { autosaveTick, closeProject, commandToast, importImages, saveProject, undoCommand } from '../../src/renderer/state/projectActions';
 import { ProjectChip } from '../../src/renderer/shell/ProjectChip';
 import { useToastStore } from '../../src/renderer/state/toastStore';
 import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { NewProjectDialog } from '../../src/renderer/features/home/NewProjectDialog';
 import { RecentProjects } from '../../src/renderer/features/home/RecentProjects';
 import { LibraryScreen } from '../../src/renderer/features/library/LibraryScreen';
-import { NEW_PROJECT_DEFAULTS, appError, newProjectDocument, ok, type Asset, type MsApi, type OpenedProject, type RecentView } from '../../src/shared/schema';
+import { NEW_PROJECT_DEFAULTS, TIMEBASE, appError, serializeProject, newProjectDocument, ok, type Asset, type MsApi, type OpenedProject, type RecentView } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
 const NOW = '2026-12-12T10:00:00.000Z';
@@ -57,7 +57,7 @@ const toasts = () => useToastStore.getState().toasts;
 beforeEach(() => {
   install();
   useProjectStore.getState().unload();
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   useConfirmStore.setState({ current: null });
 });
 afterEach(() => vi.restoreAllMocks());
@@ -219,16 +219,42 @@ describe('recovery offer (PROJ-04)', () => {
 });
 
 describe('Undo in a toast', () => {
-  it('undoes its own command only while it is still the latest', () => {
+  const newest = () => useProjectStore.getState().past.at(-1)!.id;
+  const assetIds = () => Object.keys(useProjectStore.getState().doc!.entities.assets).sort();
+  it('undoes its own command only while it is still the latest (REQ-06; Q5)', () => {
     useProjectStore.getState().load(opened());
     useProjectStore.getState().apply('Import a', commands.addAssets([asset('a')]));
-    const undoImport = undoAction();
+    const importA = newest();
     useProjectStore.getState().apply('Import b', commands.addAssets([asset('b')]));
-    undoImport();
-    expect(Object.keys(useProjectStore.getState().doc!.entities.assets).sort()).toEqual(['a', 'b']);
-    const undoB = undoAction();
-    undoB();
-    expect(Object.keys(useProjectStore.getState().doc!.entities.assets)).toEqual(['a']);
+    undoCommand(importA);
+    expect(assetIds()).toEqual(['a', 'b']);
+    expect(toasts().at(-1)).toMatchObject({ title: 'Later changes came after it', detail: 'Use Undo in the header to step back.' });
+    undoCommand(newest());
+    expect(assetIds()).toEqual(['a']);
+  });
+  it('a command that changed nothing gets no Undo, so it never reverts an earlier one', () => {
+    useProjectStore.getState().load(opened());
+    useProjectStore.getState().apply('Import a', commands.addAssets([asset('a')]));
+    expect(useProjectStore.getState().apply('Nothing', () => undefined)).toBe(false);
+    commandToast({ tone: 'info', title: 'Nothing changed' });
+    expect(toasts().at(-1)).not.toHaveProperty('undo');
+    useProjectStore.getState().apply('Import b', commands.addAssets([asset('b')]));
+    commandToast({ tone: 'info', title: 'Imported b' });
+    expect(toasts().at(-1)?.undo).toBe(newest());
+  });
+  it('refuses an entry already undone with Ctrl+Z, and binds again after Redo', () => {
+    useProjectStore.getState().load(opened());
+    useProjectStore.getState().apply('Import a', commands.addAssets([asset('a')]));
+    const importA = newest();
+    useProjectStore.getState().undo();
+    undoCommand(importA);
+    expect(toasts().at(-1)?.title).toBe('Already undone');
+    expect(assetIds()).toEqual([]);
+    // Redo puts the same entry back on top: its toast's Undo works again.
+    useProjectStore.getState().redo();
+    expect(newest()).toBe(importA);
+    undoCommand(importA);
+    expect(assetIds()).toEqual([]);
   });
 });
 
@@ -310,14 +336,14 @@ describe('recent projects (PROJ-02)', () => {
     show('zzz');
     expect(await screen.findByText('No projects match')).toBeTruthy();
   });
-  it('Move to Trash shows a 10 s Undo that asks main to restore it', async () => {
+  it('Move to Trash shows an Undo that asks main to restore it', async () => {
     show();
     await screen.findByText('Alpha');
     fireEvent.click(screen.getByRole('button', { name: 'Actions for Alpha' }));
     await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Trash…' })));
     expect(api.project.delete).toHaveBeenCalledWith({ recentId: 'r1' });
     const t = toasts().at(-1)!;
-    expect(t).toMatchObject({ title: '“Alpha” moved to the Trash', timeout: 10_000, action: { label: 'Undo' } });
+    expect(t).toMatchObject({ title: '“Alpha” moved to the Trash', action: { label: 'Undo' } });
     await act(async () => t.action!.run());
     expect(api.project.undoDelete).toHaveBeenCalledWith({ recentId: 'r1' });
   });
@@ -401,9 +427,43 @@ describe('Asset Library (DEV-070 subset)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(useProjectStore.getState().doc?.entities.assets.b).toBeUndefined();
     const t = toasts().at(-1)!;
-    expect(t).toMatchObject({ title: 'Deleted “b.png”', timeout: 10_000, action: { label: 'Undo' } });
-    act(() => t.action!.run());
+    expect(t).toMatchObject({ title: 'Deleted “b.png”', undo: expect.any(Number) });
+    // Choosing another asset is not a change: the toast's Undo still applies and brings back b.png's selection.
+    fireEvent.click(screen.getAllByRole('button', { name: /a\.png/ }).find((b) => b.hasAttribute('aria-pressed'))!);
+    act(() => undoCommand(t.undo!));
     expect(useProjectStore.getState().doc?.entities.assets.b).toBeDefined();
+    // Undo selects it again (REQ-06 AC4; DEV-058).
+    expect(screen.getAllByRole('button', { name: /b\.png/ }).filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+  });
+  it('a refused delete changes nothing; Undo of a delete restores the project exactly, and a clip’s own image counts as a use (ASSET-03 AC3, DEV-161)', () => {
+    const o = opened();
+    o.document.entities.assets.a = asset('a');
+    o.document.entities.assets.b = asset('b');
+    o.document.entities.assets.c = asset('c');
+    const layer = Object.values(o.document.entities.layers)[0]!;
+    o.document.entities.layers.img = { ...layer, id: 'img', kind: 'object', name: 'Background', assetId: 'a' };
+    o.document.order.visualRoot.push('img');
+    o.document.entities.clips.k1 = { id: 'k1', layerId: 'img', start: 0, duration: TIMEBASE, assetId: 'c' };
+    useProjectStore.getState().load(o);
+    // As written to project.json (keys sorted: a map's insertion order carries no meaning).
+    const docText = () => serializeProject(useProjectStore.getState().doc!);
+    const before = docText();
+    show();
+    // Used by a layer, and used only by a clip: both refused, and the document is untouched.
+    for (const [name, title] of [[/a\.png/, 'Background'], [/c\.png/, 'Background']] as const) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+      expect(toasts().at(-1)).toMatchObject({ title: 'This asset is in use', detail: `Remove it from ${title} first.` });
+      expect(docText()).toBe(before);
+    }
+    // Unused: deleted, then Undo gives back the same record and the same project, field for field.
+    const record = structuredClone(useProjectStore.getState().doc!.entities.assets.b);
+    fireEvent.click(screen.getByRole('button', { name: /b\.png/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(useProjectStore.getState().doc?.entities.assets.b).toBeUndefined();
+    act(() => undoCommand(toasts().at(-1)!.undo!));
+    expect(useProjectStore.getState().doc?.entities.assets.b).toEqual(record);
+    expect(docText()).toBe(before);
   });
   it('marks missing files and offers Relink', async () => {
     const o = opened({ availability: { a: 'missing' } });

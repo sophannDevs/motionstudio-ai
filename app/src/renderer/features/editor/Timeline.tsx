@@ -201,18 +201,32 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     return ((clientX - r.left - HEADER_W + el.scrollLeft) / pps) * TIMEBASE;
   };
 
-  /** Snaps a tick to frames, and with snapping on to nearby edges (within SNAP_PX). */
-  const snapTo = (tick: number, exclude: ReadonlySet<string>, alt: boolean): number => {
-    let t = snapTick(tick, fps);
-    if (!snap || alt) return t;
+  /** With snapping on (and Alt up), the nearest edge within SNAP_PX of a tick, or null. */
+  const edgeNear = (tick: number, exclude: ReadonlySet<string>, alt: boolean): number | null => {
+    if (!snap || alt) return null;
     const targets = [0, total, editor().playhead, ...scenes.map((s) => s.start)];
     if (doc.range) targets.push(doc.range.in, doc.range.out);
     for (const c of Object.values(doc.entities.clips)) if (!exclude.has(c.id)) targets.push(c.start, c.start + c.duration);
     for (const c of Object.values(doc.entities.audioClips)) if (!exclude.has(c.id)) targets.push(c.start, c.start + c.duration);
     let best: number | null = null;
     for (const target of targets) if (Math.abs(x(target) - x(tick)) <= SNAP_PX && (best === null || Math.abs(target - tick) < Math.abs(best - tick))) best = target;
-    if (best !== null) t = best;
-    return t;
+    return best;
+  };
+
+  /** Snaps a tick to frames, and with snapping on to nearby edges (within SNAP_PX). */
+  const snapTo = (tick: number, exclude: ReadonlySet<string>, alt: boolean): number => edgeNear(tick, exclude, alt) ?? snapTick(tick, fps);
+
+  /**
+   * How far a moved span goes: to the nearer edge that either of its ends can snap to (TIME-02 AC2), else with
+   * its start on a frame. Comparing an edge snap with the other end's frame rounding would drop every edge
+   * snap further than half a frame (DEV-161).
+   */
+  const moveDelta = (start: number, length: number, raw: number, exclude: ReadonlySet<string>, alt: boolean): number => {
+    const head = edgeNear(start + raw, exclude, alt);
+    const tail = edgeNear(start + length + raw, exclude, alt);
+    const deltas = [head === null ? null : head - start, tail === null ? null : tail - (start + length)].filter((v): v is number => v !== null);
+    if (deltas.length === 0) return snapTick(start + raw, fps) - start;
+    return deltas.reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
   };
 
   // ---- pointer handling ----
@@ -393,10 +407,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     let spans: Span[];
     if (d.edge === 'move') {
       const lead = d.spans[0]!;
-      const delta = snapTo(lead.start + deltaRaw, exclude, e.altKey) - lead.start;
-      // Snap the end too when that is closer.
-      const deltaEnd = snapTo(lead.start + lead.duration + deltaRaw, exclude, e.altKey) - (lead.start + lead.duration);
-      const use = Math.abs(deltaEnd - deltaRaw) < Math.abs(delta - deltaRaw) ? deltaEnd : delta;
+      const use = moveDelta(lead.start, lead.duration, deltaRaw, exclude, e.altKey);
       spans = d.spans.map((s) => ({ ...s, start: s.start + use }));
     } else {
       const s = d.spans[0]!;
@@ -430,9 +441,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     let spans: AudioSpan[];
     if (d.edge === 'move') {
       const lead = d.spans[0]!;
-      const delta = snapTo(lead.start + deltaRaw, exclude, alt) - lead.start;
-      const deltaEnd = snapTo(lead.start + lead.duration + deltaRaw, exclude, alt) - (lead.start + lead.duration);
-      const use = Math.abs(deltaEnd - deltaRaw) < Math.abs(delta - deltaRaw) ? deltaEnd : delta;
+      const use = moveDelta(lead.start, lead.duration, deltaRaw, exclude, alt);
       spans = d.spans.map((s) => ({ ...s, start: s.start + use }));
     } else {
       const s = d.spans[0]!;
@@ -465,7 +474,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     if (d.kind === 'scrub' || !d.started) return;
     if (project().commit()) editor().announce(project().past.at(-1)?.label ?? '');
     // The last position that was refused is reported, never dropped silently (TIME-02 AC3).
-    if (d.problem) toast({ tone: 'warning', title: d.problem, timeout: 3500 });
+    if (d.problem) toast({ tone: 'warning', title: d.problem });
   }
 
   const onClipKey = (e: KeyboardEvent<HTMLElement>, clipId: string) => {

@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
+import { dropIndex } from '../../src/renderer/features/editor/LayersPanel';
 import { useEditorStore } from '../../src/renderer/features/editor/editorStore';
 import { setStageFactory } from '../../src/renderer/features/editor/stageContext';
 import { pause, play } from '../../src/renderer/features/editor/timelineActions';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
+import { setSpans } from '../../src/shared/commands';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, serializeProject, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
@@ -39,7 +41,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'msApi', { value: fakeApi(), configurable: true });
   store().unload();
   ed().reset(null);
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   setStageFactory(async () => ({
     init: vi.fn(async () => undefined),
     render: vi.fn(),
@@ -128,6 +130,95 @@ describe('tracks follow the layer order (TIME-01, REQ-03)', () => {
   });
 });
 
+describe('dragging in Layers (TIME-01 AC1, ANIM-01 AC2, DEV-161)', () => {
+  const tree = () => screen.getAllByRole('treeitem').map((r) => r.getAttribute('data-layer'));
+  const tracks = () => within(timeline()).getAllByRole('listitem').map((li) => li.getAttribute('data-track')).filter(Boolean);
+  const row = (name: RegExp) => screen.getByRole('treeitem', { name });
+  /** A press on a row, then moves and a release on the tree: rows are 30 px apart (jsdom has no layout). */
+  const dragRow = (name: RegExp, dy: number) => {
+    const list = screen.getByRole('tree', { name: 'Project layers' });
+    fireEvent.pointerDown(row(name), { button: 0, pointerId: 1, clientY: 100 });
+    fireEvent.pointerMove(list, { pointerId: 1, buttons: 1, clientY: 100 + dy / 2 });
+    fireEvent.pointerMove(list, { pointerId: 1, buttons: 1, clientY: 100 + dy });
+    fireEvent.pointerUp(list, { pointerId: 1, clientY: 100 + dy });
+  };
+
+  it('moves the layer on the canvas and on the timeline together; one undo restores both', async () => {
+    // The canvas order is what the stage is asked to draw (back to front), so it is read from the renderer.
+    const render = vi.fn();
+    setStageFactory(async () => ({ init: vi.fn(async () => undefined), render, resize: vi.fn(), onTexture: () => () => undefined, onContextLost: () => () => undefined, onContextRestored: () => () => undefined, invalidate: vi.fn(), dispose: vi.fn() }));
+    const { desk, lamp } = await setup();
+    const canvasOrder = () => (render.mock.lastCall![0] as { items: { layerId: string }[] }).items.map((i) => i.layerId).reverse();
+    await waitFor(() => expect(canvasOrder()).toEqual([lamp, desk]));
+    expect(tree()).toEqual(['c1', lamp, desk]);
+    expect(tracks()).toEqual(['c1', lamp, desk]);
+    const past = store().past.length;
+
+    dragRow(/lamp/, 30);
+    expect(tree()).toEqual(['c1', desk, lamp]);
+    expect(tracks()).toEqual(['c1', desk, lamp]);
+    await waitFor(() => expect(canvasOrder()).toEqual([desk, lamp]));
+    expect(store().past.length).toBe(past + 1);
+    expect(store().past.at(-1)?.label).toBe('Reorder “lamp”');
+    valid();
+
+    act(() => void store().undo());
+    expect(tree()).toEqual(['c1', lamp, desk]);
+    expect(tracks()).toEqual(['c1', lamp, desk]);
+    await waitFor(() => expect(canvasOrder()).toEqual([lamp, desk]));
+  });
+
+  it('never moves a layer in front of the camera, never drags the camera, and a press without travel is a click', async () => {
+    const { desk, lamp } = await setup();
+    const before = serializeProject(doc());
+    dragRow(/desk/, -90); // three rows up: stops below the camera
+    expect(tree()).toEqual(['c1', desk, lamp]);
+    act(() => void store().undo());
+    expect(serializeProject(doc())).toBe(before);
+    dragRow(/Camera/, 60);
+    expect(serializeProject(doc())).toBe(before);
+    dragRow(/lamp/, 2);
+    expect(serializeProject(doc())).toBe(before);
+    // A press released outside the list, then a move with no button held: no drag starts.
+    const list = screen.getByRole('tree', { name: 'Project layers' });
+    fireEvent.pointerDown(row(/lamp/), { button: 0, pointerId: 1, clientY: 100 });
+    fireEvent.pointerMove(list, { pointerId: 1, buttons: 0, clientY: 160 });
+    fireEvent.pointerMove(list, { pointerId: 1, buttons: 1, clientY: 190 });
+    fireEvent.pointerUp(list, { pointerId: 1, clientY: 190 });
+    expect(serializeProject(doc())).toBe(before);
+  });
+
+  it('refuses to move a locked layer, with the lock message', async () => {
+    const { lamp } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Lock lamp' }));
+    expect(doc().entities.layers[lamp]!.locked).toBe(true);
+    const before = serializeProject(doc());
+    dragRow(/lamp/, 30);
+    expect(serializeProject(doc())).toBe(before);
+    expect(useToastStore.getState().toasts.map((t) => t.title)).toContain('“lamp” is locked');
+  });
+
+  it('maps the row under the pointer to the sibling that holds it, through collapsed and nested rows', () => {
+    const d = newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Demo', settings: NEW_PROJECT_DEFAULTS.settings, now: NOW, appVersion: '0.1.0' });
+    const layer = (id: string, children?: string[]) => ({ id, name: id, kind: children ? ('group' as const) : ('object' as const), visible: true, locked: false, base: {}, anim: {}, blendMode: 'normal' as const, ...(children ? { children } : {}) });
+    Object.assign(d.entities.layers, { a: layer('a'), g: layer('g', ['g1', 'g2']), g1: layer('g1'), g2: layer('g2'), b: layer('b') });
+    d.order.visualRoot = ['c1', 'a', 'g', 'b'];
+    const open = ['c1', 'a', 'g', 'g1', 'g2', 'b'];
+    const root = (id: string) => ({ id, parentId: null, from: d.order.visualRoot.indexOf(id) });
+    // a, two rows down, lands on g1: its sibling there is the group g.
+    expect(dropIndex(d, open, root('a'), 2)).toBe(2);
+    expect(dropIndex(d, open, root('a'), 4)).toBe(3);
+    // With g collapsed its children are not shown, so two rows down from a is b.
+    expect(dropIndex(d, ['c1', 'a', 'g', 'b'], root('a'), 2)).toBe(3);
+    expect(dropIndex(d, open, root('b'), -9)).toBe(1);
+    // Inside the group, a row outside it sends the child to that end of the group.
+    const child = { id: 'g2', parentId: 'g', from: 1 };
+    expect(dropIndex(d, open, child, -1)).toBe(0);
+    expect(dropIndex(d, open, child, -3)).toBe(0);
+    expect(dropIndex(d, open, { id: 'g1', parentId: 'g', from: 0 }, 5)).toBe(1);
+  });
+});
+
 describe('clips (TIME-02)', () => {
   it('S splits the selected layer’s clip at the playhead into exactly one more clip; Undo restores it', async () => {
     const { desk } = await setup();
@@ -152,6 +243,78 @@ describe('clips (TIME-02)', () => {
     key(canvas(), 'ArrowLeft', 'ArrowLeft', { altKey: true });
     expect(serializeProject(doc())).toBe(before);
     expect(useToastStore.getState().toasts.map((t) => t.title)).toContain('Clips on one track cannot overlap.');
+  });
+
+  describe('moving a clip by dragging (AC1, AC2; DEV-161)', () => {
+    const S = TIMEBASE;
+    const PPS = 80; // the initial zoom, px per second; a frame is 2.67 px
+    const HEADER = 200;
+    /** desk's clip at 1–3 s, lamp's at 5–7 s, playhead at 0. */
+    async function twoClips() {
+      const ids = await setup();
+      const clipOf = (layerId: string) => Object.values(doc().entities.clips).find((c) => c.layerId === layerId)!.id;
+      const d = clipOf(ids.desk);
+      const l = clipOf(ids.lamp);
+      act(() => store().apply('setup', setSpans([{ id: d, start: 1 * S, duration: 2 * S }, { id: l, start: 5 * S, duration: 2 * S }])));
+      act(() => ed().setPlayhead(0));
+      return { ...ids, d, l };
+    }
+    /** Drags the middle of a clip by dx px. jsdom has no layout, so the clip's box is given from its times. */
+    function dragClip(clipId: string, dx: number, extra: { altKey?: boolean } = {}) {
+      const el = timeline().querySelector<HTMLElement>(`[data-clip="${clipId}"]`)!;
+      const c = doc().entities.clips[clipId]!;
+      const left = HEADER + (c.start / S) * PPS;
+      const right = left + (c.duration / S) * PPS;
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left, right, top: 0, bottom: 28, width: right - left, height: 28, x: left, y: 0, toJSON: () => ({}) });
+      const x0 = (left + right) / 2;
+      fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: x0 });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: x0 + dx / 2, ...extra });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: x0 + dx, ...extra });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: x0 + dx, ...extra });
+    }
+
+    it('lands on a frame, keeps its length, and is one undo step', async () => {
+      const { d } = await twoClips();
+      const past = store().past.length;
+      dragClip(d, 1.5 * PPS + 1); // 1.5125 s: between frames
+      const c = doc().entities.clips[d]!;
+      expect(c.start).toBe(75 * FRAME); // 2.5125 s → frame 75 (2.5 s)
+      expect(c.start % FRAME).toBe(0);
+      expect(c.duration).toBe(2 * S);
+      expect(store().past.length).toBe(past + 1);
+      expect(store().past.at(-1)?.label).toBe('Move clip of “desk”');
+      valid();
+      act(() => void store().undo());
+      expect(doc().entities.clips[d]!.start).toBe(1 * S);
+    });
+
+    it('with snapping on, the start snaps to another clip’s edge within 6 px; off, or with Alt, it does not', async () => {
+      const { d } = await twoClips();
+      // The start lands 4 px (1.5 frames) after lamp's end at 7 s.
+      const dx = 6 * PPS + 4;
+      expect(ed().snap).toBe(true);
+      dragClip(d, dx);
+      expect(doc().entities.clips[d]!.start).toBe(7 * S);
+      act(() => void store().undo());
+      dragClip(d, dx, { altKey: true });
+      expect(doc().entities.clips[d]!.start).toBe(212 * FRAME); // 7.05 s → the nearest frame, 7.067 s
+      act(() => void store().undo());
+      fireEvent.click(within(timeline()).getByRole('button', { name: /^Snap/ }));
+      expect(ed().snap).toBe(false);
+      dragClip(d, dx);
+      expect(doc().entities.clips[d]!.start).toBe(212 * FRAME);
+      // Snapping is a preference the editor keeps across projects: turn it back on for the other tests.
+      fireEvent.click(within(timeline()).getByRole('button', { name: /^Snap/ }));
+      expect(ed().snap).toBe(true);
+    });
+
+    it('with snapping on, the end snaps to another clip’s edge too', async () => {
+      const { d } = await twoClips();
+      // The end lands 4 px before lamp's start at 5 s.
+      dragClip(d, 2 * PPS - 4);
+      const c = doc().entities.clips[d]!;
+      expect(c.start + c.duration).toBe(5 * S);
+    });
   });
 });
 
@@ -323,6 +486,29 @@ describe('review fixes and QA gaps (DEC-043)', () => {
     key(timeline(), 'Delete', 'Delete');
     expect(doc().entities.layers.c1).toBeDefined();
     expect(serializeProject(doc())).toBe(before);
+  });
+
+  it('the camera cannot be deleted from Layers, the canvas or the timeline; with others selected only they go (CAM-01 AC2)', async () => {
+    const { desk } = await setup();
+    const cameraRow = screen.getByRole('treeitem', { name: /Camera/ });
+    fireEvent.click(cameraRow);
+    expect(ed().selection).toEqual(['c1']);
+    const before = serializeProject(doc());
+    const layersDelete = within(screen.getByRole('region', { name: 'Project layers' })).getByRole('button', { name: /^Delete/ });
+    expect(layersDelete).toHaveProperty('disabled', true);
+    key(cameraRow, 'Delete', 'Delete');
+    key(canvas(), 'Delete', 'Delete');
+    key(canvas(), 'Backspace', 'Backspace');
+    fireEvent.click(within(timeline()).getByRole('button', { name: /^Delete/ }));
+    expect(serializeProject(doc())).toBe(before);
+    expect(useToastStore.getState().toasts.map((t) => t.title)).toContain('The camera cannot be deleted');
+    // The camera and a layer: the layer is deleted, the camera stays first.
+    fireEvent.click(screen.getByRole('treeitem', { name: /desk/ }), { metaKey: true });
+    expect(ed().selection).toEqual(['c1', desk]);
+    key(canvas(), 'Delete', 'Delete');
+    expect(doc().entities.layers[desk]).toBeUndefined();
+    expect(doc().entities.layers.c1?.kind).toBe('camera');
+    expect(doc().order.visualRoot[0]).toBe('c1');
   });
 
   it('hiding and locking in the layers panel shows on the track', async () => {

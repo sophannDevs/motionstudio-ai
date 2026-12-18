@@ -1,9 +1,15 @@
 // REQ-12 AC1, AC2, AC5 (part) and navigation, checked in the running desktop app. Screenshots go to
 // test-results/ (ignored) for comparison with design/screenshots/.
+// DEV-055 (MG-1) adds the project screens: the New Project dialog, the editor, Preview, the Export dialog and
+// Characters, each audited for colours, control sizes and the Khmer and Korean font fallbacks, with the region
+// sizes SCREEN_SPECIFICATIONS gives. Written on macOS without being run; it runs in stage C (D5).
+// Subtrees marked data-content show the user's own colours or fonts and are left out (DEV-055 plan, Q3 and Q6).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { APP_DIR, launch, type Launched } from './helpers';
+import { APP_DIR, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
+import { png } from '../test/support/images';
+import { PART_IMAGES } from '../test/support/rig';
 
 const TOKENS_CSS = path.resolve(APP_DIR, '../design/assets/tokens/tokens.css');
 const SHOTS = path.join(APP_DIR, 'test-results/screens');
@@ -26,7 +32,8 @@ beforeAll(async () => {
   mkdirSync(SHOTS, { recursive: true });
 });
 afterAll(async () => {
-  await L?.close();
+  // The audit leaves its project with unsaved changes: quit without the quit prompt, as editor.e2e does.
+  await L?.exit();
 });
 
 async function setSize(w: number, h: number) {
@@ -39,21 +46,47 @@ async function audit() {
     const colourProps = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor'] as const;
     const colours = new Map<string, string>();
     const buttons: { text: string; h: number; w: number; size: string | null }[] = [];
+    const fontMisses: string[] = [];
+    const isControl = (el: Element) => ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(el.tagName);
+    const hasText = (el: Element) => Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
       if (el.closest('[hidden]') || el.closest('dialog:not([open])')) continue;
+      // The user's own colours and fonts (swatches, font previews) are content, not chrome.
+      if (el.closest('[data-content]')) continue;
+      // <option> rows carry the native list's own colours and have no box of their own.
+      if (el.tagName === 'OPTION') continue;
       const cs = getComputedStyle(el);
+      // REQ-12 AC1: every visible piece of text, and every control, falls back to the bundled Khmer and Korean faces.
+      if ((hasText(el) || isControl(el)) && el.getClientRects().length > 0 && !(cs.fontFamily.includes('Noto Sans Khmer') && cs.fontFamily.includes('Noto Sans KR'))) {
+        fontMisses.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 20)}": ${cs.fontFamily}`);
+      }
       for (const p of colourProps) {
         const v = cs[p];
         // Only opaque colours count; transparent and alpha variants of tokens are skipped.
         if (/^rgb\(/.test(v) && !colours.has(v)) colours.set(v, `${el.tagName.toLowerCase()}.${p}`);
+      }
+      // Select components are 28 px like the design's .inp (DS:24); the raw text inputs (30 px) are a known gap.
+      if (el.dataset.component === 'Select') {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0) buttons.push({ text: `select ${el.getAttribute('aria-label') ?? ''}`.trim(), h: Math.round(r.height), w: Math.round(r.width), size: 'select' });
       }
       if (el.tagName === 'BUTTON') {
         const r = el.getBoundingClientRect();
         if (r.height > 0) buttons.push({ text: (el.textContent ?? '').trim().slice(0, 30), h: Math.round(r.height), w: Math.round(r.width), size: el.getAttribute('data-size') });
       }
     }
-    return { colours: [...colours.entries()], buttons, font: getComputedStyle(document.body).fontFamily };
+    return { colours: [...colours.entries()], buttons, fontMisses, font: getComputedStyle(document.body).fontFamily };
   });
+}
+
+/** Colours outside the tokens, controls outside 26/28/32 px, and text without the font fallbacks (REQ-12 AC1). */
+function problems(where: string, a: Awaited<ReturnType<typeof audit>>, allowed: Set<string>): string[] {
+  const out: string[] = [];
+  for (const [c, at] of a.colours) if (!allowed.has(c)) out.push(`${where}: ${c} at ${at}`);
+  for (const b of a.buttons.filter((b) => b.size !== null && b.size !== 'select')) if (![26, 28, 32].includes(b.h)) out.push(`${where}: button ${b.text} ${b.h}px`);
+  for (const b of a.buttons.filter((b) => b.size === 'select')) if (b.h !== 28) out.push(`${where}: ${b.text} ${b.h}px, not 28`);
+  for (const f of a.fontMisses) out.push(`${where}: no Khmer or Korean fallback on ${f}`);
+  return out;
 }
 
 describe('design system in the running app', () => {
@@ -78,6 +111,7 @@ describe('design system in the running app', () => {
     for (const b of controls.filter((b) => b.size === 'icon')) expect([b.w, b.h]).toEqual([28, 28]);
     expect(a.font).toContain('Noto Sans Khmer');
     expect(a.font).toContain('Noto Sans KR');
+    expect(a.fontMisses).toEqual([]);
   });
 
   it('the bundled Khmer and Korean faces actually load (not just named in CSS)', async () => {
@@ -124,18 +158,14 @@ describe('design system in the running app', () => {
       await L.page.goto(`app://bundle/index.html#/${p}`);
       // Settings has its own frame: its h1 is in the header, and its section heading in main (DEV-059).
       await L.page.waitForSelector(p === 'settings' ? 'main h2' : 'main h1, main [role="alert"]');
-      const a = await audit();
-      for (const [c, where] of a.colours) if (!allowed.has(c)) failures.push(`${p}: ${c} at ${where}`);
-      for (const b of a.buttons.filter((b) => b.size !== null)) if (![26, 28, 32].includes(b.h)) failures.push(`${p}: button ${b.text} ${b.h}px`);
+      failures.push(...problems(p, await audit(), allowed));
     }
     await L.page.goto('app://bundle/index.html#/home');
     await L.page.getByRole('button', { name: 'Help' }).click();
     await L.page.locator('dialog[open]').waitFor();
     for (const tab of ['About', 'Licences']) {
       await L.page.getByRole('tab', { name: tab }).click();
-      const a = await audit();
-      for (const [c, where] of a.colours) if (!allowed.has(c)) failures.push(`help/${tab}: ${c} at ${where}`);
-      for (const b of a.buttons.filter((b) => b.size !== null)) if (![26, 28, 32].includes(b.h)) failures.push(`help/${tab}: button ${b.text} ${b.h}px`);
+      failures.push(...problems(`help/${tab}`, await audit(), allowed));
     }
     await L.page.keyboard.press('Escape');
     expect(failures).toEqual([]);
@@ -208,5 +238,131 @@ describe('design system in the running app', () => {
     await L.page.goto('app://bundle/index.html#/nowhere');
     await L.page.getByText('Page not found').waitFor({ timeout: 5000 });
     await L.page.goto('app://bundle/index.html#/home');
+  });
+});
+
+// DEV-055 (MG-1): the project screens. Runs last, on the same app, with a project of its own.
+describe('design system on the project screens (DEV-055)', () => {
+  const root = tempDir('ms-e2e-design-');
+  const projectsDir = path.join(root, 'projects');
+  const mediaDir = path.join(root, 'media');
+  const SIZES: [number, number][] = [
+    [1440, 900],
+    [1280, 720],
+  ];
+
+  beforeAll(async () => {
+    for (const d of [projectsDir, mediaDir]) mkdirSync(d, { recursive: true });
+    for (const [name, img] of Object.entries(PART_IMAGES)) writeFileSync(path.join(mediaDir, `${name}.png`), png(img.w, img.h, [...img.rgb, 255] as [number, number, number, number]));
+    await stubDialogs(L.app, { folder: projectsDir, files: Object.keys(PART_IMAGES).map((n) => path.join(mediaDir, `${n}.png`)) });
+  });
+  afterAll(() => removeDir(root));
+
+  /** Width or height of the first element matching `selector`, or null when it is missing. */
+  const size = (selector: string, dim: 'width' | 'height') =>
+    L.page.evaluate(([sel, d]) => {
+      const r = document.querySelector(sel!)?.getBoundingClientRect();
+      return r ? Math.round(r[d as 'width' | 'height']) : null;
+    }, [selector, dim] as const);
+
+  /** Audits the current screen at both design sizes, saves a screenshot of each, and checks the given regions. */
+  async function check(name: string, regions: { selector: string; dim: 'width' | 'height'; min: number; max: number; source: string }[] = []) {
+    const allowed = tokenColours();
+    const failures: string[] = [];
+    for (const [w, h] of SIZES) {
+      await setSize(w, h);
+      await L.page.evaluate(() => document.fonts.ready);
+      await L.page.screenshot({ path: path.join(SHOTS, `${name}-${w}x${h}.png`) });
+      failures.push(...problems(`${name} ${w}x${h}`, await audit(), allowed));
+      for (const r of regions) {
+        const v = await size(r.selector, r.dim);
+        if (v === null || v < r.min || v > r.max) failures.push(`${name} ${w}x${h}: ${r.selector} ${r.dim} ${v} px, expected ${r.min}–${r.max} (${r.source})`);
+      }
+    }
+    await setSize(1440, 900);
+    return failures;
+  }
+
+  it('the New Project dialog, with its Select fields, passes the audit', async () => {
+    await L.page.goto('app://bundle/index.html#/home');
+    await L.page.getByRole('button', { name: 'New Project', exact: true }).click();
+    await L.page.locator('dialog[open]').waitFor();
+    const failures = await check('home-new-project-dialog');
+    // The Select component: 28 px, like the design's .inp (DS:24).
+    for (const name of ['Frame rate', 'Audio sample rate']) expect(await L.page.getByRole('combobox', { name }).evaluate((e) => Math.round(e.getBoundingClientRect().height))).toBe(28);
+    await L.page.getByRole('textbox', { name: /Project name/ }).fill('Design audit');
+    await L.page.getByRole('button', { name: 'Browse', exact: true }).click();
+    await L.page.getByText('projects', { exact: true }).waitFor();
+    await L.page.getByRole('button', { name: 'Create project' }).click();
+    await L.page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    expect(failures).toEqual([]);
+  });
+
+  it('the editor passes the audit and keeps the region sizes of SCR-08', async () => {
+    await L.page.getByRole('button', { name: 'Import', exact: true }).click();
+    await L.page.getByText(`Imported ${Object.keys(PART_IMAGES).length} images`).waitFor();
+    // SCREEN_SPECIFICATIONS.md:120 (SI:492-504): bar 40, rail 60, playback 38, status 22. Header heights wait for
+    // stage A2 (DEV-055 Q1), so the editor header is not measured here.
+    const failures = await check('08-main-editor', [
+      { selector: '[data-component="WorkflowBar"]', dim: 'height', min: 38, max: 42, source: 'workflow bar 40' },
+      { selector: 'nav[aria-label="Editor panels"]', dim: 'width', min: 58, max: 62, source: 'rail 60' },
+      { selector: 'main[aria-label="Canvas"] [role="toolbar"][aria-label="Playback"]', dim: 'height', min: 36, max: 40, source: 'playback 38' },
+      { selector: 'footer[aria-label="Status"]', dim: 'height', min: 20, max: 24, source: 'status 22' },
+    ]);
+    expect(failures).toEqual([]);
+  });
+
+  it('the Export dialog passes the audit', async () => {
+    await L.page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = L.page.getByRole('dialog', { name: 'Export video' });
+    await dialog.waitFor();
+    const failures = await check('11-export');
+    for (const name of ['Range', 'Quality']) expect(await dialog.getByLabel(name).evaluate((e) => Math.round(e.getBoundingClientRect().height))).toBe(28);
+    await L.page.keyboard.press('Escape');
+    await L.page.waitForFunction(() => !document.querySelector('dialog[open]'));
+    expect(failures).toEqual([]);
+  });
+
+  it('Preview passes the audit and keeps the region sizes of SCR-10', async () => {
+    await L.page.getByRole('banner').getByRole('link', { name: 'Preview' }).click(); // the header's, not the Workflow bar step
+    await L.page.getByTestId('preview-canvas').waitFor();
+    expect(await check('10-preview')).toEqual([]);
+  });
+
+  // SCREEN_SPECIFICATIONS.md:152 (SI:669) wants a 320–380 px aside. The app's is 300 px (PreviewScreen.tsx:366), a known
+  // deviation listed in the DEV-055 evidence. This pins it: the test turns red when the aside is fixed (then assert
+  // 320–380 here) and also when the aside is missing, which an it.fails would hide.
+  it('the Preview aside is 300 px wide (known deviation from the spec 320–380 px)', async () => {
+    expect(await size('aside[aria-label="Export check"]', 'width')).toBe(300);
+  });
+
+  it('Characters passes the audit on every tab and keeps the 232 px cast list of SCR-04', async () => {
+    await L.page.goto(L.page.url().replace(/#.*$/, '#/characters'));
+    await L.page.getByText('No characters yet').waitFor();
+    await L.page.getByRole('button', { name: 'New', exact: true }).click();
+    const dialog = L.page.getByRole('dialog', { name: 'New character' });
+    await dialog.getByRole('radio', { name: /^Cut-out/ }).check();
+    await dialog.getByRole('button', { name: 'torso.png' }).click();
+    const failures = await check('characters-new-dialog');
+    await dialog.getByRole('button', { name: 'Create character' }).click();
+    await L.page.getByRole('heading', { level: 1, name: 'torso' }).waitFor();
+    await L.page.getByRole('tab', { name: 'Body parts' }).click();
+    await L.page.getByRole('button', { name: 'Add parts…' }).click();
+    const parts = L.page.getByRole('dialog', { name: 'Add parts to torso' });
+    for (const n of ['head', 'arm']) await parts.getByRole('button', { name: `${n}.png` }).click();
+    await parts.getByRole('button', { name: 'Add parts (2)' }).click();
+    // SCREEN_SPECIFICATIONS.md:79 (SI:224-228): a 232 px cast list.
+    const cast = [{ selector: 'nav[aria-label="Characters"]', dim: 'width' as const, min: 230, max: 234, source: 'cast list 232' }];
+    for (const [tab, shot] of [
+      ['Overview', '04-characters'],
+      ['Body parts', 'characters-cutout'],
+      ['Rigging', 'characters-rigging'],
+      ['Expressions', 'characters-expressions'],
+    ] as const) {
+      await L.page.getByRole('tab', { name: tab }).click();
+      await L.page.getByRole('tab', { name: tab, selected: true }).waitFor();
+      failures.push(...(await check(shot, cast)));
+    }
+    expect(failures).toEqual([]);
   });
 });

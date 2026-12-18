@@ -2,10 +2,10 @@
 // progress, Cancel while it is queued or running, and for a failure its message, Retry and the fix link.
 // Esc or a click outside closes it, and focus returns to the button (REQ-12 AC2).
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { parseRoute, useGo } from '../nav';
 import type { BackgroundTask } from '../../shared/schema';
 import { isActive } from '../../shared/schema';
-import { Button, Icon } from '../ui';
+import { Button, Icon, ProgressBar } from '../ui';
 import { cx } from '../ui/cx';
 import { activeTasks, cancelTask, retryTask, useTaskStore } from '../state/taskStore';
 
@@ -49,7 +49,7 @@ export function TaskButton() {
 
 function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onClose: () => void; opener: React.RefObject<HTMLButtonElement | null> }) {
   const ref = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
+  const go = useGo();
   useEffect(() => {
     ref.current?.focus();
     const outside = (e: MouseEvent) => {
@@ -90,17 +90,12 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
               </div>
               {isActive(t) ? (
                 <>
-                  <div
-                    role="progressbar"
-                    aria-label={`${t.name} progress`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.floor(t.progress * 100)}
-                    aria-valuetext={`${Math.floor(t.progress * 100)}%${t.stage ? `, ${t.stage}` : ''}`}
-                    className="h-4 overflow-hidden rounded-full bg-raised"
-                  >
-                    <div className="h-full bg-accent" style={{ width: `${t.progress * 100}%` }} />
-                  </div>
+                  <ProgressBar
+                    size={4}
+                    label={`${t.name} progress`}
+                    value={Math.floor(t.progress * 100) / 100}
+                    valueText={`${Math.floor(t.progress * 100)}%${t.stage ? `, ${t.stage}` : ''}`}
+                  />
                   <div className="flex items-center gap-8 text-[11px] text-fg-3">
                     <span className="flex-1">
                       {[t.stage ?? (t.status === 'queued' ? 'Waiting for the running export to finish' : ''), `${Math.floor(t.progress * 100)}%`].filter(Boolean).join(' · ')}
@@ -128,7 +123,9 @@ function TaskPopover({ tasks, onClose, opener }: { tasks: BackgroundTask[]; onCl
                         variant="ghost"
                         onClick={() => {
                           onClose();
-                          navigate(t.error!.fix!.route);
+                          // The target comes from main: it is used only when it names one of the app's routes.
+                          const to = parseRoute(t.error!.fix!.route);
+                          if (to) go(to);
                         }}
                       >
                         {t.error.fix.label}

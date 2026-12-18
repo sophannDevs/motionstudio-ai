@@ -211,6 +211,17 @@ Features: STORY-02, F-STB-01 to F-STB-07.
 - **Colours:** Reset all has no red border, and the confirm and conflict rows have no tinted background (`:101`, `:104`, `:117`). There is no danger button variant or tint token yet; the reviewer proposes adding them.
 - **Planned sections:** each one's reason appears as a tooltip and to screen readers, not as visible text.
 
+**MG-1 note (2026-12-16, DEV-063; owner's answers Q1, Q3 and Q6).** Storage, Help & docs and About are built; General, Editor, Performance, AI and Privacy & security stay planned.
+- **Storage:**
+  - the projects and exports folders, each shown by name and state (ready with its free space, low space, not found, not a folder, cannot be written), with Choose…/Change… and Clear;
+  - a disk-usage line with the cache size and the free space;
+  - Clear cache, with an inline confirmation; it is disabled with "Cache is already empty" when there is nothing to clear.
+  - **Differences from the design:**
+    - a folder shows its name, not its full path in a text field, because paths stay in main (IPC_SPEC §6);
+    - the AI models folder, the cache folder, "Delete cache older than" and the per-kind usage bar are hidden (DQ-06), as nothing uses them yet (`Settings.dc.html:67-71`, `:254-255`).
+- **Help & docs:** one row that opens Keyboard shortcuts. Article search, the help articles (Could) and Report a problem are hidden (`:124`).
+- **About:** the version, Electron, Chromium and platform from `app:info`, and the licence links that ship (Inter and Noto Sans under OFL, Electron under MIT). Check for updates (SYS-11) and the AI model licences are hidden; no models ship (`:140-145`, `:185`).
+
 ### SCR-15 Workflow bar (Must)
 
 | Item | Specification |
@@ -240,3 +251,4 @@ Neither is part of the product.
 |---|---|
 | 2026-12-11 | Created in Phase 5 |
 | 2026-12-15 | M8, DEV-059: SCR-13 note (the reduced screen as built, and its differences from the design) |
+| 2026-12-16 | MG-1, DEV-063: SCR-13 note (Storage, Help & docs and About as built; the rows hidden under DQ-06) |

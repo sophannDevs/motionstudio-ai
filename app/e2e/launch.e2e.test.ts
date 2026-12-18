@@ -45,7 +45,7 @@ describe('desktop launch', () => {
       };
     });
     expect(r).toMatchObject({ require: 'undefined', process: 'undefined', Buffer: 'undefined', ipcRenderer: 'undefined', electron: 'undefined', frozen: true });
-    expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'tasks']);
+    expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'storage', 'tasks']);
     expect(r.fns).toEqual({
       app: ['info', 'onBeforeQuit', 'quit'],
       assets: ['import', 'relink', 'replace'],
@@ -54,8 +54,9 @@ describe('desktop launch', () => {
       log: ['write'],
       project: ['close', 'create', 'delete', 'duplicate', 'open', 'recovery', 'rename', 'save', 'saveAs', 'undoDelete'],
       recent: ['list', 'remove'],
-      settings: ['get', 'onChanged', 'reset', 'set'], // DEV-059: IPC-70 to IPC-72 and IPC-82
+      settings: ['get', 'onChanged', 'reset', 'set', 'setFolder'], // DEV-059: IPC-70 to IPC-72 and IPC-82; DEV-063: IPC-77
       shell: ['openExternal'],
+      storage: ['clearCache', 'usage'], // DEV-063: IPC-75
       tasks: ['cancel', 'list', 'onSnapshot', 'retry'],
     });
   });

@@ -38,7 +38,16 @@ import {
   ExportWindowReadyRequestSchema,
   SaveFileRequestSchema,
 } from './exportIpc';
-import { SETTINGS_IPC_MAX_BYTES, SettingsResetRequestSchema, SettingsSetRequestSchema, SettingsSnapshotSchema } from './settings';
+import {
+  SETTINGS_IPC_MAX_BYTES,
+  SettingsResetRequestSchema,
+  SettingsSetFolderRequestSchema,
+  SettingsSetFolderResponseSchema,
+  SettingsSetRequestSchema,
+  SettingsSnapshotSchema,
+  StorageClearResponseSchema,
+  StorageUsageSchema,
+} from './settings';
 
 export type DangerLevel = 'D0' | 'D1' | 'D2' | 'D3';
 export type WindowRole = 'editor' | 'export';
@@ -120,6 +129,10 @@ export const CHANNELS = {
   [CH.settingsGet]: inv('IPC-70', 'D0', z.undefined(), SettingsSnapshotSchema),
   [CH.settingsSet]: inv('IPC-71', 'D1', SettingsSetRequestSchema, SettingsSnapshotSchema, SETTINGS_IPC_MAX_BYTES),
   [CH.settingsReset]: inv('IPC-72', 'D1', SettingsResetRequestSchema, SettingsSnapshotSchema, SETTINGS_IPC_MAX_BYTES),
+  // DEV-063: a folder is set only from a settingsFolder grant (D2); IPC-75 reads usage and clears the app cache (D1).
+  [CH.settingsSetFolder]: inv('IPC-77', 'D2', SettingsSetFolderRequestSchema, SettingsSetFolderResponseSchema, SETTINGS_IPC_MAX_BYTES),
+  [CH.storageUsage]: inv('IPC-75', 'D1', z.undefined(), StorageUsageSchema), // D1, not D0: the folder check writes a probe
+  [CH.storageClearCache]: inv('IPC-75', 'D1', z.undefined(), StorageClearResponseSchema),
   [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
   [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),

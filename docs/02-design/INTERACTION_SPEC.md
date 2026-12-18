@@ -253,6 +253,8 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
 - **Failures are never swallowed.** For example, a subtitle export error is reported (H20; IS:431).
 - **Announcements:** errors use `role="alert"`, other toasts `role="status"` (REQ-06 criterion 3).
 
+**As built (2026-12-17, DEV-058).** DQ-05 is settled as DD-28 in `design/docs/DESIGN_DECISIONS.md`: a new toast replaces the one shown, and errors are kept apart so they never hold back an Undo toast. There is no queue. The API is `toast({ tone, title, detail?, action?, undo? })`, and callers cannot set a duration, so REQ-06's `duration?` is not offered. `undo` holds a history entry's ID. The engineering rules are in DEC-049. Open with the owner: the toast keeps the dark card surface, not the prototype's light, inverted one, because its colours are not design tokens.
+
 ## 14. Preview and export
 
 **Design baseline:** IS §9 and §10. Resolution of **E18** and **X27**:
@@ -311,3 +313,4 @@ DQ-01 to DQ-12 are in [DESIGN_GAP_ANALYSIS.md](DESIGN_GAP_ANALYSIS.md) §7. DQ-1
 | 2026-12-11 | Checkpoint 1: DQ-04, DQ-13, DQ-17 and DQ-18 marked as decided; §16 updated |
 | 2026-12-13 | DQ-16 decided by the owner (DD-17): new tracks above the selected one, lock blocks every edit, clips stay on their track |
 | 2026-12-13 | DQ-22 queue part decided by the owner (DD-19): Export now queues behind |
+| 2026-12-17 | DEV-058: §13 as-built note (DQ-05 settled as DD-28; the API without a duration; DEC-049) |

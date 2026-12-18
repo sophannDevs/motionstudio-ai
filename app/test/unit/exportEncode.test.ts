@@ -3,13 +3,16 @@
 // with ffprobe: codecs, size, rate,
 // duration, and that the picture is the right way up with the right colours.
 import { describe, expect, it } from 'vitest';
+import { produce } from 'immer';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ffmpegArgs, hasExportEncoders, videoEncoderFor, type EncodeSpec } from '../../src/main/export/ffmpegArgs';
 import { findTools, runTool } from '../../src/main/supervisor/tools';
-import { encodeWavFloat, wavBytes } from '../../src/shared/audio';
-import { BUILTIN_PRESETS, frameCount, outputName, preflight, presetFits, resolveRange, usedAssets } from '../../src/shared/export';
+import { encodeWavFloat, mixPlan, wavBytes } from '../../src/shared/audio';
+import { addAudioClip, setAudioClipGain, setAudioTrack } from '../../src/shared/commands';
+import { PARITY_PSNR_DB, psnr } from '../support/psnr';
+import { BUILTIN_PRESETS, frameCount, videoKbps, outputName, preflight, presetFits, resolveRange, usedAssets } from '../../src/shared/export';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, type Asset, type ProjectDocument } from '../../src/shared/schema';
 
 // The development FFmpeg, found as the app finds it (DEC-044), and this platform's encoder.
@@ -141,6 +144,19 @@ describe('FFmpeg arguments (DEC-044)', () => {
   });
 });
 
+describe('frame parity measure (TE-14, ANIM-07 AC1)', () => {
+  it('PSNR is infinite for equal pictures, ignores alpha, and is 10·log10(255²/MSE) otherwise', () => {
+    const rgba = new Uint8Array([10, 20, 30, 255, 40, 50, 60, 0]);
+    const rgb = new Uint8Array([10, 20, 30, 40, 50, 60]);
+    expect(psnr(rgba, 4, rgb, 3, 2)).toBe(Infinity);
+    // One channel off by 10 in six: MSE 100/6.
+    const off = new Uint8Array([10, 20, 40, 40, 50, 60]);
+    expect(psnr(rgb, 3, off, 3, 2)).toBeCloseTo(10 * Math.log10((255 * 255 * 6) / 100), 9);
+    expect(() => psnr(rgb, 3, off, 3, 3)).toThrow();
+    expect(PARITY_PSNR_DB).toBe(40);
+  });
+});
+
 describe.skipIf(!FFMPEG || !FFPROBE || !ENCODER)(`encoding with the development FFmpeg (${ENCODER ?? 'no encoder'})`, () => {
   it('writes an H.264 and AAC MP4 of the right size, rate and length, the right way up', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ms-encode-'));
@@ -193,4 +209,123 @@ describe.skipIf(!FFMPEG || !FFPROBE || !ENCODER)(`encoding with the development 
       rmSync(dir, { recursive: true, force: true });
     }
   }, 60_000);
+  // AUDIO-02 AC2 (DEV-161): gain is exported. The clip's gain (−6 dB) and its track's (−3 dB) come from the mix
+  // plan that playback and export share; the mix is written as the export window writes it (a float WAV), encoded
+  // with the export's FFmpeg arguments, decoded, and its level compared with the same clip at 0 dB. The Web Audio
+  // graph that applies the plan in the export window cannot run in Node; the e2e tests cover it on the desktop.
+  it('exports a clip at its clip and track gain: −9 dB in the decoded AAC, within 0.5 dB', async () => {
+    const rate = 48000;
+    const S = (s: number) => Math.round(s * TIMEBASE);
+    const tone: Asset = { id: 'tone', kind: 'audio', name: 'tone.wav', storage: 'copied', path: 'assets/audio/tone.wav', sizeBytes: 100, sha256: 'b'.repeat(64), mime: 'audio/wav', audio: { duration: S(1), sampleRate: rate, channels: 2 }, origin: { kind: 'import' }, importedAt: '2026-12-13T10:00:00.000Z' };
+    let d = doc();
+    d.entities.assets.tone = tone;
+    d = produce(d, addAudioClip({ clipId: 'a1', asset: tone, kind: 'music', trackId: 't1', newTrack: true, start: 0, duration: S(1) }));
+    const level = async (x: ProjectDocument, name: string): Promise<number> => {
+      const [p] = mixPlan(x, 0, S(1));
+      expect(p, 'the clip is in the mix').toBeDefined();
+      expect(p!.pan).toBe(0); // a stereo source at pan 0 passes through the panner unchanged
+      const n = rate;
+      const ch = new Float32Array(n).map((_, i) => p!.gain * 0.5 * Math.sin((2 * Math.PI * 440 * i) / rate));
+      const dir = mkdtempSync(join(tmpdir(), `ms-gain-${name}-`));
+      try {
+        writeFileSync(join(dir, 'mix.wav'), new Uint8Array(encodeWavFloat([ch, ch], rate)));
+        const out = join(dir, 'out.mp4');
+        const frames = 30;
+        const frame = new Uint8Array(16 * 16 * 4).fill(128);
+        const r = await runTool(FFMPEG!, ffmpegArgs({ encoder: ENCODER!, srcWidth: 16, srcHeight: 16, width: 16, height: 16, fps: 30, frames, sampleRate: rate, videoKbps: 200, audioKbps: 192, audioPath: join(dir, 'mix.wav'), outputPath: out }), {
+          cwd: dir,
+          timeoutMs: 60_000,
+          onSpawn: (child) => {
+            for (let i = 0; i < frames; i++) child.stdin!.write(frame);
+            child.stdin!.end();
+          },
+        });
+        expect(r.outcome, r.stderrTail).toBe('ok');
+        const raw = join(dir, 'a.f32');
+        const dec = await runTool(FFMPEG!, ['-v', 'error', '-i', `file:${out}`, '-vn', '-ar', String(rate), '-f', 'f32le', `file:${raw}`], { timeoutMs: 20_000 });
+        expect(dec.outcome, dec.stderrTail).toBe('ok');
+        const b = readFileSync(raw);
+        // Stereo, interleaved: the left channel (a mono downmix would add 3 dB).
+        const s = new Float32Array(b.buffer, b.byteOffset, Math.floor(b.byteLength / 4)).filter((_, i) => i % 2 === 0);
+        // The middle half second: clear of the encoder's priming and of the end.
+        const mid = s.subarray(Math.round(0.25 * rate), Math.round(0.75 * rate));
+        return 20 * Math.log10(Math.sqrt(mid.reduce((a, v) => a + v * v, 0) / mid.length));
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+    const unity = await level(d, 'unity');
+    const gained = await level(produce(produce(d, setAudioClipGain(['a1'], -6)), setAudioTrack('t1', { gainDb: -3 })), 'gained');
+    // A 0.5-amplitude sine is −9.03 dBFS RMS; the export keeps it within AAC tolerance.
+    expect(Math.abs(unity - -9.03), `0 dB clip: ${unity.toFixed(2)} dBFS`).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(gained - unity - -9), `gain in the export: ${(gained - unity).toFixed(2)} dB`).toBeLessThanOrEqual(0.5);
+    console.info(`AUDIO-02 AC2: 0 dB clip ${unity.toFixed(2)} dBFS; −6 dB clip on a −3 dB track ${gained.toFixed(2)} dBFS; difference ${(gained - unity).toFixed(2)} dB`);
+  }, 60_000);
+  // ANIM-07 AC1, the codec half of TE-14 (DEV-161): a frame as the export window reads it (RGBA, bottom row first)
+  // goes through the export's FFmpeg arguments at the default quality (Standard) and the YouTube preset. The
+  // reference is the same frame through the same arguments with the video stored uncompressed, so it carries the
+  // export's 4:2:0 BT.709 conversion and nothing else; both are decoded the same way. The agreed tolerance is
+  // PSNR ≥ 40 dB against that reference (owner, 2026-12-16). The other half, that the export window draws what
+  // Preview draws, needs the renderer and runs on the desktop (e2e).
+  it('keeps an encoded 1080p frame within the parity tolerance (PSNR ≥ 40 dB against its 4:2:0 conversion) at Standard quality', async () => {
+    const w = 1920;
+    const h = 1080;
+    const frames = 30;
+    // A cartoon-like frame, top row first: a flat sky, a gradient ground, hard-edged shapes, 1 px and 2 px strokes.
+    const top = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let c: [number, number, number] = y < 700 ? [120, 170, 230] : [60 + Math.round(((y - 700) / 380) * 80), 140, 70];
+        if ((x - 500) ** 2 + (y - 400) ** 2 < 180 ** 2) c = [230, 60, 50];
+        if (x > 1100 && x < 1500 && y > 300 && y < 650) c = [250, 210, 60];
+        if (y > 850 && y < 950 && (x % 40 < 2 || (y % 30 < 2 && x > 200 && x < 1700))) c = [20, 20, 20];
+        top.set([...c, 255], (y * w + x) * 4);
+      }
+    const bottomUp = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) bottomUp.set(top.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+    const dir = mkdtempSync(join(tmpdir(), 'ms-parity-'));
+    try {
+      const rate = 48000;
+      writeFileSync(join(dir, 'mix.wav'), new Uint8Array(encodeWavFloat([new Float32Array(rate), new Float32Array(rate)], rate)));
+      const kbps = videoKbps('standard', w, h, 30);
+      const spec = { encoder: ENCODER!, srcWidth: w, srcHeight: h, width: w, height: h, fps: 30, frames, sampleRate: rate, videoKbps: kbps, audioKbps: 192, audioPath: join(dir, 'mix.wav') };
+      const exportArgs = ffmpegArgs({ ...spec, outputPath: join(dir, 'out.mp4') });
+      // The reference: the export's arguments with only the video codec (and so the container) changed.
+      const refArgs = ffmpegArgs({ ...spec, outputPath: join(dir, 'ref.nut') }).flatMap((a, i, all) =>
+        all[i - 1] === '-c:v' ? ['rawvideo'] : a === '-b:v' || all[i - 1] === '-b:v' || a === '-movflags' || all[i - 1] === '-movflags' ? [] : all[i - 1] === '-f' && a === 'mp4' ? ['nut'] : [a],
+      );
+      expect(refArgs.filter((a, i) => a !== exportArgs[i]).length).toBeGreaterThan(0);
+      expect(refArgs[refArgs.indexOf('-vf') + 1]).toBe(exportArgs[exportArgs.indexOf('-vf') + 1]);
+      const decoded = async (args: string[], name: string): Promise<Buffer> => {
+        const r = await runTool(FFMPEG!, args, {
+          cwd: dir,
+          timeoutMs: 60_000,
+          onSpawn: (child) => {
+            for (let i = 0; i < frames; i++) child.stdin!.write(bottomUp);
+            child.stdin!.end();
+          },
+        });
+        expect(r.outcome, r.stderrTail).toBe('ok');
+        const raw = join(dir, `${name}.rgb`);
+        // Read back as BT.709 limited range, as the export wrote it: the NUT file carries no colour tags.
+        const dec = await runTool(FFMPEG!, ['-v', 'error', '-i', `file:${args.at(-1)!.slice('file:'.length)}`, '-vf', 'scale=in_color_matrix=bt709:in_range=tv,format=rgb24', '-f', 'rawvideo', `file:${raw}`], { timeoutMs: 60_000 });
+        expect(dec.outcome, dec.stderrTail).toBe('ok');
+        return readFileSync(raw);
+      };
+      const out = await decoded(exportArgs, 'out');
+      const ref = await decoded(refArgs, 'ref');
+      const size = w * h * 3;
+      expect(out.length).toBe(size * frames);
+      // Every source frame is the same picture, so frame n of each is compared; the NUT reference may end one frame later.
+      expect(ref.length).toBeGreaterThanOrEqual(size * frames);
+      const at = (b: Buffer, n: number) => b.subarray(n * size, (n + 1) * size);
+      const sampled = [0, 1, 15, 29];
+      const values = sampled.map((n) => psnr(at(ref, n), 3, at(out, n), 3, w * h));
+      const conversion = psnr(top, 4, at(ref, 0), 3, w * h);
+      console.info(`ANIM-07 AC1 (TE-14 codec half), ${ENCODER} at ${kbps} kb/s: PSNR against the 4:2:0 reference ${values.map((v) => v.toFixed(2)).join(', ')} dB (frames ${sampled.join(', ')}); the 4:2:0 conversion alone ${conversion.toFixed(2)} dB against the RGB frame`);
+      for (const v of values) expect(v).toBeGreaterThanOrEqual(PARITY_PSNR_DB);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

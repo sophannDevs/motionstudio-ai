@@ -63,6 +63,9 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-045](#dec-045--re-parenting-a-part-keeps-its-rest-pose) | Re-parenting a part keeps its rest pose | PROPOSED | Owner chose "as built" for the MVP (2026-12-14, M6 report §10) | Rigging feedback |
 | [DEC-046](#dec-046--m8-motion-presets-and-text-layers-as-built) | M8 motion presets and text layers as built | PROPOSED | Built in M8 (DEV-082); M8 approved by the owner (2026-12-16), the range question open | Native-reader review (ANIM-05 AC2); macOS |
 | [DEC-047](#dec-047--one-shortcut-registry-with-scopes-and-physical-key-bindings) | One shortcut registry with scopes and physical-key bindings | PROPOSED | Approved for M8 (owner, 2026-12-15, DEV-057 and DEV-059 review) | DEV-057 (REQ-04 AC1 to AC5) |
+| [DEC-048](#dec-048--navigation-shell-typed-routes-one-leave-guard-the-route-from-the-hash) | Navigation shell: typed routes, one leave guard, the route from the hash | PROPOSED | Not yet reviewed (approach approved with the DEV-056 plan, owner, 2026-12-16) | DEV-056 (REQ-05 AC1, AC2, AC4; SYS-02) |
+| [DEC-049](#dec-049--one-toast-system-with-undo-bound-to-a-history-entry) | One toast system, with Undo bound to a history entry | PROPOSED | Not yet reviewed (approach approved with the DEV-058 plan, owner, 2026-12-17) | DEV-058 (REQ-06 AC1 to AC4; SYS-04) |
+| [DEC-050](#dec-050--an-in-app-edit-menu-in-the-editor-header) | An in-app Edit menu in the editor header | PROPOSED | Not yet reviewed (approach approved with the DEV-161 plan, owner, 2026-12-17) | DEV-161 (TIME-05 AC2) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -993,6 +996,13 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 - The flush on quit runs again for each quit until a write fails ([SECURITY.md](../06-quality/SECURITY.md) §3, M8 evidence).
 - DEV-059's tests are evidence toward the REQ-10 validation above; REQ-04's tests come with DEV-057.
 
+**Note (2026-12-16, MG-1, DEV-063 as built; owner's answers Q1 to Q5).** The status stays PROPOSED.
+- **Folder settings** are set only from a `settingsFolder` grant, through IPC-77, and are checked in main for existence, writability and free space (SYS-05 AC2). A missing folder, a file, or a folder that cannot be written is refused. Less than 1 GiB free **[A]** is kept, with a warning.
+- **Writability is proved by creating and removing a file,** not by `access(W_OK)`, which can misreport Windows permissions.
+- **Folder paths stay in main.** The renderer sees each folder's name ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.8, DEV-063 note).
+- **Settings `schemaVersion` 2** has a pure v1 → v2 migration ([DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §7). A build that knows only version 1 opens a version 2 file read-only, with the "newer" banner, as §6 intends.
+- **The settings are read.** The project and export dialogs start in the set folders, so they are not stored unused (CMP-69).
+
 ---
 
 ## DEC-024 · Job scheduling by resource class and memory
@@ -1504,6 +1514,8 @@ The status stays PROPOSED.
 
 **Note (2026-12-13).** The owner approved these rules as built for M2 ("Approve M2 and all four decisions as recommended"). The status stays PROPOSED until M3 and M4 give the validation above.
 
+**Note (2026-12-17, DEV-058).** Item 6 no longer holds: history entries now carry an ID and a selection snapshot, and Undo restores the selection (DEC-049). The original text above is kept.
+
 ---
 
 ---
@@ -1733,6 +1745,94 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-048 · Navigation shell: typed routes, one leave guard, the route from the hash
+
+**Status:** PROPOSED · **Date:** 2026-12-16 · **Related:** SYS-02, SYS-08, REQ-05, Q-04, DQ-25, DD-02; DEC-047; DEV-056; [MUST_GAPS_PLAN.md](../05-development/tasks/MUST_GAPS_PLAN.md) (Decision A); [DEV-056 record](../05-development/tasks/DEV-056.md).
+
+**Context.** The app had plain routes (`app/src/renderer/router.tsx`) and 31 `navigate()` calls with a literal path. REQ-05 asks for deep links to tabs and items, a leave guard from every source, back and forward, and the route kept on reload. In react-router 8.5.4 a router uses only the last blocker registered with it and warns "A router only supports one blocker at a time" (`app/node_modules/react-router/dist/development/lib/router/router.js:1341`).
+
+**Proposal.**
+- **Typed routes** (`app/src/renderer/nav/routes.ts`): every destination is built by `href(route)` and checked by `parseRoute(path)`. A grep test fails on a literal path outside `nav/` and the route table.
+- **One leave guard:** a pathless root layout (`nav/RootLayout.tsx`) wraps every route and holds the only `useBlocker`. Screens and dialogs register guards (`useLeaveGuard`). A source with a side effect asks first (`go.after`, for example Close project) and then navigates with `LEAVE_OK`.
+- **Back and Forward:** the root layout follows the router's entries, so the palette offers Go back and Go forward only when there is somewhere to go. No keys yet: Alt+←/→ waits for the owner (MUST_GAPS_PLAN, Needs approval 4).
+- **Route on reload:** the hash router keeps the route in the URL, so a reload restores it. A relaunch loads the index without a hash and follows "On launch" (the approved Q-04 reading). The hash is validated at start, and an unknown route opens Home. Nothing is stored in `localStorage`, which changes MUST_GAPS_PLAN's Decision A (owner, 2026-12-16, DEV-056 Q2).
+
+**Alternatives considered.**
+- *A `useBlocker` in each guarded screen:* only the last one would work.
+- *The route copied to `localStorage`:* it would also bring the route back after a relaunch, against the approved reading, and it adds a stored value that has to be validated.
+- *Paths as strings with a lint rule:* no lint plugin is assumed (DEC-037), and a typed builder also checks the tab and item values.
+
+**Consequences.**
+- A new screen adds its route to `nav/routes.ts`, and a new unsaved state calls `useLeaveGuard`.
+- A second `useBlocker` anywhere would silently disable the guard, and a test forbids it.
+- A fix link that comes from main (a task's `fix.route`) is used only when `parseRoute` accepts it.
+- After a crash reload no project is open, so a restored editor route shows "No project is open" until the recovery offer reopens it.
+
+**Validation required before acceptance.** The owner's review; the DEV-056 dom and unit tests; a security-reviewer pass on route validation (MUST_GAPS_PLAN, Security); a reload checked on the desktop machine (stage C).
+
+## DEC-049 · One toast system, with Undo bound to a history entry
+
+**Status:** PROPOSED · **Date:** 2026-12-17 · **Related:** SYS-04, REQ-06, DQ-05, DD-28, H18; DEC-042 item 6, DEC-048; PROJECT_SCHEMA §7.24; INTERACTION_SPEC §13; DEV-058; [DEV-058 record](../05-development/tasks/DEV-058.md).
+
+**Context.** Before DEV-058, `ProjectRuntime` drew a toast host on three screen shells, so Home and the Library showed toasts through a different shell than the editor, and callers passed their own timeouts (19 of 62 calls). A toast's Undo compared object identity with the newest history entry, and Undo did not restore the selection (DEC-042 item 6). REQ-06 asks for one notification system, the DQ-05 durations, screen-reader roles, and an Undo that reverts exactly the command it announced and restores the selection.
+
+**Proposal.**
+1. **One host:** `app/src/renderer/ui/ToastHost.tsx`, mounted once in the root layout (DEC-048). It is the only reader of the toast list, and a test checks this. It always mounts two live regions: `role="alert"` for errors and `role="status"` for the rest.
+2. **One API, no durations:** `toast({ tone, title, detail?, action?, undo? })`. The duration comes from DD-28 alone; `timeout` was removed from the API, and a test fails if a caller passes one.
+3. **History IDs:** every history entry gets a numeric `id`. A merged entry keeps the first ID. The store's `lastApplied` names the entry the last `apply` or `commit` made, or is null when it changed nothing. `commandToast()` binds the toast's `undo` to that ID, so a command that changed nothing never gets an Undo that would revert an earlier one.
+4. **Undo by ID, not selective:** `undoCommand(id)` undoes only while that entry is the newest. Otherwise it changes nothing and says "Already undone" or "Later changes came after it. Use Undo in the header to step back."
+5. **Selection scopes:** a screen registers a scope (`state/selectionScopes.ts`) while it is shown. Each entry keeps `selectionBefore`, captured when the command starts. Undo restores it, and Redo restores `selectionAfter`, captured when Undo ran. Scopes: the editor (layers, clips, keys, audio track, part), the Characters screen (character and tab), Rigging (part) and the Library (asset). A scope that is not shown is skipped.
+
+**Alternatives considered.**
+- *Selective undo of an older entry:* it would apply inverse patches out of order, and the owner chose not to have it (Q5).
+- *A queue of toasts (RQ:149):* an error that stays would hold back later Undo toasts. The owner chose replace with errors kept apart (DD-28).
+- *Selection inside the document:* selection is view state (ARC-06) and must not reach `project.json`.
+
+**Consequences.**
+- A new screen whose commands change what is selected registers a scope.
+- `selectionAfter` is the selection when Undo ran, not when the command finished, because callers change the selection after `apply`. This differs from PROJECT_SCHEMA §7.24.
+- The deleted-project toast on Home is not a history step and keeps its own Undo action. At 5 s, with an unlimited pause on hover or focus, its Undo can come after main's DQ-07 window and then fails with "It could not be restored".
+- REQ-06's `duration?` option is not offered.
+
+**Validation required before acceptance.** The owner's review; the DEV-058 unit and dom tests; an NVDA or Narrator pass on the owner's Windows PC (D5) for REQ-06 AC3.
+
+*Note (2026-12-18):* D5 is now the owner's Mac. A VoiceOver pass there is partial evidence only; the NVDA or Narrator pass waits for a Windows machine (B-05).
+
+---
+
+## DEC-050 · An in-app Edit menu in the editor header
+
+**Status:** PROPOSED · **Date:** 2026-12-17 · **Related:** TIME-05 AC2, REQ-04, INTERACTION_SPEC §10; DEC-047 item 8, DEC-049; MUST_GAPS_PLAN (conflict 8, Decision D); [DEV-161 record](../05-development/tasks/DEV-161.md).
+
+**Context.** TIME-05 AC2 says "The Edit menu shows the command name" (FEATURES §8), and INTERACTION_SPEC §10 says it shows "Undo <command name>". The app had no Edit menu where Windows users could see it. Windows and Linux set no application menu, and macOS has only the native Edit role menu, whose Undo does not name the command (DEC-047 item 8, `app/src/main/menu.ts`). Since M2, AC2 had been checked on the header's Undo and Redo buttons (M2 report:47). The design's editor header has a full menubar: File, Edit, View, Animation, AI and Help (`design/docs/SCREEN_INVENTORY.md:494`). The owner approved a small in-app Edit menu for MG-1 on 2026-12-16, and on 2026-12-17 chose an Edit menu only.
+
+**Proposal.**
+1. An "Edit" button in the editor header opens the shared `ui/Menu` (`app/src/renderer/features/editor/EditMenu.tsx`).
+2. Its items are "Undo <label>" and "Redo <label>". Each label comes from the one project history: the newest entry of `past` and the first entry of `future`. Each item shows the registry's key text for `edit.undo` or `edit.redo` and runs the same `undo()` or `redo()` as the keys and the header buttons.
+3. With an empty history, an item reads "Nothing to undo" or "Nothing to redo" and does nothing, so `ui/Menu` needs no disabled state.
+4. `main/menu.ts` is unchanged. The native macOS Edit role menu stays, because copy and paste in text fields may depend on it (NOT VERIFIED, DEC-047 item 8).
+
+**Alternatives considered.**
+- *The design's full menubar:* larger, overlaps DEV-055's header work, and most of its menus have no MVP commands yet (the AI menu is Deferred). The owner chose the Edit menu only.
+- *A native Edit menu with dynamic labels:* Windows has no menu bar by design (DEC-047 item 8), and Electron accelerators do not see focus scopes.
+- *Reading AC2 as met by the header buttons:* left an unproven "menu" criterion.
+
+**Consequences.**
+- During a gesture, the menu names the step before the gesture, because `undo()` first cancels the gesture and then undoes that step. A dom test covers this.
+- If the full menubar is built later, this menu becomes its Edit menu.
+- The ui-ux-reviewer's review on 2026-12-17 found the following:
+  - **Fixed:** ArrowDown on the button opens the menu, and the button stays highlighted while the menu is open. A command name longer than 36 graphemes is cut at a grapheme boundary and ends with an ellipsis.
+  - **Deviations recorded, not changed:**
+    - "Nothing to undo" is a focusable item with no `aria-disabled`, and it shows no toast (the owner's choice: no change to `ui/Menu`);
+    - there are no clipboard or selection items;
+    - the button is not a `role="menubar"` item, so ←/→ does nothing;
+    - the button is 28 px high, like the other header links, where the prototype's is 26 px.
+- Its placement next to the title is checked against the screenshots only in the desktop audit (stage C).
+
+**Validation required before acceptance.** The owner's review; `app/test/dom/editMenu.test.tsx`; the screenshot comparison in stage C (D5).
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1772,3 +1872,8 @@ The status stays PROPOSED.
 | 2026-12-16 | M8 approved by the owner: note on DEC-046; statuses unchanged |
 | 2026-12-16 | M9 stage 1, DEV-150: note on DEC-028 (unsigned Windows packaging run, fuses read back, smoke test); status unchanged |
 | 2026-12-16 | DEV-033 research: note on DEC-029 (builders, configure licence lists, a proposed self-built LGPL 2.1+ route); status unchanged |
+| 2026-12-16 | MG-1, DEV-056: DEC-048 added (navigation shell), PROPOSED |
+| 2026-12-16 | MG-1, DEV-063: note on DEC-023 (folder settings, their checks, schema version 2); status unchanged |
+| 2026-12-17 | MG-1, DEV-058: DEC-049 added (one toast system, Undo by history ID, selection scopes), PROPOSED; note on DEC-042 item 6 |
+| 2026-12-17 | MG-1, DEV-161: DEC-050 added (an in-app Edit menu in the editor header), PROPOSED |
+| 2026-12-18 | DEC-049: dated note on its validation, D5 now the owner's Mac |

@@ -10,6 +10,7 @@ import { limitMessage, rigPart, warnLimit } from './characterKeys';
 import { useProjectStore } from '../../state/projectStore';
 import { Button, ErrorState, Spinner } from '../../ui';
 import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
+import { SAFE_AREAS, safeAreaCorners } from '../../stage/safeAreas';
 import { useEditorStore } from './editorStore';
 import { labelFor, newId, refuseLocked, round } from './editorActions';
 import { stageFactory } from './stageContext';
@@ -34,8 +35,6 @@ interface Drag {
 }
 
 const SNAP_PX = 6;
-/** Safe areas as a share of the frame: action 93 % and title 90 % are common broadcast values, an assumption [A]. */
-const SAFE = [0.93, 0.9] as const;
 const STAGE_ZOOM = 0.75;
 const HANDLE_PX = 9;
 const ROTATE_OFFSET_PX = 26;
@@ -438,14 +437,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
   // The camera's frame in overlay space: the whole canvas in Camera view, the framed area in Stage view.
   const camInv = invert(evaluated.view);
   const frameAt = (k: number): Pt[] => {
-    const mx = (W * (1 - k)) / 2;
-    const my = (H * (1 - k)) / 2;
-    const pts = [
-      { x: mx, y: my },
-      { x: W - mx, y: my },
-      { x: W - mx, y: H - my },
-      { x: mx, y: H - my },
-    ];
+    const pts = safeAreaCorners(k, W, H);
     if (mode !== 'stage' || !camInv) return pts;
     return pts.map((q) => {
       const st = apply(camInv, q.x, q.y);
@@ -489,7 +481,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
             </g>
           ) : null}
           {safeAreas
-            ? SAFE.map((k) => <polygon key={k} data-safe-area={k} points={poly(frameAt(k))} fill="none" stroke="var(--color-fg-3)" strokeWidth={px(1)} strokeDasharray={`${px(3)} ${px(3)}`} pointerEvents="none" />)
+            ? SAFE_AREAS.map((k) => <polygon key={k} data-safe-area={k} points={poly(frameAt(k))} fill="none" stroke="var(--color-fg-3)" strokeWidth={px(1)} strokeDasharray={`${px(3)} ${px(3)}`} pointerEvents="none" />)
             : null}
           {outlines.map((o) => (
             <polygon

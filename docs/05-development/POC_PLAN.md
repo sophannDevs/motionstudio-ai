@@ -272,7 +272,7 @@ These numbers are open. Each is filled in, with the owner's approval and a date,
 | Who rates the masks, and the time per image on the minimum tier | TE-06 | MVP_SCOPE §5 |
 | The share of lip-sync cues that must fall within ±1 frame | TE-13 | MVP_SCOPE §5 |
 | Tolerance for offline against live audio | TE-11 | AUDIO_ENGINE §9 |
-| Codec tolerance for frame parity | TE-14 | EXPORT_ENGINE §8 |
+| Codec tolerance for frame parity | TE-14 | EXPORT_ENGINE §8 (2026-12-16: PSNR ≥ 40 dB against the 4:2:0 reference, PROPOSED, DEV-161) |
 | Repetitions, warm-up and the measurement method for every benchmark | All | The Phase 7 brief's benchmark rules |
 
 **Every benchmark records:** hardware, operating system, runtime, dependency and model versions, input data, configuration, warm-up, repetitions, method, and the median and worst results.
@@ -304,3 +304,4 @@ These numbers are open. Each is filled in, with the owner's approval and a date,
 | 2026-12-11 | Stage H: the performance-target reference points to the PERF-xx rows |
 | 2026-12-11 | Stage J: "planned" markers removed from the decision references, because DEC-013 to DEC-030 now exist |
 | 2026-12-12 | Phase 7, Stage I: experiment statuses updated from PLANNED to the registry's results; TE-09 and TE-12 BLOCKED |
+| 2026-12-16 | §7: note that the codec tolerance for frame parity is now proposed in EXPORT_ENGINE §8 (DEV-161) |

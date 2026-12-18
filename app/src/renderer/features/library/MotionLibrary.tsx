@@ -2,7 +2,8 @@
 // a preview, its settings (speed, loops, direction) and "Apply in editor to selected layer", which bakes keys at
 // the editor's playhead (DD-21). The design's other 15 motions need a rig or a sprite and are not listed.
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useGo } from '../../nav';
+
 import {
   MOTION_PRESETS,
   PRESET_DIRECTIONS,
@@ -69,7 +70,7 @@ function Preview({ preset, settings, play, onEnd }: { preset: MotionPreset; sett
 }
 
 export function MotionLibrary({ query }: { query: string }) {
-  const navigate = useNavigate();
+  const go = useGo();
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [settings, setSettings] = useState<Record<string, PresetSettings>>({});
@@ -211,7 +212,7 @@ export function MotionLibrary({ query }: { query: string }) {
             <p className={cx('text-label', problem ? 'text-warning-text' : 'text-fg-2')}>
               {problem ? (target ? problem : 'Select a layer in the editor first.') : `Applies to “${doc!.entities.layers[target!]!.name}” in the editor.`}
             </p>
-            <Button variant="primary" icon="editor" onClick={() => applyPresetTo(target, preset.id, s) && navigate('/editor')} {...(problem ? { disabledReason: target ? problem : 'Select a layer in the editor first.' } : {})}>
+            <Button variant="primary" icon="editor" onClick={() => applyPresetTo(target, preset.id, s) && go({ to: 'editor' })} {...(problem ? { disabledReason: target ? problem : 'Select a layer in the editor first.' } : {})}>
               Apply in editor to selected layer
             </Button>
           </>

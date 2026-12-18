@@ -150,6 +150,14 @@ The MS-xx IDs stay (Q-02's recommendation). The owner's decisions of 2026-12-12 
 
 **Order unchanged:** MS-02 with MS-01, then MS-03, MS-04, MS-05, MS-06, MS-07, then MS-11. The critical path is in [TASKS.md](TASKS.md) §7.1. **Exit criterion change:** "both tiers" in §3 reads "each MVP platform and tier available"; a tier result stays required before release (B-05, B-06).
 
+**Must gaps (2026-12-16).** The Phase 10 readiness check rated Phase 9 NOT READY for release testing and returned the open Must work to Phase 9 ([RELEASE_TESTING_READINESS_REPORT.md](../RELEASE_TESTING_READINESS_REPORT.md) §5). The owner approved two milestones for it, before M9 stage 2 ([MUST_GAPS_PLAN.md](tasks/MUST_GAPS_PLAN.md)):
+- **MG-1**, shell, notifications and close-outs: DEV-055, DEV-056, DEV-058, DEV-063 and DEV-161, ending with the MS-02 exit (DEV-061);
+- **MG-2**, export, tasks and the scenario: DEV-111 and DEV-162, ending with the MS-01 exit (DEV-051). It is planned after MG-1.
+
+**MG-1 exit (2026-12-18).** The owner signed the MS-02 exit (DEV-061) with conditions: stage C on the Windows PC has not run, and some items are not built, among them DEV-064 (header heights and one AppHeader) and SYS-02 AC3. The conditions are listed in [MG1_SHELL_NOTIFICATIONS_REPORT.md](../MG1_SHELL_NOTIFICATIONS_REPORT.md) §4. MG-2 starts when the owner approves its plan; the owner approved it on 2026-12-18 ([MG2_PLAN.md](tasks/MG2_PLAN.md)).
+
+*Update (2026-12-18):* stage C runs on the owner's Mac, not the Windows PC; the checks only Windows can show wait for B-05 ([MUST_GAPS_PLAN.md](tasks/MUST_GAPS_PLAN.md) Needs approval 8).
+
 ---
 
 ## Change history
@@ -162,3 +170,7 @@ The MS-xx IDs stay (Q-02's recommendation). The owner's decisions of 2026-12-12 
 | 2026-12-12 | Phase 8 review: §2 and §4 tables brought in line with §6 |
 | 2026-12-12 | Phase 8 architect review: MS-01 export checked with the development build; LGPL build gates release |
 | 2026-12-12 | M0 (Phase 9): Q-01 and Q-02 answered by the owner (as recommended) |
+| 2026-12-16 | §6: the Must gaps milestones MG-1 and MG-2 added before M9 stage 2 (owner approved the plan) |
+| 2026-12-18 | §6: MG-1 exit signed with conditions (DEV-061) |
+| 2026-12-18 | §6: note that stage C (D5) moved to the owner's Mac |
+| 2026-12-18 | §6: MG-2 plan approved |

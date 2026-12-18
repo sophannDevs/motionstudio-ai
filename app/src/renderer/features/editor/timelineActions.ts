@@ -24,6 +24,7 @@ import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
 import { frameToTick, lastFrameTick, projectDuration, snapTick, tickToFrame, timecode } from '../../../shared/time';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
+import { commandToast } from '../../state/projectActions';
 import { createTransport, type Transport } from '../../playback/transport';
 import { audioEngine } from '../../audio/engine';
 import { useEditorStore } from './editorStore';
@@ -33,7 +34,7 @@ import { deleteAudio, nudgeAudio, selectedAudio, splitAudioAtPlayhead } from './
 const project = () => useProjectStore.getState();
 const editor = () => useEditorStore.getState();
 
-const say = (title: string): void => void toast({ tone: 'info', title, timeout: 3500 });
+const say = (title: string): void => void toast({ tone: 'info', title });
 const frame = (doc: ProjectDocument) => TIMEBASE / doc.settings.fps;
 
 // ---------- playhead and transport ----------
@@ -149,7 +150,7 @@ function applyRange(proposed: { in: number; out: number }, label: string): void 
   if (doc.range && doc.range.in === r.range.in && doc.range.out === r.range.out) return;
   project().apply(label, setRange(r.range));
   const fps = doc.settings.fps;
-  if (r.message) toast({ tone: 'warning', title: 'Range corrected', detail: `${r.message} Now ${timecode(r.range.in, fps)} to ${timecode(r.range.out, fps)}.`, timeout: 5000 });
+  if (r.message) toast({ tone: 'warning', title: 'Range corrected', detail: `${r.message} Now ${timecode(r.range.in, fps)} to ${timecode(r.range.out, fps)}.` });
   editor().announce(`Range ${timecode(r.range.in, fps)} to ${timecode(r.range.out, fps)}`);
 }
 
@@ -296,7 +297,8 @@ export function deleteAny(): void {
   const keys = editor().keys.filter((k) => doc.entities.layers[k.layerId]?.anim[k.prop]?.keys.some((x) => x.id === k.keyId));
   if (keys.length > 0) {
     if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
-    project().apply(keys.length === 1 ? 'Delete key' : `Delete ${keys.length} keys`, deleteKeys(keys));
+    if (project().apply(keys.length === 1 ? 'Delete key' : `Delete ${keys.length} keys`, deleteKeys(keys)))
+      commandToast({ tone: 'success', title: keys.length === 1 ? 'Deleted key' : `Deleted ${keys.length} keys` });
     editor().selectKeys([]);
     return;
   }
@@ -305,7 +307,8 @@ export function deleteAny(): void {
   const clips = editor().clips.filter((id) => doc.entities.clips[id]);
   if (clips.length > 0) {
     if (refuseLocked(doc, clips.map((id) => doc.entities.clips[id]!.layerId))) return;
-    project().apply(clips.length === 1 ? 'Delete clip' : `Delete ${clips.length} clips`, deleteClips(clips));
+    if (project().apply(clips.length === 1 ? 'Delete clip' : `Delete ${clips.length} clips`, deleteClips(clips)))
+      commandToast({ tone: 'success', title: clips.length === 1 ? 'Deleted clip' : `Deleted ${clips.length} clips` });
     editor().selectClips([]);
     return;
   }

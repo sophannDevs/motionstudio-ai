@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectService } from '../../src/main/project/service';
 import { GrantStore } from '../../src/main/grants';
 import { makeAuthorizeD2 } from '../../src/main/ipc/handlers';
-import { CH, NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, type ProjectDocument } from '../../src/shared/schema';
+import { CH, NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, validateProject, type ProjectDocument } from '../../src/shared/schema';
 import { loadKafkaSeed } from '../seed/kafkaSeed';
 import { jpegHeader, png, webpLossless } from '../support/images';
 
@@ -103,6 +103,47 @@ describe('save and reopen (PROJ-03)', () => {
     await s.close(W, p.projectId);
     const again = await s.openRecent(W, (await s.listRecent())[0]!.recentId);
     expect(again.ok && again.value.document).toEqual(seed);
+  });
+
+  it('restores every MVP entity by content, not by name: scenes, layers, keys, clips, characters, assets, camera, range (AC1, DEV-161)', async () => {
+    const s = makeService();
+    await s.init();
+    const p = await created(s);
+    const doc = structuredClone(loadKafkaSeed().document);
+    doc.project.id = p.projectId;
+    const S = (sec: number) => Math.round(sec * TIMEBASE);
+    // What the demo lacks, added so each AC1 entity is present with values a name comparison would not see.
+    doc.range = { in: S(1), out: S(4) };
+    const cam = Object.values(doc.entities.layers).find((l) => l.kind === 'camera')!;
+    cam.anim.x = { keys: [{ id: 'kc1', t: 0, value: 900, ease: { bezier: [0.3, 0.1, 0.2, 1] } }, { id: 'kc2', t: S(2), value: 1100, ease: 'linear' }] };
+    cam.anim.zoom = { keys: [{ id: 'kc3', t: S(1), value: 1.4, ease: 'hold' }] };
+    doc.entities.layers.T1 = { id: 'T1', name: 'Line', kind: 'text', visible: true, locked: false, text: { value: 'សួស្តី 안녕', fontFamily: 'Noto Sans Khmer', fontSize: 48, color: '#FFEEAA', align: 'left' }, base: { x: 300, y: 820, opacity: 0.85 }, anim: {}, blendMode: 'normal' };
+    doc.order.visualRoot.splice(1, 0, 'T1');
+    doc.entities.clips.CT1 = { id: 'CT1', layerId: 'T1', start: S(0.5), duration: S(3) };
+    doc.entities.assets.tone = { id: 'tone', kind: 'audio', name: 'tone.wav', storage: 'copied', path: 'assets/audio/tone.wav', sizeBytes: 100, sha256: 'c'.repeat(64), mime: 'audio/wav', audio: { duration: S(3), sampleRate: 48000, channels: 2 }, origin: { kind: 'import' }, importedAt: '2026-12-12T09:00:00.000Z' };
+    doc.entities.audioTracks.at1 = { id: 'at1', name: 'Music', kind: 'music', muted: false, solo: false, locked: false, gainDb: -3, pan: 0.25 };
+    doc.order.audioTracks.push('at1');
+    doc.entities.audioClips.ac1 = { id: 'ac1', audioTrackId: 'at1', source: { kind: 'asset', assetId: 'tone' }, start: S(1), duration: S(2), trimIn: S(0.5), gainDb: -6, fadeIn: S(0.25), fadeOut: S(0.5) };
+    const checked = validateProject(doc);
+    expect(checked.ok ? [] : checked.problems).toEqual([]);
+    // Each AC1 entity is in the document (so the comparison below cannot pass on an empty map).
+    const e = doc.entities;
+    expect([doc.order.scenes.length, Object.keys(e.layers).length, Object.keys(e.clips).length, Object.keys(e.characters).length, Object.keys(e.assets).length].every((n) => n > 0)).toBe(true);
+    expect(Object.values(e.layers).some((l) => Object.values(l.anim).some((t) => t.keys.length > 0) && l.kind !== 'camera')).toBe(true);
+    expect(Object.keys(cam.anim).length).toBeGreaterThan(0);
+
+    const saved = await s.save(W, p.projectId, doc, 3);
+    expect(saved.ok).toBe(true);
+    await s.close(W, p.projectId);
+    const again = await s.openRecent(W, (await s.listRecent())[0]!.recentId);
+    if (!again.ok) throw new Error(again.error.message);
+    const back = again.value.document;
+    // By content: every entity's every field, the orders, the camera's keys and the range.
+    for (const kind of ['scenes', 'layers', 'clips', 'characters', 'assets', 'audioTracks', 'audioClips'] as const) expect(back.entities[kind], kind).toEqual(doc.entities[kind]);
+    expect(back.order).toEqual(doc.order);
+    expect(back.range).toEqual({ in: S(1), out: S(4) });
+    expect(Object.values(back.entities.layers).find((l) => l.kind === 'camera')!.anim).toEqual(cam.anim);
+    expect(back).toEqual(doc);
   });
   it('refuses an invalid document and keeps the file as it was', async () => {
     const s = makeService();

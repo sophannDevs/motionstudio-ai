@@ -2,7 +2,7 @@
 // writes through IPC-71 and IPC-72, and follows IPC-82. Each snapshot's shortcut overrides go to the shortcut
 // dispatcher (DEC-047 item 10), so every screen that registers with it uses the saved bindings.
 import { create } from 'zustand';
-import type { SettingsSnapshot } from '../../shared/schema';
+import { fail, type FolderCheck, type FolderKey, type Result, type SettingsSnapshot, type StorageUsage } from '../../shared/schema';
 import type { ActionId, ShortcutOverridesOf } from '../../shared/shortcuts';
 import { shortcuts } from '../shortcuts';
 
@@ -69,4 +69,48 @@ export async function resetAllShortcuts(): Promise<string | null> {
   if (!r.ok) return r.error.message;
   useSettingsStore.getState().take(r.value);
   return null;
+}
+
+/** What choosing a folder did (IPC-52 then IPC-77): cancelled, saved with its check, refused with its check, or failed. */
+export type FolderChoice =
+  | { kind: 'cancelled' }
+  | { kind: 'saved'; check: FolderCheck }
+  | { kind: 'refused'; check: FolderCheck }
+  | { kind: 'error'; message: string };
+
+/** Asks for a folder in the native dialog and sets it if main's check passes (SYS-05 AC2; DEV-063 Q2). */
+export async function chooseSettingsFolder(key: FolderKey): Promise<FolderChoice> {
+  const api = window.msApi;
+  if (!api) return { kind: 'error', message: 'The desktop bridge is not available.' };
+  const g = await api.dialogs.chooseFolder({ purpose: 'settingsFolder' });
+  if (!g.ok) return { kind: 'error', message: g.error.message };
+  if (!g.value) return { kind: 'cancelled' };
+  const r = await api.settings.setFolder({ key, folder: g.value });
+  if (!r.ok) return { kind: 'error', message: r.error.message };
+  useSettingsStore.getState().take(r.value.snapshot);
+  const check = r.value.check ?? { state: 'ok', freeBytes: null };
+  return r.value.saved ? { kind: 'saved', check } : { kind: 'refused', check };
+}
+
+/** Clears a folder setting, so its dialogs start where the system chooses. Returns the reason it failed, or null. */
+export async function clearSettingsFolder(key: FolderKey): Promise<string | null> {
+  const r = await window.msApi?.settings.setFolder({ key, folder: null });
+  if (!r) return 'The desktop bridge is not available.';
+  if (!r.ok) return r.error.message;
+  useSettingsStore.getState().take(r.value.snapshot);
+  return null;
+}
+
+/** IPC-75 `storage:usage`. */
+export async function loadStorageUsage(): Promise<Result<StorageUsage>> {
+  const api = window.msApi;
+  if (!api) return fail('E_INTERNAL', { message: 'The desktop bridge is not available.' });
+  return api.storage.usage();
+}
+
+/** IPC-75 `storage:clearCache`. */
+export async function clearAppCache(): Promise<Result<{ removedBytes: number }>> {
+  const api = window.msApi;
+  if (!api) return fail('E_INTERNAL', { message: 'The desktop bridge is not available.' });
+  return api.storage.clearCache();
 }

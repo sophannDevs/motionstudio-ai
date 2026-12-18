@@ -56,8 +56,13 @@ export interface MsApi {
     readonly get: Call<typeof CH.settingsGet>;
     readonly set: Call<typeof CH.settingsSet>;
     readonly reset: Call<typeof CH.settingsReset>;
+    readonly setFolder: Call<typeof CH.settingsSetFolder>;
     /** Subscribes to settings changes (IPC-82); returns the unsubscribe function. */
     readonly onChanged: (cb: (s: SettingsSnapshot) => void) => () => void;
+  };
+  readonly storage: {
+    readonly usage: Call<typeof CH.storageUsage>;
+    readonly clearCache: Call<typeof CH.storageClearCache>;
   };
   readonly assets: {
     readonly import: Call<typeof CH.assetsImport>;

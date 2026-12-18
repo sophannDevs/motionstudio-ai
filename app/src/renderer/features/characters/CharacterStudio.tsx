@@ -3,7 +3,10 @@
 // Overview, Body parts, Rigging and Expressions. Left out until their features arrive: Appearance · Cutout,
 // Voice, Lip Sync, Animations, auto-rig, bones and IK, the global library and the workflow bar (DD-20).
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { WorkflowBar } from '../../shell/WorkflowBar';
+import { LEAVE_OK, href, useGo } from '../../nav';
+import { registerSelectionScope } from '../../state/selectionScopes';
+import { Navigate, useParams } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
@@ -82,7 +85,7 @@ function NewCharacter({ onCreated }: { onCreated: (id: string) => void }) {
 }
 
 function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string | null; tab: CharacterTab }) {
-  const navigate = useNavigate();
+  const go = useGo();
   const cast = castOrder(doc);
   return (
     <nav aria-label="Characters" className="flex w-232 shrink-0 flex-col gap-8 border-r border-line-subtle bg-panel p-10">
@@ -91,7 +94,7 @@ function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string
           Characters <span className="text-label font-normal text-fg-3">· {cast.length}</span>
         </h2>
         <div className="flex-1" />
-        <NewCharacter onCreated={(id) => navigate(`/characters/${id}/overview`)} />
+        <NewCharacter onCreated={(id) => go({ to: 'characters', id, tab: 'overview' }, { state: LEAVE_OK })} />
       </div>
       <ul className="flex min-h-0 flex-col gap-6 overflow-y-auto" aria-label="Cast">
         {cast.map((c) => {
@@ -101,7 +104,7 @@ function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string
               <button
                 type="button"
                 aria-current={c.id === current ? 'page' : undefined}
-                onClick={() => navigate(`/characters/${c.id}/${tab}`)}
+                onClick={() => go({ to: 'characters', id: c.id, tab })}
                 className={cx('flex w-full items-center gap-10 rounded-lg border p-8 text-left', c.id === current ? 'border-accent bg-selected' : 'border-line-subtle bg-card hover:border-line-strong')}
               >
                 <span className="checker flex size-40 shrink-0 items-center justify-center overflow-hidden rounded-md">
@@ -134,13 +137,13 @@ function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string
 }
 
 function TabBar({ id, tab }: { id: string; tab: CharacterTab }) {
-  const navigate = useNavigate();
+  const nav = useGo();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const index = CHARACTER_TABS.findIndex((t) => t.id === tab);
   const go = (i: number) => {
     const n = CHARACTER_TABS.length;
     const t = CHARACTER_TABS[((i % n) + n) % n]!;
-    navigate(`/characters/${id}/${t.id}`, { replace: true });
+    nav({ to: 'characters', id, tab: t.id }, { replace: true });
     refs.current[((i % n) + n) % n]?.focus();
   };
   const onKey = (e: KeyboardEvent) => {
@@ -184,11 +187,11 @@ const STEP_TONE: Record<StepState, { icon: 'success' | 'warning' | 'neutral' | '
 
 function ReadyCard({ c, readiness }: { c: Character; readiness: Readiness }) {
   const doc = useProjectStore((s) => s.doc)!;
-  const navigate = useNavigate();
+  const go = useGo();
   const scenes = characterScenes(doc, c.id);
   const cast = castOrder(doc);
   const add = () => {
-    if (addCharacterToScene(c.id)) navigate('/editor');
+    if (addCharacterToScene(c.id)) go({ to: 'editor' });
   };
   return (
     <Card title="Ready for animation?">
@@ -209,7 +212,7 @@ function ReadyCard({ c, readiness }: { c: Character; readiness: Readiness }) {
           Add to scene
         </Button>
         {scenes.length > 0 ? (
-          <Button icon="editor" onClick={() => navigate('/editor')}>
+          <Button icon="editor" onClick={() => go({ to: 'editor' })}>
             Open in editor
           </Button>
         ) : null}
@@ -247,7 +250,7 @@ function CountsCard({ c }: { c: Character }) {
 function Overview({ c, readiness }: { c: Character; readiness: Readiness }) {
   const doc = useProjectStore((s) => s.doc)!;
   const apply = useProjectStore((s) => s.apply);
-  const navigate = useNavigate();
+  const go = useGo();
   const [name, setName] = useState(c.name);
   const [desc, setDesc] = useState(c.description ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -298,7 +301,7 @@ function Overview({ c, readiness }: { c: Character; readiness: Readiness }) {
             <span className="flex items-center gap-8">
               <span className={c.kind === 'cutout' ? 'text-teal' : 'text-fg'}>{c.kind === 'cutout' ? 'Cut-out · parts, pivots and swap sets' : 'Static · one image'}</span>
               {c.kind === 'static' ? (
-                <Button size="sm" onClick={() => convertToCutoutAction(c.id) && navigate(`/characters/${c.id}/rigging`)}>
+                <Button size="sm" onClick={() => convertToCutoutAction(c.id) && go({ to: 'characters', id: c.id, tab: 'rigging' })}>
                   Make cut-out
                 </Button>
               ) : null}
@@ -327,11 +330,11 @@ function Overview({ c, readiness }: { c: Character; readiness: Readiness }) {
           <div className="mt-14 flex items-center gap-8 border-t border-line-subtle pt-12">
             <Button icon="duplicate" onClick={() => {
               const id = duplicateCharacterAction(c.id);
-              if (id) navigate(`/characters/${id}/overview`);
+              if (id) go({ to: 'characters', id, tab: 'overview' });
             }}>
               Duplicate
             </Button>
-            <Button icon="trash" onClick={() => void deleteCharacterAction(c.id).then((ok) => ok && navigate('/characters', { replace: true }))}>
+            <Button icon="trash" onClick={() => void go.after(() => deleteCharacterAction(c.id), { to: 'characters' }, { replace: true })}>
               Delete
             </Button>
             <span className="text-label text-fg-3">Kept in this project</span>
@@ -366,18 +369,33 @@ function Overview({ c, readiness }: { c: Character; readiness: Readiness }) {
 export function CharacterStudio() {
   const params = useParams();
   const doc = useProjectStore((s) => s.doc);
-  const navigate = useNavigate();
+  const go = useGo();
   const tab = (CHARACTER_TABS.find((t) => t.id === params.tab)?.id ?? null) as CharacterTab | null;
   const c = params.id && doc ? doc.entities.characters[params.id] : undefined;
   const readiness = useMemo(() => (doc && c ? characterReadiness(doc, c) : null), [doc, c]);
+  // Undo brings back the character and tab a command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
+  const shown = useRef({ id: params.id, tab, go });
+  shown.current = { id: params.id, tab, go };
+  useEffect(
+    () =>
+      registerSelectionScope('characters', {
+        capture: () => ({ id: shown.current.id, tab: shown.current.tab }),
+        restore: (snap) => {
+          const { id, tab: t } = snap as { id?: string; tab: CharacterTab | null };
+          if (id && (id !== shown.current.id || t !== shown.current.tab)) shown.current.go({ to: 'characters', id, tab: t ?? 'overview' }, { replace: true });
+        },
+      }),
+    [],
+  );
 
   if (!doc)
     return (
       <>
         {/* The sidebar's name for the screen until a project is open, as the Asset Library does. */}
         <AppHeader title="Character Library" />
+        <WorkflowBar step={3} />
         <div className="flex flex-1 items-center justify-center p-24">
-          <EmptyState icon="characters" title="No project is open" action={<Button variant="primary" onClick={() => navigate('/home')}>Go to Home</Button>}>
+          <EmptyState icon="characters" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
             Create or open a project on Home to prepare its characters.
           </EmptyState>
         </div>
@@ -387,8 +405,8 @@ export function CharacterStudio() {
   const cast = castOrder(doc);
   // /characters and unknown IDs open the first character; unknown tabs open Overview (SCR-04 entry points).
   if (!c || c.kind === 'voiceOnly') {
-    if (cast[0]) return <Navigate to={`/characters/${cast[0].id}/${tab ?? 'overview'}`} replace />;
-  } else if (!tab) return <Navigate to={`/characters/${c.id}/overview`} replace />;
+    if (cast[0]) return <Navigate to={href({ to: 'characters', id: cast[0].id, tab: tab ?? 'overview' })} replace />;
+  } else if (!tab) return <Navigate to={href({ to: 'characters', id: c.id, tab: 'overview' })} replace />;
 
   return (
     <>
@@ -396,11 +414,12 @@ export function CharacterStudio() {
         title="Character Studio"
         leading={<ProjectChip />}
         actions={
-          <Button icon="chevronLeft" onClick={() => navigate('/editor')}>
+          <Button icon="chevronLeft" onClick={() => go({ to: 'editor' })}>
             Back to editor
           </Button>
         }
       />
+      <WorkflowBar step={3} />
       <div className="flex min-h-0 flex-1">
         <CastList doc={doc} current={c?.id ?? null} tab={tab ?? 'overview'} />
         {!c || !readiness || !tab ? (

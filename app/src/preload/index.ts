@@ -59,6 +59,7 @@ const api: MsApi = {
     get: none(CH.settingsGet),
     set: call(CH.settingsSet),
     reset: call(CH.settingsReset),
+    setFolder: call(CH.settingsSetFolder),
     onChanged: (cb) => {
       const listener = (_e: unknown, payload: unknown) => cb(payload as never);
       ipcRenderer.on(EV.settingsChanged, listener);
@@ -67,6 +68,7 @@ const api: MsApi = {
       };
     },
   }),
+  storage: Object.freeze({ usage: none(CH.storageUsage), clearCache: none(CH.storageClearCache) }),
   assets: Object.freeze({
     import: call(CH.assetsImport),
     relink: call(CH.assetsRelink),

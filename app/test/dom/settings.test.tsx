@@ -15,6 +15,7 @@ const SPLIT = 'Split clip at playhead';
 const KEYFRAME = 'Add keyframe';
 const REC_TAIL = '. Press keys, Esc cancels, Tab leaves.';
 
+const NO_FOLDERS = { projectsFolder: null, exportsFolder: null };
 let current: SettingsSnapshot;
 let push: ((s: SettingsSnapshot) => void) | null = null;
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -23,17 +24,21 @@ let settings: Mutable<MsApi['settings']>;
 let stop: () => void = () => undefined;
 
 function install(start: Shortcuts = {}, extra: Partial<SettingsSnapshot> = {}) {
-  current = { settings: { shortcuts: start }, save: 'saved', notice: null, seq: 0, ...extra };
+  current = { settings: { shortcuts: start, storage: NO_FOLDERS }, save: 'saved', notice: null, seq: 0, ...extra };
   push = null;
   settings = {
     get: vi.fn(async () => ok(current)),
     set: vi.fn(async (req) => {
-      current = { ...current, settings: { shortcuts: req.patch.shortcuts ?? current.settings.shortcuts }, save: 'saving', seq: current.seq + 1 };
+      current = { ...current, settings: { ...current.settings, shortcuts: req.patch.shortcuts ?? current.settings.shortcuts }, save: 'saving', seq: current.seq + 1 };
       return ok(current);
     }),
     reset: vi.fn(async () => {
-      current = { ...current, settings: { shortcuts: {} }, save: 'saving', seq: current.seq + 1 };
+      current = { ...current, settings: { ...current.settings, shortcuts: {} }, save: 'saving', seq: current.seq + 1 };
       return ok(current);
+    }),
+    setFolder: vi.fn(async (req) => {
+      current = { ...current, settings: { ...current.settings, storage: { ...current.settings.storage, [req.key]: req.folder ? { displayName: req.folder.displayName } : null } }, seq: current.seq + 1 };
+      return ok({ snapshot: current, saved: true, check: req.folder ? { state: 'ok' as const, freeBytes: 5 * 1024 ** 3 } : null });
     }),
     onChanged: vi.fn((cb) => {
       push = cb;
@@ -81,7 +86,7 @@ const lastSet = () => vi.mocked(settings.set).mock.lastCall?.[0].patch.shortcuts
 
 beforeEach(() => {
   useSettingsStore.setState({ status: 'loading', snapshot: null, error: null });
-  useToastStore.setState({ toasts: [] });
+  useToastStore.getState().clear();
   shortcuts.setOverrides({});
 });
 afterEach(() => {
@@ -91,15 +96,15 @@ afterEach(() => {
 });
 
 describe('Settings, reduced in M8 (SCR-13, DD-22, DD-25)', () => {
-  it('opens the Shortcuts section, lists the other sections as planned with a reason, and shows the real save state', async () => {
+  it('opens the Shortcuts section, lists the unbuilt sections as planned with a reason, and shows the real save state', async () => {
     install();
     const router = await open();
     expect(router.state.location.pathname).toBe('/settings/shortcuts');
     const nav = screen.getByRole('navigation', { name: 'Settings sections' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(1);
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Storage', 'Keyboard shortcuts', 'Help & docs', 'About']);
     expect(within(nav).getByRole('link', { name: 'Keyboard shortcuts' }).getAttribute('aria-current')).toBe('page');
     const planned = Array.from(nav.querySelectorAll('[data-planned]'));
-    expect(planned.map((li) => li.querySelector('.flex-1')?.textContent)).toEqual(['General', 'Editor', 'Performance', 'AI', 'Storage', 'Privacy & security', 'Help & docs', 'About']);
+    expect(planned.map((li) => li.querySelector('.flex-1')?.textContent)).toEqual(['General', 'Editor', 'Performance', 'AI', 'Privacy & security']);
     for (const li of planned) {
       expect(li.getAttribute('title')).toMatch(/^Planned: \S.+\.$/);
       expect(li.textContent).toMatch(/, planned: \S.+\./);
@@ -139,7 +144,7 @@ describe('Settings, reduced in M8 (SCR-13, DD-22, DD-25)', () => {
     expect(saveState().textContent).toBe('Loading settings…');
     await act(async () => answer(fail('E_INTERNAL', { message: 'Something went wrong.' })));
     expect(screen.getByText('Settings could not be loaded')).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toContain('Something went wrong.');
+    expect(within(screen.getByRole('main')).getByRole('alert').textContent).toContain('Something went wrong.');
     expect(saveState().textContent).toBe('Settings are not available');
     expect(saveState().dataset.save).toBe('failed');
     // Try again asks main once more.
@@ -180,10 +185,10 @@ describe('Settings, reduced in M8 (SCR-13, DD-22, DD-25)', () => {
   it('follows changes from main and ignores an older snapshot', async () => {
     install();
     await open();
-    await emit({ settings: { shortcuts: { 'timeline.split': ['Mod+KeyB'] } }, seq: 5 });
+    await emit({ settings: { shortcuts: { 'timeline.split': ['Mod+KeyB'] }, storage: NO_FOLDERS }, seq: 5 });
     expect(within(row('timeline.split')).getByText('Custom')).toBeTruthy();
     expect(shortcuts.keyText('timeline.split')).toBe('Ctrl+B');
-    await act(async () => push?.({ ...current, settings: { shortcuts: {} }, seq: 4 }));
+    await act(async () => push?.({ ...current, settings: { shortcuts: {}, storage: NO_FOLDERS }, seq: 4 }));
     expect(within(row('timeline.split')).getByText('Custom')).toBeTruthy();
     expect(shortcuts.keyText('timeline.split')).toBe('Ctrl+B');
   });
@@ -375,7 +380,7 @@ describe('Keyboard shortcuts: reset', () => {
     expect(toastTitles()).toEqual(['All shortcuts already use their defaults']);
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
-    await emit({ settings: { shortcuts: { 'timeline.split': ['Mod+KeyB'], 'keyframe.add': [] } }, seq: 2 });
+    await emit({ settings: { shortcuts: { 'timeline.split': ['Mod+KeyB'], 'keyframe.add': [] }, storage: NO_FOLDERS }, seq: 2 });
     await click(screen.getByRole('button', { name: 'Reset all' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Reset all shortcuts' });
     expect(dialog.textContent).toContain('Reset all 2 customized shortcuts to their defaults? You can undo this from the message that follows.');

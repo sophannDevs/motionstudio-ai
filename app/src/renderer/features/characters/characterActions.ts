@@ -32,7 +32,7 @@ import { characterContentSize } from '../../../shared/evaluator';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { ask } from '../../state/confirmStore';
-import { undoAction } from '../../state/projectActions';
+import { commandToast } from '../../state/projectActions';
 import { useEditorStore } from '../editor/editorStore';
 import { currentScene, newId } from '../editor/editorActions';
 import { editorContext } from '../editor/stageContext';
@@ -89,7 +89,7 @@ export function duplicateCharacterAction(id: string): string | null {
   const copy = newId('char');
   const name = uniqueCharacterName(doc, `${c.name} copy`);
   if (!project().apply(`Duplicate “${c.name}”`, duplicateCharacter(id, copy, name))) return null;
-  toast({ tone: 'success', title: `Duplicated as “${name}”`, action: { label: 'Undo', run: undoAction() } });
+  commandToast({ tone: 'success', title: `Duplicated as “${name}”` });
   return copy;
 }
 
@@ -114,7 +114,7 @@ export async function deleteCharacterAction(id: string): Promise<boolean> {
   }
   if (!project().apply(`Delete “${c.name}”`, deleteCharacter(id))) return false;
   useEditorStore.getState().select(useEditorStore.getState().selection.filter((x) => docOf()?.entities.layers[x]));
-  toast({ tone: 'info', title: `Deleted “${c.name}”`, timeout: 10_000, action: { label: 'Undo', run: undoAction() } });
+  commandToast({ tone: 'info', title: `Deleted “${c.name}”` });
   return true;
 }
 
@@ -136,7 +136,7 @@ export function addCharacterToScene(id: string): string | null {
   if (!doc || !c) return null;
   const r = characterReadiness(doc, c);
   if (!r.ready) {
-    toast({ tone: 'warning', title: `“${c.name}” is not ready for a scene`, detail: r.blockers.join('\n'), timeout: 6000 });
+    toast({ tone: 'warning', title: `“${c.name}” is not ready for a scene`, detail: r.blockers.join('\n') });
     return null;
   }
   // The editor's playhead and selection belong to one project; start them afresh for another one.
@@ -180,7 +180,7 @@ export function removePartAction(characterId: string, partId: string): void {
   const part = docOf()?.entities.characters[characterId]?.rig?.parts[partId];
   if (!part) return;
   if (project().apply(`Remove part “${part.name}”`, removePart(characterId, partId)))
-    toast({ tone: 'info', title: `Removed “${part.name}”`, detail: 'Its children now hang from its parent.', action: { label: 'Undo', run: undoAction() } });
+    commandToast({ tone: 'info', title: `Removed “${part.name}”`, detail: 'Its children now hang from its parent.' });
 }
 
 /** Re-parents a part (CHAR-02 AC4); a cycle is refused with its reason. */
@@ -190,7 +190,7 @@ export function reparentAction(characterId: string, partId: string, parentId: st
   if (!rig || !part) return false;
   const problem = reparentProblem(rig, partId, parentId);
   if (problem) {
-    toast({ tone: 'warning', title: 'Parent not changed', detail: problem, timeout: 4000 });
+    toast({ tone: 'warning', title: 'Parent not changed', detail: problem });
     return false;
   }
   return project().apply(`Re-parent “${part.name}”`, reparentPart(characterId, partId, parentId));
@@ -257,18 +257,18 @@ export function removeVariantAction(characterId: string, setId: string, variantI
   const v = set?.variants.find((x) => x.id === variantId);
   if (!set || !v) return;
   if (set.variants.length <= 1) {
-    toast({ tone: 'info', title: 'A set keeps at least one image', detail: 'Remove the whole set instead.', timeout: 4000 });
+    toast({ tone: 'info', title: 'A set keeps at least one image', detail: 'Remove the whole set instead.' });
     return;
   }
   if (project().apply(`Remove “${v.name}” from ${set.name}`, removeVariant(characterId, setId, variantId)))
-    toast({ tone: 'info', title: `Removed “${v.name}”`, action: { label: 'Undo', run: undoAction() } });
+    commandToast({ tone: 'info', title: `Removed “${v.name}”` });
 }
 
 export function removeSwapSetAction(characterId: string, setId: string): void {
   const set = docOf()?.entities.characters[characterId]?.rig?.swapSets[setId];
   if (!set) return;
   if (project().apply(`Remove ${set.name}`, removeSwapSet(characterId, setId)))
-    toast({ tone: 'info', title: `Removed ${set.name}`, detail: 'The part that showed it keeps the default image.', action: { label: 'Undo', run: undoAction() } });
+    commandToast({ tone: 'info', title: `Removed ${set.name}`, detail: 'The part that showed it keeps the default image.' });
 }
 
 /** The project's images, newest first: what parts and variants can show. */

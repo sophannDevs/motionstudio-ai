@@ -4,9 +4,12 @@
 // a damaged file is set aside, and nothing is written if that fails; a newer file is never written; the shortcuts
 // are checked against the registry, as from IPC; errors and logs carry the store's name and a code, never a path
 // or a value. Unlike recent.ts, which treats a newer file as damaged (`recent.ts:20`, `:57`).
+// Schema version 2 (DEV-063) adds the projects and exports folders. A version 1 file is migrated in memory before it
+// is validated and written as version 2 only at the next change (DATABASE_SCHEMA §6, §7). Folder paths stay in main:
+// the snapshot carries each folder's name (IPC_SPEC §6; DEV-063 Q1).
 import { constants } from 'node:fs';
 import { lstat, open, readdir, rename, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 import {
   ACTION_IDS,
@@ -18,12 +21,15 @@ import {
 } from '../../shared/shortcuts';
 import {
   DEFAULT_SETTINGS,
+  FOLDER_KEYS,
   SETTINGS_FILE_MAX_BYTES,
   SETTINGS_FORMAT,
   SETTINGS_SCHEMA_VERSION,
   fail,
+  migrateSettingsV1toV2,
   ok,
   type AppSettings,
+  type FolderKey,
   type Result,
   type SettingsNotice,
   type SettingsSave,
@@ -62,12 +68,27 @@ export function checkShortcuts(raw: unknown): { ok: true; value: ShortcutOverrid
   return { ok: true, value: parsed.data };
 }
 
+/** An absolute folder path as stored: no NUL, a sane length [A], and absolute on this platform. */
+const FolderPathSchema = z
+  .string()
+  .min(1)
+  .max(4096)
+  .refine((p) => !p.includes('\0') && isAbsolute(p));
+
 const FileSchema = z.strictObject({
   format: z.literal(SETTINGS_FORMAT),
   schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
   savedBy: z.string().max(40),
+  storage: z.strictObject({ projectsFolder: FolderPathSchema.optional(), exportsFolder: FolderPathSchema.optional() }),
   shortcuts: z.unknown(),
 });
+
+/** What main keeps: the shortcuts, and the folder paths, which never leave main. */
+interface StoredSettings {
+  shortcuts: AppSettings['shortcuts'];
+  folders: Partial<Record<FolderKey, string>>;
+}
+const DEFAULT_STORED: StoredSettings = Object.freeze({ shortcuts: DEFAULT_SETTINGS.shortcuts, folders: Object.freeze({}) });
 /**
  * The schema version of a newer file (DATABASE_SCHEMA §6), read before any other check so a newer file is never
  * judged damaged and set aside for a key or field this version does not know (security review F3).
@@ -85,7 +106,7 @@ const READ_FLAGS = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants
 
 type ReadResult =
   | { kind: 'missing' }
-  | { kind: 'ok'; settings: AppSettings }
+  | { kind: 'ok'; settings: StoredSettings }
   | { kind: 'newer' }
   | { kind: 'notAFile' }
   | { kind: 'unreadable'; code: string }
@@ -122,7 +143,7 @@ export interface SettingsStoreOptions {
 
 export class SettingsStore {
   readonly file: string;
-  private settings: AppSettings = DEFAULT_SETTINGS;
+  private settings: StoredSettings = DEFAULT_STORED;
   private notice: SettingsNotice | null = null;
   private readOnly = false;
   private failed = false;
@@ -196,7 +217,31 @@ export class SettingsStore {
 
   snapshot(): SettingsSnapshot {
     const save: SettingsSave = this.readOnly ? 'readOnly' : this.failed ? 'failed' : this.dirty || this.writing > 0 ? 'saving' : 'saved';
-    return { settings: this.settings, save, notice: this.notice, seq: this.seq };
+    return { settings: this.view(), save, notice: this.notice, seq: this.seq };
+  }
+
+  /** The renderer's view: each folder's name only (IPC_SPEC §6). */
+  private view(): AppSettings {
+    const name = (p: string | undefined) => (p === undefined ? null : { displayName: (basename(p) || p).slice(0, 255) });
+    return {
+      shortcuts: this.settings.shortcuts,
+      storage: { projectsFolder: name(this.settings.folders.projectsFolder), exportsFolder: name(this.settings.folders.exportsFolder) },
+    };
+  }
+
+  /** A folder's path, for main only (dialogs, checks); undefined when not set. */
+  folderPath(key: FolderKey): string | undefined {
+    return this.settings.folders[key];
+  }
+
+  /** IPC-77: sets a folder the caller has checked, or clears it with null. */
+  setFolder(key: FolderKey, path: string | null): SettingsSnapshot {
+    const folders = { ...this.settings.folders };
+    if (path === null) delete folders[key];
+    else folders[key] = path;
+    this.settings = { ...this.settings, folders };
+    this.markDirty();
+    return this.snapshot();
   }
 
   /** True while a change has not reached the disk (a write is waiting or running). */
@@ -216,6 +261,7 @@ export class SettingsStore {
   /** IPC-72. */
   reset(section: SettingsSection): Result<SettingsSnapshot> {
     if (section === 'shortcuts') this.settings = { ...this.settings, shortcuts: {} };
+    if (section === 'storage') this.settings = { ...this.settings, folders: {} };
     this.markDirty();
     return ok(this.snapshot());
   }
@@ -264,7 +310,13 @@ export class SettingsStore {
     this.writing += 1;
     const no = ++this.writeNo;
     const body = `${JSON.stringify(
-      { format: SETTINGS_FORMAT, schemaVersion: SETTINGS_SCHEMA_VERSION, savedBy: this.opts.appVersion, shortcuts: sorted(this.settings.shortcuts) },
+      {
+        format: SETTINGS_FORMAT,
+        schemaVersion: SETTINGS_SCHEMA_VERSION,
+        savedBy: this.opts.appVersion,
+        storage: Object.fromEntries(FOLDER_KEYS.filter((k) => this.settings.folders[k] !== undefined).map((k) => [k, this.settings.folders[k]])),
+        shortcuts: sorted(this.settings.shortcuts),
+      },
       null,
       2,
     )}\n`;
@@ -327,11 +379,13 @@ export class SettingsStore {
     }
     if (newerVersion(json)) return { kind: 'newer' };
     if (hasForbiddenKey(json)) return { kind: 'damaged', why: 'forbidden key' };
-    const file = FileSchema.safeParse(json);
+    const file = FileSchema.safeParse(migrateSettingsV1toV2(json));
     if (!file.success) return { kind: 'damaged', why: 'schema' };
     const shortcuts = checkShortcuts(file.data.shortcuts);
     if (!shortcuts.ok) return { kind: 'damaged', why: 'shortcuts' };
-    return { kind: 'ok', settings: { shortcuts: sorted(shortcuts.value as Record<string, readonly string[]>) } };
+    const folders: Partial<Record<FolderKey, string>> = {};
+    for (const k of FOLDER_KEYS) if (file.data.storage[k] !== undefined) folders[k] = file.data.storage[k];
+    return { kind: 'ok', settings: { shortcuts: sorted(shortcuts.value as Record<string, readonly string[]>), folders } };
   }
 
   private async removeOldSetAside(): Promise<void> {

@@ -103,7 +103,6 @@ export function RecentProjects({ query, onOpened, refreshKey }: { query: string;
         toast({
           tone: 'info',
           title: `“${e.name}” moved to the ${TRASH}`,
-          timeout: 10_000,
           action: {
             label: 'Undo',
             run: () =>

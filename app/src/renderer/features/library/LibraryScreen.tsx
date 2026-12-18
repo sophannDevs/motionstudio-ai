@@ -3,15 +3,18 @@
 // audio, a per-file failure summary, missing badges with Relink (PROJ-05), and rename, replace and delete with
 // Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). Video, fonts, effects and
 // templates come later; their categories say so.
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { WorkflowBar } from '../../shell/WorkflowBar';
+import { useGo } from '../../nav';
+import { useSearchParams } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { assetUses, commands, useProjectStore } from '../../state/projectStore';
-import { importImages, relinkAsset, replaceAsset, undoAction } from '../../state/projectActions';
+import { importImages, relinkAsset, replaceAsset, commandToast } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
+import { registerSelectionScope } from '../../state/selectionScopes';
 import { addAssetToScene } from '../editor/editorActions';
 import { addAudioToTimeline } from '../editor/audioActions';
 import { formatSeconds } from '../editor/AssetPanel';
@@ -74,7 +77,7 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
   const availability = useProjectStore((s) => s.availability[asset.id] ?? 'ok');
   const doc = useProjectStore((s) => s.doc);
   const apply = useProjectStore((s) => s.apply);
-  const navigate = useNavigate();
+  const go = useGo();
   const [name, setName] = useState(asset.name);
   const [error, setError] = useState<string | null>(null);
   // Undo and redo change the name from outside this field.
@@ -96,8 +99,8 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
       toast({ tone: 'warning', title: 'This asset is in use', detail: `Remove it from ${uses.join(', ')} first.` });
       return;
     }
-    apply(`Delete ${asset.name}`, commands.deleteAsset(asset.id));
-    toast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'Its file is removed when the project closes.', timeout: 10_000, action: { label: 'Undo', run: undoAction() } });
+    if (!apply(`Delete ${asset.name}`, commands.deleteAsset(asset.id))) return;
+    commandToast({ tone: 'info', title: `Deleted “${asset.name}”`, detail: 'Its file is removed when the project closes.' });
     document.querySelector<HTMLElement>('ul[data-assets] button')?.focus();
   };
   const missing = availability === 'missing';
@@ -167,23 +170,23 @@ function Inspector({ asset, session }: { asset: Asset; session: string }) {
       <div className="flex flex-wrap gap-8">
         {!missing && audio ? (
           <>
-            <Button icon="voice" variant="primary" onClick={() => addAudioToTimeline(asset.id, 'voiceover') && navigate('/editor')}>
+            <Button icon="voice" variant="primary" onClick={() => addAudioToTimeline(asset.id, 'voiceover') && go({ to: 'editor' })}>
               Add as voiceover
             </Button>
-            <Button icon="music" onClick={() => addAudioToTimeline(asset.id, 'music') && navigate('/editor')}>
+            <Button icon="music" onClick={() => addAudioToTimeline(asset.id, 'music') && go({ to: 'editor' })}>
               Add as music
             </Button>
-            <Button icon="sfx" onClick={() => addAudioToTimeline(asset.id, 'sfx') && navigate('/editor')}>
+            <Button icon="sfx" onClick={() => addAudioToTimeline(asset.id, 'sfx') && go({ to: 'editor' })}>
               Add as sound effect
             </Button>
           </>
         ) : null}
         {!missing && !audio ? (
           <>
-            <Button icon="plus" variant="primary" onClick={() => addAssetToScene(asset.id, 'object') && navigate('/editor')}>
+            <Button icon="plus" variant="primary" onClick={() => addAssetToScene(asset.id, 'object') && go({ to: 'editor' })}>
               Add to scene
             </Button>
-            <Button icon="background" onClick={() => addAssetToScene(asset.id, 'background') && navigate('/editor')}>
+            <Button icon="background" onClick={() => addAssetToScene(asset.id, 'background') && go({ to: 'editor' })}>
               Add as background
             </Button>
           </>
@@ -209,11 +212,22 @@ export function LibraryScreen() {
   const session = useProjectStore((s) => s.session);
   const availability = useProjectStore((s) => s.availability);
   const [selected, setSelected] = useState<string | null>(null);
+  // Undo brings back the asset a command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+  useEffect(
+    () =>
+      registerSelectionScope('library', {
+        capture: () => selectedRef.current,
+        restore: (snap) => setSelected(snap as string | null),
+      }),
+    [],
+  );
   const [link, setLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>('image');
-  const navigate = useNavigate();
+  const go = useGo();
   const [params, setParams] = useSearchParams();
   const tab: 'assets' | 'motion' = params.get('tab') === 'motion' ? 'motion' : 'assets';
   const openTab = (t: 'assets' | 'motion') => {
@@ -226,6 +240,14 @@ export function LibraryScreen() {
   useEffect(() => {
     if (session) audioEngine.useSession(session);
   }, [session]);
+  // A deep link to an item (REQ-05; `/library?asset=<id>`) selects it in its category.
+  const linked = params.get('asset');
+  useEffect(() => {
+    const a = linked ? doc?.entities.assets[linked] : undefined;
+    if (!a || (a.kind !== 'image' && a.kind !== 'audio')) return;
+    setCategory(a.kind);
+    setSelected(a.id);
+  }, [linked, doc]);
   useEffect(() => () => audioEngine.stopPreview(), []);
   const cat = CATEGORY[category];
   const noun = category === 'image' ? 'images' : 'audio files';
@@ -234,8 +256,9 @@ export function LibraryScreen() {
     return (
       <>
         <AppHeader title="Asset Library" />
+        <WorkflowBar step={2} />
         <div className="flex flex-1 items-center justify-center p-24">
-          <EmptyState icon="assets" title="No project is open" action={<Button variant="primary" onClick={() => navigate('/home')}>Go to Home</Button>}>
+          <EmptyState icon="assets" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
             Create or open a project on Home to import and manage its assets.
           </EmptyState>
         </div>
@@ -256,6 +279,7 @@ export function LibraryScreen() {
   return (
     <>
       <AppHeader title="Library" leading={<ProjectChip />} />
+      <WorkflowBar step={2} />
       <div className="flex h-44 shrink-0 items-center gap-16 border-b border-line-subtle px-24">
         <div
           role="tablist"

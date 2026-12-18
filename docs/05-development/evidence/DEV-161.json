@@ -1,0 +1,202 @@
+{
+  "task": "DEV-161",
+  "requirements": [
+    "REQ-03",
+    "REQ-12"
+  ],
+  "date": "2026-12-17",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "395f84c",
+    "branch": "feat/req-03-dev-161-rest",
+    "working_tree": "dirty (these record updates)"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 164 files, 1831 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 94 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-16",
+      "exit_code": 0,
+      "summary": "4 configs, no errors (tsconfig.base.json is the shared base, referenced by none in tsconfig.json, and not a check target)"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 154 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built; run before the tests so the built-renderer font test runs"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), macOS, development FFmpeg with h264_videotoolbox",
+      "exit_code": 0,
+      "summary": "Test Files 43 passed (43); Tests 662 passed (662). Baseline before DEV-161: 42 files, 640 tests. The FFmpeg tests ran with VideoToolbox only; Media Foundation (Windows) was not run"
+    },
+    {
+      "cmd": "pnpm install --frozen-lockfile (from app/, the worktree), macOS, 2026-12-17",
+      "exit_code": 0,
+      "summary": "lockfile packages installed; install scripts of pixi.js and one other package held back by pnpm and not approved"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p <config> --noEmit, for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json and tsconfig.e2e.json (from app/), macOS, 2026-12-17",
+      "exit_code": 0,
+      "summary": "no errors on all four configs"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/), 2026-12-17",
+      "exit_code": 0,
+      "summary": "import-rule: 169 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/), 2026-12-17",
+      "exit_code": 0,
+      "summary": "main, preload and renderer built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), macOS, development FFmpeg with h264_videotoolbox, after the build, 2026-12-17",
+      "exit_code": 0,
+      "summary": "Test Files 53 passed (53); Tests 806 passed (806), after the review fixes. Before the changes, without a build: 50 files, 792 passed, 1 skipped (the built-renderer font test)"
+    },
+    {
+      "cmd": "validate_task.py, check_docs.py, check_ids.py, check_index.py, verify_package.py --no-write, run_gates.py (no --write), 2026-12-17",
+      "exit_code": 0,
+      "summary": "record valid; check_docs: 167 files, 1854 relative links, 0 problems; no duplicate IDs in 6 registries; INDEX.md lists 94 documents; run_gates: G1, G5, G6 PASS"
+    },
+    {
+      "cmd": "after merging origin/feat/req-05-must-gaps-1 (c0452a5) as 395f84c: tsc on 4 configs, check-imports.mjs, electron-vite build, vitest --project unit --project dom repeated, validate_task, check_docs, check_ids, check_index, verify_package, run_gates (no --write), macOS, 2026-12-17",
+      "exit_code": 1,
+      "summary": "tsc 0 on all four; import-rule: 169 files, 0 problems; build 0; vitest: 14 full runs, 12 with 806 passed (806) and 2 with 1 failed | 805 passed, the failure each time in test/unit/service.test.ts 'delete waits for the Undo window, then moves the folder to the trash; Undo keeps it (DQ-07)'. That test passed 5 of 5 times run alone. Its failure message was not captured. This branch changes nothing under app/src/main or in service.test.ts. The cause is NOT VERIFIED: the test's 50 ms Undo window under a busy full run is a guess. Docs and IDs: 0 problems; check_docs 168 files, 1857 links; G1, G5, G6 PASS"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), macOS, D5, 2026-12-18",
+      "exit_code": 0,
+      "summary": "Full e2e suite (`pnpm -C app test:e2e`, macOS, D5): first run 13 of 99 failed, all from tests not updated for MG-1 changes (DEV-056 workflow bar: a smaller canvas and three links named Preview; DEV-063: the storage API, IPC-75 and IPC-77, and settings schemaVersion 2) and a quit prompt left open by the design audit. Fixed in the tests on fix/e2e-after-mg1; then 16 files, 99 of 99 passed."
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15
+      ],
+      "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "Updated 2026-12-18: the e2e suite ran on this Mac (now D5) and passed in full, 99 of 99, after test fixes (see commands). G4 stays NOT_RUN because the hands-on stage C criteria (TIME-03, AUDIO-01 AC1, AUDIO-02 AC2 heard, CHAR-03 AC2, PROJ-02 AC3, ANIM-07 renderer hook, SYS-06 AC3) have no passing test yet."
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "qa-engineer agent and ui-ux-reviewer agent, 2026-12-17 (stage A2 rest); the 2026-12-16 qa-engineer review of stage A1 item 3 stands",
+        "summary": "qa-engineer: PASS WITH FIXES; it ran 4 files, 17 tests passed. Applied: the SYS-06 AC3 claim limited to wiring and equality, with grapheme and real-font metrics NOT RUN; the Edit menu test asserts that the menu closes after Undo and both exact key texts. Not changed, noted: the dom equality case builds its own export context, and exportWindow.ts is covered only by the source check; the audio trim paths are untested; the tail-snap test does not prove which edge was chosen. ui-ux-reviewer: no blocking finding. Fixed: F1 ArrowDown opens the menu; F2 open-state highlight; F3 long labels cut at 36 graphemes. Recorded in DEC-050, not changed: F4 the no-op item has no aria-disabled (owner's choice, no ui/ change); F5 no toast; F6 Undo and Redo only; F7 no menubar role. Not verified by either reviewer: pixels, runtime focus rings and contrast (stage C)."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "Stage A1 item 3 of MG-1 only. Code changed: LayersPanel.tsx (drag), Timeline.tsx (moveDelta, a move-snapping fix for picture and audio clips), stage/safeAreas.ts used by CanvasView.tsx and PreviewScreen.tsx, projectStore.ts assetUses (clips). Readings decided by the owner 2026-12-16: ANIM-03 AC1 (easing), ASSET-03 AC3 (refusal), the parity tolerance. Statuses marked 'MET here' are proposals for the owner, from unit and dom tests on macOS; no FEATURES.md status was changed. | 2026-12-17, stage A2 rest: EditMenu.tsx and one line in EditorScreen.tsx (TIME-05 AC2, DEC-050); tests for SYS-06 AC3 (unit and dom) and the audio-clip move path; MVP_SCOPE §3 row for SYS-06 AC3. Exit codes and summaries are from the commands; criterion results are interpretation.",
+  "task_status": "IN_PROGRESS (owner, 2026-12-17: the rest of stage A2 built on feat/req-03-dev-161-rest; stage C, on the Windows PC, has not run)",
+  "criteria": {
+    "TIME-02 AC1": "MET: move lands on a frame, keeps its length, one undo step (timeline.test.tsx, 'moving a clip by dragging'); split at the playhead adds exactly one clip at a frame (timeline.test.tsx:216); trim snapped to frames (app/e2e/timeline.e2e.test.ts:133, passed on Windows in the DEV-160 run of 2026-12-16, before the move-snapping change; the trim path was not changed); audio clips too: a move lands on a frame, keeps its length and source offset, and is one undo step (audio.test.tsx, 'moving an audio clip by dragging', 2026-12-17; the audio trim paths, the lock refusal and audioSpanCheck problems are not tested there)",
+    "TIME-02 AC2": "MET here: snapping can be toggled: with the Snap button off, or with Alt, a move lands on the nearest frame instead of an edge (timeline.test.tsx, 'moving a clip by dragging'). The same tests found and now cover a fix: with snapping on, edge snaps on a clip move were dropped whenever the other end's frame rounding was smaller (Timeline.tsx moveDelta, picture and audio clips) and, since 2026-12-17, audio clips: start and end edge snaps, Alt and the Snap toggle (audio.test.tsx, 'moving an audio clip by dragging')",
+    "TIME-03 AC1-2": "OPEN: desktop record on Windows (D5), not run",
+    "TIME-05 AC2": "MET here: the editor header's Edit menu shows 'Undo <command name>' and 'Redo <command name>' from the one history, with the registry's key text, and each item runs exactly one step; with an empty history it reads 'Nothing to undo' and changes nothing; during a gesture it names the step Undo will run; it closes after an item runs, shows the registry's key text for both items, opens with ArrowDown, and cuts names longer than 36 graphemes at a grapheme boundary (app/test/dom/editMenu.test.tsx; DEC-050 PROPOSED). Its look against the screenshots waits for the desktop audit (stage C)",
+    "ANIM-03 AC1": "MET under the owner's reading of 2026-12-16 (easing as stated; motion-path display outside the MVP, MVP_SCOPE §3): app/test/unit/keys.test.ts:62 (linear and the named eases as PROJECT_SCHEMA beziers), :95 (hold)",
+    "ANIM-04 AC1-2": "MET under the reading confirmed 2026-12-16 (from the playhead for the preset's length): app/test/unit/presets.test.ts:147 (one undo step), :158, :210, :238 (length by speed); app/test/dom/text.test.tsx:167 (keys at the playhead, one step named after the preset)",
+    "ANIM-07 AC1": "PARTIAL: codec half only. Tolerance PROPOSED (owner, 2026-12-16): PSNR >= 40 dB against the export's 4:2:0 conversion of the rendered frame (EXPORT_ENGINE §8). Measured 44.02, 48.67, 50.73, 50.73 dB (frames 0, 1, 15, 29; VideoToolbox, Standard 8000 kb/s, 1080p); the conversion alone 39.99 dB against RGB (app/test/unit/exportEncode.test.ts). The renderer half (export window frame against Preview) has no test yet; it needs a test hook in the export window and the desktop",
+    "CAM-01 AC2": "MET here: the camera cannot be deleted from the Layers button (disabled), Delete in the tree, Delete or Backspace on the canvas, or the timeline's Delete; with another layer selected only that one goes (timeline.test.tsx)",
+    "CAM-02 AC1": "MET here, as display lists: in Camera view the editor asks the stage to draw exactly the list the export window's evaluate() call gives at keyed and in-between frames; in Stage view the drawn camera frame maps back to the exported frame's corners within 1e-6 (app/test/dom/camera.test.tsx). Exported pixels were not compared",
+    "CAM-02 AC2": "MET here: one definition of the safe areas (app/src/renderer/stage/safeAreas.ts), and the editor and Preview draw the same geometry (camera.test.tsx)",
+    "AUDIO-01 AC1": "OPEN: live sync in the editor and Preview, desktop (D5), not run",
+    "AUDIO-01 AC2": "MET here, with stand-ins for Web Audio and the canvas: every audio clip draws a waveform, one bar per pixel, from its own part of its source (app/test/dom/audio.test.tsx, 'waveforms')",
+    "AUDIO-02 AC2": "PARTIAL: plan and encode verified. Clip -6 dB on a track -3 dB, gain from mixPlan, written as a float WAV, encoded with the export's FFmpeg arguments and decoded: 0 dB clip -9.04 dBFS, gained -18.03 dBFS, difference -9.00 dB (exportEncode.test.ts). The test applies the plan's gain itself: buildMixGraph and OfflineAudioContext did not run (desktop e2e)",
+    "CHAR-03 AC2": "OPEN: expressions in an export, desktop (D5), not run",
+    "ASSET-03 AC3": "MET under the owner's reading of 2026-12-16 (MVP_SCOPE §3): a delete of an asset in use is refused and changes nothing, now including an asset only a clip names (fix in assetUses); Undo of an unused asset's delete restores the record, and the project as serialized in memory (serializeProject, what a save writes) is unchanged byte for byte (app/test/dom/project.test.tsx)",
+    "PROJ-02 AC3": "OPEN: the real Recycle Bin, desktop (D5), not run",
+    "PROJ-03 AC1": "PARTIAL: by content through the project service: a document holding scenes, layers, keys, clips, characters, assets, camera keys, audio and a range is saved, reopened and compared field for field (app/test/unit/service.test.ts). The interface part (scenario step 10) still compares names and labels, and the scenario does not run on Windows",
+    "SYS-06 AC1": "MET here: every text family is imported from a bundled @fontsource package in the app and the export window; their stylesheets name only files inside the package, which exist; the app's styles fetch nothing; font-src is 'self' in production and development; the built renderer names only fonts it ships (app/test/unit/network.test.ts)",
+    "SYS-06 AC3": "MET under the owner's reading (Q-04 and DQ-24, 2026-12-16; MVP_SCOPE §3), one shared text measure: wiring and equality proven. Every evaluator context in src/ takes stage/textMetrics measureText (exportWindow.ts:82, stageContext.ts; Preview, Characters and text actions import editorContext) (app/test/unit/textMeasure.test.ts, a source check: a provider written in another form, such as shorthand or spread, would not be seen); the editor context's measure is that function, and the same inputs give the same text boxes and display list (app/test/dom/textMeasure.test.tsx). NOT RUN: grapheme-aware and real-font metrics. jsdom has no canvas, so measureText takes its fallback, which counts UTF-16 units; on a real canvas the width comes from the canvas's shaped measureText (stage C, D5)",
+    "TIME-01 AC1 (REQ-03 AC2 and AC4 parts), ANIM-01 AC2 (Layers drag)": "MET here for the Layers drag: dragging a row in Layers moves the layer on the canvas (the stage's display list), in Layers and on the timeline, as one undo step, and one undo restores all three (REQ-03 AC2); nothing moves in front of the camera and the camera cannot be dragged (REQ-03 AC4) (app/test/dom/timeline.test.tsx, 'dragging in Layers'). Not compared with the screenshots (the drop outline is new; desktop)"
+  }
+}

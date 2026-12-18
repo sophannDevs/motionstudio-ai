@@ -1,28 +1,34 @@
 // The command palette's entries and search (SYS-03, DD-24). Pure functions: the component only renders them.
 // Entries are the registry's actions that work on the current screen plus the screens that are built. Nothing
-// planned or deferred is listed (REQ-04 AC1), so there is no AI Director or voice entry (DD-24).
+// planned or deferred is listed (REQ-04 AC1), so there is no AI Director or voice entry (DD-24). Go back and Go
+// forward are listed when there is somewhere to go (SYS-02 AC3; DEV-056); they have no keys yet.
 
 import { SHORTCUT_ACTIONS, type ActionId } from '../../shared/shortcuts';
 import { SCREENS } from '../shell/screens';
+import { parseRoute, type Route } from '../nav/routes';
 import type { ShortcutDispatcher } from './dispatcher';
 
 export type PaletteEntry =
   | { kind: 'action'; key: string; label: string; hint: string; actionId: ActionId; keys: string; spoken: string }
-  | { kind: 'screen'; key: string; label: string; hint: string; path: string; keys: ''; spoken: '' };
+  | { kind: 'screen'; key: string; label: string; hint: string; route: Route; keys: ''; spoken: '' }
+  | { kind: 'history'; key: string; label: string; hint: string; direction: 'back' | 'forward'; keys: ''; spoken: '' };
 
 /** The palette opens itself, and Settings has its own action, so neither is repeated as a screen. */
 const SCREEN_SKIP = new Set(['settings']);
 
-export function paletteEntries(dispatcher: ShortcutDispatcher<ActionId>): PaletteEntry[] {
+export function paletteEntries(dispatcher: ShortcutDispatcher<ActionId>, history: { back: boolean; forward: boolean } = { back: false, forward: false }): PaletteEntry[] {
   const out: PaletteEntry[] = [];
+  if (history.back) out.push({ kind: 'history', key: 'history:back', label: 'Go back', hint: 'Navigate', direction: 'back', keys: '', spoken: '' });
+  if (history.forward) out.push({ kind: 'history', key: 'history:forward', label: 'Go forward', hint: 'Navigate', direction: 'forward', keys: '', spoken: '' });
   for (const id of Object.keys(SHORTCUT_ACTIONS) as ActionId[]) {
     const def = SHORTCUT_ACTIONS[id];
     if (id === 'app.palette' || def.scope === 'dialog' || !dispatcher.has(id)) continue;
     out.push({ kind: 'action', key: id, label: def.label, hint: def.category, actionId: id, keys: dispatcher.keyText(id), spoken: dispatcher.spokenKeys(id) });
   }
   for (const s of SCREENS) {
-    if (s.availability.kind !== 'built' || SCREEN_SKIP.has(s.id)) continue;
-    out.push({ kind: 'screen', key: `screen:${s.id}`, label: s.label, hint: 'Go to', path: s.path, keys: '', spoken: '' });
+    const route = parseRoute(s.path);
+    if (s.availability.kind !== 'built' || SCREEN_SKIP.has(s.id) || !route) continue;
+    out.push({ kind: 'screen', key: `screen:${s.id}`, label: s.label, hint: 'Go to', route, keys: '', spoken: '' });
   }
   return out;
 }

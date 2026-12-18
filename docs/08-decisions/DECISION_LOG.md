@@ -1796,6 +1796,8 @@ The status stays PROPOSED.
 
 **Validation required before acceptance.** The owner's review; the DEV-058 unit and dom tests; an NVDA or Narrator pass on the owner's Windows PC (D5) for REQ-06 AC3.
 
+*Note (2026-12-18):* D5 is now the owner's Mac. A VoiceOver pass there is partial evidence only; the NVDA or Narrator pass waits for a Windows machine (B-05).
+
 ---
 
 ## DEC-050 · An in-app Edit menu in the editor header
@@ -1874,3 +1876,4 @@ The status stays PROPOSED.
 | 2026-12-16 | MG-1, DEV-063: note on DEC-023 (folder settings, their checks, schema version 2); status unchanged |
 | 2026-12-17 | MG-1, DEV-058: DEC-049 added (one toast system, Undo by history ID, selection scopes), PROPOSED; note on DEC-042 item 6 |
 | 2026-12-17 | MG-1, DEV-161: DEC-050 added (an in-app Edit menu in the editor header), PROPOSED |
+| 2026-12-18 | DEC-049: dated note on its validation, D5 now the owner's Mac |

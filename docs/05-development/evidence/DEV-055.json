@@ -74,6 +74,16 @@
       "cmd": "pnpm check (from app/), macOS, final run after the review fixes",
       "exit_code": 0,
       "summary": "typecheck, import rule and tests: Tests 801 passed (801). New: test/dom/progressSelect.test.tsx (7 tests), test/unit/progressMotion.test.ts (1 test). One earlier pnpm check run before the review fixes had 1 failed test out of 801 that was not captured by name; 8 later runs of pnpm test and this final run all passed, so the failure is unexplained and treated as intermittent"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), macOS, D5, 2026-12-18",
+      "exit_code": 0,
+      "summary": "Full e2e suite (`pnpm -C app test:e2e`, macOS, D5): first run 13 of 99 failed, all from tests not updated for MG-1 changes (DEV-056 workflow bar: a smaller canvas and three links named Preview; DEV-063: the storage API, IPC-75 and IPC-77, and settings schemaVersion 2) and a quit prompt left open by the design audit. Fixed in the tests on fix/e2e-after-mg1; then 16 files, 99 of 99 passed."
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/design.e2e.test.ts (from app/), macOS, D5, 2026-12-18",
+      "exit_code": 0,
+      "summary": "15 tests passed at 1440x900 and 1280x720; 21 screenshots in app/test-results/screens/ (not tracked). The first run exited 1 only from afterAll: close() hung on the quit prompt; fixed by exit()."
     }
   ],
   "gates": {

@@ -27,9 +27,16 @@ const readProject = (): ProjectDocument => {
   return r.document;
 };
 
-/** Colour of the canvas at a fraction of its width and height, from a screenshot decoded in main. */
+/**
+ * Colour the renderer drew at a fraction of the canvas's width and height, from a screenshot decoded in main.
+ * The selection overlay is hidden for the screenshot: since the workflow bar (DEV-056) made the canvas smaller,
+ * a small object's handles can cover it entirely.
+ */
 async function pixel(fx: number, fy: number): Promise<[number, number, number]> {
+  const overlay = L!.page.getByTestId('stage-overlay');
+  await overlay.evaluate((el) => ((el as HTMLElement).style.visibility = 'hidden'));
   const shot = await L!.page.getByTestId('stage-canvas').screenshot();
+  await overlay.evaluate((el) => ((el as HTMLElement).style.visibility = ''));
   return L!.app.evaluate(
     ({ nativeImage }, a) => {
       const img = nativeImage.createFromBuffer(Buffer.from(a.b64, 'base64'));
@@ -60,7 +67,8 @@ beforeAll(async () => {
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(imagesDir, { recursive: true });
   writeFileSync(green, png(640, 360, [...GREEN, 255])); // scale 3 covers 1920 × 1080
-  writeFileSync(blue, png(32, 32, [...BLUE, 255]));
+  // 64 px: with the workflow bar (DEV-056) the canvas is smaller, and a 32 px object's handles covered its centre.
+  writeFileSync(blue, png(64, 64, [...BLUE, 255]));
   L = await launch();
   L.page.on('request', (r) => requests.push(r.url()));
   await stubDialogs(L.app, { folder: projectsDir, files: [green, blue] });
@@ -134,7 +142,7 @@ describe('the scene editor in the desktop app', () => {
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     await page.mouse.move(cx + 20, cy, { steps: 4 });
-    // 1 screen px from the centre: the object's centre, not its 32 px wide edge, is the nearest snap at any canvas size.
+    // 1 screen px from the centre: the object's centre, not its 64 px wide edge, is the nearest snap at any canvas size.
     await page.mouse.move(cx + 1, cy, { steps: 2 });
     expect(await page.locator('[data-testid="stage-overlay"] line').count()).toBeGreaterThan(0);
     await page.mouse.up();

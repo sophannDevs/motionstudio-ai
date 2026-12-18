@@ -91,6 +91,8 @@ Run 1's two files include `test/unit/service.test.ts`, which holds the known fla
 
 ### A · Stage C, on the Windows PC (D5)
 
+*Update (2026-12-18, after signature; the signed list below is unchanged):* D5 is now the owner's Mac. Items 1, 4, 5 and 6 run there, except DEV-063's junction, UNC and drive-root cases and the Media Foundation parity test. Items 2 and 3 and PROJ-02 AC3 are only partial on the Mac. Everything left waits for a Windows machine (B-05). The sorted list is in [MUST_GAPS_PLAN.md](05-development/tasks/MUST_GAPS_PLAN.md) Needs approval 8.
+
 1. SYS-01 AC1–2: the design audit and the screenshot comparison (§2 item 3).
 2. SYS-04 AC3: the NVDA or Narrator pass (DEV-058).
 3. SYS-02 AC1: a real reload and relaunch, and the Windows mouse back button (DEV-056).
@@ -132,3 +134,4 @@ Run 1's two files include `test/unit/service.test.ts`, which holds the known fla
 | 2026-12-17 | qa-engineer review (PASS WITH FIXES): sources for TIME-05 AC1 and SYS-03, limits on SYS-02 AC1 and SYS-04 AC4, Windows wording, stage C list, DEV-031 items |
 | 2026-12-17 | Run 1's cause marked NOT VERIFIED; the held-back package named; status brought up to date |
 | 2026-12-18 | Signed by the owner: MS-02 exits with conditions A to C |
+| 2026-12-18 | §4 A: dated note that D5 is now the owner's Mac |

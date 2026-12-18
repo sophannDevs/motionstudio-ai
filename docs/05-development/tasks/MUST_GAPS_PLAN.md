@@ -121,7 +121,7 @@ U = unit or component test, which runs here. D = desktop run, which needs D5.
 
 ### MG-2 · Export, tasks and the scenario → MS-01 exit (DEV-051)
 
-Outline only. It gets its own plan when MG-1 is approved.
+Outline only. It gets its own plan when MG-1 is approved. **Planned in [MG2_PLAN.md](MG2_PLAN.md), approved by the owner on 2026-12-18;** that plan supersedes this outline.
 - **DEV-111, the rest of DEV-110:**
   - `/export/manager` and `/models/tasks`, with persisted histories;
   - memory-aware admission;
@@ -299,3 +299,4 @@ MG-2 adds IPC-05, 35, 40 and 42, and fix targets that come from main. SR-49 (D4)
 | 2026-12-16 | D5 settled: the owner named their Windows home PC for the desktop checks |
 | 2026-12-17 | DEV-061: records line brought up to date; dated update on the settled readings and DEV-064 |
 | 2026-12-18 | DEV-061 signed: MG-1 exits with conditions |
+| 2026-12-18 | MG-2 outline points to MG2_PLAN (approved) |

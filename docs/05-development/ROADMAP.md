@@ -154,7 +154,7 @@ The MS-xx IDs stay (Q-02's recommendation). The owner's decisions of 2026-12-12 
 - **MG-1**, shell, notifications and close-outs: DEV-055, DEV-056, DEV-058, DEV-063 and DEV-161, ending with the MS-02 exit (DEV-061);
 - **MG-2**, export, tasks and the scenario: DEV-111 and DEV-162, ending with the MS-01 exit (DEV-051). It is planned after MG-1.
 
-**MG-1 exit (2026-12-18).** The owner signed the MS-02 exit (DEV-061) with conditions: stage C on the Windows PC has not run, and some items are not built, among them DEV-064 (header heights and one AppHeader) and SYS-02 AC3. The conditions are listed in [MG1_SHELL_NOTIFICATIONS_REPORT.md](../MG1_SHELL_NOTIFICATIONS_REPORT.md) §4. MG-2 starts when the owner approves its plan.
+**MG-1 exit (2026-12-18).** The owner signed the MS-02 exit (DEV-061) with conditions: stage C on the Windows PC has not run, and some items are not built, among them DEV-064 (header heights and one AppHeader) and SYS-02 AC3. The conditions are listed in [MG1_SHELL_NOTIFICATIONS_REPORT.md](../MG1_SHELL_NOTIFICATIONS_REPORT.md) §4. MG-2 starts when the owner approves its plan; the owner approved it on 2026-12-18 ([MG2_PLAN.md](tasks/MG2_PLAN.md)).
 
 ---
 
@@ -170,3 +170,4 @@ The MS-xx IDs stay (Q-02's recommendation). The owner's decisions of 2026-12-12 
 | 2026-12-12 | M0 (Phase 9): Q-01 and Q-02 answered by the owner (as recommended) |
 | 2026-12-16 | §6: the Must gaps milestones MG-1 and MG-2 added before M9 stage 2 (owner approved the plan) |
 | 2026-12-18 | §6: MG-1 exit signed with conditions (DEV-061) |
+| 2026-12-18 | §6: MG-2 plan approved |

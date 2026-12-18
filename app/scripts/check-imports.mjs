@@ -10,7 +10,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(process.argv[2] ?? path.join(here, '../src'));
 
 /** Layers inside src/shared: a folder imports only from lower-numbered layers (ARCHITECTURE §15). */
-const SHARED_LAYERS = { schema: 1, time: 2, text: 2, timeline: 3, character: 3, audio: 3, evaluator: 4, commands: 5, shortcuts: 5, export: 5 };
+const SHARED_LAYERS = { nav: 0, schema: 1, time: 2, text: 2, timeline: 3, character: 3, audio: 3, evaluator: 4, commands: 5, shortcuts: 5, export: 5 };
 const BUILTINS = new Set(builtinModules);
 const isNodeBuiltin = (spec) => spec.startsWith('node:') || BUILTINS.has(spec) || BUILTINS.has(spec.split('/')[0]);
 const TOP_FOLDERS = new Set(['main', 'preload', 'renderer', 'shared']);

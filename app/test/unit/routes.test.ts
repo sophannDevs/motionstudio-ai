@@ -22,7 +22,10 @@ const ROUTES: [Route, string][] = [
   [{ to: 'preview' }, '/preview'],
   [{ to: 'settings' }, '/settings'],
   [{ to: 'settings', section: 'shortcuts' }, '/settings/shortcuts'],
-  [{ to: 'screen', id: 'models' }, '/models'],
+  [{ to: 'screen', id: 'voice' }, '/voice'],
+  [{ to: 'exportManager' }, '/export/manager'],
+  [{ to: 'exportManager', task: 't-1' }, '/export/manager?task=t-1'],
+  [{ to: 'models', tab: 'tasks' }, '/models/tasks'],
 ];
 
 describe('typed routes (REQ-05 AC1)', () => {

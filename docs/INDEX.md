@@ -43,6 +43,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [M6_CHARACTERS_REPORT.md](M6_CHARACTERS_REPORT.md) | **Phase 9, M6.** Cut-out rig evaluation (DEV-032), the reduced Character Studio and character layers in the editor; test evidence, reviews and the owner decisions needed | 9 · M6 | Approved by the owner |
 | [M8_MVP_INTEGRATION_REPORT.md](M8_MVP_INTEGRATION_REPORT.md) | **Phase 9, M8.** The fixture pack, shortcuts, palette and menu, settings, presets and Khmer and Korean text, and the MVP_SCOPE §4 scenario test; test evidence, reviews and the owner decisions needed | 9 · M8 | Approved by the owner |
 | [RELEASE_TESTING_READINESS_REPORT.md](RELEASE_TESTING_READINESS_REPORT.md) | **Phase 10 readiness check (DEV-170).** Is Phase 9 ready for release testing? Classification NOT READY: the Must features criterion by criterion, test evidence, security, performance, licences, platforms, Git and release dependencies; the work returned to Phase 9 and the owner decisions needed | 10 · readiness check | Approved by the owner |
+| [09-maintenance/LOCAL_USE_BASELINE.md](09-maintenance/LOCAL_USE_BASELINE.md) | **Phase 11, Stage 11.1.** The local-use baseline (no release exists): version, commit, schema versions, the one DMG and its checksum, the checks run, and what is not verified | 11 · Maintenance | For owner review |
 | [MG1_SHELL_NOTIFICATIONS_REPORT.md](MG1_SHELL_NOTIFICATIONS_REPORT.md) | **Phase 9, MG-1.** The MS-02 exit (DEV-061): ROADMAP §3 checked against the task evidence, the checks run, and the conditions carried forward to stage C and MG-2 | 9 · MG-1 | Approved with conditions by the owner, 2026-12-18 |
 | [MG2_EXPORT_TASKS_REPORT.md](MG2_EXPORT_TASKS_REPORT.md) | **Phase 9, MG-2.** The MS-01 exit (DEV-051): ROADMAP §3 checked for MS-01 against the DEV-111 and DEV-162 evidence, the checks run, and the conditions carried forward | 9 · MG-2 | Draft, for the owner's decision |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
@@ -120,6 +121,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | `docs/06-quality/` | Quality and security: AI development security, test plan, acceptance criteria, performance, security, licences, traceability |
 | `docs/07-operations/` | Release, deployment, troubleshooting, user guide |
 | `docs/08-decisions/` | The decision log, the changelog, known issues |
+| `docs/09-maintenance/` | Maintenance after Phase 9: the local-use baseline (Phase 11-lite) |
 
 Other numbers are kept free for later phases. A folder is created when it gets its first document.
 
@@ -234,3 +236,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-12 | VOICE_SETUP.md added (DEV-141, DEC-039) |
 | 2026-12-19 | RELEASE_TESTING_READINESS_REPORT: owner answers D2, D4, D7, D8, D9 recorded (DQ-01 and B-05 open) |
 | 2026-12-19 | MG-2 (Phase 9): MG2_EXPORT_TASKS_REPORT added for the owner's decision (DEV-051) |
+| 2026-12-20 | Phase 11 (maintenance), Stage 11.1: `docs/09-maintenance/` created with LOCAL_USE_BASELINE.md |

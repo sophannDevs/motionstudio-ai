@@ -179,7 +179,7 @@ The Phase 6 failures above came from a session whose root was not the repository
 
 ## 10. The production app (M0, 2026-12-12)
 
-The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own lockfile, separate from `experiments/`. Tested on macOS with Node 24.13.1 and pnpm 12.23.0. Windows is not tested (B-05).
+The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own lockfile, separate from `experiments/`. Tested on macOS with Node 24.13.1 and pnpm 12.23.0. Windows 11 was tested in M8 on 2026-12-16 (Node 24.22.1, pnpm 12.23.0; the MVP scenario skipped there by the owner's decision, [M8 report](../M8_MVP_INTEGRATION_REPORT.md) §6). A minimum-tier Windows machine is not named (B-05), so Windows is not tested at the minimum tier. AI sessions run the scripts' underlying commands, not pnpm (decision D9, 2026-12-19).
 
 | Task | Command (from `app/`) | What it does |
 |---|---|---|
@@ -218,3 +218,4 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | 2026-12-16 | M9 (DEV-150): §10, the Windows installer and packaged smoke-test commands, and `allowBuilds` in `pnpm-workspace.yaml` |
 | 2026-12-16 | DEV-151: §10, the third-party notices command |
 | 2026-12-16 | §1, §2, §8: the GitHub CLI 2.106.1 (installed 2026-12-16, signed in to the owner's account); the Phase 4 "not installed" rows updated |
+| 2026-12-19 | §10: Windows 11 run recorded (M8); B-05 still open; pnpm not used by AI sessions (decisions D8, D9) |

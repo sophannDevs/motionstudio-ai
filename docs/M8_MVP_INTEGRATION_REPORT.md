@@ -119,8 +119,8 @@ MVP_SCOPE §4 asks for these values without a pass mark. The test prints them to
 
 - The run above used the code before `8ec4665`, the commit that only adds the Windows skip to the scenario file. After that commit, the e2e type check passed and the scenario file skipped as shown.
 - Earlier Windows runs, 2026-12-15, from the evidence files: DEV-082, 11 desktop files and 72 tests passed; DEV-059, 12 files and 74 tests passed.
-- The 5 skipped unit tests are the ones that skip on Windows or without file links: read-only folders and linked folders (`app/test/unit/service.test.ts:86`, `:118`, `:473`; `app/test/unit/storage.test.ts:95`) and a file link (`app/test/unit/protocol.test.ts:41`).
-- `docs/05-development/evidence/DEV-160.json` does not exist yet. It is written when DEV-160 goes through its gates.
+- The 5 skipped unit tests are the ones that skip on Windows or without file links: read-only folders and linked folders (`app/test/unit/service.test.ts:86`, `:118`, `:473`; *(note 2026-12-19: the skips are now at `:86`, `:159` and `:569`)*; `app/test/unit/storage.test.ts:95`) and a file link (`app/test/unit/protocol.test.ts:41`).
+- `docs/05-development/evidence/DEV-160.json` does not exist yet. It is written when DEV-160 goes through its gates. *(Note 2026-12-19: the file now exists; DEV-160 was closed with G4 waived, see §7.)*
 
 **macOS (Darwin), 2026-12-15,** as recorded by the session that worked there:
 - DEV-057's evidence records 41 unit and component files, 628 tests, and 14 desktop files, 76 tests passed, before the scenario was added.
@@ -234,3 +234,4 @@ The next milestone starts only when the owner approves (ROADMAP §6).
 | 2026-12-16 | §12 decisions 1 and 3 settled: DEV-160 is closed by the owner without a recorded run, with G4 waived and no criterion status changed; header, §2, §6, §7 and §9 updated |
 | 2026-12-16 | Approved by the owner ("approve M8, keep the rest open"); decisions 2 and 5 to 8 stay open |
 | 2026-12-16 | After M8: decision 8 settled, the recent-projects glitch is fixed (§10) |
+| 2026-12-19 | §6: dated notes that DEV-160.json exists and that the skipped tests moved (KI-28, decision D8); the original text is kept |

@@ -92,6 +92,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
 | DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | Done (MG-1, approved by the owner 2026-12-17, PR #26 and #27; open items 1 to 3 of its completion summary stay open) |
 | DEV-064 | Header heights and one AppHeader (the rest of DEV-055) | MS-02 | SYS-01 (REQ-12 AC5) | DEV-040 | The app header is 47 px, Preview included, and the editor header 40 px (MUST_GAPS_PLAN Needs approval 9; Preview per the owner, 2026-12-18); the editor and Preview use the one AppHeader | S | Done (owner approved, 2026-12-18; built on `feat/req-12-app-header`; [evidence](evidence/DEV-064.json); pixel comparison and Windows run open for stage C) |
+| DEV-065 | Linked-path grant (SR-49, KI-25) | MS-02 | SYS-01; SECURITY §17 SR-49 | DEV-041, DEV-044 | A linked asset's absolute path read from a project file is not opened until the user grants it on this machine through an OS dialog; the grant is kept per project in app data; UNC and device paths are refused; a test shows a hostile project cannot read an ungranted file | M | Proposed (owner decision D4, 2026-12-19: build the grant; not started, needs a task plan and the owner's approval; [report §8](../RELEASE_TESTING_READINESS_REPORT.md)) |
 
 ## 6. Later milestones
 
@@ -155,7 +156,7 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-170 | Phase 10 readiness check: is Phase 9 ready for release testing? | 10 (readiness check only) | Prompt 10 §5; ROADMAP §1 (Phase 9 exit); RELEASE_PROCESS §3 and §6; DEC-032 | — | A report classifies Phase 9 as READY FOR RELEASE TESTING, READY WITH CONDITIONS or NOT READY, with evidence for each item of Prompt 10 §5, and lists by DEV ID the work that returns to Phase 9; the owner approves | M | Done (approved by the owner, 2026-12-16): Phase 9 NOT READY for release testing; decisions D1 to D9 open ([report](../RELEASE_TESTING_READINESS_REPORT.md); [plan](tasks/DEV-170.plan.md)) |
+| DEV-170 | Phase 10 readiness check: is Phase 9 ready for release testing? | 10 (readiness check only) | Prompt 10 §5; ROADMAP §1 (Phase 9 exit); RELEASE_PROCESS §3 and §6; DEC-032 | — | A report classifies Phase 9 as READY FOR RELEASE TESTING, READY WITH CONDITIONS or NOT READY, with evidence for each item of Prompt 10 §5, and lists by DEV ID the work that returns to Phase 9; the owner approves | M | Done (approved by the owner, 2026-12-16): Phase 9 NOT READY for release testing; decisions D1 to D9 answered by 2026-12-19 except DQ-01 and B-05, which stay open ([report](../RELEASE_TESTING_READINESS_REPORT.md); [plan](tasks/DEV-170.plan.md)) |
 
 ---
 
@@ -222,3 +223,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-18 | DEV-162 done and ready for approval: the recorded run on the Mac, results kept outside the repository |
 | 2026-12-18 | DEV-064 built and approved by the owner, Done: plan approved with the recommended answers (Preview 47 px) |
 | 2026-12-18 | MG-2 plan approved by the owner ([MG2_PLAN.md](tasks/MG2_PLAN.md)): records for DEV-064, DEV-111, DEV-162 and DEV-051 created; DEV-064 scheduled first in MG-2; DEV-111 and DEV-162 added as dependencies of DEV-051; DEV-161 waived for DEV-162 |
+| 2026-12-19 | DEV-065 added (the SR-49 linked-path grant, Proposed) after the owner's decision D4; DEV-170 row: D1 to D9 answered except DQ-01 and B-05 |

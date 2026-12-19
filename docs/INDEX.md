@@ -231,3 +231,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-17 | MG-1 (Phase 9): MG1_SHELL_NOTIFICATIONS_REPORT added for the owner's approval (DEV-061) |
 | 2026-12-18 | MG1_SHELL_NOTIFICATIONS_REPORT: signed by the owner with conditions (DEV-061) |
 | 2026-12-12 | VOICE_SETUP.md added (DEV-141, DEC-039) |
+| 2026-12-19 | RELEASE_TESTING_READINESS_REPORT: owner answers D2, D4, D7, D8, D9 recorded (DQ-01 and B-05 open) |

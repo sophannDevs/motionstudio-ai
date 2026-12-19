@@ -2,7 +2,7 @@
 
 The security requirements (SR-xx) for the MotionStudio AI application: the Electron baseline, the content security policy, untrusted input, child processes, AI output, network and privacy, and the checks a release must pass. The security of the AI development setup (agents, permissions, credentials) is a separate document, [AI_DEVELOPMENT_SECURITY.md](AI_DEVELOPMENT_SECURITY.md).
 
-- **Status:** PROPOSED. Written in Phase 5, Stage H. No requirement here has been implemented or tested.
+- **Status:** PROPOSED (the SRs are PROPOSED decisions). Written in Phase 5, Stage H. Part of the app has since been built (Phase 9); the "Status now" column in §17 was written before that and has not been audited against the code (KI-28, 2026-12-19). Where it says Planned, check the code and the milestone reports before relying on it.
 - **Responsible role:** Security Reviewer · **Approver:** project owner · **Date:** 2026-12-11
 - **Readers:** developers building the app, reviewers, and whoever runs TE-08 and the release checks.
 - **Related:** [ARCHITECTURE.md](../03-architecture/ARCHITECTURE.md) §7.2 (trust boundaries) · [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) · [API_SPEC.md](../03-architecture/API_SPEC.md) §3 · [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6 · [MODEL_MANAGEMENT.md](../04-engines/MODEL_MANAGEMENT.md) · [CODING_STANDARDS.md](../05-development/CODING_STANDARDS.md) §5, §10 · PRD NFR-07, NFR-10
@@ -380,3 +380,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-16 | M9 stage 1, DEV-150: §14 note (item statuses on the unsigned Windows package, the startup switch guard, `elevate.exe` removed, SR-43 open); Q-05 answered |
 | 2026-12-16 | DEV-151: §14 note, item 3 (dependency audit with `pnpm audit`: no advisories in production packages; build-tool advisories recorded) |
 | 2026-12-16 | DEV-151 review: §14 note, item 6 (Electron version) checked |
+| 2026-12-19 | Status line: the app is partly built and the §17 "Status now" column is not audited (KI-28, decision D8); SR-49 is to be built (DEV-065, decision D4) |

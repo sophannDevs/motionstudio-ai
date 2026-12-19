@@ -455,7 +455,16 @@ These would remain once §5 is done, and would make the result READY WITH CONDIT
 - **D5:** no machine named, so MG-1 exits with conditions.
   - **Later the same day:** the owner named their home PC, a Windows machine, for D5. Whether it is also B-05 is not decided. No run is recorded from it for this work yet.
   - **2026-12-18:** the owner changed D5 to their Mac and no longer uses the Windows PC. No run was recorded from the Windows PC. B-05 (a minimum-tier Windows machine) is still not named, so the checks only Windows can show stay open ([MUST_GAPS_PLAN.md](05-development/tasks/MUST_GAPS_PLAN.md) Needs approval 8).
-- **Still open:** D4, D7, D8 and D9.
+- **Still open (until the 2026-12-19 note below):** D4, D7, D8 and D9.
+
+**Note (2026-12-19, owner answers).** The owner answered the decisions that were still open. The classification (NOT READY) does not change; this note records answers, not test results.
+- **D2:** settled. The export range is the Custom range edited in Export, as built by MG-2 (DEV-111, `docs/05-development/tasks/DEV-111.md:94`; evidence `docs/05-development/evidence/DEV-111.json`). The whole-project, scene and in/out choices stay beside it. The criteria TIME-04 and EXPORT-03 are still rated by their Phase 10 test, not by this answer.
+- **D4:** build the SR-49 grant (KI-25). New task DEV-065; the release stays blocked until it is Done. The waiver option was not chosen.
+- **D5:** B-05 (a minimum-tier Windows machine) stays unnamed; the checks only Windows can show stay open before release.
+- **D6:** DQ-01 stays open (REQ-12 AC4 stays BLOCKED). The owner chooses the canonical cast colours; no answer is recorded.
+- **D7:** the MET* criteria are accepted as provisionally met. Each needs a per-criterion record when Phase 10 tests it; the strict count (8 fully met) stays the reference until then.
+- **D8:** update the stale statuses now (KI-28). Done on 2026-12-19 for the items in the next paragraph; the SECURITY.md §17 "Status now" column was not audited row by row (see KNOWN_ISSUES KI-28).
+- **D9:** keep running the scripts' underlying commands; pnpm is not installed (as CLAUDE.md already directs for AI sessions).
 
 ---
 
@@ -547,3 +556,4 @@ Citation aliases:
 | 2026-12-16 | Note in §8: the owner approved the Must gaps plan; D1 and D3 are settled, D2 and D6 in part |
 | 2026-12-16 | §8 note: the owner named a machine for D5 (their Windows home PC); the classification is unchanged |
 | 2026-12-18 | §8 note: D5 changed to the owner's Mac; the classification is unchanged |
+| 2026-12-19 | §8 note: the owner answered D2, D4, D7, D8 and D9, kept DQ-01 and B-05 open; DEV-065 added for SR-49; the classification is unchanged |

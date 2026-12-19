@@ -34,7 +34,7 @@ export function copiedPathProblem(path: string): string | null {
 
 /** A linked asset path is absolute; UNC and device paths are refused (SR-49). */
 export function linkedPathProblem(path: string): string | null {
-  if (/^(\\\\|\/\/)/.test(path)) return 'UNC and device paths are refused for linked assets';
+  if (/^[\\/]{2}/.test(path)) return 'UNC and device paths are refused for linked assets';
   if (!(path.startsWith('/') || /^[A-Za-z]:\\/.test(path))) return 'a linked asset path must be absolute';
   return null;
 }

@@ -13,7 +13,7 @@ const VERSION = 1;
 const MAX_GRANTS = 20_000;
 
 /** UNC and device paths (\\server\…, //…, \\?\…, \\.\…) are never opened, granted or not (SR-49). */
-export const isNetworkOrDevicePath = (p: string): boolean => /^(\\\\|\/\/)/.test(p);
+export const isNetworkOrDevicePath = (p: string): boolean => /^[\\/]{2}/.test(p);
 
 const key = (projectId: string, assetId: string, path: string) => `${projectId}\n${assetId}\n${path}`;
 

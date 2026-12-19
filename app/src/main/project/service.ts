@@ -175,8 +175,12 @@ export class ProjectService {
 
   /** SR-49: the user picked this linked file here (an import in link mode or a relink); keep that on this machine. */
   private async grant(entry: OpenEntry, a: Asset): Promise<void> {
-    entry.granted.add(linkKey(a));
-    await this.grants.add(entry.projectId, a.id, a.path);
+    entry.granted.add(linkKey(a)); // good for this session even if the store cannot be written
+    try {
+      await this.grants.add(entry.projectId, a.id, a.path);
+    } catch (e) {
+      this.d.log.warn('grants', 'a linked-file grant could not be saved; it lasts until the project closes', { code: (e as NodeJS.ErrnoException).code });
+    }
   }
 
   private async assetFile(entry: OpenEntry, a: Asset): Promise<string | null> {

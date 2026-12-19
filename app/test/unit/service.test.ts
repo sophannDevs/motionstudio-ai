@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectService } from '../../src/main/project/service';
 import { GrantStore } from '../../src/main/grants';
+import { isNetworkOrDevicePath } from '../../src/main/project/linkGrants';
 import { makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { CH, NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, validateProject, type ProjectDocument } from '../../src/shared/schema';
 import { loadKafkaSeed } from '../seed/kafkaSeed';
@@ -664,13 +665,13 @@ describe('linked-file grants (SR-49, DEV-065)', () => {
     const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
     const text = await readFile(join(dir, 'project.json'), 'utf8');
     const mine = JSON.stringify(join(root, 'mine.png')).slice(1, -1);
-    for (const evil of ['\\\\server\\share\\a.png', '//server/share/a.png', '\\\\?\\C:\\a.png', '\\\\.\\PhysicalDrive0']) {
+    for (const evil of ['\\\\server\\share\\a.png', '//server/share/a.png', '\\\\?\\C:\\a.png', '\\\\.\\PhysicalDrive0', '/\\server/share/a.png', '\\/server/share/a.png']) {
       await writeFile(join(dir, 'project.json'), text.split(mine).join(JSON.stringify(evil).slice(1, -1)));
       const opened = await s.openDir(W, dir);
-      // The safe parser already drops such an asset (projectRules.ts, SR-49); if it ever stopped, assetFile still refuses it.
+      // The safe parser refuses such a path (projectRules.ts, SR-49), so the file is rejected and main falls back to
+      // project.json.bak (an older save without the link). Either way the network path is never opened or served.
       expect(opened.ok).toBe(true);
       if (!opened.ok) return;
-      expect(['missing', undefined]).toContain(opened.value.availability[asset.id]);
       expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
       await s.close(W, opened.value.projectId);
     }
@@ -703,6 +704,34 @@ describe('linked-file grants (SR-49, DEV-065)', () => {
     await later.init();
     const again = await later.openDir(W, dir);
     expect(again.ok && again.value.availability[asset.id]).toBe('ok'); // the relink was kept
+  });
+
+  it('mixed-slash network forms are network paths too (the check is two leading slashes of either kind)', () => {
+    for (const p of ['\\\\server\\s', '//server/s', '\\\\?\\C:\\a', '\\\\.\\X', '/\\server/s', '\\/server/s']) expect(isNetworkOrDevicePath(p)).toBe(true);
+    for (const p of ['/Users/me/a.png', 'C:\\a.png', '/a//b.png']) expect(isNetworkOrDevicePath(p)).toBe(false);
+  });
+
+  it('a project that forges another project\'s id gains no grant it did not already hold for that exact asset and path', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset, projectId } = await savedWithLink(s, join(root, 'mine.png'));
+    // A second project, made by someone else, claims the first one's id and names a file nobody chose.
+    await writeFile(join(root, 'secret.png'), png(3, 3));
+    const other = await created(s, 'Other');
+    await s.close(W, other.projectId);
+    const otherDir = join(projects, 'Other.msproj');
+    const text = await readFile(join(otherDir, 'project.json'), 'utf8');
+    const doc = JSON.parse(text) as ProjectDocument;
+    doc.project.id = projectId;
+    doc.entities.assets[asset.id] = { ...asset, path: join(root, 'secret.png') };
+    await writeFile(join(otherDir, 'project.json'), JSON.stringify(doc));
+    await s.close(W, projectId).catch(() => undefined);
+    const opened = await s.openDir(W, otherDir);
+    expect(opened.ok).toBe(true); // vacuous otherwise: the forged project must open for the check below to mean anything
+    if (!opened.ok) return;
+    expect(opened.value.availability[asset.id]).toBe('missing');
+    expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
+    expect(dir).toContain('Demo');
   });
 
   it('Save As keeps the linked files granted for the copy', async () => {

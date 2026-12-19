@@ -32,6 +32,8 @@ Which agent handles which kind of task, who reviews, and how disagreements are s
 | Documentation update | Main (`doc-update`) | the owning role | `docs-consistency` | The document and its sources | Edited docs, check output | None for routine changes |
 | Release preparation | Main | security-reviewer, qa-engineer | security-reviewer | RELEASE_PROCESS, LICENSES | Release checklist; **deferred** | Owner always |
 
+**Note (2026-12-20, Phase 11).** App code exists, so the rows "Regression testing" and "Bug investigation" no longer wait for it. Their routing for maintenance is in [MAINTENANCE_AGENT_WORKFLOW.md](../../09-maintenance/MAINTENANCE_AGENT_WORKFLOW.md) §3; the rows above keep their original text.
+
 ## 3. Resolving disagreement
 
 The order in CLAUDE.md applies: approved requirements and design, accepted decisions, blocking security findings, verified evidence, judgement. Then:
@@ -50,3 +52,4 @@ If an agent is not offered, or a delegation fails: say so in the report, do the 
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created in Phase 6 |
+| 2026-12-20 | Phase 11, Stage 11.3: a dated note under the matrix points to MAINTENANCE_AGENT_WORKFLOW.md; no row changed |

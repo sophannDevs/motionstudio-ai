@@ -92,7 +92,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
 | DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | Done (MG-1, approved by the owner 2026-12-17, PR #26 and #27; open items 1 to 3 of its completion summary stay open) |
 | DEV-064 | Header heights and one AppHeader (the rest of DEV-055) | MS-02 | SYS-01 (REQ-12 AC5) | DEV-040 | The app header is 47 px, Preview included, and the editor header 40 px (MUST_GAPS_PLAN Needs approval 9; Preview per the owner, 2026-12-18); the editor and Preview use the one AppHeader | S | Done (owner approved, 2026-12-18; built on `feat/req-12-app-header`; [evidence](evidence/DEV-064.json); pixel comparison and Windows run open for stage C) |
-| DEV-065 | Linked-path grant (SR-49, KI-25) | MS-02 | SYS-01; SECURITY §17 SR-49 | DEV-041, DEV-044 | A linked asset's absolute path read from a project file is not opened until the user grants it on this machine through an OS dialog; the grant is kept per project in app data; UNC and device paths are refused; a test shows a hostile project cannot read an ungranted file | M | Plan awaiting approval (owner decision D4, 2026-12-19: build the grant; [DEV-065.md](tasks/DEV-065.md); four questions for the owner; not started; [report §8](../RELEASE_TESTING_READINESS_REPORT.md)) |
+| DEV-065 | Linked-path grant (SR-49, KI-25) | MS-02 | SYS-01; SECURITY §17 SR-49 | DEV-041, DEV-044 | A linked asset's absolute path read from a project file is not opened until the user grants it on this machine through an OS dialog; the grant is kept per project in app data; UNC and device paths are refused; a test shows a hostile project cannot read an ungranted file | M | Plan approved by the owner, 2026-12-19, with the recommended answers; not started (owner decision D4: build the grant; [DEV-065.md](tasks/DEV-065.md); [report §8](../RELEASE_TESTING_READINESS_REPORT.md)) |
 
 ## 6. Later milestones
 
@@ -233,3 +233,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-19 | DEV-065 task plan written, AWAITING_APPROVAL (four questions for the owner) |
 | 2026-12-19 | M9 stage 2 plan approved by the owner ([M9_STAGE2_PLAN.md](tasks/M9_STAGE2_PLAN.md)): stage 2a only; DEV-150, DEV-033 and DEV-034 stay as they are until 2a work starts |
 | 2026-12-19 | DEV-150: M9 stage 2a built and reviewed on the Mac (partly met); the scenario on the installed build did not run |
+| 2026-12-19 | DEV-065 plan approved by the owner with the recommended answers; the build waits for a branch |

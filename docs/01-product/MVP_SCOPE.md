@@ -150,7 +150,7 @@ This scenario proves the MVP on real data. It runs on **both hardware tiers**, w
 
 **macOS notes (DEV-034, the owner's answers of 2026-12-19; also in the DEC-032 note).**
 - **Tier:** no macOS minimum hardware is named. "Both tiers" is read as Windows tiers plus the owner's Mac (Apple silicon) as the development and recommended machine; macOS performance stays "recorded, not passed".
-- **Shortcuts:** on macOS, Cmd takes the place of Ctrl in steps 8 to 10 and everywhere else REQ-04 and SYS-03 name Ctrl, with no extra macOS-only shortcuts. The exact map is not written yet.
+- **Shortcuts:** on macOS, Cmd takes the place of Ctrl in steps 8 to 10 and everywhere else REQ-04 and SYS-03 name Ctrl, with no extra macOS-only shortcuts. The exact map is [INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §9.1 (PROPOSED; the code does not follow it yet).
 - **Scenario run:** recorded on the owner's Mac with the packaged build. The run of 2026-12-18 was a development-build run and stays labelled so.
 
 ## 5. Gates for Should features
@@ -240,3 +240,4 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 | 2026-12-17 | §3: row for SYS-06 AC3 (one shared text measure), as the owner approved for Q-04 and DQ-24 (DEV-161) |
 | 2026-12-18 | §3: REQ-05 AC3 row extended with the typed-fix-link reading, as the owner approved in the MG-2 plan (DEV-111) |
 | 2026-12-19 | DEV-034: §4 macOS notes (no minimum tier named, Cmd for Ctrl, the scenario on the packaged build on the owner's Mac) |
+| 2026-12-19 | §4 macOS notes: the shortcut map now links INTERACTION_SPEC §9.1 |

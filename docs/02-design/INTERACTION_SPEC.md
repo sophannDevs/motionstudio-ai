@@ -169,6 +169,51 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
   - N is snapping in the editor and a new note in Preview;
   - [ and ] step keyframes in the editor and change brush size in Characters.
 
+### 9.1 macOS map (DEV-034, owner's answer of 2026-12-19; PROPOSED until the code follows)
+
+**Rule.** On macOS, Cmd takes the place of Ctrl in every binding that is written with `Mod` (`app/src/shared/shortcuts/binding.ts`). There are no extra macOS-only shortcuts, and nothing else changes. Bindings are physical keys (`KeyboardEvent.code`), so the keys stay in the same place on every layout.
+
+**Counts** (a script over `app/src/shared/shortcuts/actions.ts`, 2026-12-19): 47 actions; 15 have a `Mod` default and map to Cmd; the other 32 use no Ctrl and are the same on both systems. The 15:
+
+| Action | Action ID | Scope | Windows | macOS | Works while typing |
+|---|---|---|---|---|---|
+| New project | project.new | global | Ctrl+N | ⌘N | yes |
+| Open project | project.open | global | Ctrl+O | ⌘O | yes |
+| Save | project.save | global | Ctrl+S | ⌘S | yes |
+| Export | project.export | global | Ctrl+E | ⌘E | no |
+| Undo | edit.undo | global | Ctrl+Z | ⌘Z | no |
+| Redo | edit.redo | global | Ctrl+Shift+Z, Ctrl+Y | ⇧⌘Z, ⌘Y | no |
+| Duplicate | edit.duplicate | editor | Ctrl+D | ⌘D | no |
+| Group layers | layer.group | editor | Ctrl+G | ⌘G | no |
+| Ungroup | layer.ungroup | editor | Ctrl+Shift+G | ⇧⌘G | no |
+| Bring forward | layer.forward | editor | Ctrl+] | ⌘] | no |
+| Bring to front | layer.front | editor | Ctrl+Shift+] | ⇧⌘] | no |
+| Send backward | layer.backward | editor | Ctrl+[ | ⌘[ | no |
+| Send to back | layer.back | editor | Ctrl+Shift+[ | ⇧⌘[ | no |
+| Command palette | app.palette | global | Ctrl+K | ⌘K | yes |
+| Open Settings | app.settings | global | Ctrl+, | ⌘, | yes |
+
+**Key text on macOS** follows Apple's order: Control, Option, Shift, Command, then the key (⌃⌥⇧⌘Z). Spoken names read "Command", "Option" and "Shift" (DD-26). Backspace reads ⌫ and Delete ⌦. Both the key text and the spoken name come from one function, so REQ-04 AC1 ("the same key text everywhere") still holds.
+
+**Checked against SYS-03 and REQ-04.**
+- AC1 and AC2 (one registry, rebinding reaches behaviour, menu and tooltip): the registry needs no change, but the key text must come from one place. `ShortcutsSection.tsx:60` builds its own text and `TextInspector.tsx:37` hard-codes "Ctrl+Enter"; both need the macOS form.
+- AC3 (conflicts): unchanged, scopes do not depend on the platform.
+- AC4 (single keys never fire while typing): unchanged. On macOS, Option plus a letter types a character, and the typing guard already blocks every binding without Cmd or Ctrl in a text field.
+- The J/K/L decision (DQ-17) stands: shuttle is Option+J and Option+L (the same `Alt+KeyJ` and `Alt+KeyL`).
+- Not in the registry yet, so not mapped: Ctrl+Shift+V paste special (named in the list above) and the tool, ruler and clipboard actions.
+
+**Conflicts with macOS itself.**
+- The macOS menu already holds Cmd+Q, Cmd+W (Close), Cmd+H (Hide), Cmd+M (Minimize), and Cmd+Z, Cmd+Shift+Z, Cmd+X, Cmd+C, Cmd+V and Cmd+A through its roles (`app/src/main/menu.ts`). The reserved list has Cmd+Q, Cmd+W and the clipboard keys; **Cmd+H and Cmd+M are not reserved**, so a user could bind them and they would not work.
+- The system takes Cmd+Space, Cmd+Tab (Tab is already reserved), Cmd+Backquote and Cmd+Shift+3, 4 and 5. No default uses them. They should be refused in Settings on macOS, because they would never reach the app.
+- No default conflicts with a macOS shortcut. Cmd+, is the standard Settings key on macOS.
+
+**Code changes this map needs (not made; the owner decides).**
+1. Key text and spoken names that depend on the platform (`bindingText`, `bindingSpoken`, `ShortcutsSection.tsx:60`, the text-inspector hint).
+2. `Mod` is Cmd only on macOS. Today `chordFromKey` sets `mod` for Ctrl **or** Cmd on every platform (`binding.ts`, `e.ctrlKey || e.metaKey`), so on a Mac Ctrl+K, Ctrl+N, Ctrl+O and Ctrl+S would also fire, and in a text field they would take the place of the macOS editing keys (Ctrl+K deletes to the end of the line, Ctrl+N and Ctrl+O move or open a line). This is read from the code, not tested.
+3. Reserve Cmd+H and Cmd+M, and the system keys above, on macOS.
+
+**Not verified.** Whether the macOS menu's Undo, Redo, Cut, Copy, Paste and Select all take Cmd+Z and the others before the page sees the key, which would stop the project's own undo from running. It needs a hand test on the packaged macOS build with a real keyboard (Playwright sends keys through the browser and does not pass the menu). Also not tested: Cmd shortcuts with the Khmer and Korean input sources, and with an IME open.
+
 ## 10. Undo and redo
 
 **Design baseline:** IS §11.
@@ -314,3 +359,4 @@ DQ-01 to DQ-12 are in [DESIGN_GAP_ANALYSIS.md](DESIGN_GAP_ANALYSIS.md) §7. DQ-1
 | 2026-12-13 | DQ-16 decided by the owner (DD-17): new tracks above the selected one, lock blocks every edit, clips stay on their track |
 | 2026-12-13 | DQ-22 queue part decided by the owner (DD-19): Export now queues behind |
 | 2026-12-17 | DEV-058: §13 as-built note (DQ-05 settled as DD-28; the API without a duration; DEC-049) |
+| 2026-12-19 | DEV-034: §9.1 macOS map (Cmd for Ctrl on the 15 `Mod` actions, key text, macOS conflicts, the code changes it needs; PROPOSED) |

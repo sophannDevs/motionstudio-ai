@@ -1749,6 +1749,8 @@ The status stays PROPOSED.
 9. **Ctrl+K** opens the palette and can be rebound, with Reset (owner, D5).
 10. **Persistence** follows DEC-023 and DATABASE_SCHEMA §5.1: overrides only, from action ID to bindings, with an empty list meaning unbound.
 
+**Note (2026-12-19, DEV-034).** Item 3's "until DEV-034 settles macOS" is settled as a proposal: Cmd takes the place of Ctrl in the 15 `Mod` defaults, with no extra macOS-only shortcuts ([INTERACTION_SPEC.md](../02-design/INTERACTION_SPEC.md) §9.1). Three code changes follow and are not made: macOS key text, `Mod` as Cmd only on macOS, and Cmd+H, Cmd+M and the system keys reserved on macOS. Status unchanged.
+
 **Alternatives considered.**
 - *A hotkey library:* a new dependency, and M8 plans none ([M8_PLAN.md](../05-development/tasks/M8_PLAN.md), "Dependencies to install").
 - *Each screen reads a shared map in its own handler:* the handlers drift apart, against REQ-04 AC1 and AC2.
@@ -1951,3 +1953,4 @@ The status stays PROPOSED.
 | 2026-12-19 | DEC-039: dated note: owner approved DEV-141 with conditions; reference consent enforced in main; licences a release blocker; status stays PROPOSED |
 | 2026-12-19 | M9 stage 2a: notes on DEC-028 (the macOS package, fuses, the entitlements finding) and DEC-029 (the app's FFmpeg needs); status unchanged |
 | 2026-12-19 | M9 stage 2b (DEV-033, DEV-034): notes on DEC-029 (the LGPL build ran and passed on the Mac), DEC-044 (the macOS build bundles it) and DEC-032 (the owner's four macOS answers); statuses unchanged |
+| 2026-12-19 | DEC-047: dated note: the macOS shortcut map is proposed (INTERACTION_SPEC §9.1); status unchanged |

@@ -133,7 +133,7 @@ Not verified: a native-listener rating of the Khmer output, a comparison of the 
 
 ## 9. Approval conditions (2026-12-19)
 
-The owner approved DEV-141 with conditions ([TASKS.md](TASKS.md)): C1 the consent fix (`fix/voice-reference-consent`) merged; C2 licences verified before release (release blocker); C3 native-listener test; C4 Windows; C5 sidecar packaging and model checksums; C6 an AI label for exports.
+The owner approved DEV-141 with conditions ([TASKS.md](TASKS.md)): C1 the consent fix (`fix/voice-reference-consent`) merged in PR #47 (804312d), met; C2 licences verified before release (release blocker); C3 native-listener test; C4 Windows; C5 sidecar packaging and model checksums; C6 an AI label for exports.
 
 ## Change history
 
@@ -144,3 +144,4 @@ The owner approved DEV-141 with conditions ([TASKS.md](TASKS.md)): C1 the consen
 | 2026-12-12 | §7 updated to the final run of the full e2e suite |
 | 2026-12-19 | §7.1: re-check after the merge to main (checks, e2e, Voice Library states, owner's informal listen); §8 listening limit reworded |
 | 2026-12-19 | DEV-141 security review: consent rule enforced in main (§1), approval conditions (§8) |
+| 2026-12-19 | §9: condition C1 recorded as met (PR #47) |

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { WriteQueue, writeFileAtomic } from '../storage/atomic';
 
 const FILE = 'linked-grants.json';
-const VERSION = 1;
+const VERSION = 2;
 /** A ceiling so a runaway store cannot grow without bound; the oldest entries go first. */
 const MAX_GRANTS = 20_000;
 
@@ -17,14 +17,22 @@ export const isNetworkOrDevicePath = (p: string): boolean => /^[\\/]{2}/.test(p)
 
 const key = (projectId: string, assetId: string, path: string) => `${projectId}\n${assetId}\n${path}`;
 
+interface Entry {
+  projectId: string;
+  assetId: string;
+  path: string;
+  /** The file's real path when the user picked it; the grant holds only while the path still resolves there. */
+  real: string;
+}
+
 interface Stored {
   version: number;
-  grants: { projectId: string; assetId: string; path: string }[];
+  grants: Entry[];
 }
 
 export class LinkGrants {
   private readonly file: string;
-  private readonly keys = new Map<string, { projectId: string; assetId: string; path: string }>();
+  private readonly keys = new Map<string, Entry>();
   private readonly writes = new WriteQueue();
 
   constructor(
@@ -49,8 +57,8 @@ export class LinkGrants {
       const list = (raw as Partial<Stored> | null)?.grants;
       if ((raw as Partial<Stored> | null)?.version !== VERSION || !Array.isArray(list)) throw new Error('shape');
       for (const g of list.slice(-MAX_GRANTS)) {
-        if (typeof g?.projectId === 'string' && typeof g.assetId === 'string' && typeof g.path === 'string' && !isNetworkOrDevicePath(g.path)) {
-          this.keys.set(key(g.projectId, g.assetId, g.path), { projectId: g.projectId, assetId: g.assetId, path: g.path });
+        if (typeof g?.projectId === 'string' && typeof g.assetId === 'string' && typeof g.path === 'string' && typeof g.real === 'string' && !isNetworkOrDevicePath(g.path) && !isNetworkOrDevicePath(g.real)) {
+          this.keys.set(key(g.projectId, g.assetId, g.path), { projectId: g.projectId, assetId: g.assetId, path: g.path, real: g.real });
         }
       }
     } catch {
@@ -64,14 +72,31 @@ export class LinkGrants {
     return !isNetworkOrDevicePath(path) && this.keys.has(key(projectId, assetId, path));
   }
 
+  /** The real path a grant was made for, or null when there is no grant for this exact tuple. */
+  realOf(projectId: string, assetId: string, path: string): string | null {
+    return isNetworkOrDevicePath(path) ? null : (this.keys.get(key(projectId, assetId, path))?.real ?? null);
+  }
+
   /** Records a grant and waits for it to reach the disk. Network and device paths are never recorded. */
-  async add(projectId: string, assetId: string, path: string): Promise<void> {
-    if (isNetworkOrDevicePath(path)) return;
+  async add(projectId: string, assetId: string, path: string, real: string): Promise<void> {
+    if (isNetworkOrDevicePath(path) || isNetworkOrDevicePath(real)) return;
     const k = key(projectId, assetId, path);
-    if (this.keys.has(k)) return;
-    this.keys.set(k, { projectId, assetId, path });
+    if (this.keys.get(k)?.real === real) return;
+    this.keys.set(k, { projectId, assetId, path, real });
     while (this.keys.size > MAX_GRANTS) this.keys.delete(this.keys.keys().next().value as string);
     await this.save();
+  }
+
+  /** A deleted project keeps no grants (KI-33). */
+  async removeProject(projectId: string): Promise<void> {
+    let changed = false;
+    for (const [k, e] of this.keys) {
+      if (e.projectId === projectId) {
+        this.keys.delete(k);
+        changed = true;
+      }
+    }
+    if (changed) await this.save();
   }
 
   private save(): Promise<void> {

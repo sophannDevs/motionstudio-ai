@@ -58,10 +58,11 @@ interface OpenEntry {
    */
   linked: Set<string>;
   /**
-   * The part of `linked` the user has granted on this machine (SR-49): chosen in a picker here, or found in the
-   * grant store for this project. Only these are ever opened; the rest read as missing until relinked.
+   * The part of `linked` the user has granted on this machine (SR-49), as key -> the file's real path when it was
+   * chosen: picked here, or found in the grant store for this project. Only these are ever opened, and only while
+   * the path still resolves to that real file; the rest read as missing until relinked.
    */
-  granted: Set<string>;
+  granted: Map<string, string>;
   lockToken: string;
 }
 
@@ -175,9 +176,15 @@ export class ProjectService {
 
   /** SR-49: the user picked this linked file here (an import in link mode or a relink); keep that on this machine. */
   private async grant(entry: OpenEntry, a: Asset): Promise<void> {
-    entry.granted.add(linkKey(a)); // good for this session even if the store cannot be written
+    let real: string;
     try {
-      await this.grants.add(entry.projectId, a.id, a.path);
+      real = await realpath(a.path);
+    } catch {
+      return; // the file cannot be resolved, so nothing is granted
+    }
+    entry.granted.set(linkKey(a), real); // good for this session even if the store cannot be written
+    try {
+      await this.grants.add(entry.projectId, a.id, a.path, real);
     } catch (e) {
       this.d.log.warn('grants', 'a linked-file grant could not be saved; it lasts until the project closes', { code: (e as NodeJS.ErrnoException).code });
     }
@@ -185,7 +192,8 @@ export class ProjectService {
 
   private async assetFile(entry: OpenEntry, a: Asset): Promise<string | null> {
     // SR-49: a linked path is opened only after the user granted it on this machine; UNC and device paths never.
-    if (a.storage === 'linked' && (isNetworkOrDevicePath(a.path) || !entry.granted.has(linkKey(a)))) return null;
+    const grantedReal = a.storage === 'linked' ? entry.granted.get(linkKey(a)) : undefined;
+    if (a.storage === 'linked' && (isNetworkOrDevicePath(a.path) || grantedReal === undefined)) return null;
     const candidate = a.storage === 'copied' ? resolve(entry.dir, ...a.path.split('/')) : a.path;
     if (a.storage === 'copied' && !inside(entry.dir, candidate)) return null;
     try {
@@ -194,6 +202,8 @@ export class ProjectService {
       // A copied file must really be inside the project: a symlinked folder on the way would lead out (SR-41).
       const real = await realpath(candidate);
       if (a.storage === 'copied' && !inside(await realpath(entry.dir), real)) return null;
+      // A linked file is read only while the path still resolves to the file the user picked (a folder swapped for a link since then is refused).
+      if (a.storage === 'linked' && real !== grantedReal) return null;
       return real;
     } catch {
       return null;
@@ -288,7 +298,7 @@ export class ProjectService {
     return out;
   }
 
-  private async register(windowId: number, dir: string, doc: ProjectDocument, lockToken: string, carried?: Set<string>, carriedGranted?: Set<string>): Promise<OpenedProject> {
+  private async register(windowId: number, dir: string, doc: ProjectDocument, lockToken: string, carried?: Set<string>, carriedGranted?: Map<string, string>): Promise<OpenedProject> {
     for (const [pid, o] of this.open) if (o.windowId === windowId) await this.close(windowId, pid);
     const entry: OpenEntry = {
       projectId: doc.project.id,
@@ -298,11 +308,12 @@ export class ProjectService {
       assets: new Map(Object.values(doc.entities.assets).map((a) => [a.id, a])),
       linked: new Set([...(carried ?? []), ...Object.values(doc.entities.assets).filter((a) => a.storage === 'linked').map(linkKey)]),
       // A path in the file is only a request: it is opened when this machine's grant store holds the exact tuple (SR-49).
-      granted: new Set([
+      granted: new Map([
         ...(carriedGranted ?? []),
-        ...Object.values(doc.entities.assets)
-          .filter((a) => a.storage === 'linked' && this.grants.has(doc.project.id, a.id, a.path))
-          .map(linkKey),
+        ...Object.values(doc.entities.assets).flatMap((a): [string, string][] => {
+          const real = a.storage === 'linked' ? this.grants.realOf(doc.project.id, a.id, a.path) : null;
+          return real ? [[linkKey(a), real]] : [];
+        }),
       ]),
       lockToken,
     };
@@ -535,9 +546,12 @@ export class ProjectService {
     if (!lock.ok) return lock;
     await this.discardRecovery(projectId);
     // The copy is a new project: the linked files the user granted here stay granted for it.
-    const grantedHere = Object.values(next.entities.assets).filter((a) => a.storage === 'linked' && entry.granted.has(linkKey(a)));
-    for (const a of grantedHere) await this.grants.add(next.project.id, a.id, a.path);
-    return ok(await this.register(windowId, dir, next, lock.value, entry.linked, new Set(grantedHere.map(linkKey))));
+    const grantedHere = Object.values(next.entities.assets).flatMap((a): [Asset, string][] => {
+      const real = a.storage === 'linked' ? entry.granted.get(linkKey(a)) : undefined;
+      return real ? [[a, real]] : [];
+    });
+    for (const [a, real] of grantedHere) await this.grants.add(next.project.id, a.id, a.path, real);
+    return ok(await this.register(windowId, dir, next, lock.value, entry.linked, new Map(grantedHere.map(([a, real]) => [linkKey(a), real]))));
   }
 
   // ---------- recovery (DATABASE_SCHEMA §5.6) ----------
@@ -760,6 +774,7 @@ export class ProjectService {
       }
       await this.recent.remove(recentId);
       await rm(this.recoveryDir(e.projectId), { recursive: true, force: true }).catch(() => undefined);
+      await this.grants.removeProject(e.projectId).catch(() => undefined); // KI-33: a deleted project keeps no grants
       this.d.log.info('project', 'moved to the trash', { projectId: e.projectId });
     } catch (err) {
       // Its entry is kept, so the project shows again (as missing if the folder had already moved).

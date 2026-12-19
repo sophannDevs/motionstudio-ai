@@ -165,5 +165,5 @@
     "REQ-10": "AC1 and AC4 COVERED in part by steps 1, 2 and 10"
   },
   "observed_note": "Task started after DEV-111 was Done. DEV-161 was waived by the owner for this task. The scenario keeps the owner's 2026-12-15 decisions (10 s scene, range 00:03:00 to 00:09:00) and its Windows skip.",
-  "task_status": "READY_FOR_APPROVAL"
+  "task_status": "COMPLETED"
 }

@@ -25,8 +25,9 @@ files:
 asar: true
 npmRebuild: false # no native modules
 
-# No FFmpeg is bundled yet: packaged builds look only in resources/bin (DEC-044 item 2), which DEV-033 fills
-# with the LGPL build in stage 2. Until then the pre-export check reports that no H.264 encoder is available.
+# Packaged builds look only in resources/bin (DEC-044 item 2). The macOS target fills it with the LGPL build
+# (mac.extraResources below); the Windows target has none until B-05, so its pre-export check reports that no
+# H.264 encoder is available.
 
 # SECURITY.md §14 item 2. electron-builder applies these after packing and before any signing.
 # wasmTrapHandlers and loadBrowserProcessSpecificV8Snapshot keep Electron's defaults.
@@ -71,5 +72,25 @@ mac:
       arch: [arm64]
   identity: "-"
   artifactName: MotionStudio-AI-${version}-${arch}-unsigned.${ext}
+  # Stage 2b (DEV-033): explicit entitlements files replace electron-builder's default (DEPLOYMENT.md §15).
+  # This default is the INTERNAL ALPHA profile: an ad-hoc signature has no Team ID, so the app does not start
+  # under library validation and needs disable-library-validation. A RELEASE build overrides it from the command
+  # line with the Developer ID and the minimal file, so library validation stays on (SR-48):
+  #   electron-builder --mac dmg --arm64 -c.mac.identity="<Developer ID Application: ...>" \
+  #     -c.mac.entitlements=packaging/entitlements.mac.plist -c.mac.entitlementsInherit=packaging/entitlements.mac.plist
+  # The same file is used for the app and its helpers.
+  hardenedRuntime: true
+  entitlements: packaging/entitlements.mac.adhoc.plist
+  entitlementsInherit: packaging/entitlements.mac.adhoc.plist
+  # The LGPL FFmpeg built by scripts/build-ffmpeg-macos.sh into the git-ignored vendor/ folder. The packaged app
+  # looks only in resources/bin (DEC-044 item 2; src/main/supervisor/tools.ts). Nothing is bundled if the folder
+  # is missing, so a build without it still reports "no H.264 encoder", as before.
+  extraResources:
+    - from: vendor/ffmpeg-macos-arm64
+      to: bin
+      filter:
+        - ffmpeg
+        - ffprobe
+        - "*.dylib"
 
 publish: null

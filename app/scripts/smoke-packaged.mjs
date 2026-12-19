@@ -290,10 +290,17 @@ try {
   record('S1', 'starts in production mode and logs ready', ready && starting?.extra?.mode === 'production', `mode=${starting?.extra?.mode ?? 'none'}`);
   const lookup = lines.find((l) => l.msg === 'tool lookup');
   const encoders = lines.find((l) => l.msg === 'export encoders');
+  // A build that bundles FFmpeg (macOS since DEV-033 stage 2b) must find both tools in resources/bin and list the
+  // platform's H.264 encoder and aac; a build without it (Windows until B-05) must find none and block export.
+  const bundled = existsSync(join(resourcesDir, 'bin', 'ffmpeg'));
   record(
     'S2',
-    'no FFmpeg is found and export is blocked until DEV-033 (DEC-044 item 2)',
-    lookup?.extra?.ffmpeg === false && lookup?.extra?.ffprobe === false && encoders?.extra?.available === false,
+    bundled
+      ? 'the bundled FFmpeg and ffprobe are found in resources/bin and export has its encoders (DEC-044 item 2)'
+      : 'no FFmpeg is found and export is blocked until DEV-033 (DEC-044 item 2)',
+    bundled
+      ? lookup?.extra?.ffmpeg === true && lookup?.extra?.ffprobe === true && encoders?.extra?.available === true
+      : lookup?.extra?.ffmpeg === false && lookup?.extra?.ffprobe === false && encoders?.extra?.available === false,
     `ffmpeg=${lookup?.extra?.ffmpeg} ffprobe=${lookup?.extra?.ffprobe} encoders=${encoders?.extra?.available}`,
   );
   await sleep(3000);

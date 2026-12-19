@@ -1218,6 +1218,8 @@ The status stays PROPOSED.
 
 **Note (2026-12-19, M9 stage 2a, DEV-033).** The app's FFmpeg needs were read from the code and recorded in [DEV-033](../05-development/tasks/DEV-033.md): the `rawvideo` and `wav` demuxers, the `pipe` and `file` protocols, the `vflip`, `scale` and `format` filters, the `aac` encoder, the `mp4` muxer, `h264_videotoolbox` on macOS and `h264_mf` on Windows; ffprobe for WAV, MP3, Ogg and FLAC. This is the input for the minimal configure line the proposed route needs. Nothing was downloaded or built. The macOS pass criterion (a spawn under library validation) now also depends on the app not carrying `disable-library-validation`. Status unchanged.
 
+**Note (2026-12-19, M9 stage 2b, DEV-033).** The proposed route ran on the owner's Mac (Apple silicon), from the PGP-verified `ffmpeg-9.1.tar.xz` (the key's identity is not trust-certified; its fingerprint was not cross-checked with a second source). A minimal shared arm64 build, with no `--enable-version3`, GPL, non-free or OpenH264, reports "LGPL version 2.1 or later"; `-buildconf` names none of those options and no local path; `-encoders` lists `h264_videotoolbox` and `aac`. All six built-in presets encode with the app's exact arguments, also from the signed copy inside the packaged app, and ffprobe reads WAV, MP3, Ogg Vorbis and FLAC (TESTED, synthetic input; see [DEV-033](../05-development/tasks/DEV-033.md)). The configure line is pinned in `app/scripts/build-ffmpeg-macos.sh`. Not done: the Developer ID signing and notarization test (it needs the Apple account), the Windows build (B-05), the legal review (no reviewer named), and the hosting of the source and configure text (LIC-04; PQ-06). Status unchanged.
+
 ## DEC-030 · App pages served from a custom app protocol
 
 **Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** DEC-001, DEC-019, SR-08, SR-13, AA-09, TE-08; [SECURITY.md](../06-quality/SECURITY.md) §2, §3, §14; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §11
@@ -1310,6 +1312,8 @@ The status stays PROPOSED.
 1. A signed, notarized build opens on a clean Apple-silicon Mac without a Gatekeeper block (SYS-11 criterion 3).
 2. The owner names the macOS minimum hardware.
 3. The owner approves.
+
+**Note (2026-12-19, DEV-034).** The owner chose the recommended answers in [DEV-034](../05-development/tasks/DEV-034.md) (this record is the owner's statement of 2026-12-19, "recommended for all"): (1) no minimum hardware is named yet; macOS performance stays "recorded, not passed" until a lower-spec Apple-silicon Mac is measured; the owner's Mac is the development and recommended machine; (2) an Apple developer account is needed before any public macOS build and before the signing and notarization test, and internal alpha builds stay ad-hoc signed and labelled unsigned; (3) Cmd replaces Ctrl for every command REQ-04 and SYS-03 name with Ctrl, with no extra macOS-only shortcuts (the exact map is still to be written and checked against SYS-03); (4) the macOS scenario is recorded on the owner's Mac with the packaged build, and the 2026-12-18 run stays labelled a development-build run. The owner signs on their own machine; no credential reaches the repository or the AI session. Validation item 2 stays open: no tier is named. Status unchanged.
 
 ## DEC-033 · AI Director deferred; one command layer kept for every edit
 
@@ -1649,6 +1653,8 @@ The status stays PROPOSED.
 - A unit test encodes with the development FFmpeg's encoder and checks the MP4 with ffprobe and a decoded frame (`app/test/unit/exportEncode.test.ts:126`). It ran and passed with `h264_mf` on Windows 11 on 2026-12-14.
 - Whether `h264_mf` encodes every preset on both hardware tiers is still NOT VERIFIED (TE-07, TE-12).
 
+**Note (2026-12-19, M9 stage 2b, DEV-033).** Item 2 now has a macOS build: `app/electron-builder.yml` copies the staged LGPL FFmpeg into `resources/bin` (`mac.extraResources`), and the packaged app's smoke test S2 finds both tools and the encoders (16 of 16 checks passed on the ad-hoc build). The Windows build still has none (B-05). The lookup code is unchanged.
+
 The status stays PROPOSED.
 
 ## DEC-045 · Re-parenting a part keeps its rest pose
@@ -1944,3 +1950,4 @@ The status stays PROPOSED.
 | 2026-12-18 | MG-2, DEV-111: DEC-051 added (export estimates and memory admission), PROPOSED |
 | 2026-12-19 | DEC-039: dated note: owner approved DEV-141 with conditions; reference consent enforced in main; licences a release blocker; status stays PROPOSED |
 | 2026-12-19 | M9 stage 2a: notes on DEC-028 (the macOS package, fuses, the entitlements finding) and DEC-029 (the app's FFmpeg needs); status unchanged |
+| 2026-12-19 | M9 stage 2b (DEV-033, DEV-034): notes on DEC-029 (the LGPL build ran and passed on the Mac), DEC-044 (the macOS build bundles it) and DEC-032 (the owner's four macOS answers); statuses unchanged |

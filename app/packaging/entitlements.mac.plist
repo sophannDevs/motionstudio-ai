@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- DEV-033, M9 stage 2b: the RELEASE profile, for a Developer ID signature only. It leaves out
+       com.apple.security.cs.disable-library-validation, which electron-builder adds by default: the bundled
+       FFmpeg and its libraries are signed with the app's identity (one Team ID), so library validation can stay
+       on (SR-48; TECH_STACK.md section 7.1). With an ad-hoc signature the app does not start under this file
+       (see entitlements.mac.adhoc.plist). That a Developer ID build starts and spawns FFmpeg is UNTESTED until
+       the Apple account exists (DEV-034). Which of the two entitlements below Electron really needs is NOT
+       VERIFIED; dropping one is a separate test. -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+</dict>
+</plist>

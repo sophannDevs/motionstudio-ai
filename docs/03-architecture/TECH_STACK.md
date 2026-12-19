@@ -196,6 +196,13 @@ This fits DEC-029. A dated note on DEC-029 waits until the M9 branch, which edit
 3. **Minimal configure line:** check that one line covers export and audio import (WAV, MP3, Ogg Vorbis, FLAC).
    - Pass: every feature works, and a release check of `-buildconf` and `-L` passes.
 
+**Result of experiments 2 and 3, macOS part (2026-12-19, TESTED on the owner's Mac, [DEV-033](../05-development/tasks/DEV-033.md)).**
+- A minimal shared arm64 FFmpeg 9.1 (pinned in `app/scripts/build-ffmpeg-macos.sh`) reports LGPL 2.1 or later; `-buildconf` has no `--enable-gpl`, `--enable-nonfree`, `--enable-version3` or `--enable-libopenh264`, and no local path; `-encoders` lists `h264_videotoolbox` and `aac`.
+- One configure line covers all six built-in presets (with the app's exact arguments, synthetic frames and a 1 s sine WAV) and ffprobe for WAV, MP3, Ogg Vorbis and FLAC. So the "complete component list" risk is answered for these inputs, not for real projects.
+- The first build targeted macOS 27 (`minos 27.0`) and recorded the build folder in `-buildconf`; both are fixed in the script (deployment target 13.0, the Electron 45.7.0 floor as read from its `Info.plist`; paths set through the environment).
+- electron-builder 26.18.0 does sign executables and dylibs copied with `extraResources` into `Resources/bin` (each shows the hardened-runtime flag). It gave `ffmpeg` the app's JIT entitlements, which FFmpeg does not need (see DEPLOYMENT §16).
+- Not tested: placement under a Developer ID signature, notarization and the spawn under library validation (no Apple account yet), and Windows (B-05).
+
 **Not verified:**
 - BtbN's real configure line and encoder list;
 - the FFmpeg wiki;
@@ -384,3 +391,4 @@ Statuses: **PROPOSED FOR APPROVAL** (evidence supports it; owner approves), **WI
 | 2026-12-15 | M8 (DEV-082): §4 note on PixiJS text and the `measureFont` replacement |
 | 2026-12-16 | §7.1 added: DEV-033 research on LGPL FFmpeg builds for Windows and macOS (builders, configure, signing, a proposed route and experiments) |
 | 2026-12-19 | DEV-141 security review, §6.4 and §2: the VoxCPM2 code licence stays NOT VERIFIED and is a release blocker; the weights' terms are NOT VERIFIED here (line 120 reworded) |
+| 2026-12-19 | §7.1: results of the macOS part of experiments 2 and 3 (DEV-033, TESTED): the minimal LGPL build, the six presets, the audio probes, the deployment target and path fixes |

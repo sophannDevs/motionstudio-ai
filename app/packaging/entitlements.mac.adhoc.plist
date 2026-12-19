@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Internal alpha builds only (ad-hoc signature, no Developer ID). An ad-hoc signature has no Team ID, so
+       dyld refuses Electron Framework under library validation ("different Team IDs"; DEV-033 test, 2026-12-19)
+       and the app does not start. disable-library-validation lets it run. A release build must NOT use this
+       file: use entitlements.mac.plist with a Developer ID (SR-48). -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+</dict>
+</plist>

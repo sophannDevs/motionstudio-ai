@@ -166,6 +166,17 @@ The owner approved stage 2a ([M9_STAGE2_PLAN.md](../05-development/tasks/M9_STAG
   - **The scenario on the installed build:** Playwright cannot drive a build whose `nodeCliInspect` fuse is off (the header of `smoke-packaged.mjs`), and the packaged build has no FFmpeg (smoke S2), so the export steps cannot run. It needs another driver, or the shipped FFmpeg (DEV-033, stage 2b).
   - **The desktop tests against the packaged build:** same driver reason.
 
+## 16. M9 stage 2b: the LGPL FFmpeg in the macOS build (2026-12-19)
+
+DEV-033 stage 2b ran on the owner's Mac, on `main`, with the owner's approval of the source download and the build. Tool output below is from the session; the staged files are in the git-ignored `app/vendor/ffmpeg-macos-arm64/` and are not in the repository. Facts about FFmpeg are in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §7.1; the task record is [DEV-033](../05-development/tasks/DEV-033.md).
+
+- **Files:** `app/scripts/build-ffmpeg-macos.sh` (the pinned configure line and the release checks), `app/packaging/entitlements.mac.plist` (release profile) and `app/packaging/entitlements.mac.adhoc.plist` (internal alpha profile), `mac.extraResources` and the entitlement keys in `app/electron-builder.yml`, and S2 of `app/scripts/smoke-packaged.mjs` (it expects the bundled tools when `resources/bin/ffmpeg` exists).
+- **In the bundle:** `Resources/bin` holds `ffmpeg`, `ffprobe` and 7 versioned dylibs, 4.4 MB before packaging. electron-builder 26.18.0 signed every one of them ad-hoc with the hardened-runtime flag (`flags=0x10002(adhoc,runtime)`), and `codesign --verify --deep --strict` passes.
+- **Internal alpha profile (ad-hoc):** the app only starts with `disable-library-validation`. Without it, `dyld` refuses Electron Framework: "mapping process and mapped file (non-platform) have different Team IDs", and 5 of the 16 smoke checks fail. With it, the smoke test passes 16 of 16, S2 included (both tools found, encoders listed), and all six presets encode with the signed copies inside the app bundle.
+- **Release profile (Developer ID):** `entitlements.mac.plist` omits `disable-library-validation` and is passed on the command line (see the comment in `electron-builder.yml`). That a Developer ID build starts, spawns FFmpeg and is notarized is **not tested**: it needs the Apple account (DEV-034) and the owner's signing on their own machine.
+- **Finding (least privilege):** electron-builder applies the helper entitlements file to every executable it signs, so `ffmpeg` carries `allow-jit` and `allow-unsigned-executable-memory`, which it does not need. For the release build, sign `Resources/bin` separately without entitlements, from the inside out and without `--deep` (Apple's guidance, TECH_STACK §7.1), then seal the app, and read the entitlements back with `codesign -d --entitlements`. Not built yet.
+- **Still open:** the placement of FFmpeg under notarization (`Resources/bin` is not where Apple places code), whether Electron needs both entitlements, Windows (B-05), the legal review (PQ-16), the hosting of the source and configure text (LIC-04; PQ-06), and the scenario on the installed build (it needs a driver for a build with the `nodeCliInspect` fuse off).
+
 ## Change history
 
 | Date | Change |
@@ -179,3 +190,4 @@ The owner approved stage 2a ([M9_STAGE2_PLAN.md](../05-development/tasks/M9_STAG
 | 2026-12-16 | M9 stage 1, security review: §14 updated (`elevate.exe` left out, packed requires checked, smoke test of the current build not run on the development PC) |
 | 2026-12-19 | M9 stage 2a (DEV-150): §15, the unsigned macOS build, the smoke test on macOS and the macOS form of TC-004 |
 | 2026-12-19 | M9 stage 2a, review fixes: §15 rewritten (fuses read back, the entitlements finding, TC-004 step by step, why the scenario did not run) |
+| 2026-12-19 | M9 stage 2b (DEV-033): §16, the LGPL FFmpeg in the macOS build, the two entitlement profiles and the least-privilege finding |

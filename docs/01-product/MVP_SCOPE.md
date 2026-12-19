@@ -148,6 +148,11 @@ This scenario proves the MVP on real data. It runs on **both hardware tiers**, w
 
 **The scenario passes** when every step passes on both tiers, and [TEST_PLAN.md](../06-quality/TEST_PLAN.md) holds the evidence: screenshots, logs, the exported file and its probe report.
 
+**macOS notes (DEV-034, the owner's answers of 2026-12-19; also in the DEC-032 note).**
+- **Tier:** no macOS minimum hardware is named. "Both tiers" is read as Windows tiers plus the owner's Mac (Apple silicon) as the development and recommended machine; macOS performance stays "recorded, not passed".
+- **Shortcuts:** on macOS, Cmd takes the place of Ctrl in steps 8 to 10 and everywhere else REQ-04 and SYS-03 name Ctrl, with no extra macOS-only shortcuts. The exact map is not written yet.
+- **Scenario run:** recorded on the owner's Mac with the packaged build. The run of 2026-12-18 was a development-build run and stays labelled so.
+
 ## 5. Gates for Should features
 
 A Should feature enters the build only if its experiment passes ([POC_PLAN.md](../05-development/POC_PLAN.md)). The pass criteria below are PROPOSED. They must be agreed before the experiment runs, so that a result cannot be judged after the fact.
@@ -234,3 +239,4 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 | 2026-12-16 | §3: rows for REQ-05 AC2 (the leave guard on MVP screens) and AC4 (reload, not relaunch), as the owner approved for Q-04 (DEV-056) |
 | 2026-12-17 | §3: row for SYS-06 AC3 (one shared text measure), as the owner approved for Q-04 and DQ-24 (DEV-161) |
 | 2026-12-18 | §3: REQ-05 AC3 row extended with the typed-fix-link reading, as the owner approved in the MG-2 plan (DEV-111) |
+| 2026-12-19 | DEV-034: §4 macOS notes (no minimum tier named, Cmd for Ctrl, the scenario on the packaged build on the owner's Mac) |

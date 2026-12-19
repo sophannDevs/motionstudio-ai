@@ -216,6 +216,13 @@ const ADD_AS: { kind: AudioTrackKind; short: string }[] = [
   { kind: 'sfx', short: 'SFX' },
 ];
 
+/** Why a file reads as missing. A linked file also reads so until this computer has been given permission to open it (SR-49). */
+function missingReason(asset: Asset): string {
+  return asset.storage === 'linked'
+    ? 'The file is missing, or this computer has not been given permission to open it. Relink it in the Asset Library.'
+    : 'The file is missing. Relink it in the Asset Library.';
+}
+
 function AudioRow({ asset, sampleRate, missing }: { asset: Asset; sampleRate: number; missing: boolean }) {
   const seconds = (asset.audio?.duration ?? 0) / TIMEBASE;
   return (
@@ -223,7 +230,9 @@ function AudioRow({ asset, sampleRate, missing }: { asset: Asset; sampleRate: nu
       <div className="flex items-center gap-6">
         <PreviewButton assetId={asset.id} name={asset.name} sampleRate={sampleRate} disabled={missing} />
         <span className="min-w-0 flex-1 truncate text-label text-fg">{asset.name}</span>
-        <span className="text-[11px] tabular-nums text-fg-3">{missing ? 'Missing' : formatSeconds(seconds)}</span>
+        <span className="text-[11px] tabular-nums text-fg-3" title={missing ? missingReason(asset) : undefined}>
+          {missing ? 'Missing' : formatSeconds(seconds)}
+        </span>
       </div>
       <div className="flex items-center gap-4" role="group" aria-label={`Add ${asset.name} to the timeline`}>
         <span className="text-[11px] text-fg-3">Add as</span>
@@ -260,7 +269,7 @@ function AssetTile({ asset, session, kind, missing }: { asset: Asset; session: s
       <button
         type="button"
         aria-label={missing ? `${asset.name}, file missing` : label}
-        title={missing ? 'The file is missing. Relink it in the Asset Library.' : label}
+        title={missing ? missingReason(asset) : label}
         aria-disabled={missing || undefined}
         onClick={() => !missing && addAssetToScene(asset.id, kind)}
         className="flex w-full flex-col overflow-hidden rounded-lg border border-line-subtle bg-card text-left hover:border-accent focus-visible:border-accent"

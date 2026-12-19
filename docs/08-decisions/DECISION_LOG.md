@@ -1169,6 +1169,8 @@ The status stays PROPOSED.
 
 ---
 
+**Note (2026-12-19, M9 stage 2a, DEV-150).** The macOS part of validation item 1 has run in part, on the owner's Mac (Apple silicon), TESTED: electron-builder 26.18.0 builds an unsigned (ad-hoc) arm64 DMG; the fuses read back from the built app as SECURITY §14 requires; the packaged smoke test passes (16 passed, 1 skipped). electron-builder signed the app with `com.apple.security.cs.disable-library-validation` by default, so an explicit entitlements file is needed before signing. Not run: Developer ID signing and notarization (DEV-034), the DMG on a clean Mac, an update over an older version. Details: [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §15. Status unchanged.
+
 ## DEC-029 · LGPL FFmpeg build
 
 **Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** REQ-11, T-12, MR-12, PQ-16, AA-11, TE-07, TE-12; [TECH_STACK.md](../03-architecture/TECH_STACK.md) §7; [LICENSES.md](../06-quality/LICENSES.md) §3; [EXPORT_ENGINE.md](../04-engines/EXPORT_ENGINE.md) §4
@@ -1213,6 +1215,8 @@ The status stays PROPOSED.
 The status stays PROPOSED.
 
 ---
+
+**Note (2026-12-19, M9 stage 2a, DEV-033).** The app's FFmpeg needs were read from the code and recorded in [DEV-033](../05-development/tasks/DEV-033.md): the `rawvideo` and `wav` demuxers, the `pipe` and `file` protocols, the `vflip`, `scale` and `format` filters, the `aac` encoder, the `mp4` muxer, `h264_videotoolbox` on macOS and `h264_mf` on Windows; ffprobe for WAV, MP3, Ogg and FLAC. This is the input for the minimal configure line the proposed route needs. Nothing was downloaded or built. The macOS pass criterion (a spawn under library validation) now also depends on the app not carrying `disable-library-validation`. Status unchanged.
 
 ## DEC-030 · App pages served from a custom app protocol
 
@@ -1939,3 +1943,4 @@ The status stays PROPOSED.
 | 2026-12-18 | DEC-049: dated note on its validation, D5 now the owner's Mac |
 | 2026-12-18 | MG-2, DEV-111: DEC-051 added (export estimates and memory admission), PROPOSED |
 | 2026-12-19 | DEC-039: dated note: owner approved DEV-141 with conditions; reference consent enforced in main; licences a release blocker; status stays PROPOSED |
+| 2026-12-19 | M9 stage 2a: notes on DEC-028 (the macOS package, fuses, the entitlements finding) and DEC-029 (the app's FFmpeg needs); status unchanged |

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Smoke test of the packaged Windows build (DEV-150, M9 stage 1; SECURITY.md §14).
+// Smoke test of the packaged Windows or macOS build (DEV-150, M9 stages 1 and 2a; SECURITY.md §14).
 // Playwright cannot drive a build whose nodeCliInspect fuse is off (it always passes --inspect=0 and
 // --remote-debugging-port=0), so this script starts the executable itself and checks it from outside.
 //
-// Usage (Windows, from app/, after `pnpm package:win`):
-//   node scripts/smoke-packaged.mjs [--dir release/win-unpacked] [--out <folder for the results and screenshot>]
+// Usage (from app/, after `pnpm package:win` on Windows or `pnpm package:mac` on macOS):
+//   node scripts/smoke-packaged.mjs [--dir release/win-unpacked | release/mac-arm64/<name>.app] [--out <folder for the results and screenshot>]
+// On macOS the window screenshot (S4) is not taken: it is recorded as SKIP, not as a pass.
 // Exit code: 0 when every check passes, 1 otherwise.
 import { spawn, execFileSync } from 'node:child_process';
 import { closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from 'node:fs';
@@ -18,17 +19,23 @@ const opt = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
-const appDir = resolve(opt('--dir', 'release/win-unpacked'));
+const isMac = process.platform === 'darwin';
+const appDir = resolve(opt('--dir', isMac ? 'release/mac-arm64/MotionStudio AI.app' : 'release/win-unpacked'));
 const outDir = opt('--out', undefined);
-const EXE_NAME = 'MotionStudio AI.exe';
-const exe = join(appDir, EXE_NAME);
+const EXE_NAME = isMac ? 'MotionStudio AI' : 'MotionStudio AI.exe';
+// The folder that holds the executable, and the one that holds app.asar.
+const exeDir = isMac ? join(appDir, 'Contents', 'MacOS') : appDir;
+const resourcesDir = isMac ? join(appDir, 'Contents', 'Resources') : join(appDir, 'resources');
+const exe = join(exeDir, EXE_NAME);
+// A copy renamed like the development binary (security review F1): electron.exe on Windows, electron on macOS.
+const RENAMED = isMac ? 'electron' : 'electron.exe';
 
-if (process.platform !== 'win32') {
-  console.error('smoke-packaged: Windows only');
+if (process.platform !== 'win32' && !isMac) {
+  console.error('smoke-packaged: Windows and macOS only');
   process.exit(1);
 }
 if (!existsSync(exe)) {
-  console.error('smoke-packaged: no packaged app; run `pnpm package:win` first');
+  console.error(`smoke-packaged: no packaged app; run \`pnpm ${isMac ? 'package:mac' : 'package:win'}\` first`);
   process.exit(1);
 }
 
@@ -36,6 +43,11 @@ const results = [];
 const record = (id, check, pass, detail) => {
   results.push({ id, check, result: pass ? 'PASS' : 'FAIL', detail });
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${id}  ${check}${detail ? `  (${detail})` : ''}`);
+};
+/** A check that does not apply on this platform: listed as SKIP, never as PASS, and not counted as a failure. */
+const skip = (id, check, detail) => {
+  results.push({ id, check, result: 'SKIP', detail });
+  console.log(`SKIP  ${id}  ${check}${detail ? `  (${detail})` : ''}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const temps = [];
@@ -50,8 +62,10 @@ function start(extraArgs = [], env = {}, executable = exe, userData = tempDir('m
   const child = spawn(executable, [`--user-data-dir=${userData}`, ...extraArgs], {
     env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: isMac, // its own process group on macOS, so stop() can end the helpers too
   });
   let output = '';
+  child.on('error', (e) => (output += `spawn error: ${e.message}\n`));
   child.stdout.on('data', (d) => (output += d));
   child.stderr.on('data', (d) => (output += d));
   let exitCode;
@@ -90,7 +104,20 @@ async function waitFor(predicate, ms) {
 
 /** Ends a process and its children (the app's helpers). */
 function stop(app) {
-  if (!app || app.ended()) return;
+  if (!app) return;
+  // On macOS the helpers can outlive the main process, so the group is signalled even when it has ended.
+  if (isMac) {
+    const pid = app.child.pid;
+    if (Number.isInteger(pid) && pid > 1) {
+      try {
+        process.kill(-pid, 'SIGKILL');
+      } catch {
+        // already gone
+      }
+    }
+    return;
+  }
+  if (app.ended()) return;
   try {
     execFileSync('taskkill', ['/PID', String(app.child.pid), '/T', '/F'], { stdio: 'ignore' });
   } catch {
@@ -272,7 +299,9 @@ try {
   await sleep(3000);
   const errors = logLines(main.userData).filter((l) => l.level === 'error');
   record('S3', 'no error in the log after start', errors.length === 0, errors.map((e) => e.msg).join('; '));
-  if (outDir) {
+  if (outDir && isMac) {
+    skip('S4', 'window screenshot saved for a visual check', 'not taken on macOS');
+  } else if (outDir) {
     mkdirSync(outDir, { recursive: true });
     try {
       screenshot(main.child.pid, resolve(outDir, 'smoke-window.png'));
@@ -294,7 +323,19 @@ try {
   // Windows, and port 0 picks a free port, so each form is tried (security review F4).
   await refuses('S6a', 'a packaged build refuses --remote-debugging-port', ['--remote-debugging-port=9333'], 9333);
   await refuses('S6b', 'a packaged build refuses -remote-debugging-port', ['-remote-debugging-port=9337'], 9337);
-  await refuses('S6c', 'a packaged build refuses /remote-debugging-port', ['/remote-debugging-port=9338'], 9338);
+  if (isMac) {
+    // The "/" switch form is a Windows one. Observed on macOS (2026-12-19): the app may start and keep running,
+    // so only SECURITY.md §14 item 8 is checked: nothing answers on the port. Why it stays closed is not verified.
+    const slash = start(['/remote-debugging-port=9338']);
+    running.push(slash);
+    await waitFor(() => logLines(slash.userData).some((l) => l.msg === 'ready') || slash.ended(), 30_000);
+    await sleep(2000);
+    const slashOpen = await answers(9338);
+    record('S6c', 'a packaged build never opens a port for /remote-debugging-port', !slashOpen, `${slashOpen ? 'port 9338 answered' : 'port closed'}; ${slash.ended() ? `app quit (exit ${slash.child.exitCode})` : 'app still running'}`);
+    stop(slash);
+  } else {
+    await refuses('S6c', 'a packaged build refuses /remote-debugging-port', ['/remote-debugging-port=9338'], 9338);
+  }
   await refuses('S6d', 'a packaged build refuses --remote-debugging-port=0', ['--remote-debugging-port=0']);
   await refuses('S6e', 'a packaged build refuses --remote-debugging-pipe', ['--remote-debugging-pipe']);
 
@@ -321,40 +362,42 @@ try {
   stop(no);
 
   // S11: everything the packaged code requires is packed (security review F5).
-  const packed = missingPackages(join(appDir, 'resources', 'app.asar'));
+  const packed = missingPackages(join(resourcesDir, 'app.asar'));
   record('S11', 'every package the main and preload code require is in app.asar', packed.missing.length === 0, packed.missing.length ? `missing: ${packed.missing.join(', ')}` : `checked: ${packed.checked.join(', ') || 'none'}`);
 
-  // S12: a copy renamed to electron.exe is still treated as packaged (security review F1): app.isPackaged
+  // S12: a copy renamed to electron.exe (electron on macOS) is still treated as packaged (security review F1): app.isPackaged
   // is false for that name, so the app also reads where it was loaded from (an .asar).
-  const copy = join(tempDir('ms-smoke-app-'), 'app');
-  cpSync(appDir, copy, { recursive: true });
-  const renamed = join(copy, 'electron.exe');
-  renameSync(join(copy, EXE_NAME), renamed);
+  const copy = join(tempDir('ms-smoke-app-'), isMac ? 'app.app' : 'app');
+  cpSync(appDir, copy, { recursive: true, verbatimSymlinks: true });
+  const copyExeDir = isMac ? join(copy, 'Contents', 'MacOS') : copy;
+  const copyResources = isMac ? join(copy, 'Contents', 'Resources') : join(copy, 'resources');
+  const renamed = join(copyExeDir, RENAMED);
+  renameSync(join(copyExeDir, EXE_NAME), renamed);
   const ren = start([], {}, renamed);
   running.push(ren);
   const renReady = await waitFor(() => logLines(ren.userData).some((l) => l.msg === 'ready'), 30_000);
   const renMode = logLines(ren.userData).find((l) => l.msg === 'starting')?.extra?.mode ?? 'none';
-  record('S12a', 'a copy renamed to electron.exe starts in production mode', renReady && renMode === 'production', `mode=${renMode}`);
+  record('S12a', `a copy renamed to ${RENAMED} starts in production mode`, renReady && renMode === 'production', `mode=${renMode}`);
   stop(ren);
-  await refuses('S12b', 'a copy renamed to electron.exe refuses --remote-debugging-port', ['--remote-debugging-port=9336'], 9336, renamed);
+  await refuses('S12b', `a copy renamed to ${RENAMED} refuses --remote-debugging-port`, ['--remote-debugging-port=9336'], 9336, renamed);
   await sleep(1500);
-  renameSync(renamed, join(copy, EXE_NAME));
+  renameSync(renamed, join(copyExeDir, EXE_NAME));
 
   // S10: a changed app.asar is refused (embedded asar integrity and only-load-from-asar fuses). The change
   // is one byte inside out/main/index.js, which is read at every start; Electron checks a file's block
   // hashes when the file is read, so a change in a file that is never read would not be noticed.
-  const asar = join(copy, 'resources', 'app.asar');
+  const asar = join(copyResources, 'app.asar');
   const at = asarOffset(asar, ['out', 'main', 'index.js']) + 200;
   const fd = openSync(asar, 'r+');
   const byte = Buffer.alloc(1);
   readSync(fd, byte, 0, 1, at);
   writeSync(fd, Buffer.from([byte[0] === 0x20 ? 0x09 : 0x20]), 0, 1, at);
   closeSync(fd);
-  const tampered = start([], {}, join(copy, EXE_NAME));
+  const tampered = start([], {}, join(copyExeDir, EXE_NAME));
   running.push(tampered);
   const quit = await waitFor(tampered.ended, 20_000);
   const tamperedReady = logLines(tampered.userData).some((l) => l.msg === 'ready');
-  record('S10', 'a changed app.asar does not start (asar integrity fuses)', quit && !tamperedReady, `exited=${quit} ready=${tamperedReady}`);
+  record('S10', 'a changed app.asar does not start (asar integrity fuses)', quit && !tamperedReady, `exited=${quit} exit=${tampered.child.exitCode} ready=${tamperedReady}; cause not isolated (the code seal of the copy is also changed)`);
   stop(tampered);
 } finally {
   for (const r of running) stop(r);
@@ -362,7 +405,9 @@ try {
   for (const d of temps) rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
+if (outDir) mkdirSync(outDir, { recursive: true });
 if (outDir) writeFileSync(resolve(outDir, 'smoke-results.json'), JSON.stringify({ app: EXE_NAME, results }, null, 2) + '\n');
-const failed = results.filter((r) => r.result !== 'PASS').length;
-console.log(`smoke-packaged: ${results.length - failed} passed, ${failed} failed`);
+const failed = results.filter((r) => r.result === 'FAIL').length;
+const skipped = results.filter((r) => r.result === 'SKIP').length;
+console.log(`smoke-packaged: ${results.length - failed - skipped} passed, ${failed} failed, ${skipped} skipped`);
 process.exit(failed ? 1 : 0);

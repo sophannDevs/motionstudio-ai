@@ -89,6 +89,25 @@ describe('converted seed fixture (DEV-041 criterion)', () => {
   });
 });
 
+describe('linked network paths (SR-49, KI-31)', () => {
+  it('a UNC or device path validates, so one such link cannot make the whole project fail to open; it is refused where it is used', () => {
+    for (const path of ['\\\\server\\share\\x.png', '//server/share/x.png', '\\\\?\\C:\\x.png', '\\\\.\\PhysicalDrive0', '/\\server/s/x.png', '\\/server/s/x.png']) {
+      const d = seed();
+      d.entities.assets['a-desk']!.storage = 'linked';
+      d.entities.assets['a-desk']!.path = path;
+      expect(problemsOf(d), path).toEqual([]);
+    }
+  });
+  it('a single leading backslash or a relative linked path is still refused', () => {
+    for (const path of ['\\x.png', 'x.png']) {
+      const d = seed();
+      d.entities.assets['a-desk']!.storage = 'linked';
+      d.entities.assets['a-desk']!.path = path;
+      expect(problemsOf(d).join()).toMatch(/must be absolute/);
+    }
+  });
+});
+
 describe('new project (PROJ-01)', () => {
   it('starts with one scene and the camera, and validates', () => {
     const d = newProjectDocument({
@@ -162,14 +181,6 @@ const mutations: Mutation[] = [
   ['copied path with backslash', (d) => (d.entities.assets['a-desk']!.path = 'assets\\images\\x.png'), /^entities\.assets\.a-desk\.path: a copied asset path must be under assets/],
   ['Windows reserved name', (d) => (d.entities.assets['a-desk']!.path = 'assets/images/CON.png'), /^entities\.assets\.a-desk\.path: .*Windows cannot hold safely/],
   ['alternate data stream', (d) => (d.entities.assets['a-desk']!.path = 'assets/images/x.png:zone'), /^entities\.assets\.a-desk\.path: .*Windows cannot hold safely/],
-  [
-    'linked UNC path',
-    (d) => {
-      d.entities.assets['a-desk']!.storage = 'linked';
-      d.entities.assets['a-desk']!.path = '\\\\server\\share\\x.png';
-    },
-    /^entities\.assets\.a-desk\.path: UNC and device paths are refused/,
-  ],
   [
     'linked relative path',
     (d) => {

@@ -32,10 +32,14 @@ export function copiedPathProblem(path: string): string | null {
   return null;
 }
 
-/** A linked asset path is absolute; UNC and device paths are refused (SR-49). */
+/**
+ * A linked asset path is absolute. UNC and device paths (\\server\..., //..., \\?\..., \\.\...) are valid here on
+ * purpose: they are refused where they are used (the service never opens, grants or links one; SR-49), so one such
+ * path makes that asset read as missing instead of making the whole file fail to parse and main fall back to
+ * project.json.bak (KI-31).
+ */
 export function linkedPathProblem(path: string): string | null {
-  if (/^(\\\\|\/\/)/.test(path)) return 'UNC and device paths are refused for linked assets';
-  if (!(path.startsWith('/') || /^[A-Za-z]:\\/.test(path))) return 'a linked asset path must be absolute';
+  if (!(path.startsWith('/') || /^[A-Za-z]:\\/.test(path) || /^[\\/]{2}/.test(path))) return 'a linked asset path must be absolute';
   return null;
 }
 

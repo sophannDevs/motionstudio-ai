@@ -25,6 +25,7 @@ import {
 } from '../../shared/schema';
 import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic';
 import { RecentStore, viewOf } from '../storage/recent';
+import { LinkGrants, isNetworkOrDevicePath } from './linkGrants';
 import { probeImage, IMAGE_LIMITS } from '../assets/probe';
 import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
 import { probeWav } from '../assets/wav';
@@ -56,6 +57,12 @@ interface OpenEntry {
    * name no other linked path, so a compromised page cannot point ms-media: at an arbitrary file.
    */
   linked: Set<string>;
+  /**
+   * The part of `linked` the user has granted on this machine (SR-49), as key -> the file's real path when it was
+   * chosen: picked here, or found in the grant store for this project. Only these are ever opened, and only while
+   * the path still resolves to that real file; the rest read as missing until relinked.
+   */
+  granted: Map<string, string>;
   lockToken: string;
 }
 
@@ -108,12 +115,14 @@ export class ProjectService {
   private readonly open = new Map<string, OpenEntry>();
   private readonly writes = new WriteQueue();
   readonly recent: RecentStore;
+  private readonly grants: LinkGrants;
   private readonly pendingDelete = new Map<string, NodeJS.Timeout>();
   /** Recent entries whose folder is being moved to the trash: hidden, and closed to other actions, until the move ends. */
   private readonly deleting = new Set<string>();
 
   constructor(private readonly d: ServiceDeps) {
     this.recent = new RecentStore(d.appDataDir, d.appVersion, (m) => d.log.warn('recent', m));
+    this.grants = new LinkGrants(d.appDataDir, (m) => d.log.warn('grants', m));
   }
 
   async init(): Promise<void> {
@@ -121,6 +130,7 @@ export class ProjectService {
     await removeStaleTemps(this.d.appDataDir);
     await this.recent.load();
     await this.loadGeneratedLedger();
+    await this.grants.load();
   }
 
   /**
@@ -187,7 +197,27 @@ export class ProjectService {
     return { session: entry.session, missing };
   }
 
+  /** SR-49: the user picked this linked file here (an import in link mode or a relink); keep that on this machine. */
+  private async grant(entry: OpenEntry, a: Asset): Promise<void> {
+    let real: string;
+    try {
+      real = await realpath(a.path);
+    } catch {
+      return; // the file cannot be resolved, so nothing is granted
+    }
+    if (isNetworkOrDevicePath(real)) return; // a mapped drive that resolves to a network path is not granted (SR-49)
+    entry.granted.set(linkKey(a), real); // good for this session even if the store cannot be written
+    try {
+      await this.grants.add(entry.projectId, a.id, a.path, real);
+    } catch (e) {
+      this.d.log.warn('grants', 'a linked-file grant could not be saved; it lasts until the project closes', { code: (e as NodeJS.ErrnoException).code });
+    }
+  }
+
   private async assetFile(entry: OpenEntry, a: Asset): Promise<string | null> {
+    // SR-49: a linked path is opened only after the user granted it on this machine; UNC and device paths never.
+    const grantedReal = a.storage === 'linked' ? entry.granted.get(linkKey(a)) : undefined;
+    if (a.storage === 'linked' && (isNetworkOrDevicePath(a.path) || grantedReal === undefined)) return null;
     const candidate = a.storage === 'copied' ? resolve(entry.dir, ...a.path.split('/')) : a.path;
     if (a.storage === 'copied' && !inside(entry.dir, candidate)) return null;
     try {
@@ -196,6 +226,8 @@ export class ProjectService {
       // A copied file must really be inside the project: a symlinked folder on the way would lead out (SR-41).
       const real = await realpath(candidate);
       if (a.storage === 'copied' && !inside(await realpath(entry.dir), real)) return null;
+      // A linked file is read only while the path still resolves to the file the user picked (a folder swapped for a link since then is refused).
+      if (a.storage === 'linked' && real !== grantedReal) return null;
       return real;
     } catch {
       return null;
@@ -290,7 +322,7 @@ export class ProjectService {
     return out;
   }
 
-  private async register(windowId: number, dir: string, doc: ProjectDocument, lockToken: string, carried?: Set<string>): Promise<OpenedProject> {
+  private async register(windowId: number, dir: string, doc: ProjectDocument, lockToken: string, carried?: Set<string>, carriedGranted?: Map<string, string>): Promise<OpenedProject> {
     for (const [pid, o] of this.open) if (o.windowId === windowId) await this.close(windowId, pid);
     const entry: OpenEntry = {
       projectId: doc.project.id,
@@ -299,6 +331,14 @@ export class ProjectService {
       session: randomBytes(12).toString('hex'),
       assets: new Map(Object.values(doc.entities.assets).map((a) => [a.id, a])),
       linked: new Set([...(carried ?? []), ...Object.values(doc.entities.assets).filter((a) => a.storage === 'linked').map(linkKey)]),
+      // A path in the file is only a request: it is opened when this machine's grant store holds the exact tuple (SR-49).
+      granted: new Map([
+        ...(carriedGranted ?? []),
+        ...Object.values(doc.entities.assets).flatMap((a): [string, string][] => {
+          const real = a.storage === 'linked' ? this.grants.realOf(doc.project.id, a.id, a.path) : null;
+          return real ? [[linkKey(a), real]] : [];
+        }),
+      ]),
       lockToken,
     };
     this.open.set(doc.project.id, entry);
@@ -529,7 +569,19 @@ export class ProjectService {
     const lock = await this.takeLock(dir);
     if (!lock.ok) return lock;
     await this.discardRecovery(projectId);
-    return ok(await this.register(windowId, dir, next, lock.value, entry.linked));
+    // The copy is a new project: the linked files the user granted here stay granted for it.
+    const grantedHere = Object.values(next.entities.assets).flatMap((a): [Asset, string][] => {
+      const real = a.storage === 'linked' ? entry.granted.get(linkKey(a)) : undefined;
+      return real ? [[a, real]] : [];
+    });
+    for (const [a, real] of grantedHere) {
+      try {
+        await this.grants.add(next.project.id, a.id, a.path, real);
+      } catch (e) {
+        this.d.log.warn('grants', 'a linked-file grant could not be saved for the copy; it lasts until the project closes', { code: (e as NodeJS.ErrnoException).code });
+      }
+    }
+    return ok(await this.register(windowId, dir, next, lock.value, entry.linked, new Map(grantedHere.map(([a, real]) => [linkKey(a), real]))));
   }
 
   // ---------- recovery (DATABASE_SCHEMA §5.6) ----------
@@ -752,6 +804,7 @@ export class ProjectService {
       }
       await this.recent.remove(recentId);
       await rm(this.recoveryDir(e.projectId), { recursive: true, force: true }).catch(() => undefined);
+      await this.grants.removeProject(e.projectId).catch(() => undefined); // KI-33: a deleted project keeps no grants
       this.d.log.info('project', 'moved to the trash', { projectId: e.projectId });
     } catch (err) {
       // Its entry is kept, so the project shows again (as missing if the folder had already moved).
@@ -808,7 +861,7 @@ export class ProjectService {
     const failures: { name: string; reason: string }[] = [];
     for (const p of paths) {
       const name = basename(p).slice(0, 255) || 'image';
-      if (mode === 'link' && /^(\\\\|\/\/)/.test(p)) {
+      if (mode === 'link' && isNetworkOrDevicePath(p)) {
         failures.push({ name, reason: 'Network and device paths cannot be linked. Copy the file instead.' });
         continue;
       }
@@ -844,6 +897,7 @@ export class ProjectService {
         importedAt: this.iso(),
       };
       trustAsset(entry, asset);
+      if (asset.storage === 'linked') await this.grant(entry, asset);
       assets.push(asset);
     }
     this.d.log.info('assets', 'import finished', { imported: assets.length, failed: failures.length });
@@ -854,6 +908,7 @@ export class ProjectService {
     const entry = this.open.get(projectId);
     const cur = entry?.assets.get(assetId);
     if (!entry || entry.windowId !== windowId || !cur) return fail('E_NOT_FOUND');
+    if (cur.storage === 'linked' && isNetworkOrDevicePath(path)) return fail('E_INVALID', { message: 'Network and device paths cannot be linked. Copy the file instead.' });
     const read = await this.readMedia(path);
     if (!read.ok) return fail('E_INVALID', { message: read.reason });
     const m = read.media;
@@ -881,6 +936,7 @@ export class ProjectService {
     next = { ...next, ...describe(m) };
     delete next.placeholder;
     trustAsset(entry, next);
+    if (next.storage === 'linked') await this.grant(entry, next);
     return ok({ asset: next, match });
   }
 

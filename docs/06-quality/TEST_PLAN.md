@@ -116,6 +116,12 @@ The repository is public, so test data contains no personal data, and every file
 
 ---
 
+## 11. M9 stage 2a: packaged macOS build (2026-12-19)
+
+- **Packaged smoke test:** `app/scripts/smoke-packaged.mjs` runs on macOS as well as Windows. On macOS S4 (the window screenshot) is recorded as SKIP, and S6c checks that no port opens. Run on the owner's Mac, which is not a clean machine: 16 passed, 0 failed, 1 skipped.
+- **TC-004 on macOS:** run in part, in a scratch folder (DEPLOYMENT §15 lists each step as covered, partly covered or not covered). Gatekeeper's first-launch check needs a downloaded DMG with a quarantine attribute and is not covered.
+- **The scenario (TC-001) on a packaged build cannot run yet:** Playwright cannot drive a build with the `nodeCliInspect` fuse off, and the packaged build has no FFmpeg until DEV-033. It needs another driver or the shipped FFmpeg.
+
 ## Change history
 
 | Date | Change |
@@ -125,3 +131,4 @@ The repository is public, so test data contains no personal data, and every file
 | 2026-12-11 | Stage J: KNOWN_ISSUES linked |
 | 2026-12-12 | Phase 8: §10 testing architecture for production |
 | 2026-12-18 | DEV-162: TC-001 recorded on the owner's Mac (`MS_SCENARIO_OUT`: screenshots, MP4, ffprobe, log kept outside the repository); TC-005 captured in two layers (in-app observers; `nettop` once a second, with a live positive control); the limits are in [DEV-162.json](../05-development/evidence/DEV-162.json) |
+| 2026-12-19 | M9 stage 2a: §11, the packaged macOS smoke test, TC-004 in part, and why TC-001 cannot run on a packaged build yet |

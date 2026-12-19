@@ -60,4 +60,16 @@ nsis:
   # Unsigned alpha builds are labelled so (DEPLOYMENT.md §6).
   artifactName: MotionStudio-AI-Setup-${version}-unsigned.${ext}
 
+# macOS (DEV-150, M9 stage 2a): an arm64 DMG for internal alpha builds on the owner's Mac (D5). Target and
+# identity options from the electron-builder v26 documentation (https://www.electron.build/, via Context7,
+# accessed 2026-12-19): "-" is ad-hoc signing, which Apple silicon needs to run an app; it is not a Developer ID
+# signature, and there is no notarization (SR-48, DEV-034, stage 2b). A x64 or universal build waits for the
+# macOS minimum hardware to be named (DEV-034).
+mac:
+  target:
+    - target: dmg
+      arch: [arm64]
+  identity: "-"
+  artifactName: MotionStudio-AI-${version}-${arch}-unsigned.${ext}
+
 publish: null

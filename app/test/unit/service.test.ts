@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectService } from '../../src/main/project/service';
 import { GrantStore } from '../../src/main/grants';
+import { isNetworkOrDevicePath } from '../../src/main/project/linkGrants';
 import { makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { CH, NEW_PROJECT_DEFAULTS, TIMEBASE, parseProjectText, validateProject, type ProjectDocument } from '../../src/shared/schema';
 import { loadKafkaSeed } from '../seed/kafkaSeed';
@@ -601,6 +602,206 @@ describe('assets (ASSET-01, ASSET-03, PROJ-05)', () => {
     expect((await s.restore(W, p.projectId)).ok).toBe(false);
     await s.discardRecovery(p.projectId);
     expect((await stat(join(appData, 'recovery', p.projectId, 'snapshot.json'))).isFile()).toBe(true);
+  });
+});
+
+describe('linked-file grants (SR-49, DEV-065)', () => {
+  /** A project with one linked image the user chose here, saved and closed; returns the folder and the asset. */
+  async function savedWithLink(s: ProjectService, file: string) {
+    const p = await created(s);
+    await writeFile(file, png(2, 2));
+    const imp = await s.importFiles(W, p.projectId, [file], 'link');
+    const asset = imp.ok ? imp.value.assets[0]! : undefined;
+    const doc = structuredClone(p.document);
+    doc.entities.assets[asset!.id] = asset!;
+    expect((await s.save(W, p.projectId, doc, 1)).ok).toBe(true);
+    await s.close(W, p.projectId);
+    return { dir: join(projects, 'Demo.msproj'), asset: asset!, projectId: p.projectId };
+  }
+
+  it('a file the user chose here stays granted after a close and a reopen, and after a restart', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
+    const again = await s.openDir(W, dir);
+    expect(again.ok && again.value.availability[asset.id]).toBe('ok');
+    if (again.ok) await s.close(W, again.value.projectId);
+    const restarted = makeService(); // a new process: the grant is read from app data
+    await restarted.init();
+    const third = await restarted.openDir(W, dir);
+    expect(third.ok && third.value.availability[asset.id]).toBe('ok');
+    expect(third.ok && (await restarted.mediaPath(third.value.session, asset.id))).toMatchObject({ mime: 'image/png' });
+  });
+
+  it('a hostile project naming a file nobody chose: it opens, the asset reads as missing, nothing is served (KI-25)', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
+    await writeFile(join(root, 'secret.png'), png(3, 3)); // an image the user never chose
+    const text = await readFile(join(dir, 'project.json'), 'utf8');
+    await writeFile(join(dir, 'project.json'), text.split(JSON.stringify(join(root, 'mine.png')).slice(1, -1)).join(JSON.stringify(join(root, 'secret.png')).slice(1, -1)));
+    const opened = await s.openDir(W, dir);
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    expect(opened.value.availability[asset.id]).toBe('missing');
+    expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
+    expect((await s.referenceFilePath(W, opened.value.projectId, asset.id)).ok).toBe(false);
+  });
+
+  it('the same hostile project is not rescued by a grant for another path of the same asset', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
+    await writeFile(join(root, 'other.png'), png(2, 2));
+    const text = await readFile(join(dir, 'project.json'), 'utf8');
+    await writeFile(join(dir, 'project.json'), text.split(JSON.stringify(join(root, 'mine.png')).slice(1, -1)).join(JSON.stringify(join(root, 'other.png')).slice(1, -1)));
+    const opened = await s.openDir(W, dir);
+    expect(opened.ok && opened.value.availability[asset.id]).toBe('missing');
+  });
+
+  it('UNC and device paths are never opened, and are refused by import and relink', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
+    const text = await readFile(join(dir, 'project.json'), 'utf8');
+    const mine = JSON.stringify(join(root, 'mine.png')).slice(1, -1);
+    for (const evil of ['\\\\server\\share\\a.png', '//server/share/a.png', '\\\\?\\C:\\a.png', '\\\\.\\PhysicalDrive0', '/\\server/share/a.png', '\\/server/share/a.png']) {
+      await writeFile(join(dir, 'project.json'), text.split(mine).join(JSON.stringify(evil).slice(1, -1)));
+      const opened = await s.openDir(W, dir);
+      // KI-31: the schema accepts the path, so the project opens as saved (not from project.json.bak) and only this asset reads as missing.
+      expect(opened.ok).toBe(true);
+      if (!opened.ok) return;
+      expect(opened.value.document.entities.assets[asset.id]?.path).toBe(evil);
+      expect(opened.value.availability[asset.id]).toBe('missing');
+      expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
+      expect((await s.save(W, opened.value.projectId, opened.value.document, 1)).ok).toBe(true); // the path came from the file, so saving still works
+      await s.close(W, opened.value.projectId);
+    }
+    await writeFile(join(dir, 'project.json'), text);
+    const back = await s.openDir(W, dir);
+    if (!back.ok) throw new Error('reopen');
+    const imp = await s.importFiles(W, back.value.projectId, ['//server/share/a.png'], 'link');
+    expect(imp.ok && imp.value.failures[0]?.reason).toMatch(/Network and device paths/);
+    const re = await s.relink(W, back.value.projectId, asset.id, '\\\\server\\share\\a.png');
+    expect(!re.ok && re.error.code).toBe('E_INVALID');
+  });
+
+  it('a project from another machine shows its linked files as missing until they are relinked there; relinking grants', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
+    await rm(join(appData, 'linked-grants.json')); // another machine: no grants
+    const other = makeService();
+    await other.init();
+    const opened = await other.openDir(W, dir);
+    if (!opened.ok) throw new Error('open');
+    expect(opened.value.availability[asset.id]).toBe('missing');
+    // Saving still works: the path came from the file, not from the renderer.
+    expect((await other.save(W, opened.value.projectId, opened.value.document, 1)).ok).toBe(true);
+    const re = await other.relink(W, opened.value.projectId, asset.id, join(root, 'mine.png'));
+    expect(re.ok && re.value.match).toBe('same');
+    expect(await other.mediaPath(opened.value.session, asset.id)).toMatchObject({ mime: 'image/png' });
+    await other.close(W, opened.value.projectId);
+    const later = makeService();
+    await later.init();
+    const again = await later.openDir(W, dir);
+    expect(again.ok && again.value.availability[asset.id]).toBe('ok'); // the relink was kept
+  });
+
+  it('mixed-slash network forms are network paths too (the check is two leading slashes of either kind)', () => {
+    for (const p of ['\\\\server\\s', '//server/s', '\\\\?\\C:\\a', '\\\\.\\X', '/\\server/s', '\\/server/s']) expect(isNetworkOrDevicePath(p)).toBe(true);
+    for (const p of ['/Users/me/a.png', 'C:\\a.png', '/a//b.png']) expect(isNetworkOrDevicePath(p)).toBe(false);
+  });
+
+  it('a project that forges another project\'s id gains no grant it did not already hold for that exact asset and path', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset, projectId } = await savedWithLink(s, join(root, 'mine.png'));
+    // A second project, made by someone else, claims the first one's id and names a file nobody chose.
+    await writeFile(join(root, 'secret.png'), png(3, 3));
+    const other = await created(s, 'Other');
+    await s.close(W, other.projectId);
+    const otherDir = join(projects, 'Other.msproj');
+    const text = await readFile(join(otherDir, 'project.json'), 'utf8');
+    const doc = JSON.parse(text) as ProjectDocument;
+    doc.project.id = projectId;
+    doc.entities.assets[asset.id] = { ...asset, path: join(root, 'secret.png') };
+    await writeFile(join(otherDir, 'project.json'), JSON.stringify(doc));
+    await s.close(W, projectId).catch(() => undefined);
+    const opened = await s.openDir(W, otherDir);
+    expect(opened.ok).toBe(true); // vacuous otherwise: the forged project must open for the check below to mean anything
+    if (!opened.ok) return;
+    expect(opened.value.availability[asset.id]).toBe('missing');
+    expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
+  });
+
+  it.skipIf(process.platform === 'win32')('a grant holds only while the path still resolves to the file the user picked (KI-33)', async () => {
+    const s = makeService();
+    await s.init();
+    await mkdir(join(root, 'real'));
+    await mkdir(join(root, 'elsewhere'));
+    await writeFile(join(root, 'real', 'a.png'), png(2, 2));
+    await writeFile(join(root, 'elsewhere', 'a.png'), png(3, 3)); // another image with the same name
+    await symlink(join(root, 'real'), join(root, 'pics'));
+    const { dir, asset } = await savedWithLink(s, join(root, 'pics', 'a.png'));
+    const ok1 = await s.openDir(W, dir);
+    expect(ok1.ok && ok1.value.availability[asset.id]).toBe('ok');
+    if (ok1.ok) await s.close(W, ok1.value.projectId);
+    await rm(join(root, 'pics')); // the folder is swapped for a link to somewhere else
+    await symlink(join(root, 'elsewhere'), join(root, 'pics'));
+    const swapped = await s.openDir(W, dir);
+    expect(swapped.ok && swapped.value.availability[asset.id]).toBe('missing');
+    expect(swapped.ok && (await s.mediaPath(swapped.value.session, asset.id))).toBeNull();
+  });
+
+  it('deleting a project drops its grants and keeps those of other projects (KI-33)', async () => {
+    const s = makeService();
+    await s.init();
+    const a = await savedWithLink(s, join(root, 'one.png'));
+    const recent = (await s.listRecent()).find((r) => r.name === 'Demo');
+    expect(recent).toBeTruthy();
+    const other = await created(s, 'Other');
+    await writeFile(join(root, 'two.png'), png(2, 2));
+    const imp = await s.importFiles(W, other.projectId, [join(root, 'two.png')], 'link');
+    expect(imp.ok && imp.value.assets.length).toBe(1);
+    await s.close(W, other.projectId);
+    const before = JSON.parse(await readFile(join(appData, 'linked-grants.json'), 'utf8')) as { grants: { projectId: string }[] };
+    expect(new Set(before.grants.map((g) => g.projectId))).toEqual(new Set([a.projectId, other.projectId]));
+    await s.scheduleDelete(recent!.recentId);
+    await s.flushDeletes(); // carries the delete out now instead of waiting for the Undo window
+    const after = JSON.parse(await readFile(join(appData, 'linked-grants.json'), 'utf8')) as { grants: { projectId: string }[] };
+    expect(after.grants.map((g) => g.projectId)).toEqual([other.projectId]);
+  });
+
+  it('Save As keeps the linked files granted for the copy', async () => {
+    const s = makeService();
+    await s.init();
+    const p = await created(s);
+    await writeFile(join(root, 'mine.png'), png(2, 2));
+    const imp = await s.importFiles(W, p.projectId, [join(root, 'mine.png')], 'link');
+    const asset = imp.ok ? imp.value.assets[0]! : undefined;
+    const doc = structuredClone(p.document);
+    doc.entities.assets[asset!.id] = asset!;
+    const copy = await s.saveAs(W, p.projectId, projects, 'Copy', doc);
+    if (!copy.ok) throw new Error(copy.error.message);
+    expect(copy.value.availability[asset!.id]).toBe('ok');
+    await s.close(W, copy.value.projectId);
+    const reopened = await makeService();
+    await reopened.init();
+    const again = await reopened.openDir(W, join(projects, 'Copy.msproj'));
+    expect(again.ok && again.value.availability[asset!.id]).toBe('ok');
+  });
+
+  it('a damaged grant store is set aside and means no grants', async () => {
+    const s = makeService();
+    await s.init();
+    const { dir, asset } = await savedWithLink(s, join(root, 'mine.png'));
+    await writeFile(join(appData, 'linked-grants.json'), '{ broken');
+    const again = makeService();
+    await again.init();
+    const opened = await again.openDir(W, dir);
+    expect(opened.ok && opened.value.availability[asset.id]).toBe('missing');
+    expect((await readdir(appData)).some((n) => n.startsWith('linked-grants.corrupt-'))).toBe(true);
   });
 });
 

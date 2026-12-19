@@ -1,0 +1,134 @@
+{
+ "task": "DEV-065",
+ "requirements": [
+  "REQ-10"
+ ],
+ "date": "2026-12-19",
+ "environment": {
+  "os": "Darwin (the owner's Mac, D5)",
+  "runner": "vitest 5.1.2, tsc, electron-vite, run from app/ in a separate checkout (decision D9)"
+ },
+ "git": {
+  "branch": "feat/req-10-linked-grant",
+  "commit": "63799c1",
+  "working_tree": "clean once the documents are committed",
+  "note": "Branch created from main at 6ec8c47; not pushed, not merged."
+ },
+ "commands": [
+  {
+   "cmd": "validate_task.py docs/05-development/tasks/DEV-065.md",
+   "exit_code": 0,
+   "summary": "record valid"
+  },
+  {
+   "cmd": "tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit (from app/)",
+   "exit_code": 0,
+   "summary": "no errors, each"
+  },
+  {
+   "cmd": "node scripts/check-imports.mjs (from app/)",
+   "exit_code": 0,
+   "summary": "import-rule: 187 files checked, 0 problems"
+  },
+  {
+   "cmd": "electron-vite build (from app/)",
+   "exit_code": 0,
+   "summary": "main, preload and renderer built"
+  },
+  {
+   "cmd": "vitest run --project unit --project dom (from app/)",
+   "exit_code": 0,
+   "summary": "65 files, 899 tests passed (890 before plus 9 new)"
+  },
+  {
+   "cmd": "vitest run --project unit test/unit/service.test.ts -t 'linked-file grants', service change reverted",
+   "exit_code": 1,
+   "summary": "4 of the first 7 new tests failed without the change (both hostile-project cases, the other-machine case, the damaged store) and 3 passed"
+  },
+  {
+   "cmd": "vitest run --project e2e (from app/), after the security fixes",
+   "exit_code": 0,
+   "summary": "18 files passed, 1 skipped (19); 108 tests passed, 1 skipped (109); the skipped test is voice.e2e.test.ts (no sidecar)"
+  },
+  {
+   "cmd": "vitest run --project dom (from app/), after the panel tooltip",
+   "exit_code": 0,
+   "summary": "26 files, 288 tests passed"
+  },
+  {
+   "cmd": "verify_package.py --no-write",
+   "exit_code": 0,
+   "summary": "design baseline verified (one run)"
+  },
+  {
+   "cmd": "git diff --quiet design-v2-baseline -- the prototype folder",
+   "exit_code": 0,
+   "summary": "identical to the baseline tag"
+  },
+  {
+   "cmd": "check_docs.py; check_ids.py; check_index.py",
+   "exit_code": 0,
+   "summary": "178 files, 1952 relative links, 0 problems; no duplicate IDs in 6 registries; 97 documents listed"
+  }
+ ],
+ "gates": {
+  "G1": {
+   "status": "PASS",
+   "method": "scripts/harness/validate_task.py",
+   "commands": [
+    0
+   ]
+  },
+  "G3": {
+   "status": "PASS",
+   "note": "tsc x4, import rule, build, unit and dom",
+   "commands": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "G4": {
+   "status": "PASS",
+   "note": "for the macOS behaviour tested; Windows NOT VERIFIED (B-05); the panel tooltip is not asserted by a test",
+   "commands": [
+    5,
+    6,
+    7
+   ]
+  },
+  "G2": {
+   "status": "PASS",
+   "review": {
+    "by": "security-reviewer agent, 2026-12-19 (interpretation, not tested evidence)",
+    "summary": "PASS WITH FIXES, overall risk LOW to MEDIUM, no way found to read a file the user never chose. F2 (mixed-slash UNC forms), F4 (grant write failure) and F5 (forged project id test) fixed; the UNC test comment corrected. F1 (a UNC link fails the whole parse and main opens the backup), F3 (grant not bound to the realpath), F6 (no bulk relink) and F7 (no prune) are KI-31 to KI-33 for the owner."
+   }
+  },
+  "G5": {
+   "status": "PASS",
+   "method": "verify_package.py; prototype diff vs baseline tag",
+   "commands": [
+    8,
+    9
+   ]
+  },
+  "G6": {
+   "status": "PASS",
+   "method": "check_docs.py; check_ids.py; check_index.py",
+   "commands": [
+    10
+   ]
+  },
+  "G7": {
+   "status": "NOT_RUN",
+   "reason": "computed by check_completion.py"
+  }
+ },
+ "criteria": {
+  "SR-49 (SECURITY \u00a717)": "MET on macOS: a linked path from a project file is opened only after a grant; the hostile-project test passes. Windows NOT VERIFIED",
+  "UNC and device paths": "refused at parse (existing), import, relink and assetFile; mixed-slash forms covered by a helper test; Windows NOT VERIFIED",
+  "Known limits": "KI-31, KI-32, KI-33"
+ },
+ "task_status": "READY_FOR_APPROVAL"
+}

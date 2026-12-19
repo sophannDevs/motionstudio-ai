@@ -5,7 +5,7 @@
 //
 // Usage (from app/, after `pnpm package:win` on Windows or `pnpm package:mac` on macOS):
 //   node scripts/smoke-packaged.mjs [--dir release/win-unpacked | release/mac-arm64/<name>.app] [--out <folder for the results and screenshot>]
-// On macOS the window screenshot (S4) is not taken: the check is listed as skipped, not as passed.
+// On macOS the window screenshot (S4) is not taken: it is recorded as SKIP, not as a pass.
 // Exit code: 0 when every check passes, 1 otherwise.
 import { spawn, execFileSync } from 'node:child_process';
 import { closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from 'node:fs';
@@ -65,6 +65,7 @@ function start(extraArgs = [], env = {}, executable = exe, userData = tempDir('m
     detached: isMac, // its own process group on macOS, so stop() can end the helpers too
   });
   let output = '';
+  child.on('error', (e) => (output += `spawn error: ${e.message}\n`));
   child.stdout.on('data', (d) => (output += d));
   child.stderr.on('data', (d) => (output += d));
   let exitCode;
@@ -103,10 +104,22 @@ async function waitFor(predicate, ms) {
 
 /** Ends a process and its children (the app's helpers). */
 function stop(app) {
-  if (!app || app.ended()) return;
+  if (!app) return;
+  // On macOS the helpers can outlive the main process, so the group is signalled even when it has ended.
+  if (isMac) {
+    const pid = app.child.pid;
+    if (Number.isInteger(pid) && pid > 1) {
+      try {
+        process.kill(-pid, 'SIGKILL');
+      } catch {
+        // already gone
+      }
+    }
+    return;
+  }
+  if (app.ended()) return;
   try {
-    if (isMac) process.kill(-app.child.pid, 'SIGKILL');
-    else execFileSync('taskkill', ['/PID', String(app.child.pid), '/T', '/F'], { stdio: 'ignore' });
+    execFileSync('taskkill', ['/PID', String(app.child.pid), '/T', '/F'], { stdio: 'ignore' });
   } catch {
     // already gone
   }
@@ -287,7 +300,7 @@ try {
   const errors = logLines(main.userData).filter((l) => l.level === 'error');
   record('S3', 'no error in the log after start', errors.length === 0, errors.map((e) => e.msg).join('; '));
   if (outDir && isMac) {
-    console.log('SKIP  S4  window screenshot (not taken on macOS)');
+    skip('S4', 'window screenshot saved for a visual check', 'not taken on macOS');
   } else if (outDir) {
     mkdirSync(outDir, { recursive: true });
     try {
@@ -311,9 +324,15 @@ try {
   await refuses('S6a', 'a packaged build refuses --remote-debugging-port', ['--remote-debugging-port=9333'], 9333);
   await refuses('S6b', 'a packaged build refuses -remote-debugging-port', ['-remote-debugging-port=9337'], 9337);
   if (isMac) {
-    // Chromium reads a "/" switch only on Windows. Observed on macOS (2026-12-19): the app starts, logs ready
-    // and the port stays closed. Not verified in the Chromium source.
-    skip('S6c', 'a packaged build refuses /remote-debugging-port', 'Windows-only switch form; on macOS the port stayed closed in the first run');
+    // The "/" switch form is a Windows one. Observed on macOS (2026-12-19): the app may start and keep running,
+    // so only SECURITY.md §14 item 8 is checked: nothing answers on the port. Why it stays closed is not verified.
+    const slash = start(['/remote-debugging-port=9338']);
+    running.push(slash);
+    await waitFor(() => logLines(slash.userData).some((l) => l.msg === 'ready') || slash.ended(), 30_000);
+    await sleep(2000);
+    const slashOpen = await answers(9338);
+    record('S6c', 'a packaged build never opens a port for /remote-debugging-port', !slashOpen, `${slashOpen ? 'port 9338 answered' : 'port closed'}; ${slash.ended() ? `app quit (exit ${slash.child.exitCode})` : 'app still running'}`);
+    stop(slash);
   } else {
     await refuses('S6c', 'a packaged build refuses /remote-debugging-port', ['/remote-debugging-port=9338'], 9338);
   }
@@ -378,7 +397,7 @@ try {
   running.push(tampered);
   const quit = await waitFor(tampered.ended, 20_000);
   const tamperedReady = logLines(tampered.userData).some((l) => l.msg === 'ready');
-  record('S10', 'a changed app.asar does not start (asar integrity fuses)', quit && !tamperedReady, `exited=${quit} ready=${tamperedReady}`);
+  record('S10', 'a changed app.asar does not start (asar integrity fuses)', quit && !tamperedReady, `exited=${quit} exit=${tampered.child.exitCode} ready=${tamperedReady}; cause not isolated (the code seal of the copy is also changed)`);
   stop(tampered);
 } finally {
   for (const r of running) stop(r);

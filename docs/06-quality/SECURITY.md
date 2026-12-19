@@ -292,6 +292,12 @@ The release checklist ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)
   - The 26 advisories in build tools (21 high, 5 moderate) all come through electron-builder's dependencies (`tar`, `minimatch`, `glob`, `semver`), and none of those packages ships. The detail is in [DEV-151](../05-development/tasks/DEV-151.md).
 - **SR-43 stays open.** No FFmpeg is bundled yet. When DEV-033 adds it to `resources\bin`, a per-user install leaves that folder writable by the user. The lookup checks only that the file exists and can run (`app/src/main/supervisor/tools.ts:24-44`); there is no hash check yet.
 
+**M9 stage 2a, macOS (2026-12-19, DEV-150; the owner's Mac).**
+- **Item 2, fuses:** read back from the built macOS app with `@electron/fuses` 1.8.0 and as required: RunAsNode, node options, CLI inspect and file-protocol privileges disabled; cookie encryption, asar integrity and only-load-from-asar enabled. Read again after signing in stage 2b.
+- **Item 8, remote debugging:** the macOS smoke test refuses `--remote-debugging-port`, `-remote-debugging-port`, `--remote-debugging-port=0` and `--remote-debugging-pipe` by exit, and checks that `/remote-debugging-port` never opens a port (the app stayed running). 16 passed, 1 skipped.
+- **Finding for SR-48:** electron-builder signs the app with `com.apple.security.cs.disable-library-validation`, `allow-jit` and `allow-unsigned-executable-memory` when no entitlements file is given. Stage 2b needs an explicit minimal entitlements file and a smoke check that lists the entitlements. Which Electron needs is NOT VERIFIED.
+- **Signing:** the build is ad-hoc signed and not notarized; Gatekeeper rejects it. That is acceptable for an internal alpha only; the fuses protect nothing against someone who edits and re-signs the bundle, so SR-48 stays a release condition.
+
 ## 15. Open questions
 
 | ID | Question | Recommendation | Owner |
@@ -381,3 +387,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-16 | DEV-151: §14 note, item 3 (dependency audit with `pnpm audit`: no advisories in production packages; build-tool advisories recorded) |
 | 2026-12-16 | DEV-151 review: §14 note, item 6 (Electron version) checked |
 | 2026-12-19 | Status line: the app is partly built and the §17 "Status now" column is not audited (KI-28, decision D8); SR-49 is to be built (DEV-065, decision D4) |
+| 2026-12-19 | M9 stage 2a: §14 note for the macOS build (fuses read back, smoke test, the entitlements finding for SR-48) |

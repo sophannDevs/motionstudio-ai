@@ -70,6 +70,6 @@ mac:
     - target: dmg
       arch: [arm64]
   identity: "-"
-  artifactName: MotionStudio-AI-${version}-arm64-unsigned.${ext}
+  artifactName: MotionStudio-AI-${version}-${arch}-unsigned.${ext}
 
 publish: null

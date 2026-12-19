@@ -109,3 +109,4 @@
 |---|---|
 | 2026-12-19 | Drafted outside the repository for M9 stage 2 after the MG-2 exit; awaiting the owner's approval |
 | 2026-12-19 | Approved by the owner with the recommended answers (2a only, own worktree, waiver kept, owner signs on their machine, four reviews); moved into the repository on `chore/m9-release-stage-2` |
+| 2026-12-19 | Stage 2a status: items 1, 2 and 5 partly met; item 3 (the scenario on the installed build) not run (Playwright cannot drive the packaged build; no FFmpeg until DEV-033); item 4 not started; reviews done, see DEV-150 Progress and DEPLOYMENT §15 |

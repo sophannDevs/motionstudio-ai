@@ -2,7 +2,7 @@
 
 The exit of MG-2, the second Must gaps milestone, checked against the ROADMAP §3 exit criteria for MS-01 (DEV-051).
 
-- **Status:** DRAFT for the owner's decision. **Proposed result: MS-01 exits with conditions A to C (§4).** It cannot exit clean: the only machine is the owner's Mac, which is neither performance tier, and stage C (the design audit and screenshot comparison) has not run.
+- **Status:** SIGNED by the owner on 2026-12-19: **MS-01 exits with conditions A to C (§4).** It cannot exit clean: the only machine is the owner's Mac, which is neither performance tier, and stage C (the design audit and screenshot comparison) has not run.
 - **Responsible role:** Lead orchestrator · **Approver:** project owner · **Date:** 2026-12-19
 - **Readers:** the owner, who decides the exit; whoever plans M9 stage 2 and Phase 10.
 - **Related:** [MG2_PLAN.md](05-development/tasks/MG2_PLAN.md) (approved 2026-12-18) · [ROADMAP.md](05-development/ROADMAP.md) §3 · [DEV-051.md](05-development/tasks/DEV-051.md) · [DEV-051.json](05-development/evidence/DEV-051.json) · [DEV-111.json](05-development/evidence/DEV-111.json) · [DEV-162.json](05-development/evidence/DEV-162.json) · [MG1_SHELL_NOTIFICATIONS_REPORT.md](MG1_SHELL_NOTIFICATIONS_REPORT.md) (the MS-02 exit, same layout)
@@ -88,8 +88,8 @@ Run on `main` at `6597c94`, macOS, 2026-12-19, from `app/` with the underlying c
 | Import rule | `node scripts/check-imports.mjs` | 0 | 186 files checked, 0 problems |
 | Unit and dom | `vitest run --project unit --project dom` | 0 | 65 files, 890 tests passed |
 | e2e, full | `vitest run --project e2e` | run 1: 0; run 2: **1**; run 3: 0 | Run 1 and run 3: 18 files passed, 1 skipped (19); 108 tests passed, 1 skipped (109). **Run 2 (verbose reporter): 1 failed, 107 passed, 1 skipped; its output was not saved, so the failed test is not identified** (the two runs either side passed, so it is a flake until shown otherwise). The skipped test is `voice.e2e.test.ts`, "Khmer voiceover with VoxCPM2 in the desktop app" (the voice sidecar; it skips here). Electron processes from another working folder, 1 day 10 hours old, were idle on the machine (no test runner active); left alone |
-| Docs | `check_docs.py`, `check_ids.py`, `check_index.py` | 0 each | 177 files, 1940 links, 0 problems; no duplicate IDs in 6 registries; 97 documents listed (this report and its index entry included) |
-| Design baseline | `verify_package.py --no-write` | run 1: **1**, run 2: 0 | Run 1: check 2 (the logic pass) failed, "8 artboards · 241 handlers fired · 0 runtime errors". Run 2, immediately after: 16 artboards, 761 handlers, 0 errors, all 13 checks passed. The cause of run 1 is **NOT VERIFIED**, so this gate passes on the rerun only; it ran before the e2e suite, with the idle leftover Electron processes above on the machine. The prototype also matches the baseline tag (`git diff --quiet design-v2-baseline -- design/prototype`, exit 0, also recorded in DEV-051.json) |
+| Docs (from the repository root) | `check_docs.py`, `check_ids.py`, `check_index.py` | 0 each | 177 files, 1940 links, 0 problems; no duplicate IDs in 6 registries; 97 documents listed (this report and its index entry included) |
+| Design baseline | `verify_package.py --no-write` | run 1: **1**, runs 2 and 3: 0 | Run 1: check 2 (the logic pass) failed, "8 artboards · 241 handlers fired · 0 runtime errors". Run 2, immediately after: 16 artboards, 761 handlers, 0 errors, all 13 checks passed. The cause of run 1 is **NOT VERIFIED**, so this gate passes on the reruns only (run 3, after the QA fixes: 16 artboards, 761 handlers, 0 errors, all 13 checks passed); it ran before the e2e suite, with the idle leftover Electron processes above on the machine. The prototype also matches the baseline tag (`git diff --quiet design-v2-baseline -- design/prototype`, exit 0, also recorded in DEV-051.json) |
 
 The kept results of the DEV-162 run (screenshots, the MP4 and its `ffprobe`, the `nettop` samples, the log) are outside the repository by plan; the evidence file quotes values only.
 
@@ -100,7 +100,7 @@ The kept results of the DEV-162 run (screenshots, the MP4 and its `ffprobe`, the
 1. SYS-01 AC1–2: the design audit and the screenshot comparison (MG-1 §4 A1; DEV-055).
 2. The screenshot comparisons each task owns: the Export Manager and Task center including F5 to F9 (DEV-111), the Workflow bar, the toast, Storage, Help and About, the Layers drop outline and the Edit menu, and the headers (DEV-064).
 3. SYS-04 AC3: the NVDA or Narrator pass, and SYS-02 AC1's real reload (MG-1 §4 A2 and A3). No evidence in DEV-111 or DEV-162 shows them run.
-4. The DEV-161 criteria: TIME-03 AC1–2, AUDIO-01 AC1, AUDIO-02 AC2, CHAR-03 AC2, PROJ-02 AC3, ANIM-07 AC1 and SYS-06 AC3. **Not rated by DEV-162** (it did not re-read steps 3, 5 and 10 criterion by criterion); the scenario does assert parts of some of them (for example CHAR-03 AC2 at `app/e2e/scenario.e2e.test.ts:1143-1164` and AUDIO-01 AC1 at `:716-723`), so a stage C record or a re-read may close them. DEV-162 `met_star_recheck` names ASSET-03, TIME-05 AC1, PROJ-01 AC2–3, PROJ-02 AC2–3, PROJ-05 AC2–3 and MODEL-04 AC2 as not covered.
+4. The DEV-161 criteria: TIME-03 AC1–2, PROJ-03 AC1 (the interface part), AUDIO-01 AC1, AUDIO-02 AC2, CHAR-03 AC2, PROJ-02 AC3, ANIM-07 AC1 and SYS-06 AC3. **Not rated by DEV-162** (it did not re-read steps 3, 5 and 10 criterion by criterion); the scenario does assert parts of some of them (for example CHAR-03 AC2 at `app/e2e/scenario.e2e.test.ts:1143-1164` and AUDIO-01 AC1 at `:716-723`), so a stage C record or a re-read may close them. DEV-162 `met_star_recheck` names ASSET-03, TIME-05 AC1, PROJ-01 AC2–3, PROJ-02 AC2–3, PROJ-05 AC2–3 and MODEL-04 AC2 as not covered.
 
 *Closed or narrowed by MG-2:* the e2e suite against the MG-1 and MG-2 code ran on the Mac (DEV-162.json: 108 of 108 on 2026-12-18); the header heights and REQ-12 AC5 are DEV-064, Done; SYS-02 AC2 (typed fix links) is MET here in DEV-111.
 
@@ -126,7 +126,7 @@ The kept results of the DEV-162 run (screenshots, the MP4 and its `ffprobe`, the
 
 **Sign the MS-01 exit with conditions A to C**, as MUST_GAPS_PLAN's Exit allows (`05-development/tasks/MG2_PLAN.md:87`), or hold it until stage C and a tier machine exist. After a signature: ROADMAP §6 and the CLAUDE.md current-stage line are updated, and the next step is M9 stage 2 as the owner approves.
 
-The qa-engineer review that the plan lists (step 9) has not run; it runs before the owner signs, if the owner asks for it.
+The qa-engineer review that the plan lists (step 9) has run twice on 2026-12-19, both PASS WITH FIXES, and the fixes are applied (Change history). It is interpretation, not tested evidence. The owner signed the exit with conditions A to C on 2026-12-19.
 
 ---
 
@@ -137,3 +137,5 @@ The qa-engineer review that the plan lists (step 9) has not run; it runs before 
 | 2026-12-19 | Written for DEV-051: ROADMAP §3 checked for MS-01, checks run, conditions A to C; the full e2e run recorded (108 passed, 1 skipped); for the owner's decision |
 | 2026-12-19 | §3: the full e2e result added; the earlier "another run is using the Mac" note was wrong (the processes were idle leftovers) and is replaced |
 | 2026-12-19 | qa-engineer review (PASS WITH FIXES) applied: assertion cites, the loose test tolerances, "plays" read as decodes and probes, ASSET-01 AC1 held at MET*, PROJ-04 split from step 10, the skipped and the failed e2e test, the MS-07 list, the MS-01 check subsection, the TEST_PLAN note and the §4 C header |
+| 2026-12-19 | Second qa-engineer review (PASS WITH FIXES) applied: PROJ-03 AC1 added to condition A4, the stale "review has not run" line replaced, the design baseline rerun recorded (run 3 passed); the exit stays unsigned |
+| 2026-12-19 | Owner signed the MS-01 exit with conditions A to C; status changed from DRAFT to SIGNED |

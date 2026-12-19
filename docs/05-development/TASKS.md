@@ -92,7 +92,7 @@ MS-01 needs thin parts of SYS-01, TIME-05, ANIM-01 and AUDIO-01 ([ROADMAP.md](RO
 | DEV-062 | Undo across the three editors (TIME-05 AC1) | MS-02 | TIME-05 (part) | DEV-043 | TIME-05 AC1 passes | S | Done (M3 part, approved 2026-12-13) |
 | DEV-063 | Folder settings: the rest of DEV-059 (SYS-05 AC2) | MS-02 | SYS-05 (AC2); IPC-75 | DEV-059 | SYS-05 AC2 passes | M | Done (MG-1, approved by the owner 2026-12-17, PR #26 and #27; open items 1 to 3 of its completion summary stay open) |
 | DEV-064 | Header heights and one AppHeader (the rest of DEV-055) | MS-02 | SYS-01 (REQ-12 AC5) | DEV-040 | The app header is 47 px, Preview included, and the editor header 40 px (MUST_GAPS_PLAN Needs approval 9; Preview per the owner, 2026-12-18); the editor and Preview use the one AppHeader | S | Done (owner approved, 2026-12-18; built on `feat/req-12-app-header`; [evidence](evidence/DEV-064.json); pixel comparison and Windows run open for stage C) |
-| DEV-065 | Linked-path grant (SR-49, KI-25) | MS-02 | SYS-01; SECURITY §17 SR-49 | DEV-041, DEV-044 | A linked asset's absolute path read from a project file is not opened until the user grants it on this machine through an OS dialog; the grant is kept per project in app data; UNC and device paths are refused; a test shows a hostile project cannot read an ungranted file | M | Proposed (owner decision D4, 2026-12-19: build the grant; not started, needs a task plan and the owner's approval; [report §8](../RELEASE_TESTING_READINESS_REPORT.md)) |
+| DEV-065 | Linked-path grant (SR-49, KI-25) | MS-02 | SYS-01; SECURITY §17 SR-49 | DEV-041, DEV-044 | A linked asset's absolute path read from a project file is not opened until the user grants it on this machine through an OS dialog; the grant is kept per project in app data; UNC and device paths are refused; a test shows a hostile project cannot read an ungranted file | M | Plan awaiting approval (owner decision D4, 2026-12-19: build the grant; [DEV-065.md](tasks/DEV-065.md); four questions for the owner; not started; [report §8](../RELEASE_TESTING_READINESS_REPORT.md)) |
 
 ## 6. Later milestones
 
@@ -230,3 +230,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-19 | DEV-051: qa-engineer review (PASS WITH FIXES) applied to the MG-2 report; one e2e flake recorded as not identified |
 | 2026-12-19 | DEV-051 Done: the owner signed the MS-01 exit with conditions A to C |
 | 2026-12-19 | DEV-141: approved with conditions C1 to C6 by the owner; licences are a release blocker (security review V-1 to V-6; consent fix on `fix/voice-reference-consent`, not merged) |
+| 2026-12-19 | DEV-065 task plan written, AWAITING_APPROVAL (four questions for the owner) |

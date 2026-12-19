@@ -1,0 +1,120 @@
+# Khmer voiceover: setup, use and troubleshooting
+
+How to install, configure and run the local VoxCPM2 voice engine behind the app's **Voiceover** screen, and what to do when it fails. It is written for the project owner and for developers running a development build.
+
+- **Status:** development only; deviation DEC-039 (PROPOSED), task DEV-141 · **Date:** 2026-12-12
+- **Quality:** native listeners have **not** rated the Khmer output ([VOICE_QUALITY_EVALUATION.md](poc/VOICE_QUALITY_EVALUATION.md)). Listen to every line before you use it.
+- **Related:** [TECH_STACK.md](../03-architecture/TECH_STACK.md) §6.4 · [experiments/voice/README.md](../../experiments/voice/README.md) (TE-05) · [DECISION_LOG.md](../08-decisions/DECISION_LOG.md) DEC-039
+
+## 1. How it fits together
+
+```text
+Voiceover screen (renderer) ──IPC voice:generate──▶ VoiceService (main)
+   script, lines, takes          one line at a time    │ chunks the Khmer text (never rewrites it)
+                                                       ▼
+                         VoxcpmSidecar (main/supervisor) ──stdio JSON-RPC──▶ voxcpm_sidecar.py (Python)
+                                                                              loads openbmb/VoxCPM2 once,
+                                                                              writes a 48 kHz WAV per line
+   ◀── audio asset in <project>/assets/audio/<id>.wav, a take on the line, played through ms-media:
+```
+
+- **Text.** `app/src/shared/text/khmer.ts` splits a line at ។ ៕ ? ! and then at word boundaries, up to 120 characters per chunk, never inside a consonant cluster. The characters are passed unchanged, and the model's text normalizer is off.
+- **One voice.** All lines use the project's narrator voice: a style text, guidance (cfg), steps and a fixed seed set before every chunk. For a steadier voice, choose **Use as voice reference** on a take you like. Every other line is then generated with that take as its reference. Only takes of this project's own synthetic voice can be references; cloning a person is not supported (VOICE-08, Deferred).
+- **Cache.** A line whose chosen take still matches its text and voice settings is not generated again. **Generate changed** renders only the lines that changed. Setting or clearing a voice reference also marks the other lines Changed.
+- **Scenes.** **Sync to scenes** places the chosen takes on a Voiceover audio track in script order inside each scene. It can also fit scene lengths to the narration: 0.3 s lead, the sentence pause between lines and a 0.5 s tail.
+
+## 2. Requirements
+
+| Item | Needed | Notes |
+|---|---|---|
+| Python | 3.12 in its own virtual environment | `voxcpm` needs Python below 3.13 (TECH_STACK §6.4) |
+| Packages | The pinned set in `experiments/voice/requirements-voxcpm.lock.txt` (149 packages, `voxcpm` 2.0.3, torch 2.11.0) | Count from the lock file |
+| Weights | `openbmb/VoxCPM2` at revision `7936080b41163874f38610f46f438e2c0757f9fd`, about 4.96 GB | Model 4,580,080,592 bytes plus audio VAE 376,951,122 bytes (TE-05) |
+| Memory | Apple GPU: peak RSS 4.37 GB, GPU allocation 11.67 GB; CPU: peak RSS 11.24 GB | TE-05 on an M3 Pro with 18 GiB. The minimum and recommended tiers are not measured (B-05, B-06) |
+| GPU | Optional. NVIDIA: about 8 GB of VRAM (vendor figure, NOT VERIFIED here). Apple silicon: works (TESTED) | CPU works but is about 5 times slower than real time (TE-05) |
+
+## 3. Install (development machine)
+
+These steps install software and download about 5 GB. Ask the owner first ([CLAUDE.md](../../CLAUDE.md), hard rules). If the TE-05 environment already exists, skip to step 3.
+
+1. Create the environment from the pinned list (macOS or Linux; on Windows use `Scripts\python.exe`):
+   ```bash
+   cd experiments/voice
+   uv venv --python 3.12 .venv-vox
+   uv pip install --python .venv-vox/bin/python -r requirements-voxcpm.lock.txt
+   ```
+2. Download the pinned weights once, into the default Hugging Face cache or a folder you choose:
+   ```bash
+   .venv-vox/bin/python -c "from huggingface_hub import snapshot_download as s; print(s('openbmb/VoxCPM2', revision='7936080b41163874f38610f46f438e2c0757f9fd'))"
+   ```
+3. Check that every file is present (a broken link here caused a failure during DEV-141; see §6):
+   ```bash
+   ls -lL ~/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/
+   ```
+4. Build and start the app (`DEVELOPMENT_ENVIRONMENT.md` §10), open a project and choose **Voice Library** in the sidebar (the screen is titled Voiceover). The header shows `VoxCPM2 · stopped` until the first line, then `ready` with the device.
+
+The app never downloads weights. The sidecar runs with `HF_HUB_OFFLINE=1`, and the denoiser model is not loaded.
+
+## 4. Configuration
+
+Environment variables, read by main at start-up:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MS_VOXCPM_PYTHON` | `experiments/voice/.venv-vox/bin/python` (development builds only) | Python interpreter with `voxcpm` installed |
+| `MS_VOXCPM_HF_HOME` | the user's default Hugging Face cache | Cache folder that holds the pinned snapshot |
+| `MS_VOXCPM_DEVICE` | `auto` | `cpu`, `mps` or `cuda`; use `cpu` when the GPU runs out of memory |
+| `MS_VOXCPM_MODEL_DIR` | unset | A folder with the model files, used instead of the cache |
+
+A packaged build has no default Python, so voice shows **unavailable** until sidecar packaging exists (DEC-039 validation 3).
+
+## 5. Using it
+
+1. **Script.** Paste the script, or use **Open text file** (UTF-8 `.txt`). Lines labelled `SCRIPT LINE 1:`, `Scene 2 —`, `ឃ្លា ៣:` or `1.` go to that scene number. Unlabelled rows continue the line above. Without labels, each row is one line. Keep **One scene per line** on to add missing scenes.
+2. **Generate.** **Generate all** queues every line without audio. The first line loads the model, which took about a minute on the Apple GPU. Progress shows per chunk. **Stop generating** stops the current line between chunks and clears the queue.
+3. **Review.** **Play** plays the chosen take; **Play all** plays the lines in order. **Regenerate** makes a new take and chooses it; earlier takes stay listed, and **Use** switches back. A take that speaks more than 25 characters per second in any chunk shows **Check for cut words**. This is a heuristic based on TE-05 finding 5.
+4. **Edit.** Changing a line's text or the voice settings marks the line **Changed**. **Generate changed** renders only those lines.
+5. **Sync.** **Sync to scenes** fills the Voiceover track. Save the project to keep the takes: take files that no saved line uses are removed at the next save.
+
+**Writing for clear Khmer speech.** The app never rewrites the text. It warns about Latin digits and Latin words in a Khmer line; writing numbers as Khmer words is the kit author's advice (`README.md` of the kit; NOT VERIFIED by listening).
+
+## 6. Troubleshooting
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| "The VoxCPM2 Python environment is not installed" | No interpreter at the default path, or `MS_VOXCPM_PYTHON` is wrong | Do §3 step 1, or set `MS_VOXCPM_PYTHON` |
+| "The voice model could not be loaded" and the log shows `LocalEntryNotFoundError` | A file of the pinned snapshot is missing or a cache link is broken | Run §3 step 3. Point `MS_VOXCPM_HF_HOME` at a complete cache, or repeat step 2 (with the owner's approval) |
+| "ran out of memory" | GPU or RAM too small | Close other apps; set `MS_VOXCPM_DEVICE=cpu` |
+| "took too long and was restarted" | A line ran past 20 minutes (or the load past 10) | Split the line; use the GPU |
+| "stopped unexpectedly" | The Python process crashed | Try again; the next line restarts it. The log lists the exception names only |
+| A take sounds cut or rushed | The model ended a chunk early (TE-05 finding 5) | Regenerate, or split the sentence with ។ |
+| The voice drifts between lines | No reference take | Choose **Use as voice reference** on a good take and use **Generate changed** |
+
+Logs: the app log (in the app-data `logs` folder) holds the sidecar's start, load, per-line counts and timings, never line text.
+
+## 7. Measured on the development machine
+
+One end-to-end run in the built app (`app/e2e/voice.e2e.test.ts`, `MS_E2E_VOICE=1`) on macOS, Apple M3 Pro with 18 GiB, Apple GPU (`mps:0`), 2026-12-12. TESTED, one run, not a benchmark:
+
+| Line | Characters | Chunks | Take length |
+|---|---|---|---|
+| 1 | 53 | 1 | 3.90 s |
+| 2 | 98 | 1 | 6.24 s |
+| 3 | 25 | 1 | 1.55 s |
+
+Generating all three lines took 109 s, including the model load (the final run, with the default Storyteller preset). The takes are 48 kHz mono 16-bit WAV. They loaded through `ms-media:` with their recorded durations. Listening quality was not judged.
+
+## 8. Limits
+
+- Development builds on macOS (Apple silicon) were tested; Windows was not.
+- No listening test has been run for Khmer.
+- The timeline and video export are later milestones (M3, M4). They will read the Voiceover track that **Sync to scenes** writes; until then, export with voice is not possible in the app.
+- The kit's Khmer fine-tune `ravuthz/VoxCPM2-khmer` was not used. Its licence and format are NOT VERIFIED.
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-12 | Created with DEV-141 (DEC-039) |
+| 2026-12-12 | Measured run added (§7); voice-reference behaviour and the sidebar label corrected |
+| 2026-12-12 | §7 updated to the final run of the full e2e suite |

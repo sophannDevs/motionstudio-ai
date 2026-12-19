@@ -93,6 +93,12 @@ Load only what the task needs. Start from `docs/INDEX.md`, which lists every doc
 - Before calling work done, run the relevant checks and report their actual output.
 - A requirement passes only against its acceptance criteria, with evidence.
 - Compare every screen with its screenshot in `design/screenshots/` and with the local preview (`node design/tools/preview/serve.js`).
+- **App commands for AI sessions:** not `pnpm` (it prompts the owner). Run each alone from `app/`, with no `&&`, pipes or `cd` in the same command; edit files with the edit tool, not scripts.
+  - build: `node node_modules/electron-vite/bin/electron-vite.js build`
+  - unit and DOM tests: `node node_modules/vitest/vitest.mjs run --project unit --project dom`
+  - e2e tests, after a build: `node node_modules/vitest/vitest.mjs run --project e2e`
+  - type check: `node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit`, then the same for `tsconfig.node.json`, `tsconfig.web.json` and `tsconfig.e2e.json`
+  - import lint: `node scripts/check-imports.mjs`
 
 ## Documentation
 

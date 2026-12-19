@@ -41,6 +41,9 @@ export const CH = {
   dialogsSaveFile: 'dialogs:saveFile', // IPC-53
   exportWindowReady: 'export.window:ready', // IPC-44 `exportWindow:ready` (export window only)
   exportWindowFailed: 'export.window:failed', // IPC-45 `exportWindow:failed` (export window only)
+  voiceStatus: 'voice:status', // IPC-96 status (DEV-141)
+  voiceGenerate: 'voice:generate', // IPC-96 (DEV-141)
+  voiceCancel: 'voice:cancel', // IPC-96 cancel (DEV-141)
 } as const;
 export type ChannelName = (typeof CH)[keyof typeof CH];
 
@@ -50,5 +53,6 @@ export const EV = {
   tasksSnapshot: 'tasks:snapshot', // IPC-81
   settingsChanged: 'settings:changed', // IPC-82
   exportPort: 'export.window:port', // IPC_SPEC §8.2: carries the frame port to the export window
+  voiceProgress: 'voice:progress', // IPC-96 progress (DEV-141)
 } as const;
 export type EventName = (typeof EV)[keyof typeof EV];

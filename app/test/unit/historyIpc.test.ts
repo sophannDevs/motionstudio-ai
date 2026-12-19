@@ -1,5 +1,6 @@
 // DEV-111: IPC-30 history scope, IPC-35 tasks:clearHistory, IPC-42 export:history and IPC-05 shell:showInFolder
 // at the handler, and the typed fix link checked by the channel schemas.
+import { VoiceService } from '../../src/main/voice/service';
 import { describe, expect, it, vi } from 'vitest';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -39,6 +40,8 @@ function setup() {
     exports: createExportService({ tasks, encoder: () => false, context: async () => null, jobDeps: () => null, history }),
     settings: new SettingsStore({ appDataDir: unused, appVersion: '0.1.0', log }),
     appDataDir: unused,
+    voice: new VoiceService(service, null, 'not installed in tests', log),
+    sendTo: () => undefined,
     quit: () => undefined,
     showInFolder: (p) => void shown.push(p),
     fileExists: async (p) => p === '/Users/me/Movies/film.mp4',

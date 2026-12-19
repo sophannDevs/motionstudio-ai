@@ -26,6 +26,7 @@ import {
   SnapshotRequestSchema,
   SnapshotResponseSchema,
 } from './projectIpc';
+import { VoiceCancelRequestSchema, VoiceGenerateRequestSchema, VoiceGenerateResponseSchema, VoiceStatusSchema } from './voiceIpc';
 import { CH, type ChannelName } from './channelNames';
 import { TaskClearHistoryResponseSchema, TaskIdRequestSchema, TaskListRequestSchema, TaskListSchema } from './tasks';
 import {
@@ -153,6 +154,9 @@ export const CHANNELS = {
   // The export window's only channels besides IPC-01 and IPC-60 (IPC_SPEC §7.5).
   [CH.exportWindowReady]: { ...inv('IPC-44', 'D0', ExportWindowReadyRequestSchema, ExportJobSchema, DOC_BYTES), windows: ['export'] },
   [CH.exportWindowFailed]: { ...inv('IPC-45', 'D1', ExportWindowFailedRequestSchema, z.null()), windows: ['export'] },
+  [CH.voiceStatus]: inv('IPC-96', 'D0', z.undefined(), VoiceStatusSchema),
+  [CH.voiceGenerate]: inv('IPC-96', 'D2', VoiceGenerateRequestSchema, VoiceGenerateResponseSchema),
+  [CH.voiceCancel]: inv('IPC-96', 'D1', VoiceCancelRequestSchema, z.null()),
 } as const satisfies Record<ChannelName, ChannelDef>;
 
 export type Channels = typeof CHANNELS;

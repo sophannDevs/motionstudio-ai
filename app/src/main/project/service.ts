@@ -21,11 +21,13 @@ import {
   type ProjectSettings,
   type RecentView,
   type Result,
+  secondsToTicks,
 } from '../../shared/schema';
 import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic';
 import { RecentStore, viewOf } from '../storage/recent';
 import { probeImage, IMAGE_LIMITS } from '../assets/probe';
 import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
+import { probeWav } from '../assets/wav';
 
 export interface ServiceDeps {
   appDataDir: string;
@@ -896,5 +898,70 @@ export class ProjectService {
     delete next.placeholder;
     trustAsset(entry, next);
     return ok({ asset: next });
+  }
+
+  // ---------- generated voice audio (DEV-141) ----------
+
+  /** A new asset ID and the temporary and final paths for a generated WAV inside the project. */
+  async prepareGenerated(windowId: number, projectId: string): Promise<Result<{ assetId: string; tmpPath: string; finalPath: string; rel: string }>> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) return fail('E_NOT_FOUND');
+    const assetId = id('a');
+    const folder = join(entry.dir, 'assets', 'audio');
+    try {
+      await mkdir(folder, { recursive: true });
+    } catch (e) {
+      return ioFail(e);
+    }
+    // ".gen.wav" never matches the purge pattern, so a save during generation cannot remove it.
+    return ok({ assetId, tmpPath: join(folder, `${assetId}.gen.wav`), finalPath: join(folder, `${assetId}.wav`), rel: `assets/audio/${assetId}.wav` });
+  }
+
+  /** Checks the generated WAV, moves it into place and registers it as an audio asset of the open project. */
+  async adoptGenerated(windowId: number, projectId: string, prep: { assetId: string; tmpPath: string; finalPath: string; rel: string }, name: string, engine: string): Promise<Result<Asset>> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) {
+      await rm(prep.tmpPath, { force: true }).catch(() => undefined);
+      return fail('E_NOT_FOUND');
+    }
+    let bytes: Uint8Array;
+    try {
+      bytes = await readFile(prep.tmpPath);
+    } catch (e) {
+      return ioFail(e);
+    }
+    const info = probeWav(bytes);
+    if (!info.ok) {
+      await rm(prep.tmpPath, { force: true }).catch(() => undefined);
+      return fail('E_INTERNAL', { message: `The generated audio is not valid: ${info.reason}` });
+    }
+    try {
+      await rename(prep.tmpPath, prep.finalPath);
+    } catch (e) {
+      return ioFail(e);
+    }
+    const asset: Asset = {
+      id: prep.assetId,
+      kind: 'audio',
+      name: name.slice(0, 255),
+      storage: 'copied',
+      path: prep.rel,
+      sizeBytes: bytes.byteLength,
+      sha256: sha256(bytes),
+      mime: 'audio/wav',
+      audio: { duration: Math.max(1, secondsToTicks(info.durationSec)), sampleRate: info.sampleRate, channels: info.channels },
+      origin: { kind: 'generated', engine },
+      importedAt: this.iso(),
+    };
+    entry.assets.set(asset.id, asset);
+    return ok(asset);
+  }
+
+  /** The file of an asset of an open project, for use as a voice reference; never sent to the renderer. */
+  async assetFilePath(windowId: number, projectId: string, assetId: string): Promise<string | null> {
+    const entry = this.open.get(projectId);
+    const asset = entry?.assets.get(assetId);
+    if (!entry || entry.windowId !== windowId || !asset) return null;
+    return this.assetFile(entry, asset);
   }
 }

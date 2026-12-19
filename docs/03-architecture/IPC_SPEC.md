@@ -255,6 +255,8 @@ The payload limit is `SETTINGS_IPC_MAX_BYTES`, 16 KB (`app/src/shared/schema/set
 | IPC-97 | `lipsync:generate` | `{ projectId, takeIds: ID[] }` | `{ taskId }` | D2 | E | Should | LIP-01 |
 | IPC-98 | `cutout:removeBackground` | `{ projectId, assetId }` | `{ taskId }` | D2 | E | Should | CHAR-05 |
 
+**DEV-141 note (2026-12-12, DEC-039, PROPOSED).** The deviation build implements IPC-96 as three invoke channels. `voice:status` is D0. `voice:generate` is D2 and takes `{ projectId, lineId, text, params, referenceAssetId? }`; it returns the audio asset when the line is done, and has no task system yet. `voice:cancel` is D1. One event, `voice:progress`, reports `{ lineId, stage, chunk, of }`. The CSP adds `media-src ms-media:`. Source: `app/src/shared/schema/voiceIpc.ts`, `app/src/shared/schema/channels.ts`.
+
 - AI results arrive as a finished task with a `resultRef` (PS §7.22). The renderer fetches and applies them as one command; a plan is applied only after the user reviews it (AI-02), and only if its revision still matches (ARCHITECTURE §8.2).
 - `models:download` takes only a catalogue ID. The renderer cannot supply a URL. Downloads go through the model manager, never through Ollama's own pull (C-14, PQ-10).
 
@@ -409,3 +411,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-15 | M8, DEV-059: §7.8 as-built note (snapshot responses, the registry check in main, IPC-82 to the editor window) |
 | 2026-12-16 | MG-1, DEV-063: §7.8 as-built note (the `settingsFolder` grant, IPC-77 `settings:setFolder`, IPC-75 as built with folder checks) |
 | 2026-12-18 | MG-2, DEV-111: §7.5 as-built note (IPC-40 estimate and the memory blocker; DEC-051) |
+| 2026-12-12 | DEV-141 note on IPC-96 (Khmer voiceover deviation, DEC-039) |

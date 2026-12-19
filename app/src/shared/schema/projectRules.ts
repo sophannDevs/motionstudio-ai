@@ -235,6 +235,26 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
     }
   }
 
+  // Voice (PROJECT_SCHEMA §7.15, §7.16).
+  for (const v of Object.values(e.voices)) {
+    if (v.anchorTakeId && e.takes[v.anchorTakeId]?.voiceId !== v.id) add(`entities.voices.${v.id}`, 'anchorTakeId is not a take of this voice');
+  }
+  for (const l of Object.values(e.lines)) {
+    const at = `entities.lines.${l.id}`;
+    if (!e.scenes[l.sceneId]) add(at, `unknown scene ${l.sceneId}`);
+    if (l.voiceId && !e.voices[l.voiceId]) add(at, `unknown voice ${l.voiceId}`);
+    if (l.speakerId && !e.characters[l.speakerId]) add(at, `unknown speaker ${l.speakerId}`);
+    if (l.approvedTakeId && e.takes[l.approvedTakeId]?.lineId !== l.id) add(at, 'approvedTakeId is not a take of this line');
+  }
+  for (const t of Object.values(e.takes)) {
+    const at = `entities.takes.${t.id}`;
+    if (!e.lines[t.lineId]) add(at, `unknown line ${t.lineId}`);
+    if (!e.voices[t.voiceId]) add(at, `unknown voice ${t.voiceId}`);
+    const a = e.assets[t.audioAssetId];
+    if (!a) add(at, `unknown asset ${t.audioAssetId}`);
+    else if (a.kind !== 'audio') add(at, 'take audio is not an audio asset');
+  }
+
   const total = doc.order.scenes.reduce((sum, id) => sum + (e.scenes[id]?.duration ?? 0), 0);
   if (doc.range && !(doc.range.in < doc.range.out && doc.range.out <= total)) add('range', 'range needs in < out <= project duration');
   return out;

@@ -1,5 +1,6 @@
 // DEV-059 (SYS-05 AC1; DEC-023; SECURITY.md §3, M8 note): the settings service against a real temporary folder,
 // and its three channels through the IPC router.
+import { VoiceService } from '../../src/main/voice/service';
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -383,6 +384,8 @@ describe('the settings channels (IPC-70 to IPC-72, IPC_SPEC §7.8)', () => {
       exports: createExportService({ tasks: createTaskService({ newId: () => 't2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
       settings,
       appDataDir: dir,
+      voice: new VoiceService(service, null, 'not installed in tests', log),
+      sendTo: () => undefined,
       quit: () => undefined,
     });
     const router = createRouter<Frame>({

@@ -6,12 +6,13 @@ export const APP_SCHEME = 'app';
 export const APP_HOST = 'bundle';
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
-/** SECURITY.md §3 policy, minus sources the app does not use yet (media-src, blob:). M1 adds ms-media: images. */
+/** SECURITY.md §3 policy, minus sources the app does not use yet (media-src, blob:). M1 adds ms-media: images; DEV-141 adds ms-media: audio for voice takes. */
 export const PRODUCTION_CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' ms-media:",
+  "media-src ms-media:",
   "font-src 'self'",
   // ms-media: for fetch: the renderer decodes audio with Web Audio from asset URLs (M4, AUDIO_ENGINE §2).
   "connect-src 'self' ms-media:",

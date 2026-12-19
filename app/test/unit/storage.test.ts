@@ -183,6 +183,21 @@ describe('ms-media scheme (IPC_SPEC §11)', () => {
     expect((await h(new Request(`ms-media://${session}/asset/txt`))).status).toBe(404);
     expect((await h(new Request(`ms-media://${session}/asset/jpg`))).status).toBe(404);
   });
+  it('serves byte ranges for audio seeking (DEV-141)', async () => {
+    const file = join(dir, 'a.wav');
+    await writeFile(file, Buffer.from('RIFF\0\0\0\0WAVE0123456789')); // a WAV header, then ten digits at offsets 12 to 21
+    const h = createMediaHandler({ mediaPath: async () => ({ path: file, mime: 'audio/wav' }) });
+    const url = `ms-media://${session}/asset/a1`;
+    const full = await h(new Request(url));
+    expect([full.headers.get('Content-Length'), full.headers.get('Accept-Ranges')]).toEqual(['22', 'bytes']);
+    const r = await h(new Request(url, { headers: { Range: 'bytes=14-17' } }));
+    expect(r.status).toBe(206);
+    expect(r.headers.get('Content-Range')).toBe('bytes 14-17/22');
+    expect(await r.text()).toBe('2345');
+    expect(await (await h(new Request(url, { headers: { Range: 'bytes=19-' } }))).text()).toBe('789');
+    expect(await (await h(new Request(url, { headers: { Range: 'bytes=-3' } }))).text()).toBe('789');
+    expect((await h(new Request(url, { headers: { Range: 'bytes=40-' } }))).status).toBe(416);
+  });
 });
 
 it('test images are real files the probe accepts', async () => {

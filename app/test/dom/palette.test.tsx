@@ -41,10 +41,11 @@ describe('palette entries', () => {
     expect(labels).toContain('Asset Library');
   });
 
-  it('has no AI Director, voice, planned or deferred entry (DD-24)', () => {
+  it('has no AI Director, planned or deferred entry, and no voice entry but the built Voice Library (DD-24)', () => {
     const labels = paletteEntries(shortcuts).map((e) => e.label.toLowerCase());
     // The AI Model Manager entry opens the Task center, built since DEV-111 (SCR-12, MR-03); it is no AI action.
-    expect(labels.filter((l) => l !== 'ai model manager' && /ai |director|voice|template|model/.test(l))).toEqual([]);
+    // The Voice Library entry opens the Khmer voiceover screen (DEV-141, DEC-039).
+    expect(labels.filter((l) => l !== 'ai model manager' && l !== 'voice library' && /ai |director|voice|template|model/.test(l))).toEqual([]);
     expect(labels).toContain('ai model manager');
   });
 

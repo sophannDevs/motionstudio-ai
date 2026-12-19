@@ -88,6 +88,18 @@ const api: MsApi = {
       };
     },
   }),
+  voice: Object.freeze({
+    status: none(CH.voiceStatus),
+    generate: call(CH.voiceGenerate),
+    cancel: call(CH.voiceCancel),
+    onProgress: (cb) => {
+      const listener = (_e: unknown, payload: unknown) => cb(payload as never);
+      ipcRenderer.on(EV.voiceProgress, listener);
+      return () => {
+        ipcRenderer.removeListener(EV.voiceProgress, listener);
+      };
+    },
+  }),
 };
 
 contextBridge.exposeInMainWorld('msApi', Object.freeze(api));

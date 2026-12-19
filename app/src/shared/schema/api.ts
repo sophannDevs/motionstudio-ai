@@ -3,6 +3,7 @@ import type { AppInfo, LinkId, LogWriteRequest } from './app';
 import type { CH } from './channelNames';
 import type { InvokeName, RequestOf, ResponseOf } from './channels';
 import type { BeforeQuitEvent } from './projectIpc';
+import type { VoiceProgressEvent } from './voiceIpc';
 import type { Result } from './errors';
 import type { TaskSnapshot } from './tasks';
 import type { SettingsSnapshot } from './settings';
@@ -80,5 +81,12 @@ export interface MsApi {
     readonly clearHistory: Call<typeof CH.tasksClearHistory>;
     /** Subscribes to task snapshots (IPC-81); returns the unsubscribe function. */
     readonly onSnapshot: (cb: (s: TaskSnapshot) => void) => () => void;
+  };
+  readonly voice: {
+    readonly status: Call<typeof CH.voiceStatus>;
+    readonly generate: Call<typeof CH.voiceGenerate>;
+    readonly cancel: Call<typeof CH.voiceCancel>;
+    /** Subscribes to generation progress; returns the unsubscribe function. */
+    readonly onProgress: (cb: (e: VoiceProgressEvent) => void) => () => void;
   };
 }

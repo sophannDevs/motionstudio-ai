@@ -25,7 +25,8 @@ export const SCREENS: readonly ScreenDef[] = [
   { id: 'templates', path: '/templates', label: 'Templates', icon: 'templates', group: 'main', screen: 'SCR-03', availability: planned('Start from a template.') },
   { id: 'library', path: '/library', label: 'Asset Library', icon: 'assets', group: 'main', screen: 'SCR-03', availability: { kind: 'built' } },
   { id: 'characters', path: '/characters', label: 'Character Library', icon: 'characters', group: 'main', screen: 'SCR-04', availability: { kind: 'built' } },
-  { id: 'voice', path: '/voice', label: 'Voice Library', icon: 'voice', group: 'main', screen: 'SCR-07', availability: { kind: 'deferred', note: 'Voice is not part of the MVP: it ships no voice model.' } },
+  // DEV-141: Khmer voiceover built ahead of MS-10 by owner decision (2026-12-12); quality gate TE-05 still open.
+  { id: 'voice', path: '/voice', label: 'Voice Library', icon: 'voice', group: 'main', screen: 'SCR-07', availability: { kind: 'built' } }, // the approved label; the screen inside is titled Voiceover
   { id: 'export', path: '/export/manager', label: 'Export Manager', icon: 'export', group: 'system', screen: 'SCR-11', availability: { kind: 'built' } },
   // DEV-111: the Export Manager page and the Task center tab; the Models and Processing tabs are not built (SCR-12).
   { id: 'models', path: '/models/tasks', label: 'AI Model Manager', icon: 'models', group: 'system', screen: 'SCR-12', availability: { kind: 'built' } },

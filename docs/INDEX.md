@@ -77,6 +77,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/ROADMAP.md](05-development/ROADMAP.md) | Phases and milestones | 5 · Documentation | Proposed |
 | [05-development/TASKS.md](05-development/TASKS.md) | Development tasks and critical path | 5 · Documentation | Proposed |
 | [05-development/POC_PLAN.md](05-development/POC_PLAN.md) | Proof-of-concept experiments and gates | 5 · Documentation | Proposed |
+| [05-development/VOICE_SETUP.md](05-development/VOICE_SETUP.md) | Khmer voiceover with VoxCPM2: setup, configuration, use, troubleshooting (DEC-039) | 9 · M1 deviation | For owner review |
 | [05-development/DEPENDENCIES.md](05-development/DEPENDENCIES.md) | Planned dependencies and approvals | 5 · Documentation | Proposed |
 | [05-development/EXPERIMENT_REUSE_PLAN.md](05-development/EXPERIMENT_REUSE_PLAN.md) | What production may take from the Phase 7 experiments (DEC-038) | 8 · Architecture | Proposed |
 | [05-development/poc/ENVIRONMENT_ASSESSMENT.md](05-development/poc/ENVIRONMENT_ASSESSMENT.md) | Phase 7 machine readings and classification | 7 · PoC | Proposed |
@@ -229,3 +230,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-16 | Readiness report status: approved by the owner |
 | 2026-12-17 | MG-1 (Phase 9): MG1_SHELL_NOTIFICATIONS_REPORT added for the owner's approval (DEV-061) |
 | 2026-12-18 | MG1_SHELL_NOTIFICATIONS_REPORT: signed by the owner with conditions (DEV-061) |
+| 2026-12-12 | VOICE_SETUP.md added (DEV-141, DEC-039) |

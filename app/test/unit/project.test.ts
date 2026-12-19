@@ -179,9 +179,10 @@ const mutations: Mutation[] = [
     /^entities\.assets\.a-desk\.path: a linked asset path must be absolute/,
   ],
   ['image without metadata', (d) => delete d.entities.assets['a-desk']!.image, /^entities\.assets\.a-desk: image asset without image metadata/],
-  ['generated origin', (d) => ((d.entities.assets['a-desk']!.origin as { kind: string }).kind = 'generated'), /^entities\.assets\.a-desk\.origin\.kind:/],
+  ['generated origin without engine', (d) => ((d.entities.assets['a-desk']!.origin as { kind: string }).kind = 'generated'), /^entities\.assets\.a-desk\.origin\.engine:/],
   ['bad sha256', (d) => (d.entities.assets['a-desk']!.sha256 = 'abc'), /^entities\.assets\.a-desk\.sha256:/],
-  ['gated collection not empty', (d) => ((d.entities.voices as Record<string, unknown>)['v1'] = {}), /^entities\.voices\.v1: must be empty in the MVP/],
+  ['gated collection not empty', (d) => ((d.entities.cues as Record<string, unknown>)['c1'] = {}), /^entities\.cues\.c1: must be empty in the MVP/],
+  ['incomplete voice profile', (d) => ((d.entities.voices as Record<string, unknown>)['v1'] = {}), /^entities\.voices\.v1\.params:/],
   ['static character without image', (d) => delete d.entities.characters['mia']!.imageAssetId, /^entities\.characters\.mia: a static character needs imageAssetId/],
   ['range past the end', (d) => (d.range = { in: 0, out: 61 * TIMEBASE }), /^range: range needs in < out <= project duration/],
 ];

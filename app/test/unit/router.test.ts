@@ -4,6 +4,7 @@ import { CHANNELS, CH, IPC_LIMITS, ok, type ChannelName } from '../../src/shared
 import { createRouter, hasForbiddenKey, type SenderInfo } from '../../src/main/ipc/router';
 import { createHandlers, makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { GrantStore } from '../../src/main/grants';
+import { VoiceService } from '../../src/main/voice/service';
 import { ProjectService } from '../../src/main/project/service';
 import { createTaskService } from '../../src/main/tasks/service';
 import { createExportService } from '../../src/main/export/service';
@@ -45,6 +46,8 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     exports: createExportService({ tasks: createTaskService({ newId: () => 'task2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
     settings: new SettingsStore({ appDataDir: join(tmpdir(), 'ms-router-test-unused'), appVersion: '0.1.0', log }),
     appDataDir: join(tmpdir(), 'ms-router-test-unused'),
+    voice: new VoiceService(service, null, 'not installed in tests', log),
+    sendTo: () => undefined,
     quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);

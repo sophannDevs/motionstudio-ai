@@ -88,6 +88,7 @@ import {
   Database,
   Shield,
   RotateCcw,
+  Wand2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -180,6 +181,7 @@ const ICONS = {
   storage: Database,
   privacy: Shield,
   reset: RotateCcw,
+  generate: Wand2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

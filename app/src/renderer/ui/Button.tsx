@@ -26,7 +26,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   icon?: IconName;
   busy?: boolean;
   /** When set, the button is disabled and this text explains why. */
-  disabledReason?: string;
+  disabledReason?: string | undefined;
   children: ReactNode;
 }
 

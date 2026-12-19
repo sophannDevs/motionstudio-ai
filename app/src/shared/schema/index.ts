@@ -10,4 +10,5 @@ export * from './projectIpc';
 export * from './tasks';
 export * from './exportIpc';
 export * from './settings';
+export * from './voiceIpc';
 export type { MsApi } from './api';

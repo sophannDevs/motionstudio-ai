@@ -1,6 +1,7 @@
 // DEV-063 (SYS-05 AC2; IPC_SPEC IPC-52, IPC-75, IPC-77; DATABASE_SCHEMA §5.1, §6, §7): settings schema version 2,
 // the v1 → v2 migration, the folder check (existence, writability, free space), the app cache, and the channels,
 // against real temporary folders.
+import { VoiceService } from '../../src/main/voice/service';
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -235,6 +236,8 @@ describe('the folder and storage channels (IPC-52, IPC-75, IPC-77)', () => {
       exports: createExportService({ tasks: createTaskService({ newId: () => 't2' }), encoder: () => false, context: async () => null, jobDeps: () => null }),
       settings,
       appDataDir: dir,
+      voice: new VoiceService(service, null, 'not installed in tests', log),
+      sendTo: () => undefined,
       ...extra,
       quit: () => undefined,
     });

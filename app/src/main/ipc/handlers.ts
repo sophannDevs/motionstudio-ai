@@ -1,6 +1,7 @@
 // Handlers for every channel. Each receives validated input (IPC_SPEC §4 step 4).
 import {
   CH,
+  EV,
   IPC_CONTRACT_VERSION,
   PlatformSchema,
   fail,
@@ -18,6 +19,7 @@ import {
 import { resolveLink } from '../links';
 import type { GrantStore } from '../grants';
 import type { ProjectService } from '../project/service';
+import type { VoiceService } from '../voice/service';
 import type { Handler, SendHandler, SenderInfo } from './router';
 import type { Logger } from '../log';
 import type { TaskService } from '../tasks/service';
@@ -61,6 +63,9 @@ export interface HandlerDeps {
   /** A folder's check is reused this long by IPC-75 and the dialogs, so a loop cannot churn the folder (5 s) [A]. */
   checkReuseMs?: number;
   now?: () => number;
+  voice: VoiceService;
+  /** Sends an event to one window (voice progress). */
+  sendTo: (windowId: number, channel: string, payload: unknown) => void;
   /** The renderer answered the quit guard (IPC-86). */
   quit: (windowId: number, proceed: boolean) => void;
 }
@@ -296,6 +301,13 @@ export function createHandlers(d: HandlerDeps) {
       const exports = await d.exports.clearHistory();
       return ok({ tasks, exports });
     },
+    // Voice (DEV-141).
+    [CH.voiceStatus]: () => ok(d.voice.status()),
+    [CH.voiceGenerate]: (input, s) => {
+      const req = input as In<typeof CH.voiceGenerate>;
+      return d.voice.generate(s.windowId, req, (e) => d.sendTo(s.windowId, EV.voiceProgress, e));
+    },
+    [CH.voiceCancel]: (input, s) => d.voice.cancel(s.windowId, (input as In<typeof CH.voiceCancel>).projectId),
   };
 
   const send: Record<string, SendHandler> = {
@@ -331,6 +343,8 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
         return own(input, s) && (input as In<typeof CH.assetsImport>).files.every((f) => g(f, s, ['import']));
       case CH.assetsRelink:
         return own(input, s) && g((input as In<typeof CH.assetsRelink>).file, s, ['relink']);
+      case CH.voiceGenerate:
+        return own(input, s);
       case CH.assetsReplace:
         return own(input, s) && g((input as In<typeof CH.assetsReplace>).file, s, ['relink', 'import']);
       case CH.exportStart:

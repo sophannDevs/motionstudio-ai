@@ -40,8 +40,8 @@
   },
   {
    "cmd": "vitest run --project e2e (from app/)",
-   "exit_code": null,
-   "summary": "PENDING: another e2e run was using the Mac; to be run once"
+   "exit_code": 0,
+   "summary": "18 files passed, 1 skipped (19); 108 tests passed, 1 skipped (109); 216 s. The skipped test was not identified here"
   },
   {
    "cmd": "check_docs.py",
@@ -56,7 +56,7 @@
   {
    "cmd": "verify_package.py --no-write, run 1",
    "exit_code": 1,
-   "summary": "check 2 failed: 8 artboards, 241 handlers, 0 runtime errors; cause NOT VERIFIED"
+   "summary": "check 2 failed: 8 artboards, 241 handlers, 0 runtime errors; cause NOT VERIFIED (ran with idle leftover Electron processes on the machine, no test runner active)"
   },
   {
    "cmd": "verify_package.py --no-write, run 2",
@@ -67,9 +67,9 @@
  "gates": {
   "G1": "PENDING",
   "G2": "NOT RUN (qa-engineer review, if the owner asks)",
-  "G3": "PASS for the commands that ran; e2e PENDING",
+  "G3": "PASS: build, 4 tsc, import rule, unit and dom, e2e (108 passed, 1 skipped)",
   "G5": "PASS on run 2 (run 1 failed, cause not verified)",
-  "G6": "re-run after the report"
+  "G6": "re-run at the end of this task"
  },
  "criteria": {
   "ROADMAP \u00a73 MS-01 check": "MET on the Mac within limits (DEV-162 step 11, step 12 and network); see docs/MG2_EXPORT_TASKS_REPORT.md \u00a72",

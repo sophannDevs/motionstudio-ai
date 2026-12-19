@@ -12,7 +12,7 @@ The exit of MG-2, the second Must gaps milestone, checked against the ROADMAP §
 - **Built in MG-2:** DEV-064 (header heights, one AppHeader), DEV-111 (Export Manager, Task center, estimates, memory admission, the Custom range in Export) and DEV-162 (the recorded scenario run on the owner's Mac). All three are Done in [TASKS.md](05-development/TASKS.md).
 - **MS-01 check (ROADMAP §3):** met on the Mac, within limits (§2, "The MS-01 check"). The scenario exported an MP4 of imported images, its task matched in the editor popover and the Export Manager, and no non-local request was observed in the app or by `nettop`.
 - **Not run:** stage C's design audit and screenshot comparison; any Windows run (B-05); either performance tier (B-06); the native reading of the Khmer and Korean text.
-- **Checks run here** (macOS, §3): the build, the four type checks, the import rule, unit and dom tests, and the document checks exit 0. The full e2e suite is **PENDING** (another e2e run was using the Mac when this was written, §3). The design baseline check failed once and passed on the rerun (§3).
+- **Checks run here** (macOS, §3): the build, the four type checks, the import rule, unit and dom tests, the full e2e suite (108 passed, 1 skipped) and the document checks exit 0. The design baseline check failed once and passed on the rerun (§3).
 
 ## 2. ROADMAP §3 for MS-01
 
@@ -79,9 +79,9 @@ Run on `main` at `6597c94`, macOS, 2026-12-19, from `app/` with the underlying c
 | Type checks | `tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit` | 0 each | no errors |
 | Import rule | `node scripts/check-imports.mjs` | 0 | 186 files checked, 0 problems |
 | Unit and dom | `vitest run --project unit --project dom` | 0 | 65 files, 890 tests passed |
-| **e2e, full** | `vitest run --project e2e` | — | **PENDING.** A second e2e run (from another working folder, not started by this session) was using the Mac, and DEV-162 recorded that parallel runs time out. To be run once and filled in here |
+| e2e, full | `vitest run --project e2e` | 0 | 18 files passed, 1 skipped (19); 108 tests passed, 1 skipped (109); 216 s, on the build above. Which test skipped was not identified here (the e2e files skip when FFmpeg or ffprobe is missing, and on Windows for the scenario). Electron processes from another working folder, 1 day 10 hours old, were still alive and idle (no test runner was running); they were left alone |
 | Docs | `check_docs.py`, `check_ids.py`, `check_index.py` | 0 each | 176 files, 1924 links, 0 problems; no duplicate IDs in 6 registries; 96 documents listed |
-| Design baseline | `verify_package.py --no-write` | run 1: **1**, run 2: 0 | Run 1: check 2 (the logic pass) failed, "8 artboards · 241 handlers fired · 0 runtime errors". Run 2, immediately after: 16 artboards, 761 handlers, 0 errors, all 13 checks passed. The cause of run 1 is **NOT VERIFIED** (the other e2e run was using the machine). The prototype also matches the baseline tag (`git diff --quiet design-v2-baseline -- design/prototype`, exit 0) |
+| Design baseline | `verify_package.py --no-write` | run 1: **1**, run 2: 0 | Run 1: check 2 (the logic pass) failed, "8 artboards · 241 handlers fired · 0 runtime errors". Run 2, immediately after: 16 artboards, 761 handlers, 0 errors, all 13 checks passed. The cause of run 1 is **NOT VERIFIED**; it ran before the e2e suite, with the idle leftover Electron processes above on the machine. The prototype also matches the baseline tag (`git diff --quiet design-v2-baseline -- design/prototype`, exit 0) |
 
 The kept results of the DEV-162 run (screenshots, the MP4 and its `ffprobe`, the `nettop` samples, the log) are outside the repository by plan; the evidence file quotes values only.
 
@@ -126,4 +126,5 @@ The qa-engineer review that the plan lists (step 9) has not run; it runs before 
 
 | Date | Change |
 |---|---|
-| 2026-12-19 | Written for DEV-051: ROADMAP §3 checked for MS-01, checks run, conditions A to C; the full e2e run is pending; for the owner's decision |
+| 2026-12-19 | Written for DEV-051: ROADMAP §3 checked for MS-01, checks run, conditions A to C; the full e2e run recorded (108 passed, 1 skipped); for the owner's decision |
+| 2026-12-19 | §3: the full e2e result added; the earlier "another run is using the Mac" note was wrong (the processes were idle leftovers) and is replaced |

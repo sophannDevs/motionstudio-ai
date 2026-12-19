@@ -104,10 +104,30 @@ One end-to-end run in the built app (`app/e2e/voice.e2e.test.ts`, `MS_E2E_VOICE=
 
 Generating all three lines took 109 s, including the model load (the final run, with the default Storyteller preset). The takes are 48 kHz mono 16-bit WAV. They loaded through `ms-media:` with their recorded durations. Listening quality was not judged.
 
+### 7.1 Re-check after the merge to main (2026-12-19)
+
+Same machine (macOS, Apple M3 Pro, 18 GiB), main at the merge of DEV-141 (DEC-039) and later. TESTED, two further runs, not a benchmark:
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit`, shared, node, web and e2e configs | exit 0 on each |
+| Import lint (`scripts/check-imports.mjs`) | 186 files checked, 0 problems |
+| Unit and DOM tests | 65 files, 890 tests passed |
+| Full e2e suite, `MS_E2E_VOICE` unset | 18 files passed, 1 skipped; 108 tests passed, 1 skipped (the voice test) |
+| Voice e2e, `MS_E2E_VOICE=1`, real VoxCPM2 | passed twice (94.8 s and 102.5 s for the whole test) |
+
+Voice Library states, checked in the built app: with `MS_VOXCPM_PYTHON` pointing at a missing file the screen shows "Voice engine unavailable" with the "Python environment is not installed" text and the script area stays usable; with the engine present the header shows `VoxCPM2 · stopped`. The other sidebar screens opened without console errors.
+
+Two e2e tests were out of date and were updated: the palette test no longer expects the absence of a voice entry (Voice Library is built), and the voice test opens Voice Library through the command palette because a new project opens in the Editor, which has no sidebar.
+
+Listening: the project owner listened to the three kept takes of the voice e2e run (about 3.9 s, 6.2 s and 1.5 s) and reported that all three sound fine. This is one listener's informal check, not a rating by native listeners ([VOICE_QUALITY_EVALUATION.md](poc/VOICE_QUALITY_EVALUATION.md)).
+
+Not verified: a native-listener rating of the Khmer output, a comparison of the screens with the design screenshots, Windows.
+
 ## 8. Limits
 
 - Development builds on macOS (Apple silicon) were tested; Windows was not.
-- No listening test has been run for Khmer.
+- No listening test by native Khmer listeners has been run; the owner's informal listen is in §7.1.
 - The timeline and video export are later milestones (M3, M4). They will read the Voiceover track that **Sync to scenes** writes; until then, export with voice is not possible in the app.
 - The kit's Khmer fine-tune `ravuthz/VoxCPM2-khmer` was not used. Its licence and format are NOT VERIFIED.
 
@@ -118,3 +138,4 @@ Generating all three lines took 109 s, including the model load (the final run, 
 | 2026-12-12 | Created with DEV-141 (DEC-039) |
 | 2026-12-12 | Measured run added (§7); voice-reference behaviour and the sidebar label corrected |
 | 2026-12-12 | §7 updated to the final run of the full e2e suite |
+| 2026-12-19 | §7.1: re-check after the merge to main (checks, e2e, Voice Library states, owner's informal listen); §8 listening limit reworded |

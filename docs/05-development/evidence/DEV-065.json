@@ -91,9 +91,8 @@
   },
   "G4": {
    "status": "PASS",
-   "note": "for the macOS behaviour tested; Windows NOT VERIFIED (B-05); the panel tooltip is not asserted by a test",
+   "note": "for the macOS behaviour tested; Windows NOT VERIFIED (B-05); the panel tooltip is not asserted by a test; command 5 is the negative control (the change reverted, so it is expected to fail) and is not counted as a gate command",
    "commands": [
-    5,
     6,
     7
    ]

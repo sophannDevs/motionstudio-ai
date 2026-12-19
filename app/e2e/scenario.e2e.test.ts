@@ -1140,6 +1140,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     // evaluator agree on the part images there. Preview is scrubbed to frame 45 with the arrow key.
     const at45 = partSamples(doc, Math.round((45 * TIMEBASE) / FPS));
     const names = at45.map((q) => q.name);
+    expect(at45.length, 'part points compared at 1.5 s (13 when this was written)').toBeGreaterThanOrEqual(10);
     expect(names, 'the open mouth is among the points at 1.5 s').toContain('alex-mouth-ai.png');
     expect(names, 'the Happy face is among the points at 1.5 s').toContain('alex-face-happy.png');
     expect(names, 'Mia is still on her Neutral face').not.toContain('mia-face-happy.png');

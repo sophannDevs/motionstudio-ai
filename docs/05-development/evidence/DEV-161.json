@@ -125,7 +125,7 @@
     {
       "cmd": "vitest run --project unit --project dom (app/), 2026-12-19, before and after the two UI fixes",
       "exit_code": null,
-      "summary": "66 files, 925 tests passed",
+      "summary": "66 files, 925 tests passed, both before and after the Dialog focus, Export Manager title and Layers outline fixes (run after each change)",
       "exit_code_note": "not captured; the outcome is from the printed summary"
     },
     {
@@ -136,7 +136,7 @@
     {
       "cmd": "vitest run --project e2e (app/), 2026-12-19, before the UI fixes",
       "exit_code": 0,
-      "summary": "19 files passed, 1 skipped; 114 tests passed, 1 skipped; 218 s; includes e2e/transport.e2e.test.ts (untracked)"
+      "summary": "19 files passed, 1 skipped; 114 tests passed, 1 skipped; 218 s; includes e2e/transport.e2e.test.ts"
     },
     {
       "cmd": "vitest run --project e2e (app/), 2026-12-19, after the Dialog focus and Export Manager title fixes",
@@ -149,9 +149,14 @@
       "summary": "3 files, 21 tests passed"
     },
     {
-      "cmd": "vitest run --project e2e (app/), 2026-12-19, with projectDelete, editorScreens and transport (all untracked)",
+      "cmd": "vitest run --project e2e (app/), 2026-12-19, with projectDelete, editorScreens and transport",
       "exit_code": 0,
       "summary": "21 files passed, 1 skipped; 120 tests passed, 1 skipped; 242 s"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/scenario.e2e.test.ts e2e/editorScreens.e2e.test.ts (app/), 2026-12-20, after the two tightenings; then the scenario alone, and tsc -p tsconfig.e2e.json --noEmit",
+      "exit_code": 0,
+      "summary": "16 tests passed (scenario 13, editorScreens 3), then scenario 13 of 13 again; the e2e type check exits 0"
     }
   ],
   "gates": {
@@ -192,13 +197,22 @@
         11,
         13,
         14,
-        15
+        15,
+        20,
+        21,
+        22
       ],
       "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
     },
     "G4": {
       "status": "NOT_RUN",
-      "reason": "Updated 2026-12-19: the full e2e suite ran on this Mac (120 passed, 1 skipped, with three untracked new files). G4 stays NOT_RUN because AUDIO-01 AC1 and AUDIO-02 AC2 (heard) have no passing test, ANIM-07's renderer half is PARTIAL by decision, and the hand records are not run (owner's answers); the new tests are not yet committed."
+      "reason": "Updated 2026-12-19: the full e2e suite ran on this Mac (120 passed, 1 skipped, with the three new files). G4 stays NOT_RUN because AUDIO-01 AC1 and AUDIO-02 AC2 (heard) have no passing test, ANIM-07's renderer half is PARTIAL by decision, and the hand records are not run (owner's answers); the new tests are committed in 2a2bd5d.",
+      "commands_seen": [
+        23,
+        24,
+        25,
+        26
+      ]
     },
     "G2": {
       "status": "PASS",
@@ -213,11 +227,11 @@
     }
   },
   "observed_note": "Stage A1 item 3 of MG-1 only. Code changed: LayersPanel.tsx (drag), Timeline.tsx (moveDelta, a move-snapping fix for picture and audio clips), stage/safeAreas.ts used by CanvasView.tsx and PreviewScreen.tsx, projectStore.ts assetUses (clips). Readings decided by the owner 2026-12-16: ANIM-03 AC1 (easing), ASSET-03 AC3 (refusal), the parity tolerance. Statuses marked 'MET here' are proposals for the owner, from unit and dom tests on macOS; no FEATURES.md status was changed. | 2026-12-17, stage A2 rest: EditMenu.tsx and one line in EditorScreen.tsx (TIME-05 AC2, DEC-050); tests for SYS-06 AC3 (unit and dom) and the audio-clip move path; MVP_SCOPE §3 row for SYS-06 AC3. Exit codes and summaries are from the commands; criterion results are interpretation.",
-  "task_status": "IN_PROGRESS (owner, 2026-12-17: the rest of stage A2 built on feat/req-03-dev-161-rest; stage C, on the Windows PC, has not run)",
+  "task_status": "IN_PROGRESS (owner, 2026-12-17: the rest of stage A2 built on feat/req-03-dev-161-rest; stage C on this Mac ran on 2026-12-19, see criteria and commands; Windows is not run)",
   "criteria": {
     "TIME-02 AC1": "MET: move lands on a frame, keeps its length, one undo step (timeline.test.tsx, 'moving a clip by dragging'); split at the playhead adds exactly one clip at a frame (timeline.test.tsx:216); trim snapped to frames (app/e2e/timeline.e2e.test.ts:133, passed on Windows in the DEV-160 run of 2026-12-16, before the move-snapping change; the trim path was not changed); audio clips too: a move lands on a frame, keeps its length and source offset, and is one undo step (audio.test.tsx, 'moving an audio clip by dragging', 2026-12-17; the audio trim paths, the lock refusal and audioSpanCheck problems are not tested there)",
     "TIME-02 AC2": "MET here: snapping can be toggled: with the Snap button off, or with Alt, a move lands on the nearest frame instead of an edge (timeline.test.tsx, 'moving a clip by dragging'). The same tests found and now cover a fix: with snapping on, edge snaps on a clip move were dropped whenever the other end's frame rounding was smaller (Timeline.tsx moveDelta, picture and audio clips) and, since 2026-12-17, audio clips: start and end edge snaps, Alt and the Snap toggle (audio.test.tsx, 'moving an audio clip by dragging')",
-    "TIME-03 AC1-2": "PARTLY MET on this Mac (2026-12-19): app/e2e/transport.e2e.test.ts (untracked, 6 tests) passes in the built app: frame and second steps and go-to-start/end by keyboard, step, seek and ends by pointer, play and pause by button, stop at the end without Loop and wrap with Loop, and the shuttle keys (Alt+L 2x then 4x capped, Alt+J reverse 1x and 2x, going backwards) (DQ-17). Not covered: TIME-03 AC3 (dropped frames, DEV-031) and Windows/Media Foundation parity (B-05).",
+    "TIME-03 AC1-2": "PARTLY MET on this Mac (2026-12-19): app/e2e/transport.e2e.test.ts (committed in 2a2bd5d, 6 tests) passes in the built app: frame and second steps and go-to-start/end by keyboard, step, seek and ends by pointer, play and pause by button, stop at the end without Loop and wrap with Loop, and the shuttle keys (Alt+L 2x then 4x capped, Alt+J reverse 1x and 2x, going backwards) (DQ-17). Not covered: TIME-03 AC3 (dropped frames, DEV-031) and Windows/Media Foundation parity (B-05).",
     "TIME-05 AC2": "MET here: the editor header's Edit menu shows 'Undo <command name>' and 'Redo <command name>' from the one history, with the registry's key text, and each item runs exactly one step; with an empty history it reads 'Nothing to undo' and changes nothing; during a gesture it names the step Undo will run; it closes after an item runs, shows the registry's key text for both items, opens with ArrowDown, and cuts names longer than 36 graphemes at a grapheme boundary (app/test/dom/editMenu.test.tsx; DEC-050 PROPOSED). Its look against the screenshots waits for the desktop audit (stage C)",
     "ANIM-03 AC1": "MET under the owner's reading of 2026-12-16 (easing as stated; motion-path display outside the MVP, MVP_SCOPE §3): app/test/unit/keys.test.ts:62 (linear and the named eases as PROJECT_SCHEMA beziers), :95 (hold)",
     "ANIM-04 AC1-2": "MET under the reading confirmed 2026-12-16 (from the playhead for the preset's length): app/test/unit/presets.test.ts:147 (one undo step), :158, :210, :238 (length by speed); app/test/dom/text.test.tsx:167 (keys at the playhead, one step named after the preset)",
@@ -228,14 +242,14 @@
     "AUDIO-01 AC1": "OPEN (2026-12-19): the audio engine exposes no clock that a test can read, and capturing the device output is not possible here. Measuring live sync needs a test hook in app code, which was not approved (plan, Needs approval 2 reasoning; SECURITY §14). The export side is checked: scenario step 12 reads audio onsets in the exported file.",
     "AUDIO-01 AC2": "MET here, with stand-ins for Web Audio and the canvas: every audio clip draws a waveform, one bar per pixel, from its own part of its source (app/test/dom/audio.test.tsx, 'waveforms')",
     "AUDIO-02 AC2": "PARTIAL: plan and encode verified. Clip -6 dB on a track -3 dB, gain from mixPlan, written as a float WAV, encoded with the export's FFmpeg arguments and decoded: 0 dB clip -9.04 dBFS, gained -18.03 dBFS, difference -9.00 dB (exportEncode.test.ts). The test applies the plan's gain itself: buildMixGraph and OfflineAudioContext did not run (desktop e2e)",
-    "CHAR-03 AC2": "MET here on this Mac (2026-12-19, existing test): e2e/scenario.e2e.test.ts step 12, 13 of 13 passed: at 1.5 s Alex's face is Happy and her mouth open; the part images at those points are the same in the exported frame, in Preview and in the evaluator (colour within 40 of 255 per channel at 20 or more points). Windows is not run (B-05).",
+    "CHAR-03 AC2": "MET here on this Mac (2026-12-19, existing test): e2e/scenario.e2e.test.ts step 12, 13 of 13 passed: at 1.5 s Alex's face is Happy and her mouth open; the part images at those points are the same in the exported frame, in Preview and in the evaluator (colour within 40 of 255 per channel at the part points of frame 45; the test asserts the Happy face and open mouth by name and, since the QA review of 2026-12-20, at least 10 points (13 in the run); 40 is a loose tolerance). Windows is not run (B-05).",
     "ASSET-03 AC3": "MET under the owner's reading of 2026-12-16 (MVP_SCOPE §3): a delete of an asset in use is refused and changes nothing, now including an asset only a clip names (fix in assetUses); Undo of an unused asset's delete restores the record, and the project as serialized in memory (serializeProject, what a save writes) is unchanged byte for byte (app/test/dom/project.test.tsx)",
-    "PROJ-02 AC3": "PARTLY MET on this Mac (2026-12-19): app/e2e/projectDelete.e2e.test.ts (untracked, 3 tests): main asks 'Move “Trash me” to the Trash?' with Move to Trash / Cancel (the native box is stubbed, because Playwright cannot press it); the toast says it moved the project to the Trash and offers Undo; the folder stays during the 10 s window; Undo keeps it past the window; without Undo the folder leaves its place after the window and the project leaves the list. NOT VERIFIED: that the folder is in the Trash (macOS protects ~/.Trash from the test; the call to shell.trashItem is covered by the service unit test with a fake trash). The Recycle Bin wording on Windows stays open (B-05). A throwaway project was moved to the owner's Trash by these runs.",
+    "PROJ-02 AC3": "PARTLY MET on this Mac (2026-12-19): app/e2e/projectDelete.e2e.test.ts (committed in 2a2bd5d, 3 tests): main asks 'Move “Trash me” to the Trash?' with Move to Trash / Cancel (the native box is stubbed, because Playwright cannot press it); the toast says it moved the project to the Trash and offers Undo; the folder stays during the 10 s window; Undo keeps it past the window; without Undo the folder leaves its place after the window and the project leaves the list. NOT VERIFIED: that the folder is in the Trash (macOS protects ~/.Trash from the test; the call to shell.trashItem is covered by the service unit test with a fake trash). The Recycle Bin wording on Windows stays open (B-05). A throwaway project was moved to the owner's Trash by these runs. The folder check passes if the folder is gone by any means, not only trashed; the test hard-codes the macOS wording 'Move to Trash' for the confirmation button.",
     "PROJ-03 AC1": "PARTIAL: by content through the project service: a document holding scenes, layers, keys, clips, characters, assets, camera keys, audio and a range is saved, reopened and compared field for field (app/test/unit/service.test.ts). The interface part (scenario step 10) still compares names and labels, and the scenario does not run on Windows",
     "SYS-06 AC1": "MET here: every text family is imported from a bundled @fontsource package in the app and the export window; their stylesheets name only files inside the package, which exist; the app's styles fetch nothing; font-src is 'self' in production and development; the built renderer names only fonts it ships (app/test/unit/network.test.ts)",
-    "SYS-06 AC3": "MET under the owner's reading (Q-04 and DQ-24, 2026-12-16; MVP_SCOPE §3), one shared text measure: wiring and equality proven. Every evaluator context in src/ takes stage/textMetrics measureText (exportWindow.ts:82, stageContext.ts; Preview, Characters and text actions import editorContext) (app/test/unit/textMeasure.test.ts, a source check: a provider written in another form, such as shorthand or spread, would not be seen); the editor context's measure is that function, and the same inputs give the same text boxes and display list (app/test/dom/textMeasure.test.tsx). NOT RUN: grapheme-aware and real-font metrics. jsdom has no canvas, so measureText takes its fallback, which counts UTF-16 units; on a real canvas the width comes from the canvas's shaped measureText (stage C, D5) | 2026-12-19, real metrics on this Mac (existing tests, no new test): e2e/text.e2e.test.ts and scenario step 12 measure the Khmer and Korean lines against the browser's own rendering in the same bundled fonts: editor canvas ink 864x46 and 864x40 against 864.2x46.5 and 864.2x39.3 (scaled reference); Preview 1451x77 and 1450x66 against 1450.9x78.1 and 1450.9x66.0; exported frame 1320x70 and 1318x60 against 1319x71 and 1319x60, ink overlap 0.923 and 0.881 (threshold 0.75). So the three places agree with one reference within about 1 px. Not tested separately: cluster-level (grapheme) boundaries inside a line.",
+    "SYS-06 AC3": "MET under the owner's reading (Q-04 and DQ-24, 2026-12-16; MVP_SCOPE §3), one shared text measure: wiring and equality proven. Every evaluator context in src/ takes stage/textMetrics measureText (exportWindow.ts:82, stageContext.ts; Preview, Characters and text actions import editorContext) (app/test/unit/textMeasure.test.ts, a source check: a provider written in another form, such as shorthand or spread, would not be seen); the editor context's measure is that function, and the same inputs give the same text boxes and display list (app/test/dom/textMeasure.test.tsx). NOT RUN: grapheme-aware and real-font metrics. jsdom has no canvas, so measureText takes its fallback, which counts UTF-16 units; on a real canvas the width comes from the canvas's shaped measureText (stage C, D5) | 2026-12-19, real metrics on this Mac (existing tests, no new test; figures from the e2e runs of 2026-12-19, logged by the tests, command entries 23 to 26): e2e/text.e2e.test.ts and scenario step 12 measure the Khmer and Korean lines against the browser's own rendering in the same bundled fonts: editor canvas ink 864x46 and 864x40 against 864.2x46.5 and 864.2x39.3 (scaled reference); Preview 1451x77 and 1450x66 against 1450.9x78.1 and 1450.9x66.0; exported frame 1320x70 and 1318x60 against 1319x71 and 1319x60, ink overlap 0.923 and 0.881 (threshold 0.75). So the three places agree with one reference within about 1 px. Not tested separately: cluster-level (grapheme) boundaries inside a line.",
     "TIME-01 AC1 (REQ-03 AC2 and AC4 parts), ANIM-01 AC2 (Layers drag)": "MET here for the Layers drag: dragging a row in Layers moves the layer on the canvas (the stage's display list), in Layers and on the timeline, as one undo step, and one undo restores all three (REQ-03 AC2); nothing moves in front of the camera and the camera cannot be dragged (REQ-03 AC4) (app/test/dom/timeline.test.tsx, 'dragging in Layers'). Not compared with the screenshots (the drop outline is new; desktop)",
     "Layers drop outline (TIME-01 AC1 / ANIM-01 AC2 look)": "MET here after a fix (2026-12-19): app/e2e/editorScreens.e2e.test.ts found that the outline on the row a dragged layer will take was 1 px wide in the accent colour but its style computed to none (the row's outline-none overrode it), so nothing was drawn. Fixed in LayersPanel.tsx (outline-solid); the test now asserts one outlined row, solid, 1 px, the accent token, one row tall, and the screenshot shows it. The design has no screenshot of this detail (NOT VERIFIED against the design).",
-    "TIME-05 AC2 (look)": "Edit menu on this Mac (2026-12-19): e2e/editorScreens.e2e.test.ts asserts two items, 'Undo <command>' with key text, 'Nothing to redo', the menu inside the window and at least 240 px wide, and Escape closes it; the screenshot looks right. The key text reads Ctrl+Z on this Mac: whether it should read Cmd+Z depends on the DEV-034 shortcut map (open). The design has no screenshot of the menu (NOT VERIFIED against the design)."
+    "TIME-05 AC2 (look)": "Edit menu on this Mac (2026-12-19): e2e/editorScreens.e2e.test.ts asserts two items, the first named 'Undo <command>' with key text ending in Ctrl+Z or Cmd+Z, the second exactly 'Nothing to redo' (tightened after the QA review of 2026-12-20), the menu inside the window and at least 240 px wide, and Escape closes it. That the screenshot 'looks right' is the main session's manual judgement, not an assertion. The key text read Ctrl+Z on this Mac: whether it should read Cmd+Z depends on the DEV-034 shortcut map (open). The design has no screenshot of the menu (NOT VERIFIED against the design)."
   }
 }

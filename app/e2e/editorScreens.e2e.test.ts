@@ -88,8 +88,10 @@ describe('editor details (DEV-161 stage C)', () => {
     expect(await items.count()).toBe(2);
     const undo = (await items.nth(0).innerText()).replace(/\s+/g, ' ');
     expect(undo, 'names the step Undo will run').toMatch(/^Undo .+/);
-    expect(undo).toMatch(/(⌘|Ctrl\+?)\s?Z/i);
-    expect(await items.nth(1).innerText()).toMatch(/Nothing to redo|^Redo /);
+    // The key text: Ctrl+Z today, even on the Mac; the DEV-034 shortcut map may change it to Cmd+Z (then this line changes).
+    expect(undo).toMatch(/(Ctrl\+|⌘)Z$/);
+    // One step was made (the reorder) and nothing was undone, so there is nothing to redo.
+    expect((await items.nth(1).innerText()).trim()).toBe('Nothing to redo');
     const b = (await menu.boundingBox())!;
     const vp = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
     expect(b.x).toBeGreaterThanOrEqual(0);

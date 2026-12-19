@@ -68,6 +68,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-049](#dec-049--one-toast-system-with-undo-bound-to-a-history-entry) | One toast system, with Undo bound to a history entry | PROPOSED | Not yet reviewed (approach approved with the DEV-058 plan, owner, 2026-12-17) | DEV-058 (REQ-06 AC1 to AC4; SYS-04) |
 | [DEC-050](#dec-050--an-in-app-edit-menu-in-the-editor-header) | An in-app Edit menu in the editor header | PROPOSED | Not yet reviewed (approach approved with the DEV-161 plan, owner, 2026-12-17) | DEV-161 (TIME-05 AC2) |
 | [DEC-051](#dec-051--export-estimates-and-memory-admission) | Export estimates and memory admission | PROPOSED | Not yet reviewed (approach approved with the MG-2 plan, owner, 2026-12-18) | DEV-111 (EXPORT-02 AC3, TASK-02 AC2) |
+| [DEC-052](#dec-052--the-issue-register-is-known_issuesmd-no-public-issue-tracker) | The issue register is KNOWN_ISSUES.md; no public issue tracker | PROPOSED | Not yet reviewed (Phase 11-lite approved by the owner, 2026-12-20) | Phase 11 Stage 11.2 (ISSUE_MANAGEMENT.md) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1906,6 +1907,29 @@ The status stays PROPOSED.
 
 **Validation required before acceptance.** The owner's review; `app/test/unit/exportAdmission.test.ts`; peak memory of real exports on both platforms (B-05 for Windows).
 
+## DEC-052 · The issue register is KNOWN_ISSUES.md; no public issue tracker
+
+**Status:** PROPOSED · **Date:** 2026-12-20 · **Related:** [ISSUE_MANAGEMENT.md](../09-maintenance/ISSUE_MANAGEMENT.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), Phase 11 Stage 11.2.
+
+**Context.** Phase 11 asks for a lightweight issue workflow and says to reuse GitHub Issues or an existing system, and not to build a new one. The app has one user, who is also the owner and approver. The repository is public. `KNOWN_ISSUES.md` already holds `KI-nn` rows with stable IDs, cited from many documents, and DEV-170 decision D8 expected a defect register that was never created. `gh` is not installed.
+
+**Proposal.**
+1. `KNOWN_ISSUES.md` is the issue register. IDs stay `KI-nn`, never reused. New rows start with a tag line `[Type · S# · P# · STATUS]`.
+2. Severity (S1 to S4) and priority (P0 to P3) are set separately; a security or data-integrity finding keeps its severity, and postponing it is written as a priority and status with the owner's reason.
+3. A fix is a harness task (`DEV-xxx`), and its completion summary is the resolution report.
+4. No public issue tracker is used. Security findings are not described in public detail before a fix.
+
+**Alternatives considered.**
+- GitHub Issues: public by default, so logs, paths and findings would be published; needs `gh` or the web; adds a second register next to 34 cited KI rows.
+- A new register document with new IDs: duplicates KNOWN_ISSUES and breaks existing citations.
+- Moving all KI rows into a new file: churn with no benefit for one user.
+
+**Consequences.**
+- The register's columns do not carry type, severity or priority for KI-01 to KI-34; ISSUE_MANAGEMENT §11 classifies the open application rows as a dated snapshot instead. Statuses in the snapshot can go stale until the owner approves it or the rows are updated.
+- If a second person ever reports issues, this decision should be revisited.
+
+**Validation required before acceptance.** The owner's review; the flow used on at least one real issue (a fix through §6 with a resolution report) and found workable.
+
 ---
 
 ## Change history
@@ -1961,3 +1985,4 @@ The status stays PROPOSED.
 | 2026-12-19 | M9 stage 2b (DEV-033, DEV-034): notes on DEC-029 (the LGPL build ran and passed on the Mac), DEC-044 (the macOS build bundles it) and DEC-032 (the owner's four macOS answers); statuses unchanged |
 | 2026-12-19 | DEC-047: dated note: the macOS shortcut map is proposed (INTERACTION_SPEC §9.1); status unchanged |
 | 2026-12-19 | DEC-029 and DEC-044: dated notes (local use only; legal review dropped, the bundled build clarified); statuses unchanged |
+| 2026-12-20 | Phase 11, Stage 11.2: DEC-052 added (the issue register is KNOWN_ISSUES.md, no public issue tracker), PROPOSED |

@@ -17,6 +17,7 @@ Each item says where it is tracked, and links there instead of copying the detai
 
 - **IDs are never reused.** A resolved issue keeps its row, with the resolution and the date.
 - **Once code exists,** defects that ship are added here with their impact and workaround ([TEST_PLAN.md](../06-quality/TEST_PLAN.md)). The release notes link to this page ([RELEASE_PROCESS.md](../07-operations/RELEASE_PROCESS.md)).
+- **How new rows are written and classified:** [ISSUE_MANAGEMENT.md](../09-maintenance/ISSUE_MANAGEMENT.md) (DEC-052). New rows start with a tag `[Type · S# · P# · STATUS]`. Rows KI-01 to KI-34 keep their text; their classification is a dated snapshot in that document, §11.
 - **Risks and open questions stay where they are tracked:** the risk register, the decision log, and each document's open-questions table. This page lists only the items with a known, present effect on the documents or on the next phase.
 
 ## 2. Open issues
@@ -103,3 +104,4 @@ Each item says where it is tracked, and links there instead of copying the detai
 | 2026-12-19 | DEV-065 follow-up review: KI-34 added; the Save As grant failure, mapped-drive grant, store version and cap order were fixed |
 | 2026-12-19 | DEV-065 merged into main; KI-25, KI-31 and KI-33 are fixed there; KI-32 filed as DEV-066 |
 | 2026-12-19 | DEV-066 built: KI-32 fixed pending approval |
+| 2026-12-20 | Phase 11, Stage 11.2: §1 points to ISSUE_MANAGEMENT.md for the row tag and the triage snapshot; no row changed |

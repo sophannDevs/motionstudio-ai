@@ -10,6 +10,7 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "package:win": "electron-vite build && electron-builder --win nsis --x64 --publish never",
+    "package:mac": "electron-vite build && electron-builder --mac dmg --arm64 --publish never",
     "typecheck": "tsc -p tsconfig.shared.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "lint:imports": "node scripts/check-imports.mjs",
     "notices": "node scripts/third-party-notices.mjs",

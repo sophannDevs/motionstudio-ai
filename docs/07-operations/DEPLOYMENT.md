@@ -146,6 +146,26 @@ The owner approved M9 stage 1 ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md),
 
 ---
 
+## 15. M9 stage 2a: the unsigned macOS build (2026-12-19)
+
+The owner approved stage 2a ([M9_STAGE2_PLAN.md](../05-development/tasks/M9_STAGE2_PLAN.md), DEV-150). Everything below ran on the owner's Mac (Apple silicon, macOS 27.0.1, Node 24.13.1, D5), which is not a clean machine, from `chore/m9-release-stage-2` at `3638807` plus the uncommitted fixes of the stage 2a reviews. No macOS screenshots were taken. Sizes and tool output below are observations from the session, not kept in the repository.
+
+- **Package:** `electron-builder --mac dmg --arm64` (electron-builder 26.18.0, `app/electron-builder.yml`) built `MotionStudio-AI-0.1.0-arm64-unsigned.dmg`, 131,177,468 bytes. `codesign` reports `Signature=adhoc`, `flags=0x10002(adhoc,runtime)`, `TeamIdentifier=not set`, and the same for the helper app. Notarization was skipped by the builder. The artifact name now uses `${arch}`; the DMG was not rebuilt after that edit.
+- **Fuses, read back from the built `.app`** with `@electron/fuses` 1.8.0: RunAsNode, EnableNodeOptionsEnvironmentVariable, EnableNodeCliInspectArguments and GrantFileProtocolExtraPrivileges disabled; EnableCookieEncryption, EnableEmbeddedAsarIntegrityValidation and OnlyLoadAppFromAsar enabled (SECURITY.md §14 item 2). They must be read again after the stage 2b signing.
+- **Entitlements, finding for stage 2b:** with no entitlements file, electron-builder signed the main app with `com.apple.security.cs.allow-jit`, `allow-unsigned-executable-memory` and **`disable-library-validation`**. The builder's warning about ad-hoc signing and library validation was about this entitlement. `TECH_STACK.md` §7.1 expects the shipped FFmpeg to be spawned under library validation, so stage 2b needs an explicit minimal entitlements file and a smoke check that lists the entitlements (security review F2). Which entitlements Electron needs is NOT VERIFIED.
+- **Smoke test** (`app/scripts/smoke-packaged.mjs`, now also for macOS): 16 passed, 0 failed, 1 skipped. The skipped check is S4 (the window screenshot), recorded as SKIP. S6c is checked on macOS as "the port never answers" and not as "the app quits": the app stayed running with the port closed, so that form is not refused by exit as on Windows (why it stays closed is not verified). S10 passes, but its cause is not isolated: the copy's code seal is also changed.
+- **TC-004 on macOS** (a scratch folder and a scratch user-data folder; not `/Applications`, not the real app data), against [§10](#10-install-tests):
+  - **Step 1, install and first start:** partly covered. The DMG mounted and held the app and an `Applications` link; the app copied out (276 MB); the first launch logged `ready`. No administrator rights were involved; the copy was made from a terminal.
+  - **Step 2, a model and a project:** not covered.
+  - **Step 3, install over an older version:** not covered. The same build was installed again after the first copy was deleted, with a marker file kept in the user-data folder; that is not an update.
+  - **Step 4, uninstall keeps data:** partly covered. Deleting the app left the user data, which held only the marker and Electron's own files.
+  - **Step 5, the removal option:** not applicable; macOS has no uninstaller.
+  - **Step 6, the signature:** partly covered. `codesign --verify --deep --strict` passes (ad-hoc), and `spctl -a -vv` reports rejected, as expected without a Developer ID and notarization (SR-48, stage 2b).
+  - **Gatekeeper first launch is not exercised:** a copy run from a terminal has no quarantine attribute, so a downloaded DMG would be blocked on first launch.
+- **Not done in 2a, and why:**
+  - **The scenario on the installed build:** Playwright cannot drive a build whose `nodeCliInspect` fuse is off (the header of `smoke-packaged.mjs`), and the packaged build has no FFmpeg (smoke S2), so the export steps cannot run. It needs another driver, or the shipped FFmpeg (DEV-033, stage 2b).
+  - **The desktop tests against the packaged build:** same driver reason.
+
 ## Change history
 
 | Date | Change |
@@ -157,3 +177,5 @@ The owner approved M9 stage 1 ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md),
 | 2026-12-12 | Phase 8 review: §1 platform line updated for macOS |
 | 2026-12-16 | M9 stage 1 (DEV-150): §14, the first Windows package and what it showed |
 | 2026-12-16 | M9 stage 1, security review: §14 updated (`elevate.exe` left out, packed requires checked, smoke test of the current build not run on the development PC) |
+| 2026-12-19 | M9 stage 2a (DEV-150): §15, the unsigned macOS build, the smoke test on macOS and the macOS form of TC-004 |
+| 2026-12-19 | M9 stage 2a, review fixes: §15 rewritten (fuses read back, the entitlements finding, TC-004 step by step, why the scenario did not run) |

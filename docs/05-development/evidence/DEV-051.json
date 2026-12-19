@@ -1,0 +1,80 @@
+{
+ "task": "DEV-051",
+ "requirements": [
+  "REQ-01",
+  "REQ-04",
+  "REQ-07",
+  "REQ-08",
+  "REQ-10",
+  "REQ-11"
+ ],
+ "date": "2026-12-19",
+ "environment": {
+  "os": "macOS (the owner's Mac, D5)",
+  "runner": "vitest 5.1.2, run from app/ with the underlying commands (decision D9)"
+ },
+ "git": {
+  "branch": "main",
+  "commit": "6597c94"
+ },
+ "commands": [
+  {
+   "cmd": "electron-vite build (from app/)",
+   "exit_code": 0,
+   "summary": "main, preload and renderer built"
+  },
+  {
+   "cmd": "tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit (from app/)",
+   "exit_code": 0,
+   "summary": "no errors, each"
+  },
+  {
+   "cmd": "node scripts/check-imports.mjs (from app/)",
+   "exit_code": 0,
+   "summary": "import-rule: 186 files checked, 0 problems"
+  },
+  {
+   "cmd": "vitest run --project unit --project dom (from app/)",
+   "exit_code": 0,
+   "summary": "65 files, 890 tests passed"
+  },
+  {
+   "cmd": "vitest run --project e2e (from app/)",
+   "exit_code": null,
+   "summary": "PENDING: another e2e run was using the Mac; to be run once"
+  },
+  {
+   "cmd": "check_docs.py",
+   "exit_code": 0,
+   "summary": "check_docs: 176 files, 1924 relative links, 0 problems (before the report was added)"
+  },
+  {
+   "cmd": "check_ids.py / check_index.py",
+   "exit_code": 0,
+   "summary": "no duplicate IDs in 6 registries; INDEX.md lists 96 documents (before the report was added)"
+  },
+  {
+   "cmd": "verify_package.py --no-write, run 1",
+   "exit_code": 1,
+   "summary": "check 2 failed: 8 artboards, 241 handlers, 0 runtime errors; cause NOT VERIFIED"
+  },
+  {
+   "cmd": "verify_package.py --no-write, run 2",
+   "exit_code": 0,
+   "summary": "16 artboards, 761 handlers, 0 errors, all 13 checks passed"
+  }
+ ],
+ "gates": {
+  "G1": "PENDING",
+  "G2": "NOT RUN (qa-engineer review, if the owner asks)",
+  "G3": "PASS for the commands that ran; e2e PENDING",
+  "G5": "PASS on run 2 (run 1 failed, cause not verified)",
+  "G6": "re-run after the report"
+ },
+ "criteria": {
+  "ROADMAP \u00a73 MS-01 check": "MET on the Mac within limits (DEV-162 step 11, step 12 and network); see docs/MG2_EXPORT_TASKS_REPORT.md \u00a72",
+  "ROADMAP \u00a73 items 1 and 2": "NOT MET in full: tiers (B-05, B-06), ANIM-07, TIME-03, EXPORT-01 AC2",
+  "Item 3": "NOT RUN (stage C)"
+ },
+ "task_status": "IN_PROGRESS"
+}

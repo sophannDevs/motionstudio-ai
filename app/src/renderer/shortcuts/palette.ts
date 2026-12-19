@@ -1,6 +1,6 @@
 // The command palette's entries and search (SYS-03, DD-24). Pure functions: the component only renders them.
 // Entries are the registry's actions that work on the current screen plus the screens that are built. Nothing
-// planned or deferred is listed (REQ-04 AC1), so there is no AI Director or voice entry (DD-24). Go back and Go
+// planned or deferred is listed (REQ-04 AC1), so there is no AI Director entry (DD-24). Voice Library is built (DEV-141) and is listed. Go back and Go
 // forward are listed when there is somewhere to go (SYS-02 AC3; DEV-056); they have no keys yet.
 
 import { SHORTCUT_ACTIONS, type ActionId } from '../../shared/shortcuts';

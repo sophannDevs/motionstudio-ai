@@ -35,7 +35,8 @@ describe('command palette in the desktop app', () => {
     const box = page.getByRole('combobox', { name: 'Type a command or screen' });
     await box.waitFor();
     expect(await page.getByRole('option', { name: /Split clip at playhead/ }).count()).toBe(1);
-    expect(await page.getByRole('option', { name: /AI Director|voice/i }).count()).toBe(0);
+    expect(await page.getByRole('option', { name: /AI Director/i }).count()).toBe(0);
+    expect(await page.getByRole('option', { name: /Voice Library/ }).count()).toBe(1); // built in DEV-141
 
     // Running an action from the palette closes it.
     await box.fill('toggle snapping');

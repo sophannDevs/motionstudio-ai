@@ -48,9 +48,14 @@ describe.runIf(RUN)('Khmer voiceover with VoxCPM2 in the desktop app', () => {
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
     await page.getByText('projects', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Create project' }).click();
-    await page.getByRole('heading', { level: 1, name: 'Library' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
 
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Voice Library/ }).click();
+    // A new project opens in the editor, which has no sidebar: go to Voice Library through the command palette.
+    await page.keyboard.press('Control+k');
+    const palette = page.getByRole('combobox', { name: 'Type a command or screen' });
+    await palette.waitFor();
+    await palette.fill('Voice Library');
+    await page.keyboard.press('Enter');
     await page.getByRole('heading', { level: 1, name: 'Voiceover' }).waitFor();
     await page.getByRole('textbox', { name: 'Script text' }).fill(SCRIPT);
     await page.getByRole('button', { name: 'Import lines' }).click();

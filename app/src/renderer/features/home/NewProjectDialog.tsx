@@ -101,7 +101,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
     <Dialog
       open={open}
       title="New project"
-      width={940}
+      width={1040}
       onRequestClose={() => (busy ? false : onClose())}
       footer={
         <div className="flex w-full items-center justify-between">
@@ -117,7 +117,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
         </div>
       }
     >
-      <section aria-labelledby="np-start" className="mb-16">
+      <section aria-labelledby="np-start" className="mb-12">
         <h3 id="np-start" className="mb-8 text-label font-semibold text-fg-2">
           Start from
         </h3>
@@ -131,7 +131,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
               title={m.reason}
               onClick={() => void (m.reason ? undefined : pickMode(m.id))}
               className={cx(
-                'flex min-h-72 flex-col items-start gap-2 rounded-lg border px-12 py-10 text-left',
+                'flex flex-col items-start gap-2 rounded-lg border px-12 py-8 text-left',
                 m.id === 'blank' ? 'border-accent bg-selected' : 'border-line bg-panel hover:bg-raised',
                 m.reason && 'cursor-not-allowed',
               )}
@@ -140,14 +140,13 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
                 <Icon name={m.icon} className="text-accent-text" />
                 {m.title}
               </span>
-              <span className={cx('text-label text-fg-3', m.reason && 'opacity-[var(--disabled-opacity)]')}>{m.desc}</span>
-              {m.reason ? <span className="text-label text-fg-2">{m.reason}</span> : null}
+              {m.reason ? <span className="text-label text-fg-2">{m.reason}</span> : <span className="text-label text-fg-3">{m.desc}</span>}
             </button>
           ))}
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-24 border-t border-line-subtle pt-16">
+      <div className="grid grid-cols-2 gap-24 border-t border-line-subtle pt-12">
         <section aria-labelledby="np-details" className="flex flex-col gap-12">
           <h3 id="np-details" className="text-label font-semibold text-fg-2">
             Details
@@ -228,7 +227,7 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
                   setRatio(r.id);
                   setSize(r.def);
                 }}
-                className={cx('flex h-76 flex-col items-center justify-center gap-2 rounded-lg border', ratio === r.id ? 'border-accent bg-selected' : 'border-line bg-panel hover:bg-raised')}
+                className={cx('flex h-52 flex-col items-center justify-center gap-2 rounded-lg border', ratio === r.id ? 'border-accent bg-selected' : 'border-line bg-panel hover:bg-raised')}
               >
                 <span className="text-body font-semibold text-fg">{r.id === 'custom' ? 'Custom' : r.id}</span>
                 <span className="text-label text-fg-3">{r.label}</span>
@@ -263,9 +262,11 @@ export function NewProjectDialog({ open, onClose, onCreated }: { open: boolean; 
               ))}
             </div>
           )}
-          <p role={errors.size || sizeProblem ? 'alert' : undefined} className="min-h-16 text-label text-error-text">
-            {isCustom ? (errors.size ?? sizeProblem) : null}
-          </p>
+          {isCustom && (errors.size ?? sizeProblem) ? (
+            <p role="alert" className="text-label text-error-text">
+              {errors.size ?? sizeProblem}
+            </p>
+          ) : null}
           <label className="grid grid-cols-[120px_1fr] items-center gap-12 text-body text-fg-2">
             Frame rate
             <Select value={fps} onChange={setFps} options={FPS.map((f) => ({ value: f, label: `${f} fps` }))} />

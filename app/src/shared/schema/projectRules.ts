@@ -238,6 +238,10 @@ export function semanticProblems(doc: ProjectDocument): Problem[] {
   // Voice (PROJECT_SCHEMA §7.15, §7.16).
   for (const v of Object.values(e.voices)) {
     if (v.anchorTakeId && e.takes[v.anchorTakeId]?.voiceId !== v.id) add(`entities.voices.${v.id}`, 'anchorTakeId is not a take of this voice');
+    // VOICE-08 (cloning a person is Deferred): the anchor must be this app's own generated audio.
+    const anchor = v.anchorTakeId ? e.takes[v.anchorTakeId] : undefined;
+    const anchorAsset = anchor ? e.assets[anchor.audioAssetId] : undefined;
+    if (anchorAsset && anchorAsset.origin.kind !== 'generated') add(`entities.voices.${v.id}`, 'anchorTakeId must be a generated take, not an imported recording');
   }
   for (const l of Object.values(e.lines)) {
     const at = `entities.lines.${l.id}`;

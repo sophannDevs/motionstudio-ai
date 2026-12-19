@@ -1,0 +1,127 @@
+{
+ "task": "DEV-066",
+ "requirements": [
+  "REQ-10"
+ ],
+ "date": "2026-12-19",
+ "environment": {
+  "os": "Darwin (the owner's Mac)",
+  "runner": "vitest 5.1.2, tsc, electron-vite, run from app/"
+ },
+ "git": {
+  "branch": "main",
+  "commit": "not committed",
+  "working_tree": "uncommitted changes; the owner works on main solo and has not asked for a commit"
+ },
+ "commands": [
+  {
+   "cmd": "validate_task.py docs/05-development/tasks/DEV-066.md",
+   "exit_code": 0,
+   "summary": "record valid"
+  },
+  {
+   "cmd": "tsc -p tsconfig.{shared,node,web,e2e}.json --noEmit (from app/)",
+   "exit_code": 0,
+   "summary": "no errors, each"
+  },
+  {
+   "cmd": "node scripts/check-imports.mjs (from app/)",
+   "exit_code": 0,
+   "summary": "187 files, 0 problems"
+  },
+  {
+   "cmd": "vitest run --project unit --project dom (from app/)",
+   "exit_code": 0,
+   "summary": "925 passed"
+  },
+  {
+   "cmd": "electron-vite build, then vitest run --project e2e (from app/)",
+   "exit_code": 0,
+   "summary": "114 passed, 1 skipped (one earlier Export range test timeout did not recur)"
+  },
+  {
+   "cmd": "python3 tools/docs/check_docs.py",
+   "exit_code": 0,
+   "summary": "see the final run in the completion report"
+  },
+  {
+   "cmd": "verify_package.py --no-write",
+   "exit_code": 0,
+   "summary": "design baseline verified (one run); the separate git diff of the prototype folder was not run, because the project's guard hook blocked that command"
+  },
+  {
+   "cmd": "check_docs.py; check_ids.py; check_index.py",
+   "exit_code": 0,
+   "summary": "186 files, 2012 relative links, 0 problems; see the outputs in the session"
+  }
+ ],
+ "criteria": {
+  "PROJECT_SCHEMA \u00a712 Relink offer": "MET on macOS: service.test.ts 'relink the others in the same folder' (offer by name, size and hash; nothing granted before confirm; grants survive save, close and a new process; decoys, swaps, forged and expired offers refused); project.test.tsx (confirm and Not now)",
+  "Each relink issues its grant through the existing relink path": "MET on macOS: relinkFound calls grant(), which refuses a real path that differs from the one checked",
+  "SR-49 (SECURITY \u00a717)": "MET on macOS for the extra files: one OS dialog for the folder, then an in-app confirmation; Windows NOT VERIFIED (B-05)",
+  "Known limits": "F3: the confirmation is shown by the renderer; a compromised renderer could call assets:relinkFound for the offered ids without asking. Bounded by the folder the user picked and exact name, size and hash matches; the plan's question 1 accepts this reading of SR-49. A hash read can still take seconds for a large file (the scan is capped, not cancellable). No cross-project test (one offer is bound to one project by id). Dialog not compared with a screenshot (none exists). Windows NOT VERIFIED."
+ },
+ "reviews": [
+  {
+   "agent": "security-reviewer",
+   "verdict": "LOW to MEDIUM; F1 (hash work unbounded) fixed with a size cap per kind, a streamed hash and a scan budget (400 files, 2 GiB); F2 (grant after the check) fixed: grant refuses a real path that differs from the checked one; F4 (names shown) fixed: the dialog shows the folder and the file name on disk; F5 tests added (time limit, symlink swap, reopen, available asset, folder); F3 accepted (below)"
+  },
+  {
+   "agent": "ui-ux-reviewer",
+   "verdict": "no high findings; wording, quoted and shortened names and a note that files stay in place applied; 'Not now' and the library banner kept as they are"
+  }
+ ],
+ "gates": {
+  "G1": {
+   "status": "PASS",
+   "method": "scripts/harness/validate_task.py",
+   "commands": [
+    0
+   ]
+  },
+  "G2": {
+   "status": "PASS",
+   "review": {
+    "by": "security-reviewer and ui-ux-reviewer agents, 2026-12-19 (interpretation, not tested evidence)",
+    "summary": "Security: LOW to MEDIUM; F1, F2, F4 and F5 fixed, F3 accepted by the plan (question 1). UX: no high findings; wording applied."
+   }
+  },
+  "G3": {
+   "status": "PASS",
+   "note": "tsc x4, import rule, unit and dom, build, e2e",
+   "commands": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "G4": {
+   "status": "PASS",
+   "note": "for the macOS behaviour tested; Windows NOT VERIFIED (B-05); the dialog was not compared with a screenshot (none exists)",
+   "commands": [
+    3,
+    4
+   ]
+  },
+  "G5": {
+   "status": "PASS",
+   "method": "verify_package.py --no-write",
+   "commands": [
+    5
+   ]
+  },
+  "G6": {
+   "status": "PASS",
+   "method": "check_docs.py; check_ids.py; check_index.py",
+   "commands": [
+    6
+   ]
+  },
+  "G7": {
+   "status": "NOT_RUN",
+   "reason": "computed by check_completion.py"
+  }
+ },
+ "task_status": "COMPLETED"
+}

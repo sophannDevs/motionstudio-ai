@@ -150,7 +150,8 @@ interface OpenedProject {
 | ID | Channel | Request | Response | Level | Window | Tier | Feature |
 |---|---|---|---|---|---|---|---|
 | IPC-20 | `assets:import` | `{ projectId, files: Grant[], mode: 'copy' \| 'link' }` | `{ taskId }` | D2 | E | Must | ASSET-01, ASSET-02; DD-06 |
-| IPC-21 | `assets:relink` | `{ projectId, assetId, file: Grant }` | `{ match: 'same' \| 'sizeDiffers' \| 'hashDiffers', alsoFound: ID[] }` | D2 | E | Must | PROJ-05 |
+| IPC-21 | `assets:relink` | `{ projectId, assetId, file: Grant }` | `{ match: 'same' \| 'sizeDiffers' \| 'hashDiffers', alsoFound: ID[] }` (as built, DEV-066: `{ asset, match, alsoFound: { assetId, name }[], offerId }`) | D2 | E | Must | PROJ-05 |
+| IPC-21 | `assets:relinkFound` | `{ projectId, offerId, assetIds: ID[] }` | `{ assets, skipped: ID[] }` (DEV-066, the second half of IPC-21: the user confirms the offer; main re-checks and grants each file) | D2 | E | Must | PROJ-05 |
 | IPC-22 | `assets:replace` | `{ projectId, assetId, file: Grant }` | `{ taskId }` | D2 | E | Must | ASSET-03 |
 | IPC-23 | `assets:peaks` | `{ projectId, assetId, resolution }` | `{ peaks: number[] }` (cached in `cache/`) | D0 | E | Must | ASSET-02 |
 | IPC-24 | `assets:purgeUnused` | `{ projectId, assetIds: ID[] }` | `{ removed: ID[] }` | D2 | E | Should | ASSET-03 |
@@ -412,3 +413,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-16 | MG-1, DEV-063: §7.8 as-built note (the `settingsFolder` grant, IPC-77 `settings:setFolder`, IPC-75 as built with folder checks) |
 | 2026-12-18 | MG-2, DEV-111: §7.5 as-built note (IPC-40 estimate and the memory blocker; DEC-051) |
 | 2026-12-12 | DEV-141 note on IPC-96 (Khmer voiceover deviation, DEC-039) |
+| 2026-12-19 | DEV-066: IPC-21 as built (`alsoFound` with names and an `offerId`) and the channel `assets:relinkFound` (KI-32) |

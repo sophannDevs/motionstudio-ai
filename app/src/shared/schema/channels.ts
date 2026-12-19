@@ -4,6 +4,8 @@ import { AppInfoSchema, LogWriteRequestSchema, OpenExternalRequestSchema } from 
 import { PROJECT_MAX_BYTES } from './project';
 import {
   AssetFileRequestSchema,
+  AssetRelinkFoundRequestSchema,
+  AssetRelinkFoundResponseSchema,
   AssetRelinkResponseSchema,
   AssetReplaceResponseSchema,
   AssetsImportRequestSchema,
@@ -140,6 +142,7 @@ export const CHANNELS = {
   [CH.storageClearCache]: inv('IPC-75', 'D1', z.undefined(), StorageClearResponseSchema),
   [CH.assetsImport]: inv('IPC-20', 'D2', AssetsImportRequestSchema, AssetsImportResponseSchema),
   [CH.assetsRelink]: inv('IPC-21', 'D2', AssetFileRequestSchema, AssetRelinkResponseSchema),
+  [CH.assetsRelinkFound]: inv('IPC-21', 'D2', AssetRelinkFoundRequestSchema, AssetRelinkFoundResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),
   [CH.tasksList]: inv('IPC-30', 'D0', TaskListRequestSchema, TaskListSchema),
   [CH.tasksCancel]: inv('IPC-31', 'D1', TaskIdRequestSchema, z.null()),

@@ -1,5 +1,5 @@
 // DEV-044, DEV-045, DEV-070 subset: the project service against a real temporary folder.
-import { mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile, chmod, utimes, mkdir } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile, chmod, utimes, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -802,6 +802,140 @@ describe('linked-file grants (SR-49, DEV-065)', () => {
     const opened = await again.openDir(W, dir);
     expect(opened.ok && opened.value.availability[asset.id]).toBe('missing');
     expect((await readdir(appData)).some((n) => n.startsWith('linked-grants.corrupt-'))).toBe(true);
+  });
+});
+
+describe('relink the others in the same folder (KI-32, DEV-066)', () => {
+  /** Three linked files in old/, a project that links them, then the files move to moved/ and the project reopens. */
+  async function moved() {
+    const s = makeService();
+    await s.init();
+    const p = await created(s);
+    await mkdir(join(root, 'old'));
+    const sizes = { 'a.png': 2, 'b.png': 3, 'c.png': 4 } as const;
+    for (const [n, k] of Object.entries(sizes)) await writeFile(join(root, 'old', n), png(k, k));
+    const imp = await s.importFiles(W, p.projectId, Object.keys(sizes).map((n) => join(root, 'old', n)), 'link');
+    const assets = imp.ok ? imp.value.assets : [];
+    const doc = structuredClone(p.document);
+    for (const a of assets) doc.entities.assets[a.id] = a;
+    expect((await s.save(W, p.projectId, doc, 1)).ok).toBe(true);
+    await s.close(W, p.projectId);
+    await rename(join(root, 'old'), join(root, 'moved'));
+    const opened = await s.openDir(W, join(projects, 'Demo.msproj'));
+    if (!opened.ok) throw new Error('open');
+    const byName = Object.fromEntries(assets.map((a) => [a.name, a.id])) as Record<string, string>;
+    return { s, o: opened.value, byName, dir: join(projects, 'Demo.msproj') };
+  }
+
+  it('offers the other missing files by name, size and hash, and grants nothing until confirmed', async () => {
+    const { s, o, byName } = await moved();
+    for (const id of Object.values(byName)) expect(o.availability[id]).toBe('missing');
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    if (!re.ok) throw new Error(re.error.message);
+    expect(re.value.alsoFound.map((f) => f.assetId).sort()).toEqual([byName['b.png']!, byName['c.png']!].sort());
+    expect(re.value.offerId).toBeTruthy();
+    expect(await s.mediaPath(o.session, byName['b.png']!)).toBeNull(); // offered, not granted
+    const done = await s.relinkFound(W, o.projectId, re.value.offerId!, [byName['b.png']!, byName['c.png']!]);
+    if (!done.ok) throw new Error(done.error.message);
+    expect(done.value.assets.map((a) => a.path).sort()).toEqual([join(root, 'moved', 'b.png'), join(root, 'moved', 'c.png')]);
+    expect(done.value.skipped).toEqual([]);
+    expect(await s.mediaPath(o.session, byName['b.png']!)).toMatchObject({ mime: 'image/png' });
+  });
+
+  it('keeps the grants after the project is saved, closed and reopened in a new process', async () => {
+    const { s, o, byName, dir } = await moved();
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    const done = await s.relinkFound(W, o.projectId, re.ok ? re.value.offerId! : '', [byName['b.png']!, byName['c.png']!]);
+    const doc = structuredClone(o.document);
+    for (const a of [...(re.ok ? [re.value.asset] : []), ...(done.ok ? done.value.assets : [])]) doc.entities.assets[a.id] = a;
+    expect((await s.save(W, o.projectId, doc, 2)).ok).toBe(true);
+    await s.close(W, o.projectId);
+    const later = makeService();
+    await later.init();
+    const again = await later.openDir(W, dir);
+    for (const id of Object.values(byName)) expect(again.ok && again.value.availability[id]).toBe('ok');
+  });
+
+  it('does not offer a same-name file with other content, a symlink, a file in a subfolder, or an available or copied asset', async () => {
+    const { s, o, byName } = await moved();
+    await writeFile(join(root, 'moved', 'b.png'), png(9, 9)); // same name, other content
+    await rm(join(root, 'moved', 'c.png'));
+    await writeFile(join(root, 'elsewhere.png'), png(4, 4));
+    await symlink(join(root, 'elsewhere.png'), join(root, 'moved', 'c.png')); // a link to the right content
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    expect(re.ok && re.value.alsoFound).toEqual([]);
+    expect(re.ok && re.value.offerId).toBeNull();
+    await rm(join(root, 'moved', 'c.png'));
+    await mkdir(join(root, 'moved', 'sub'));
+    await writeFile(join(root, 'moved', 'sub', 'c.png'), png(4, 4));
+    const again = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    expect(again.ok && again.value.alsoFound).toEqual([]); // one folder level only
+  });
+
+  it('skips a file that was swapped between the offer and the confirmation', async () => {
+    const { s, o, byName } = await moved();
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    await writeFile(join(root, 'moved', 'b.png'), png(9, 9));
+    const done = await s.relinkFound(W, o.projectId, re.ok ? re.value.offerId! : '', [byName['b.png']!, byName['c.png']!]);
+    expect(done.ok && done.value.skipped).toEqual([byName['b.png']!]);
+    expect(done.ok && done.value.assets.map((a) => a.id)).toEqual([byName['c.png']!]);
+    expect(await s.mediaPath(o.session, byName['b.png']!)).toBeNull();
+  });
+
+  it('refuses a forged, reused, foreign-window or closed offer, and an asset that was not offered', async () => {
+    const { s, o, byName, dir } = await moved();
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    const offerId = re.ok ? re.value.offerId! : '';
+    expect((await s.relinkFound(W, o.projectId, 'forged', [byName['b.png']!])).ok).toBe(false);
+    expect((await s.relinkFound(2, o.projectId, offerId, [byName['b.png']!])).ok).toBe(false);
+    const asked = await s.relinkFound(W, o.projectId, offerId, [byName['a.png']!, 'not-an-asset']); // a is not in the offer
+    expect(asked.ok && asked.value.assets).toEqual([]);
+    expect((await s.relinkFound(W, o.projectId, offerId, [byName['b.png']!])).ok).toBe(false); // single use
+    // Closing the project drops its offers: reopen it and the old offer is gone.
+    const re2 = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    await s.close(W, o.projectId);
+    const reopened = await s.openDir(W, dir);
+    if (!reopened.ok) throw new Error('reopen');
+    expect((await s.relinkFound(W, reopened.value.projectId, re2.ok ? re2.value.offerId! : '', [byName['b.png']!])).ok).toBe(false);
+  });
+
+  it('refuses an offer after its time limit', async () => {
+    const { s, o, byName } = await moved();
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    clock += 11 * 60_000;
+    expect((await s.relinkFound(W, o.projectId, re.ok ? re.value.offerId! : '', [byName['b.png']!])).ok).toBe(false);
+    expect(await s.mediaPath(o.session, byName['b.png']!)).toBeNull();
+  });
+
+  it('skips a file swapped for a symlink to the same content between the offer and the confirmation', async () => {
+    const { s, o, byName } = await moved();
+    const re = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    await rename(join(root, 'moved', 'b.png'), join(root, 'elsewhere-b.png'));
+    await symlink(join(root, 'elsewhere-b.png'), join(root, 'moved', 'b.png'));
+    const done = await s.relinkFound(W, o.projectId, re.ok ? re.value.offerId! : '', [byName['b.png']!]);
+    expect(done.ok && done.value.skipped).toEqual([byName['b.png']!]);
+    expect(await s.mediaPath(o.session, byName['b.png']!)).toBeNull();
+  });
+
+  it('does not offer a file that is already available, and names the folder and the file on disk', async () => {
+    const { s, o, byName } = await moved();
+    const first = await s.relink(W, o.projectId, byName['b.png']!, join(root, 'moved', 'b.png')); // b is available now
+    expect(first.ok && first.value.alsoFound.map((f) => f.assetId).sort()).toEqual([byName['a.png']!, byName['c.png']!].sort());
+    expect(first.ok && first.value.folder).toBe(join(root, 'moved'));
+    expect(first.ok && first.value.alsoFound.every((f) => f.file === f.name)).toBe(true);
+    const second = await s.relink(W, o.projectId, byName['a.png']!, join(root, 'moved', 'a.png'));
+    expect(second.ok && second.value.alsoFound.map((f) => f.assetId)).toEqual([byName['c.png']!]); // b is not offered again
+  });
+
+  it('a relink of a copied asset offers nothing', async () => {
+    const s = makeService();
+    await s.init();
+    const p = await created(s);
+    await writeFile(join(root, 'x.png'), png(2, 2));
+    const imp = await s.importFiles(W, p.projectId, [join(root, 'x.png')], 'copy');
+    const a = imp.ok ? imp.value.assets[0]! : undefined;
+    const re = await s.relink(W, p.projectId, a!.id, join(root, 'x.png'));
+    expect(re.ok && re.value.alsoFound).toEqual([]);
   });
 });
 

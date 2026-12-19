@@ -30,6 +30,7 @@ export const CH = {
   storageClearCache: 'storage:clearCache', // IPC-75
   assetsImport: 'assets:import', // IPC-20
   assetsRelink: 'assets:relink', // IPC-21
+  assetsRelinkFound: 'assets:relinkFound', // IPC-21 (the offer after a relink, DEV-066)
   assetsReplace: 'assets:replace', // IPC-22
   tasksList: 'tasks:list', // IPC-30
   tasksCancel: 'tasks:cancel', // IPC-31

@@ -247,6 +247,10 @@ export function createHandlers(d: HandlerDeps) {
       const p = take(req.file, s, ['relink']);
       return p ? service.relink(s.windowId, req.projectId, req.assetId, p) : fail('E_GRANT');
     },
+    [CH.assetsRelinkFound]: async (input, s) => {
+      const req = input as In<typeof CH.assetsRelinkFound>;
+      return service.relinkFound(s.windowId, req.projectId, req.offerId, req.assetIds);
+    },
     [CH.assetsReplace]: async (input, s) => {
       const req = input as In<typeof CH.assetsReplace>;
       const p = take(req.file, s, ['relink', 'import']);
@@ -343,6 +347,7 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
         return own(input, s) && (input as In<typeof CH.assetsImport>).files.every((f) => g(f, s, ['import']));
       case CH.assetsRelink:
         return own(input, s) && g((input as In<typeof CH.assetsRelink>).file, s, ['relink']);
+      case CH.assetsRelinkFound:
       case CH.voiceGenerate:
         return own(input, s);
       case CH.assetsReplace:

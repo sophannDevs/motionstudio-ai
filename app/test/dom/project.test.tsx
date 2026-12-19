@@ -465,12 +465,46 @@ describe('Asset Library (DEV-070 subset)', () => {
     expect(useProjectStore.getState().doc?.entities.assets.b).toEqual(record);
     expect(docText()).toBe(before);
   });
+  it('offers the other files found beside a relinked one, and relinks them in one undo step after the user confirms (KI-32)', async () => {
+    const o = opened({ availability: { a: 'missing', b: 'missing' } });
+    o.document.entities.assets.a = asset('a', { storage: 'linked', path: '/elsewhere/a.png' });
+    o.document.entities.assets.b = asset('b', { storage: 'linked', path: '/elsewhere/b.png' });
+    useProjectStore.getState().load(o);
+    vi.mocked(api.dialogs.openFiles).mockResolvedValue(ok([{ ...FILE, purpose: 'relink' }]) as never);
+    vi.mocked(api.assets.relink).mockResolvedValue(ok({ asset: asset('a', { storage: 'linked', path: '/found/a.png' }), match: 'same', alsoFound: [{ assetId: 'b', name: 'b.png', file: 'b.png' }], folder: '/found', offerId: 'offer-1' }) as never);
+    vi.mocked(api.assets.relinkFound).mockResolvedValue(ok({ assets: [asset('b', { storage: 'linked', path: '/found/b.png' })], skipped: [] }) as never);
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /a\.png/ }));
+    const done = act(async () => fireEvent.click(screen.getByRole('button', { name: 'Relink…' })));
+    await vi.waitFor(() => expect(useConfirmStore.getState().current?.title).toBe('Relink 1 more file?'));
+    expect(api.assets.relinkFound).not.toHaveBeenCalled(); // nothing is granted before the user answers
+    await act(async () => useConfirmStore.getState().answer('yes'));
+    await done;
+    expect(api.assets.relinkFound).toHaveBeenCalledWith({ projectId: 'p1', offerId: 'offer-1', assetIds: ['b'] });
+    expect(useProjectStore.getState().availability.b).toBe('ok');
+    expect(useProjectStore.getState().doc?.entities.assets.b?.path).toBe('/found/b.png');
+  });
+  it('relinks nothing more when the user answers Not now (KI-32)', async () => {
+    const o = opened({ availability: { a: 'missing', b: 'missing' } });
+    o.document.entities.assets.a = asset('a', { storage: 'linked', path: '/elsewhere/a.png' });
+    useProjectStore.getState().load(o);
+    vi.mocked(api.dialogs.openFiles).mockResolvedValue(ok([{ ...FILE, purpose: 'relink' }]) as never);
+    vi.mocked(api.assets.relink).mockResolvedValue(ok({ asset: asset('a', { storage: 'linked', path: '/found/a.png' }), match: 'same', alsoFound: [{ assetId: 'b', name: 'b.png', file: 'b.png' }], folder: '/found', offerId: 'offer-1' }) as never);
+    vi.mocked(api.assets.relinkFound).mockClear();
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /a\.png/ }));
+    const done = act(async () => fireEvent.click(screen.getByRole('button', { name: 'Relink…' })));
+    await vi.waitFor(() => expect(useConfirmStore.getState().current).not.toBeNull());
+    await act(async () => useConfirmStore.getState().answer('no'));
+    await done;
+    expect(api.assets.relinkFound).not.toHaveBeenCalled();
+  });
   it('marks missing files and offers Relink', async () => {
     const o = opened({ availability: { a: 'missing' } });
     o.document.entities.assets.a = asset('a', { storage: 'linked', path: '/elsewhere/a.png' });
     useProjectStore.getState().load(o);
     vi.mocked(api.dialogs.openFiles).mockResolvedValue(ok([{ ...FILE, purpose: 'relink' }]) as never);
-    vi.mocked(api.assets.relink).mockResolvedValue(ok({ asset: asset('a', { storage: 'linked', path: '/found/a.png' }), match: 'same' }) as never);
+    vi.mocked(api.assets.relink).mockResolvedValue(ok({ asset: asset('a', { storage: 'linked', path: '/found/a.png' }), match: 'same', alsoFound: [], folder: null, offerId: null }) as never);
     show();
     expect(screen.getByText(/1 missing file\./)).toBeTruthy();
     expect(screen.getByText('Missing')).toBeTruthy();

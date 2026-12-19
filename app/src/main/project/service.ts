@@ -1,6 +1,7 @@
 // Persistence (ARC-07) and the asset service (ARC-08) for M1. No Electron import: trash and image
 // decoding are injected, so the whole service is unit-testable against a temporary folder.
 import { createHash, randomBytes } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { cp, lstat, mkdir, open as openFile, readFile, readdir, realpath, rename, rm, stat, utimes } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
@@ -66,6 +67,19 @@ interface OpenEntry {
   lockToken: string;
 }
 
+/** The other linked files found beside a relinked one (KI-32): single use, one per project, gone when the project closes. */
+interface RelinkOffer {
+  projectId: string;
+  windowId: number;
+  expires: number;
+  items: Map<string, { asset: Asset; path: string; real: string }>;
+}
+const OFFER_TTL_MS = 10 * 60_000;
+const OFFER_MAX = 200;
+/** The most files hashed, and bytes read, in one scan; the rest are left for a one-by-one relink. */
+const SCAN_MAX_FILES = 400;
+const SCAN_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+
 /** A checked media file, ready to copy or link. */
 type Media =
   | { kind: 'image'; bytes: Uint8Array; mime: string; ext: string; sub: 'images'; image: NonNullable<Asset['image']> }
@@ -119,6 +133,8 @@ export class ProjectService {
   private readonly pendingDelete = new Map<string, NodeJS.Timeout>();
   /** Recent entries whose folder is being moved to the trash: hidden, and closed to other actions, until the move ends. */
   private readonly deleting = new Set<string>();
+  /** DEV-066: the files offered after a relink, by offer ID. Held in main only; the renderer names an offer, never a path. */
+  private readonly offers = new Map<string, RelinkOffer>();
 
   constructor(private readonly d: ServiceDeps) {
     this.recent = new RecentStore(d.appDataDir, d.appVersion, (m) => d.log.warn('recent', m));
@@ -198,13 +214,14 @@ export class ProjectService {
   }
 
   /** SR-49: the user picked this linked file here (an import in link mode or a relink); keep that on this machine. */
-  private async grant(entry: OpenEntry, a: Asset): Promise<void> {
+  private async grant(entry: OpenEntry, a: Asset, expectedReal?: string): Promise<void> {
     let real: string;
     try {
       real = await realpath(a.path);
     } catch {
       return; // the file cannot be resolved, so nothing is granted
     }
+    if (expectedReal !== undefined && real !== expectedReal) return; // not the file that was just checked (DEV-066)
     if (isNetworkOrDevicePath(real)) return; // a mapped drive that resolves to a network path is not granted (SR-49)
     entry.granted.set(linkKey(a), real); // good for this session even if the store cannot be written
     try {
@@ -439,6 +456,7 @@ export class ProjectService {
     const entry = this.open.get(projectId);
     if (!entry || entry.windowId !== windowId) return ok(null);
     this.open.delete(projectId);
+    for (const [oid, o] of this.offers) if (o.projectId === projectId) this.offers.delete(oid);
     await this.writes.settled(join(entry.dir, 'project.json'));
     await this.purgeOnClose(entry).catch((e: unknown) => this.d.log.warn('assets', 'unused files not removed', { reason: ioMessage(e) }));
     await this.releaseLock(entry);
@@ -904,7 +922,7 @@ export class ProjectService {
     return ok({ assets, failures });
   }
 
-  async relink(windowId: number, projectId: string, assetId: string, path: string): Promise<Result<{ asset: Asset; match: 'same' | 'sizeDiffers' | 'hashDiffers' }>> {
+  async relink(windowId: number, projectId: string, assetId: string, path: string): Promise<Result<{ asset: Asset; match: 'same' | 'sizeDiffers' | 'hashDiffers'; alsoFound: { assetId: string; name: string; file: string }[]; folder: string | null; offerId: string | null }>> {
     const entry = this.open.get(projectId);
     const cur = entry?.assets.get(assetId);
     if (!entry || entry.windowId !== windowId || !cur) return fail('E_NOT_FOUND');
@@ -937,7 +955,96 @@ export class ProjectService {
     delete next.placeholder;
     trustAsset(entry, next);
     if (next.storage === 'linked') await this.grant(entry, next);
-    return ok({ asset: next, match });
+    const found = next.storage === 'linked' ? await this.findBeside(entry, windowId, next) : { alsoFound: [], folder: null, offerId: null };
+    return ok({ asset: next, match, ...found });
+  }
+
+  /**
+   * KI-32, PROJECT_SCHEMA §12: after a linked file was relinked, finds the project's other unavailable linked files in
+   * the same folder (one level) with the same file name, size and SHA-256. Nothing is granted here: the user confirms
+   * first (relinkFound). Symlinks, other names and other content are never offered.
+   */
+  private async findBeside(entry: OpenEntry, windowId: number, picked: Asset): Promise<{ alsoFound: { assetId: string; name: string; file: string }[]; folder: string | null; offerId: string | null }> {
+    const none = { alsoFound: [], folder: null, offerId: null };
+    for (const [oid, o] of this.offers) if (o.projectId === entry.projectId) this.offers.delete(oid); // a new relink replaces the old offer
+    const folder = dirname(picked.path);
+    let realFolder: string;
+    let names: Set<string>;
+    try {
+      realFolder = await realpath(folder);
+      names = new Set(await readdir(folder));
+    } catch {
+      return none;
+    }
+    if (isNetworkOrDevicePath(realFolder)) return none;
+    const items = new Map<string, { asset: Asset; path: string; real: string }>();
+    const budget = { files: 0, bytes: 0 }; // a hash reads the whole file, so the work is capped (DEV-066 review F1)
+    for (const a of entry.assets.values()) {
+      if (items.size >= OFFER_MAX || budget.files >= SCAN_MAX_FILES || budget.bytes >= SCAN_MAX_BYTES) break;
+      if (a.id === picked.id || a.storage !== 'linked' || isNetworkOrDevicePath(a.path)) continue;
+      const name = a.path.split(/[\\/]/).pop() ?? '';
+      if (!name || !names.has(name)) continue;
+      if (await this.assetFile(entry, a)) continue; // already available
+      budget.files += 1;
+      budget.bytes += a.sizeBytes;
+      const found = await this.sameFile(join(folder, name), join(realFolder, name), a);
+      if (found) items.set(a.id, { asset: a, path: resolve(folder, name), real: found });
+    }
+    if (items.size === 0) return none;
+    const offerId = randomBytes(12).toString('hex');
+    this.offers.set(offerId, { projectId: entry.projectId, windowId, expires: this.d.now().getTime() + OFFER_TTL_MS, items });
+    return { alsoFound: [...items.values()].map((i) => ({ assetId: i.asset.id, name: i.asset.name, file: basename(i.path) })), folder, offerId };
+  }
+
+  /** The file's real path when it is a regular file (not a link) in the expected place and has the record's size and hash. */
+  private async sameFile(path: string, expectedReal: string, a: Asset): Promise<string | null> {
+    try {
+      const st = await lstat(path);
+      if (!st.isFile() || st.isSymbolicLink() || st.size !== a.sizeBytes) return null;
+      if (st.size > (a.kind === 'audio' ? AUDIO_LIMITS.maxBytes : IMAGE_LIMITS.maxBytes)) return null;
+      const real = await realpath(path);
+      if (real !== expectedReal || isNetworkOrDevicePath(real)) return null;
+      const hash = createHash('sha256');
+      for await (const chunk of createReadStream(real)) hash.update(chunk as Buffer);
+      return hash.digest('hex') === a.sha256 ? real : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The user confirmed the offer from `relink`. Each confirmed file is checked again (a file changed or swapped since the
+   * offer is skipped) and then granted through the same path as a relink (SR-49).
+   */
+  async relinkFound(windowId: number, projectId: string, offerId: string, assetIds: string[]): Promise<Result<{ assets: Asset[]; skipped: string[] }>> {
+    const entry = this.open.get(projectId);
+    const offer = this.offers.get(offerId);
+    if (!entry || entry.windowId !== windowId || !offer || offer.projectId !== projectId || offer.windowId !== windowId || offer.expires < this.d.now().getTime()) {
+      if (offer && offer.expires < this.d.now().getTime()) this.offers.delete(offerId);
+      return fail('E_NOT_FOUND', { message: 'The offer to relink the other files has expired. Relink them one at a time.' });
+    }
+    this.offers.delete(offerId); // single use
+    const assets: Asset[] = [];
+    const skipped: string[] = [];
+    for (const aid of new Set(assetIds)) {
+      const item = offer.items.get(aid);
+      const cur = entry.assets.get(aid);
+      if (!item || !cur || cur.storage !== 'linked' || cur.path !== item.asset.path || (await this.assetFile(entry, cur))) {
+        skipped.push(aid);
+        continue;
+      }
+      const real = await this.sameFile(item.path, item.real, item.asset);
+      if (!real) {
+        skipped.push(aid);
+        continue;
+      }
+      const next: Asset = { ...cur, path: item.path };
+      trustAsset(entry, next);
+      await this.grant(entry, next, real);
+      if (entry.granted.has(linkKey(next))) assets.push(next);
+      else skipped.push(aid);
+    }
+    return ok({ assets, skipped });
   }
 
   /** ASSET-03 AC2: only the same media family. The old file stays until a save no longer needs it (Q-02). */

@@ -48,7 +48,7 @@ describe('desktop launch', () => {
     expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'storage', 'tasks', 'voice']);
     expect(r.fns).toEqual({
       app: ['info', 'onBeforeQuit', 'quit'],
-      assets: ['import', 'relink', 'replace'],
+      assets: ['import', 'relink', 'relinkFound', 'replace'],
       dialogs: ['chooseFolder', 'openFiles', 'openProject', 'saveFile'],
       export: ['history', 'preflight', 'start', 'window'], // DEV-111: IPC-42
       log: ['write'],

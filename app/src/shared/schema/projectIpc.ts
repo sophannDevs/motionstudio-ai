@@ -104,9 +104,26 @@ export const AssetsImportResponseSchema = z.strictObject({
   failures: z.array(ImportFailureSchema).max(200),
 });
 export const AssetFileRequestSchema = z.strictObject({ projectId: IdSchema, assetId: IdSchema, file: GrantSchema });
+/**
+ * DEV-066 (KI-32): after a relink, the other unavailable linked files of the project that sit in the same folder with the
+ * same name, size and hash. `offerId` names them in main, which holds their paths; the renderer never sends a path.
+ */
+export const RelinkFoundItemSchema = z.strictObject({ assetId: IdSchema, name: z.string().max(255), file: z.string().max(255) });
 export const AssetRelinkResponseSchema = z.strictObject({
   asset: AssetSchema,
   match: z.enum(['same', 'sizeDiffers', 'hashDiffers']),
+  alsoFound: z.array(RelinkFoundItemSchema).max(200),
+  folder: z.string().max(4096).nullable(),
+  offerId: z.string().max(64).nullable(),
+});
+export const AssetRelinkFoundRequestSchema = z.strictObject({
+  projectId: IdSchema,
+  offerId: z.string().max(64),
+  assetIds: z.array(IdSchema).min(1).max(200),
+});
+export const AssetRelinkFoundResponseSchema = z.strictObject({
+  assets: z.array(AssetSchema).max(200),
+  skipped: z.array(IdSchema).max(200),
 });
 export const AssetReplaceResponseSchema = z.strictObject({ asset: AssetSchema });
 

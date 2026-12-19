@@ -260,6 +260,40 @@ export async function relinkAsset(assetId: string): Promise<void> {
   store().setAvailability({ [assetId]: 'ok' });
   const note = r.value.match === 'same' ? undefined : 'The new file is not identical to the original.';
   toast({ tone: note ? 'warning' : 'success', title: 'Media relinked', ...(note ? { detail: note } : {}) });
+  if (r.value.offerId && r.value.alsoFound.length > 0) await relinkFound(projectId, r.value.offerId, r.value.alsoFound, r.value.folder);
+}
+
+/** KI-32: the other missing files found beside the relinked one; the user confirms, then main grants each (SR-49). */
+async function relinkFound(projectId: string, offerId: string, found: { assetId: string; name: string; file: string }[], folder: string | null): Promise<void> {
+  const n = found.length;
+  const short = (name: string) => (name.length > 40 ? `${name.slice(0, 18)}…${name.slice(-18)}` : name);
+  const shown = found.slice(0, 8).map((f) => `“${short(f.name)}”${f.file === f.name ? '' : ` (file “${short(f.file)}”)`}`).join(', ') + (n > 8 ? `, and ${n - 8} more` : '');
+  const answer = await ask({
+    title: n === 1 ? 'Relink 1 more file?' : `Relink ${n} more files?`,
+    body: `${n === 1 ? 'Another missing file was' : 'Other missing files were'} found next to the one you just relinked${folder ? ` in ${folder}` : ''}, and ${n === 1 ? 'it matches' : 'they match'} the original${n === 1 ? '' : 's'} exactly: ${shown}. The files stay where they are; the project only points to them again.`,
+    buttons: [
+      { label: 'Not now', value: 'no', variant: 'secondary' },
+      { label: n === 1 ? 'Relink it' : `Relink ${n} files`, value: 'yes', variant: 'primary' },
+    ],
+  });
+  if (answer !== 'yes' || store().projectId !== projectId) return;
+  const r = await call((a) => a.assets.relinkFound({ projectId, offerId, assetIds: found.map((f) => f.assetId) }));
+  if (!r.ok) {
+    toast({ tone: 'error', title: 'Relink failed', detail: r.error.message });
+    return;
+  }
+  const { assets, skipped } = r.value;
+  if (assets.length > 0) {
+    store().apply(assets.length === 1 ? `Relink ${assets[0]!.name}` : `Relink ${assets.length} files`, (d) => {
+      for (const a of assets) commands.updateAsset(a)(d);
+    });
+    store().setAvailability(Object.fromEntries(assets.map((a) => [a.id, 'ok' as const])));
+  }
+  toast({
+    tone: skipped.length > 0 ? 'warning' : 'success',
+    title: assets.length === 1 ? 'Media relinked' : `${assets.length} files relinked`,
+    ...(skipped.length > 0 ? { detail: `${skipped.length} could not be relinked because the file changed. Relink ${skipped.length === 1 ? 'it' : 'them'} one at a time.` } : {}),
+  });
 }
 
 export async function replaceAsset(assetId: string): Promise<void> {

@@ -1074,7 +1074,7 @@ App data (per user)
 - When a project opens, the main process checks every referenced file. The result is transient.
 - A missing image draws as a labelled placeholder. A missing audio clip plays silence and shows a badge.
 - Export is blocked until each missing item is relinked or removed, and the pre-export check lists them (EXPORT-05).
-- **Relink:** the user picks a file. The app checks its size and hash and warns if they differ. It then offers to relink other missing files found in the same folder by name, size and hash.
+- **Relink:** the user picks a file. The app checks its size and hash and warns if they differ. It then offers to relink other missing files found in the same folder by name, size and hash. As built (DEV-066): one folder level, the same file name, size and SHA-256, a regular file (not a link); the user confirms the named files in the app, and only then does main grant each one (SR-49).
 - References are never dropped silently.
 
 **Portability**
@@ -1158,3 +1158,4 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-17 | DEV-058: §7.24 as-built note (history IDs, selection snapshots; DEC-049) |
 | 2026-12-18 | MG-2, DEV-111: §7.22 as-built note (`restored`, interrupted tasks, typed fix links) |
 | 2026-12-12 | DEV-141 note: voices, lines and takes filled for the Khmer voiceover deviation (DEC-039) |
+| 2026-12-19 | DEV-066: §12 Relink offer as built (KI-32) |

@@ -19,7 +19,7 @@ Voiceover screen (renderer) ──IPC voice:generate──▶ VoiceService (main
 ```
 
 - **Text.** `app/src/shared/text/khmer.ts` splits a line at ។ ៕ ? ! and then at word boundaries, up to 120 characters per chunk, never inside a consonant cluster. The characters are passed unchanged, and the model's text normalizer is off.
-- **One voice.** All lines use the project's narrator voice: a style text, guidance (cfg), steps and a fixed seed set before every chunk. For a steadier voice, choose **Use as voice reference** on a take you like. Every other line is then generated with that take as its reference. Only takes of this project's own synthetic voice can be references; cloning a person is not supported (VOICE-08, Deferred).
+- **One voice.** All lines use the project's narrator voice: a style text, guidance (cfg), steps and a fixed seed set before every chunk. For a steadier voice, choose **Use as voice reference** on a take you like. Every other line is then generated with that take as its reference. Only takes this app generated on this computer can be references; cloning a person is not supported (VOICE-08, Deferred). Main enforces this: it checks the asset's origin and its current file hash against a ledger kept in the app-data folder, not in the project. A shared project's earlier takes cannot be references on another computer until a take is generated there.
 - **Cache.** A line whose chosen take still matches its text and voice settings is not generated again. **Generate changed** renders only the lines that changed. Setting or clearing a voice reference also marks the other lines Changed.
 - **Scenes.** **Sync to scenes** places the chosen takes on a Voiceover audio track in script order inside each scene. It can also fit scene lengths to the narration: 0.3 s lead, the sentence pause between lines and a 0.5 s tail.
 
@@ -131,6 +131,10 @@ Not verified: a native-listener rating of the Khmer output, a comparison of the 
 - The timeline and video export are later milestones (M3, M4). They will read the Voiceover track that **Sync to scenes** writes; until then, export with voice is not possible in the app.
 - The kit's Khmer fine-tune `ravuthz/VoxCPM2-khmer` was not used. Its licence and format are NOT VERIFIED.
 
+## 9. Approval conditions (2026-12-19)
+
+The owner approved DEV-141 with conditions ([TASKS.md](TASKS.md)): C1 the consent fix (`fix/voice-reference-consent`) merged; C2 licences verified before release (release blocker); C3 native-listener test; C4 Windows; C5 sidecar packaging and model checksums; C6 an AI label for exports.
+
 ## Change history
 
 | Date | Change |
@@ -139,3 +143,4 @@ Not verified: a native-listener rating of the Khmer output, a comparison of the 
 | 2026-12-12 | Measured run added (§7); voice-reference behaviour and the sidebar label corrected |
 | 2026-12-12 | §7 updated to the final run of the full e2e suite |
 | 2026-12-19 | §7.1: re-check after the merge to main (checks, e2e, Voice Library states, owner's informal listen); §8 listening limit reworded |
+| 2026-12-19 | DEV-141 security review: consent rule enforced in main (§1), approval conditions (§8) |

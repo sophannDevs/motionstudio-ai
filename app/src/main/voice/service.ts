@@ -28,7 +28,7 @@ export interface GenerateInput {
 
 export class VoiceService {
   constructor(
-    private readonly projects: Pick<ProjectService, 'prepareGenerated' | 'adoptGenerated' | 'assetFilePath' | 'ownedBy'>,
+    private readonly projects: Pick<ProjectService, 'prepareGenerated' | 'adoptGenerated' | 'referenceFilePath' | 'ownedBy'>,
     private readonly engine: VoiceEngine | null,
     private readonly unavailableReason: string,
     private readonly log: { info: (s: string, m: string, x?: Record<string, unknown>) => void; warn: (s: string, m: string, x?: Record<string, unknown>) => void },
@@ -45,9 +45,9 @@ export class VoiceService {
     if (chunks.length === 0) return fail('E_INVALID', { message: 'The line has no text to speak.' });
     let referenceWav: string | undefined;
     if (input.referenceAssetId) {
-      const p = await this.projects.assetFilePath(windowId, input.projectId, input.referenceAssetId);
-      if (!p) return fail('E_NOT_FOUND', { message: 'The voice reference take is missing. Choose another reference or clear it.' });
-      referenceWav = p;
+      const p = await this.projects.referenceFilePath(windowId, input.projectId, input.referenceAssetId);
+      if (!p.ok) return p;
+      referenceWav = p.value;
     }
     const prep = await this.projects.prepareGenerated(windowId, input.projectId);
     if (!prep.ok) return prep;

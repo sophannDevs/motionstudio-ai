@@ -133,6 +133,64 @@ describe('VoiceService', () => {
   });
 });
 
+describe('voice reference consent (VOICE-08, V-1, V-2)', () => {
+  const gen = async (v: VoiceService, projectId: string, referenceAssetId?: string) =>
+    v.generate(W, { projectId, lineId: 'l', text: 'សួស្តី។', params: PARAMS, ...(referenceAssetId ? { referenceAssetId } : {}) }, () => undefined);
+
+  it('accepts a take this app generated, and refuses it after the file changes', async () => {
+    const { s, p, dir } = await openProject();
+    const engine = fakeEngine();
+    const v = new VoiceService(s, engine, '', log);
+    const first = await gen(v, p.projectId);
+    if (!first.ok) throw new Error(first.error.message);
+    const asset = first.value.asset;
+    expect((await gen(v, p.projectId, asset.id)).ok).toBe(true);
+    expect((engine.calls.at(-1) as { referenceWav?: string }).referenceWav).toContain(asset.id);
+    // Someone swaps the file for a recording of a real person: the hash no longer matches.
+    await writeFile(join(dir, asset.path), wav(48000 * 3));
+    const swapped = await gen(v, p.projectId, asset.id);
+    expect(!swapped.ok && swapped.error.code).toBe('E_INVALID');
+    expect(engine.calls).toHaveLength(2);
+  });
+
+  it('refuses a take that is not in this computer\'s ledger, even when project.json says "generated"', async () => {
+    const a = await openProject();
+    const first = await gen(new VoiceService(a.s, fakeEngine(), '', log), a.p.projectId);
+    if (!first.ok) throw new Error(first.error.message);
+    const saved = produce(a.p.document, (d) => {
+      d.entities.assets[first.value.asset.id] = first.value.asset as never;
+    });
+    expect((await a.s.save(W, a.p.projectId, saved, 1)).ok).toBe(true);
+    await a.s.close(W, a.p.projectId);
+    // A second computer (empty app-data ledger) opens the same folder, as with a shared project.
+    const other = new ProjectService({ appDataDir: join(root, 'appdata-other'), appVersion: '0.1.0', now: () => new Date(), trash: async () => undefined, decodes: () => null, log });
+    await other.init();
+    const opened = await other.openDir(W, a.dir);
+    if (!opened.ok) throw new Error(opened.error.message);
+    const engine = fakeEngine();
+    const r = await gen(new VoiceService(other, engine, '', log), opened.value.projectId, first.value.asset.id);
+    expect(!r.ok && r.error.code).toBe('E_INVALID');
+    expect(!r.ok && r.error.message).toMatch(/generated on this computer/);
+    expect(engine.calls).toHaveLength(0);
+  });
+
+  it('refuses an unknown asset, and a voice anchor that is an imported recording', async () => {
+    const { s, p } = await openProject();
+    const r = await gen(new VoiceService(s, fakeEngine(), '', log), p.projectId, 'a-nope');
+    expect(!r.ok && r.error.code).toBe('E_NOT_FOUND');
+    let n = 0;
+    const ids = () => `x-${++n}`;
+    const imported = { id: 'a1', kind: 'audio', name: 'real person.wav', storage: 'copied', path: 'assets/audio/a1.wav', sizeBytes: 100, sha256: 'a'.repeat(64), mime: 'audio/wav', audio: { duration: TIMEBASE, sampleRate: 48000, channels: 1 }, origin: { kind: 'import' }, importedAt: '2026-12-19T00:00:00.000Z' } as const;
+    let doc: ProjectDocument = produce(p.document, voiceCommands.ensureVoice({ id: 'v1', name: 'Narrator', engine: 'voxcpm2', modelId: 'openbmb/VoxCPM2', modelVersion: '2.0.3', languages: ['km'], params: PARAMS }));
+    doc = produce(doc, voiceCommands.importScript([{ text: 'សួស្តី។' }], { voiceId: 'v1', replace: true, createScenes: true, sceneSeconds: 5, ids }));
+    const line = Object.values(doc.entities.lines)[0]!;
+    doc = produce(doc, voiceCommands.addTake({ id: 't1', lineId: line.id, n: 1, audioAssetId: 'a1', duration: TIMEBASE, voiceId: 'v1', engine: 'voxcpm2', modelVersion: '2.0.3', params: PARAMS, textSnapshot: line.text, createdAt: '2026-12-19T00:00:00.000Z' }, imported as never));
+    doc = produce(doc, voiceCommands.setAnchor('v1', 't1'));
+    const v = validateProject(doc);
+    expect(!v.ok && v.problems.map((x) => x.message).join(' ')).toMatch(/must be a generated take/);
+  });
+});
+
 describe('voice commands', () => {
   it('imports lines into scenes, adds takes and syncs a valid, non-overlapping Voiceover track', async () => {
     const { s, p } = await openProject();

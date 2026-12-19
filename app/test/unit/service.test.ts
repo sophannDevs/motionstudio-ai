@@ -645,7 +645,7 @@ describe('linked-file grants (SR-49, DEV-065)', () => {
     if (!opened.ok) return;
     expect(opened.value.availability[asset.id]).toBe('missing');
     expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
-    expect(await s.assetFilePath(W, opened.value.projectId, asset.id)).toBeNull();
+    expect((await s.referenceFilePath(W, opened.value.projectId, asset.id)).ok).toBe(false);
   });
 
   it('the same hostile project is not rescued by a grant for another path of the same asset', async () => {

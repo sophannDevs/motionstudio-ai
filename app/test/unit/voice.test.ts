@@ -1,12 +1,12 @@
 // DEV-141: WAV probing, the voice service against a real project folder, and the sidecar supervisor against
 // a fake sidecar (a Node script speaking the same JSON-RPC lines), so no model is needed here.
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectService } from '../../src/main/project/service';
 import { VoiceService, type VoiceEngine } from '../../src/main/voice/service';
-import { VoxcpmSidecar } from '../../src/main/supervisor/voxcpm';
+import { VoxcpmSidecar, resolveVoxcpmConfig } from '../../src/main/supervisor/voxcpm';
 import { probeWav } from '../../src/main/assets/wav';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, validateProject, type ProjectDocument } from '../../src/shared/schema';
 import { lineStatus, voiceCommands } from '../../src/renderer/state/voiceCommands';
@@ -290,5 +290,23 @@ describe('VoxcpmSidecar (fake process)', () => {
     await expect(sc.synthesize({ ...base, chunks: ['crash'], outPath: join(root, 'd.wav') }, () => undefined)).rejects.toMatchObject({ kind: 'crashed' });
     expect((await sc.synthesize({ ...base, chunks: ['ក'], outPath: join(root, 'e.wav') }, () => undefined)).durationSec).toBe(1);
     sc.stop();
+  });
+});
+
+describe('resolveVoxcpmConfig (V-6)', () => {
+  it('ignores MS_VOXCPM_PYTHON in a packaged build and honours it in development', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ms-vox-'));
+    try {
+      await mkdir(join(dir, 'sidecars', 'voxcpm'), { recursive: true });
+      await writeFile(join(dir, 'sidecars', 'voxcpm', 'voxcpm_sidecar.py'), '');
+      const py = join(dir, 'python');
+      await writeFile(py, '');
+      const env = { MS_VOXCPM_PYTHON: py };
+      expect(resolveVoxcpmConfig({ appPath: dir, isPackaged: true, platform: 'darwin', env }).ok).toBe(false);
+      const dev = resolveVoxcpmConfig({ appPath: dir, isPackaged: false, platform: 'darwin', env });
+      expect(dev.ok && dev.config.python).toBe(py);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

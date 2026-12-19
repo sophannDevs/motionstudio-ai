@@ -232,6 +232,7 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-19 | DEV-051 Done: the owner signed the MS-01 exit with conditions A to C |
 | 2026-12-19 | DEV-141: approved with conditions C1 to C6 by the owner; licences are a release blocker (security review V-1 to V-6; consent fix merged to main in PR #47, C1 met) |
 | 2026-12-19 | DEV-141: C1 recorded as met (PR #47, 804312d); C2 to C6 stay open |
+| 2026-12-19 | DEV-141: V-4 (model checksums) and V-6 (no interpreter override when packaged) built; C5 stays open |
 | 2026-12-19 | DEV-065 task plan written, AWAITING_APPROVAL (four questions for the owner) |
 | 2026-12-19 | M9 stage 2 plan approved by the owner ([M9_STAGE2_PLAN.md](tasks/M9_STAGE2_PLAN.md)): stage 2a only; DEV-150, DEV-033 and DEV-034 stay as they are until 2a work starts |
 | 2026-12-19 | DEV-150: M9 stage 2a built and reviewed on the Mac (partly met); the scenario on the installed build did not run |

@@ -59,7 +59,8 @@ export function resolveVoxcpmConfig(opts: { appPath: string; isPackaged: boolean
   const script = join(opts.appPath, 'sidecars', 'voxcpm', 'voxcpm_sidecar.py');
   // Development default: the TE-05 environment in experiments/voice (DEV-141). A release would bundle its own.
   const devPython = join(opts.appPath, '..', 'experiments', 'voice', '.venv-vox', opts.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
-  const python = env['MS_VOXCPM_PYTHON'] || (opts.isPackaged ? '' : devPython);
+  // V-6: a packaged build never runs an interpreter named by an environment variable; until a release bundles its own, voice is unavailable there.
+  const python = opts.isPackaged ? '' : env['MS_VOXCPM_PYTHON'] || devPython;
   if (!python || !existsSync(python)) return { ok: false, reason: 'The VoxCPM2 Python environment is not installed. See the voice setup guide.' };
   if (!existsSync(script)) return { ok: false, reason: 'The voice engine script is missing from this build.' };
   return {

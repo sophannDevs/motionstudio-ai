@@ -61,12 +61,12 @@ Environment variables, read by main at start-up:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MS_VOXCPM_PYTHON` | `experiments/voice/.venv-vox/bin/python` (development builds only) | Python interpreter with `voxcpm` installed |
+| `MS_VOXCPM_PYTHON` | `experiments/voice/.venv-vox/bin/python` (development builds only; a packaged build ignores this variable, V-6) | Python interpreter with `voxcpm` installed |
 | `MS_VOXCPM_HF_HOME` | the user's default Hugging Face cache | Cache folder that holds the pinned snapshot |
 | `MS_VOXCPM_DEVICE` | `auto` | `cpu`, `mps` or `cuda`; use `cpu` when the GPU runs out of memory |
 | `MS_VOXCPM_MODEL_DIR` | unset | A folder with the model files, used instead of the cache |
 
-A packaged build has no default Python, so voice shows **unavailable** until sidecar packaging exists (DEC-039 validation 3).
+Before it loads, the sidecar checks the SHA-256 of all eight model files against the table pinned in `voxcpm_sidecar.py` and refuses a folder that differs, including one set by `MS_VOXCPM_MODEL_DIR` (V-4). A packaged build has no default Python, so voice shows **unavailable** until sidecar packaging exists (DEC-039 validation 3).
 
 ## 5. Using it
 
@@ -145,3 +145,4 @@ The owner approved DEV-141 with conditions ([TASKS.md](TASKS.md)): C1 the consen
 | 2026-12-19 | §7.1: re-check after the merge to main (checks, e2e, Voice Library states, owner's informal listen); §8 listening limit reworded |
 | 2026-12-19 | DEV-141 security review: consent rule enforced in main (§1), approval conditions (§8) |
 | 2026-12-19 | §9: condition C1 recorded as met (PR #47) |
+| 2026-12-19 | V-4 (model checksums verified before load) and V-6 (no interpreter override in packaged builds) built; C5 still open |

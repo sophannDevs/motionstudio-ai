@@ -64,6 +64,37 @@ def local_snapshot() -> str | None:
     return folder if all(os.path.isfile(os.path.join(folder, n)) for n in need) else None
 
 
+# V-4 (DEV-141 security review): SHA-256 of every file of the pinned revision that is loaded. The two large
+# files are also the Hugging Face LFS object ids of that revision; the rest were computed on 2026-12-19 from a
+# copy downloaded at the pinned revision (not independently published by the vendor).
+PINNED_SHA256 = {
+    "README.md": "feb850b390aa5051b81cbdc73b048361273552f003dd386b4da9c39ec9b6f055",
+    "audiovae.pth": "94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1",
+    "config.json": "405f0dcd92f7feba6011ed4eac5c8d4f74cba9712f07fd5cfa3063bbdd95402c",
+    "model.safetensors": "f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d",
+    "special_tokens_map.json": "068594063e37662c02b21acf42ebb334ef6a74fb810e68a2368f88f08351de76",
+    "tokenization_voxcpm2.py": "84489ea32b6ee0cae22ed5480cacb6df85c46624c3119be9a2021c3649a12729",
+    "tokenizer.json": "f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20",
+    "tokenizer_config.json": "e78a3ebb48a0b9437efd1823b6b726c823da89e49dd8bcc90c02419d9baa772b",
+}
+
+
+def verify_model_dir(folder: str) -> None:
+    """Refuse to load a model folder whose files differ from the pinned hashes (raises RuntimeError)."""
+    import hashlib
+
+    for name, want in PINNED_SHA256.items():
+        path = os.path.join(folder, name)
+        if not os.path.isfile(path):
+            raise RuntimeError(f"model file missing: {name}")
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 22), b""):
+                h.update(chunk)
+        if h.hexdigest() != want:
+            raise RuntimeError(f"model file does not match the pinned checksum: {name}")
+
+
 class Cancelled(Exception):
     pass
 
@@ -81,6 +112,7 @@ class Engine:
             from voxcpm import VoxCPM
 
             path = os.environ.get("MS_VOXCPM_MODEL_DIR") or local_snapshot() or snapshot_download(MODEL_REPO, revision=MODEL_REVISION)
+            verify_model_dir(path)
             dev = device or os.environ.get("MS_VOXCPM_DEVICE") or "auto"
             # load_denoiser=False: the default would fetch a second, unapproved model (TE-05 finding 2).
             self.model = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, device=None if dev == "auto" else dev)

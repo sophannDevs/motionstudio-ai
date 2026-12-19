@@ -26,7 +26,10 @@ export function Dialog({ open, title, onRequestClose, children, footer, width = 
     if (open && !d.open) {
       opener.current = document.activeElement;
       d.showModal();
-      const first = d.querySelector<HTMLElement>('[data-autofocus]') ?? d.querySelector<HTMLElement>(FOCUSABLE);
+      // Prefer a control in the body or footer over the header's Close button, so its tooltip (shown on focus)
+      // does not sit over the content on open; fall back to the first focusable element.
+      const inBody = Array.from(d.querySelectorAll<HTMLElement>(FOCUSABLE)).find((el) => !el.closest('header'));
+      const first = d.querySelector<HTMLElement>('[data-autofocus]') ?? inBody ?? d.querySelector<HTMLElement>(FOCUSABLE);
       first?.focus();
     } else if (!open && d.open) {
       d.close();

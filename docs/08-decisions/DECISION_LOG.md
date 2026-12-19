@@ -1220,6 +1220,8 @@ The status stays PROPOSED.
 
 **Note (2026-12-19, M9 stage 2b, DEV-033).** The proposed route ran on the owner's Mac (Apple silicon), from the PGP-verified `ffmpeg-9.1.tar.xz` (the key's identity is not trust-certified; its fingerprint was not cross-checked with a second source). A minimal shared arm64 build, with no `--enable-version3`, GPL, non-free or OpenH264, reports "LGPL version 2.1 or later"; `-buildconf` names none of those options and no local path; `-encoders` lists `h264_videotoolbox` and `aac`. All six built-in presets encode with the app's exact arguments, also from the signed copy inside the packaged app, and ffprobe reads WAV, MP3, Ogg Vorbis and FLAC (TESTED, synthetic input; see [DEV-033](../05-development/tasks/DEV-033.md)). The configure line is pinned in `app/scripts/build-ffmpeg-macos.sh`. Not done: the Developer ID signing and notarization test (it needs the Apple account), the Windows build (B-05), the legal review (no reviewer named), and the hosting of the source and configure text (LIC-04; PQ-06). Status unchanged.
 
+**Note (2026-12-19, local use only, DEV-033).** The owner dropped the legal review (PQ-16), Windows (B-05), signing and source hosting, because the app is used only on their own Mac and is not released. The status stays PROPOSED, valid for local use only; it cannot be ACCEPTED while validation item 2 (the legal review) is not done. Only the macOS part of validation item 1 has run.
+
 ## DEC-030 · App pages served from a custom app protocol
 
 **Status:** PROPOSED · **Date:** 2026-12-11 · **Related:** DEC-001, DEC-019, SR-08, SR-13, AA-09, TE-08; [SECURITY.md](../06-quality/SECURITY.md) §2, §3, §14; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §11
@@ -1655,6 +1657,8 @@ The status stays PROPOSED.
 
 **Note (2026-12-19, M9 stage 2b, DEV-033).** Item 2 now has a macOS build: `app/electron-builder.yml` copies the staged LGPL FFmpeg into `resources/bin` (`mac.extraResources`), and the packaged app's smoke test S2 finds both tools and the encoders (16 of 16 checks passed on the ad-hoc build). The Windows build still has none (B-05). The lookup code is unchanged.
 
+**Note (2026-12-19, local use only, DEV-033).** Item 4 means the development Homebrew binary is never bundled; it does not forbid the self-built LGPL FFmpeg that the macOS build now bundles in `resources/bin` (item 2 and the note above). The owner uses the app only on their own Mac and does not release it. The status stays PROPOSED.
+
 The status stays PROPOSED.
 
 ## DEC-045 · Re-parenting a part keeps its rest pose
@@ -1956,3 +1960,4 @@ The status stays PROPOSED.
 | 2026-12-19 | M9 stage 2a: notes on DEC-028 (the macOS package, fuses, the entitlements finding) and DEC-029 (the app's FFmpeg needs); status unchanged |
 | 2026-12-19 | M9 stage 2b (DEV-033, DEV-034): notes on DEC-029 (the LGPL build ran and passed on the Mac), DEC-044 (the macOS build bundles it) and DEC-032 (the owner's four macOS answers); statuses unchanged |
 | 2026-12-19 | DEC-047: dated note: the macOS shortcut map is proposed (INTERACTION_SPEC §9.1); status unchanged |
+| 2026-12-19 | DEC-029 and DEC-044: dated notes (local use only; legal review dropped, the bundled build clarified); statuses unchanged |

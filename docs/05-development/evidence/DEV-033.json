@@ -1,0 +1,114 @@
+{
+  "task": "DEV-033",
+  "requirements": [
+    "PF-10",
+    "PQ-16",
+    "DEC-029",
+    "DEC-044",
+    "SR-43",
+    "SR-48"
+  ],
+  "date": "2026-12-19",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "1ffe95c",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 186 files, 2021 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 97 documents, all exist and none is unlisted"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no application code in a research task (Phase 6)"
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no behaviour to test in a research task; acceptance is by review of the document"
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "system-architect (advisory agent), 2026-12-19",
+        "summary": "PASS WITH FINDINGS at the local-Mac-only scope: lookup in resources/bin, isolated spawns and the LGPL configure line comply with DEC-029 and DEC-044. Fixed in docs: DEC-044 item 4 wording, DEC-029 stays PROPOSED, DEV-033 completion summary. Open for the owner: finding 3, the internal-alpha entitlements (disable-library-validation, JIT on ffmpeg and ffprobe) accepted as a local-only risk; stale comment at tools.ts:17-18 and the DEV-150 header in electron-builder.yml. Not checked by the reviewer: ffmpegArgs.ts, sign-macos-release.sh, DEPLOYMENT 16."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

@@ -14,8 +14,8 @@ export type ToolTable = Partial<Record<ToolId, string>>;
 /**
  * Development builds look in fixed folders only (DEC-044) [A]: Homebrew's on macOS, and on Windows the one
  * folder `vendor/ffmpeg/bin` inside the app folder, which git ignores and the developer fills (DEC-044 note,
- * 2026-12-14). A packaged build looks only in its own unpacked `bin` folder, which stays empty until DEV-033
- * ships the LGPL build. Nothing comes from PATH, the environment, a setting or a project.
+ * 2026-12-14). A packaged build looks only in its own unpacked `bin` folder, which the macOS build fills
+ * with the LGPL FFmpeg (DEV-033); the Windows build has none. Nothing comes from PATH, the environment, a setting or a project.
  */
 export const DEV_TOOL_DIRS = ['/opt/homebrew/bin', '/usr/local/bin'] as const;
 /** The Windows development folder, under the app folder (`app.getAppPath()` in a development build). */

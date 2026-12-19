@@ -97,7 +97,6 @@ export function ExportManager() {
     <div className="flex h-full min-h-0 flex-col">
       <AppHeader
         title="Export Manager"
-        leading={<span className="text-label text-fg-2">Export Manager</span>}
         actions={
           <Button size="sm" onClick={() => go({ to: 'editor' })} {...(projectId ? {} : { disabledReason: 'Open a project first.' })}>
             Open editor

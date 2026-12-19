@@ -261,8 +261,9 @@ export function LayersPanel({ doc }: { doc: ProjectDocument }) {
                 // DD-07: selection is shown by a bar as well as the tint.
                 selected ? 'border-accent bg-selected text-fg' : 'border-transparent text-fg-2 hover:bg-raised',
                 !layer.visible && 'opacity-60',
-                // The row the dragged layer will take, outlined as in the timeline's track drag.
-                drop === layer.id && 'outline outline-1 outline-accent',
+                // The row the dragged layer will take, outlined as in the timeline's track drag. outline-solid is needed:
+                // the row's outline-none sets the style to none, so without it the outline is 1 px wide but not drawn.
+                drop === layer.id && 'outline-solid outline-1 outline-accent',
               )}
               style={{ paddingLeft: 6 + depth * 14 }}
             >

@@ -2,6 +2,8 @@
 # Option names and defaults come from the electron-builder v26 documentation and source
 # (https://www.electron.build/v26/docs/, accessed 2026-12-16); the claims are listed in the DEV-150 evidence.
 # The v27 pages that electron.build shows by default do not apply to 26.x.
+# DEV-150 was cancelled on 2026-12-19 (the app is used only on the owner's Mac, no release). The macOS target
+# below is the one in use; the NSIS target stays as built and untested, and is not maintained.
 
 # Placeholder: it decides the Windows app identity and the installer's upgrade identity, so the owner
 # confirms it before any public build (M9 report).

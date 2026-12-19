@@ -123,6 +123,8 @@
 - **Step 7:** in progress. The M9 report, INDEX and CLAUDE.md wait for the end of stage 1.
 
 **Stage 2: after your decisions.** This approval does not cover it; it gets its own plan.
+
+**M9 scope change (2026-12-19, owner).** The owner runs the app only on their own Mac and does not release it. DEV-150 is CANCELLED and its Windows part is closed (B-05, the Windows smoke test and TC-004 are not needed); DEV-033 and DEV-034 are descoped to local-Mac-only (no signing, notarization, Apple account, legal review or source hosting). What was built stays: the unsigned macOS DMG build, its packaged smoke test and the macOS LGPL FFmpeg. The stage-1 and stage-2 steps above that name Windows, signing or release are no longer planned; they return only if the owner decides to release. See [DEV-150](DEV-150.md), [DEV-033](DEV-033.md) and [DEV-034](DEV-034.md).
 - **DEV-033:** the LGPL FFmpeg in `resources/bin` for each platform, its encoders, and the legal review.
 - **Windows signing** (SR-51, PQ-05), applied after the fuses, to the installer and every bundled executable.
 - **macOS:** a DMG with a Developer ID, hardened runtime and notarization (SR-48, DEV-034), built on a Mac; SYS-11 AC3.
@@ -244,3 +246,4 @@ Nothing is installed until you approve. `pnpm install` in the new worktree only 
 | 2026-12-16 | Needs approval 2 approved (DEV-151); stage 1 step 6: the dry run recorded |
 | 2026-12-16 | Stage 1 step 6: dry-run totals updated after the DEV-151 review |
 | 2026-12-16 | Stage 1 step 6 done: DEV-151 approved as completed |
+| 2026-12-19 | Scope change: DEV-150 cancelled, DEV-033 and DEV-034 descoped to local-Mac-only by the owner |

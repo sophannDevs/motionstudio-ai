@@ -182,6 +182,7 @@ export class ProjectService {
     } catch {
       return; // the file cannot be resolved, so nothing is granted
     }
+    if (isNetworkOrDevicePath(real)) return; // a mapped drive that resolves to a network path is not granted (SR-49)
     entry.granted.set(linkKey(a), real); // good for this session even if the store cannot be written
     try {
       await this.grants.add(entry.projectId, a.id, a.path, real);
@@ -550,7 +551,13 @@ export class ProjectService {
       const real = a.storage === 'linked' ? entry.granted.get(linkKey(a)) : undefined;
       return real ? [[a, real]] : [];
     });
-    for (const [a, real] of grantedHere) await this.grants.add(next.project.id, a.id, a.path, real);
+    for (const [a, real] of grantedHere) {
+      try {
+        await this.grants.add(next.project.id, a.id, a.path, real);
+      } catch (e) {
+        this.d.log.warn('grants', 'a linked-file grant could not be saved for the copy; it lasts until the project closes', { code: (e as NodeJS.ErrnoException).code });
+      }
+    }
     return ok(await this.register(windowId, dir, next, lock.value, entry.linked, new Map(grantedHere.map(([a, real]) => [linkKey(a), real]))));
   }
 

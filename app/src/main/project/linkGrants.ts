@@ -4,7 +4,7 @@
 // The store is written only from main, after a picker grant (import in link mode, relink); the renderer and the
 // project file cannot add to it.
 import { readFile, rename } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { WriteQueue, writeFileAtomic } from '../storage/atomic';
 
 const FILE = 'linked-grants.json';
@@ -55,7 +55,13 @@ export class LinkGrants {
     try {
       const raw: unknown = JSON.parse(text);
       const list = (raw as Partial<Stored> | null)?.grants;
-      if ((raw as Partial<Stored> | null)?.version !== VERSION || !Array.isArray(list)) throw new Error('shape');
+      const version = (raw as Partial<Stored> | null)?.version;
+      if (typeof version === 'number' && version !== VERSION) {
+        this.warn('the linked-file grants are in an older format and were set aside; linked files must be chosen again');
+        await rename(this.file, join(dirname(this.file), `linked-grants.old-${this.now()}.json`)).catch(() => undefined);
+        return;
+      }
+      if (!Array.isArray(list)) throw new Error('shape');
       for (const g of list.slice(-MAX_GRANTS)) {
         if (typeof g?.projectId === 'string' && typeof g.assetId === 'string' && typeof g.path === 'string' && typeof g.real === 'string' && !isNetworkOrDevicePath(g.path) && !isNetworkOrDevicePath(g.real)) {
           this.keys.set(key(g.projectId, g.assetId, g.path), { projectId: g.projectId, assetId: g.assetId, path: g.path, real: g.real });
@@ -64,7 +70,7 @@ export class LinkGrants {
     } catch {
       this.keys.clear();
       this.warn('the linked-file grants were damaged and were set aside; linked files must be chosen again');
-      await rename(this.file, join(join(this.file, '..'), `linked-grants.corrupt-${this.now()}.json`)).catch(() => undefined);
+      await rename(this.file, join(dirname(this.file), `linked-grants.corrupt-${this.now()}.json`)).catch(() => undefined);
     }
   }
 
@@ -82,6 +88,7 @@ export class LinkGrants {
     if (isNetworkOrDevicePath(path) || isNetworkOrDevicePath(real)) return;
     const k = key(projectId, assetId, path);
     if (this.keys.get(k)?.real === real) return;
+    this.keys.delete(k); // a re-grant counts as the newest entry for the cap
     this.keys.set(k, { projectId, assetId, path, real });
     while (this.keys.size > MAX_GRANTS) this.keys.delete(this.keys.keys().next().value as string);
     await this.save();

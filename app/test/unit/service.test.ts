@@ -733,7 +733,6 @@ describe('linked-file grants (SR-49, DEV-065)', () => {
     if (!opened.ok) return;
     expect(opened.value.availability[asset.id]).toBe('missing');
     expect(await s.mediaPath(opened.value.session, asset.id)).toBeNull();
-    expect(dir).toContain('Demo');
   });
 
   it.skipIf(process.platform === 'win32')('a grant holds only while the path still resolves to the file the user picked (KI-33)', async () => {

@@ -234,3 +234,4 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-19 | M9 stage 2 plan approved by the owner ([M9_STAGE2_PLAN.md](tasks/M9_STAGE2_PLAN.md)): stage 2a only; DEV-150, DEV-033 and DEV-034 stay as they are until 2a work starts |
 | 2026-12-19 | DEV-150: M9 stage 2a built and reviewed on the Mac (partly met); the scenario on the installed build did not run |
 | 2026-12-19 | DEV-065 plan approved by the owner with the recommended answers; the build waits for a branch |
+| 2026-12-19 | DEV-033 and DEV-034: recommended answers added as PROPOSED for the owner to confirm; CLAUDE.md stage line records M9 stage 2a |

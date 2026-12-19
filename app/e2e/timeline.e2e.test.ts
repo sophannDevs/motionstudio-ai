@@ -142,7 +142,7 @@ describe('timeline and animation in the desktop app', () => {
     expect(label).toMatch(/to 00:00:09:00/);
     await expect.poll(() => page.getByRole('button', { name: /^Undo Trim clip/ }).count()).toBe(1);
     await canvas(page).focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => clip.getAttribute('aria-label')).toMatch(/to 00:00:10:00/);
   });
 
@@ -177,7 +177,7 @@ describe('timeline and animation in the desktop app', () => {
     await seekTo(page, 0);
     await until(async () => near(await pixel(0.5, 0.5), GREEN)); // the background now covers the object
     await canvas(page).focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(tree).toEqual(['Camera', 'blue', 'green']);
     await until(async () => near(await pixel(0.5, 0.5), BLUE));
   });
@@ -194,14 +194,14 @@ describe('timeline and animation in the desktop app', () => {
     await page.getByRole('group', { name: 'Canvas view' }).getByRole('button', { name: 'Camera' }).click();
     expect(await page.getByTestId('camera-frame').count()).toBe(0);
     await canvas(page).focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'Rotation').inputValue()).toBe('0');
   });
 
   it('saves keys, clips and order in a valid project', async () => {
     const { page } = L!;
     await canvas(page).focus();
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
     const blueLayer = Object.values(doc.entities.layers).find((l) => l.name === 'blue')!;

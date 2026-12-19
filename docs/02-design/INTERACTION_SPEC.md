@@ -171,6 +171,8 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
 
 ### 9.1 macOS map (DEV-034, owner's answer of 2026-12-19; PROPOSED until the code follows)
 
+**Owner confirmation (2026-12-20):** the owner confirmed this map as written ("confirm the Cmd shortcut map"). Of the three code changes below, the owner chose only the second. **Made (2026-12-20):** change 2, `Mod` is Cmd only on macOS: `chordFromKey(e, mac)` in `app/src/shared/shortcuts/binding.ts`, with `IS_MAC` from `app/src/renderer/shortcuts/platform.ts`, used by the dispatcher and the Settings recorder; Ctrl plus a key names no chord on macOS, so Ctrl+K and the others keep their text-editing meaning. Tested: a unit test, and the full e2e suite on this Mac with `ControlOrMeta` key presses (120 passed, 1 skipped), plus an e2e check that Ctrl+K does not open the palette. **Not made, not chosen:** changes 1 (platform key text, so the Mac still shows Ctrl+Z) and 3 (reserve Cmd+H, Cmd+M and the system keys). The hand test of the macOS menu keys on a real keyboard has not been done.
+
 **Rule.** On macOS, Cmd takes the place of Ctrl in every binding that is written with `Mod` (`app/src/shared/shortcuts/binding.ts`). There are no extra macOS-only shortcuts, and nothing else changes. Bindings are physical keys (`KeyboardEvent.code`), so the keys stay in the same place on every layout.
 
 **Counts** (a script over `app/src/shared/shortcuts/actions.ts`, 2026-12-19): 47 actions; 15 have a `Mod` default and map to Cmd; the other 32 use no Ctrl and are the same on both systems. The 15:
@@ -360,3 +362,5 @@ DQ-01 to DQ-12 are in [DESIGN_GAP_ANALYSIS.md](DESIGN_GAP_ANALYSIS.md) §7. DQ-1
 | 2026-12-13 | DQ-22 queue part decided by the owner (DD-19): Export now queues behind |
 | 2026-12-17 | DEV-058: §13 as-built note (DQ-05 settled as DD-28; the API without a duration; DEC-049) |
 | 2026-12-19 | DEV-034: §9.1 macOS map (Cmd for Ctrl on the 15 `Mod` actions, key text, macOS conflicts, the code changes it needs; PROPOSED) |
+| 2026-12-20 | DEV-034: the owner confirmed the §9.1 macOS map as written; the three code changes are still to decide |
+| 2026-12-20 | DEV-034: §9.1 code change 2 (Cmd-only `Mod` on macOS) made and tested; changes 1 and 3 not chosen |

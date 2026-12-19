@@ -305,7 +305,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await expect(rows.count()).resolves.toBe(pack.audio.length);
     for (const a of pack.audio) await expect(rows.filter({ hasText: a.file }).innerText()).resolves.toContain(`0:0${a.seconds}`);
 
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const d = readProject();
     const assets = Object.values(d.entities.assets);
@@ -328,7 +328,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
   it('step 3: builds both characters in Character Studio and adds them to the scene (CHAR-01 to CHAR-03, CHAR-07)', async () => {
     const { page } = L!;
     for (const [i, c] of pack.characters.entries()) await results.time('3', `${c.name} built in Character Studio, wall clock`, () => buildCharacter(page, c, i === 0));
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const d = readProject();
     for (const c of pack.characters) {
@@ -378,7 +378,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
       };
       return at;
     };
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const before = readProject();
     const alex = pack.characters[0]!;
@@ -391,7 +391,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await rot.fill('20');
     await rot.press('Enter');
     await expect.poll(() => rot.inputValue()).toBe('20');
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const after = readProject();
     const sceneTick = 0;
@@ -460,7 +460,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
       expect(Math.abs(band!.w - want.w), `${l.name}: width`).toBeLessThanOrEqual(4 + 0.04 * want.w);
       expect(Math.abs(band!.h - want.h), `${l.name}: height`).toBeLessThanOrEqual(4 + 0.04 * want.h);
     }
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const texts = Object.values(readProject().entities.layers).filter((x) => x.kind === 'text');
     expect(texts.map((x) => [x.text!.value, x.text!.fontFamily, x.text!.fontSize]).sort((a, b) => (a[0] as string).localeCompare(b[0] as string))).toEqual(
@@ -493,7 +493,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
       await expect.poll(() => page.getByTestId('timecode').innerText()).toContain('00:00:05:00');
       await page.getByRole('button', { name: 'Apply Bounce at the playhead' }).click();
     }
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
     for (const [name, points] of Object.entries(WALK)) {
@@ -590,7 +590,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await rotation.press('Enter');
     await expect.poll(() => rotation.inputValue()).toBe('-10');
 
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
     const cam = Object.values(doc.entities.layers).find((l) => l.kind === 'camera')!;
@@ -673,7 +673,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
         }
       }
     }
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
 
@@ -765,7 +765,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
 
     // Reorder: at 3 s Alex and Mia stand on the same spot, so the one in front shows its torso there. Drag the one that
     // is behind above the other in Layers; the track order and the canvas order change, one Ctrl+Z restores both.
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
     await seekTo(page, 3);
@@ -811,11 +811,11 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     expect(await tracks(), 'the timeline tracks follow').not.toEqual(trackBefore);
     expect(await frontAt(), 'the canvas order changed').toBe(first[1]);
     await canvasArea.focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(order).toEqual(first);
     expect(await tracks(), 'one Undo restores the tracks').toEqual(trackBefore);
     expect(await frontAt(), 'one Undo restores the canvas').toBe(first[0]);
-    await page.keyboard.press('Control+Shift+z');
+    await page.keyboard.press('ControlOrMeta+Shift+z');
     await expect.poll(order).toEqual([first[1], first[0]]);
     expect(await frontAt(), 'Redo reorders the canvas again').toBe(first[1]);
 
@@ -832,7 +832,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     const unsnapped = (await korean2.getAttribute('aria-label'))!;
     expect(unsnapped, 'without snapping the end is on a frame near the pointer, not on the playhead').toMatch(/to 00:00:07:0[12]/);
     await canvasArea.focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => korean2.getAttribute('aria-label')).toMatch(/to 00:00:10:00/);
     await page.getByRole('button', { name: /^Snap/ }).click();
     expect(await page.getByRole('button', { name: /^Snap/ }).getAttribute('aria-pressed'), 'snapping is on again').toBe('true');
@@ -843,7 +843,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.getByRole('table', { name: 'Keyboard shortcuts' }).waitFor();
     await page.getByRole('button', { name: 'Change shortcut for Split clip at playhead' }).click();
     await page.getByRole('button', { name: /^Recording new shortcut for Split clip at playhead/ }).waitFor();
-    await page.keyboard.press('Control+b');
+    await page.keyboard.press('ControlOrMeta+b');
     await page.locator('[data-action="timeline.split"]').getByText('Control plus B').waitFor();
     await page.getByRole('button', { name: 'Open editor' }).click();
     await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
@@ -855,7 +855,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.keyboard.press('s');
     await page.waitForTimeout(500);
     expect(await khmerClips().count(), 'S no longer splits').toBe(1);
-    await page.keyboard.press('Control+b');
+    await page.keyboard.press('ControlOrMeta+b');
     await expect.poll(() => khmerClips().count()).toBe(2);
     results.measure('8', 'front character at 3 s', `${first[0]} → ${first[1]} → ${first[0]} → ${first[1]}`, undefined, 'drag, Undo, Redo');
   });
@@ -951,7 +951,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     };
     const canvasArea = L!.page.getByRole('application', { name: /Canvas/ });
     await canvasArea.focus();
-    await L!.page.keyboard.press('Control+s');
+    await L!.page.keyboard.press('ControlOrMeta+s');
     await L!.page.locator('[data-save-state="saved"]').waitFor();
     const before = await snapshot();
     expect(before.layers.length, 'layers before the quit: Camera, two characters and two text lines').toBe(5);
@@ -1001,7 +1001,7 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.getByRole('application', { name: /Canvas/ }).focus();
     await page.keyboard.press('Delete');
     await expect.poll(async () => (await page.getByRole('treeitem').allInnerTexts()).length).toBe(5);
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
 

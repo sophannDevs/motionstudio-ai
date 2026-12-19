@@ -76,11 +76,15 @@ function codeFromKey(key: string): string | null {
 /**
  * The chord a key event presses, or null for a modifier alone or a key no binding can name. The physical key
  * (`code`) wins over the typed character (`key`); `key` is read only when `code` is empty or "Unidentified".
+ * `mac` is true on macOS: only Cmd counts as `Mod`, and Ctrl plus a key names no chord.
  */
-export function chordFromKey(e: KeyLike): Chord | null {
+export function chordFromKey(e: KeyLike, mac = false): Chord | null {
   const code = e.code === '' || e.code === 'Unidentified' ? codeFromKey(e.key) : KEY_CODES.has(e.code) ? e.code : null;
   if (code === null) return null;
-  return { mod: e.ctrlKey || e.metaKey, alt: e.altKey, shift: e.shiftKey, code };
+  // macOS (DEV-034, INTERACTION_SPEC §9.1): `Mod` is Cmd only. Ctrl plus a key keeps its system meaning (Ctrl+K,
+  // Ctrl+N and the others edit text), so it names no chord and no binding fires.
+  if (mac && e.ctrlKey && !e.metaKey) return null;
+  return { mod: mac ? e.metaKey : e.ctrlKey || e.metaKey, alt: e.altKey, shift: e.shiftKey, code };
 }
 
 const KEY_TEXT: ReadonlyMap<string, readonly [text: string, spoken: string]> = new Map([

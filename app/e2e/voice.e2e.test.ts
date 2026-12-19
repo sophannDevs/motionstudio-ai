@@ -51,7 +51,7 @@ describe.runIf(RUN)('Khmer voiceover with VoxCPM2 in the desktop app', () => {
     await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
 
     // A new project opens in the editor, which has no sidebar: go to Voice Library through the command palette.
-    await page.keyboard.press('Control+k');
+    await page.keyboard.press('ControlOrMeta+k');
     const palette = page.getByRole('combobox', { name: 'Type a command or screen' });
     await palette.waitFor();
     await palette.fill('Voice Library');
@@ -81,7 +81,7 @@ describe.runIf(RUN)('Khmer voiceover with VoxCPM2 in the desktop app', () => {
 
     await page.getByRole('button', { name: 'Sync to scenes' }).click();
     await page.getByText(/Placed 3 takes on the Voiceover track/).waitFor();
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
 
     const doc = readProject();

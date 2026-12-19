@@ -125,12 +125,12 @@ describe('the scene editor in the desktop app', () => {
     expect(Math.abs(y - (540 + 80 / b.fit))).toBeLessThan(2 / b.fit);
     await until(async () => near(await pixel(0.5, 0.5), GREEN));
     await expect.poll(() => page.getByRole('button', { name: 'Undo Move “blue”' }).count()).toBe(1);
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
     await until(async () => near(await pixel(0.5, 0.5), BLUE));
-    await page.keyboard.press('Control+Shift+z');
+    await page.keyboard.press('ControlOrMeta+Shift+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe(String(x));
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
   });
 
@@ -157,7 +157,7 @@ describe('the scene editor in the desktop app', () => {
     await page.keyboard.up('Alt');
     expect(Number(await field(page, 'X').inputValue())).toBeGreaterThan(960);
     await page.getByRole('application', { name: /Canvas/ }).focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
   });
 
@@ -168,7 +168,7 @@ describe('the scene editor in the desktop app', () => {
     await page.keyboard.press('Shift+ArrowDown');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('963');
     await expect.poll(() => field(page, 'Y').inputValue()).toBe('550');
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'X').inputValue()).toBe('960');
     await expect.poll(() => field(page, 'Y').inputValue()).toBe('540');
   });
@@ -191,7 +191,7 @@ describe('the scene editor in the desktop app', () => {
     expect(await field(page, 'Height').inputValue()).toBe(await field(page, 'Width').inputValue());
     expect(await field(page, 'X').inputValue()).toBe('960');
     await page.getByRole('application', { name: /Canvas/ }).focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'Width').inputValue()).toBe('100');
 
     // Rotate a quarter turn clockwise around the centre, with Shift for 15° steps.
@@ -204,7 +204,7 @@ describe('the scene editor in the desktop app', () => {
     await page.mouse.up();
     await page.keyboard.up('Shift');
     await expect.poll(() => field(page, 'Rotation').inputValue()).toBe('90');
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'Rotation').inputValue()).toBe('0');
   });
 
@@ -218,7 +218,7 @@ describe('the scene editor in the desktop app', () => {
     expect(await field(page, 'Width').inputValue()).toBe('1000');
     // Inside a text field Ctrl+Z belongs to the field; from the canvas it is the project's Undo.
     await page.getByRole('application', { name: /Canvas/ }).focus();
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => field(page, 'Width').inputValue()).toBe('100');
     expect(await field(page, 'Rotation').inputValue()).toBe('45');
   });
@@ -240,12 +240,12 @@ describe('the scene editor in the desktop app', () => {
     const { page } = L!;
     await page.getByRole('treeitem', { name: 'blue' }).click();
     await page.getByRole('treeitem', { name: 'green' }).click({ modifiers: ['Shift'] });
-    await page.keyboard.press('Control+g');
+    await page.keyboard.press('ControlOrMeta+g');
     await page.getByRole('treeitem', { name: /Group 1/ }).waitFor();
     expect(near(await pixel(0.5, 0.5), BLUE)).toBe(true);
-    await page.keyboard.press('Control+Shift+g');
+    await page.keyboard.press('ControlOrMeta+Shift+g');
     await expect.poll(() => page.getByRole('treeitem', { name: /Group 1/ }).count()).toBe(0);
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const doc = readProject();
     const names = doc.order.visualRoot.map((id) => doc.entities.layers[id]!.name);

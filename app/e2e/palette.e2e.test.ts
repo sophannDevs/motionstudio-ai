@@ -31,7 +31,13 @@ describe('command palette in the desktop app', () => {
     await page.getByRole('button', { name: 'Create project' }).click();
     await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
 
-    await page.keyboard.press('Control+k');
+    // On macOS, Mod is Cmd only (DEV-034): Ctrl+K does not open the palette (it keeps its text-editing meaning).
+    if (process.platform === 'darwin') {
+      await page.keyboard.press('Control+k');
+      await page.waitForTimeout(300);
+      expect(await page.getByRole('combobox', { name: 'Type a command or screen' }).count()).toBe(0);
+    }
+    await page.keyboard.press('ControlOrMeta+k');
     const box = page.getByRole('combobox', { name: 'Type a command or screen' });
     await box.waitFor();
     expect(await page.getByRole('option', { name: /Split clip at playhead/ }).count()).toBe(1);
@@ -43,7 +49,7 @@ describe('command palette in the desktop app', () => {
     await page.keyboard.press('Enter');
     await box.waitFor({ state: 'hidden' });
 
-    await page.keyboard.press('Control+,');
+    await page.keyboard.press('ControlOrMeta+,');
     await page.getByRole('table', { name: 'Keyboard shortcuts' }).waitFor();
   });
 });

@@ -20,6 +20,7 @@ import {
   type Binding,
   type ShortcutCategory,
 } from '../../../shared/shortcuts';
+import { IS_MAC } from '../../shortcuts/platform';
 import { resetAllShortcuts, saveShortcuts, type ShortcutOverrides } from '../../state/settingsStore';
 import { toast } from '../../state/toastStore';
 import { Button, Icon } from '../../ui';
@@ -145,7 +146,7 @@ export function ShortcutsSection({ snapshot }: { snapshot: SettingsSnapshot }) {
       return;
     }
     if (MODIFIER_KEYS.has(e.key) || e.nativeEvent.isComposing || e.key === 'Process') return;
-    const chord = chordFromKey(e.nativeEvent);
+    const chord = chordFromKey(e.nativeEvent, IS_MAC);
     if (!chord) {
       setRecording({ id, message: 'That key cannot be used in a shortcut. Try another.' });
       return;

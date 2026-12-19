@@ -67,7 +67,7 @@ describe('settings in the desktop app', () => {
     expect(await page.locator('[data-save]').textContent()).toBe('Changes save automatically');
     await page.getByRole('button', { name: `Change shortcut for ${SPLIT}` }).click();
     await page.getByRole('button', { name: new RegExp(`^Recording new shortcut for ${SPLIT}`) }).waitFor();
-    await page.keyboard.press('Control+b');
+    await page.keyboard.press('ControlOrMeta+b');
     await splitRow(page).getByText('Custom').waitFor();
     await splitRow(page).getByText('Control plus B').waitFor();
     await page.locator('[data-save="saved"]').waitFor();
@@ -81,7 +81,7 @@ describe('settings in the desktop app', () => {
     await page.getByRole('button', { name: 'Add title text' }).click();
     await page.locator('[data-save-state="unsaved"]').waitFor();
     const before = readFileSync(projectJson, 'utf8');
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const text = readFileSync(projectJson, 'utf8');
     expect(text).not.toBe(before);

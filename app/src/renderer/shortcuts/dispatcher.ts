@@ -4,6 +4,7 @@
 // menu and tab keys, canvas nudging) stay in their components and run first: a key they default-prevent is
 // ignored here.
 
+import { IS_MAC } from './platform';
 import {
   SCOPE_PARENT,
   SHORTCUT_ACTIONS,
@@ -132,7 +133,7 @@ export function createShortcutDispatcher<Id extends string>(actions: Readonly<Re
     },
     handle(e) {
       if (e.defaultPrevented || e.isComposing || e.key === 'Process') return false;
-      const chord = chordFromKey(e);
+      const chord = chordFromKey(e, IS_MAC);
       if (!chord) return false;
       const candidates = index.get(formatBinding(chord));
       if (!candidates) return false;

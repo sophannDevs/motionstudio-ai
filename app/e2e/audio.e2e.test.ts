@@ -96,7 +96,7 @@ describe.skipIf(!hasProbe)('audio in the desktop app', () => {
     const { page } = L!;
     await page.getByRole('button', { name: 'Mute “Music”' }).click();
     await page.getByRole('application', { name: /Canvas/ }).focus();
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const d = readProject();
     expect(Object.values(d.entities.audioTracks)).toMatchObject([{ name: 'Music', kind: 'music', muted: true }]);

@@ -106,7 +106,7 @@ describe('projects and assets in the desktop app', () => {
     expect(width).toBe(64);
     await page.locator('[data-save-state="unsaved"]').waitFor();
 
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.locator('[data-save-state="saved"]').waitFor();
     const assets = Object.values(readProject().entities.assets);
     expect(assets.map((a) => [a.name, a.storage, a.image])).toEqual([['cat.png', 'copied', { width: 64, height: 32, hasAlpha: true }]]);

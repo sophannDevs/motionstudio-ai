@@ -46,9 +46,18 @@ describe('DEC-047 item 3: bindings name physical keys in a fixed modifier order'
     expect(formatBinding(chordFromKey(key({ code: 'KeyB', key: 'ㅠ', ctrlKey: true }))!)).toBe('Mod+KeyB');
   });
 
-  it('treats Ctrl and Cmd alike, as the app does today (DEV-034 open)', () => {
+  it('treats Ctrl and Cmd alike off macOS', () => {
     expect(formatBinding(chordFromKey(key({ code: 'KeyS', key: 's', metaKey: true }))!)).toBe('Mod+KeyS');
     expect(formatBinding(chordFromKey(key({ code: 'KeyS', key: 's', ctrlKey: true }))!)).toBe('Mod+KeyS');
+  });
+
+  it('on macOS, Mod is Cmd only, and Ctrl plus a key names no chord (DEV-034)', () => {
+    expect(formatBinding(chordFromKey(key({ code: 'KeyS', key: 's', metaKey: true }), true)!)).toBe('Mod+KeyS');
+    expect(chordFromKey(key({ code: 'KeyS', key: 's', ctrlKey: true }), true)).toBeNull();
+    expect(chordFromKey(key({ code: 'KeyK', key: 'k', ctrlKey: true }), true)).toBeNull();
+    // A plain key and the Option shuttle keys are unchanged.
+    expect(formatBinding(chordFromKey(key({ code: 'KeyK', key: 'k' }), true)!)).toBe('KeyK');
+    expect(formatBinding(chordFromKey(key({ code: 'KeyL', key: 'l', altKey: true }), true)!)).toBe('Alt+KeyL');
   });
 
   it('falls back to the US key for events without a code, as synthetic events often are', () => {

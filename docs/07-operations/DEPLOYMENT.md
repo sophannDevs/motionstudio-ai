@@ -146,6 +146,16 @@ The owner approved M9 stage 1 ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md),
 
 ---
 
+## 15. M9 stage 2a: the unsigned macOS build (2026-12-19)
+
+The owner approved stage 2a ([M9_STAGE2_PLAN.md](../05-development/tasks/M9_STAGE2_PLAN.md), DEV-150). Everything below ran on the owner's Mac (Apple silicon, D5), from `chore/m9-release-stage-2`. Results and screenshots are kept outside the repository; the values here are the tools' own output.
+
+- **Package:** `electron-builder --mac dmg --arm64` (electron-builder 26.18.0, `app/electron-builder.yml`) builds `MotionStudio-AI-0.1.0-arm64-unsigned.dmg`, 131,177,468 bytes. `codesign` reports `Signature=adhoc`, `flags=0x10002(adhoc,runtime)`, `TeamIdentifier=not set`. Notarization was skipped by the builder. The build log warned that ad-hoc signing with hardened runtime may need the `com.apple.security.cs.disable-library-validation` entitlement; the app started without it.
+- **Smoke test** (`app/scripts/smoke-packaged.mjs`, now also for macOS): 15 passed, 0 failed, 1 skipped. S6c (`/remote-debugging-port`) is skipped on macOS: that switch form is a Windows one, and in the first run the app started and the port stayed closed (not checked in the Chromium source). S4 (the window screenshot) is not taken on macOS and is not recorded. The checks cover production mode, no FFmpeg, no log errors, one instance, remote debugging refused in five forms, `--inspect`, `ELECTRON_RUN_AS_NODE` and `NODE_OPTIONS` ignored, packed requires, a renamed copy, and a changed `app.asar` refused.
+- **TC-004 on macOS** (a scratch folder and a scratch user-data folder, not `/Applications` and not the real app data): the DMG mounts and holds `MotionStudio AI.app` and an `Applications` link; the app copies out (276 MB), `codesign --verify --deep --strict` passes, and the first launch from the copy logs `ready`. Installing the same build again and launching keeps a marker file in the user-data folder; deleting the app leaves the user data. `spctl -a -vv` reports **rejected**, which is expected without a Developer ID and notarization (SR-48, stage 2b).
+  - **Not run:** the default user-data location; installing a newer version over an older one (only the same build twice, after deleting the first copy); creating a project; the removal option (macOS has no uninstaller); the signature check (stage 2b); `/Applications`.
+- **Not done in 2a:** the scenario on the installed build, and the desktop tests against the packaged build.
+
 ## Change history
 
 | Date | Change |
@@ -157,3 +167,4 @@ The owner approved M9 stage 1 ([M9_PLAN.md](../05-development/tasks/M9_PLAN.md),
 | 2026-12-12 | Phase 8 review: §1 platform line updated for macOS |
 | 2026-12-16 | M9 stage 1 (DEV-150): §14, the first Windows package and what it showed |
 | 2026-12-16 | M9 stage 1, security review: §14 updated (`elevate.exe` left out, packed requires checked, smoke test of the current build not run on the development PC) |
+| 2026-12-19 | M9 stage 2a (DEV-150): §15, the unsigned macOS build, the smoke test on macOS and the macOS form of TC-004 |

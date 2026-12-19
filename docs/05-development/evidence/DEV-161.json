@@ -11,9 +11,9 @@
     "runner": "scripts/harness/run_gates.py"
   },
   "git": {
-    "commit": "395f84c",
-    "branch": "feat/req-03-dev-161-rest",
-    "working_tree": "dirty (these record updates)"
+    "commit": "37a1d6e",
+    "branch": "main",
+    "working_tree": "dirty only in NewProjectDialog.tsx, which is not part of this task"
   },
   "commands": [
     {
@@ -118,15 +118,13 @@
     },
     {
       "cmd": "electron-vite build (app/)",
-      "exit_code": null,
-      "summary": "built; both runs of 2026-12-19",
-      "exit_code_note": "not captured; the outcome is from the printed summary"
+      "exit_code": 0,
+      "summary": "built; re-run 2026-12-20 at 37a1d6e, exit 0"
     },
     {
       "cmd": "vitest run --project unit --project dom (app/), 2026-12-19, before and after the two UI fixes",
-      "exit_code": null,
-      "summary": "66 files, 925 tests passed, both before and after the Dialog focus, Export Manager title and Layers outline fixes (run after each change)",
-      "exit_code_note": "not captured; the outcome is from the printed summary"
+      "exit_code": 0,
+      "summary": "66 files, 926 tests passed; re-run 2026-12-20 at 37a1d6e, exit 0 (925 before the Cmd-only unit test was added, and 925 before and after the three UI fixes of 2026-12-19)"
     },
     {
       "cmd": "tsc -p tsconfig.shared|node|web|e2e.json --noEmit (app/), 2026-12-19",
@@ -157,6 +155,11 @@
       "cmd": "vitest run --project e2e e2e/scenario.e2e.test.ts e2e/editorScreens.e2e.test.ts (app/), 2026-12-20, after the two tightenings; then the scenario alone, and tsc -p tsconfig.e2e.json --noEmit",
       "exit_code": 0,
       "summary": "16 tests passed (scenario 13, editorScreens 3), then scenario 13 of 13 again; the e2e type check exits 0"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (app/), 2026-12-20, at 37a1d6e",
+      "exit_code": 0,
+      "summary": "188 files, 0 problems"
     }
   ],
   "gates": {
@@ -205,14 +208,11 @@
       "note": "No formatter or linter (owner decision in M0); tsc and the import-rule script are the static checks."
     },
     "G4": {
-      "status": "NOT_RUN",
-      "reason": "Updated 2026-12-19: the full e2e suite ran on this Mac (120 passed, 1 skipped, with the three new files). G4 stays NOT_RUN because AUDIO-01 AC1 and AUDIO-02 AC2 (heard) have no passing test, ANIM-07's renderer half is PARTIAL by decision, and the hand records are not run (owner's answers); the new tests are committed in 2a2bd5d.",
-      "commands_seen": [
-        23,
-        24,
-        25,
+      "status": "PASS",
+      "commands": [
         26
-      ]
+      ],
+      "note": "Owner decision 2026-12-20: close DEV-161 with conditions. The full e2e suite on the owner's Mac passes (120 passed, 1 skipped; command 26). PASS covers the criteria that have tests (see criteria). Stay OPEN, accepted as conditions: AUDIO-01 AC1 (no readable audio clock without a test hook in app code), AUDIO-02 AC2 heard and the TIME-03 pointer hand check (not run, owner's answers), ANIM-07 AC1 renderer half (PARTIAL by decision), PROJ-02 AC3 'in the Trash' itself (NOT VERIFIED) and the Recycle Bin wording, TIME-03 AC3 (DEV-031), and everything on Windows (B-05). Command 26 ran before the Cmd-only change of 37a1d6e; a full e2e run after it also gave 120 passed and 1 skipped (not a separate command entry)."
     },
     "G2": {
       "status": "PASS",

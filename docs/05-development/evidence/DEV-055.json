@@ -3,16 +3,16 @@
   "requirements": [
     "REQ-12"
   ],
-  "date": "2026-12-17",
+  "date": "2026-12-20",
   "environment": {
     "os": "Darwin 27.0.0",
     "python": "3.15.2",
     "runner": "scripts/harness/run_gates.py"
   },
   "git": {
-    "commit": "8fdc940",
-    "branch": "feat/req-12-dev-055-components",
-    "working_tree": "dirty"
+    "commit": "37a1d6e",
+    "branch": "main",
+    "working_tree": "dirty only in NewProjectDialog.tsx, which is not part of this task"
   },
   "commands": [
     {
@@ -84,6 +84,11 @@
       "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/design.e2e.test.ts (from app/), macOS, D5, 2026-12-18",
       "exit_code": 0,
       "summary": "15 tests passed at 1440x900 and 1280x720; 21 screenshots in app/test-results/screens/ (not tracked). The first run exited 1 only from afterAll: close() hung on the quit prompt; fixed by exit()."
+    },
+    {
+      "cmd": "vitest run --project e2e (app/), 2026-12-19 and 2026-12-20, on the owner's Mac; includes e2e/design.e2e.test.ts (the design audit, 15 checks at 1440x900 and 1280x720)",
+      "exit_code": 0,
+      "summary": "21 files passed, 1 skipped; 120 tests passed, 1 skipped (242 s and 246 s)"
     }
   ],
   "gates": {
@@ -127,15 +132,16 @@
       "status": "PASS",
       "commands": [
         10,
-        11
+        11,
+        14
       ],
-      "note": "Unit and dom tests for ProgressBar and Select pass on macOS. NOT RUN: app/e2e/design.e2e.test.ts (the design audit and the screenshot comparison), which runs in stage C on the owner's Windows PC (D5). The app was not launched in this session."
+      "note": "Unit and dom tests for ProgressBar and Select pass on macOS. NOT RUN: app/e2e/design.e2e.test.ts (the design audit and the screenshot comparison), which runs in stage C on the owner's Windows PC (D5). The app was not launched in this session. | Update 2026-12-20 (owner decision: close DEV-055 with conditions): the design audit ran on the owner's Mac (15 of 15 passed, 21 screenshots) as part of the full e2e suite (120 passed, 1 skipped). The ui-ux-reviewer compared the screenshots with design/screenshots/ by eye on 2026-12-19 (findings in DEV-055 Progress). STAY OPEN as conditions: REQ-12 AC1 is not claimed as met (the Preview aside is 300 px against 320 to 380 px; editor and Preview header heights and raw input heights are not checked); the owner's rulings on the screen-review questions (the toast over the Preview chips, the sidebar on Export Manager, Export as a modal, the top bar's extra elements); a measured contrast check for the 'Not available yet' text; Windows (B-05)."
     },
     "G2": {
       "status": "PASS",
       "review": {
         "by": "ui-ux-reviewer agent, 2026-12-17",
-        "summary": "Interpretation from reading the code; nothing run by the reviewer. No high findings. Fixed after review: option rows skipped in the colour audit; every Select height-checked on every audited screen; the Preview aside moved to its own test that pins the known 300 px; Select padding 9 px like .inp. Left as known gaps: raw text inputs are 30 px (design .inp is 28 px) and not height-checked; 8 raw selects remain in editor, Characters and Preview files until DEV-161 merges (Q2); the audit does not check gradients, shadows, SVG fills or pseudo-elements; the native select list cannot show the design's selected-row tick (custom Listbox out of scope)."
+        "summary": "Interpretation from reading the code; nothing run by the reviewer. No high findings. Fixed after review: option rows skipped in the colour audit; every Select height-checked on every audited screen; the Preview aside moved to its own test that pins the known 300 px; Select padding 9 px like .inp. Left as known gaps: raw text inputs are 30 px (design .inp is 28 px) and not height-checked; 8 raw selects remain in editor, Characters and Preview files until DEV-161 merges (Q2); the audit does not check gradients, shadows, SVG fills or pseudo-elements; the native select list cannot show the design's selected-row tick (custom Listbox out of scope). | 2026-12-19: ui-ux-reviewer compared the audit screenshots with design/screenshots/ by eye (1440x900 pairs; 1280x720 editor and Preview only; sizes approximate); four apparent defects were checked in the app source: two were real and fixed (the stuck Close tooltip in the Export dialog; the duplicated Export Manager title), one was not a defect (the media grid scrolls), one is a design question (the toast position)."
       }
     },
     "G7": {

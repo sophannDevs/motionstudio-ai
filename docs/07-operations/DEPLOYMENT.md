@@ -166,6 +166,17 @@ The owner approved stage 2a ([M9_STAGE2_PLAN.md](../05-development/tasks/M9_STAG
   - **The scenario on the installed build:** Playwright cannot drive a build whose `nodeCliInspect` fuse is off (the header of `smoke-packaged.mjs`), and the packaged build has no FFmpeg (smoke S2), so the export steps cannot run. It needs another driver, or the shipped FFmpeg (DEV-033, stage 2b).
   - **The desktop tests against the packaged build:** same driver reason.
 
+### 15.1 Later on 2026-12-19: the installed build and a development-build scenario run
+
+Plan: [DEV-150.plan.md](../05-development/tasks/DEV-150.plan.md) (route A approved by the owner). All of it ran on the owner's Mac; results are session observations, kept outside the repository except where cited.
+
+- **Build and install:** a DMG built from a clean `HEAD` (the owner's uncommitted change set aside, then restored) and installed into `/Applications` with `app/scripts/update-local-mac.sh`. The smoke test on that build: 16 passed, 0 failed, 1 skipped (S4); S2 passes with the bundled FFmpeg. A first install by the script used the working tree and was replaced by a clean one.
+- **Checks on the installed app, scripted:** `codesign --verify --deep --strict` passes; `Signature=adhoc`, `flags=0x10002(adhoc,runtime)`, no Team ID; `spctl -a -vv` reports rejected (expected, SR-48 not met); the bundled `ffmpeg` reports version 9.1; the installed `app.asar` is byte-identical to the built one. The entitlements on the app and on `ffmpeg` are `allow-jit`, `allow-unsigned-executable-memory` and `disable-library-validation`: this is the internal-alpha profile of §16, **not** the least-privilege release profile, so the release signing script must still strip them from `ffmpeg` (SR-48 stays open).
+- **Quarantine:** the installed app has only `com.apple.provenance`, no `com.apple.quarantine`, so Gatekeeper's first-launch path on a downloaded DMG is still not exercised.
+- **The scenario, development build (TC-001, 2026-12-19):** `vitest --project e2e e2e/scenario.e2e.test.ts` after a build of the working tree: 13 of 13 passed in 82 s. The exported MP4 measures H.264 1920×1080, 30 fps, 300 frames (10.0 s), with 48 kHz stereo audio, so the 15 s length stays NOT VERIFIED (DEV-162). `nettop` and the in-app observers saw only local sockets and `app://` and `ms-media://` requests. This is a **development build**, not the installed build.
+- **Why the installed build cannot be driven by Playwright:** besides the `nodeCliInspect` fuse, a packaged build refuses `--remote-debugging-port` (`app/src/main/switches.ts`, S6a to S6e). A packaged test build would need a compile-time bypass of that guard (a security change), so it was not built.
+- **Not done:** the scenario steps by hand in the installed app (the owner has not run them yet), TC-004 steps 2 and 3 (a model-free project and an install over an older build) and a downloaded-DMG first launch.
+
 ## 16. M9 stage 2b: the LGPL FFmpeg in the macOS build (2026-12-19)
 
 DEV-033 stage 2b ran on the owner's Mac, on `main`, with the owner's approval of the source download and the build. Tool output below is from the session; the staged files are in the git-ignored `app/vendor/ffmpeg-macos-arm64/` and are not in the repository. Facts about FFmpeg are in [TECH_STACK.md](../03-architecture/TECH_STACK.md) §7.1; the task record is [DEV-033](../05-development/tasks/DEV-033.md).
@@ -192,3 +203,4 @@ DEV-033 stage 2b ran on the owner's Mac, on `main`, with the owner's approval of
 | 2026-12-19 | M9 stage 2a, review fixes: §15 rewritten (fuses read back, the entitlements finding, TC-004 step by step, why the scenario did not run) |
 | 2026-12-19 | M9 stage 2b (DEV-033): §16, the LGPL FFmpeg in the macOS build, the two entitlement profiles and the least-privilege finding |
 | 2026-12-19 | §16: the release signing script `sign-macos-release.sh` and its ad-hoc dry run (tested); the Developer ID path untested |
+| 2026-12-19 | §15.1: the installed build checked by script (signature, entitlements, spctl, FFmpeg), the scenario run on the development build (13 of 13), and why Playwright cannot drive the installed build |

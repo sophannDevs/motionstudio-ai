@@ -132,3 +132,4 @@ The repository is public, so test data contains no personal data, and every file
 | 2026-12-12 | Phase 8: §10 testing architecture for production |
 | 2026-12-18 | DEV-162: TC-001 recorded on the owner's Mac (`MS_SCENARIO_OUT`: screenshots, MP4, ffprobe, log kept outside the repository); TC-005 captured in two layers (in-app observers; `nettop` once a second, with a live positive control); the limits are in [DEV-162.json](../05-development/evidence/DEV-162.json) |
 | 2026-12-19 | M9 stage 2a: §11, the packaged macOS smoke test, TC-004 in part, and why TC-001 cannot run on a packaged build yet |
+| 2026-12-19 | TC-001 re-run on the development build (13 of 13) and the installed build checked by script; TC-001 on the installed build still not run (DEPLOYMENT §15.1) |

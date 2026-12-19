@@ -1,0 +1,42 @@
+{
+  "task": "DEV-150",
+  "status": "PARTIAL: not complete; stage 2a item 3 is open",
+  "date": "2026-12-19",
+  "environment": "Darwin 27.0.0, the owner's Mac (Apple silicon, D5); not a clean machine",
+  "commands": [
+    {
+      "cmd": "scripts/update-local-mac.sh (build, package ad-hoc, install into /Applications), from a clean HEAD",
+      "exit_code": null,
+      "summary": "installed; codesign --verify --deep --strict passes; FFmpeg 9.1 bundled",
+      "exit_code_note": "not captured; the outcome is from the printed summary"
+    },
+    {
+      "cmd": "node scripts/smoke-packaged.mjs",
+      "exit_code": null,
+      "summary": "16 passed, 0 failed, 1 skipped (S4, window screenshot not taken on macOS)",
+      "exit_code_note": "not captured; the outcome is from the printed summary"
+    },
+    {
+      "cmd": "spctl -a -vv on the installed app",
+      "exit_code": 3,
+      "summary": "rejected, expected for an ad-hoc build (SR-48 open)"
+    },
+    {
+      "cmd": "vitest run --project e2e e2e/scenario.e2e.test.ts (development build, working tree)",
+      "exit_code": null,
+      "summary": "13 passed (13), 82 s; MP4 H.264 1920x1080 30 fps 300 frames (10.0 s) with 48 kHz stereo audio; network: local sockets only",
+      "exit_code_note": "not captured; the outcome is from the printed summary"
+    }
+  ],
+  "not_verified": [
+    "the scenario on the installed build (no driver; the owner's hand run has not happened)",
+    "TC-004 steps 2 and 3, and a downloaded-DMG first launch (no quarantine attribute on the installed app)",
+    "the 15 s export length (the run exported 10.0 s)",
+    "Windows (B-05), signing and notarization (SR-48, SR-51), the legal review"
+  ],
+  "findings": [
+    "The installed app and its ffmpeg carry allow-jit, allow-unsigned-executable-memory and disable-library-validation: the internal-alpha profile; the release script must remove them (DEPLOYMENT 16).",
+    "A packaged build refuses --remote-debugging-port (src/main/switches.ts), so Playwright cannot drive it even with the nodeCliInspect fuse on."
+  ],
+  "artifacts_outside_repo": "kept in the session scratchpad: screenshots, log, MP4, ffprobe report, network summary"
+}

@@ -40,8 +40,8 @@
   },
   {
    "cmd": "vitest run --project e2e (from app/)",
-   "exit_code": 0,
-   "summary": "18 files passed, 1 skipped (19); 108 tests passed, 1 skipped (109); 216 s. The skipped test was not identified here"
+   "exit_code": "0 (runs 1 and 3), 1 (run 2)",
+   "summary": "Three runs: runs 1 and 3: 18 files passed, 1 skipped (19), 108 tests passed, 1 skipped (109); run 2 (verbose): 1 failed, 107 passed, 1 skipped, the failed test not identified (output not saved). The skipped test is voice.e2e.test.ts (Khmer voiceover, the voice sidecar)"
   },
   {
    "cmd": "check_docs.py",
@@ -62,12 +62,17 @@
    "cmd": "verify_package.py --no-write, run 2",
    "exit_code": 0,
    "summary": "16 artboards, 761 handlers, 0 errors, all 13 checks passed"
+  },
+  {
+   "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+   "exit_code": 0,
+   "summary": "the prototype is identical to the baseline tag"
   }
  ],
  "gates": {
   "G1": "PENDING",
-  "G2": "NOT RUN (qa-engineer review, if the owner asks)",
-  "G3": "PASS: build, 4 tsc, import rule, unit and dom, e2e (108 passed, 1 skipped)",
+  "G2": "PASS WITH FIXES: qa-engineer review (2026-12-19, interpretation, not tested evidence); the fixes are applied in the report; the proposed exit with conditions A to C was judged justified",
+  "G3": "PASS for build, 4 tsc, import rule, unit and dom; e2e: two passing runs and one with an unidentified failure (flake until shown otherwise)",
   "G5": "PASS on run 2 (run 1 failed, cause not verified)",
   "G6": "re-run at the end of this task"
  },

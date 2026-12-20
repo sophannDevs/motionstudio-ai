@@ -1,0 +1,161 @@
+{
+  "task": "DEV-191",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "84eb528 plus the DEV-191 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 226 files, 2374 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 108 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 366ms"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 198 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/valueGraph.e2e.test.ts (from app/), three runs",
+      "exit_code": 0,
+      "summary": "15 tests passed each run, 13.6 to 14.2 s"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/)",
+      "exit_code": 0,
+      "summary": "24 files: 23 passed, 1 skipped; 151 tests: 150 passed, 1 skipped; 277.65 s"
+    },
+    {
+      "cmd": "nine deliberate breaks of the built bundle, one run of valueGraph.e2e.test.ts each, then the bundle restored byte-identical",
+      "exit_code": 0,
+      "summary": "each break failed 1 to 4 tests: key drag never starts 4, Up and Down reversed 3, Ctrl+wheel does not zoom 1, dimmed curves not marked 1, handle drag writes nothing 2, handle on top of its key 3, marquee selects nothing 2, group drag moves one key 1, the lock never refuses 1"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "15 e2e tests against the built app, three runs, the full e2e suite, nine deliberate breaks, type check, import lint",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "findings": [
+        "Run on the owner's Mac only (the owner approved the run on 2026-12-20). No screen reader, contrast, forced colours or translated labels; the look of the handles and dimmed curves is left to the screenshots, which are for a person to judge."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each criterion of the plan (section 4) checked against the run output",
+      "commands": [
+        11,
+        12,
+        13
+      ],
+      "findings": [
+        "Criterion 1: all 15 tests exist, run against the built app and pass. Criterion 2: nine deliberate breaks in the built bundle, one per area (key drag, keyboard, wheel, dimmed curves, handle drag, handle under key, marquee, group move, lock), each failed a test and was reverted byte-identical. Criterion 3: three runs in a row passed. Criterion 4: only the new test file, its evidence and the task records changed; no app source, config or dependency. Criterion 5: no control failed in the real app, so nothing to report or fix."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "read-only qa-engineer review of the test file against the plan; tsc e2e",
+      "commands": [
+        8
+      ],
+      "findings": [
+        "Review found no missing or wrong test. Fixed: negative checks (Escape, bad value, locked layer) now wait for the saved state before reading the file; the Escape check has a positive control; held keys are released after each test. Left as known gaps, not fixed: single canvas sample at 1.5 s, clamp limits and hold ease not exercised, Shift+Space and undo labels not tested, 'page does not scroll' checks only the document. File re-run after the fixes: 15 of 15 passed."
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

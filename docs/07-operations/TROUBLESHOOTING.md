@@ -12,7 +12,7 @@ How the application should behave, and what the user or support can do, when com
 | Item | Planned location (Windows) | Notes |
 |---|---|---|
 | Application logs | The app's user-data folder, `logs/` | Rotated. They contain no API keys, and no prompt or dialogue text unless diagnostic logging is on ([CODING_STANDARDS.md](../05-development/CODING_STANDARDS.md) §8) |
-| Autosave and recovery journal | Inside the project folder, in its recovery folder ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §10) | Used to offer recovery after a crash (REQ-10 criterion 2) |
+| Autosave and recovery snapshot | The app's user-data folder, `recovery/<projectId>/` (not inside the project folder; owner decision DEV-035; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §10) | Used to offer recovery after a crash (REQ-10 criterion 2) |
 | Per-job logs (export, AI) | The task's log, opened from the Task center | REQ-11: per-job logs |
 | Settings | The app's user-data folder | Not inside projects (REQ-10) |
 
@@ -53,3 +53,4 @@ The user reviews it before it is saved. It never includes project media, API key
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 5 (planned behaviour only) |
+| 2026-12-20 | §1: the recovery snapshot location corrected to the app data folder, as built and as the owner decided (Phase 11, Stage 11.7) |

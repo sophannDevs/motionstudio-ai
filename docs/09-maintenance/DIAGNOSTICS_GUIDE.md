@@ -44,7 +44,7 @@ The file was read by a script that printed totals and no content, on 2026-12-20.
 
 1. **Find the log.** Open `~/Library/Application Support/MotionStudio AI/logs/` (`main.log`, then `main.log.1` to `.3`). The app has no menu item for this yet.
 2. **Read it with care.** One JSON object per line. Search by `scope` (app, project, assets, export, tools, ipc, tasks, network, security) and `level`. Redact before sharing it with anyone ([ISSUE_MANAGEMENT.md](ISSUE_MANAGEMENT.md) §10): the redactor covers only the home folder, user name and host name.
-3. **A project problem.** The project's own folder keeps `project.json`, `project.json.bak` and a recovery snapshot ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §10). Work on a copy, never the original.
+3. **A project problem.** The project's own folder keeps `project.json` and `project.json.bak`. The recovery snapshot is in the app data folder, under `recovery/<projectId>/` ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §10; [BACKUP_ROLLBACK_COMPATIBILITY.md](BACKUP_ROLLBACK_COMPATIBILITY.md) §2). Work on a copy, never the original.
 4. **A failed export.** Open the Task center: the failed task shows its message and whether it can be retried. The log has no line for the failure (§5, gap 1).
 5. **A crash.** Look for `renderer process gone` or `uncaught exception` in the log. A reason of `killed` or `oom` points to the system, not the code. Reproduce on a scratch project and a build of a named commit (the DMG records no commit).
 6. **More detail.** Start the app with `MS_LOG_LEVEL=debug` in its environment. How to set that for the installed app on macOS was **not tested** here.
@@ -101,3 +101,4 @@ All of it needs your approval. Each step is code, so each is its own harness tas
 | Date | Change |
 |---|---|
 | 2026-12-20 | Created for Phase 11, Stage 11.4: the review of the existing diagnostics, the real log on this Mac (counts only), eight gaps, and a three-step proposal that needs approval |
+| 2026-12-20 | §4 step 3 corrected: the recovery snapshot is in app data, not in the project folder (found in Stage 11.7) |

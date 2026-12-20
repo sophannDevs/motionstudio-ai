@@ -8,3 +8,4 @@ export * from './presets';
 export * from './keyTools';
 export * from './easeShapes';
 export * from './poses';
+export * from './keyValues';

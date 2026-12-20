@@ -60,6 +60,27 @@ Only the `evaluate()` line of run 2 was kept; the other two lines were filtered 
 
 **What this does not show.** The renderer was not measured, so the evaluator may be a small part of a frame whose cost is somewhere else. This recommendation says only that the evaluator is not the place to optimise first. It is the owner's decision; no cache is built in DEV-181.
 
+## 6. Value-graph sampling (DEV-187)
+
+What it costs to compute the points of a value graph, before any drawing exists. Written for the owner and for DEV-188, which states a redraw budget from it. Same method as §2 (3 warm-up passes, 10 timed passes, `performance.now()`), same Mac, same Node version.
+
+- **Command**, from `app/`: `node node_modules/vitest/vitest.mjs run --project bench test/bench/valueGraph.bench.test.ts --reporter=verbose --disableConsoleIntercept`.
+- **Fixture** (`app/test/bench/valueGraph.bench.test.ts`): one layer with six keyed tracks (x, y, scaleX, scaleY, rotation, opacity) of 100 keys each over 60 s, from a fixed seed, with the same mix of eases as the §2 fixture (linear, in-out, hold, custom Bézier). The view is the ease graph's width, 268 px, which gives 124 sampled segments; a sample also adds every key and the tick before it, so one whole-track curve has 322 points here (printed by the harness).
+- **What is measured:** `sampleCurve()` (every point is the evaluator's `propAt`) and `fitView()`. **Not measured:** drawing the path, the DOM, a pointer drag, React, or any other machine.
+
+Medians in milliseconds over 10 runs, three separate runs (this Mac, same day):
+
+| Measure | Unit | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| `sampleCurve()`, one property, whole 60 s track | ms per call | 0.0458 | 0.0456 | 0.0446 |
+| `sampleCurve()`, six properties, whole track | ms per redraw | 0.3008 | 0.3077 | 0.2932 |
+| `sampleCurve()`, one property, 1 s window | ms per call | 0.0180 | 0.0176 | 0.0172 |
+| `fitView()`, one property, all keys | ms per call | 0.0567 | 0.0592 | 0.0562 |
+
+The slowest single pass (p95 equals max with 10 runs) was 0.3693 ms for six properties in run 1, 23 % above that run's median; the other maxima were up to 11 % above their medians. The medians moved by up to about 5 % between runs, inside the 10 % noise of §3.
+
+**What this supports:** on this Mac, computing the curves of six 100-key properties takes about 0.3 ms, so sampling is not the likely cost of a redraw at 100 keys. **What it does not support:** any claim about drawing, a pointer drag, a larger track, or another machine. The criterion ANIM-11 AC10 (a redraw budget for 100 keys) is **not** closed by this note: DEV-188 states the budget and measures the real redraw. No budget is set here.
+
 ## Change history
 
 | Date | Change |
@@ -67,3 +88,4 @@ Only the `evaluate()` line of run 2 was kept; the other two lines were filtered 
 | 2026-12-20 | Created by DEV-180 with the first two runs on the owner's Mac |
 | 2026-12-20 | After the QA review: third run with all lines, p95 equals max noted, run-to-run noise, the single-shape fixture limit |
 | 2026-12-20 | §5 added by DEV-181: the cache recommendation |
+| 2026-12-20 | §6 added by DEV-187: value-graph sampling cost, three runs |

@@ -1,0 +1,175 @@
+{
+  "task": "DEV-187",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "623a56e plus the DEV-187 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 217 files, 2320 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 107 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "76 test files, 1192 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 195 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 341ms"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project bench test/bench/valueGraph.bench.test.ts (from app/), three runs",
+      "exit_code": 0,
+      "summary": "six 100-key properties sampled in about 0.3 ms per redraw; see P12_MEASUREMENT_BASELINE.md section 6"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "unit tests written with the code, four type checks, import lint, full suite, production build, 20 mutation checks",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The e2e suite and the packaged smoke test were not run; this task opens no window. Mutation checks were run by hand: 11 before and 9 after the review fixes, each made a test fail (one redundant line was removed and one test added to reach that)."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        8,
+        15
+      ],
+      "findings": [
+        "ANIM-11 AC1 (curve equals propAt to 1e-6 at 100 ticks): valueGraphModel.test.ts, linear, in, out, in-out, hold and custom curves with overshoot, the clamp, the stretch outside the first and last key, and the evaluated frame's opacity. AC2 value part (clamped, time and ease unchanged, locks, one undo step as patches): keyValues.test.ts. AC8 (undo equal, redo same): patches in keyValues.test.ts. AC9 (only ordinary keys): validateProject after each write. AC10: not closed here; sampling about 0.3 ms for six 100-key properties, drawing not measured, no budget set (DEV-188).",
+        "Results are from unit tests and a bench on this Mac; no person used the app, no pointer or keyboard run, no screen reader; the drag rules and the store-level undo step belong to DEV-188."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review, interpretation not observed evidence",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "qa-engineer",
+          "summary": "No high-severity defect; the 37 tests and the bench pass and the note's section 6 matches the bench output. Two medium: a degenerate view or a non-finite zoom anchor gave NaN; a key holding a picture id on a number property passed the check and was skipped by the write. Fixed, with the lows: step cap, non-finite range, fit spread and span cap, own-property checks (a test showed keyPoints failed on 'constructor', which the review had called safe). Left: the recipe does not re-check locks (pinned by a test), the evaluator's propAt has no own-property check, undo tested as patches. Edge cases were read, not run, by the reviewer."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation. Re-running run_gates.py --write resets the commands, so the custom ones were added after the last run."
+}

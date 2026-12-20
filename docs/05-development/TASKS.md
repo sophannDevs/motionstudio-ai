@@ -182,7 +182,7 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-187 | Value-graph model and key-value command (P12-04 groundwork; proposed ANIM-11) | 12 | P12_M0_PLAN §8, §10 (POC-12-02); REQ-07 | — | The sampled curve equals the evaluator to 1e-6, `setKeyValues` is tested, the sampling cost is measured and no schema changes; the owner approves | M | Not started (plan approved by the owner 2026-12-20) |
+| DEV-187 | Value-graph model and key-value command (P12-04 groundwork; proposed ANIM-11) | 12 | P12_M0_PLAN §8, §10 (POC-12-02); REQ-07 | — | The sampled curve equals the evaluator to 1e-6, `setKeyValues` is tested, the sampling cost is measured and no schema changes; the owner approves | M | Done (owner approved 2026-12-20) |
 | DEV-188 | Value graph panel, one property (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-187 | A design decision and a UI proposal are approved, then the proposed ANIM-11 criteria 2 to 4 are met with evidence and no schema change; the owner approves | L | Not started (plan approved by the owner 2026-12-20) |
 | DEV-189 | Several properties, Bézier handles and multi-select in the value graph (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-188 | A UI proposal addendum is approved, then the proposed ANIM-11 criteria 5 to 7 are met with evidence and no schema change; the owner approves | M | Not started (plan approved by the owner 2026-12-20) |
 
@@ -307,3 +307,6 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-185 follow-up: stored numbers held inside the schema's ±1e9 at the source (owner request) |
 | 2026-12-20 | §9: Phase 12 slice 3 planned (DEV-187 to DEV-189, the value graph, no schema change; P12_SLICE3_PLAN); records AWAITING_APPROVAL |
 | 2026-12-20 | §9: the slice 3 plan approved by the owner; DEV-187 to DEV-189 not started |
+| 2026-12-20 | DEV-187 started |
+| 2026-12-20 | DEV-187 built and reviewed; ready for approval |
+| 2026-12-20 | DEV-187 approved by the owner and completed |

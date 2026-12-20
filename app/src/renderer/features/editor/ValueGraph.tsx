@@ -3,7 +3,7 @@
 // (`sampleCurve`), so it is what plays. A pointer drag of a point is one undo step "Move key" (time and value
 // together); the arrow keys and the Time and Value fields are the non-drag ways to do the same (WCAG 2.5.7).
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { clampFor, isLocked, keyMoveProblem, keyValuesProblem, moveKeys, propsFor, setKeyValues, type KeyRef } from '../../../shared/commands';
+import { clampFor, isLocked, keyMoveProblem, keyValuesProblem, moveKeys, propsFor, setKeyEase, setKeyValues, type KeyRef } from '../../../shared/commands';
 import type { LayerProp } from '../../../shared/evaluator';
 import { TIMEBASE, type Layer, type ProjectDocument } from '../../../shared/schema';
 import { parseTimecode, snapTick, timecode } from '../../../shared/time';
@@ -13,20 +13,28 @@ import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { refuseLocked } from './editorActions';
 import { useEditorStore } from './editorStore';
-import { seek } from './timelineActions';
+import { bezierOf, handleText, moveHandle, readoutOf, type Bezier4 } from './easeGeometry';
+import { seek, setEaseFor } from './timelineActions';
 import { graphBus } from './valueGraphBus';
 import {
   curvePath,
+  dimmedView,
+  dragHandle,
   fitView,
   fromView,
+  handlesOf,
+  isFlatSegment,
   keyPoints,
+  keysInRect,
   panView,
   sampleCurve,
+  segmentAfter,
   stepsFor,
   toView,
   zoomView,
   type GraphView,
   type KeyPoint,
+  type Segment,
 } from './valueGraphModel';
 import { PROP_DISPLAY, formatValue, niceTicks, parseShown, roundShown, shownNumber, stepFor, trim3 } from './valueGraphUnits';
 
@@ -40,9 +48,25 @@ const project = () => useProjectStore.getState();
 const editor = () => useEditorStore.getState();
 
 type Size = { width: number; height: number };
-type PlotDrag = { kind: 'scrub' } | { kind: 'pan'; x: number; y: number };
+type PlotDrag = { kind: 'scrub' } | { kind: 'pan'; x: number; y: number } | { kind: 'marquee'; x: number; y: number };
+interface HandleDrag {
+  ref: KeyRef;
+  seg: Segment;
+  handle: 0 | 1;
+  start: Bezier4;
+  last: Bezier4;
+  flat: boolean;
+  y0: number;
+  view: GraphView;
+  said: boolean;
+}
 interface KeyDrag {
   ref: KeyRef;
+  /** The keys that move: the pressed key, or the whole selection of the property when it was pressed. */
+  refs: KeyRef[];
+  /** A press on a selected point with no drag selects that point alone on release. */
+  clickAlone: boolean;
+  values: Map<string, number>;
   x0: number;
   y0: number;
   t0: number;
@@ -56,6 +80,8 @@ interface KeyDrag {
 
 const layerOf = (doc: ProjectDocument, id: string | undefined): Layer | undefined => (id !== undefined && Object.hasOwn(doc.entities.layers, id) ? doc.entities.layers[id] : undefined);
 const keyOf = (layer: Layer, prop: string, keyId: string) => (Object.hasOwn(layer.anim, prop) ? layer.anim[prop]!.keys.find((k) => k.id === keyId) : undefined);
+const FLAT_MESSAGE = 'Both keys have the same value, so the curve’s height has no effect here.';
+const HANDLE_ARROWS: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const say = (title: string) => void toast({ tone: 'warning', title });
 
 /** The limits a property has on this layer, or null for an unlimited one (x and y, rotation off the camera). */
@@ -69,6 +95,7 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
   const selection = useEditorStore((s) => s.selection);
   const keySel = useEditorStore((s) => s.keys);
   const { keyHint } = useKeyLabel();
+  const hidden = useEditorStore((s) => s.graphHidden);
   const fps = doc.settings.fps;
   const layer = selection.length === 1 ? layerOf(doc, selection[0]) : undefined;
   const keyed = layer ? propsFor(layer).filter((p) => keyPoints(layer, p).length > 0) : [];
@@ -95,15 +122,26 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
   const gv: GraphView | null = view ? { ...view, ...box } : null;
 
   const drag = useRef<KeyDrag | null>(null);
+  const hdrag = useRef<HandleDrag | null>(null);
+  const [marquee, setMarqueeState] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  // The rectangle is also kept in a ref: a release can arrive before the last move has rendered.
+  const marqueeRef = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const setMarquee = (m: { x0: number; y0: number; x1: number; y1: number } | null) => {
+    marqueeRef.current = m;
+    setMarqueeState(m);
+  };
   const plotDrag = useRef<PlotDrag | null>(null);
   const [msg, setMsg] = useState('');
+  // The flat-segment rule's message belongs to the handles, not to the Time and Value fields.
+  const [hint, setHint] = useState('');
   // Handlers read the latest values: a drag outlives the render that started it.
   const latest = useRef({ doc, layer, prop, gv, fps, size, keySel });
   latest.current = { doc, layer, prop, gv, fps, size, keySel };
 
   const endDrag = (): void => {
-    if (drag.current) {
+    if (drag.current || hdrag.current) {
       drag.current = null;
+      hdrag.current = null;
       project().cancel();
     }
   };
@@ -112,6 +150,9 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
   useEffect(() => {
     endDrag();
     setMsg('');
+    plotDrag.current = null;
+    marqueeRef.current = null;
+    setMarquee(null);
   }, [layer?.id, prop]);
 
   // Measure the plot; a test environment has no layout and keeps the default size.
@@ -195,6 +236,13 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     if (e.button !== 0) return;
     e.currentTarget.focus();
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (e.shiftKey) {
+      // Shift+drag on the empty plot is the marquee; a plain drag still scrubs the playhead.
+      const at = local(e.clientX, e.clientY);
+      plotDrag.current = { kind: 'marquee', x: at.x, y: at.y };
+      setMarquee({ x0: at.x, y0: at.y, x1: at.x, y1: at.y });
+      return;
+    }
     plotDrag.current = { kind: 'scrub' };
     seek(fromView(cur, local(e.clientX, e.clientY).x, 0).t);
   };
@@ -203,6 +251,10 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     const cur = latest.current.gv;
     if (!d || !cur) return;
     if (d.kind === 'scrub') return seek(fromView(cur, local(e.clientX, e.clientY).x, 0).t);
+    if (d.kind === 'marquee') {
+      const at = local(e.clientX, e.clientY);
+      return setMarquee({ x0: d.x, y0: d.y, x1: at.x, y1: at.y });
+    }
     const sz = latest.current.size;
     const r = plotRef.current?.getBoundingClientRect();
     const sx = r && r.width > 0 ? sz.width / r.width : 1;
@@ -210,12 +262,38 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     setViewTo(panView(cur, (e.clientX - d.x) * sx, (e.clientY - d.y) * sy));
     plotDrag.current = { kind: 'pan', x: e.clientX, y: e.clientY };
   };
+  const endMarquee = (select: boolean) => {
+    const d = plotDrag.current;
+    const m = marqueeRef.current;
+    plotDrag.current = null;
+    setMarquee(null);
+    const { layer: l, prop: p, gv: cur } = latest.current;
+    if (!select || !m || !l || !p || !cur || d?.kind !== 'marquee') return;
+    const inside = keysInRect(cur, keyPoints(l, p), { x: m.x0, y: m.y0 }, { x: m.x1, y: m.y1 });
+    if (inside.length === 0) return;
+    // The keys inside are added; keys already selected, here or elsewhere, stay selected.
+    const have = new Set(latest.current.keySel.map((k) => k.keyId));
+    const added = inside.filter((id) => !have.has(id)).map((keyId): KeyRef => ({ layerId: l.id, prop: p, keyId }));
+    editor().selectKeys([...latest.current.keySel, ...added]);
+    const total = added.length + latest.current.keySel.filter((k) => k.layerId === l.id && k.prop === p).length;
+    editor().announce(`${total} ${total === 1 ? 'key' : 'keys'} selected`);
+  };
   const onPlotUp = () => {
+    if (plotDrag.current?.kind === 'marquee') return endMarquee(true);
+    plotDrag.current = null;
+  };
+  const onPlotCancel = () => {
+    if (plotDrag.current?.kind === 'marquee') return endMarquee(false);
     plotDrag.current = null;
   };
 
   // The focused plot pans with the arrow keys; `+` and `−` zoom through the editor's global shortcuts.
   const onPlotKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && plotDrag.current?.kind === 'marquee') {
+      e.preventDefault();
+      e.stopPropagation();
+      return endMarquee(false);
+    }
     const cur = latest.current.gv;
     if (!cur || e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
     const dir: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
@@ -235,17 +313,39 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     editor().selectKeys([ref]);
     seek(t);
   };
+  /** The selected keys of the layer and property on show. */
+  const selectedHere = (): KeyRef[] => {
+    const { layer: l, prop: p, keySel: sel } = latest.current;
+    const seen = new Set<string>();
+    // Only keys that exist, each once: a stale or repeated id would make every move refuse.
+    return sel.filter((k) => {
+      if (!l || k.layerId !== l.id || k.prop !== p || seen.has(k.keyId) || !keyOf(l, k.prop, k.keyId)) return false;
+      seen.add(k.keyId);
+      return true;
+    });
+  };
+  const toggleKey = (ref: KeyRef) => {
+    const have = latest.current.keySel.some((k) => k.keyId === ref.keyId);
+    editor().selectKeys(have ? latest.current.keySel.filter((k) => k.keyId !== ref.keyId) : [...latest.current.keySel, ref]);
+  };
 
-  const onPointDown = (k: KeyPoint) => (e: ReactPointerEvent<HTMLButtonElement>) => {
+  const onPointDown = (k: KeyPoint, grab?: { handle: 0 | 1; seg: Segment; ref: KeyRef; flat: boolean }) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     const { layer: l, prop: p, gv: cur, doc: d } = latest.current;
     if (e.button !== 0 || !l || !p || !cur) return;
     e.stopPropagation();
+    if (drag.current || hdrag.current) return;
+    // A handle that lies on this key (a linear segment) is grabbed with Alt; without it the press drags the key.
+    if (e.altKey && grab) return onHandleDown(grab.handle, grab.seg, grab.ref, grab.flat)(e as unknown as ReactPointerEvent<HTMLDivElement>);
     const ref: KeyRef = { layerId: l.id, prop: p, keyId: k.keyId };
     // A locked layer's key is refused before anything else changes: no selection, no playhead move.
     if (lockedRefusal()) return;
-    selectKey(ref, k.t);
+    // Shift at the press toggles the key and starts no drag (Shift held after a drag starts is the axis lock).
+    if (e.shiftKey) return toggleKey(ref);
+    const here = selectedHere();
+    const inSelection = here.some((q) => q.keyId === k.keyId);
+    if (!inSelection) selectKey(ref, k.t);
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { ref, x0: e.clientX, y0: e.clientY, t0: k.t, v0: k.v, started: false, problem: null, base: d, view: cur, last: null };
+    drag.current = { ref, refs: inSelection ? here : [ref], clickAlone: inSelection && here.length > 1, values: new Map(), x0: e.clientX, y0: e.clientY, t0: k.t, v0: k.v, started: false, problem: null, base: d, view: cur, last: null };
   };
 
   const onPointMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -262,12 +362,20 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
       if (Math.hypot(dx, dy) < DRAG_PX) return;
       // The document may have changed since the press (an undo, a field edit): start from what it is now.
       const now = project().doc;
-      if (!now || !keyOf(layerOf(now, d.ref.layerId)!, d.ref.prop, d.ref.keyId)) {
+      const layerNow = now ? layerOf(now, d.ref.layerId) : undefined;
+      const live = layerNow ? d.refs.filter((q) => keyOf(layerNow, q.prop, q.keyId)) : [];
+      if (!now || !layerNow || !live.some((q) => q.keyId === d.ref.keyId)) {
         drag.current = null;
         return;
       }
       d.base = now;
-      project().begin('Move key');
+      d.refs = live;
+      d.clickAlone = false;
+      for (const q of live) {
+        const kv = keyOf(layerNow, q.prop, q.keyId)?.value;
+        if (typeof kv === 'number') d.values.set(q.keyId, kv);
+      }
+      project().begin(live.length > 1 ? 'Move keys' : 'Move key');
       d.started = true;
     }
     if (e.shiftKey) {
@@ -277,15 +385,17 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     const at = fromView(d.view, toView(d.view, d.t0, d.v0).x + dx, toView(d.view, d.t0, d.v0).y + dy);
     // Not limited to 0 here: a move before the start is refused and said, as in the dope sheet.
     const t = snapTick(at.t, latest.current.fps);
-    const v = roundShown(latest.current.prop!, at.v);
-    const change = { ref: d.ref, value: v };
-    const problem = keyMoveProblem(d.base, [d.ref], t - d.t0) ?? keyValuesProblem(d.base, [change]);
+    const prop = latest.current.prop!;
+    const dv = roundShown(prop, at.v) - d.v0;
+    const changes = d.refs.map((q) => ({ ref: q, value: roundShown(prop, (d.values.get(q.keyId) ?? d.v0) + dv) }));
+    const problem = keyMoveProblem(d.base, d.refs, t - d.t0) ?? keyValuesProblem(d.base, changes);
     d.problem = problem;
     if (problem) return;
-    d.last = { t, v: clampFor(latest.current.layer!, d.ref.prop as LayerProp, v) };
+    d.last = { t, v: clampFor(latest.current.layer!, d.ref.prop as LayerProp, roundShown(prop, at.v)) };
+    const refs = d.refs;
     project().preview((draft) => {
-      moveKeys([d.ref], t - d.t0)(draft);
-      setKeyValues([change])(draft);
+      moveKeys(refs, t - d.t0)(draft);
+      setKeyValues(changes)(draft);
     });
   };
 
@@ -293,10 +403,14 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     const d = drag.current;
     if (!d) return;
     drag.current = null;
-    if (!d.started) return;
+    if (!d.started) {
+      // A press on a selected point with no drag selects that point alone.
+      if (commit && d.clickAlone) selectKey(d.ref, d.t0);
+      return;
+    }
     const { fps: f, prop: p } = latest.current;
     if (commit && d.last && project().commit()) {
-      editor().announce(`Key moved to ${timecode(d.last.t, f)}, ${formatValue(p!, d.last.v)}`);
+      editor().announce(d.refs.length > 1 ? `${d.refs.length} keys moved` : `Key moved to ${timecode(d.last.t, f)}, ${formatValue(p!, d.last.v)}`);
       // The last position that was refused is reported, never dropped silently (TIME-02 AC3).
       if (d.problem) toast({ tone: 'warning', title: d.problem });
     } else {
@@ -305,23 +419,29 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     }
   };
 
-  /** A nudge by keyboard: one key, merged with the next steps within 1.5 s into one undo entry. */
+  /** A nudge by keyboard: the focused key, or the whole selection when it is part of one; steps within 1.5 s merge into one undo entry. */
   const nudge = (ref: KeyRef, change: { frames?: number; value?: number }) => {
     const { doc: d, fps: f } = latest.current;
     if (refuseLocked(d, [ref.layerId])) return;
-    const k = keyOf(layerOf(d, ref.layerId)!, ref.prop, ref.keyId);
-    if (!k || typeof k.value !== 'number') return;
-    const mergeKey = `gkey:${ref.keyId}`;
+    const here = selectedHere();
+    const refs = here.length > 1 && here.some((q) => q.keyId === ref.keyId) ? here : [ref];
+    const label = refs.length > 1 ? 'Move keys' : 'Move key';
+    const mergeKey = `gkey:${refs.map((q) => q.keyId).join(',')}`;
     if (change.frames !== undefined) {
       const delta = Math.round(change.frames * (TIMEBASE / f));
-      const problem = keyMoveProblem(d, [ref], delta);
+      const problem = keyMoveProblem(d, refs, delta);
       if (problem) return say(problem);
-      project().apply('Move key', moveKeys([ref], delta), { mergeKey });
+      if (project().apply(label, moveKeys(refs, delta), { mergeKey }) && refs.length > 1) editor().announce(`${refs.length} keys moved`);
     } else if (change.value !== undefined) {
-      const c = { ref, value: roundShown(latest.current.prop!, k.value + change.value) };
-      const problem = keyValuesProblem(d, [c]);
+      const layerNow = layerOf(d, ref.layerId);
+      const changes = refs.flatMap((q) => {
+        const kv = layerNow ? keyOf(layerNow, q.prop, q.keyId)?.value : undefined;
+        return typeof kv === 'number' ? [{ ref: q, value: roundShown(latest.current.prop!, kv + change.value!) }] : [];
+      });
+      if (changes.length === 0) return;
+      const problem = keyValuesProblem(d, changes);
       if (problem) return say(problem);
-      project().apply('Move key', setKeyValues([c]), { mergeKey });
+      if (project().apply(label, setKeyValues(changes), { mergeKey }) && refs.length > 1) editor().announce(`${refs.length} keys moved`);
     }
   };
 
@@ -349,10 +469,84 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     }
   };
 
+  // ---- the handles of the selected key's segment (DEV-189) ----
+  const onHandleDown = (handle: 0 | 1, seg: Segment, ref: KeyRef, flat: boolean) => (e: ReactPointerEvent<HTMLDivElement>) => {
+    const { gv: cur } = latest.current;
+    const bz = bezierOf(seg.ease);
+    if (e.button !== 0 || !bz || !cur || drag.current || hdrag.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (lockedRefusal()) return;
+    e.currentTarget.focus();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    project().begin('Change easing');
+    hdrag.current = { ref, seg, handle, start: bz, last: bz, flat, y0: e.clientY, view: cur, said: false };
+  };
+  const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = hdrag.current;
+    if (!d) return;
+    const at = local(e.clientX, e.clientY);
+    const p = fromView(d.view, at.x, at.y);
+    const next = dragHandle(d.seg, d.start, d.handle, p.t, p.v, d.flat);
+    if (d.flat && !d.said && Math.abs(e.clientY - d.y0) >= DRAG_PX) {
+      d.said = true;
+      setHint(FLAT_MESSAGE);
+    }
+    d.last = next;
+    project().preview(setKeyEase([d.ref], { bezier: next }));
+  };
+  const finishHandle = (commit: boolean) => {
+    const d = hdrag.current;
+    if (!d) return;
+    hdrag.current = null;
+    setHint('');
+    // Released where it started: nothing changed, so nothing is recorded (a named ease stays named).
+    const moved = d.last.some((v, i) => v !== d.start[i]);
+    if (commit && moved && project().commit()) editor().announce(`Easing set to ${readoutOf({ bezier: d.last })}`);
+    else project().cancel();
+  };
+  const onHandleKey = (handle: 0 | 1, seg: Segment, ref: KeyRef, flat: boolean) => (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (hdrag.current) return finishHandle(false);
+      // Idle: back to the key the handles belong to, and the selection stays.
+      plotRef.current?.querySelector<HTMLElement>(`[data-key="${ref.keyId}"]`)?.focus();
+      return;
+    }
+    const dir = HANDLE_ARROWS[e.key];
+    const bz = bezierOf(seg.ease);
+    if (!dir || !bz || hdrag.current || e.altKey || e.ctrlKey || e.metaKey) return;
+    // Left and Right step the playhead elsewhere; on a handle they are ours.
+    e.preventDefault();
+    e.stopPropagation();
+    if (lockedRefusal()) return;
+    if (flat && dir[1] !== 0) return setHint(FLAT_MESSAGE);
+    const step = e.shiftKey ? 0.1 : 0.01;
+    const next = moveHandle(bz, handle, dir[0] * step, dir[1] * step);
+    if (next.every((v, i) => v === bz[i])) return;
+    setHint('');
+    setEaseFor([ref], { bezier: next }, 'Change easing', `ease:${ref.keyId}`);
+  };
+
   // ---- the selected key and its fields ----
-  const only = keySel.length === 1 ? keySel[0]! : null;
-  const selKey = layer && prop && only && only.layerId === layer.id && only.prop === prop ? keyOf(layer, prop, only.keyId) : undefined;
+  const hereKeys = keySel.filter((k) => layer && prop && k.layerId === layer.id && k.prop === prop);
+  const elseCount = keySel.length - hereKeys.length;
+  const only = hereKeys.length === 1 ? hereKeys[0]! : null;
+  const selKey = layer && prop && only ? keyOf(layer, prop, only.keyId) : undefined;
   const selPoint = selKey && typeof selKey.value === 'number' ? { t: selKey.t, v: selKey.value, id: selKey.id } : null;
+  // Handles show for exactly one selected key that has a later key and an ease other than Hold.
+  const seg = layer && prop && only ? segmentAfter(layer, prop, only.keyId) : null;
+  const handlePair = seg ? handlesOf(seg) : null;
+  const handleKey = seg && handlePair ? seg.a.keyId : '';
+  // A handle drag ends without a record when its handles go away (the selection or the ease changes under it).
+  useEffect(() => {
+    setHint('');
+    if (hdrag.current && hdrag.current.ref.keyId !== handleKey) {
+      hdrag.current = null;
+      project().cancel();
+    }
+  }, [handleKey]);
   const [timeText, setTimeText] = useState('');
   const [valueText, setValueText] = useState('');
   const fieldKey = selPoint && prop ? `${selPoint.id}|${selPoint.t}|${selPoint.v}|${prop}` : '';
@@ -418,18 +612,51 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
     const vTicks = niceTicks(g.v0 * disp.factor, g.v1 * disp.factor, 5).map((s) => s / disp.factor);
     const tTicks = niceTicks(g.t0 / TIMEBASE, g.t1 / TIMEBASE, 6).map((s) => s * TIMEBASE);
     const clip = (n: number, hi: number) => Math.min(hi, Math.max(0, n));
+    const t0 = fromView(g, 0, 0).t;
+    const t1 = fromView(g, g.width, 0).t;
+    // A handle within 6 px of a key (a linear segment puts both on its keys) goes under the key: a press drags the key,
+    // and Alt+press grabs the handle.
+    const lie = (i: 0 | 1): boolean => {
+      if (!seg || !handlePair) return false;
+      const a = toView(g, handlePair[i].t, handlePair[i].v);
+      const b = toView(g, i === 0 ? seg.a.t : seg.b.t, i === 0 ? seg.a.v : seg.b.v);
+      return Math.hypot(a.x - b.x, a.y - b.y) < 6;
+    };
+    const coincident: [boolean, boolean] = [lie(0), lie(1)];
+    const grabFor = (k: KeyPoint) => {
+      if (!seg || !only || !handlePair) return undefined;
+      const handle: 0 | 1 | null = k.keyId === seg.a.keyId && coincident[0] ? 0 : k.keyId === seg.b.keyId && coincident[1] ? 1 : null;
+      return handle === null ? undefined : { handle, seg, ref: only, flat: isFlatSegment(seg, g) };
+    };
+    const dimmed = keyed
+      .filter((o) => o !== p && !hidden.includes(o))
+      .map((o) => {
+        const dv = dimmedView(l, o, g);
+        const pts = sampleCurve(l, o, t0, t1, stepsFor(g));
+        const end = pts.length ? toView(dv, pts[pts.length - 1]!.t, pts[pts.length - 1]!.v).y : 0;
+        return { prop: o, d: curvePath(dv, pts), y: end };
+      });
+    // Labels sit at the curves' right ends; one that would touch the one above it moves down.
+    let lastY = -Infinity;
+    const labels = [...dimmed]
+      .sort((a, b) => a.y - b.y)
+      .map((o) => {
+        const y = Math.max(o.y, lastY + 12);
+        lastY = y;
+        return { prop: o.prop, y };
+      });
     return (
       <div
         ref={plotRefCallback}
         role="group"
         tabIndex={0}
-        aria-label={`Value graph, ${disp.label} of “${l.name}”. Arrow keys pan, plus and minus zoom.`}
+        aria-label={`Value graph, ${disp.label} of “${l.name}”. Arrow keys pan, plus and minus zoom. Shift and drag selects keys.`}
         data-testid="value-graph-plot"
         className="relative min-w-0 flex-1 touch-none overflow-hidden bg-app outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
         onPointerDown={onPlotDown}
         onPointerMove={onPlotMove}
         onPointerUp={onPlotUp}
-        onPointerCancel={onPlotUp}
+        onPointerCancel={onPlotCancel}
         onKeyDown={onPlotKey}
       >
         <svg viewBox={`0 0 ${g.width} ${g.height}`} preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full">
@@ -446,6 +673,16 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
                 if (v < g.v0 || v > g.v1) return null;
                 const y = toView(g, g.t0, v).y;
                 return <path key={`l${v}`} data-limit={v} d={`M 0 ${y} H ${g.width}`} className="stroke-fg-3 forced-colors:stroke-[GrayText]" strokeDasharray="4 3" fill="none" strokeWidth={1} vectorEffect="non-scaling-stroke" />;
+              })
+            : null}
+          {dimmed.map((o) => (
+            <path key={`d${o.prop}`} data-testid="dim-curve" data-prop={o.prop} d={o.d} className="stroke-fg-3 forced-colors:stroke-[GrayText]" opacity={0.4} fill="none" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          ))}
+          {seg && handlePair
+            ? ([0, 1] as const).map((i) => {
+                const from = toView(g, i === 0 ? seg.a.t : seg.b.t, i === 0 ? seg.a.v : seg.b.v);
+                const to = toView(g, handlePair[i].t, handlePair[i].v);
+                return <path key={`hl${i}`} data-testid="handle-line" d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} className="stroke-fg-3 forced-colors:stroke-[GrayText]" opacity={0.5} fill="none" strokeWidth={1} vectorEffect="non-scaling-stroke" />;
               })
             : null}
           <path data-testid="value-curve" d={curvePath(g, curve)} className="stroke-accent-text forced-colors:stroke-[CanvasText]" fill="none" strokeWidth={2} vectorEffect="non-scaling-stroke" />
@@ -468,17 +705,23 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
               const n = v as number;
               if (n < g.v0 || n > g.v1) return null;
               return (
-                <span key={`ll${word}`} className="pointer-events-none absolute right-4 -translate-y-full text-[10px] text-fg-3" style={{ top: toView(g, g.t0, n).y }}>
+                <span key={`ll${word}`} className={cx('pointer-events-none absolute -translate-y-full text-[10px] text-fg-3', dimmed.length > 0 ? 'right-[100px]' : 'right-4')} style={{ top: toView(g, g.t0, n).y }}>
                   {`${word} ${trim3(n * disp.factor)} ${disp.unit}`}
                 </span>
               );
             })
           : null}
+        {labels.map((o) => (
+          <span key={`dl${o.prop}`} data-testid="dim-label" className="pointer-events-none absolute right-4 max-w-[90px] -translate-y-1/2 truncate text-[10px] text-fg-3" style={{ top: Math.min(g.height - 6, Math.max(6, o.y)) }} aria-hidden="true">
+            {PROP_DISPLAY[o.prop].label}
+          </span>
+        ))}
+        {marquee ? <div data-testid="marquee" aria-hidden="true" className="pointer-events-none absolute border border-dashed border-accent bg-accent/10 forced-colors:border-[Highlight]" style={{ left: Math.min(marquee.x0, marquee.x1), top: Math.min(marquee.y0, marquee.y1), width: Math.abs(marquee.x1 - marquee.x0), height: Math.abs(marquee.y1 - marquee.y0) }} /> : null}
         <PlayheadLine g={g} fps={fps} />
         {pts.map((k) => {
           const pos = toView(g, k.t, k.v);
           const inView = pos.x >= 0 && pos.x <= g.width && pos.y >= 0 && pos.y <= g.height;
-          const selected = selPoint?.id === k.keyId;
+          const selected = hereKeys.some((q) => q.keyId === k.keyId);
           const ease = keyOf(l, p, k.keyId)?.ease;
           const name = `${disp.label} key at ${timecode(k.t, fps)}, ${formatValue(p, clampFor(l, p, k.v))}${ease === 'hold' ? ', hold' : ''}${lockedLayer ? ', locked' : ''}`;
           return (
@@ -489,17 +732,20 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
               aria-label={name}
               aria-pressed={selected}
               aria-roledescription="curve key"
-              onPointerDown={onPointDown(k)}
-              onPointerMove={onPointMove}
-              onPointerUp={() => finishDrag(true)}
-              onPointerCancel={() => finishDrag(false)}
-              onLostPointerCapture={() => finishDrag(false)}
+              onPointerDown={onPointDown(k, grabFor(k))}
+              onPointerMove={(e) => (hdrag.current ? onHandleMove(e as unknown as ReactPointerEvent<HTMLDivElement>) : onPointMove(e))}
+              onPointerUp={() => (hdrag.current ? finishHandle(true) : finishDrag(true))}
+              onPointerCancel={() => (hdrag.current ? finishHandle(false) : finishDrag(false))}
+              onLostPointerCapture={() => (hdrag.current ? finishHandle(false) : finishDrag(false))}
               onKeyDown={onPointKey(k)}
               onClick={(e) => {
                 // A mouse press already selected the key in onPointerDown; this is the keyboard's Enter or Space.
                 if (e.detail > 0) return;
                 if (lockedRefusal()) return;
-                selectKey({ layerId: l.id, prop: p, keyId: k.keyId }, k.t);
+                const ref: KeyRef = { layerId: l.id, prop: p, keyId: k.keyId };
+                // Shift+Space or Shift+Enter toggles the point in the selection; Space or Enter selects it alone.
+                if (e.shiftKey) return toggleKey(ref);
+                selectKey(ref, k.t);
               }}
               onFocus={() => {
                 // A key outside the view cannot be seen: focusing it brings it in.
@@ -518,6 +764,44 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
             </button>
           );
         })}
+        {seg && handlePair && only
+          ? ([0, 1] as const).map((i) => {
+              const bz = bezierOf(seg.ease)!;
+              const hp = handlePair[i];
+              const hpos = toView(g, hp.t, hp.v);
+              const hin = hpos.x >= 0 && hpos.x <= g.width && hpos.y >= 0 && hpos.y <= g.height;
+              const flat = isFlatSegment(seg, g);
+              return (
+                <div
+                  key={`h${i}`}
+                  role="slider"
+                  tabIndex={0}
+                  data-handle={i}
+                  aria-label={`Curve handle ${i + 1}`}
+                  aria-roledescription="curve handle"
+                  aria-valuemin={0}
+                  aria-valuemax={1}
+                  aria-valuenow={bz[i * 2]}
+                  aria-valuetext={handleText(bz[i * 2]!, bz[i * 2 + 1]!)}
+                  aria-disabled={lockedLayer || undefined}
+                  onPointerDown={onHandleDown(i, seg, only, flat)}
+                  onPointerMove={onHandleMove}
+                  onPointerUp={() => finishHandle(true)}
+                  onPointerCancel={() => finishHandle(false)}
+                  onLostPointerCapture={() => finishHandle(false)}
+                  onKeyDown={onHandleKey(i, seg, only, flat)}
+                  onFocus={() => {
+                    const cur = latest.current.gv;
+                    if (cur && !hin) setViewTo(panView(cur, g.width / 2 - hpos.x, g.height / 2 - hpos.y));
+                  }}
+                  style={{ left: clip(hpos.x, g.width) - HIT / 2, top: clip(hpos.y, g.height) - HIT / 2, width: HIT, height: HIT, zIndex: coincident[i] ? 1 : 4 }}
+                  className={cx('absolute flex touch-none items-center justify-center rounded-full', lockedLayer ? 'cursor-not-allowed opacity-[var(--disabled-opacity)]' : 'cursor-grab', !hin && 'pointer-events-none opacity-0 focus:pointer-events-auto focus:opacity-100')}
+                >
+                  <span className="block h-9 w-9 rounded-full bg-teal forced-colors:bg-[Highlight]" />
+                </div>
+              );
+            })
+          : null}
       </div>
     );
   }
@@ -528,31 +812,71 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
         <p id="vg-props" className="text-[11px] font-semibold uppercase text-fg-3">
           Properties
         </p>
+        <span id="vg-always" className="sr-only">
+          The property on show is always drawn.
+        </span>
         <div role="group" aria-labelledby="vg-props" className="flex flex-col gap-2">
-          {keyed.map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={p === prop}
-              onClick={() => setChosen(p)}
-              className={cx('flex h-24 shrink-0 items-center gap-6 rounded-md px-6 text-left text-label hover:bg-raised', p === prop ? 'font-semibold text-fg' : 'text-fg-2')}
-            >
-              <span aria-hidden="true" className="w-8 text-[9px]">
-                {p === prop ? '●' : '○'}
-              </span>
-              <span className="min-w-0 flex-1 truncate" title={PROP_DISPLAY[p].label}>
-                {PROP_DISPLAY[p].label}
-              </span>
-              <span className="text-[11px] tabular-nums text-fg-3">{layer ? `${keyPoints(layer, p).length} ${keyPoints(layer, p).length === 1 ? 'key' : 'keys'}` : ''}</span>
-            </button>
-          ))}
+          {keyed.map((p) => {
+            const count = layer ? keyPoints(layer, p).length : 0;
+            const picked = layer ? keySel.filter((k) => k.layerId === layer.id && k.prop === p).length : 0;
+            return (
+              <div key={p} className="flex items-center gap-2">
+                <label className="flex h-24 w-24 shrink-0 items-center justify-center">
+                  <input
+                    type="checkbox"
+                    aria-label={`Show ${PROP_DISPLAY[p].label} curve`}
+                    aria-describedby={p === prop ? 'vg-always' : undefined}
+                    title={p === prop ? 'The property on show is always drawn' : `Show or hide the ${PROP_DISPLAY[p].label} curve`}
+                    checked={p === prop || !hidden.includes(p)}
+                    disabled={p === prop}
+                    onChange={() => editor().toggleGraphProp(p)}
+                    className="h-14 w-14 accent-[var(--color-accent)]"
+                  />
+                </label>
+                <button
+                  type="button"
+                  aria-pressed={p === prop}
+                  onClick={() => setChosen(p)}
+                  className={cx('flex h-24 min-w-0 flex-1 shrink-0 items-center gap-6 rounded-md px-6 text-left text-label hover:bg-raised', p === prop ? 'font-semibold text-fg' : 'text-fg-2')}
+                >
+                  <span aria-hidden="true" className="w-8 text-[9px]">
+                    {p === prop ? '●' : '○'}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate" title={PROP_DISPLAY[p].label}>
+                    {PROP_DISPLAY[p].label}
+                  </span>
+                  <span className="text-[11px] tabular-nums text-fg-3">{`${count} ${count === 1 ? 'key' : 'keys'}${picked > 0 ? `, ${picked} selected` : ''}`}</span>
+                </button>
+              </div>
+            );
+          })}
         </div>
+        {layer && prop ? (
+          <button
+            type="button"
+            className="h-24 shrink-0 whitespace-nowrap rounded-md border border-line px-8 text-label text-fg-2 hover:bg-raised"
+            onClick={() => {
+              const all = keyPoints(layer, prop).map((k): KeyRef => ({ layerId: layer.id, prop, keyId: k.keyId }));
+              editor().selectKeys(all);
+              editor().announce(`${all.length} ${all.length === 1 ? 'key' : 'keys'} selected`);
+            }}
+          >
+            Select all keys
+          </button>
+        ) : null}
         {layer && prop ? (
           <div role="group" aria-labelledby="vg-sel" className="flex flex-col gap-4 border-t border-line-subtle pt-8">
             <p id="vg-sel" className="text-[11px] font-semibold uppercase text-fg-3">
               Selected key
             </p>
-            {selPoint ? null : <p className="text-[11px] text-fg-3">{keySel.length > 1 ? `No single key selected (${keySel.length} selected).` : keySel.length === 1 ? 'No single key selected on this property.' : 'No key selected.'}</p>}
+            {selPoint ? (
+              <p className="text-[11px] text-fg-3">
+                {seg ? `Curve ${readoutOf(seg.ease)}. ` : 'No later key, so no curve yet. '}Edit in the Inspector.
+              </p>
+            ) : (
+              <p className="text-[11px] text-fg-3">{hereKeys.length > 1 ? `${hereKeys.length} keys selected on this property.` : 'No key selected.'}</p>
+            )}
+            {elseCount > 0 ? <p className="text-[11px] text-fg-3">{`${elseCount} selected on other properties; those do not move.`}</p> : null}
             <label className="flex items-center justify-between gap-6 text-[11px] text-fg-3">
               Time
               <input
@@ -588,6 +912,11 @@ export function ValueGraph({ doc }: { doc: ProjectDocument }) {
                 <span className="w-16 text-left">{PROP_DISPLAY[prop].unit}</span>
               </span>
             </label>
+            {hint ? (
+              <p id="vg-hint" role="alert" className="text-[11px] text-error-text">
+                {hint}
+              </p>
+            ) : null}
             {msg ? (
               <p id="vg-msg" role="alert" className="text-[11px] text-error-text">
                 {msg}

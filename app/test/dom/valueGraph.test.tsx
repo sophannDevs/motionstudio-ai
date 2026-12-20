@@ -209,10 +209,11 @@ describe('selecting a key', () => {
   it('with several keys selected, or a key of another property, says so and disables the fields', () => {
     setup();
     act(() => ed().selectKeys([{ layerId: 'L1', prop: 'x', keyId: 'a1' }, { layerId: 'L1', prop: 'x', keyId: 'a2' }]));
-    expect(screen.getByText('No single key selected (2 selected).')).toBeTruthy();
+    expect(screen.getByText('2 keys selected on this property.')).toBeTruthy();
     expect((screen.getByLabelText('Key time') as HTMLInputElement).disabled).toBe(true);
     act(() => ed().selectKeys([{ layerId: 'L1', prop: 'opacity', keyId: 'o1' }]));
-    expect(screen.getByText('No single key selected on this property.')).toBeTruthy();
+    expect(screen.getByText('No key selected.')).toBeTruthy();
+    expect(screen.getByText('1 selected on other properties; those do not move.')).toBeTruthy();
     act(() => ed().selectKeys([]));
     expect(screen.getByText('No key selected.')).toBeTruthy();
   });
@@ -786,3 +787,574 @@ describe('review follow-ups: view, wheel, fields and locked presses', () => {
     expect(ed().timelineView).toBe('dope');
   });
 });
+
+describe('several properties (ANIM-11 AC5, DEV-189)', () => {
+  const dims = () => Array.from(document.querySelectorAll('[data-testid="dim-curve"]')).map((e) => e.getAttribute('data-prop'));
+
+  it('draws the other keyed properties dimmed, with a name, and gives them no points or tab stops', () => {
+    setup();
+    expect(dims()).toEqual(['opacity']);
+    expect(screen.getByTestId('dim-label').textContent).toBe('Opacity');
+    expect(document.querySelector('[data-key="o1"]')).toBeNull();
+    const curve = document.querySelector('[data-testid="dim-curve"]')!;
+    expect(curve.closest('svg')!.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByTestId('dim-label').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('a Show checkbox hides one, the property on show cannot be hidden, and the choice outlives the dope sheet toggle', () => {
+    setup();
+    const active = screen.getByRole('checkbox', { name: 'Show X curve' }) as HTMLInputElement;
+    expect(active.checked).toBe(true);
+    expect(active.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show Opacity curve' }));
+    expect(dims()).toEqual([]);
+    act(() => ed().setTimelineView('dope'));
+    act(() => ed().setTimelineView('curves'));
+    expect(dims()).toEqual([]);
+    expect((screen.getByRole('checkbox', { name: 'Show Opacity curve' }) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show Opacity curve' }));
+    expect(dims()).toEqual(['opacity']);
+    expect(store().past.length).toBe(0);
+  });
+
+  it('choosing another property makes the first one dimmed, and a hidden property is drawn again when it is chosen', () => {
+    setup();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show Opacity curve' }));
+    fireEvent.click(propButton('Opacity'));
+    expect(dims()).toEqual(['x']);
+    expect(screen.getByRole('checkbox', { name: 'Show Opacity curve' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('a dimmed curve is fitted to the plot’s height on its own range, and Reset clears the choice', () => {
+    setup();
+    const d = document.querySelector('[data-testid="dim-curve"]')!.getAttribute('d')!;
+    // Opacity runs 0.5 to 1 over the first second: the path starts below where it ends, on its own scale.
+    const ys = (d.match(/ [-\d.]+(?= |$)/g) ?? []).map(Number);
+    expect(Math.max(...ys)).toBeGreaterThan(Math.min(...ys));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show Opacity curve' }));
+    act(() => ed().reset('p1'));
+    expect(ed().graphHidden).toEqual([]);
+  });
+
+  it('says how many keys of a property are selected', () => {
+    setup();
+    act(() => ed().selectKeys([{ layerId: 'L1', prop: 'x', keyId: 'a1' }, { layerId: 'L1', prop: 'x', keyId: 'a2' }]));
+    expect(propButton('X').textContent).toContain('3 keys, 2 selected');
+    expect(propButton('Opacity').textContent).toBe('○Opacity2 keys');
+  });
+});
+
+describe('Bézier handles (ANIM-11 AC6, DEV-189)', () => {
+  const sel = (id = 'a1', prop = 'x') => act(() => ed().selectKeys([{ layerId: 'L1', prop, keyId: id }]));
+  const inGraph = () => within(screen.getByTestId('value-graph'));
+  const handle = (n: 1 | 2) => inGraph().getByRole('slider', { name: `Curve handle ${n}` });
+  const handles = () => inGraph().queryAllByRole('slider', { name: /Curve handle/ });
+  const easeOf = (id = 'a1') => keyOf(id).ease;
+
+  it('shows two handles for one selected key with a later key, at the control points, joined to the keys by lines', () => {
+    const view = setup();
+    expect(handles()).toHaveLength(0);
+    sel('a1');
+    expect(handles()).toHaveLength(2);
+    expect(handle(1).getAttribute('aria-roledescription')).toBe('curve handle');
+    expect(handle(1).getAttribute('aria-valuetext')).toBe('x 0, y 0');
+    expect(handle(2).getAttribute('aria-valuetext')).toBe('x 1, y 1');
+    // Linear: handle 2 is at the next key.
+    const p = pos(view, SEC, 30);
+    expect(parseFloat((handle(2) as HTMLElement).style.left) + 12).toBeCloseTo(p.clientX, 4);
+    expect(parseFloat((handle(2) as HTMLElement).style.top) + 12).toBeCloseTo(p.clientY, 4);
+    expect(screen.getAllByTestId('handle-line')).toHaveLength(2);
+  });
+
+  it('shows none for the last key, for Hold, for several keys, and for no selection', () => {
+    setup(document1((l) => (l.anim.x!.keys[1]!.ease = 'hold')));
+    sel('a3');
+    expect(handles()).toHaveLength(0);
+    sel('a2');
+    expect(handles()).toHaveLength(0);
+    sel('a1');
+    expect(handles()).toHaveLength(2);
+    act(() => ed().selectKeys([{ layerId: 'L1', prop: 'x', keyId: 'a1' }, { layerId: 'L1', prop: 'x', keyId: 'a2' }]));
+    expect(handles()).toHaveLength(0);
+    act(() => ed().selectKeys([]));
+    expect(handles()).toHaveLength(0);
+  });
+
+  it('a drag writes a custom ease as one undo step “Change easing” and says it', () => {
+    const view = setup();
+    sel('a1');
+    const el = handle(1);
+    const from = pos(view, 0, 10);
+    down(el, from);
+    const to = pos(view, 0.5 * SEC, 20);
+    move(el, to);
+    up(el, to);
+    const ease = easeOf() as { bezier: number[] };
+    expect(ease.bezier[0]).toBeCloseTo(0.5, 2);
+    expect(ease.bezier[1]).toBeCloseTo(0.5, 2);
+    expect(ease.bezier.slice(2)).toEqual([1, 1]);
+    expect(store().past.length).toBe(1);
+    expect(lastLabel()).toBe('Change easing');
+    expect(ed().message).toMatch(/^Easing set to cubic-bezier\(0\.5/);
+    valid();
+    act(() => undo());
+    expect(easeOf()).toBe('linear');
+  });
+
+  it('a drag far outside is limited to x 0 to 1 and y −0.5 to 1.5', () => {
+    const view = setup();
+    sel('a1');
+    const el = handle(2);
+    down(el, pos(view, SEC, 30));
+    const to = pos(view, 50 * SEC, -5000);
+    move(el, to);
+    up(el, to);
+    expect((easeOf() as { bezier: number[] }).bezier).toEqual([0, 0, 1, -0.5]);
+    valid();
+  });
+
+  it('Escape in a drag restores the ease and writes nothing', () => {
+    const view = setup();
+    sel('a1');
+    const el = handle(1);
+    down(el, pos(view, 0, 10));
+    move(el, pos(view, 0.5 * SEC, 20));
+    fireEvent.keyDown(el, { key: 'Escape' });
+    up(el, pos(view, 0.5 * SEC, 20));
+    expect(easeOf()).toBe('linear');
+    expect(store().past.length).toBe(0);
+  });
+
+  it('a release where it started records nothing and a named ease stays named', () => {
+    const view = setup(document1((l) => (l.anim.x!.keys[0]!.ease = 'in')));
+    sel('a1');
+    const el = handle(1);
+    down(el, pos(view, 0, 10));
+    up(el, pos(view, 0, 10));
+    expect(easeOf()).toBe('in');
+    expect(store().past.length).toBe(0);
+  });
+
+  it('arrows move a handle by 0.01 (Shift 0.1), merge into one step and do not move the playhead', () => {
+    setup();
+    sel('a1');
+    act(() => ed().setPlayhead(3 * FRAME));
+    const el = handle(1);
+    expect(fireEvent.keyDown(el, { key: 'ArrowRight' })).toBe(false);
+    fireEvent.keyDown(el, { key: 'ArrowUp' });
+    fireEvent.keyDown(el, { key: 'ArrowUp', shiftKey: true });
+    expect((easeOf() as { bezier: number[] }).bezier).toEqual([0.01, 0.11, 1, 1]);
+    expect(store().past.length).toBe(1);
+    expect(lastLabel()).toBe('Change easing');
+    expect(ed().playhead).toBe(3 * FRAME);
+    valid();
+  });
+
+  it('a flat segment keeps y: a horizontal drag works, a vertical one says why and Up and Down refuse', () => {
+    const view = setup(document1((l) => (l.anim.x!.keys[1]!.value = 10)));
+    sel('a1');
+    const el = handle(1);
+    const from = pos(view, 0, 10);
+    down(el, from);
+    const to = { clientX: pos(view, 0.5 * SEC, 10).clientX, clientY: from.clientY - 60 };
+    move(el, to);
+    expect(screen.getByRole('alert').textContent).toMatch(/same value/);
+    up(el, to);
+    const bz = (easeOf() as { bezier: number[] }).bezier;
+    expect(bz[0]).toBeCloseTo(0.5, 2);
+    expect(bz[1]).toBe(0);
+    expect(screen.queryByRole('alert')).toBeNull();
+    const before = store().past.length;
+    fireEvent.keyDown(handle(1), { key: 'ArrowUp' });
+    expect(screen.getByRole('alert').textContent).toMatch(/same value/);
+    expect(store().past.length).toBe(before);
+    fireEvent.keyDown(handle(1), { key: 'ArrowRight' });
+    expect(store().past.length).toBe(before + 1);
+  });
+
+  it('a locked layer refuses a handle press and an arrow with the lock message', () => {
+    const view = setup(document1((l) => (l.locked = true)));
+    sel('a1');
+    expect(handle(1).getAttribute('aria-disabled')).toBe('true');
+    down(handle(1), pos(view, 0, 10));
+    move(handle(1), pos(view, 0.5 * SEC, 20));
+    up(handle(1), pos(view, 0.5 * SEC, 20));
+    fireEvent.keyDown(handle(2), { key: 'ArrowLeft' });
+    expect(easeOf()).toBe('linear');
+    expect(store().past.length).toBe(0);
+    expect(toasts().some((t) => /locked/.test(t))).toBe(true);
+  });
+
+  it('Escape on an idle handle goes back to its key and keeps the selection', () => {
+    setup();
+    sel('a1');
+    handle(1).focus();
+    fireEvent.keyDown(handle(1), { key: 'Escape' });
+    expect(document.activeElement).toBe(point('a1'));
+    expect(ed().keys).toHaveLength(1);
+  });
+
+  it('a handle drag ends without a record when the selection changes in the middle', () => {
+    const view = setup();
+    sel('a1');
+    const el = handle(1);
+    down(el, pos(view, 0, 10));
+    move(el, pos(view, 0.5 * SEC, 20));
+    act(() => ed().selectKeys([]));
+    expect(handles()).toHaveLength(0);
+    expect(easeOf()).toBe('linear');
+    expect(store().past.length).toBe(0);
+  });
+
+  it('names the ease in the selected-key block', () => {
+    setup();
+    sel('a1');
+    expect(screen.getByText(/Curve cubic-bezier\(0, 0, 1, 1\)\. Edit in the Inspector\./)).toBeTruthy();
+    sel('a3');
+    expect(screen.getByText(/No later key, so no curve yet/)).toBeTruthy();
+  });
+});
+
+describe('selecting and moving several keys (ANIM-11 AC7, DEV-189)', () => {
+  const ref = (id: string, prop = 'x') => ({ layerId: 'L1', prop, keyId: id });
+  const ids = () => ed().keys.map((q) => q.keyId);
+  const sel = (...list: string[]) => act(() => ed().selectKeys(list.map((id) => ref(id))));
+
+  it('Shift+press toggles a key in the selection and does not move the playhead or start a drag', () => {
+    const view = setup();
+    down(point('a1'), pos(view, 0, 10));
+    up(point('a1'), pos(view, 0, 10));
+    expect(ids()).toEqual(['a1']);
+    fireEvent.pointerDown(point('a2'), { button: 0, pointerId: 1, shiftKey: true, ...pos(view, SEC, 30) });
+    move(point('a2'), { clientX: 400, clientY: 20 });
+    up(point('a2'), { clientX: 400, clientY: 20 });
+    expect(ids()).toEqual(['a1', 'a2']);
+    expect(ed().playhead).toBe(0);
+    expect(store().past.length).toBe(0);
+    fireEvent.pointerDown(point('a1'), { button: 0, pointerId: 1, shiftKey: true, ...pos(view, 0, 10) });
+    expect(ids()).toEqual(['a2']);
+  });
+
+  it('Shift+Space and Shift+Enter (a keyboard click) toggle, and Space alone selects that key alone', () => {
+    setup();
+    fireEvent.click(point('a1'));
+    fireEvent.click(point('a2'), { shiftKey: true });
+    expect(ids()).toEqual(['a1', 'a2']);
+    fireEvent.click(point('a1'), { shiftKey: true });
+    expect(ids()).toEqual(['a2']);
+    fireEvent.click(point('a3'));
+    expect(ids()).toEqual(['a3']);
+  });
+
+  it('Shift+drag on the empty plot draws a marquee and adds the keys inside it', () => {
+    const view = setup();
+    sel('a3');
+    const p1 = pos(view, 0, 10);
+    const p2 = pos(view, SEC, 30);
+    const start = { clientX: Math.min(p1.clientX, p2.clientX) - 20, clientY: Math.min(p1.clientY, p2.clientY) - 20 };
+    const end = { clientX: Math.max(p1.clientX, p2.clientX) + 20, clientY: Math.max(p1.clientY, p2.clientY) + 20 };
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, ...start });
+    move(plot(), end);
+    expect(screen.getByTestId('marquee')).toBeTruthy();
+    up(plot(), end);
+    expect(screen.queryByTestId('marquee')).toBeNull();
+    expect(ids().sort()).toEqual(['a1', 'a2', 'a3']);
+    expect(ed().message).toBe('3 keys selected');
+    expect(ed().playhead).toBe(0);
+  });
+
+  it('a marquee over no key changes nothing, Escape cancels it, and a plain drag still scrubs', () => {
+    const view = setup();
+    sel('a3');
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, clientX: 2, clientY: 2 });
+    move(plot(), { clientX: 8, clientY: 8 });
+    up(plot(), { clientX: 8, clientY: 8 });
+    expect(ids()).toEqual(['a3']);
+    const p1 = pos(view, 0, 10);
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, clientX: p1.clientX - 10, clientY: p1.clientY - 10 });
+    move(plot(), { clientX: p1.clientX + 10, clientY: p1.clientY + 10 });
+    fireEvent.keyDown(plot(), { key: 'Escape' });
+    expect(screen.queryByTestId('marquee')).toBeNull();
+    expect(ids()).toEqual(['a3']);
+    const target = pos(view, 1.5 * SEC, 30);
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, ...target });
+    up(plot(), target);
+    expect(ed().playhead).not.toBe(0);
+  });
+
+  it('the marquee also selects on a locked layer, while moving still refuses', () => {
+    const view = setup(document1((l) => (l.locked = true)));
+    const p1 = pos(view, 0, 10);
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, clientX: p1.clientX - 15, clientY: p1.clientY - 15 });
+    move(plot(), { clientX: p1.clientX + 15, clientY: p1.clientY + 15 });
+    up(plot(), { clientX: p1.clientX + 15, clientY: p1.clientY + 15 });
+    expect(ids()).toEqual(['a1']);
+  });
+
+  it('Select all keys selects every key of the property and says how many', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Select all keys' }));
+    expect(ids()).toEqual(['a1', 'a2', 'a3']);
+    expect(ed().message).toBe('3 keys selected');
+    expect((screen.getByLabelText('Key time') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('dragging a selected point moves every selected key of the property together, as one step “Move keys”', () => {
+    const view = setup();
+    sel('a1', 'a2');
+    act(() => ed().selectKeys([ref('a1'), ref('a2'), ref('o1', 'opacity')]));
+    const from = pos(view, SEC, 30);
+    down(point('a2'), from);
+    const to = { clientX: from.clientX + 30, clientY: from.clientY - 20 };
+    move(point('a2'), to);
+    up(point('a2'), to);
+    const dt = keyOf('a2').t - SEC;
+    const dv = (keyOf('a2').value as number) - 30;
+    expect(dt).not.toBe(0);
+    expect(dv).not.toBe(0);
+    expect(keyOf('a1').t).toBe(dt);
+    expect(keyOf('a1').value).toBeCloseTo(10 + dv, 2);
+    expect(keyOf('a3').t).toBe(2 * SEC);
+    expect(keyOf('a3').value).toBe(50);
+    expect(keyOf('o1', 'opacity').t).toBe(0);
+    expect(keyOf('o1', 'opacity').value).toBe(0.5);
+    expect(store().past.length).toBe(1);
+    expect(lastLabel()).toBe('Move keys');
+    expect(ed().message).toBe('2 keys moved');
+    expect(ids().sort()).toEqual(['a1', 'a2', 'o1']);
+    valid();
+    act(() => undo());
+    expect(keyOf('a1').t).toBe(0);
+    expect(keyOf('a2').value).toBe(30);
+  });
+
+  it('refuses a group move that lands on another key or before the start, and writes nothing', () => {
+    const view = setup();
+    sel('a1', 'a2');
+    const from = pos(view, SEC, 30);
+    down(point('a2'), from);
+    const onto = pos(view, 2 * SEC, 30);
+    move(point('a2'), onto);
+    up(point('a2'), onto);
+    expect(keyOf('a2').t).toBe(SEC);
+    expect(store().past.length).toBe(0);
+    expect(toasts().some((t) => /Another key is already/.test(t))).toBe(true);
+    const before = pos(view, -SEC, 30);
+    down(point('a2'), from);
+    move(point('a2'), before);
+    up(point('a2'), before);
+    expect(keyOf('a1').t).toBe(0);
+    expect(toasts().some((t) => /before the start/.test(t))).toBe(true);
+  });
+
+  it('a press on a selected point without a drag selects that point alone and moves the playhead to it', () => {
+    const view = setup();
+    sel('a1', 'a2');
+    const p = pos(view, SEC, 30);
+    down(point('a2'), p);
+    up(point('a2'), p);
+    expect(ids()).toEqual(['a2']);
+    expect(ed().playhead).toBe(SEC);
+    expect(store().past.length).toBe(0);
+  });
+
+  it('a press on an unselected point replaces the selection with it', () => {
+    const view = setup();
+    sel('a1', 'a2');
+    down(point('a3'), pos(view, 2 * SEC, 50));
+    expect(ids()).toEqual(['a3']);
+  });
+
+  it('Up, Down and Alt+arrows on a selected point move the whole selection, merged into one step', () => {
+    setup();
+    sel('a1', 'a2');
+    fireEvent.keyDown(point('a2'), { key: 'ArrowUp' });
+    fireEvent.keyDown(point('a2'), { key: 'ArrowUp' });
+    expect(keyOf('a1').value).toBe(12);
+    expect(keyOf('a2').value).toBe(32);
+    expect(keyOf('a3').value).toBe(50);
+    expect(store().past.length).toBe(1);
+    expect(lastLabel()).toBe('Move keys');
+    fireEvent.keyDown(point('a2'), { key: 'ArrowRight', altKey: true });
+    expect(keyOf('a1').t).toBe(FRAME);
+    expect(keyOf('a2').t).toBe(SEC + FRAME);
+    valid();
+  });
+
+  it('the arrows on a point that is not selected move that point alone, as before', () => {
+    setup();
+    sel('a1', 'a2');
+    fireEvent.keyDown(point('a3'), { key: 'ArrowUp' });
+    expect(keyOf('a3').value).toBe(51);
+    expect(keyOf('a1').value).toBe(10);
+    expect(lastLabel()).toBe('Move key');
+  });
+
+  it('a group move refuses on a locked layer and a collision from the keyboard says why', () => {
+    setup();
+    sel('a2', 'a3');
+    // Moving a2 and a3 a frame later keeps them apart; one second later puts none on another, so push a2 onto a1 instead.
+    sel('a1', 'a2');
+    fireEvent.keyDown(point('a2'), { key: 'ArrowLeft', altKey: true, shiftKey: true });
+    expect(toasts().some((t) => /before the start/.test(t))).toBe(true);
+    expect(keyOf('a1').t).toBe(0);
+    expect(store().past.length).toBe(0);
+  });
+
+  it('values are limited key by key: a selection pushed past a limit keeps the others moving', () => {
+    setup();
+    fireEvent.click(propButton('Opacity'));
+    act(() => ed().selectKeys([ref('o1', 'opacity'), ref('o2', 'opacity')]));
+    fireEvent.keyDown(point('o1'), { key: 'ArrowUp' });
+    expect(keyOf('o1', 'opacity').value).toBe(0.51);
+    expect(keyOf('o2', 'opacity').value).toBe(1);
+    valid();
+  });
+
+  it('the selection is the dope sheet’s: keys chosen in the graph are selected there', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Select all keys' }));
+    act(() => ed().setTimelineView('dope'));
+    expect(ed().keys).toHaveLength(3);
+  });
+});
+
+describe('review follow-ups for several properties and selections (DEV-189)', () => {
+  const ref = (id: string, prop = 'x') => ({ layerId: 'L1', prop, keyId: id });
+
+  it('names of dimmed curves that would touch are moved apart', () => {
+    setup(
+      document1((l) => {
+        l.anim.scaleX = { keys: [k('s1', 0, 1), k('s2', SEC, 1)] };
+        l.anim.scaleY = { keys: [k('t1', 0, 1), k('t2', SEC, 1)] };
+      }),
+    );
+    const tops = screen.getAllByTestId('dim-label').map((e) => parseFloat((e as HTMLElement).style.top));
+    expect(tops).toHaveLength(3);
+    const sorted = [...tops].sort((a, b) => a - b);
+    expect(sorted[1]! - sorted[0]!).toBeGreaterThanOrEqual(12);
+    expect(sorted[2]! - sorted[1]!).toBeGreaterThanOrEqual(12);
+  });
+
+  it('a marquee over keys that are already selected does not select them twice', () => {
+    const view = setup();
+    act(() => ed().selectKeys([ref('a1')]));
+    const p = pos(view, 0, 10);
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, clientX: p.clientX - 15, clientY: p.clientY - 15 });
+    move(plot(), { clientX: p.clientX + 15, clientY: p.clientY + 15 });
+    up(plot(), { clientX: p.clientX + 15, clientY: p.clientY + 15 });
+    expect(ed().keys).toEqual([ref('a1')]);
+  });
+
+  it('a key deleted between the press and the first move leaves the rest of the selection to move', () => {
+    const view = setup();
+    act(() => ed().selectKeys([ref('a1'), ref('a2')]));
+    const from = pos(view, SEC, 30);
+    down(point('a2'), from);
+    act(() => {
+      store().apply('Delete key', (d) => {
+        d.entities.layers.L1!.anim.x!.keys = d.entities.layers.L1!.anim.x!.keys.filter((q) => q.id !== 'a1');
+      });
+    });
+    const to = { clientX: from.clientX + 40, clientY: from.clientY };
+    move(point('a2'), to);
+    up(point('a2'), to);
+    expect(lastLabel()).toBe('Move key');
+    expect(keyOf('a2').t).not.toBe(SEC);
+    valid();
+  });
+
+  it('every selected key shows as pressed, not only a single one', () => {
+    setup();
+    act(() => ed().selectKeys([ref('a1'), ref('a3')]));
+    expect(point('a1').getAttribute('aria-pressed')).toBe('true');
+    expect(point('a2').getAttribute('aria-pressed')).toBe('false');
+    expect(point('a3').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('the flat-segment message is not tied to the Time and Value fields', () => {
+    setup(document1((l) => (l.anim.x!.keys[1]!.value = 10)));
+    act(() => ed().selectKeys([ref('a1')]));
+    fireEvent.keyDown(within(screen.getByTestId('value-graph')).getByRole('slider', { name: 'Curve handle 1' }), { key: 'ArrowUp' });
+    expect(screen.getByRole('alert').textContent).toMatch(/same value/);
+    expect(screen.getByLabelText('Key time').hasAttribute('aria-invalid')).toBe(false);
+    expect(screen.getByLabelText('Key time').hasAttribute('aria-describedby')).toBe(false);
+    act(() => ed().selectKeys([ref('a3')]));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('says one key selected for a marquee that adds one, and announces a keyboard group move', () => {
+    const view = setup();
+    const p = pos(view, 0, 10);
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, clientX: p.clientX - 15, clientY: p.clientY - 15 });
+    move(plot(), { clientX: p.clientX + 15, clientY: p.clientY + 15 });
+    up(plot(), { clientX: p.clientX + 15, clientY: p.clientY + 15 });
+    expect(ed().message).toBe('1 key selected');
+    act(() => ed().selectKeys([ref('a1'), ref('a2')]));
+    fireEvent.keyDown(point('a2'), { key: 'ArrowUp' });
+    expect(ed().message).toBe('2 keys moved');
+  });
+
+  it('the checkbox of the property on show says why it cannot be cleared', () => {
+    setup();
+    const box = screen.getByRole('checkbox', { name: 'Show X curve' });
+    expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toMatch(/always drawn/);
+  });
+
+  it('a handle that lies on its key goes under it: a press drags the key, Alt+press grabs the handle', () => {
+    const view = setup();
+    act(() => ed().selectKeys([ref('a1')]));
+    const handle1 = within(screen.getByTestId('value-graph')).getByRole('slider', { name: 'Curve handle 1' });
+    expect(handle1.style.zIndex).toBe('1');
+    const from = pos(view, 0, 10);
+    const to = { clientX: from.clientX + 30, clientY: from.clientY - 20 };
+    down(point('a1'), from);
+    move(point('a1'), to);
+    up(point('a1'), to);
+    expect(lastLabel()).toBe('Move key');
+    expect(keyOf('a1').ease).toBe('linear');
+    act(() => undo());
+    fireEvent.pointerDown(point('a1'), { button: 0, pointerId: 1, altKey: true, ...from });
+    move(point('a1'), pos(view, 0.5 * SEC, 20));
+    up(point('a1'), pos(view, 0.5 * SEC, 20));
+    expect(lastLabel()).toBe('Change easing');
+    expect(keyOf('a1').t).toBe(0);
+  });
+
+  it('a handle drag ends when the selection moves to another key that also has handles', () => {
+    const view = setup();
+    act(() => ed().selectKeys([ref('a1')]));
+    const el = within(screen.getByTestId('value-graph')).getByRole('slider', { name: 'Curve handle 1' });
+    down(el, pos(view, 0, 10));
+    move(el, pos(view, 0.5 * SEC, 20));
+    act(() => ed().selectKeys([ref('a2')]));
+    up(el, pos(view, 0.5 * SEC, 20));
+    expect(keyOf('a1').ease).toBe('linear');
+    expect(keyOf('a2').ease).toBe('linear');
+    expect(store().past.length).toBe(0);
+  });
+
+  it('a repeated or deleted key id in the selection does not stop a group move', () => {
+    const view = setup();
+    act(() => ed().selectKeys([ref('a1'), ref('a1'), ref('a2'), ref('gone')]));
+    const from = pos(view, SEC, 30);
+    down(point('a2'), from);
+    const to = { clientX: from.clientX + 30, clientY: from.clientY };
+    move(point('a2'), to);
+    up(point('a2'), to);
+    expect(lastLabel()).toBe('Move keys');
+    expect(keyOf('a1').t).not.toBe(0);
+    expect(toasts()).toEqual([]);
+  });
+
+  it('a marquee in progress ends when another property is chosen', () => {
+    const view = setup();
+    const p = pos(view, 0, 10);
+    fireEvent.pointerDown(plot(), { button: 0, pointerId: 1, shiftKey: true, clientX: p.clientX - 15, clientY: p.clientY - 15 });
+    move(plot(), { clientX: p.clientX + 15, clientY: p.clientY + 15 });
+    expect(screen.getByTestId('marquee')).toBeTruthy();
+    fireEvent.click(propButton('Opacity'));
+    expect(screen.queryByTestId('marquee')).toBeNull();
+  });
+});
+

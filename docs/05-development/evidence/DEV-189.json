@@ -1,0 +1,179 @@
+{
+  "task": "DEV-189",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "cf29463 plus the DEV-189 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 219 files, 2334 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 107 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "79 test files, 1307 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 198 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 350ms"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project bench test/dom/bench/valueGraphRender.bench.tsx --reporter=verbose --disableConsoleIntercept (from app/), three runs",
+      "exit_code": 0,
+      "summary": "eight 100-key properties: pan 4.37 to 4.47 ms, zoom 4.60 to 4.68 ms, mount 9.8 to 10.1 ms in jsdom; one property: pan 2.37 to 2.39 ms; see P12_MEASUREMENT_BASELINE.md section 8"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "unit and dom tests written with the code, four type checks, import lint, full suite, production build, 29 mutation checks",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The e2e suite and the app window were not run (no e2e test for the value graph exists; the owner's answer to plan question 11 allows a run when ready). No person used the handles, marquee or group move with a pointer, a keyboard or a screen reader; jsdom has no layout, so sizes, wheel deltas and a release arriving before a render are simulated or untested."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        8,
+        15
+      ],
+      "findings": [
+        "ANIM-11 AC5 (several properties, the active one on its real axis): valueGraph.test.tsx 'several properties'. AC6 (a handle drag writes a custom ease inside x 0 to 1 and y -0.5 to 1.5 as one undo step; a flat segment refuses a vertical drag with a message): 'B\u00e9zier handles' and valueGraphHandles.test.ts. AC7 (a selection of several keys moves together with the same checks): 'selecting and moving several keys'. AC8 (undo equal, redo same): tested for the group move and the handle drag. AC9 (only ordinary keys): validateProject after each write. AC10: measured and recorded in P12_MEASUREMENT_BASELINE.md section 8, jsdom only, no budget.",
+        "Results are from jsdom tests on this Mac; the look against DD-31 (contrast, focus ring, handle and key overlap) was not compared with a running window."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "three reviews, interpretation not observed evidence",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer",
+          "summary": "On the proposal: no blocker; the handle maths matched the evaluator. Applied: focus order, Shift at press versus in a drag, a press on a selected point, global shortcuts, near-flat rule, states. On the result: one high (a selection of several keys showed no pressed point), medium (dimmed curves one grey; flat message tied to the fields; 14 px checkbox; alert below the fold), low (singular, limit labels, announcement, plot name). All applied except the grey (a deviation, flagged) and the fold (not checked). Read from source, not run."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "85 plus 15 tests pass. One high: a handle on its key (the linear default) took every press on that key; fixed by putting a coinciding handle under the key and Alt+press to grab it. Medium: marquee rectangle read from a render closure; a handle drag could commit to the old key after the selection moved to another key with handles. Low: second pointer during another gesture, marquee state across a layer change, repeated or deleted ids in the selection. All fixed with tests; a group-drag selection change and a group drag with refused time are left as is. Ran the two test files only."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

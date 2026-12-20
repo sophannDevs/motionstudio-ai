@@ -3,7 +3,8 @@
 // point is the evaluator's own `propAt`, so what the graph draws is what playback shows (POC-12-02). A view is a
 // box in pixels over a range of ticks (left to right) and of values (bottom to top).
 import { TIMEBASE, type Layer } from '../../../shared/schema';
-import { NUM_BOUND, propAt, type LayerProp } from '../../../shared/evaluator';
+import { NUM_BOUND, propAt, type Ease, type LayerProp } from '../../../shared/evaluator';
+import { Y_RANGE, bezierOf, type Bezier4 } from './easeGeometry';
 
 export interface GraphView {
   /** The visible range: ticks on the horizontal axis, values on the vertical one (v1 is the top). */
@@ -206,4 +207,87 @@ export function fitView(layer: Layer, prop: LayerProp, box: Pick<GraphView, 'wid
   }
   const [v0, v1] = shiftInto(lo, hi, NUM_BOUND);
   return { t0, t1, v0, v1, width: box.width, height: box.height, inset: box.inset };
+}
+
+// ---- several properties, handles and the marquee (DEV-189; P12_DEV189_UI_PROPOSAL) ----
+
+/** The segment from a key to the next one: the keys, and the first key's ease, which shapes it. */
+export interface Segment {
+  a: KeyPoint;
+  b: KeyPoint;
+  ease: Ease;
+}
+
+/** The segment after a key, or null for the last key, a missing key, or a key that holds something other than a number. */
+export function segmentAfter(layer: Layer, prop: LayerProp, keyId: string): Segment | null {
+  const keys = keysOfProp(layer, prop)
+    .filter((k) => typeof k.value === 'number')
+    .sort((p, q) => p.t - q.t);
+  const i = keys.findIndex((k) => k.id === keyId);
+  const a = keys[i];
+  const b = keys[i + 1];
+  if (i < 0 || !a || !b) return null;
+  return { a: { keyId: a.id, t: a.t, v: a.value as number }, b: { keyId: b.id, t: b.t, v: b.value as number }, ease: a.ease };
+}
+
+/** A segment under this many plot pixels high is flat for the handles: the pointer cannot place y on it [A]. */
+export const FLAT_PX = 4;
+
+/** True when the two values are the same or too close for a pointer to tell y apart at this view. */
+export function isFlatSegment(seg: Segment, view: GraphView): boolean {
+  const dv = seg.b.v - seg.a.v;
+  if (dv === 0) return true;
+  return (Math.abs(dv) / spanOf(view.v0, view.v1)) * plotH(view) < FLAT_PX;
+}
+
+/** The two handles of a segment's ease in time and value, or null for Hold, which has none. */
+export function handlesOf(seg: Segment): [CurvePoint, CurvePoint] | null {
+  const bz = bezierOf(seg.ease);
+  if (!bz) return null;
+  const dt = seg.b.t - seg.a.t;
+  const dv = seg.b.v - seg.a.v;
+  return [
+    { t: seg.a.t + bz[0] * dt, v: seg.a.v + bz[1] * dv },
+    { t: seg.a.t + bz[2] * dt, v: seg.a.v + bz[3] * dv },
+  ];
+}
+
+const round3 = (n: number): number => Math.round(n * 1000) / 1000;
+
+/**
+ * The ease a handle dragged to (t, v) gives: x and y of that handle from the pointer, limited to the schema's range and
+ * rounded to three decimals; the other handle stays. On a flat segment y cannot be read from the pointer and stays.
+ */
+export function dragHandle(seg: Segment, bz: Readonly<Bezier4>, handle: 0 | 1, t: number, v: number, flat: boolean): Bezier4 {
+  const dt = seg.b.t - seg.a.t;
+  const dv = seg.b.v - seg.a.v;
+  const next: Bezier4 = [...bz];
+  const i = handle * 2;
+  if (dt > 0) next[i] = round3(clamp((finite(t) - seg.a.t) / dt, 0, 1));
+  if (!flat && dv !== 0) next[i + 1] = round3(clamp((finite(v) - seg.a.v) / dv, Y_RANGE.min, Y_RANGE.max));
+  return next;
+}
+
+/** The range of a property's key values and the view that maps it onto a plot's height, for a dimmed curve. */
+export function dimmedView(layer: Layer, prop: LayerProp, view: GraphView): GraphView {
+  const vs = keyPoints(layer, prop).map((k) => k.v);
+  const lo = vs.length ? Math.min(...vs) : 0;
+  const hi = vs.length ? Math.max(...vs) : 1;
+  const span = hi - lo;
+  if (!(span > 0)) return { ...view, v0: lo - 0.5, v1: lo + 0.5 };
+  return { ...view, v0: lo - span * FIT_PAD, v1: hi + span * FIT_PAD };
+}
+
+/** The ids of the points inside a rectangle given in box pixels (any two corners). */
+export function keysInRect(view: GraphView, points: readonly KeyPoint[], a: { x: number; y: number }, b: { x: number; y: number }): string[] {
+  const x0 = Math.min(a.x, b.x);
+  const x1 = Math.max(a.x, b.x);
+  const y0 = Math.min(a.y, b.y);
+  const y1 = Math.max(a.y, b.y);
+  return points
+    .filter((k) => {
+      const p = toView(view, k.t, k.v);
+      return p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1;
+    })
+    .map((k) => k.keyId);
 }

@@ -101,6 +101,28 @@ The slowest pass of each row (p95 equals max with 10 runs): mount 18.99, 18.27 a
 
 **What this supports:** on this Mac, in jsdom, a pan or zoom redraw of a 100-key property costs about 2.3 to 2.5 ms of script and DOM work, and the first mount about 14 to 15 ms. **What it does not support:** any claim about how the graph feels in the app, about a larger track, or about another machine. **No threshold is set from these numbers.** A measurement in the running app needs the owner's approval to open the window (DEV-188 plan, question 10).
 
+## 8. Value-graph redraw with eight properties in jsdom (DEV-189)
+
+The same method and fixture as §7, with the graph showing **eight 100-key properties** at once (x, y, rotation, scale x and y, opacity, anchor x and y over 60 s: one on show with its points, seven drawn dimmed, each sampled with `propAt`). Written for the owner, who sets any budget from it (ANIM-11 criterion 10: measured and recorded, no threshold).
+
+- **Command**, from `app/`: `node node_modules/vitest/vitest.mjs run --project bench test/dom/bench/valueGraphRender.bench.tsx --reporter=verbose --disableConsoleIntercept` (the file's second test).
+- **Not measured:** layout, paint, a real browser or the Electron window, or another machine. jsdom has no layout.
+
+Medians in milliseconds over 10 runs, three separate runs of the final code (the one-property rows of the first test in the same runs are given for comparison):
+
+| Measure | Unit | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| Pan, 8 properties | ms per redraw | 4.3655 | 4.4124 | 4.4744 |
+| Zoom by Ctrl+wheel, 8 properties | ms per redraw | 4.5974 | 4.6543 | 4.6830 |
+| Mount, 8 properties | ms per mount | 9.7937 | 10.1462 | 9.8107 |
+| Pan, 1 property (§7 fixture) | ms per redraw | 2.3836 | 2.3855 | 2.3655 |
+| Zoom, 1 property (§7 fixture) | ms per redraw | 2.4812 | 2.5215 | 2.5732 |
+| Mount, 1 property (§7 fixture) | ms per mount | 16.0667 | 15.6362 | 15.5982 |
+
+The slowest pass of each 8-property row: pan 5.99, 5.97 and 5.99 ms; zoom 6.08, 6.06 and 6.09 ms; mount 12.02, 12.76 and 12.97 ms.
+
+**What this supports:** on this Mac, in jsdom, a redraw with seven more dimmed curves costs about 4.4 to 4.7 ms, about twice that of one property, so each dimmed curve adds about 0.3 ms. **Mount is lower for eight properties than for one** (9.8 to 10.1 against 15.6 to 16.1 ms); both tests run in the same process and the 8-property test runs second, so the JIT is warm for it and the mount rows are not comparable. Read the mount rows as separate, not as a trend. **What it does not support:** a claim about how the graph feels in the app, about more keys, or about another machine. **No threshold is set from these numbers.**
+
 ## Change history
 
 | Date | Change |
@@ -111,3 +133,4 @@ The slowest pass of each row (p95 equals max with 10 runs): mount 18.99, 18.27 a
 | 2026-12-20 | §6 added by DEV-187: value-graph sampling cost, three runs |
 | 2026-12-20 | §7 added by DEV-188: value-graph redraw cost in jsdom, three runs |
 | 2026-12-20 | §7 re-measured by DEV-188 after the review fixes (three runs; the earlier set is kept in the text) |
+| 2026-12-20 | §8 added by DEV-189: redraw cost with eight properties in jsdom, three runs |

@@ -64,6 +64,9 @@ interface EditorState {
   setSafeAreas: (on: boolean) => void;
   setZoom: (pxPerSecond: number) => void;
   setTimelineView: (view: TimelineView) => void;
+  /** Properties whose dimmed curve the Curves view does not draw (a view state, not saved). */
+  graphHidden: string[];
+  toggleGraphProp: (prop: string) => void;
 }
 
 const initial = {
@@ -79,6 +82,7 @@ const initial = {
   playing: false,
   rate: 1,
   timelineView: 'dope' as TimelineView,
+  graphHidden: [] as string[],
 };
 
 export const useEditorStore = create<EditorState>()((set) => ({
@@ -111,6 +115,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   setSafeAreas: (safeAreas) => set({ safeAreas }),
   setZoom: (zoom) => set({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) }),
   setTimelineView: (timelineView) => set({ timelineView }),
+  toggleGraphProp: (prop) => set((s) => ({ graphHidden: s.graphHidden.includes(prop) ? s.graphHidden.filter((p) => p !== prop) : [...s.graphHidden, prop] })),
 }));
 
 // Undo brings back the selection the command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).

@@ -24,17 +24,21 @@ function rng(seed: number): () => number {
   };
 }
 
-function build(): ProjectDocument {
+function build(props: readonly string[] = ['x']): ProjectDocument {
   const rand = rng(20261220);
   const doc = newProjectDocument({ ids: { project: 'p', scene: 's1', camera: 'cam' }, name: 'Bench', settings: NEW_PROJECT_DEFAULTS.settings, now: '2026-12-20T09:00:00.000Z', appVersion: '0.1.0' });
   doc.entities.assets.ob = { id: 'ob', kind: 'image', name: 'ob.png', storage: 'copied', path: 'assets/images/ob.png', sizeBytes: 100, sha256: 'a'.repeat(64), mime: 'image/png', image: { width: 100, height: 100, hasAlpha: false }, origin: { kind: 'import' }, importedAt: '2026-12-20T09:00:00.000Z' };
-  const keys = [];
-  for (let i = 0; i < KEYS; i++) {
-    const pick = rand();
-    const ease: 'linear' | 'inOut' | 'hold' | { bezier: [number, number, number, number] } = pick < 0.25 ? 'linear' : pick < 0.4 ? 'inOut' : pick < 0.5 ? 'hold' : { bezier: [0.1 + rand() * 0.8, -0.3 + rand() * 1.6, 0.1 + rand() * 0.8, -0.3 + rand() * 1.6] as [number, number, number, number] };
-    keys.push({ id: `k${i}`, t: Math.round((i / (KEYS - 1)) * 60 * TIMEBASE), value: rand() * 1000, ease });
+  const anim: Record<string, { keys: { id: string; t: number; value: number; ease: 'linear' | 'inOut' | 'hold' | { bezier: [number, number, number, number] } }[] }> = {};
+  for (const prop of props) {
+    const keys = [];
+    for (let i = 0; i < KEYS; i++) {
+      const pick = rand();
+      const ease: 'linear' | 'inOut' | 'hold' | { bezier: [number, number, number, number] } = pick < 0.25 ? 'linear' : pick < 0.4 ? 'inOut' : pick < 0.5 ? 'hold' : { bezier: [0.1 + rand() * 0.8, -0.3 + rand() * 1.6, 0.1 + rand() * 0.8, -0.3 + rand() * 1.6] as [number, number, number, number] };
+      keys.push({ id: `${prop}${i}`, t: Math.round((i / (KEYS - 1)) * 60 * TIMEBASE), value: rand() * 1000, ease });
+    }
+    anim[prop] = { keys };
   }
-  doc.entities.layers.L = { id: 'L', name: 'L', kind: 'object', assetId: 'ob', visible: true, locked: false, base: {}, anim: { x: { keys } }, blendMode: 'normal' };
+  doc.entities.layers.L = { id: 'L', name: 'L', kind: 'object', assetId: 'ob', visible: true, locked: false, base: {}, anim, blendMode: 'normal' };
   doc.order.visualRoot.push('L');
   return doc;
 }
@@ -88,6 +92,38 @@ describe('value-graph redraw measurement in jsdom (DEV-188)', () => {
       sink += plot.querySelectorAll('button').length;
     });
     expect(plot.querySelectorAll('button').length).toBe(KEYS);
+    expect(sink).not.toBe(0);
+    for (const r of [mount, pan, zoom]) expect(Number.isFinite(r.median) && r.median > 0).toBe(true);
+  });
+
+  it('measures eight 100-key properties at once (one active, seven dimmed; DEV-189)', () => {
+    const props = ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'opacity', 'anchorX', 'anchorY'];
+    const doc = build(props);
+    useProjectStore.getState().unload();
+    console.log(`fixture: one layer, ${props.length} tracks of ${KEYS} keys over 60 s, one on show and ${props.length - 1} dimmed, plot 600 × 200`);
+    let sink = 0;
+    useEditorStore.getState().reset(null);
+    const mount = measure('mount the graph with 8 properties', 'ms/mount', 1, () => {
+      useEditorStore.getState().reset(null);
+      const r = render(<ValueGraph doc={doc} />);
+      act(() => useEditorStore.getState().select(['L']));
+      sink += document.querySelectorAll('[data-testid="dim-curve"]').length;
+      r.unmount();
+      cleanup();
+    });
+    useEditorStore.getState().reset(null);
+    render(<ValueGraph doc={doc} />);
+    act(() => useEditorStore.getState().select(['L']));
+    const plot = screen.getByTestId('value-graph-plot');
+    expect(document.querySelectorAll('[data-testid="dim-curve"]').length).toBe(props.length - 1);
+    const pan = measure('pan by the wheel, 8 properties', 'ms/redraw', PER_PASS, () => {
+      for (let i = 0; i < PER_PASS; i++) fireEvent.wheel(plot, { deltaX: i % 2 === 0 ? 40 : -40, deltaY: 0 });
+      sink += plot.querySelectorAll('button').length;
+    });
+    const zoom = measure('zoom by Ctrl+wheel, 8 properties', 'ms/redraw', PER_PASS, () => {
+      for (let i = 0; i < PER_PASS; i++) fireEvent.wheel(plot, { deltaY: i % 2 === 0 ? -30 : 30, ctrlKey: true });
+      sink += plot.querySelectorAll('button').length;
+    });
     expect(sink).not.toBe(0);
     for (const r of [mount, pan, zoom]) expect(Number.isFinite(r.median) && r.median > 0).toBe(true);
   });

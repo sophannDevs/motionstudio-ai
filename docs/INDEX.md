@@ -43,6 +43,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [M6_CHARACTERS_REPORT.md](M6_CHARACTERS_REPORT.md) | **Phase 9, M6.** Cut-out rig evaluation (DEV-032), the reduced Character Studio and character layers in the editor; test evidence, reviews and the owner decisions needed | 9 · M6 | Approved by the owner |
 | [M8_MVP_INTEGRATION_REPORT.md](M8_MVP_INTEGRATION_REPORT.md) | **Phase 9, M8.** The fixture pack, shortcuts, palette and menu, settings, presets and Khmer and Korean text, and the MVP_SCOPE §4 scenario test; test evidence, reviews and the owner decisions needed | 9 · M8 | Approved by the owner |
 | [RELEASE_TESTING_READINESS_REPORT.md](RELEASE_TESTING_READINESS_REPORT.md) | **Phase 10 readiness check (DEV-170).** Is Phase 9 ready for release testing? Classification NOT READY: the Must features criterion by criterion, test evidence, security, performance, licences, platforms, Git and release dependencies; the work returned to Phase 9 and the owner decisions needed | 10 · readiness check | Approved by the owner |
+| [MAINTENANCE_READINESS_REPORT.md](MAINTENANCE_READINESS_REPORT.md) | **Phase 11 final report (Phase 11-lite).** Is the project ready to be maintained? Classification READY WITH CONDITIONS for local use: the baseline, the issue, agent, diagnostics, security, dependency and backup procedures, the workflow exercise (HD-02), evidence, risks, approvals and Phase 12 preparation | 11 · Maintenance | For owner review |
 | [09-maintenance/LOCAL_USE_BASELINE.md](09-maintenance/LOCAL_USE_BASELINE.md) | **Phase 11, Stage 11.1.** The local-use baseline (no release exists): version, commit, schema versions, the one DMG and its checksum, the checks run, and what is not verified | 11 · Maintenance | For owner review |
 | [09-maintenance/ISSUE_MANAGEMENT.md](09-maintenance/ISSUE_MANAGEMENT.md) | **Phase 11, Stage 11.2.** Issue types, severity and priority, the lifecycle, the standard fix flow, report and resolution templates, and a triage snapshot of the open application issues (DEC-052) | 11 · Maintenance | For owner review |
 | [09-maintenance/MAINTENANCE_AGENT_WORKFLOW.md](09-maintenance/MAINTENANCE_AGENT_WORKFLOW.md) | **Phase 11, Stage 11.3.** Which existing agent, skill or gate does each maintenance job; the permission check; four proposed changes; the exercise candidate | 11 · Maintenance | For owner review |
@@ -126,7 +127,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | `docs/06-quality/` | Quality and security: AI development security, test plan, acceptance criteria, performance, security, licences, traceability |
 | `docs/07-operations/` | Release, deployment, troubleshooting, user guide |
 | `docs/08-decisions/` | The decision log, the changelog, known issues |
-| `docs/09-maintenance/` | Maintenance after Phase 9: the local-use baseline, issue management, the maintenance agent workflow, diagnostics, security and dependencies, and backup and rollback (Phase 11-lite) |
+| `docs/09-maintenance/` | Maintenance after Phase 9: the local-use baseline, issue management, the maintenance agent workflow, diagnostics, security and dependencies, and backup and rollback (Phase 11-lite); the final report is `MAINTENANCE_READINESS_REPORT.md` at the top level |
 
 Other numbers are kept free for later phases. A folder is created when it gets its first document.
 
@@ -247,3 +248,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-20 | Phase 11, Stage 11.4: DIAGNOSTICS_GUIDE.md added |
 | 2026-12-20 | Phase 11, Stage 11.5: SECURITY_AND_DEPENDENCIES.md added |
 | 2026-12-20 | Phase 11, Stage 11.7: BACKUP_ROLLBACK_COMPATIBILITY.md added |
+| 2026-12-20 | Phase 11 final report: MAINTENANCE_READINESS_REPORT.md added as a draft |

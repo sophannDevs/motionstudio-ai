@@ -98,6 +98,10 @@ These are the prototype's rules (IS:171-172) and REQ-07's clamping (ANIM-03 crit
 - Newton's method from s = u, for at most 8 steps, stopping when |x(s) − u| < 1e-7; then bisection on [0, 1] for at most 30 steps if Newton did not converge **[A]**.
 - The iteration limits are fixed, so the result is the same in every window and on every machine running the same JavaScript engine (§10).
 
+**Curve shapes (DEV-184, 2026-12-20).** The evaluator is unchanged: shapes are ordinary custom eases and baked keys (`app/src/shared/commands/easeShapes.ts`).
+- **Back in, Back out and Back in-out** are custom Béziers with y inside the allowed −0.5 to 1.5 (Back out peaks at about 1.08, an 8 % overshoot).
+- **Bake bounce and Bake elastic** add keys between a key and its next, with a custom ease on each piece, and change the first key's ease. The textbook bounce is a chain of parabolas, and a parabola is exactly a cubic Bézier with its control points at thirds, so the bounce bake matches the textbook curve when its contacts fall on frames. Elastic is a fitted approximation. Keys stay on the frame grid, so a contact between two frames moves by up to half a frame. Measured errors are in [DEV-184](../05-development/tasks/DEV-184.md).
+
 **Rotation** is interpolated as a plain number: going from 350° to 10° turns −340°, not +20°, as in the prototype. A "shortest path" option would be a PROPOSED ADDITION.
 
 **Integer time, real values.** Ticks are integers (PROJECT_SCHEMA §4); u is computed in floating point from them. Frame n is evaluated at tick `n × 705,600,000 / fps`, which is exact for every supported rate.
@@ -276,3 +280,4 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-15 | M8 (DEV-082): `preloadText` in §6; text and preset notes as built in §7 and §8 |
 | 2026-12-15 | M8 (DEV-082) after review: the text box rules, readiness per character set, the export warning (§7); re-applying a preset and holding before its first key (§8); DEC-046 |
 | 2026-12-20 | DEV-181: §9 says no per-layer cache exists and why none is recommended now; §10 says the determinism rule is enforced by `check-imports.mjs` and what it does not catch |
+| 2026-12-20 | DEV-184: §4 describes the curve shapes (Back as custom curves; bounce and elastic baked as keys) |

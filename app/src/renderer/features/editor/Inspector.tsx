@@ -1,16 +1,16 @@
 // Properties inspector (ANIM-02 AC1, ANIM-03, CAM-01): fields show and edit the values at the playhead, in
 // document units. Each property has a key button; a keyed property gets a key at the playhead when edited.
 // Out-of-range input is corrected with an inline message, never silently (INTERACTION_SPEC §4).
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
-import { CAMERA_MAX_ROLL, PROP_LIMITS, SCALE_LIMITS, isLocked, keysOf, type KeyRef } from '../../../shared/commands';
+import { CAMERA_MAX_ROLL, EASE_SHAPES, PROP_LIMITS, SCALE_LIMITS, bakePlan, isLocked, keysOf, shapeById, shapeEase, shapeOf, type BakeKind, type KeyRef } from '../../../shared/commands';
 import { NAMED_BEZIERS, isAnimated, propAt, type Ease, type LayerProp } from '../../../shared/evaluator';
 import { Button, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
 import { useProjectStore } from '../../state/projectStore';
 import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActions';
-import { addKeyAtPlayhead, copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys, removeKeyAtPlayhead, scaleSelectedKeys, setEaseFor } from './timelineActions';
+import { addKeyAtPlayhead, bakeEaseFor, copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys, removeKeyAtPlayhead, scaleSelectedKeys, setEaseFor } from './timelineActions';
 import { AudioInspector } from './AudioInspector';
 import { CharacterInspector } from './CharacterInspector';
 import { TextInspector } from './TextInspector';
@@ -213,7 +213,8 @@ function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument
   const eases = keys.map((r) => layer.anim[r.prop]!.keys.find((k) => k.id === r.keyId)!.ease);
   const first = eases[0];
   const same = eases.every((e) => JSON.stringify(e) === JSON.stringify(first));
-  const value = !first || !same ? '' : typeof first === 'string' ? first : 'custom';
+  // A curve that equals a shape exactly shows the shape's name; a moved handle makes it "Custom curve" again.
+  const value = !first || !same ? '' : typeof first === 'string' ? first : (shapeOf(first)?.id ?? 'custom');
   const bezier = first && typeof first !== 'string' ? first.bezier : NAMED_BEZIERS.inOut;
   const id = useId();
   return (
@@ -233,8 +234,10 @@ function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument
             onChange={(e) => {
               const v = e.target.value;
               if (!v) return;
-              const ease: Ease = v === 'custom' ? { bezier: [...bezier] as [number, number, number, number] } : (v as Ease);
-              setEaseFor(keys, ease, `Set ease of “${layer.name}” to ${EASES.find((x) => x.value === v)!.label.toLowerCase()}`);
+              const shape = shapeById(v);
+              const ease: Ease = shape ? shapeEase(shape) : v === 'custom' ? { bezier: [...bezier] as [number, number, number, number] } : (v as Ease);
+              const name = shape ? shape.name : EASES.find((x) => x.value === v)!.label;
+              setEaseFor(keys, ease, `Set ease of “${layer.name}” to ${name.toLowerCase()}`);
             }}
             className="h-28 rounded-md border border-line bg-app px-8 text-body text-fg focus:border-accent"
           >
@@ -244,6 +247,13 @@ function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument
                 {x.label}
               </option>
             ))}
+            <optgroup label="Shapes">
+              {EASE_SHAPES.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </optgroup>
           </select>
           {first && same ? (
             <EaseGraph
@@ -254,11 +264,61 @@ function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument
               noNext={keys.every((r) => !layer.anim[r.prop]!.keys.some((k) => k.t > tick))}
             />
           ) : null}
-          {value === 'custom' ? <BezierFields bezier={bezier} readOnly={readOnly} onChange={(bz) => setEaseFor(keys, { bezier: bz }, `Set curve of “${layer.name}”`)} /> : null}
+          <BakeTools doc={doc} layer={layer} keys={keys} readOnly={readOnly} />
+          {value === 'custom' || shapeById(value) ? <BezierFields bezier={bezier} readOnly={readOnly} onChange={(bz) => setEaseFor(keys, { bezier: bz }, `Set curve of “${layer.name}”`)} /> : null}
         </>
       )}
       <KeyTools readOnly={readOnly} />
     </fieldset>
+  );
+}
+
+const SINGLE_REASON = {
+  noNext: 'This is the last key, so there is nothing to bake towards.',
+  hold: 'Hold has nothing to bake.',
+  short: 'Segment shorter than 12 frames.',
+  flat: 'The next key has the same value.',
+  other: 'This key cannot be baked.',
+} as const;
+
+const BAKE_KINDS: { kind: BakeKind; label: string }[] = [
+  { kind: 'bounce', label: 'Bake bounce' },
+  { kind: 'elastic', label: 'Bake elastic' },
+];
+
+/** Bake bounce and Bake elastic (ANIM-09): ordinary keys that trace the curve, below the graph. */
+function BakeTools({ doc, layer, keys, readOnly }: { doc: ProjectDocument; layer: Layer; keys: KeyRef[]; readOnly: boolean }) {
+  const noteId = useId();
+  // The reasons are known from the document, so a button says why before it is pressed.
+  // The plans depend on the document and the keys only; one per kind per change, not one per render.
+  const ids = keys.map((k) => k.keyId).join(',');
+  const plans = useMemo(() => ({ bounce: bakePlan(doc, keys, 'bounce'), elastic: bakePlan(doc, keys, 'elastic') }), [doc, ids]);
+  const reason = (kind: BakeKind): string | undefined => {
+    if (readOnly) return 'Locked. Unlock the layer to edit its keys.';
+    const plan = plans[kind];
+    if (plan.problem === null) return undefined;
+    // One key gets a short reason; several get the counts.
+    if (keys.length === 1) {
+      const one = (Object.keys(SINGLE_REASON) as (keyof typeof SINGLE_REASON)[]).find((k) => plan.skipped[k] > 0);
+      if (one) return SINGLE_REASON[one];
+    }
+    return plan.problem;
+  };
+  return (
+    <div className="flex flex-col gap-6" data-testid="bake-tools">
+      <p className="text-label text-fg-3">Bake as keys</p>
+      <div className="flex flex-wrap gap-6">
+        {BAKE_KINDS.map(({ kind, label }) => (
+          <Button key={kind} size="sm" aria-describedby={noteId} aria-label={`${label} as keys`} disabledReason={reason(kind)} onClick={() => bakeEaseFor(keys, kind)}>
+            {label}
+          </Button>
+        ))}
+      </div>
+      <p id={noteId} className="text-[11px] text-fg-3">
+        {keys.length === 1 ? 'Adds ordinary keys between this key and the next, and changes this key’s ease.' : 'Adds ordinary keys between each key here and its next, and changes each key’s ease.'} Undo removes all of it in one step. Elastic can overshoot; a value past a property’s limit is held at it.
+        {keys.length > 1 ? ' A key that cannot be baked is skipped, and the message says why.' : ''}
+      </p>
+    </div>
   );
 }
 

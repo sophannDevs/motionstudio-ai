@@ -26,6 +26,10 @@ import {
   type ClipKey,
   type KeyRef,
   type PasteTarget,
+  type BakeKind,
+  bakeEase,
+  bakePlan,
+  skipText,
 } from '../../../shared/commands';
 import type { Ease, LayerProp } from '../../../shared/evaluator';
 import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
@@ -244,6 +248,32 @@ export function setEaseFor(keys: readonly KeyRef[], ease: Ease, label = 'Set eas
   if (!doc || keys.length === 0) return;
   if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
   project().apply(label, setKeyEase(keys, ease), mergeKey === undefined ? undefined : { mergeKey });
+}
+
+/**
+ * The Inspector's Bake bounce and Bake elastic (ANIM-09): ordinary keys between each key at the playhead and its
+ * next, and the first key's ease changed. One undo step. The result is said in a toast, which a screen reader
+ * announces; nothing else speaks it.
+ */
+export function bakeEaseFor(keys: readonly KeyRef[], kind: BakeKind): boolean {
+  const doc = project().doc;
+  if (!doc || keys.length === 0) return false;
+  if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return false;
+  const plan = bakePlan(doc, keys, kind);
+  if (plan.problem !== null) {
+    toast({ tone: 'warning', title: `${kind === 'bounce' ? 'Bounce' : 'Elastic'} not baked`, detail: plan.problem });
+    return false;
+  }
+  const name = layerName(doc, keys[0]!.layerId);
+  if (!project().apply(`Bake ${kind} on “${name}” (changes the first key's ease)`, bakeEase(keys, kind, () => newId('key')))) return false;
+  const n = plan.items.length;
+  const skipped = skipText(plan.skipped);
+  toast({
+    tone: 'success',
+    title: `Baked ${kind} on “${name}”`,
+    detail: `${n} segment${n === 1 ? '' : 's'}, ${plan.added} keys added, the ${n === 1 ? "first key's" : "first keys'"} ease changed${skipped ? `; skipped: ${skipped}` : ''}${plan.limited ? '; values past the limit are held at it' : ''}.`,
+  });
+  return true;
 }
 
 // ---------- key copy, paste, duplicate and scale (TIME-08) ----------

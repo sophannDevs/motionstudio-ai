@@ -1,0 +1,181 @@
+{
+  "task": "DEV-184",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "c93c201 plus the DEV-184 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 209 files, 2271 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 106 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "72 passed (72); 1083 passed (1083)"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 192 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 366ms"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written with the code and checked by mutation (five deliberate breaks each made a test fail), four type checks, import lint, full suite, production build",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "Two timing-sensitive tests failed intermittently in slice 1 (service.test.ts, settingsSections.test.tsx); neither failed in the runs recorded here. The e2e suite and the packaged smoke test were not run (they open the app window and need the owner's approval)."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        8
+      ],
+      "findings": [
+        "ANIM-09 AC1 (Back shapes, one undo step): easeShapes.test.ts and easeShapes.test.tsx. AC2 (bakes add keys, refusals, caps, one undo step): both files; reworded during the task (no key lies between a key and its next), the owner confirms. AC3 (values inside limits): opacity, the schema number bound, a camera's roll limit, a part's absolute rotation limits (rest pose not zero). AC4 (accuracy measured at 101 points and recorded): the numbers are in the completion summary and asserted as bounds. AC5 (only ordinary keys saved): validateProject and a keys-have-four-fields test.",
+        "Results are from unit and dom tests; no person used the app, no real pointer or keyboard run, no screen reader."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "four reviews, interpretation not observed evidence",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer (proposal)",
+          "summary": "Approve with changes: the side effect of the bake stated in the note, undo label and toast; shape option values and mixed eases; buttons after the last-key note; one reason per skip type, the layer name in the message, disabled reasons known in advance; accessible names, the note link, one announcement. All applied (proposal \u00a77)."
+        },
+        {
+          "by": "ui-ux-reviewer (result)",
+          "summary": "The built UI matches the proposal in structure. Differences were wording, two new disabled reasons, and the plural in the toast and the note for several keys; the plural and note were fixed, the Hold and short-segment reasons were set back to the proposal's wording, and the rest is listed in proposal \u00a78. Not verified: contrast, wrapping at the real width."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "No defect found that writes an invalid project; the tests are not vacuous. Low defects fixed: a segment with no layout counted as short (now other), key de-duplication by key id alone (now by layer, track and key), a note built from the bounce plan only (removed). Gaps filled: elastic over every length 12 to 300 frames, a negative change, 24 fps, shared key ids, adjacent keys, the locked path, part rotation limits, the camera roll limit, the tooltip on focus. Remaining: criterion 4 bounds record the measured error and do not constrain it."
+        },
+        {
+          "by": "security-reviewer",
+          "summary": "Risk low. Fixed: an elastic overshoot could pass the schema's number bound of 1e9 and make the project unsavable (clamped, tested); a part's rotation limits are absolute and the rest pose is now added back; own-property checks and a part-property check; the plan is computed once per change and stops past 500 keys. Noted for the owner: keyTools.ts (DEV-182) has the same offset-versus-absolute rotation clamp in paste."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation. G6 FAILED once on an early run and passed on the rerun with no change in between; the cause was not found. Re-running run_gates.py --write resets the commands, so they were restored from the printed results."
+}

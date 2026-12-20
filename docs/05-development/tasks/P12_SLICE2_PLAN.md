@@ -165,3 +165,4 @@ Recommended answers are first.
 |---|---|
 | 2026-12-20 | Drafted after the owner asked for slice 2 with no schema change; records DEV-184 to DEV-186 created AWAITING_APPROVAL |
 | 2026-12-20 | Approved by the owner with the recommended answers; FEATURES rows ANIM-09, CHAR-09 and ANIM-10 added to §11; no task started |
+| 2026-12-20 | ANIM-09 criterion 2 reworded during DEV-184 (a bake adds keys; it never replaces, because no key lies between a key and its next); the current wording is in FEATURES §11. The text above is kept as approved |

@@ -90,10 +90,14 @@ export const PROP_LIMITS: Record<Exclude<LayerProp, 'x' | 'y' | 'rotation'>, { m
 /** CAM-01 AC1 and PROJECT_SCHEMA §9: the camera rolls at most ±15°. */
 export const CAMERA_MAX_ROLL = 15;
 
+/** The schema's bound on a stored number (±1e9, `Num` in the project schema): a value past it makes the project unsavable. */
+export const NUM_BOUND = 1e9;
+
 export function clampProp(prop: LayerProp, value: number): number {
   if (!Number.isFinite(value)) return PROP_DEFAULTS[prop];
   const lim = (PROP_LIMITS as Partial<Record<LayerProp, { min: number; max: number }>>)[prop];
-  return lim ? Math.min(lim.max, Math.max(lim.min, value)) : value;
+  // Position and rotation have no range of their own, but still stay inside the schema's bound.
+  return lim ? Math.min(lim.max, Math.max(lim.min, value)) : Math.min(NUM_BOUND, Math.max(-NUM_BOUND, value));
 }
 
 /** Clamps a value for this layer: the property's range, and the camera's roll limit. */

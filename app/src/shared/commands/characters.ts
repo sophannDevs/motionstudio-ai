@@ -3,7 +3,7 @@
 // refuse an edit (the part limit, cycles, the last variant) are separate functions the caller runs first.
 import type { Draft } from 'immer';
 import { MAX_RIG_PARTS, PART_PROPS, type Asset, type Layer, type ProjectDocument } from '../schema';
-import { clampProp, interpolate, type Character, type PartProp } from '../evaluator';
+import { NUM_BOUND, clampProp, interpolate, type Character, type PartProp } from '../evaluator';
 import { deleteLayers, parentOf } from './layers';
 import { DEFAULT_EASE } from './keys';
 
@@ -235,7 +235,7 @@ export const updatePart =
       for (const p of PART_PROPS) {
         const v = patch.rest[p];
         if (v === undefined || !Number.isFinite(v)) continue;
-        part.rest[p] = p === 'scaleX' || p === 'scaleY' ? clampProp(p, v) : v;
+        part.rest[p] = clampProp(p, v);
       }
     if (part.rotationLimits) part.rest.rotation = clampRotation(part as RigPartDef, part.rest.rotation).value;
   };
@@ -522,7 +522,9 @@ export const writePartProps =
       if (v === undefined || !Number.isFinite(v)) continue;
       if (p === 'rotation') v = clampRotation(part as RigPartDef, v).value;
       if (p === 'scaleX' || p === 'scaleY') v = clampProp(p, v);
-      upsert(l, partPath(partId, p), tick, Math.round((v - part.rest[p]) * 10000) / 10000, DEFAULT_EASE, newId);
+      // The stored offset stays inside the schema's ±1e9, whatever the rest pose is.
+      const offset = Math.max(-NUM_BOUND, Math.min(NUM_BOUND, Math.round((v - part.rest[p]) * 10000) / 10000));
+      upsert(l, partPath(partId, p), tick, offset, DEFAULT_EASE, newId);
     }
   };
 

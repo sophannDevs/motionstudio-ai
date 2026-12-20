@@ -85,7 +85,7 @@ Reviews, kept in the evidence files and the UI proposals: `qa-engineer` (all thr
 - **How the Library preview looks,** including the four-times-larger drawing of Shake and Float.
 - **A screen reader, contrast** (the 11 px notes and button sublabels), **wrapping** of the buttons at the Inspector's real width, and **Khmer and Korean labels.**
 - **The DEV-182 rotation clamp** (found here) was fixed after this report was first written: see the follow-up note in [DEV-182](05-development/tasks/DEV-182.md). The older text said a paste onto a part with a non-zero rest rotation could pass the part's limits; it now clamps the absolute value.
-- **The same ±1e9 gap in `setPartValues`.** A part value can be set past the schema bound, which makes a project unsavable. It existed before this slice; DEV-185's paste and DEV-186's presets are guarded.
+- **The ±1e9 gap in `setPartValues`** (found in the DEV-185 security review) was fixed after this report was first written, at its source: `clampProp` now holds position and rotation inside the schema's ±1e9 (so `setProps`, `writeProps` and every typed value are covered), `writePartProps` bounds the stored offset, and an edited rest pose is bounded. Three tests; each fails when its part of the fix is removed.
 - **No mutation check for DEV-185.**
 - **Tests not written:** a text, hidden or group layer with the six new presets (they share the older presets' code path); a pose copied from a deleted layer or after the target's rig changed (the code matches by part ID at paste time).
 - **Small items left as is:** Pop in's review text reads "opacity and scale"; the category counts ignore the search text (as in M8); the Inspector does not say that direction and loops are set in the Library; Copy pose has no disabled state; the Edit menu's "Paste pose" fails by toast, not with a reason, on a locked layer.
@@ -104,7 +104,7 @@ Recommended answers are first. Nothing here changes unless you say so.
 
 1. **Next step:** (a) stop and do a hand check and the e2e runs first, since five tasks are verified only by tests (recommended); (b) plan slice 3 with no schema change, starting with P12-04's value graph and its UI proposal; (c) approve P12-00 and format-changing items; (d) stop Phase 12 here.
 2. **Hand check on the Mac** of the controls in §4, and **e2e and smoke runs** for DEV-182 to DEV-186 (each run needs your approval to open the app window).
-3. **The DEV-182 rotation clamp is fixed** (see §4). The `setPartValues` ±1e9 gap is still open: fix it as a small task (recommended), or file it in KNOWN_ISSUES.
+3. **The DEV-182 rotation clamp and the ±1e9 gap are fixed** (see §4); nothing from this slice is left open in the code.
 4. **File the two flaky tests** in KNOWN_ISSUES (recommended), or leave them unfiled.
 5. **From slice 1, still open:** the depth 32 against 64 mismatch, the PROJECT_SCHEMA §15 correction, a PROPOSED decision for not adding a Bone entity, and a separate task for the evaluator's Bézier solver.
 
@@ -114,4 +114,5 @@ Recommended answers are first. Nothing here changes unless you say so.
 |---|---|
 | 2026-12-20 | Drafted at the close of slice 2 (DEV-184 to DEV-186); checks re-run at `768de5c` |
 | 2026-12-20 | The DEV-182 rotation clamp marked fixed (§1, §4, §6) |
+| 2026-12-20 | The ±1e9 gap marked fixed (§4, §6) |
 

@@ -296,3 +296,4 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-186 UI proposal approved by the owner (DD-29 added); built and reviewed; ready for approval |
 | 2026-12-20 | DEV-186 approved by the owner and completed |
 | 2026-12-20 | DEV-182 follow-up: a pasted part key is clamped by its absolute value (owner request) |
+| 2026-12-20 | DEV-185 follow-up: stored numbers held inside the schema's ±1e9 at the source (owner request) |

@@ -2,10 +2,10 @@
 // writePartProps. Every result must pass the project rules, undo must give back an equal document, and a pose carries only
 // to parts with the same IDs. Values are hand-computed from the test rig (arm rest x 150, y 10, limits −90..120°).
 import { describe, expect, it } from 'vitest';
-import { applyPatches, enablePatches, produceWithPatches } from 'immer';
+import { applyPatches, enablePatches, produce, produceWithPatches } from 'immer';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, validateProject, type ProjectDocument } from '../../src/shared/schema';
 import { partPose } from '../../src/shared/evaluator';
-import { MAX_POSE_KEYS, copyPose, copyPoseProblem, pastePose, posePlan, type PoseClip } from '../../src/shared/commands';
+import { MAX_POSE_KEYS, copyPose, copyPoseProblem, pastePose, posePlan, setProps, updatePart, writePartProps, writeProps, type PoseClip } from '../../src/shared/commands';
 import { PART_IMAGES, addCharacterLayer, cutoutCharacter, type PartImageName } from '../support/rig';
 
 enablePatches();
@@ -314,4 +314,35 @@ describe('review cases (DEV-185)', () => {
     expect(copyPoseProblem(project(), 'constructor')).toBe('Select a character layer to copy a pose from.');
     expect(posePlan(project(), ['constructor'], armPose(30)).items).toEqual([]);
   });
+
 });
+
+describe('the schema bound on stored numbers (±1e9)', () => {
+  const doc = () => project({ x: { keys: [k('a', 0, 0)] } });
+
+  it('writePartProps keeps a stored offset inside the bound, whatever the rest pose', () => {
+    const d = project();
+    d.entities.characters.alex!.rig!.parts.alex_head!.rest.x = -1e9;
+    const out = produce(d, writePartProps('L_alex2', 'alex_head', { x: 1e9 }, SEC, newId));
+    expect(out.entities.layers.L_alex2!.anim['part.alex_head.x']!.keys[0]!.value).toBe(1e9);
+    valid(out);
+  });
+
+  it('a layer property typed past the bound is held at it, animated or not', () => {
+    const out = produce(doc(), (x) => {
+      setProps({ L_alex2: { x: 1e12, rotation: -1e12 } })(x);
+      writeProps({ L_alex: { x: 5e9 } }, 0, newId)(x);
+    });
+    expect(out.entities.layers.L_alex2!.base.x).toBe(1e9);
+    expect(out.entities.layers.L_alex2!.base.rotation).toBe(-1e9);
+    expect(out.entities.layers.L_alex!.anim.x!.keys[0]!.value).toBe(1e9);
+    valid(out);
+  });
+
+  it('a rest pose edited past the bound is held at it', () => {
+    const out = produce(project(), updatePart('alex', 'alex_head', { rest: { x: 7e9, y: -7e9, rotation: 7e9 } }));
+    expect(out.entities.characters.alex!.rig!.parts.alex_head!.rest).toMatchObject({ x: 1e9, y: -1e9, rotation: 1e9 });
+    valid(out);
+  });
+});
+

@@ -221,6 +221,23 @@ Given a range [t0, t1) on a layer:
 
 The values follow the design's keyframes `fadein`, `fadeout` and `jump` in the prototype's Library page. The design's ∞ loop cannot be baked; 10 is the most.
 
+**Six more presets (DEV-186, ANIM-10, DD-29, 2026-12-20).** They apply to every layer kind and follow the same rules. Their values are proposals **[A]**. The key type gains `scale` (the layer's scale on both axes at the playhead, multiplied) and `rotation` (degrees added to the layer's rotation at the playhead, clockwise for Right and counter-clockwise for Left). The Library's Emphasis filter groups four of them; the Library preview and the baked keys are made from the same key list.
+
+| Preset | Length at 1× | Keys (u: values) | Properties | Default direction | Settings |
+|---|---|---|---|---|---|
+| Fade in | 0.5 s | 0: opacity ×0, ease-out · 1: ×1 | opacity | none | speed |
+| Pop in | 0.5 s | 0: scale ×0.6, opacity ×0, ease-out · 0.6: scale ×1.08, opacity ×1, ease-in-out · 1: scale ×1, opacity ×1 | scaleX, scaleY, opacity | none | speed |
+| Spin | 1 s per cycle | 0: +0° · 1: +360°, linear; each cycle adds 360° more, so loops keep turning | rotation | right (clockwise) | speed, loops, direction of turn (left or right only) |
+| Pulse | 0.8 s per cycle | 0: scale ×1 · 0.5: ×1.1, ease-in-out · 1: ×1 | scaleX, scaleY | none | speed, loops |
+| Shake | 0.5 s per cycle | 0, +3 %, −3 %, +2 %, −2 %, 0 of the size along the direction, at u 0, 0.2, 0.4, 0.6, 0.8, 1, linear; no random numbers | position | right | speed, loops, direction |
+| Float | 2 s per cycle | 0: as placed · 0.5: +5 % of the size, ease-in-out · 1: as placed | position | up | speed, loops, direction |
+
+- **Loops share the join key:** the last key of a cycle is the first key of the next, so 10 loops write 51 keys for Shake, 21 for Pulse (per scale axis) and Float, and 11 for Spin.
+- **Spin stores +360° per turn.** It looks like where it started but the stored rotation is higher; applying it again at the same playhead gives the same keys, and at a later playhead turns on from the rotation the layer holds there.
+- **Frame snapping:** two keys that land on one frame keep the later one. At 24 to 60 fps this cannot happen for these presets (the closest keys, Shake's at 2× speed, are 1.2 frames apart at 24 fps).
+- **Limits:** scale is clamped to 0.01 to 10 and opacity to 0 to 1 like any key, and every written value stays inside the schema's ±1e9 (a spin on a layer already near it stops there); the camera's roll limit still applies, but the camera is refused anyway.
+- The Library preview draws Shake and Float four times larger than the keys, and says so.
+
 ## 9. Performance
 
 | Measure | How |
@@ -281,3 +298,5 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-15 | M8 (DEV-082) after review: the text box rules, readiness per character set, the export warning (§7); re-applying a preset and holding before its first key (§8); DEC-046 |
 | 2026-12-20 | DEV-181: §9 says no per-layer cache exists and why none is recommended now; §10 says the determinism rule is enforced by `check-imports.mjs` and what it does not catch |
 | 2026-12-20 | DEV-184: §4 describes the curve shapes (Back as custom curves; bounce and elastic baked as keys) |
+| 2026-12-20 | §8: the six presets of DEV-186 (Fade in, Pop in, Spin, Pulse, Shake, Float) added |
+

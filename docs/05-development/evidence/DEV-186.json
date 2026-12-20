@@ -1,0 +1,177 @@
+{
+  "task": "DEV-186",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "bec802b plus the DEV-186 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 210 files, 2276 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 106 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "74 passed (74); 1140 passed (1140)"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 193 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 361ms"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written with the code and checked by mutation (five deliberate breaks each made a test fail), four type checks, import lint, full suite, production build",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The e2e suite and the packaged smoke test were not run (they open the app window and need the owner's approval)."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        8
+      ],
+      "findings": [
+        "ANIM-10 AC1 (editable keys, one undo step named after the preset): presets.test.ts (inverse patches for all six) and text.test.tsx (labels). AC2 (speed, loops, direction): Spin loops and direction, Pulse loops, Shake direction and speed, key counts at 10 loops. AC3 (same keys on a second apply): all six. AC4 (limits): scale and opacity limits and the \u00b11e9 bound. AC5 (camera and locked layer refused): all six. AC6 (preview and keys from one table): the preview frames test and one MOTION_PRESETS table read by both. AC7 (only ordinary keys): validateProject on every result.",
+        "Results are from unit and dom tests; no person used the app, no real pointer run, no screen reader. The design has no screenshot of the six new presets."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "three reviews, interpretation not observed evidence",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer (proposal)",
+          "summary": "One real defect (Shake keys at 2x speed) which the arithmetic showed cannot occur at 24 to 60 fps; the rule and a test were added. Applied: Spin default and directions, join rule and key counts, preview gain and clipping, limits, the grid difference, accessibility; the Spin question became a rule."
+        },
+        {
+          "by": "ui-ux-reviewer (result)",
+          "summary": "The built UI matches the proposal. Applied: Clockwise first, plainer Spin and Shake summaries, a value text on the Loops slider, tests for the direction groups and defaults. Left: the Pop in review text order, counts ignoring search, a selected preset staying after a filter hides it. Not verified: wrapping in Khmer and Korean."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "Implementation correct; hand checks agree. Fixed: a spin near the schema bound could write an unsavable value (clamped to \u00b11e9, tested); a misleading dom test title. Gaps filled: keys partly inside the range, key counts at 10 loops, a direction given to a preset that ignores it. Left: no tests for text, hidden or group layers with the new presets."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation. Re-running run_gates.py --write resets the commands, so the custom ones were added after the last run. The first G6 run failed only because the evidence file did not exist yet."
+}

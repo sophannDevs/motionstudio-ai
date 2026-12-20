@@ -77,8 +77,8 @@ export function presetReview(presetId: string, settings: Partial<PresetSettings>
   const s = normalizeSettings(preset, settings);
   const r = presetRange(preset, s, editor().playhead, doc.settings.fps);
   const seconds = Math.round(((r.end - r.start) / doc.timebase) * 100) / 100;
-  const PROP_WORD: Record<string, string> = { x: 'X position', y: 'Y position', opacity: 'opacity' };
-  const what = presetProps(preset, s.direction).map((p) => PROP_WORD[p]).join(' and ');
+  const PROP_WORD: Record<string, string> = { x: 'X position', y: 'Y position', opacity: 'opacity', scaleX: 'scale', scaleY: 'scale', rotation: 'rotation' };
+  const what = [...new Set(presetProps(preset, s.direction).map((p) => PROP_WORD[p]))].join(' and ');
   return `Adds keys from the playhead for ${seconds} s, replacing keys of ${what} in that range.`;
 }
 

@@ -72,6 +72,14 @@ The owner approved the DQ-05 answer on 2026-12-16 (`docs/05-development/tasks/MU
 |---|---|---|---|
 | DD-28 | **Toast durations and stacking.** A plain toast stays 2.6 s, one with an action or Undo 5 s (DS:356); an error stays until dismissed. Callers cannot set a duration. The countdown pauses while the pointer or keyboard focus is on the toast. One toast is shown at a time, at bottom-centre: a new toast replaces the one shown (DS:355). Errors are kept apart: one error is shown with the current toast, later errors wait for it to be dismissed, so an error never holds back a delete toast's Undo. Every delete of layers, keys, clips, audio clips, assets, characters, parts, swap images and swap sets shows an Undo toast; a key removed with the diamond is a toggle and gets none | The production note's queue (RQ:149) is replaced by "replace, errors apart"; the 10 s delete toasts become 5 s | DQ-05 |
 
+## Decisions of 2026-12-20 (DEV-186, Phase 12)
+
+The owner approved the UI proposal [P12_DEV186_UI_PROPOSAL.md](../../docs/05-development/tasks/P12_DEV186_UI_PROPOSAL.md) on 2026-12-20 with the recommended answer to each question.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-29 | **Six more motion presets, post-MVP (Phase 12).** The Library's Motion tab and the editor's preset buttons list nine presets: the three of DD-22 and Fade in, Pop in, Spin, Pulse, Shake and Float, which apply to every layer kind and bake editable keys as DD-21 says. The Library gains an **Emphasis** filter (Spin, Pulse, Shake, Float). The direction group is shown only for a preset that travels or turns. The six are new motions, not among the prototype's 18; `design/prototype/` and its screenshots are unchanged. The other 15 motions stay out (they need a rig or a sprite) | The Motion tab (SCR-03) and the editor's preset buttons (SCR-08) | ANIM-10 |
+
 ---
 
 ## Change history
@@ -89,3 +97,4 @@ The owner approved the DQ-05 answer on 2026-12-16 (`docs/05-development/tasks/MU
 | 2026-12-15 | DD-23 to DD-26 added: reserved shortcuts, no AI Director or voice entries, Privacy & security listed as planned, palette accessibility (owner, DEV-057 and DEV-059 review) |
 | 2026-12-15 | DD-27 added: the command palette and Settings gear differences from the prototype are accepted (owner, DEV-057 review) |
 | 2026-12-17 | DD-28 added: toast durations and stacking; DQ-05 removed from the open list (owner, DQ-05 answer and DEV-058 plan approval) |
+| 2026-12-20 | DD-29 added: six more motion presets and an Emphasis filter (owner, DEV-186 UI proposal approval) |

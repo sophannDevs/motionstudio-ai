@@ -1,16 +1,17 @@
 // SCR-03 Library, Motion tab (ANIM-04; library-motion.png), reduced for M8 (DD-22): the PQ-08 presets, each with
 // a preview, its settings (speed, loops, direction) and "Apply in editor to selected layer", which bakes keys at
-// the editor's playhead (DD-21). The design's other 15 motions need a rig or a sprite and are not listed.
+// the editor's playhead (DD-21). Six more presets and an Emphasis filter are Phase 12 additions (DD-29, ANIM-10). The
+// design's other 15 motions need a rig or a sprite and are not listed.
 import { useEffect, useRef, useState } from 'react';
 import { useGo } from '../../nav';
 
 import {
   MOTION_PRESETS,
-  PRESET_DIRECTIONS,
   PRESET_LOOPS,
   PRESET_SPEED,
   defaultSettings,
   normalizeSettings,
+  presetDirections,
   presetProblem,
   type MotionPreset,
   type PresetDirection,
@@ -27,22 +28,28 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All motions' },
   { id: 'entrance', label: 'Entrance' },
   { id: 'exit', label: 'Exit' },
+  { id: 'emphasis', label: 'Emphasis' },
   { id: 'loop', label: 'Custom motion' },
 ];
 // The design's category names (Library.json MOT): Bounce is the design's "My bounce path", a custom motion.
-const CATEGORY_LABEL: Record<MotionPreset['category'], string> = { entrance: 'Entrance', exit: 'Exit', loop: 'Custom motion' };
+const CATEGORY_LABEL: Record<MotionPreset['category'], string> = { entrance: 'Entrance', exit: 'Exit', emphasis: 'Emphasis', loop: 'Custom motion' };
 const DIRECTION_LABEL: Record<PresetDirection, string> = { left: 'Left', right: 'Right', up: 'Up', down: 'Down' };
+// A turn preset names its two directions as turns (the values stay right and left).
+const TURN_LABEL: Record<PresetDirection, string> = { ...DIRECTION_LABEL, right: 'Clockwise', left: 'Counter-clockwise' };
 
 /** The preset as CSS keyframes on a box, for the preview (Web Animations API). */
-function previewFrames(p: MotionPreset, s: PresetSettings): Keyframe[] {
+export function previewFrames(p: MotionPreset, s: PresetSettings): Keyframe[] {
   const horizontal = s.direction === 'left' || s.direction === 'right';
   const sign = s.direction === 'right' || s.direction === 'down' ? 1 : -1;
   const css: Record<string, string> = { linear: 'linear', in: 'ease-in', out: 'ease-out', inOut: 'ease-in-out', hold: 'steps(1, end)' };
+  const gain = p.previewGain ?? 1;
+  const turn = s.direction === 'left' ? -1 : 1;
   return p.keys.map((k) => {
-    const pct = `${(k.offset ?? 0) * sign * 100}%`;
+    // The same function list on every key, so the browser can blend them.
+    const move = (k.offset ?? 0) * sign * 100 * gain;
     return {
       offset: k.u,
-      transform: horizontal ? `translateX(${pct})` : `translateY(${pct})`,
+      transform: `translate(${horizontal ? move : 0}%, ${horizontal ? 0 : move}%) scale(${k.scale ?? 1}) rotate(${(k.rotation ?? 0) * turn}deg)`,
       ...(k.opacity !== undefined ? { opacity: k.opacity } : {}),
       easing: typeof k.ease === 'string' ? (css[k.ease] ?? 'linear') : 'linear',
     };
@@ -175,6 +182,7 @@ export function MotionLibrary({ query }: { query: string }) {
               </Button>
             )}
             <p className="text-label text-fg-2">{preset.summary}</p>
+            {preset.previewGain ? <p className="text-label text-fg-3">The preview shows the movement larger than it will be.</p> : null}
             <fieldset className="flex flex-col gap-10">
               <legend className="mb-6 text-[11px] font-semibold uppercase tracking-wide text-fg-3">Settings</legend>
               <label className="flex flex-col gap-4 text-label text-fg-3">
@@ -188,13 +196,14 @@ export function MotionLibrary({ query }: { query: string }) {
                   <span className="flex justify-between">
                     Loops <span className="tabular-nums text-fg">{s.loops}</span>
                   </span>
-                  <input type="range" className="accent-[var(--ms-accent-ui)]" min={PRESET_LOOPS.min} max={PRESET_LOOPS.max} step={1} value={s.loops} onChange={(e) => change({ loops: Number(e.target.value) })} />
+                  <input type="range" className="accent-[var(--ms-accent-ui)]" min={PRESET_LOOPS.min} max={PRESET_LOOPS.max} step={1} value={s.loops} onChange={(e) => change({ loops: Number(e.target.value) })} aria-valuetext={`${s.loops} ${s.loops === 1 ? 'loop' : 'loops'}`} />
                 </label>
               ) : null}
-              <div role="group" aria-label="Direction of travel" className="flex flex-col gap-4 text-label text-fg-3">
-                Direction of travel
+              {presetDirections(preset).length > 0 ? (
+              <div role="group" aria-labelledby="motion-direction" className="flex flex-col gap-4 text-label text-fg-3">
+                <span id="motion-direction">{preset.directionUse === 'turn' ? 'Direction of turn' : 'Direction of travel'}</span>
                 <div className="flex gap-4">
-                  {PRESET_DIRECTIONS.map((d) => (
+                  {presetDirections(preset).map((d) => (
                     <button
                       key={d}
                       type="button"
@@ -202,11 +211,12 @@ export function MotionLibrary({ query }: { query: string }) {
                       onClick={() => change({ direction: d })}
                       className={cx('h-26 flex-1 rounded-md border text-label', s.direction === d ? 'border-accent bg-selected text-fg' : 'border-line text-fg-2 hover:bg-raised')}
                     >
-                      {DIRECTION_LABEL[d]}
+                      {(preset.directionUse === 'turn' ? TURN_LABEL : DIRECTION_LABEL)[d]}
                     </button>
                   ))}
                 </div>
               </div>
+              ) : null}
             </fieldset>
             <p className="text-label text-fg-3">{presetReview(preset.id, s)}</p>
             <p className={cx('text-label', problem ? 'text-warning-text' : 'text-fg-2')}>

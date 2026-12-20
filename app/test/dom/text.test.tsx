@@ -5,6 +5,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter } from 'react-router';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
 import { LibraryScreen } from '../../src/renderer/features/library/LibraryScreen';
+import { previewFrames } from '../../src/renderer/features/library/MotionLibrary';
+import { MOTION_PRESETS } from '../../src/shared/commands';
 import { useEditorStore } from '../../src/renderer/features/editor/editorStore';
 import { setStageFactory } from '../../src/renderer/features/editor/stageContext';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
@@ -200,7 +202,7 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
       </MemoryRouter>,
     );
 
-  it('lists the three presets, and Apply needs a layer selected in the editor', () => {
+  it('lists the nine presets, and Apply needs a layer selected in the editor', () => {
     load();
     showLibrary();
     const motionTab = screen.getByRole('tab', { name: /Motion Library/ });
@@ -217,6 +219,12 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
       expect.stringContaining('Slide in'),
       expect.stringContaining('Fade out'),
       expect.stringContaining('Bounce'),
+      expect.stringContaining('Fade in'),
+      expect.stringContaining('Pop in'),
+      expect.stringContaining('Spin'),
+      expect.stringContaining('Pulse'),
+      expect.stringContaining('Shake'),
+      expect.stringContaining('Float'),
     ]);
     fireEvent.click(within(list).getByRole('button', { name: /Fade out/ }));
     const details = screen.getByRole('complementary', { name: 'Motion details' });
@@ -253,5 +261,101 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
     expect(y.map((k) => k.value)).toEqual([540, 600, 540, 600, 540, 600, 540]);
     expect(y.at(-1)!.t).toBe(secondsToTicks(2.1));
     valid();
+  });
+
+  describe('the six presets of DD-29 (ANIM-10)', () => {
+    const addLayer = () =>
+      act(() => {
+        useProjectStore.getState().apply('Add', (d) => {
+          d.entities.layers.L = { id: 'L', name: 'Desk', kind: 'object', visible: true, locked: false, assetId: 'desk', base: { x: 960, y: 540 }, anim: {}, blendMode: 'normal' };
+          d.entities.clips.C = { id: 'C', layerId: 'L', start: 0, duration: d.entities.scenes.s1!.duration };
+          d.order.visualRoot.splice(1, 0, 'L');
+        });
+        useEditorStore.getState().select(['L']);
+      });
+    const list = () => screen.getByRole('list', { name: 'Motions' });
+    const nav = () => screen.getByRole('navigation', { name: 'Motion categories' });
+
+    it('the Emphasis filter lists Spin, Pulse, Shake and Float, and the counts add up', () => {
+      load();
+      showLibrary();
+      const counts = Object.fromEntries(within(nav()).getAllByRole('button').map((b) => [b.textContent!.replace(/\d+$/, ''), b.textContent!.match(/\d+$/)![0]]));
+      expect(counts).toEqual({ 'All motions': '9', Entrance: '3', Exit: '1', Emphasis: '4', 'Custom motion': '1' });
+      fireEvent.click(within(nav()).getByRole('button', { name: /Emphasis/ }));
+      expect(within(list()).getAllByRole('button').map((b) => b.textContent)).toEqual([
+        expect.stringContaining('Spin'),
+        expect.stringContaining('Pulse'),
+        expect.stringContaining('Shake'),
+        expect.stringContaining('Float'),
+      ]);
+    });
+
+    it('the settings follow the preset: no direction for Fade in, turns for Spin, a preview note for Shake', () => {
+      load();
+      showLibrary();
+      const details = () => screen.getByRole('complementary', { name: 'Motion details' });
+      fireEvent.click(within(list()).getByRole('button', { name: /Fade in/ }));
+      expect(within(details()).queryByRole('group', { name: /^Direction of/ })).toBeNull();
+      expect(within(details()).queryByText('Loops')).toBeNull();
+      fireEvent.click(within(list()).getByRole('button', { name: /Spin/ }));
+      const turn = within(details()).getByRole('group', { name: 'Direction of turn' });
+      expect(within(turn).getAllByRole('button').map((b) => b.textContent)).toEqual(['Clockwise', 'Counter-clockwise']);
+      expect(within(turn).getByRole('button', { name: 'Clockwise' }).getAttribute('aria-pressed')).toBe('true');
+      expect(within(details()).getByText(/^Adds keys from the playhead for 1 s, replacing keys of rotation/)).toBeTruthy();
+      expect(within(details()).queryByText('The preview shows the movement larger than it will be.')).toBeNull();
+      for (const name of [/Pulse/, /Pop in/]) {
+        fireEvent.click(within(list()).getByRole('button', { name }));
+        expect(within(details()).queryByRole('group', { name: /^Direction of/ })).toBeNull();
+      }
+      fireEvent.click(within(list()).getByRole('button', { name: /Shake/ }));
+      expect(within(details()).getByRole('group', { name: 'Direction of travel' })).toBeTruthy();
+      expect(within(details()).getByRole('button', { name: 'Right' }).getAttribute('aria-pressed')).toBe('true');
+      fireEvent.click(within(list()).getByRole('button', { name: /Float/ }));
+      expect(within(details()).getByRole('button', { name: 'Up' }).getAttribute('aria-pressed')).toBe('true');
+      expect(within(details()).getByText('The preview shows the movement larger than it will be.')).toBeTruthy();
+    });
+
+    it('Spin from the Library turns the other way and keeps turning over two loops', () => {
+      load();
+      addLayer();
+      showLibrary();
+      fireEvent.click(within(list()).getByRole('button', { name: /Spin/ }));
+      const details = screen.getByRole('complementary', { name: 'Motion details' });
+      fireEvent.click(within(details).getByRole('button', { name: 'Counter-clockwise' }));
+      fireEvent.change(within(details).getByRole('slider', { name: /Loops/ }), { target: { value: '2' } });
+      fireEvent.click(within(details).getByRole('button', { name: 'Apply in editor to selected layer' }));
+      expect(lastLabel()).toBe('Apply Spin to “Desk”');
+      expect(doc().entities.layers.L!.anim.rotation!.keys.map((k) => k.value)).toEqual([0, -360, -720]);
+      valid();
+    });
+
+    it('the preview is drawn from the preset’s key table: Spin turns the way it is set, Shake and Float are drawn larger', () => {
+      const spin = MOTION_PRESETS.find((p) => p.id === 'spin')!;
+      const frames = previewFrames(spin, { speed: 1, loops: 1, direction: 'left' });
+      expect(frames.map((f) => f.offset)).toEqual(spin.keys.map((k) => k.u));
+      expect(frames.map((f) => f.transform)).toEqual(['translate(0%, 0%) scale(1) rotate(0deg)', 'translate(0%, 0%) scale(1) rotate(-360deg)']);
+      const shake = MOTION_PRESETS.find((p) => p.id === 'shake')!;
+      expect(previewFrames(shake, { speed: 1, loops: 1, direction: 'right' })[1]!.transform).toBe('translate(12%, 0%) scale(1) rotate(0deg)');
+      const pop = MOTION_PRESETS.find((p) => p.id === 'pop-in')!;
+      expect(previewFrames(pop, { speed: 1, loops: 1, direction: 'right' }).map((f) => [f.opacity, f.transform])).toEqual([
+        [0, 'translate(0%, 0%) scale(0.6) rotate(0deg)'],
+        [1, 'translate(0%, 0%) scale(1.08) rotate(0deg)'],
+        [1, 'translate(0%, 0%) scale(1) rotate(0deg)'],
+      ]);
+    });
+
+    it('the Inspector shows nine preset buttons, each with its review text', async () => {
+      load();
+      showEditor();
+      fireEvent.click(screen.getByRole('button', { name: 'Objects' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Add desk.png as an object' }));
+      await screen.findByRole('treeitem', { name: /desk/ });
+      const names = screen.getAllByRole('button', { name: /^Apply .* at the playhead$/ }).map((b) => b.getAttribute('aria-label'));
+      expect(names).toEqual(['Slide in', 'Fade out', 'Bounce', 'Fade in', 'Pop in', 'Spin', 'Pulse', 'Shake', 'Float'].map((n) => `Apply ${n} at the playhead`));
+      expect(screen.getByRole('button', { name: 'Apply Pop in at the playhead' }).getAttribute('title')).toBe('Apply Pop in at the playhead. Adds keys from the playhead for 0.5 s, replacing keys of opacity and scale in that range.');
+      fireEvent.click(screen.getByRole('button', { name: 'Apply Pulse at the playhead' }));
+      expect(lastLabel()).toMatch(/^Apply Pulse to “desk”$/);
+      valid();
+    });
   });
 });

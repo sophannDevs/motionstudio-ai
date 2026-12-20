@@ -14,6 +14,7 @@ import {
   groupLayers,
   normalizeSettings,
   presetById,
+  presetDirections,
   presetProblem,
   presetProps,
   presetRange,
@@ -70,11 +71,17 @@ const apply = (d: ProjectDocument, id: string, settings: Partial<PresetSettings>
 const keys = (d: ProjectDocument, prop: string, layerId = 'L') => (d.entities.layers[layerId]!.anim[prop]?.keys ?? []).map((k) => [k.t, k.value, k.ease]);
 
 describe('the preset list (PQ-08)', () => {
-  it('has the three all-layer presets of the design, with their lengths', () => {
+  it('has the three all-layer presets of the design and the six of DD-29, with their lengths', () => {
     expect(MOTION_PRESETS.map((p) => [p.name, p.seconds, p.loops])).toEqual([
       ['Slide in', 0.6, false],
       ['Fade out', 0.5, false],
       ['Bounce', 1.4, true],
+      ['Fade in', 0.5, false],
+      ['Pop in', 0.5, false],
+      ['Spin', 1, true],
+      ['Pulse', 0.8, true],
+      ['Shake', 0.5, true],
+      ['Float', 2, true],
     ]);
   });
   it('clamps settings: speed 0.25–2, loops 1–10 and only for looping presets, a known direction', () => {
@@ -84,7 +91,7 @@ describe('the preset list (PQ-08)', () => {
     expect(normalizeSettings(P('fade-out'), { speed: Number.NaN })).toEqual({ speed: 1, loops: 1, direction: 'right' });
     expect(normalizeSettings(P('bounce'), { loops: 2.6, speed: 1.3 })).toEqual({ speed: 1.3, loops: 3, direction: 'up' });
     expect(normalizeSettings(P('bounce'), { loops: Number.NaN })).toEqual({ speed: 1, loops: 1, direction: 'up' });
-    expect(presetById('spin')).toBeUndefined();
+    expect(presetById('wobble')).toBeUndefined();
   });
   it('keys position along the direction, and opacity when it fades', () => {
     expect(presetProps(P('slide-in'), 'left')).toEqual(['x', 'opacity']);
@@ -272,6 +279,226 @@ describe('settings change the keys as documented (ANIM-04 AC2)', () => {
   it('offsets are fractions of the layer size as drawn; groups use a quarter of the canvas', () => {
     expect(presetSize(400, 200, -0.5, 2, { width: 1920, height: 1080 })).toEqual({ width: 200, height: 400 });
     expect(presetSize(0, 0, 1, 1, { width: 1920, height: 1080 })).toEqual({ width: 480, height: 270 });
+  });
+});
+
+describe('the six presets of DD-29 (ANIM-10)', () => {
+  const NEW = ['fade-in', 'pop-in', 'spin', 'pulse', 'shake', 'float'];
+  const rows = (d: ProjectDocument, prop: string) => keys(d, prop);
+  /** The layer's tracks without key ids (ids differ between two applies). */
+  const tracks = (d: ProjectDocument) => Object.entries(d.entities.layers.L!.anim).map(([p, t]) => [p, t.keys.map((k) => [k.t, k.value, k.ease])]);
+
+  it('Fade in: opacity from 0 to its own value over 0.5 s, and nothing else', () => {
+    const d = apply(base(), 'fade-in', {}, S(1));
+    valid(d);
+    expect(rows(d, 'opacity')).toEqual([
+      [F(30), 0, 'out'],
+      [F(45), 1, 'linear'],
+    ]);
+    expect(Object.keys(d.entities.layers.L!.anim)).toEqual(['opacity']);
+  });
+
+  it('Pop in: scale 0.6 to 1.08 at 60 % to 1, with opacity, as ordinary keys', () => {
+    const d = apply(base(), 'pop-in', {}, S(1));
+    valid(d);
+    for (const p of ['scaleX', 'scaleY']) {
+      expect(rows(d, p)).toEqual([
+        [F(30), 0.6, 'out'],
+        [F(39), 1.08, 'inOut'],
+        [F(45), 1, 'linear'],
+      ]);
+    }
+    expect(rows(d, 'opacity')).toEqual([
+      [F(30), 0, 'out'],
+      [F(39), 1, 'inOut'],
+      [F(45), 1, 'linear'],
+    ]);
+  });
+
+  it('Pop in multiplies the layer’s own scale and opacity', () => {
+    const d0 = produce(base(), (x) => {
+      x.entities.layers.L!.base.scaleX = 2;
+      x.entities.layers.L!.base.opacity = 0.5;
+    });
+    const d = apply(d0, 'pop-in', {}, S(1));
+    expect(rows(d, 'scaleX').map((r) => r[1])).toEqual([1.2, 2.16, 2]);
+    expect(rows(d, 'scaleY').map((r) => r[1])).toEqual([0.6, 1.08, 1]);
+    expect(rows(d, 'opacity').map((r) => r[1])).toEqual([0, 0.5, 0.5]);
+  });
+
+  it('Spin: +360° over 1 s clockwise, −360° counter-clockwise, from the layer’s own rotation', () => {
+    let d = apply(base(), 'spin', {}, S(1));
+    valid(d);
+    expect(rows(d, 'rotation')).toEqual([
+      [F(30), 0, 'linear'],
+      [F(60), 360, 'linear'],
+    ]);
+    d = apply(base(), 'spin', { direction: 'left' }, S(1));
+    expect(rows(d, 'rotation').map((r) => r[1])).toEqual([0, -360]);
+    const turned = produce(base(), (x) => {
+      x.entities.layers.L!.base.rotation = 30;
+    });
+    expect(rows(apply(turned, 'spin', {}, S(1)), 'rotation').map((r) => r[1])).toEqual([30, 390]);
+  });
+
+  it('Spin with loops keeps turning: 360° more each cycle, and the cycles share their join key', () => {
+    const d = apply(base(), 'spin', { loops: 3, speed: 2 }, S(1));
+    valid(d);
+    expect(rows(d, 'rotation')).toEqual([
+      [F(30), 0, 'linear'],
+      [F(45), 360, 'linear'],
+      [F(60), 720, 'linear'],
+      [F(75), 1080, 'linear'],
+    ]);
+    expect(rows(apply(base(), 'spin', { loops: 10 }, S(0)), 'rotation')).toHaveLength(11);
+  });
+
+  it('Spin accepts only Left and Right; Up and Down fall back to clockwise', () => {
+    expect(normalizeSettings(P('spin'), { direction: 'up' }).direction).toBe('right');
+    expect(normalizeSettings(P('spin'), { direction: 'left' }).direction).toBe('left');
+    expect(presetDirections(P('spin'))).toEqual(['right', 'left']);
+  });
+
+  it('Pulse: scale 1, 1.1 at half, 1, per 0.8 s cycle, joined across loops', () => {
+    const d = apply(base(), 'pulse', { loops: 2 }, S(1));
+    valid(d);
+    expect(rows(d, 'scaleX')).toEqual([
+      [F(30), 1, 'inOut'],
+      [F(42), 1.1, 'inOut'],
+      [F(54), 1, 'inOut'],
+      [F(66), 1.1, 'inOut'],
+      [F(78), 1, 'linear'],
+    ]);
+    expect(rows(d, 'scaleY')).toEqual(rows(d, 'scaleX'));
+  });
+
+  it('Shake: a fixed pattern of 3 %, −3 %, 2 %, −2 % of the width along x, linear', () => {
+    const d = apply(base(), 'shake', {}, S(1));
+    valid(d);
+    expect(rows(d, 'x')).toEqual([
+      [F(30), 960, 'linear'],
+      [F(33), 972, 'linear'],
+      [F(36), 948, 'linear'],
+      [F(39), 968, 'linear'],
+      [F(42), 952, 'linear'],
+      [F(45), 960, 'linear'],
+    ]);
+    // Up: a fraction of the height, the other way (up is smaller y).
+    const up = apply(base(), 'shake', { direction: 'up' }, S(1));
+    expect(rows(up, 'y').map((r) => r[1])).toEqual([540, 534, 546, 536, 544, 540]);
+  });
+
+  it('Shake and the others give no random numbers: two applies give equal keys', () => {
+    for (const id of NEW) {
+      const a = apply(base(), id, { loops: 2 }, S(1));
+      const b = apply(base(), id, { loops: 2 }, S(1));
+      expect(tracks(b)).toEqual(tracks(a));
+    }
+  });
+
+  it('Shake at 2× and 24 fps (the shortest case) keeps six keys, on distinct frames, in order', () => {
+    const d = produce(base(), (x) => {
+      x.settings = { ...x.settings, fps: 24 };
+    });
+    const out = apply(d, 'shake', { speed: 2 }, S(1));
+    valid(out);
+    const times = rows(out, 'x').map((r) => r[0] as number);
+    // 0.25 s is 6 frames; the keys are 1.2 frames apart at the closest, so snapping never merges two.
+    expect(times).toEqual([24, 25, 26, 28, 29, 30].map((f) => f * (TIMEBASE / 24)));
+  });
+
+  it('Float: 5 % of the height up and back over 2 s', () => {
+    const d = apply(base(), 'float', {}, S(1));
+    valid(d);
+    expect(rows(d, 'y')).toEqual([
+      [F(30), 540, 'inOut'],
+      [F(60), 530, 'inOut'],
+      [F(90), 540, 'linear'],
+    ]);
+  });
+
+  it('applying again at the same playhead gives the same keys, for all six, and replaces only its own properties', () => {
+    for (const id of NEW) {
+      const once = apply(base(), id, { loops: 2 }, S(1));
+      const twice = apply(once, id, { loops: 2 }, S(1));
+      expect(tracks(twice)).toEqual(tracks(once));
+    }
+    // Spin replaces rotation keys in its range only; Pulse keys survive.
+    const mixed = apply(apply(base(), 'pulse', {}, S(1)), 'spin', {}, S(1));
+    expect(rows(mixed, 'scaleX')).toHaveLength(3);
+    expect(rows(mixed, 'rotation')).toHaveLength(2);
+  });
+
+  it('keeps a turn inside the schema bound of ±1e9, so the project still saves', () => {
+    const far = produce(base(), (x) => {
+      x.entities.layers.L!.base.rotation = 1e9 - 100;
+    });
+    const d = apply(far, 'spin', { loops: 3 }, S(1));
+    valid(d);
+    expect(Math.max(...rows(d, 'rotation').map((r) => r[1] as number))).toBe(1e9);
+  });
+
+  it('a layer with keys partly inside the range: keys outside stay, inside are replaced, and a re-apply is the same', () => {
+    const withKeys = produce(base(), (x) => {
+      x.entities.layers.L!.anim.rotation = {
+        keys: [
+          { id: 'a', t: S(0.5), value: 10, ease: 'linear' },
+          { id: 'b', t: S(1.5), value: 50, ease: 'linear' },
+          { id: 'c', t: S(5), value: 90, ease: 'linear' },
+        ],
+      };
+    });
+    const d = apply(withKeys, 'spin', {}, S(1));
+    valid(d);
+    // The range is 1 s to 2 s; the key at 1.5 s goes, those at 0.5 s and 5 s stay, and the start reads the layer's value without it.
+    expect(rows(d, 'rotation').map((r) => r[0])).toEqual([S(0.5), S(1), S(2), S(5)]);
+    expect(tracks(apply(d, 'spin', {}, S(1)))).toEqual(tracks(d));
+  });
+
+  it('loops 10 give the documented key counts, joined at the cycle ends', () => {
+    const count = (id: string, prop: string) => rows(apply(base(), id, { loops: 10 }, S(0)), prop).length;
+    expect([count('shake', 'x'), count('pulse', 'scaleX'), count('float', 'y'), count('spin', 'rotation')]).toEqual([51, 21, 21, 11]);
+  });
+
+  it('a direction given to a preset that does not use one changes nothing; Spin applied with Up turns clockwise', () => {
+    for (const id of ['fade-in', 'pop-in', 'pulse']) expect(tracks(apply(base(), id, { direction: 'left' }, S(1)))).toEqual(tracks(apply(base(), id, {}, S(1))));
+    expect(tracks(apply(base(), 'spin', { direction: 'up' }, S(1)))).toEqual(tracks(apply(base(), 'spin', {}, S(1))));
+  });
+
+  it('keeps values inside the property limits', () => {
+    const big = produce(base(), (x) => {
+      x.entities.layers.L!.base.scaleX = 9.5;
+      x.entities.layers.L!.base.scaleY = 0.02;
+    });
+    const d = apply(big, 'pop-in', {}, S(1));
+    valid(d);
+    expect(rows(d, 'scaleX').map((r) => r[1])).toEqual([5.7, 10, 9.5]);
+    expect(rows(d, 'scaleY').map((r) => r[1])).toEqual([0.012, 0.0216, 0.02]);
+    const faint = apply(produce(big, (x) => void (x.entities.layers.L!.base.opacity = 0)), 'fade-in', {}, S(1));
+    expect(rows(faint, 'opacity').map((r) => r[1])).toEqual([0, 0]);
+  });
+
+  it('each is one undo step with the preset’s name, and the camera and locked layers are refused', () => {
+    for (const id of NEW) {
+      const d = base();
+      const [next, patches, inverse] = produceWithPatches(d, applyPreset({ layerId: 'L', preset: P(id), settings: {}, start: S(1), size: SIZE, newId: ids }));
+      expect(patches.length).toBeGreaterThan(0);
+      expect(applyPatches(next, inverse)).toEqual(d);
+      expect(apply(d, id, {}, 0, 'cam')).toBe(d);
+      const locked = produce(d, setLocked(['L'], true));
+      expect(apply(locked, id, {}, 0)).toBe(locked);
+    }
+  });
+
+  it('keys these properties: position when it travels, opacity, scale, rotation', () => {
+    expect(presetProps(P('fade-in'), 'right')).toEqual(['opacity']);
+    expect(presetProps(P('pop-in'), 'right')).toEqual(['opacity', 'scaleX', 'scaleY']);
+    expect(presetProps(P('spin'), 'left')).toEqual(['rotation']);
+    expect(presetProps(P('pulse'), 'right')).toEqual(['scaleX', 'scaleY']);
+    expect(presetProps(P('shake'), 'up')).toEqual(['y']);
+    expect(presetProps(P('float'), 'left')).toEqual(['x']);
+    expect(presetDirections(P('fade-in'))).toEqual([]);
+    expect(presetDirections(P('shake'))).toEqual(['left', 'right', 'up', 'down']);
   });
 });
 

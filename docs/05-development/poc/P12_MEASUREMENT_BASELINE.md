@@ -81,6 +81,26 @@ The slowest single pass (p95 equals max with 10 runs) was 0.3693 ms for six prop
 
 **What this supports:** on this Mac, computing the curves of six 100-key properties takes about 0.3 ms, so sampling is not the likely cost of a redraw at 100 keys. **What it does not support:** any claim about drawing, a pointer drag, a larger track, or another machine. The criterion ANIM-11 AC10 (a redraw budget for 100 keys) is **not** closed by this note: DEV-188 states the budget and measures the real redraw. No budget is set here.
 
+## 7. Value-graph redraw in jsdom (DEV-188)
+
+The time React takes to render the Curves view of a 100-key property, in the DOM test environment. Written for the owner, who sets any budget from it (ANIM-11 criterion 10, reworded: measured and recorded, no threshold). Same method as §2 (3 warm-up passes, 10 timed passes, `performance.now()`), same Mac and Node version.
+
+- **Command**, from `app/`: `node node_modules/vitest/vitest.mjs run --project bench test/dom/bench/valueGraphRender.bench.tsx --reporter=verbose --disableConsoleIntercept`.
+- **Fixture:** one layer with one x track of 100 keys over 60 s (the §6 mix of eases), the graph at the test environment's default size of 600 × 200 px. A redraw is one wheel event (a pan, or a Ctrl+wheel zoom) that makes React re-render the whole graph: sample the curve, build the path, and render the grid, labels and 100 key buttons. A pass is 50 redraws; the mount pass is one mount of the graph.
+- **What is measured:** JavaScript and jsdom DOM work. **Not measured:** layout, paint, the compositor, a real browser or the Electron window, or any other machine. jsdom has no layout, so this is a floor and not an estimate of what a user sees.
+
+Medians in milliseconds over 10 runs, three separate runs:
+
+| Measure | Unit | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| Mount the graph (select the layer in the Curves view) | ms per mount | 14.8286 | 14.3161 | 14.4333 |
+| Pan by the wheel, re-render the whole graph | ms per redraw | 2.3172 | 2.3363 | 2.4315 |
+| Zoom by Ctrl+wheel, re-render the whole graph | ms per redraw | 2.4858 | 2.5024 | 2.4545 |
+
+The slowest pass of each row (p95 equals max with 10 runs): mount 18.99, 18.27 and 18.98 ms; pan 3.75, 3.66 and 3.80 ms; zoom 3.71, 3.72 and 3.89 ms. The medians moved by up to about 5 % between runs (pan, 2.32 to 2.43), inside the 10 % noise of §3; the slowest pass is up to about 1.6 times the median. These are the runs after the review fixes (visible headings and labels, key counts and the shortcut hint added to the panel). A first set of three runs before them gave medians of 10.5 to 11.5 ms (mount), 1.77 to 1.93 ms (pan) and 1.88 to 2.03 ms (zoom), so the panel's markup added about 25 to 35 % in jsdom.
+
+**What this supports:** on this Mac, in jsdom, a pan or zoom redraw of a 100-key property costs about 2.3 to 2.5 ms of script and DOM work, and the first mount about 14 to 15 ms. **What it does not support:** any claim about how the graph feels in the app, about a larger track, or about another machine. **No threshold is set from these numbers.** A measurement in the running app needs the owner's approval to open the window (DEV-188 plan, question 10).
+
 ## Change history
 
 | Date | Change |
@@ -89,3 +109,5 @@ The slowest single pass (p95 equals max with 10 runs) was 0.3693 ms for six prop
 | 2026-12-20 | After the QA review: third run with all lines, p95 equals max noted, run-to-run noise, the single-shape fixture limit |
 | 2026-12-20 | §5 added by DEV-181: the cache recommendation |
 | 2026-12-20 | §6 added by DEV-187: value-graph sampling cost, three runs |
+| 2026-12-20 | §7 added by DEV-188: value-graph redraw cost in jsdom, three runs |
+| 2026-12-20 | §7 re-measured by DEV-188 after the review fixes (three runs; the earlier set is kept in the text) |

@@ -30,6 +30,8 @@ import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { useEditorStore, ZOOM } from './editorStore';
+import { ValueGraph } from './ValueGraph';
+import { graphBus } from './valueGraphBus';
 import { labelFor, layerName, refuseLocked, setLockedFor, setVisibleFor } from './editorActions';
 import {
   addKeyAtPlayhead,
@@ -144,6 +146,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   const clipSel = useEditorStore((s) => s.clips);
   const keySel = useEditorStore((s) => s.keys);
   const snap = useEditorStore((s) => s.snap);
+  const view = useEditorStore((s) => s.timelineView);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [trackDrop, setTrackDrop] = useState<{ id: string; to: number } | null>(null);
@@ -529,6 +532,33 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
           {doc.range ? `Range ${timecode(doc.range.in, fps)} – ${timecode(doc.range.out, fps)}` : 'No range'}
         </span>
         <div className="flex-1" />
+        <div role="group" aria-label="Timeline view" className="flex items-center rounded-md border border-line-subtle p-2">
+          {(['dope', 'curves'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              title={v === 'dope' ? 'Dope sheet: keys and clips over time' : 'Curves: one property as a value curve'}
+              onClick={() => editor().setTimelineView(v)}
+              className={cx('h-28 shrink-0 whitespace-nowrap rounded-sm px-8 text-label', view === v ? 'bg-raised text-fg' : 'text-fg-3 hover:bg-raised')}
+            >
+              {v === 'dope' ? 'Dope sheet' : 'Curves'}
+            </button>
+          ))}
+        </div>
+        {view === 'curves' ? (
+          <>
+            <IconButton icon="zoomOut" label="Zoom graph out (−)" onClick={() => graphBus.send({ type: 'zoom', factor: 1.5 })} />
+            <IconButton icon="zoomIn" label="Zoom graph in (+)" onClick={() => graphBus.send({ type: 'zoom', factor: 1 / 1.5 })} />
+            <button type="button" title="Fit graph" aria-label="Fit graph" className="h-28 shrink-0 whitespace-nowrap rounded-md px-8 text-label text-fg-2 hover:bg-raised" onClick={() => graphBus.send({ type: 'fit' })}>
+              Fit
+            </button>
+            <button type="button" title="Fit selected key" aria-label="Fit selected" className="h-28 shrink-0 whitespace-nowrap rounded-md px-8 text-label text-fg-2 hover:bg-raised" onClick={() => graphBus.send({ type: 'fitKey' })}>
+              Fit selected
+            </button>
+          </>
+        ) : (
+          <>
         <IconButton icon="zoomOut" label="Zoom out (−)" onClick={() => editor().setZoom(pps / 1.5)} />
         <input
           type="range"
@@ -551,7 +581,12 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
         >
           Fit
         </button>
+          </>
+        )}
       </div>
+      {view === 'curves' ? (
+        <ValueGraph doc={doc} />
+      ) : (
       <div ref={scroller} className="relative min-h-0 flex-1 overflow-auto" onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="relative" style={{ width: HEADER_W + width, minHeight: '100%' }}>
           {/* Ruler: scene segments and time labels; press or drag to move the playhead. */}
@@ -810,6 +845,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
           <Playhead pps={pps} scroller={scroller} />
         </div>
       </div>
+      )}
     </section>
   );
 }

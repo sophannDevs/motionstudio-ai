@@ -6,6 +6,8 @@ import { registerSelectionScope } from '../../state/selectionScopes';
 
 export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio' | 'text';
 export type CanvasMode = 'camera' | 'stage';
+/** The timeline area shows the dope sheet (tracks and key diamonds) or the value graph (DD-30). */
+export type TimelineView = 'dope' | 'curves';
 
 /** Timeline zoom limits in screen pixels per second. 10, 600 and the initial 80 are assumptions [A]. */
 export const ZOOM = { min: 10, max: 600, initial: 80 } as const;
@@ -42,6 +44,7 @@ interface EditorState {
   safeAreas: boolean;
   /** Timeline zoom in screen pixels per second. */
   zoom: number;
+  timelineView: TimelineView;
   announce: (m: string) => void;
   reset: (projectId: string | null) => void;
   select: (ids: string[]) => void;
@@ -60,6 +63,7 @@ interface EditorState {
   setMode: (mode: CanvasMode) => void;
   setSafeAreas: (on: boolean) => void;
   setZoom: (pxPerSecond: number) => void;
+  setTimelineView: (view: TimelineView) => void;
 }
 
 const initial = {
@@ -74,6 +78,7 @@ const initial = {
   playhead: 0,
   playing: false,
   rate: 1,
+  timelineView: 'dope' as TimelineView,
 };
 
 export const useEditorStore = create<EditorState>()((set) => ({
@@ -105,6 +110,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   setMode: (mode) => set({ mode }),
   setSafeAreas: (safeAreas) => set({ safeAreas }),
   setZoom: (zoom) => set({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) }),
+  setTimelineView: (timelineView) => set({ timelineView }),
 }));
 
 // Undo brings back the selection the command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).

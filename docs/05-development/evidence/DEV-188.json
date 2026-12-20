@@ -1,0 +1,179 @@
+{
+  "task": "DEV-188",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "799d531 plus the DEV-188 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 218 files, 2325 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 107 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "78 test files, 1248 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 198 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 407ms"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project bench test/dom/bench/valueGraphRender.bench.tsx --reporter=verbose --disableConsoleIntercept (from app/), three runs",
+      "exit_code": 0,
+      "summary": "medians: mount 14.3 to 14.8 ms, pan 2.32 to 2.43 ms, zoom 2.45 to 2.50 ms in jsdom; see P12_MEASUREMENT_BASELINE.md section 7"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "unit and dom tests written with the code, four type checks, import lint, full suite, production build, 14 mutation checks",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The e2e suite and the packaged app were not run: they open the app window, which needs the owner's approval (plan question 10 allows it when the task is ready). No person used the Curves view with a pointer, a keyboard or a screen reader; jsdom has no layout, so plot sizes and the wheel's real deltas are simulated."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        8,
+        15
+      ],
+      "findings": [
+        "ANIM-11 AC2 (drag moves time and value together, one undo step 'Move key', refusals said): valueGraph.test.tsx, 'a pointer drag'. AC3 (keyboard and fields do the same, merged steps): 'the keyboard on a point' and 'the Time and Value fields'. AC4 (zoom, pan, fit and scrub change the view and not the document): 'zoom, pan, fit and scrub'. AC10 (time to compute and render a 100-key property is measured and recorded, no budget): P12_MEASUREMENT_BASELINE.md section 7, jsdom only, not the running app. AC5 to AC7 (several properties, handles, multi-select) belong to DEV-189.",
+        "Results are from jsdom tests on this Mac; the look against DD-30 (contrast, focus ring, 28 px toolbar) was not compared with a running window."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "two reviews, interpretation not observed evidence",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer",
+          "summary": "Found the effects keyed on the layer while the plot mounts later, stale field text on a clamped value, a locked press that selected before refusing, a missing 'keys' word, no visible headings or field labels when disabled, 'Fit key' naming and missing titles, toggle height, empty-state hint and role, field error links, and a proposal text that contradicted itself on the tab stop. All applied; the proposal text was corrected and the rounding and 9 px deviations are flagged to the owner. Read from source, not run."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "38 plus 6 tests pass; the bench matched the note. One medium (the same effect keying), lows: stale field text, 3-decimal rounding losing precision on percentages, a stale base when an undo comes between the press and the 3 px threshold, timelineView not reset. All fixed; the listed test gaps (Shift wheel, Ctrl+Shift and Ctrl+Alt zoom, middle-button pan, off-view focus, narrow message, wheel preventDefault, announcements, no-keys-then-add-key, locked press, deleted key, reset) were added as 12 tests. Camera limits and a hidden layer still have no test of their own. Reviewer read and ran the tests; nothing else was run."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

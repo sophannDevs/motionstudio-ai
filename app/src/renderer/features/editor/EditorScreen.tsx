@@ -19,6 +19,7 @@ import { LayersPanel } from './LayersPanel';
 import { Inspector } from './Inspector';
 import { CanvasView } from './CanvasView';
 import { Timeline } from './Timeline';
+import { graphBus } from './valueGraphBus';
 import { EditMenu } from './EditMenu';
 import { Transport } from './Transport';
 import { useProjectPlayback } from './useProjectPlayback';
@@ -143,8 +144,9 @@ export function EditorScreen() {
     'timeline.clearRange': () => clearRange(),
     'timeline.split': () => splitAtPlayhead(),
     'timeline.snap': () => toggleSnap(),
-    'timeline.zoomIn': () => useEditorStore.getState().setZoom(useEditorStore.getState().zoom * 1.5),
-    'timeline.zoomOut': () => useEditorStore.getState().setZoom(useEditorStore.getState().zoom / 1.5),
+    // While the Curves view shows, + and − zoom the graph, because the dope sheet is hidden (DD-30).
+    'timeline.zoomIn': () => (useEditorStore.getState().timelineView === 'curves' ? graphBus.send({ type: 'zoom', factor: 1 / 1.5 }) : useEditorStore.getState().setZoom(useEditorStore.getState().zoom * 1.5)),
+    'timeline.zoomOut': () => (useEditorStore.getState().timelineView === 'curves' ? graphBus.send({ type: 'zoom', factor: 1.5 }) : useEditorStore.getState().setZoom(useEditorStore.getState().zoom / 1.5)),
   });
 
   if (!doc || !session)

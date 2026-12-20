@@ -79,6 +79,7 @@ The owner approved the UI proposal [P12_DEV186_UI_PROPOSAL.md](../../docs/05-dev
 | ID | Decision | What changes in the design | Answers |
 |---|---|---|---|
 | DD-29 | **Six more motion presets, post-MVP (Phase 12).** The Library's Motion tab and the editor's preset buttons list nine presets: the three of DD-22 and Fade in, Pop in, Spin, Pulse, Shake and Float, which apply to every layer kind and bake editable keys as DD-21 says. The Library gains an **Emphasis** filter (Spin, Pulse, Shake, Float). The direction group is shown only for a preset that travels or turns. The six are new motions, not among the prototype's 18; `design/prototype/` and its screenshots are unchanged. The other 15 motions stay out (they need a rig or a sprite) | The Motion tab (SCR-03) and the editor's preset buttons (SCR-08) | ANIM-10 |
+| DD-30 | **A value graph, post-MVP (Phase 12).** The timeline area has a **Dope sheet \| Curves** toggle. Curves shows one keyed property of the selected layer as a curve over time, with a point per key that can be dragged in time and value, its own zoom and pan, and the property's units as the Inspector shows them. While Curves shows, `+` and `−` zoom the graph. The approved timeline and the prototype are unchanged; the dope sheet stays the default. The view is not in the prototype and has no screenshot; it is reviewed against the dope sheet as built and the design tokens | The timeline (SCR-08) | ANIM-11 |
 
 ---
 
@@ -98,3 +99,4 @@ The owner approved the UI proposal [P12_DEV186_UI_PROPOSAL.md](../../docs/05-dev
 | 2026-12-15 | DD-27 added: the command palette and Settings gear differences from the prototype are accepted (owner, DEV-057 review) |
 | 2026-12-17 | DD-28 added: toast durations and stacking; DQ-05 removed from the open list (owner, DQ-05 answer and DEV-058 plan approval) |
 | 2026-12-20 | DD-29 added: six more motion presets and an Emphasis filter (owner, DEV-186 UI proposal approval) |
+| 2026-12-20 | DD-30 added: a value graph (Curves view) in the timeline area (owner, DEV-188 UI proposal approval) |

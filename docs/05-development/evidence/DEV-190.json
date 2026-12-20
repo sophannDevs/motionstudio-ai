@@ -1,0 +1,188 @@
+{
+  "task": "DEV-190",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "799d531",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 218 files, 2325 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 107 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/phase12.e2e.test.ts (from app/), run 1 of 3",
+      "exit_code": 0,
+      "summary": "15 passed (15), 18.45 s"
+    },
+    {
+      "cmd": "same, run 2 of 3",
+      "exit_code": 0,
+      "summary": "15 passed (15), 18.51 s"
+    },
+    {
+      "cmd": "same, run 3 of 3",
+      "exit_code": 0,
+      "summary": "15 passed (15), 18.69 s"
+    },
+    {
+      "cmd": "break 1: Back out control point 1.5 changed to 0.2 in the built bundle, e2e file run",
+      "exit_code": 1,
+      "summary": "1 failed, 14 passed: the shapes test (ANIM-09 AC1)"
+    },
+    {
+      "cmd": "break 2: bakeEase made a no-op in the built bundle, e2e file run",
+      "exit_code": 1,
+      "summary": "1 failed, 14 passed: the Bake bounce test (ANIM-09 AC2)"
+    },
+    {
+      "cmd": "break 3: pasteCopiedKeys returns false in the built bundle, e2e file run",
+      "exit_code": 1,
+      "summary": "3 failed, 12 passed: key paste, Scale time, and the text-field test"
+    },
+    {
+      "cmd": "break 4: pastePose returns before writing in the built bundle, e2e file run",
+      "exit_code": 1,
+      "summary": "1 failed, 14 passed: the Copy pose and Paste pose test (CHAR-09)"
+    },
+    {
+      "cmd": "break 5: Spin end rotation 360 changed to 180 in the built bundle, e2e file run",
+      "exit_code": 1,
+      "summary": "2 failed, 13 passed: Apply Spin (ANIM-10 AC1, AC2) and the preview test"
+    },
+    {
+      "cmd": "break 6: preview rotate sign flipped in the built bundle, e2e file run",
+      "exit_code": 1,
+      "summary": "1 failed, 14 passed: the preview test (ANIM-10 AC6)"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 198 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/), after the breaks were reverted",
+      "exit_code": 0,
+      "summary": "built; the e2e file then passed 15 of 15"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "new e2e file run three times against the built app, six deliberate breaks of the built bundle each made a test fail then were reverted, type check, import lint, rebuild",
+      "commands": [
+        8,
+        9,
+        10,
+        17,
+        18,
+        19
+      ],
+      "findings": [
+        "The break checks changed only the built bundle (app/out), never app source; the bundle was restored byte-identical and rebuilt. Breaks 1 to 3 hit one bundle, then the other session rebuilt app/out; break 4 first ran against an unused bundle (no failure), so breaks 4 to 6 were run again against the live bundle.",
+        "Not covered: Cmd+C and Cmd+V through the native macOS menu, a screen reader, contrast, Khmer and Korean labels."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each approved criterion checked against the run output",
+      "commands": [
+        8,
+        9,
+        10,
+        17
+      ],
+      "findings": [
+        "Each planned test exists and passes on the owner's Mac (15 tests); three runs in a row passed; each of the six breaks made at least one test fail (exit code 1 recorded as the expected outcome); no app source, config or dependency changed by this task; one app finding is reported (Mod+V after a ruler click does nothing until the canvas, a layer or the timeline has focus).",
+        "Commands 11 to 16 (the six breaks) exit 1 on purpose: the expected outcome is a failing test, so they are listed here and not cited by the gate."
+      ]
+    },
+    "G2": {
+      "status": "NOT_APPLICABLE",
+      "reason": "a test-only change with no app source, architecture, data or security change; no reviewer opinion is claimed"
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

@@ -183,7 +183,7 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-187 | Value-graph model and key-value command (P12-04 groundwork; proposed ANIM-11) | 12 | P12_M0_PLAN §8, §10 (POC-12-02); REQ-07 | — | The sampled curve equals the evaluator to 1e-6, `setKeyValues` is tested, the sampling cost is measured and no schema changes; the owner approves | M | Done (owner approved 2026-12-20) |
-| DEV-188 | Value graph panel, one property (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-187 | A design decision and a UI proposal are approved, then the proposed ANIM-11 criteria 2 to 4 are met with evidence and no schema change; the owner approves | L | Not started (plan approved by the owner 2026-12-20) |
+| DEV-188 | Value graph panel, one property (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-187 | A design decision and a UI proposal are approved, then the proposed ANIM-11 criteria 2 to 4 are met with evidence and no schema change; the owner approves | L | Done 2026-12-20, approved by the owner |
 | DEV-189 | Several properties, Bézier handles and multi-select in the value graph (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-188 | A UI proposal addendum is approved, then the proposed ANIM-11 criteria 5 to 7 are met with evidence and no schema change; the owner approves | M | Not started (plan approved by the owner 2026-12-20) |
 
 ---
@@ -310,3 +310,6 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-187 started |
 | 2026-12-20 | DEV-187 built and reviewed; ready for approval |
 | 2026-12-20 | DEV-187 approved by the owner and completed |
+| 2026-12-20 | DEV-188 started; UI proposal drafted (P12_DEV188_UI_PROPOSAL) |
+| 2026-12-20 | DEV-188 UI proposal approved by the owner (DD-30 added; ANIM-11 criterion 10 reworded); code started |
+| 2026-12-20 | DEV-188 built and reviewed; approved by the owner |

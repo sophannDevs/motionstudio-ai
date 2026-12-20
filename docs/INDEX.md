@@ -46,6 +46,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [09-maintenance/LOCAL_USE_BASELINE.md](09-maintenance/LOCAL_USE_BASELINE.md) | **Phase 11, Stage 11.1.** The local-use baseline (no release exists): version, commit, schema versions, the one DMG and its checksum, the checks run, and what is not verified | 11 · Maintenance | For owner review |
 | [09-maintenance/ISSUE_MANAGEMENT.md](09-maintenance/ISSUE_MANAGEMENT.md) | **Phase 11, Stage 11.2.** Issue types, severity and priority, the lifecycle, the standard fix flow, report and resolution templates, and a triage snapshot of the open application issues (DEC-052) | 11 · Maintenance | For owner review |
 | [09-maintenance/MAINTENANCE_AGENT_WORKFLOW.md](09-maintenance/MAINTENANCE_AGENT_WORKFLOW.md) | **Phase 11, Stage 11.3.** Which existing agent, skill or gate does each maintenance job; the permission check; four proposed changes; the exercise candidate | 11 · Maintenance | For owner review |
+| [09-maintenance/DIAGNOSTICS_GUIDE.md](09-maintenance/DIAGNOSTICS_GUIDE.md) | **Phase 11, Stage 11.4.** What the app logs and reports today, the real log on the owner's Mac (counts only), eight gaps, and a three-step diagnostics proposal that needs approval | 11 · Maintenance | For owner review |
 | [MG1_SHELL_NOTIFICATIONS_REPORT.md](MG1_SHELL_NOTIFICATIONS_REPORT.md) | **Phase 9, MG-1.** The MS-02 exit (DEV-061): ROADMAP §3 checked against the task evidence, the checks run, and the conditions carried forward to stage C and MG-2 | 9 · MG-1 | Approved with conditions by the owner, 2026-12-18 |
 | [MG2_EXPORT_TASKS_REPORT.md](MG2_EXPORT_TASKS_REPORT.md) | **Phase 9, MG-2.** The MS-01 exit (DEV-051): ROADMAP §3 checked for MS-01 against the DEV-111 and DEV-162 evidence, the checks run, and the conditions carried forward | 9 · MG-2 | Draft, for the owner's decision |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
@@ -123,7 +124,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | `docs/06-quality/` | Quality and security: AI development security, test plan, acceptance criteria, performance, security, licences, traceability |
 | `docs/07-operations/` | Release, deployment, troubleshooting, user guide |
 | `docs/08-decisions/` | The decision log, the changelog, known issues |
-| `docs/09-maintenance/` | Maintenance after Phase 9: the local-use baseline, issue management and the maintenance agent workflow (Phase 11-lite) |
+| `docs/09-maintenance/` | Maintenance after Phase 9: the local-use baseline, issue management, the maintenance agent workflow and diagnostics (Phase 11-lite) |
 
 Other numbers are kept free for later phases. A folder is created when it gets its first document.
 
@@ -241,3 +242,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-20 | Phase 11 (maintenance), Stage 11.1: `docs/09-maintenance/` created with LOCAL_USE_BASELINE.md |
 | 2026-12-20 | Phase 11, Stage 11.2: ISSUE_MANAGEMENT.md added; decision log now DEC-001 to DEC-052 |
 | 2026-12-20 | Phase 11, Stage 11.3: MAINTENANCE_AGENT_WORKFLOW.md added |
+| 2026-12-20 | Phase 11, Stage 11.4: DIAGNOSTICS_GUIDE.md added |

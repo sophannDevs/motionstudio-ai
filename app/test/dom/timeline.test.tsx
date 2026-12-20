@@ -10,7 +10,7 @@ import { setStageFactory } from '../../src/renderer/features/editor/stageContext
 import { pause, play } from '../../src/renderer/features/editor/timelineActions';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
-import { setSpans } from '../../src/shared/commands';
+import { setLocked, setSpans } from '../../src/shared/commands';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, serializeProject, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
@@ -216,6 +216,152 @@ describe('dragging in Layers (TIME-01 AC1, ANIM-01 AC2, DEV-161)', () => {
     expect(dropIndex(d, open, child, -1)).toBe(0);
     expect(dropIndex(d, open, child, -3)).toBe(0);
     expect(dropIndex(d, open, { id: 'g1', parentId: 'g', from: 0 }, 5)).toBe(1);
+  });
+});
+
+describe('ripple delete and close gap (TIME-09, DEV-192)', () => {
+  const S = TIMEBASE;
+  /** desk's clips: 1 to 2 s (`a`), 3 to 4 s (`b`) and 5 to 7 s (`c`); lamp keeps its own clip. A key of desk sits at 4.5 s. */
+  async function gapped() {
+    const ids = await setup();
+    const a = Object.values(doc().entities.clips).find((c) => c.layerId === ids.desk)!.id;
+    act(() =>
+      store().apply('setup', (d) => {
+        d.entities.clips[a]!.start = 1 * S;
+        d.entities.clips[a]!.duration = 1 * S;
+        d.entities.clips.b = { id: 'b', layerId: ids.desk, start: 3 * S, duration: 1 * S };
+        d.entities.clips.c = { id: 'c', layerId: ids.desk, start: 5 * S, duration: 2 * S };
+        d.entities.layers[ids.desk]!.anim.x = { keys: [{ id: 'kx', t: 4.5 * S, value: 7, ease: 'linear' }] };
+      }),
+    );
+    act(() => ed().select([]));
+    act(() => ed().setPlayhead(0));
+    return { ...ids, a };
+  }
+  const starts = (layerId: string) =>
+    Object.values(doc().entities.clips)
+      .filter((c) => c.layerId === layerId)
+      .sort((x, y) => x.start - y.start)
+      .map((c) => [c.id, c.start / S, c.duration / S]);
+  const titles = () => useToastStore.getState().toasts.map((x) => x.title);
+  const details = () => useToastStore.getState().toasts.map((x) => x.detail);
+  const press = (name: string) => fireEvent.click(within(timeline()).getByRole('button', { name }));
+
+  it('has the two buttons in the Dope sheet view and not in Curves', async () => {
+    await gapped();
+    expect(within(timeline()).getByRole('button', { name: 'Ripple delete' })).toBeTruthy();
+    expect(within(timeline()).getByRole('button', { name: 'Close gap' })).toBeTruthy();
+    fireEvent.click(within(timeline()).getByRole('button', { name: 'Curves' }));
+    expect(within(timeline()).queryByRole('button', { name: 'Ripple delete' })).toBeNull();
+    expect(within(timeline()).queryByRole('button', { name: 'Close gap' })).toBeNull();
+  });
+
+  it('Ripple delete removes the selected clip and moves the later ones on its track; keys do not move; one Undo restores', async () => {
+    const { desk, lamp, a } = await gapped();
+    const lampBefore = starts(lamp);
+    act(() => ed().selectClips(['b']));
+    press('Ripple delete');
+    expect(starts(desk)).toEqual([[a, 1, 1], ['c', 4, 2]]);
+    expect(starts(lamp)).toEqual(lampBefore);
+    expect(doc().entities.layers[desk]!.anim.x!.keys.map((k) => k.t)).toEqual([4.5 * S]);
+    expect(titles()).toContain('Ripple deleted clip');
+    expect(details().join(' ')).toContain('Keys and audio did not move.');
+    expect(store().past.at(-1)!.label).toBe('Ripple delete clip of “desk”');
+    expect(ed().clips).toEqual([]);
+    valid();
+    act(() => void store().undo());
+    expect(starts(desk).map((r) => r[1])).toEqual([1, 3, 5]);
+  });
+
+  it('Ripple delete of the last clip of a track just deletes it and says no later clip moved', async () => {
+    const { desk } = await gapped();
+    act(() => ed().selectClips(['c']));
+    press('Ripple delete');
+    expect(starts(desk).map((r) => r[0] === 'c')).not.toContain(true);
+    expect(details().join(' ')).toContain('No later clips to move.');
+    expect(store().past.at(-1)!.label).toBe('Ripple delete clip of “desk”');
+  });
+
+  it('Ripple delete with nothing selected, or a locked layer, says why and changes nothing', async () => {
+    const { desk } = await gapped();
+    const before = serializeProject(doc());
+    press('Ripple delete');
+    expect(titles()).toContain('Select a clip to ripple delete.');
+    expect(serializeProject(doc())).toBe(before);
+    act(() => store().apply('lock', setLocked([desk], true)));
+    const locked = serializeProject(doc());
+    act(() => ed().selectClips(['b']));
+    press('Ripple delete');
+    expect(titles()).toContain('“desk” is locked');
+    expect(serializeProject(doc())).toBe(locked);
+  });
+
+  it('Close gap moves the later clips earlier by the gap the playhead is in, as one named step; Undo restores', async () => {
+    const { desk } = await gapped();
+    act(() => ed().select([desk]));
+    act(() => ed().setPlayhead(2.5 * S));
+    press('Close gap');
+    expect(starts(desk).map((r) => r[1])).toEqual([1, 2, 4]);
+    expect(titles()).toContain('Closed a gap of 30 frames on “desk”');
+    expect(details().join(' ')).toContain('Keys and audio did not move.');
+    expect(store().past.at(-1)!.label).toBe('Close gap on “desk”');
+    expect(doc().entities.layers[desk]!.anim.x!.keys.map((k) => k.t)).toEqual([4.5 * S]);
+    valid();
+    act(() => void store().undo());
+    expect(starts(desk).map((r) => r[1])).toEqual([1, 3, 5]);
+  });
+
+  it('Close gap closes a gap before the first clip to 0, and works from a selected clip alone', async () => {
+    const { desk } = await gapped();
+    act(() => ed().selectClips(['b']));
+    act(() => ed().setPlayhead(0.5 * S));
+    press('Close gap');
+    expect(starts(desk).map((r) => r[1])).toEqual([0, 2, 4]);
+  });
+
+  it('Close gap says why when it cannot act, and changes nothing', async () => {
+    const { desk } = await gapped();
+    const before = serializeProject(doc());
+    press('Close gap');
+    expect(titles()).toContain('Select a track to close a gap on.');
+    act(() => ed().select([desk]));
+    act(() => ed().setPlayhead(5.5 * S));
+    press('Close gap');
+    expect(titles()).toContain('Put the playhead in a gap on a selected track.');
+    act(() => ed().setPlayhead(7.5 * S));
+    press('Close gap');
+    expect(serializeProject(doc())).toBe(before);
+    act(() => store().apply('lock', setLocked([desk], true)));
+    act(() => ed().setPlayhead(2.5 * S));
+    const locked = serializeProject(doc());
+    press('Close gap');
+    expect(titles()).toContain('“desk” is locked');
+    expect(serializeProject(doc())).toBe(locked);
+  });
+
+  it('the Edit menu offers Ripple delete while clips are selected, and Close gap only in a gap that can close', async () => {
+    const { desk } = await gapped();
+    const openMenu = () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Edit$/ }));
+      return screen.getByRole('menu', { name: 'Edit' });
+    };
+    let menu = openMenu();
+    expect(within(menu).queryByRole('menuitem', { name: /Ripple delete/ })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: 'Close gap' })).toBeNull();
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    // An audio clip shares the clip selection but cannot be rippled, so it does not make the item appear.
+    act(() => ed().selectClips(['an-audio-clip']));
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    menu = openMenu();
+    expect(within(menu).queryByRole('menuitem', { name: /Ripple delete/ })).toBeNull();
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    act(() => ed().select([desk]));
+    act(() => ed().selectClips(['b']));
+    act(() => ed().setPlayhead(2.5 * S));
+    menu = openMenu();
+    expect(within(menu).getByRole('menuitem', { name: 'Ripple delete 1 clip' })).toBeTruthy();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Close gap' }));
+    expect(starts(desk).map((r) => r[1])).toEqual([1, 2, 4]);
   });
 });
 

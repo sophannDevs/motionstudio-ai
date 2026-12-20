@@ -30,6 +30,10 @@ import {
   bakeEase,
   bakePlan,
   skipText,
+  closeGap,
+  closeGapPlan,
+  rippleDelete,
+  ripplePlan,
 } from '../../../shared/commands';
 import type { Ease, LayerProp } from '../../../shared/evaluator';
 import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
@@ -449,6 +453,85 @@ export function nudgeClips(frames: number): void {
   const problem = spanProblem(doc, spans, frame(doc));
   if (problem) return say(problem);
   project().apply(ids.length === 1 ? 'Move clip' : `Move ${ids.length} clips`, setSpans(spans), { mergeKey: `clips:${ids.join(',')}` });
+}
+
+const RIPPLE_NOTE = 'Keys and audio did not move.';
+
+/** A refusal is shown as a message and announced, so a screen reader hears it too (DEV-192 proposal §3). */
+function refuse(message: string): false {
+  say(message);
+  editor().announce(message);
+  return false;
+}
+
+/** The layers a clip action means: the selected layers and the layers of the selected clips. */
+function clipTargets(doc: ProjectDocument): string[] {
+  const fromClips = editor().clips.map((id) => doc.entities.clips[id]?.layerId);
+  return [...new Set([...editor().selection, ...fromClips])].filter((id): id is string => id !== undefined && !!doc.entities.layers[id]);
+}
+
+/**
+ * Ripple delete (TIME-09): deletes the selected layer clips and moves each later clip on the same track earlier by
+ * the removed length. Keys, audio clips, other tracks and the range stay. Refused, with a message and no change:
+ * nothing selected, audio clips selected, a locked layer.
+ */
+export function rippleDeleteSelected(): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  if (selectedAudio(doc).length > 0) return refuse('Ripple delete works on layer clips; audio clips do not move.');
+  const plan = ripplePlan(doc, editor().clips, frame(doc));
+  if (plan.problem) return refuse(plan.problem);
+  if (refuseLocked(doc, plan.layers)) {
+    editor().announce('A locked track: nothing changed');
+    return false;
+  }
+  const n = plan.deleted.length;
+  const label = n === 1 ? `Ripple delete clip of “${layerName(doc, plan.layers[0]!)}”` : `Ripple delete ${n} clips`;
+  if (!project().apply(label, rippleDelete(plan))) return false;
+  editor().selectClips([]);
+  const moved = plan.spans.length;
+  commandToast({
+    tone: 'success',
+    title: n === 1 ? 'Ripple deleted clip' : `Ripple deleted ${n} clips`,
+    detail: `${moved > 0 ? `${moved} later ${moved === 1 ? 'clip' : 'clips'} on the same track moved earlier.` : 'No later clips to move.'} ${RIPPLE_NOTE}`,
+  });
+  editor().announce(`${label}. ${RIPPLE_NOTE}`);
+  return true;
+}
+
+/** Why Close gap would do nothing at the playhead now, or null when it can act (for the Edit menu). */
+export function closeGapProblem(doc: ProjectDocument): string | null {
+  const targets = clipTargets(doc);
+  return closeGapPlan(doc, targets, editor().playhead, frame(doc)).problem;
+}
+
+/**
+ * Close gap (TIME-09): on each selected layer (or layer of a selected clip) with the playhead inside a gap, moves the
+ * next clip and all later ones earlier by the gap. A locked track refuses the whole action.
+ */
+export function closeGapAtPlayhead(): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  const targets = clipTargets(doc);
+  if (targets.length === 0) return refuse('Select a track to close a gap on.');
+  if (refuseLocked(doc, targets)) {
+    editor().announce('A locked track: nothing changed');
+    return false;
+  }
+  const plan = closeGapPlan(doc, targets, editor().playhead, frame(doc));
+  if (plan.problem) return refuse(plan.problem);
+  const n = plan.gaps.length;
+  const label = n === 1 ? `Close gap on “${layerName(doc, plan.gaps[0]!.layerId)}”` : `Close gap on ${n} tracks`;
+  if (!project().apply(label, closeGap(plan))) return false;
+  const frames = n === 1 ? Math.max(1, Math.round(plan.gaps[0]!.length / frame(doc))) : 0;
+  const skipped = plan.skipped > 0 ? ` ${plan.skipped} ${plan.skipped === 1 ? 'track' : 'tracks'} skipped (no gap at the playhead).` : '';
+  commandToast({
+    tone: 'success',
+    title: n === 1 ? `Closed a gap of ${frames} ${frames === 1 ? 'frame' : 'frames'} on “${layerName(doc, plan.gaps[0]!.layerId)}”` : `Closed ${n} gaps`,
+    detail: `Later clips on the same track moved earlier. ${RIPPLE_NOTE}${skipped}`,
+  });
+  editor().announce(`${label}. ${RIPPLE_NOTE}`);
+  return true;
 }
 
 /** Delete: keys first, then clips, then layers (the design's order). */

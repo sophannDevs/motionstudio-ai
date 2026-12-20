@@ -427,6 +427,80 @@ describe('the Phase 12 controls in the desktop app', () => {
     await until(async () => near(await pixel(960 / 1920, 800 / 1080), GREEN), 10_000, 'the layer drawn after the pop');
   });
 
+  // ---- DEV-192: ripple delete and close gap ----
+
+  it('Ripple delete and Close gap move the later clips of one track, as one undo step each, and leave the keys (TIME-09)', async () => {
+    const { page } = L!;
+    const clipsOfMia = (d: ProjectDocument) =>
+      Object.values(d.entities.clips)
+        .filter((c) => c.layerId === 'L_mia')
+        .sort((x, y) => x.start - y.start)
+        .map((c) => [c.start / S(1), c.duration / S(1)]);
+    // A clip by its time label: after an Undo a restored clip is last in the page, not in time order.
+    const clip = (from: string, to: string) => page.locator(`[data-testid="timeline"] [data-track="L_mia"] [data-clip][aria-label*="${from} to ${to}"]`);
+    const toolbar = page.getByRole('toolbar', { name: 'Timeline tools' });
+    const total = clipsOfMia(await saved(page))[0]![1]!;
+
+    // Three clips: 0 to 2 s, 2 to 3 s and 3 s to the end.
+    await tree(page, 'Mia').click();
+    for (const s of [2, 3]) {
+      await seekTo(page, s);
+      await canvas(page).focus();
+      await page.keyboard.press('s');
+    }
+    await expect.poll(() => page.locator('[data-testid="timeline"] [data-track="L_mia"] [data-clip]').count()).toBe(3);
+    await shot('ripple-buttons', toolbar);
+
+    // At the smallest window the app allows (1280 wide) the toolbar still holds every control, and the new buttons are whole.
+    const [w0, h0] = await L!.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.getSize());
+    await L!.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(1280, 720));
+    await expect
+      .poll(() => toolbar.evaluate((el) => (el.scrollWidth <= el.clientWidth + 1 ? 'fits' : `overflows by ${el.scrollWidth - el.clientWidth}`)))
+      .toBe('fits');
+    for (const name of ['Ripple delete', 'Close gap', 'Dope sheet', 'Curves']) {
+      const b = await toolbar.getByRole('button', { name }).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const p = el.closest('[role="toolbar"]')!.getBoundingClientRect();
+        return { whole: r.left >= p.left - 1 && r.right <= p.right + 1, clipped: el.scrollWidth > el.clientWidth + 1 };
+      });
+      expect(b, name).toEqual({ whole: true, clipped: false });
+    }
+    await shot('ripple-buttons-1280', toolbar);
+    await L!.app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]!.setSize(w!, h!), [w0!, h0!]);
+
+    // Ripple delete the middle clip: the last one moves 1 s earlier.
+    await clip('00:00:02:00', '00:00:03:00').click();
+    await toolbar.getByRole('button', { name: 'Ripple delete' }).click();
+    await visibleText(page, 'Ripple deleted clip');
+    let doc = await saved(page, (d) => clipsOfMia(d).length === 2);
+    expect(clipsOfMia(doc)).toEqual([[0, 2], [2, total - 3]]);
+    expect(Object.keys(layerOf(doc, 'Mia').anim)).toEqual([]);
+    await undo(page);
+    doc = await saved(page, (d) => clipsOfMia(d).length === 3);
+    expect(clipsOfMia(doc)).toEqual([[0, 2], [2, 1], [3, total - 3]]);
+
+    // Delete the middle clip (a gap of 1 s), then close the gap from the middle of it.
+    await clip('00:00:02:00', '00:00:03:00').click();
+    await page.keyboard.press('Delete');
+    doc = await saved(page, (d) => clipsOfMia(d).length === 2);
+    expect(clipsOfMia(doc)).toEqual([[0, 2], [3, total - 3]]);
+    await seekTo(page, 2.5);
+    await tree(page, 'Mia').click();
+    await toolbar.getByRole('button', { name: 'Close gap' }).click();
+    await visibleText(page, 'Closed a gap of');
+    doc = await saved(page, (d) => clipsOfMia(d)[1]![0] === 2);
+    expect(clipsOfMia(doc)).toEqual([[0, 2], [2, total - 3]]);
+
+    // With the playhead over a clip there is no gap: the button says so and nothing changes.
+    await seekTo(page, 1);
+    await toolbar.getByRole('button', { name: 'Close gap' }).click();
+    await visibleText(page, 'Put the playhead in a gap on a selected track.');
+    expect(clipsOfMia(await saved(page))).toEqual([[0, 2], [2, total - 3]]);
+    await undo(page);
+    doc = await saved(page, (d) => clipsOfMia(d)[1]![0] === 3);
+    expect(clipsOfMia(doc)).toEqual([[0, 2], [3, total - 3]]);
+  });
+
   // ---- layout ----
 
   it('at the real Inspector width nothing in the new blocks overflows or is clipped', async () => {

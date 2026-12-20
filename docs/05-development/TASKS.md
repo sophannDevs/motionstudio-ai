@@ -187,7 +187,7 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | DEV-189 | Several properties, Bézier handles and multi-select in the value graph (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-188 | A UI proposal addendum is approved, then the proposed ANIM-11 criteria 5 to 7 are met with evidence and no schema change; the owner approves | M | Done 2026-12-20, approved by the owner |
 | DEV-190 | End-to-end tests for the Phase 12 controls (DEV-182 to DEV-186) | 12 | P12_E2E_PLAN; REQ-07 | — | The planned e2e tests pass on the owner's Mac, each feature has a deliberate break that fails one, no app change; the owner approves | M | Completed 2026-12-20 (15 tests, 3 runs, 6 breaks) |
 | DEV-191 | End-to-end tests for the value graph (DEV-188, DEV-189) | 12 | P12_E2E_VALUEGRAPH_PLAN; REQ-07 | DEV-189 | The planned e2e tests pass on the owner's Mac, each area has a deliberate break that fails one, no app change; the owner approves | M | Completed 2026-12-20 (15 tests, 3 runs, 9 breaks) |
-| DEV-192 | Ripple delete and close gap for clips (P12-18 part; proposed TIME-09) | 12 | P12_SLICE4_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-09 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-20; waiting its turn |
+| DEV-192 | Ripple delete and close gap for clips (P12-18 part; proposed TIME-09) | 12 | P12_SLICE4_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-09 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-20, approved by the owner |
 | DEV-193 | Wave, Slide out and Pop out presets (P12-12 rest; proposed ANIM-12) | 12 | P12_SLICE4_PLAN; REQ-07 | — | The proposed ANIM-12 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-20, approved by the owner |
 
 ---
@@ -329,3 +329,5 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-193 started (Wave, Slide out, Pop out) |
 | 2026-12-20 | DEV-193 built and reviewed; approved by the owner; COMPLETED |
 | 2026-12-20 | DEV-191 e2e file passes three runs and nine deliberate breaks fail it; approved by the owner; COMPLETED |
+| 2026-12-20 | DEV-192 started; UI proposal drafted (P12_DEV192_UI_PROPOSAL) |
+| 2026-12-20 | DEV-192 UI proposal approved by the owner; built and reviewed; approved by the owner; COMPLETED |

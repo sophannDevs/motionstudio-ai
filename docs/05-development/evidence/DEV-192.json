@@ -1,0 +1,198 @@
+{
+  "task": "DEV-192",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "fb4100b",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 226 files, 2374 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 108 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "80 files, 1349 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 199 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/phase12.e2e.test.ts (from app/), final run on the final build",
+      "exit_code": 0,
+      "summary": "16 passed (16), 20.49 s"
+    },
+    {
+      "cmd": "same file, earlier run 1 of 3 on the first build (before the Edit menu fix)",
+      "exit_code": 0,
+      "summary": "16 passed (16), 19.39 s"
+    },
+    {
+      "cmd": "same file, earlier run 2 of 3 on the first build (before the Edit menu fix)",
+      "exit_code": 0,
+      "summary": "16 passed (16), 19.74 s"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written with the code and checked by mutation (15 deliberate breaks each made a test fail), four type checks, import lint, full suite, production build, the Phase 12 e2e file",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "findings": [
+        "Mutations: sum of lengths, later clips not moved, overlap checked against the deleted clip, next clip only, previous-end boundary, leading gap to 0, layer dedupe, clip dedupe (survived at first, a test was strengthened, then it failed), no lock check in either action, selection not cleared, clips' layers not targets, wrong undo label, Close gap always in the menu, buttons in both views.",
+        "The e2e file failed once on the first run, in the new test: after an Undo a restored clip is last in the page, so a clip chosen by position was the wrong one. The test now picks a clip by its time label. A later run added a window-width check at the 1280 px minimum (the toolbar fits, nothing clipped); after that the file passed 16 of 16 on three runs, and once more on the final build.",
+        "The packaged smoke test and a hand check on the Mac were not run. Contrast of the two buttons, focus after the action and a screen reader were not measured."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each TIME-09 criterion checked against test output",
+      "commands": [
+        8,
+        15
+      ],
+      "findings": [
+        "1 Ripple delete moves later clips on the same track by the removed length, one undo step: ripple.test.ts, timeline.test.tsx, the e2e case. 2 Close gap: ripple.test.ts, timeline.test.tsx, the e2e case. 3 no start before 0, overlap or end past the project: the plan is refused (ripple.test.ts, adjacent clips, past-the-end cases). 4 a locked layer refuses (timeline.test.tsx, both actions). 5 keys, audio and other tracks do not move: ripple.test.ts (a real key and the range), timeline.test.tsx (a key), the e2e case (Mia has no keys, so only the clips are checked there), and the toast and button titles say so. 6 undo restores an equal document and redo repeats: ripple.test.ts. 7 ordinary clips only: valid() on every result, no schema change.",
+        "A hand check on the Mac, a screen reader, contrast and Khmer and Korean labels were not covered."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "two reviews, interpretation not observed evidence; the UI proposal was also reviewed before code",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer (proposal)",
+          "summary": "No blocking issue. Applied: the gap's edges (a clip covers its start, not its end), Close gap also uses the layers of selected clips, a locked track refuses the whole action, selected keys and mixed selections, the sum of two deleted clips, gap length in frames, refusals announced and not only toasted, focus after the action."
+        },
+        {
+          "by": "ui-ux-reviewer (result)",
+          "summary": "The build matches the proposal on placement, style, titles, undo names, refusals and announcements. One real defect, fixed: the Edit menu showed Ripple delete for an audio-only selection (audio clips share the clip selection) and then refused; it now counts layer clips only, with a test. Left as is: the Edit menu items are not live while the menu stays open (they are read when it opens); a thin separator before the new buttons was suggested (an opinion, not applied); the new buttons use text-fg-2 where Snap's idle text is text-fg-3; contrast, focus after the action and a screen reader were not measured by the reviewer."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "The code matches the approved rules; no blocking defect; every expected number recomputed by hand. Gaps filled: a track emptied by ripple, a clip past the project end refusing the ripple, redo for Close gap, a real key in the 'keys do not move' test, the 'No later clips to move' message. Left as is: a nested locked group is not tested; audio selected together with layer clips is not tested; a ripple that must move a clip past the project end refuses the whole action while plain Delete would work (the span check runs before the lock check, so such a layer shows the span message); Close gap is offered in the Edit menu on a locked track and refuses on press."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

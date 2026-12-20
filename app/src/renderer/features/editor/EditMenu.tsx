@@ -9,7 +9,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { redo, undo } from '../../state/projectActions';
 import { useKeyLabel } from '../../shortcuts';
 import { useEditorStore } from './editorStore';
-import { copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys } from './timelineActions';
+import { closeGapAtPlayhead, closeGapProblem, copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys, rippleDeleteSelected } from './timelineActions';
 import { copyPoseFromSelection, pasteCopiedPose } from './characterKeys';
 import { copyPoseProblem } from '../../../shared/commands';
 
@@ -29,9 +29,12 @@ export function EditMenu() {
   const redoLabel = useProjectStore((s) => s.future[0]?.label);
   const selectedKeys = useEditorStore((s) => s.keys.length);
   const copiedKeys = useEditorStore((s) => s.clipboard.length);
+  const clipIds = useEditorStore((s) => s.clips);
   const hasPose = useEditorStore((s) => s.pose !== null);
   const selection = useEditorStore((s) => s.selection);
   const doc = useProjectStore((s) => s.doc);
+  // Audio clips share the clip selection; only layer clips can be rippled.
+  const selectedClips = doc ? clipIds.filter((id) => doc.entities.clips[id]).length : 0;
   const canCopyPose = doc !== null && selection.length === 1 && copyPoseProblem(doc, selection[0]) === null;
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -72,6 +75,9 @@ export function EditMenu() {
                   { label: `Duplicate ${selectedKeys} key${selectedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.duplicate'), run: () => void duplicateSelectedKeys() },
                 ]
               : []),
+            // Clips (TIME-09): Ripple delete while layer clips are selected; Close gap while the playhead is in a gap that can close.
+            ...(selectedClips > 0 ? [{ label: `Ripple delete ${selectedClips} clip${selectedClips === 1 ? '' : 's'}`, run: () => void rippleDeleteSelected() }] : []),
+            ...(doc !== null && closeGapProblem(doc) === null ? [{ label: 'Close gap', run: () => void closeGapAtPlayhead() }] : []),
             // Poses (CHAR-09): shown only when a rig layer is selected, or a pose is copied.
             ...(canCopyPose ? [{ label: 'Copy pose', run: () => void copyPoseFromSelection() }] : []),
             ...(hasPose ? [{ label: 'Paste pose', run: () => void pasteCopiedPose() }] : []),

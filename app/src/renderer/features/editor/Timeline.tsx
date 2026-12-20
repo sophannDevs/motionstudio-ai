@@ -36,7 +36,9 @@ import { labelFor, layerName, refuseLocked, setLockedFor, setVisibleFor } from '
 import {
   addKeyAtPlayhead,
   clearRange,
+  closeGapAtPlayhead,
   deleteAny,
+  rippleDeleteSelected,
   nudgeClips,
   nudgeKeys,
   pause,
@@ -516,6 +518,26 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       <div className="flex h-36 shrink-0 items-center gap-4 border-b border-line-subtle px-8" role="toolbar" aria-label="Timeline tools">
         <IconButton icon="split" label={keyLabel('Split at playhead', 'timeline.split')} onClick={splitAtPlayhead} />
         <IconButton icon="trash" label={keyLabel('Delete', 'edit.delete')} onClick={deleteAny} />
+        {view === 'dope' ? (
+          <>
+            <button
+              type="button"
+              title="Ripple delete: delete the selected clips and move the later clips on the same track earlier. Keys and audio do not move."
+              className="h-28 shrink-0 whitespace-nowrap rounded-md px-8 text-label text-fg-2 hover:bg-raised"
+              onClick={() => void rippleDeleteSelected()}
+            >
+              Ripple delete
+            </button>
+            <button
+              type="button"
+              title="Close gap: move the later clips on the selected track earlier to meet the previous clip. Keys and audio do not move."
+              className="h-28 shrink-0 whitespace-nowrap rounded-md px-8 text-label text-fg-2 hover:bg-raised"
+              onClick={() => void closeGapAtPlayhead()}
+            >
+              Close gap
+            </button>
+          </>
+        ) : null}
         <IconButton icon="keyframe" label={keyLabel('Add keyframe', 'keyframe.add')} disabled={selection.length === 0} onClick={() => addKeyAtPlayhead()} />
         <button
           type="button"

@@ -170,6 +170,14 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | DEV-182 | Key copy, paste, duplicate and scale in time (P12-02; proposed TIME-08) | 12 | REQ-07; DEC-046 | — | The proposed TIME-08 criteria are met with evidence and no schema change; the owner approves | M | Done (owner approved 2026-12-20) |
 | DEV-183 | Curve graph for a key ease (P12-04; proposed ANIM-08) | 12 | `design/docs/INTERACTION_SPEC.md` §3.5; REQ-07 | — | A UI proposal is approved, then the proposed ANIM-08 criteria are met with evidence and no schema change; the owner approves | M | Done (owner approved 2026-12-20; criterion 4 restated) |
 
+**Slice 2** (no schema change; plan [P12_SLICE2_PLAN.md](tasks/P12_SLICE2_PLAN.md), approved by the owner 2026-12-20):
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-184 | Curve shapes: back, bounce and elastic (P12-03; proposed ANIM-09) | 12 | P12_M0_PLAN §8; REQ-07 | — | A UI proposal is approved, then the proposed ANIM-09 criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-20; not started |
+| DEV-185 | Pose copy and paste (P12-10; proposed CHAR-09) | 12 | P12_M0_PLAN §8; REQ-07; CHAR-02 | — | The proposed CHAR-09 criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-20; not started |
+| DEV-186 | Six more motion presets (P12-12; proposed ANIM-10) | 12 | P12_M0_PLAN §8; ANIM-04; DD-21, DD-22 | — | A design decision and a UI proposal are approved, then the proposed ANIM-10 criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-20; not started |
+
 ---
 
 ## Change history
@@ -277,3 +285,5 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-183 built and reviewed; gate G4 FAIL on criterion 4 until the owner decides |
 | 2026-12-20 | DEV-183 criterion 4 restated by the owner; ready for approval |
 | 2026-12-20 | DEV-183 approved by the owner and completed |
+| 2026-12-20 | §9: Phase 12 slice 2 planned (DEV-184 to DEV-186, no schema change; P12_SLICE2_PLAN); records AWAITING_APPROVAL |
+| 2026-12-20 | §9: the slice 2 plan approved by the owner; DEV-184 to DEV-186 not started |

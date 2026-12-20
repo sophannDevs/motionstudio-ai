@@ -238,11 +238,12 @@ export function nudgeKeys(frames: number): void {
   project().apply(keys.length === 1 ? 'Move key' : `Move ${keys.length} keys`, moveKeys(keys, delta), { mergeKey: `keys:${keys.map((k) => k.keyId).join(',')}` });
 }
 
-export function setEaseFor(keys: readonly KeyRef[], ease: Ease, label = 'Set ease'): void {
+/** Sets the ease of the keys. `mergeKey` joins a run of steps (the graph's arrow keys) into one undo entry. */
+export function setEaseFor(keys: readonly KeyRef[], ease: Ease, label = 'Set ease', mergeKey?: string): void {
   const doc = project().doc;
   if (!doc || keys.length === 0) return;
   if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
-  project().apply(label, setKeyEase(keys, ease));
+  project().apply(label, setKeyEase(keys, ease), mergeKey === undefined ? undefined : { mergeKey });
 }
 
 // ---------- key copy, paste, duplicate and scale (TIME-08) ----------

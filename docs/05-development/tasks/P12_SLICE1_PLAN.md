@@ -146,3 +146,4 @@ Recommended answers are first.
 |---|---|
 | 2026-12-20 | Drafted after the owner approved the first slice with no schema change; records DEV-180 to DEV-183 created AWAITING_APPROVAL; P12-04 corrected: the segment graph is approved design (INTERACTION_SPEC §3.5), only the value graph is new |
 | 2026-12-20 | Approved by the owner with the recommended answers; DEV-180 started; FEATURES rows ANIM-08 and TIME-08 added as a post-MVP section so the MVP counts stay unchanged |
+| 2026-12-20 | ANIM-08 criterion 3 (1e-6 agreement) restated by the owner during DEV-183; the current wording is in FEATURES §11. The text above is kept as approved |

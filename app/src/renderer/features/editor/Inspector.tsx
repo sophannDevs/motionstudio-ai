@@ -15,6 +15,7 @@ import { AudioInspector } from './AudioInspector';
 import { CharacterInspector } from './CharacterInspector';
 import { TextInspector } from './TextInspector';
 import { PresetSection } from './PresetSection';
+import { EaseGraph } from './EaseGraph';
 
 interface FieldDef {
   prop: LayerProp;
@@ -244,6 +245,15 @@ function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument
               </option>
             ))}
           </select>
+          {first && same ? (
+            <EaseGraph
+              layer={layer}
+              keys={keys}
+              ease={first}
+              readOnly={readOnly}
+              noNext={keys.every((r) => !layer.anim[r.prop]!.keys.some((k) => k.t > tick))}
+            />
+          ) : null}
           {value === 'custom' ? <BezierFields bezier={bezier} readOnly={readOnly} onChange={(bz) => setEaseFor(keys, { bezier: bz }, `Set curve of “${layer.name}”`)} /> : null}
         </>
       )}

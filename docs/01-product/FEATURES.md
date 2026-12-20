@@ -295,7 +295,7 @@ Added on 2026-12-20, with the owner's approval of the Phase 12 slice 1 plan ([P1
 
 | ID | Acceptance criteria |
 |---|---|
-| ANIM-08 | 1. The graph draws the selected key's segment curve, and a step for Hold (`design/docs/INTERACTION_SPEC.md` §3.5). 2. Dragging a handle sets a custom ease within x 0 to 1 and y −0.5 to 1.5, as one undo step named "Change easing". 3. The drawn curve and the evaluator agree to 1e-6 at 100 sampled points. 4. Each handle can be moved by keyboard, and the number fields stay in step with the graph |
+| ANIM-08 | 1. The graph draws the selected key's segment curve, and a step for Hold (`design/docs/INTERACTION_SPEC.md` §3.5). 2. Dragging a handle sets a custom ease within x 0 to 1 and y −0.5 to 1.5, as one undo step named "Change easing". 3. The drawn curve is the exact cubic through the handles. It agrees with the evaluator to 1e-6 at 100 sampled points for the named eases and for the custom curves tested. For curves whose x is nearly flat somewhere (for example x1 near 1 with x2 near 0) the evaluator's solver stops at x within 1e-7 and differs by more, by up to 3.8e-4 among the curves measured; the evaluator is not changed (owner, 2026-12-20). 4. Each handle can be moved by keyboard, and the number fields stay in step with the graph |
 | TIME-08 | 1. Copy then paste puts the keys at the playhead with the same relative times, values and eases, as one undo step. 2. A pasted key replaces a key at the same tick; a property the target lacks is skipped and reported; a locked layer refuses; at most 500 keys per paste. 3. Scale in time (factor 0.1 to 10) keeps the first key fixed, snaps to frames, and refuses when two keys would meet or one would pass the start. 4. Undo restores a document equal to the original; redo reproduces the result. 5. The saved file holds only ordinary keys (no schema change) |
 
 ## Change history
@@ -307,3 +307,4 @@ Added on 2026-12-20, with the owner's approval of the Phase 12 slice 1 plan ([P1
 | 2026-12-12 | Phase 8: AI-01 and AI-02 moved from Should to Deferred (owner, after TE-04 FAIL); §9 recounted; SYS-11 covers macOS (owner added macOS); AI-01, AI-02 milestone MS-13 (Phase 8 review) |
 | 2026-12-14 | DQ-21 and PQ-08 marked settled (M8 plan, DD-21 and DD-22) |
 | 2026-12-20 | §11: ANIM-08 and TIME-08 added as Phase 12 additions (owner approval of the slice 1 plan); the MVP counts in §9 are unchanged |
+| 2026-12-20 | §11: ANIM-08 criterion 3 restated by the owner after DEV-183 measured the evaluator's solver (differs from the exact curve by up to 3.8e-4 on some steep curves); the evaluator is not changed |

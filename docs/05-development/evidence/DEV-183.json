@@ -1,0 +1,201 @@
+{
+  "task": "DEV-183",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "2cd6fbe",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 203 files, 2237 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 105 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "vitest run --project unit test/unit/easeGeometry.test.ts (from app/), written before easeGeometry.ts existed",
+      "exit_code": 1,
+      "summary": "suite failed: module not found"
+    },
+    {
+      "cmd": "vitest run --project dom test/dom/easeGraph.test.tsx (from app/), written before EaseGraph.tsx existed",
+      "exit_code": 1,
+      "summary": "14 of 16 failed (2 'no graph' cases passed because nothing was drawn)"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom test/unit/easeGeometry.test.ts test/dom/easeGraph.test.tsx (from app/), final",
+      "exit_code": 0,
+      "summary": "2 files: 18 unit and 22 dom tests passed"
+    },
+    {
+      "cmd": "tsc --noEmit for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json, tsconfig.e2e.json (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "191 files checked, 0 problems"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), runs 2 and 3 of 3 after the last edit",
+      "exit_code": 0,
+      "summary": "70 files, 1036 tests passed in each (996 before this task, 40 new)"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), run 1 of 3",
+      "exit_code": 1,
+      "summary": "test/dom/settingsSections.test.tsx 'asks before clearing the cache' failed once (1035 of 1036 passed, that test took 1040 ms); the file passes 5 of 5 runs alone; neither the file nor src/renderer/features/settings was touched by this task"
+    },
+    {
+      "cmd": "vitest run --project dom test/dom/settingsSections.test.tsx (from app/), 5 runs",
+      "exit_code": 0,
+      "summary": "12 of 12 passed each time"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the built CSS holds the new utilities (h-150, stroke-accent-text, forced-colors rules, bg-teal)"
+    },
+    {
+      "cmd": "check_docs.py after the proposal, record and TASKS edits",
+      "exit_code": 0,
+      "summary": "check_docs: 203 files, 0 problems"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written first, four type checks, import lint, full suite, production build",
+      "commands": [
+        10,
+        11,
+        12,
+        13,
+        16
+      ],
+      "findings": [
+        "One full-suite run of three had a failure in settingsSections.test.tsx (clear cache dialog, 1040 ms), a different unrelated timing-sensitive test from DEV-181's service.test.ts flake; it passes alone. Neither is filed as a known issue.",
+        "The e2e suite and the packaged smoke test were not run (they open the app window). Pointer dragging in the real app, pointer capture and real layout are checked only through jsdom with a mocked box.",
+        "Contrast measured from tokens.css (dark theme, the MVP ships dark only, DQ-08): curve 6.93:1, handle 9.59:1 (3:1 needed), control lines at 50 % 2.81:1 and grid 1.31:1 (decorative). Light theme, not shipped: handle 1.78:1, below 3:1; to fix before Light is enabled. Not checked in a real forced-colors window."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        10,
+        13
+      ],
+      "findings": [
+        "Criterion 4 failed as written (the drawn curve and the evaluator agree to 1e-6 at 100 points): the evaluator's solver differs from the exact curve by up to 3.8e-4 on curves whose x is nearly flat somewhere (3 % of 20,000 random allowed curves exceeded 1e-6, worst 1.2e-4; the region is wider than x1 near 1 with x2 near 0). The owner restated the criterion on 2026-12-20 (\"restate criterion 4, keep the evaluator as it is\"); FEATURES \u00a711 and DEV-183.md carry the restated text. G4 is judged against the restated criterion."
+      ],
+      "criteria": {
+        "The graph draws the selected key's segment curve, and a step for Hold": "met: geometry tests and the dom tests for named, custom and hold",
+        "Dragging a handle sets a custom ease within x 0 to 1 and y -0.5 to 1.5, as one undo step named Change easing": "met: dom tests for one history entry, the label, undo equal to the original, limits for the pointer and the keys, cancel by Escape and by a cancelled pointer, nothing recorded for a drag that returns to its start",
+        "Each handle moves by keyboard (arrows 0.01, Shift 0.1) and the number fields stay in step": "met: dom tests for the steps, Shift in both axes, the limits, the fields after a drag, after typing and after keys, preventDefault so the playhead does not move, one undo for a merged run",
+        "A locked layer refuses the drag with the lock message": "met: dom tests for the pointer and for the arrow keys; handles are aria-disabled and dimmed",
+        "Comparison with the design text recorded": "met: P12_DEV183_UI_PROPOSAL.md section 5 (seven listed differences, approved by the owner) and section 8 (result review); no screenshot of this graph exists",
+        "The drawn curve is the exact cubic through the handles. It agrees with the evaluator to 1e-6 at 100 sampled points for the named eases and for the custom curves tested (restated)": "RESTATED by the owner 2026-12-20, then met: the drawing is the exact cubic through the handles; agreement to 1e-6 holds for the named eases, the custom curves tested and the rendered path read from the DOM; for steep curves the measured differences are recorded (up to 3.8e-4), with an honest bound in the test; the evaluator is unchanged"
+      }
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "three reviews, interpretation not observed evidence",
+      "commands": [
+        10
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer (proposal)",
+          "summary": "Approve with changes: inset kept and y mapped onto the inner 130 px; colours without a token named and left for approval; select listed as an unrecorded choice; start and end dots, no-key state, drag versus merge rule listed; states, aria-roledescription, announcement pattern and preventDefault added. Applied in the proposal, then approved by the owner."
+        },
+        {
+          "by": "ui-ux-reviewer (result)",
+          "summary": "Conforms with defects, none high. Medium: the handle removed the global focus outline for a ring (gone under forced colors): fixed, the global outline now applies. Medium: no cleanup when the graph unmounts mid-drag or the pointer is lost: fixed with a cleanup effect and a lost-capture handler, tested (the test fails without the cleanup). Lows fixed: title removed, locked handles dimmed, arrow-step announcement wording and value text corrected in the proposal. Lows left and recorded in the proposal section 8: overlapping hit areas, aria-valuemin and max describe x only, Escape on an idle handle clears the selection, a 2 px smaller rendered plot."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "Criteria PASS except criterion 4 (agreement to 1e-6), which fails as written: confirmed 2.5e-4 for (1,0,0,1); the problem covers curves with x1 near 1 and x2 near 0 (3 % of 20,000 random allowed curves exceed 1e-6, worst 1.2e-4). Cause: the evaluator's solver stops at x within 1e-7. Not changed (it would change exported frames); recorded as a FINDING in the test and for the owner's decision. Also: the drawn path is now read from the DOM in a test, and tests added for a cancelled pointer, unmount mid-drag, a drag returned to its start (records nothing, stays named), several tracks with one ease, Shift in other directions, fields in step after keys, and one undo for a merged run. Fixed: a named ease dragged back to its start no longer records a step. Not tested: part keys, expiry of the 1.5 s merge window, real layout and pointer capture (jsdom, mocked box)."
+        }
+      ],
+      "findings": []
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

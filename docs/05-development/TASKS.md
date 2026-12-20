@@ -186,6 +186,8 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | DEV-188 | Value graph panel, one property (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-187 | A design decision and a UI proposal are approved, then the proposed ANIM-11 criteria 2 to 4 are met with evidence and no schema change; the owner approves | L | Done 2026-12-20, approved by the owner |
 | DEV-189 | Several properties, Bézier handles and multi-select in the value graph (P12-04; proposed ANIM-11) | 12 | P12_M0_PLAN §8; REQ-07 | DEV-188 | A UI proposal addendum is approved, then the proposed ANIM-11 criteria 5 to 7 are met with evidence and no schema change; the owner approves | M | Done 2026-12-20, approved by the owner |
 | DEV-190 | End-to-end tests for the Phase 12 controls (DEV-182 to DEV-186) | 12 | P12_E2E_PLAN; REQ-07 | — | The planned e2e tests pass on the owner's Mac, each feature has a deliberate break that fails one, no app change; the owner approves | M | Completed 2026-12-20 (15 tests, 3 runs, 6 breaks) |
+| DEV-192 | Ripple delete and close gap for clips (P12-18 part; proposed TIME-09) | 12 | P12_SLICE4_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-09 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-20; waiting its turn |
+| DEV-193 | Wave, Slide out and Pop out presets (P12-12 rest; proposed ANIM-12) | 12 | P12_SLICE4_PLAN; REQ-07 | — | The proposed ANIM-12 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-20; waiting its turn |
 
 ---
 
@@ -319,3 +321,5 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-190 e2e file passes three runs and six deliberate breaks fail it; approved by the owner; COMPLETED |
 | 2026-12-20 | DEV-189 started; UI proposal addendum drafted (P12_DEV189_UI_PROPOSAL) |
 | 2026-12-20 | DEV-189 UI proposal addendum approved by the owner (DD-31 added); built and reviewed; approved by the owner |
+| 2026-12-20 | §9: slice 4 planned (DEV-192 ripple, DEV-193 presets; P12_SLICE4_PLAN); records AWAITING_APPROVAL |
+| 2026-12-20 | Slice 4 plan approved by the owner with the recommended answers; TIME-09 and ANIM-12 added to FEATURES §11; no task started |

@@ -37,6 +37,75 @@ function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
+/**
+ * The code of a file with comments removed and the text of strings and templates blanked, so a name in a comment or
+ * a string is not read as code. Scans in one pass, so a `//` or `/*` inside a string does not hide code after it, and
+ * a `${...}` expression inside a template is kept as code. Known limit: a regular expression literal holding a quote
+ * mark can mislead it for the rest of its line.
+ */
+function codeOnly(text) {
+  const n = text.length;
+  let i = 0;
+  let out = '';
+  function template() {
+    while (i < n) {
+      const c = text[i];
+      if (c === '\\') i += 2;
+      else if (c === '`') return void i++;
+      else if (c === '$' && text[i + 1] === '{') {
+        i += 2;
+        out += ' ; ';
+        code(true);
+        out += ' ; ';
+      } else i++;
+    }
+  }
+  function code(inTemplate) {
+    let depth = 0;
+    while (i < n) {
+      const c = text[i];
+      const d = text[i + 1];
+      if (c === '/' && d === '/') {
+        while (i < n && text[i] !== '\n') i++;
+      } else if (c === '/' && d === '*') {
+        const e = text.indexOf('*/', i + 2);
+        i = e < 0 ? n : e + 2;
+        out += ' ';
+      } else if (c === "'" || c === '"') {
+        i++;
+        while (i < n && text[i] !== c && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
+        i++;
+        out += '""';
+      } else if (c === '`') {
+        i++;
+        template();
+        out += '""';
+      } else if (inTemplate && c === '}' && depth === 0) {
+        return void i++;
+      } else {
+        if (inTemplate && c === '{') depth++;
+        if (inTemplate && c === '}') depth--;
+        out += c;
+        i++;
+      }
+    }
+  }
+  code(false);
+  return out;
+}
+
+/**
+ * Names the evaluator must not use (ANIMATION_ENGINE §10, CODING_STANDARDS rule 4): a clock, a random source or a
+ * timer would make a frame depend on when it is drawn. Matched on whole words, in code only.
+ */
+const NONDETERMINISTIC = [
+  ['Date', /\bDate\b/],
+  ['performance', /\bperformance\b/],
+  ['Math.random', /\bMath\s*\.\s*random\b/],
+  ['crypto', /\bcrypto\b/],
+  ['a timer', /\b(setTimeout|setInterval|setImmediate|requestAnimationFrame|requestIdleCallback|queueMicrotask)\b/],
+];
+
 function importsOf(text) {
   const specs = [];
   for (const m of stripComments(text).matchAll(IMPORT_RE)) specs.push(m[1] ?? m[2]);
@@ -62,6 +131,10 @@ export function check(srcDir = SRC) {
     const text = readFileSync(file, 'utf8');
     const code = stripComments(text);
     if (DYNAMIC_RE.test(code)) problems.push(`${from.rel}: import() or require() with a non-literal argument`);
+    if (from.top === 'shared' && from.sub === 'evaluator') {
+      const plain = codeOnly(text);
+      for (const [name, re] of NONDETERMINISTIC) if (re.test(plain)) problems.push(`${from.rel}: ${name} is not allowed in the evaluator: its output must depend only on the document and the tick (ANIMATION_ENGINE §10)`);
+    }
     if (SPAWN_API_RE.test(code) && !from.rel.startsWith(SUPERVISOR)) problems.push(`${from.rel}: process APIs only in the process supervisor (SR-52)`);
     for (const spec of importsOf(text)) {
       const bad = (why) => problems.push(`${from.rel}: imports '${spec}': ${why}`);

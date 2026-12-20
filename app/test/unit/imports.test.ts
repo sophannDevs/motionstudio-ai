@@ -56,3 +56,49 @@ describe('import rules', () => {
     expect(problems({ 'main/supervisor/index.ts': "import { spawn } from 'node:child_process';" })).toEqual([]);
   });
 });
+
+// The evaluator reads no clock, no random source and no timer (ANIMATION_ENGINE §10, CODING_STANDARDS rule 4; DEV-181).
+describe('evaluator determinism rule', () => {
+  const inEvaluator = (code: string) => problems({ 'shared/evaluator/x.ts': code });
+  it.each([
+    ['Date.now', 'export const t = Date.now();'],
+    ['new Date', 'export const d = new Date(0);'],
+    ['performance.now', 'export const t = performance.now();'],
+    ['Math.random', 'export const r = Math.random();'],
+    ['Math . random with spaces', 'export const r = Math . random();'],
+    ['crypto.getRandomValues', 'export const r = crypto.getRandomValues(new Uint8Array(1));'],
+    ['setTimeout', 'setTimeout(() => {}, 1);'],
+    ['setInterval', 'setInterval(() => {}, 1);'],
+    ['requestAnimationFrame', 'requestAnimationFrame(() => {});'],
+    ['queueMicrotask', 'queueMicrotask(() => {});'],
+    ['a clock inside a template expression', 'export const s = `at ${Date.now()}`;'],
+    ['a clock inside a nested template expression', 'export const s = `a ${`b ${performance.now()}`}`;'],
+    ['a clock after a string holding //', 'export const t = "//"; export const n = Date.now();'],
+    ['a clock after a string holding /*', "export const a = '/*'; export const n = Date.now(); export const b = '*/';"],
+    ['a clock after an apostrophe in a comment', "// don't\nexport const n = Date.now();"],
+    ['a clock on the line after a block comment', '/* a "quote */ export const n = Date.now();'],
+  ])('fails on %s inside the evaluator', (_n, code) => {
+    const found = inEvaluator(code);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found[0]).toContain('evaluator');
+  });
+  it('fails in a nested evaluator file too', () => {
+    expect(problems({ 'shared/evaluator/sub/y.ts': 'export const t = Date.now();' }).length).toBeGreaterThan(0);
+  });
+  it.each([
+    ['a line comment', '// Date.now() and Math.random() are not used here\nexport const a = 1;'],
+    ['a block comment', '/* performance.now() setTimeout */ export const a = 1;'],
+    ['a string', "export const a = 'Date.now() Math.random()';"],
+    ['a double-quoted string', 'export const a = "setTimeout performance";'],
+    ['a template string', 'export const a = `crypto ${1} Date`;'],
+    ['a string holding //', "export const u = 'http://x'; export const v = \"//\";"],
+    ['a template whose text names a clock but whose expression does not', 'export const a = `Date.now() ${1 + 1} setTimeout`;'],
+    ['a longer name', 'export const DateRange = 1; export const performanceBudget = 2; export const cryptography = 3;'],
+  ])('allows %s inside the evaluator', (_n, code) => {
+    expect(inEvaluator(code)).toEqual([]);
+  });
+  it('allows the same names outside the evaluator', () => {
+    expect(problems({ 'shared/time/t.ts': 'export const t = Date.now();' })).toEqual([]);
+    expect(problems({ 'renderer/a.ts': 'export const t = performance.now(); export const r = Math.random();' })).toEqual([]);
+  });
+});

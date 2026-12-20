@@ -221,7 +221,7 @@ The values follow the design's keyframes `fadein`, `fadeout` and `jump` in the p
 
 | Measure | How |
 |---|---|
-| Re-evaluate only what changed | The evaluator caches per-layer results by (layer revision, tick). Scrubbing re-evaluates only animated layers **[A]** |
+| Re-evaluate only what changed | **Not built, and not recommended now (DEV-181, 2026-12-20).** The evaluator caches nothing per layer; only a rig-bounds cache exists (`evaluate.ts`, `boundsCache`). Every frame re-evaluates every layer. Measured on one fixture on one Mac, a 43-layer frame takes about 0.05 ms ([P12_MEASUREMENT_BASELINE.md](../05-development/poc/P12_MEASUREMENT_BASELINE.md)), so a cache is not recommended now; the note gives the conditions for revisiting it |
 | Textures | Loaded once per asset; released when no layer uses the asset; a memory cap evicts least-recently-used textures |
 | Preview quality | ½ and ¼ render to a smaller target and scale up (TIME-06) |
 | Proxies | Downscaled copies of large images for preview (ANIM-07, Should) |
@@ -232,7 +232,7 @@ The values follow the design's keyframes `fadein`, `fadeout` and `jump` in the p
 - The evaluator reads **no clock, no random source and no global state.** Camera shake (CAM-03, Could) uses a seeded generator stored in the document.
 - The same evaluator code runs in the editor and export renderers. Both run the same JavaScript engine in the same build, so floating-point results agree **[A]**; TE-14 compares frames from both.
 - Iteration counts are fixed (§4), map iteration follows the order lists, never object key order, and no result depends on the timing of asset loads: a missing texture draws its placeholder, and export waits for every texture first ([EXPORT_ENGINE.md](EXPORT_ENGINE.md) §3).
-- CODING_STANDARDS rule 4 ("deterministic by construction") is enforced by a lint rule banning `Date`, `performance` and `Math.random` in `src/shared/evaluator` **[A]**.
+- CODING_STANDARDS rule 4 ("deterministic by construction") is enforced since DEV-181 (2026-12-20) by the import-rule script, `app/scripts/check-imports.mjs`, which fails on `Date`, `performance`, `Math.random`, `crypto` and the timer functions (`setTimeout`, `setInterval`, `setImmediate`, `requestAnimationFrame`, `requestIdleCallback`, `queueMicrotask`) in code under `src/shared/evaluator`. The file is scanned in one pass: names in comments and in the text of strings and templates are ignored, a `${...}` expression inside a template is checked, and other folders are not checked. It is a guard against mistakes, not against evasion: it does **not** catch an alias (`const M = Math; M.random()`), bracket access (`Math['random']`), a name built from pieces, `process.hrtime`, locale-dependent calls (`Intl`, `toLocaleString`), global state, or a clock re-exported by another module (the evaluator imports only `../schema`, which holds none). A regular expression literal holding a quote mark can mislead the scan for the rest of its line. A property that happens to be named `Date` is rejected too, on purpose. The seek-equals-play tests cover results, not causes.
 
 ## 11. Tests
 
@@ -275,3 +275,4 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-13 | M3: §6 matches the stage renderer as built (DEC-042); §4 notes the overshoot clamp (DEC-043) |
 | 2026-12-15 | M8 (DEV-082): `preloadText` in §6; text and preset notes as built in §7 and §8 |
 | 2026-12-15 | M8 (DEV-082) after review: the text box rules, readiness per character set, the export warning (§7); re-applying a preset and holding before its first key (§8); DEC-046 |
+| 2026-12-20 | DEV-181: §9 says no per-layer cache exists and why none is recommended now; §10 says the determinism rule is enforced by `check-imports.mjs` and what it does not catch |

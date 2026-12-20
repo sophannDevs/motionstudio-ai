@@ -46,9 +46,24 @@ Only the `evaluate()` line of run 2 was kept; the other two lines were filtered 
 - **The fixture is one shape.** Every track's keys sit on the same regular time grid, there are 50 display items in every frame, and no layer is hidden, grouped or missing its image. A real project differs in all of these, so the figures do not generalise to other sizes.
 - **Limitations of the method:** one process, one machine, a warm JIT, no memory or GC measurement, wall-clock time from `performance.now()`. The harness was written before its first run, but its repetition counts (3 and 10) were fixed by the plan, not tuned.
 
+## 5. Cache recommendation (DEV-181)
+
+**Question.** ANIMATION_ENGINE §9 once described a per-layer cache keyed by (layer revision, tick). None exists. Should one be built?
+
+**Recommendation: no, not now.** Reasons, from §3 and §4:
+- The whole-frame cost on the fixture is about 0.05 ms, about 0.1 % of the 50 ms scrub budget in REQ-07 AC1. A cache could save at most part of that.
+- A per-layer cache adds revision tracking and invalidation, which is state that can go stale. The engine's principle is that a frame depends only on the document and the tick (ANIMATION_ENGINE §2); a cache that is wrong once breaks it in a way a seek test may not show.
+
+**What would change it.** These triggers are **proposals** for the owner to accept or change. Build a cache only if a later measurement, using this note's method, shows one of these:
+1. The evaluator exceeds about 10 % of the scrub budget on a project the owner actually uses. For scale, that is roughly 100 times this fixture's cost, if cost grew in proportion to size, which §4 says is not shown.
+2. A measurement of the running app (not made here) shows evaluation, and not rendering, dominating scrub time.
+
+**What this does not show.** The renderer was not measured, so the evaluator may be a small part of a frame whose cost is somewhere else. This recommendation says only that the evaluator is not the place to optimise first. It is the owner's decision; no cache is built in DEV-181.
+
 ## Change history
 
 | Date | Change |
 |---|---|
 | 2026-12-20 | Created by DEV-180 with the first two runs on the owner's Mac |
 | 2026-12-20 | After the QA review: third run with all lines, p95 equals max noted, run-to-run noise, the single-shape fixture limit |
+| 2026-12-20 | §5 added by DEV-181: the cache recommendation |

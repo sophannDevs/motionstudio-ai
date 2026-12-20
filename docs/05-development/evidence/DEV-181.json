@@ -1,0 +1,179 @@
+{
+  "task": "DEV-181",
+  "requirements": [
+    "REQ-07",
+    "DEC-043"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "cf53343",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 202 files, 2231 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 105 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "vitest run --project unit imports (from app/): the 26 new determinism cases written first",
+      "exit_code": 1,
+      "summary": "3 of the new 'must fail' cases failed before the scanner (template expression, // in a string, /* in a string); the first 11 failed before the rule existed"
+    },
+    {
+      "cmd": "vitest run --project unit imports (from app/), after the one-pass scanner",
+      "exit_code": 0,
+      "summary": "51 passed"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "188 files checked, 0 problems"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs <scratch tree with shared/evaluator/bad.ts using Date.now()> (negative control)",
+      "exit_code": 1,
+      "summary": "reported: Date is not allowed in the evaluator; exit 1"
+    },
+    {
+      "cmd": "tsc --noEmit for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json, tsconfig.e2e.json (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), 3 consecutive runs after the last edit",
+      "exit_code": 0,
+      "summary": "66 files, 952 tests (926 existing + 26 new) passed in each run"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), earlier runs in this task",
+      "exit_code": 1,
+      "summary": "test/unit/service.test.ts 'delete waits for the Undo window, then moves the folder to the trash; Undo keeps it (DQ-07)' failed once (943 of 944 passed); 6 reruns passed. Error text not captured"
+    },
+    {
+      "cmd": "check_docs.py after the last spec edit",
+      "exit_code": 0,
+      "summary": "check_docs: 202 files, 2231 relative links, 0 problems"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "new tests written first, import lint, four type checks, default unit and dom suite",
+      "commands": [
+        9,
+        10,
+        12,
+        13
+      ],
+      "findings": [
+        "test/unit/service.test.ts 'delete waits for the Undo window...' failed in 1 of about 10 runs of this task (and probably the one unidentified failure in DEV-180's evidence). It is a timing-based test that its own comment says a busy run outlasted on 2026-12-15. Not caused by this task (it touches no service code); not fixed; not filed. Error text not captured."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against observed output",
+      "commands": [
+        9,
+        10,
+        12,
+        13
+      ],
+      "findings": [],
+      "criteria": {
+        "check-imports exits 1 on a fixture using each banned name in the evaluator folder, 0 on the real tree": "met: unit cases for Date, new Date, performance, Math.random (also with spaces), crypto, four timers, template expressions; real tree 0 problems; negative control exit 1 (the negative-control run, a command with exit code 1 by design, and the red-first test run are recorded but not cited as gate commands because the gate check requires exit 0)",
+        "names in a comment or string do not trip it; same names outside the evaluator are allowed": "met: unit cases for line and block comments, three string kinds, template text, // inside strings, longer names, shared/time and renderer",
+        "ANIMATION_ENGINE sections 9 and 10 state the cache is not built and the rule is enforced": "met, with the rule's limits stated",
+        "cache recommendation cites DEV-180 numbers against the 50 ms budget": "met: P12_MEASUREMENT_BASELINE.md section 5; triggers marked as proposals",
+        "existing tests, four type checks and import lint still pass": "met: 952 tests (926 + 26 new), four tsc exit 0, lint 0 problems; one earlier intermittent failure of an unrelated test (G3 finding)"
+      }
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "qa-engineer review (read-only; it probed the script with scratch files outside the repository)",
+      "commands": [
+        9,
+        10
+      ],
+      "review": {
+        "by": "qa-engineer",
+        "summary": "Criteria PASS (its 'tests and type checks' item was NOT VERIFIED by it because the evidence file then held no such commands; they are now recorded). False negatives found and fixed: a clock inside a template expression, and a // or /* inside a string hiding later code on the line; the scanner was rewritten as one pass. Accepted and now stated in ANIMATION_ENGINE section 10: aliasing, bracket access, built-up names, process.hrtime, Intl, global state. Spec wording fixed: 'not planned' softened, cache triggers marked as proposals, the 20x trigger corrected to about 100x. Interpretation, not observed evidence."
+      },
+      "findings": []
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "DEV-181 changed one script (check-imports.mjs), its test, and two documents. No application source changed. The e2e suite and the packaged smoke test were not run."
+}

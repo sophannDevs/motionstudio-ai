@@ -236,8 +236,7 @@ describe('the Phase 12 controls in the desktop app', () => {
     await expect.poll(() => page.getByTestId('key-tools').innerText()).toContain('2 copied');
     await seekTo(page, 3);
     await expect.poll(() => timecode(page)).toContain('00:00:03:00');
-    // The edit shortcuts act where the canvas, the layers or the timeline have focus; a click on the ruler leaves none.
-    await canvas(page).focus();
+    // seekTo presses the ruler; the edit shortcuts must still reach the timeline afterwards (KI-36).
     await page.keyboard.press('ControlOrMeta+v');
     const doc = await saved(page, (d) => layerOf(d, 'blue').anim.x!.keys.length === 4);
     expect(layerOf(doc, 'blue').anim.x!.keys.map((k) => [k.t, k.value])).toEqual([[0, 960], [S(2), 1560], [S(3), 960], [S(5), 1560]]);

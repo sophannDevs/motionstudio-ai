@@ -528,6 +528,14 @@ describe('review fixes and QA gaps (DEC-043)', () => {
     expect(within(row).getByRole('button', { name: 'desk' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('a press on the ruler gives the timeline focus, so Mod+C, Mod+V and Delete still reach it (KI-36)', async () => {
+    await setup();
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.pointerDown(screen.getByTestId('ruler'), { button: 0, pointerId: 1, clientX: 40 });
+    expect(document.activeElement).toBe(timeline());
+  });
+
   it('draws at most 2000 ruler labels, however long the project', async () => {
     const document = newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Long', settings: NEW_PROJECT_DEFAULTS.settings, now: NOW, appVersion: '0.1.0' });
     document.entities.scenes.s1!.duration = Number.MAX_SAFE_INTEGER;

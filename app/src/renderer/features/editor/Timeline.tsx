@@ -237,6 +237,9 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   function startScrub(e: ReactPointerEvent<HTMLElement>) {
     if (e.button !== 0) return;
     if (editor().playing) pause();
+    // The ruler and the empty track area cannot take focus, so the press would leave it on the page and the edit
+    // shortcuts (Mod+C, Mod+V, Mod+D, Delete) would do nothing; the timeline takes it instead (KI-36).
+    e.currentTarget.closest<HTMLElement>('[data-testid="timeline"]')?.focus({ preventScroll: true });
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { kind: 'scrub' };
     seek(tickAt(e.clientX));
@@ -509,7 +512,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
   }, [pps, total]);
 
   return (
-    <section aria-label="Timeline" className="flex h-260 shrink-0 flex-col border-t border-line-subtle bg-panel" data-testid="timeline">
+    <section aria-label="Timeline" className="flex h-260 shrink-0 flex-col border-t border-line-subtle bg-panel outline-none" data-testid="timeline" tabIndex={-1}>
       <div className="flex h-36 shrink-0 items-center gap-4 border-b border-line-subtle px-8" role="toolbar" aria-label="Timeline tools">
         <IconButton icon="split" label={keyLabel('Split at playhead', 'timeline.split')} onClick={splitAtPlayhead} />
         <IconButton icon="trash" label={keyLabel('Delete', 'edit.delete')} onClick={deleteAny} />

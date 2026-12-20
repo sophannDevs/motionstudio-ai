@@ -1,0 +1,160 @@
+{
+  "task": "DEV-180",
+  "requirements": [
+    "REQ-07",
+    "DEC-043"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "311ef15",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 202 files, 2227 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 105 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "vitest run --project bench --reporter=verbose --disableConsoleIntercept (from app/), 3 runs",
+      "exit_code": 0,
+      "summary": "2 tests passed each run; checksum bfcce712483583c4 identical; evaluate() median 0.0488, 0.0491, 0.0501 ms per frame (docs/05-development/poc/P12_MEASUREMENT_BASELINE.md)"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), first run after the last test edit",
+      "exit_code": 1,
+      "summary": "1 failed, 925 passed of 926; the failing test was not captured (output was filtered)"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), 13 reruns, output kept",
+      "exit_code": 0,
+      "summary": "66 files and 926 tests passed in each of the 13 runs; the failure above did not recur and is NOT explained"
+    },
+    {
+      "cmd": "tsc --noEmit for tsconfig.shared.json, tsconfig.node.json (after the last edit), tsconfig.web.json, tsconfig.e2e.json (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "188 files checked, 0 problems"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "bench run, default unit and dom suite, four type checks, import lint",
+      "commands": [
+        8,
+        10,
+        11,
+        12
+      ],
+      "findings": [
+        "One run of the default suite (command 9) had 1 failed test of 926 and the test was not captured; 13 reruns passed (command 10). Not explained, and not shown to be unrelated to this task, though no unit or dom test imports test/bench."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against observed output",
+      "commands": [
+        8,
+        10
+      ],
+      "findings": [],
+      "criteria": {
+        "no window, >=3 warm-up, >=10 runs, median/p95/spread printed": "met: 3 warm-up, 10 runs, a node-only vitest project, output lines show median p95 min max spread",
+        "fixed fixture, checksum printed and equal across runs": "met: bfcce712483583c4 in all runs; the test builds the fixture twice and compares",
+        "note records OS, architecture, Node, says this Mac not a hardware tier, lists what was not measured": "met: P12_MEASUREMENT_BASELINE.md",
+        "default run unchanged: same 66 files and 926 tests": "met in 13 of 14 runs; one run had 1 failure that was not identified (G3 finding)"
+      }
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "qa-engineer review (read-only; it also ran the bench and the unit and dom suites)",
+      "commands": [
+        8
+      ],
+      "review": {
+        "by": "qa-engineer",
+        "summary": "All five criteria PASS. Confirmed evaluate() does real work (50 display items in each of 300 distinct frames, no placeholders) and the fixture is deterministic. Five low defects, all fixed: checksum comment overclaimed machines; the work guard was weak; p95 equals max at 10 runs; run 2 kept one line only; keys share one time grid. Interpretation, not observed evidence. Not verified by it: another machine or Node version, variance across more processes."
+      },
+      "findings": []
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "DEV-180 is a poc task: no application code changed. The e2e suite and the packaged smoke test were not run (they open the app window and need the owner's approval)."
+}

@@ -1,0 +1,54 @@
+# Evaluator measurement baseline (Phase 12, POC-12-11)
+
+What the evaluator costs on one fixed scene on the owner's Mac, measured by a repeatable harness. Written for the project owner and for whoever sets Phase 12 budgets.
+
+- **Status:** TESTED on macOS arm64 (Apple M3 Pro, Node 24.13.1). **This Mac, not a hardware tier** (KI-23). No number here passes or fails a target, and no budget is set from it without the owner's approval.
+- **Task:** [DEV-180](../tasks/DEV-180.md) · **Date:** 2026-12-20 · **Source:** `main` at `311ef15` plus the uncommitted DEV-180 change.
+- **Related:** [P12_M0_PLAN.md](../tasks/P12_M0_PLAN.md) §10 · [PERFORMANCE.md](../../06-quality/PERFORMANCE.md) · [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md)
+
+## 1. What is measured, and what is not
+
+| Measured | Not measured |
+|---|---|
+| `evaluate()` over a whole scene (the pure function from document and tick to a display list) | The renderer, the canvas, scrubbing, preview playback and export |
+| `interpolate()` on one 12-key track | Memory, GPU use, and cold start |
+| `solveBezier()` alone | Any other machine, any other OS, any lower-spec hardware |
+
+The harness opens no window. A scrub or export number needs the running app and a separate approval.
+
+## 2. Method
+
+- **Command**, from `app/`: `node node_modules/vitest/vitest.mjs run --project bench --reporter=verbose --disableConsoleIntercept`. The opt-in `bench` project is in `app/vitest.config.mts`; the default `--project unit --project dom` run does not include it (926 tests still pass).
+- **Fixture** (`app/test/bench/fixture.ts`): built from fixed numbers and a seeded generator. 40 object layers with 5 keyed tracks each, a camera with 3 keyed tracks, and two five-part cut-out characters with a keyed rotation per part: 43 layers and 213 keyed tracks. Each track has 12 keys; the ease is chosen by the generator from linear, in-out, hold and custom Bézier. 10 s at 30 fps, 300 frames.
+- **Runs:** 3 warm-up passes, then 10 timed passes, each over all 300 frames. Time per frame is the pass time over the frame count. The harness reports median, p95, min, max and spread (max − min). It uses `performance.now()`.
+- **Determinism check:** the fixture is built twice; a hash of every display list must match, and the printed checksum must be the same in separate runs.
+
+## 3. Results
+
+Checksum `bfcce712483583c4`, identical in all three runs below (same machine and Node version; equality on another machine is not claimed). Times in milliseconds. Each figure is the average over one pass of 300 frames (or of 20,000 calls), so the spread is a spread of pass averages, not of single frames. **With 10 runs, p95 is the slowest run**, so p95 equals max in every row.
+
+| Measure | Unit | Median | p95 | Min | Max | Spread |
+|---|---|---|---|---|---|---|
+| `evaluate()`, whole scene (run 1) | ms per frame | 0.0488 | 0.0515 | 0.0479 | 0.0515 | 0.0036 |
+| `evaluate()`, whole scene (run 2) | ms per frame | 0.0491 | 0.0508 | 0.0488 | 0.0508 | 0.0020 |
+| `interpolate()`, one 12-key track (run 1) | ms per 1,000 calls | 0.0701 | 0.0737 | 0.0695 | 0.0737 | 0.0042 |
+| `solveBezier()` (run 1) | ms per 1,000 calls | 0.0478 | 0.0549 | 0.0469 | 0.0549 | 0.0080 |
+| `evaluate()`, whole scene (run 3) | ms per frame | 0.0501 | 0.0525 | 0.0495 | 0.0525 | 0.0030 |
+| `interpolate()`, one 12-key track (run 3) | ms per 1,000 calls | 0.0784 | 0.0831 | 0.0764 | 0.0831 | 0.0067 |
+| `solveBezier()` (run 3) | ms per 1,000 calls | 0.0515 | 0.0629 | 0.0503 | 0.0629 | 0.0126 |
+
+Only the `evaluate()` line of run 2 was kept; the other two lines were filtered out of that command's output and are not reported. The medians moved by up to about 12 % between runs 1 and 3 (`interpolate()` 0.0701 to 0.0784), more than the spread inside one run, so **run-to-run noise on this Mac is about 10 %** and a smaller difference is not a finding.
+
+## 4. What this does and does not support
+
+- **Supported:** on this fixture and this Mac, evaluating a whole frame takes about 0.05 ms, with a spread of 2 to 4 µs over 10 runs. The evaluator's share of REQ-07 AC1's budget (50 ms per scrubbed frame) is about 0.1 % here. This is the input to DEV-181's cache decision.
+- **Not supported:** any claim about scrubbing, playback or export speed; any claim about a lower-spec machine; any claim that a bigger project scales linearly. The fixture is one size, and the renderer, which was not measured, may dominate the real frame.
+- **The fixture is one shape.** Every track's keys sit on the same regular time grid, there are 50 display items in every frame, and no layer is hidden, grouped or missing its image. A real project differs in all of these, so the figures do not generalise to other sizes.
+- **Limitations of the method:** one process, one machine, a warm JIT, no memory or GC measurement, wall-clock time from `performance.now()`. The harness was written before its first run, but its repetition counts (3 and 10) were fixed by the plan, not tuned.
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-20 | Created by DEV-180 with the first two runs on the owner's Mac |
+| 2026-12-20 | After the QA review: third run with all lines, p95 equals max noted, run-to-run noise, the single-shape fixture limit |

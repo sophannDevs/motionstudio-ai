@@ -241,3 +241,4 @@ Questions PQ-01 to PQ-06 are in [PRODUCT_VISION.md](PRODUCT_VISION.md) §11 and 
 | 2026-12-18 | §3: REQ-05 AC3 row extended with the typed-fix-link reading, as the owner approved in the MG-2 plan (DEV-111) |
 | 2026-12-19 | DEV-034: §4 macOS notes (no minimum tier named, Cmd for Ctrl, the scenario on the packaged build on the owner's Mac) |
 | 2026-12-19 | §4 macOS notes: the shortcut map now links INTERACTION_SPEC §9.1 |
+| 2026-12-20 | No tier changed. The owner approved two post-MVP additions, ANIM-08 and TIME-08, listed in FEATURES §11 and outside the MVP counts (Phase 12 slice 1 plan) |

@@ -284,6 +284,20 @@ Recounted by the same script on 2026-12-12, after the owner moved AI-01 and AI-0
 
 ---
 
+## 11. Phase 12 additions (after the MVP)
+
+Added on 2026-12-20, with the owner's approval of the Phase 12 slice 1 plan ([P12_SLICE1_PLAN.md](../05-development/tasks/P12_SLICE1_PLAN.md)). These two rows are **not counted** in §9: the MVP's 87 features and their tiers are unchanged. Tier "Should (Phase 12)" means built after the MVP's Must features, with no gate and no schema change. Status: PROPOSED until their tasks complete.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| ANIM-08 | Curve graph for an ease | The design's two-handle graph for the selected key's ease, with the exact fields kept. Shape a motion by sight and by number | Should (Phase 12) | ANIM-03 | REQ-07 | SCR-08 | DEV-183 |
+| TIME-08 | Copy, paste and scale keys | Copy keys, paste them at the playhead on other layers or times, duplicate, and scale selected keys in time. Reuse motion without re-keying | Should (Phase 12) | ANIM-03, TIME-02 | REQ-07 | SCR-08 | DEV-182 |
+
+| ID | Acceptance criteria |
+|---|---|
+| ANIM-08 | 1. The graph draws the selected key's segment curve, and a step for Hold (`design/docs/INTERACTION_SPEC.md` §3.5). 2. Dragging a handle sets a custom ease within x 0 to 1 and y −0.5 to 1.5, as one undo step named "Change easing". 3. The drawn curve and the evaluator agree to 1e-6 at 100 sampled points. 4. Each handle can be moved by keyboard, and the number fields stay in step with the graph |
+| TIME-08 | 1. Copy then paste puts the keys at the playhead with the same relative times, values and eases, as one undo step. 2. A pasted key replaces a key at the same tick; a property the target lacks is skipped and reported; a locked layer refuses; at most 500 keys per paste. 3. Scale in time (factor 0.1 to 10) keeps the first key fixed, snaps to frames, and refuses when two keys would meet or one would pass the start. 4. Undo restores a document equal to the original; redo reproduces the result. 5. The saved file holds only ordinary keys (no schema change) |
+
 ## Change history
 
 | Date | Change |
@@ -292,3 +306,4 @@ Recounted by the same script on 2026-12-12, after the owner moved AI-01 and AI-0
 | 2026-12-11 | Checkpoint 1: STORY-01 confirmed as Should; lead adjustments and DQ-13, DQ-14, DQ-17, PQ-07, PQ-10 marked as decided by the owner |
 | 2026-12-12 | Phase 8: AI-01 and AI-02 moved from Should to Deferred (owner, after TE-04 FAIL); §9 recounted; SYS-11 covers macOS (owner added macOS); AI-01, AI-02 milestone MS-13 (Phase 8 review) |
 | 2026-12-14 | DQ-21 and PQ-08 marked settled (M8 plan, DD-21 and DD-22) |
+| 2026-12-20 | §11: ANIM-08 and TIME-08 added as Phase 12 additions (owner approval of the slice 1 plan); the MVP counts in §9 are unchanged |

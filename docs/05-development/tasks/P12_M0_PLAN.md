@@ -274,6 +274,8 @@ The prompt's 12.1 to 12.12 order is kept where it stands and changed where a dep
 | TE-01 and TE-14 overstated; POC criteria lacked thresholds; no regression list | qa-engineer | §10 rewritten |
 | `edit.duplicate` acts on layers only | qa-engineer | §4 Timeline editing |
 
+**Correction (2026-12-20, found while planning slice 1):** P12-04 is partly approved design. `design/docs/INTERACTION_SPEC.md:188` specifies a draggable two-handle graph for a key's ease, which production lacks (four number fields only). Only a value graph across time, with zoom and pan, is new scope. Nudge (P12-02) already exists (Alt+arrows). See [P12_SLICE1_PLAN.md](P12_SLICE1_PLAN.md).
+
 Findings **not** applied, because they need the owner: whether FEATURES gets new rows, whether the motion-path reading is reversed, whether §15 is corrected, and whether a Bone decision entry is written.
 
 ## Needs approval
@@ -300,3 +302,4 @@ Recommended answers are first.
 |---|---|
 | 2026-12-20 | Drafted from the Phase 12 prompt §53 and a read-only audit of `main` at `be944ed`; for the owner's review |
 | 2026-12-20 | Revised after `team-review` (product-manager, system-architect, qa-engineer): scope and schema claims corrected, POC section rewritten with thresholds and a regression list, review recorded in §14 |
+| 2026-12-20 | Correction after slice-1 planning: the curve graph is approved design (INTERACTION_SPEC §3.5), and nudge already exists (§14) |

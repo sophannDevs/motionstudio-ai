@@ -159,6 +159,17 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 |---|---|---|---|---|---|---|---|
 | DEV-170 | Phase 10 readiness check: is Phase 9 ready for release testing? | 10 (readiness check only) | Prompt 10 §5; ROADMAP §1 (Phase 9 exit); RELEASE_PROCESS §3 and §6; DEC-032 | — | A report classifies Phase 9 as READY FOR RELEASE TESTING, READY WITH CONDITIONS or NOT READY, with evidence for each item of Prompt 10 §5, and lists by DEV ID the work that returns to Phase 9; the owner approves | M | Done (approved by the owner, 2026-12-16): Phase 9 NOT READY for release testing; decisions D1 to D9 answered by 2026-12-19 except DQ-01 and B-05, which stay open ([report](../RELEASE_TESTING_READINESS_REPORT.md); [plan](tasks/DEV-170.plan.md)) |
 
+## 9. Phase 12: advanced animation (slice 1)
+
+Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root). The owner approved only the first slice, with **no schema change**, on 2026-12-20; the rest of the brief is not planned. IDs from DEV-180 onward are reserved for Phase 12. The scope, evidence and review are in [P12_M0_PLAN.md](tasks/P12_M0_PLAN.md); the slice plan is [P12_SLICE1_PLAN.md](tasks/P12_SLICE1_PLAN.md).
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-180 | Evaluator measurement harness (POC-12-11) | 12 | P12_M0_PLAN §10; REQ-07 AC1 | — | A window-free harness times the evaluator on a deterministic fixture with warm-up and repeated runs, and a note records the numbers for this Mac; the owner approves | S | Done (approved by the owner, 2026-12-20): [results](poc/P12_MEASUREMENT_BASELINE.md) |
+| DEV-181 | Evaluator determinism rule and the cache decision (P12-01) | 12 | REQ-07 AC3; ANIMATION_ENGINE §9, §10 | DEV-180 | The import lint refuses clocks and random numbers in the evaluator with a test, §9 and §10 say what exists, and a cache recommendation cites the measurements; the owner approves | S | Plan approved by the owner, 2026-12-20; starts after its turn |
+| DEV-182 | Key copy, paste, duplicate and scale in time (P12-02; proposed TIME-08) | 12 | REQ-07; DEC-046 | — | The proposed TIME-08 criteria are met with evidence and no schema change; the owner approves | M | Plan approved by the owner, 2026-12-20; starts after its turn |
+| DEV-183 | Curve graph for a key ease (P12-04; proposed ANIM-08) | 12 | `design/docs/INTERACTION_SPEC.md` §3.5; REQ-07 | — | A UI proposal is approved, then the proposed ANIM-08 criteria are met with evidence and no schema change; the owner approves | M | Plan approved by the owner, 2026-12-20; starts after its turn |
+
 ---
 
 ## Change history
@@ -251,3 +262,7 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 | 2026-12-19 | DEV-033 READY_FOR_APPROVAL (local-Mac scope; evidence and architecture review recorded) |
 | 2026-12-19 | DEV-033 COMPLETED at the local-Mac-only scope (owner approval; entitlements risk accepted as local-only) |
 | 2026-12-20 | DEV-055 and DEV-161 completed with conditions by the owner; DEV-150 cancelled earlier; DEV-034 code change 2 made |
+| 2026-12-20 | §9 added: Phase 12 slice 1, DEV-180 to DEV-183 (plan approved by the owner on 2026-12-20; DEV-180 started); IDs from DEV-180 reserved for Phase 12 |
+| 2026-12-20 | §9: the slice 1 plan approved by the owner; DEV-180 IN_PROGRESS |
+| 2026-12-20 | DEV-180 ready for the owner's approval (the measurement harness and its results note) |
+| 2026-12-20 | DEV-180 approved by the owner, Done |

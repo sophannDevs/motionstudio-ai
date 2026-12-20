@@ -92,6 +92,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/poc/POC_EXECUTION_PLAN.md](05-development/poc/POC_EXECUTION_PLAN.md) | Phase 7 waves, approvals and owner decisions | 7 · PoC | Proposed |
 | [05-development/poc/EXPERIMENT_REGISTRY.md](05-development/poc/EXPERIMENT_REGISTRY.md) | Phase 7 experiment statuses and evidence | 7 · PoC | Proposed |
 | [05-development/poc/EXPERIMENT_RESULTS.md](05-development/poc/EXPERIMENT_RESULTS.md) | Phase 7 hypothesis, related IDs and recommended decision per experiment | 7 · PoC | Proposed |
+| [05-development/poc/P12_MEASUREMENT_BASELINE.md](05-development/poc/P12_MEASUREMENT_BASELINE.md) | **Phase 12, DEV-180.** Evaluator cost on one fixed scene on the owner's Mac, from a repeatable window-free harness; not a hardware tier | 12 · PoC | Tested; for owner review |
 | [05-development/poc/BENCHMARK_RESULTS.md](05-development/poc/BENCHMARK_RESULTS.md) | Phase 7 measured numbers by metric, cited to the results files | 7 · PoC | Proposed |
 | [05-development/poc/HARDWARE_COMPATIBILITY.md](05-development/poc/HARDWARE_COMPATIBILITY.md) | What ran on which hardware; memory per workload; tiers BLOCKED | 7 · PoC | Proposed |
 | [05-development/poc/AI_MODEL_EVALUATION.md](05-development/poc/AI_MODEL_EVALUATION.md) | Every local AI model run in Phase 7 and its result | 7 · PoC | Proposed |
@@ -249,3 +250,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-20 | Phase 11, Stage 11.5: SECURITY_AND_DEPENDENCIES.md added |
 | 2026-12-20 | Phase 11, Stage 11.7: BACKUP_ROLLBACK_COMPATIBILITY.md added |
 | 2026-12-20 | Phase 11 final report: MAINTENANCE_READINESS_REPORT.md added as a draft |
+| 2026-12-20 | Phase 12: P12_MEASUREMENT_BASELINE added (DEV-180) |

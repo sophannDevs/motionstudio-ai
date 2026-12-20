@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { applyPatches, enablePatches, produce, produceWithPatches } from 'immer';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, validateProject, type ProjectDocument } from '../../src/shared/schema';
 import { MAX_PASTE_KEYS, SCALE_LIMITS, copyKeys, keysOf, pastePlan, pasteKeys, scaleKeys, scalePlan, type ClipKey, type KeyRef } from '../../src/shared/commands';
+import { partPose } from '../../src/shared/evaluator';
 import { PART_IMAGES, addCharacterLayer, cutoutCharacter, type PartImageName } from '../support/rig';
 
 enablePatches();
@@ -179,6 +180,30 @@ describe('paste (TIME-08)', () => {
     const clamped = produce(doc, pasteKeys([{ layerId: 'L_alex2', keys: wide }], 0, newId));
     expect(clamped.entities.layers.L_alex2!.anim['part.alex_arm.rotation']!.keys[0]!.value).toBe(120);
     valid(clamped);
+  });
+
+  it('clamps a pasted part key by its absolute value, so a part with a rest rotation or scale keeps inside its limits', () => {
+    const doc = project();
+    const arm = doc.entities.characters.alex!.rig!.parts.alex_arm!;
+    arm.rest.rotation = 20;
+    arm.rest.scaleX = 1;
+    const clip = (prop: string, value: number): ClipKey[] => [{ layerId: 'L_alex', prop, dt: 0, value, ease: 'linear' }];
+    const put = (prop: string, value: number) => produce(doc, pasteKeys([{ layerId: 'L_alex2', keys: clip(prop, value) }], 0, newId)).entities.layers.L_alex2!.anim[prop]!.keys[0]!.value;
+    // The arm turns -90 to 120 in absolute terms: rest 20 plus the offset.
+    expect(put('part.alex_arm.rotation', 200)).toBe(100);
+    expect(put('part.alex_arm.rotation', -200)).toBe(-110);
+    expect(put('part.alex_arm.rotation', 110)).toBe(100);
+    expect(put('part.alex_arm.rotation', -85)).toBe(-85);
+    expect(put('part.alex_arm.rotation', -95)).toBe(-95);
+    expect(put('part.alex_arm.rotation', -120)).toBe(-110);
+    expect(put('part.alex_arm.rotation', 50)).toBe(50);
+    // Scale is absolute 0.01 to 10: rest 1 plus the offset.
+    expect(put('part.alex_arm.scaleX', -2)).toBe(-0.99);
+    expect(put('part.alex_arm.scaleX', 20)).toBe(9);
+    expect(put('part.alex_arm.scaleX', 0.5)).toBe(0.5);
+    const out = produce(doc, pasteKeys([{ layerId: 'L_alex2', keys: clip('part.alex_arm.rotation', 200) }], 0, newId));
+    valid(out);
+    expect(partPose(out.entities.characters.alex!.rig!.parts.alex_arm!, out.entities.layers.L_alex2!, 0).rotation).toBe(120);
   });
 
   it('puts swap keys only where the target has the set and the variant', () => {

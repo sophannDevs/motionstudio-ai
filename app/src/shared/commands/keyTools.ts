@@ -3,7 +3,7 @@
 // refused plan writes nothing. Only ordinary keys are written, so the saved project has no new structure (DEC-046).
 import type { Draft } from 'immer';
 import { LAYER_PROPS, PART_PROPS, type Layer, type ProjectDocument } from '../schema';
-import { clampFor, type Ease, type LayerProp } from '../evaluator';
+import { clampFor, clampProp, type Ease, type LayerProp } from '../evaluator';
 import { snapTick } from '../time';
 import { clampRotation } from './characters';
 import { propsFor, type KeyRef } from './keys';
@@ -56,7 +56,12 @@ function landing(doc: ProjectDocument, layer: Layer, c: ClipKey): { value: numbe
   if (segs[0] === 'part' && segs.length === 3) {
     const part = rig && Object.hasOwn(rig.parts, segs[1]!) ? rig.parts[segs[1]!] : undefined;
     if (!part || typeof c.value !== 'number' || !(PART_PROPS as readonly string[]).includes(segs[2]!)) return null;
-    const value = segs[2] === 'rotation' ? clampRotation(part, c.value).value : c.value;
+    // A part key stores an offset from the part's rest pose, but the limits are absolute: clamp rest + offset, then store the offset.
+    const prop = segs[2] as (typeof PART_PROPS)[number];
+    const rest = part.rest[prop];
+    const absolute = c.value + rest;
+    const held = prop === 'rotation' ? clampRotation(part, absolute).value : prop === 'scaleX' || prop === 'scaleY' ? clampProp(prop, absolute) : absolute;
+    const value = held === absolute ? c.value : Math.round((held - rest) * 10000) / 10000;
     return { value, ease: copyEase(c.ease) };
   }
   if (segs[0] === 'swap' && segs.length === 2) {

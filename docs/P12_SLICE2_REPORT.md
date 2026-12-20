@@ -13,7 +13,7 @@ The closing report for Phase 12 slice 2 (DEV-184 to DEV-186), checked against th
 - **All three tasks are COMPLETED**, each with the owner's approval recorded in its record, and `check_completion.py --target COMPLETED` passed for each. DEV-184 and DEV-186 each had a UI proposal approved before code; DEV-186 added design decision DD-29.
 - **Checks re-run for this report** at `768de5c` with a clean working tree (§3): unit and dom tests 1140 of 1140 pass; the four type checks, the import lint and the design package check exit 0.
 - **Not run:** the e2e suite and the packaged smoke test for DEV-182 to DEV-186 (they open the app window and need the owner's approval); a hand check on the Mac of the new controls (§4).
-- **Open from slice 1, still true:** a paste of keys (DEV-182) onto a part whose rest rotation is not 0 clamps the rotation as an offset, but the limits are absolute, so it can pass the part's limits. Not fixed in this slice (§4).
+- **Found in slice 1 code and fixed after the slice:** a paste of keys (DEV-182) onto a part whose rest rotation is not 0 clamped the rotation as an offset, but the limits are absolute (§4).
 
 ## 2. What was built
 
@@ -84,7 +84,7 @@ Reviews, kept in the evidence files and the UI proposals: `qa-engineer` (all thr
 - **Hand checks on the Mac,** including Cmd+C and Cmd+V on keys (slice 1), the graph drag, the shape and bake buttons, Copy pose and Paste pose, and the six presets and their Library preview. No person used any of them in this slice.
 - **How the Library preview looks,** including the four-times-larger drawing of Shake and Float.
 - **A screen reader, contrast** (the 11 px notes and button sublabels), **wrapping** of the buttons at the Inspector's real width, and **Khmer and Korean labels.**
-- **The DEV-182 rotation clamp.** `keyTools.ts` clamps a pasted part rotation as an offset, but the limits are absolute (`characters.ts:523-525`), so a paste onto a part whose rest rotation is not 0 can pass its limits. DEV-185's paste uses the absolute rule and is not affected. Not fixed and not filed.
+- **The DEV-182 rotation clamp** (found here) was fixed after this report was first written: see the follow-up note in [DEV-182](05-development/tasks/DEV-182.md). The older text said a paste onto a part with a non-zero rest rotation could pass the part's limits; it now clamps the absolute value.
 - **The same ±1e9 gap in `setPartValues`.** A part value can be set past the schema bound, which makes a project unsavable. It existed before this slice; DEV-185's paste and DEV-186's presets are guarded.
 - **No mutation check for DEV-185.**
 - **Tests not written:** a text, hidden or group layer with the six new presets (they share the older presets' code path); a pose copied from a deleted layer or after the target's rig changed (the code matches by part ID at paste time).
@@ -104,7 +104,7 @@ Recommended answers are first. Nothing here changes unless you say so.
 
 1. **Next step:** (a) stop and do a hand check and the e2e runs first, since five tasks are verified only by tests (recommended); (b) plan slice 3 with no schema change, starting with P12-04's value graph and its UI proposal; (c) approve P12-00 and format-changing items; (d) stop Phase 12 here.
 2. **Hand check on the Mac** of the controls in §4, and **e2e and smoke runs** for DEV-182 to DEV-186 (each run needs your approval to open the app window).
-3. **Fix the DEV-182 rotation clamp** as a small task (recommended), or file it in KNOWN_ISSUES. A fix of the `setPartValues` ±1e9 gap could go in the same task.
+3. **The DEV-182 rotation clamp is fixed** (see §4). The `setPartValues` ±1e9 gap is still open: fix it as a small task (recommended), or file it in KNOWN_ISSUES.
 4. **File the two flaky tests** in KNOWN_ISSUES (recommended), or leave them unfiled.
 5. **From slice 1, still open:** the depth 32 against 64 mismatch, the PROJECT_SCHEMA §15 correction, a PROPOSED decision for not adding a Bone entity, and a separate task for the evaluator's Bézier solver.
 
@@ -113,3 +113,5 @@ Recommended answers are first. Nothing here changes unless you say so.
 | Date | Change |
 |---|---|
 | 2026-12-20 | Drafted at the close of slice 2 (DEV-184 to DEV-186); checks re-run at `768de5c` |
+| 2026-12-20 | The DEV-182 rotation clamp marked fixed (§1, §4, §6) |
+

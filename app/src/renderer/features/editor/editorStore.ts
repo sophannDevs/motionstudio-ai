@@ -1,7 +1,7 @@
 // Editor view state (not saved): selection, playhead, transport and view options. Document edits go through
 // the project store; this store holds only what the editor shows.
 import { create } from 'zustand';
-import type { ClipKey, KeyRef } from '../../../shared/commands';
+import type { ClipKey, KeyRef, PoseClip } from '../../../shared/commands';
 import { registerSelectionScope } from '../../state/selectionScopes';
 
 export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio' | 'text';
@@ -19,6 +19,8 @@ interface EditorState {
   keys: KeyRef[];
   /** Copied keys (TIME-08): in this window only, not the system clipboard, lost on quit or when another project opens. */
   clipboard: ClipKey[];
+  /** A copied pose (CHAR-09): in this window only, lost on quit or when another project opens. */
+  pose: PoseClip | null;
   /** The audio track last chosen in the timeline, for S and "Add to timeline" (DEV-091). */
   audioTrack: string | null;
   /** The selected part of the one selected character layer, or null for the whole character (CHAR-02). */
@@ -47,6 +49,7 @@ interface EditorState {
   selectClips: (ids: string[]) => void;
   selectKeys: (keys: KeyRef[]) => void;
   setClipboard: (keys: ClipKey[]) => void;
+  setPose: (pose: PoseClip | null) => void;
   selectAudioTrack: (id: string | null) => void;
   setRail: (tab: RailTab) => void;
   setGuides: (g: { x: number[]; y: number[] }) => void;
@@ -64,6 +67,7 @@ const initial = {
   clips: [] as string[],
   keys: [] as KeyRef[],
   clipboard: [] as ClipKey[],
+  pose: null as PoseClip | null,
   audioTrack: null as string | null,
   part: null as string | null,
   guides: { x: [] as number[], y: [] as number[] },
@@ -90,6 +94,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   selectClips: (ids) => set({ clips: [...new Set(ids)] }),
   selectKeys: (keys) => set({ keys }),
   setClipboard: (clipboard) => set({ clipboard }),
+  setPose: (pose) => set({ pose }),
   selectAudioTrack: (audioTrack) => set({ audioTrack }),
   setRail: (rail) => set({ rail }),
   setGuides: (guides) => set({ guides }),

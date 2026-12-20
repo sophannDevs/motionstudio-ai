@@ -1,0 +1,177 @@
+{
+  "task": "DEV-185",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "4c3bc56 plus the DEV-185 working tree",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 209 files, 2272 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 106 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "74 passed (74); 1116 passed (1116)"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 193 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built in 348ms"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "unit and dom tests written with the code, four type checks, import lint, full suite, production build",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The e2e suite and the packaged smoke test were not run (they open the app window and need the owner's approval). No mutation check was run for DEV-185."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        8
+      ],
+      "findings": [
+        "AC1 (copy records every part at the playhead; paste as keys, one undo step, redo): poses.test.ts and poses.test.tsx. AC2 (limits applied, clamped values reported): the unit clamp cases and the toast text in the dom test. AC3 (skipped parts counted; no match and locked refused): unit and dom. AC4 (a neutral pose returns a moved part): unit. AC5 (500 keys allowed, 501 refused; undo equal, redo same): unit. AC6 (not saved; only ordinary keys): key shape test, the document has no pose, reset clears it.",
+        "Results are from unit and dom tests; no person used the app, no real pointer run, no screen reader."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "three reviews, interpretation not observed evidence",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "qa-engineer",
+          "summary": "No blocking defect; absolute storage is correct. Gaps and low defects fixed: a value rounding to a zero offset wrote a key, a value held at a limit equal to rest was not counted, the no-match message was wrong when another layer was at rest; tests added for another rest pose, the 500/501 boundary, toast text, the pose not in the document, an infinite value."
+        },
+        {
+          "by": "security-reviewer",
+          "summary": "Risk low. Fixed: a stored offset could pass the schema bound of 1e9 (clamped, tested); layer lookups now use own-property checks. Confirmed: part lookups, NaN and Infinity, the key cap, the pose stays in memory, no HTML injection in toasts. Noted: setPartValues has the same bound gap (not changed)."
+        },
+        {
+          "by": "ui-ux-reviewer",
+          "summary": "No high-severity defect. Applied: the block above the swap sets, a distinct heading, a shorter note, a detail line on one toast. Left: no disabled reason on Copy, Edit menu Paste has none for a locked layer. Not verified: contrast, wrapping, Khmer and Korean."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation. Re-running run_gates.py --write resets the commands, so the custom ones were added after the last run."
+}

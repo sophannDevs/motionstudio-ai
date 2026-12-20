@@ -3,12 +3,12 @@
 // rotation is clamped to the part's limits with a message (CHAR-02 AC3). Swap keys are hold keys.
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { PART_PROPS } from '../../../shared/schema';
-import { clampRotation, partPath, partValueAt, removePartKeysAt, removeSwapAt, setSwapAt, swapPath, writePartProps, type RigPartDef } from '../../../shared/commands';
+import { clampRotation, copyPose, copyPoseProblem, partPath, partValueAt, pastePose, posePlan, removePartKeysAt, removeSwapAt, setSwapAt, swapPath, writePartProps, type RigPartDef } from '../../../shared/commands';
 import type { PartProp } from '../../../shared/evaluator';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { useEditorStore } from './editorStore';
-import { newId, refuseLocked } from './editorActions';
+import { layerName, newId, refuseLocked } from './editorActions';
 
 const project = () => useProjectStore.getState();
 const playhead = () => useEditorStore.getState().playhead;
@@ -84,4 +84,59 @@ export function clearSwapKey(layerId: string, setId: string): void {
 /** Shows the limit message as a short toast (canvas edits). */
 export function warnLimit(message: string | null): void {
   if (message) toast({ tone: 'warning', title: 'Rotation limited', detail: message });
+}
+
+// ---------- pose copy and paste (CHAR-09) ----------
+
+const partWord = (n: number) => (n === 1 ? 'part' : 'parts');
+
+/** The selected layer a pose can be copied from: exactly one selected layer, with cut-out parts. */
+function poseSource(doc: ProjectDocument): string | null {
+  const ids = useEditorStore.getState().selection.filter((id) => doc.entities.layers[id]);
+  return ids.length === 1 ? ids[0]! : null;
+}
+
+/** Copies the pose of the selected rig layer at the playhead into the editor (not the system clipboard). */
+export function copyPoseFromSelection(): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  const id = poseSource(doc);
+  const problem = id === null ? 'Select one character layer to copy a pose from.' : copyPoseProblem(doc, id);
+  if (problem !== null || id === null) {
+    toast({ tone: 'warning', title: 'Pose not copied', detail: problem ?? '' });
+    return false;
+  }
+  const pose = copyPose(doc, id, playhead());
+  if (!pose) return false;
+  useEditorStore.getState().setPose(pose);
+  toast({ tone: 'info', title: `Pose copied from “${pose.layerName}”`, detail: `${pose.parts.length} ${partWord(pose.parts.length)} at the playhead. Paste it at another time or on another layer of this character.` });
+  return true;
+}
+
+/** Pastes the copied pose as part keys at the playhead on each selected layer, in one undo step. False when none is copied. */
+export function pasteCopiedPose(): boolean {
+  const doc = project().doc;
+  const pose = useEditorStore.getState().pose;
+  if (!doc || !pose) return false;
+  const ids = useEditorStore.getState().selection.filter((id) => doc.entities.layers[id]);
+  if (ids.length === 0) {
+    toast({ tone: 'info', title: 'Select a character layer to paste the pose onto', detail: 'Click a layer in the list or on the canvas.' });
+    return false;
+  }
+  if (refuseLocked(doc, ids)) return false;
+  const plan = posePlan(doc, ids, pose);
+  if (plan.problem !== null) {
+    toast({ tone: 'warning', title: 'Pose not pasted', detail: plan.problem });
+    return false;
+  }
+  const label = plan.layers === 1 ? `Paste pose onto “${layerName(doc, plan.items[0]!.layerId)}”` : `Paste pose onto ${plan.layers} layers`;
+  if (!project().apply(label, pastePose(ids, pose, playhead(), () => newId('key')))) return false;
+  const notes = [
+    `${plan.parts} ${partWord(plan.parts)}, ${plan.keys} keys`,
+    ...(plan.clamped > 0 ? [`${plan.clamped} value${plan.clamped === 1 ? '' : 's'} held at a limit`] : []),
+    ...(plan.skippedParts > 0 ? [`${plan.skippedParts} ${partWord(plan.skippedParts)} not in this rig, skipped`] : []),
+    ...(plan.skippedLayers > 0 ? [`${plan.skippedLayers} layer${plan.skippedLayers === 1 ? '' : 's'} had no matching part`] : []),
+  ];
+  toast({ tone: 'success', title: label, detail: `${notes.join('; ')}.` });
+  return true;
 }

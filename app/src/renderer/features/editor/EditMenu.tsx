@@ -10,6 +10,8 @@ import { redo, undo } from '../../state/projectActions';
 import { useKeyLabel } from '../../shortcuts';
 import { useEditorStore } from './editorStore';
 import { copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys } from './timelineActions';
+import { copyPoseFromSelection, pasteCopiedPose } from './characterKeys';
+import { copyPoseProblem } from '../../../shared/commands';
 
 /** Longest command name shown, in graphemes, so a long layer name cannot widen the menu past the window. */
 export const MAX_LABEL = 36;
@@ -27,6 +29,10 @@ export function EditMenu() {
   const redoLabel = useProjectStore((s) => s.future[0]?.label);
   const selectedKeys = useEditorStore((s) => s.keys.length);
   const copiedKeys = useEditorStore((s) => s.clipboard.length);
+  const hasPose = useEditorStore((s) => s.pose !== null);
+  const selection = useEditorStore((s) => s.selection);
+  const doc = useProjectStore((s) => s.doc);
+  const canCopyPose = doc !== null && selection.length === 1 && copyPoseProblem(doc, selection[0]) === null;
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
@@ -66,6 +72,9 @@ export function EditMenu() {
                   { label: `Duplicate ${selectedKeys} key${selectedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.duplicate'), run: () => void duplicateSelectedKeys() },
                 ]
               : []),
+            // Poses (CHAR-09): shown only when a rig layer is selected, or a pose is copied.
+            ...(canCopyPose ? [{ label: 'Copy pose', run: () => void copyPoseFromSelection() }] : []),
+            ...(hasPose ? [{ label: 'Paste pose', run: () => void pasteCopiedPose() }] : []),
             ...(copiedKeys > 0 ? [{ label: `Paste ${copiedKeys} key${copiedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.paste'), run: () => void pasteCopiedKeys() }] : []),
           ]}
         />

@@ -7,3 +7,4 @@ export * from './text';
 export * from './presets';
 export * from './keyTools';
 export * from './easeShapes';
+export * from './poses';

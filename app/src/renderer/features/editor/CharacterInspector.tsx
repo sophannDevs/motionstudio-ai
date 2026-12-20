@@ -11,7 +11,7 @@ import { Button } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
 import { round } from './editorActions';
-import { PART_PROP_LABEL, clearSwapKey, partKeyAt, setPartValues, setSwapVariant, swapKeyAt, togglePartKey } from './characterKeys';
+import { PART_PROP_LABEL, clearSwapKey, copyPoseFromSelection, pasteCopiedPose, partKeyAt, setPartValues, setSwapVariant, swapKeyAt, togglePartKey } from './characterKeys';
 
 const FIELDS: { prop: PartProp; unit: string; factor: number }[] = [
   { prop: 'x', unit: 'px', factor: 1 },
@@ -75,6 +75,7 @@ function PartField({ layer, partId, prop, unit, factor, tick, readOnly, value, o
 export function CharacterInspector({ doc, layer, tick, readOnly }: { doc: ProjectDocument; layer: Layer; tick: number; readOnly: boolean }) {
   const go = useGo();
   const partId = useEditorStore((s) => s.part);
+  const pose = useEditorStore((s) => s.pose);
   const selectPart = useEditorStore((s) => s.selectPart);
   const [message, setMessage] = useState<string | null>(null);
   const c = layer.characterId !== undefined ? doc.entities.characters[layer.characterId] : undefined;
@@ -122,6 +123,23 @@ export function CharacterInspector({ doc, layer, tick, readOnly }: { doc: Projec
           ) : (
             <p className="text-label text-fg-3">Choose a part, or click one on the canvas, to turn or move it.</p>
           )}
+          <div className="flex flex-col gap-6" data-testid="pose-tools">
+            <p className="text-label text-fg-3">Copy and paste pose{pose ? ` · from “${pose.layerName}”` : ''}</p>
+            <div className="grid grid-cols-2 gap-6">
+              <Button size="sm" aria-label="Copy pose at the playhead" onClick={() => void copyPoseFromSelection()}>
+                Copy pose
+              </Button>
+              <Button
+                size="sm"
+                aria-label="Paste pose at the playhead"
+                disabledReason={!pose ? 'Copy a pose first.' : readOnly ? 'Locked. Unlock the layer to edit its keys.' : undefined}
+                onClick={() => void pasteCopiedPose()}
+              >
+                Paste pose
+              </Button>
+            </div>
+            <p className="text-[11px] text-fg-3">A pose is every part’s placement at the playhead. Pasting adds part keys there. It is not saved when you quit.</p>
+          </div>
           {sets.map((set) => {
             const v = swapVariantAt(layer, set, tick);
             const keyed = swapKeyAt(layer, set.id, tick);

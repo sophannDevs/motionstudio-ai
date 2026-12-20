@@ -1,7 +1,7 @@
 // Editor view state (not saved): selection, playhead, transport and view options. Document edits go through
 // the project store; this store holds only what the editor shows.
 import { create } from 'zustand';
-import type { KeyRef } from '../../../shared/commands';
+import type { ClipKey, KeyRef } from '../../../shared/commands';
 import { registerSelectionScope } from '../../state/selectionScopes';
 
 export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio' | 'text';
@@ -17,6 +17,8 @@ interface EditorState {
   clips: string[];
   /** Keys selected in the timeline. */
   keys: KeyRef[];
+  /** Copied keys (TIME-08): in this window only, not the system clipboard, lost on quit or when another project opens. */
+  clipboard: ClipKey[];
   /** The audio track last chosen in the timeline, for S and "Add to timeline" (DEV-091). */
   audioTrack: string | null;
   /** The selected part of the one selected character layer, or null for the whole character (CHAR-02). */
@@ -44,6 +46,7 @@ interface EditorState {
   selectPart: (partId: string | null) => void;
   selectClips: (ids: string[]) => void;
   selectKeys: (keys: KeyRef[]) => void;
+  setClipboard: (keys: ClipKey[]) => void;
   selectAudioTrack: (id: string | null) => void;
   setRail: (tab: RailTab) => void;
   setGuides: (g: { x: number[]; y: number[] }) => void;
@@ -60,6 +63,7 @@ const initial = {
   selection: [] as string[],
   clips: [] as string[],
   keys: [] as KeyRef[],
+  clipboard: [] as ClipKey[],
   audioTrack: null as string | null,
   part: null as string | null,
   guides: { x: [] as number[], y: [] as number[] },
@@ -85,6 +89,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   selectPart: (part) => set({ part }),
   selectClips: (ids) => set({ clips: [...new Set(ids)] }),
   selectKeys: (keys) => set({ keys }),
+  setClipboard: (clipboard) => set({ clipboard }),
   selectAudioTrack: (audioTrack) => set({ audioTrack }),
   setRail: (rail) => set({ rail }),
   setGuides: (guides) => set({ guides }),

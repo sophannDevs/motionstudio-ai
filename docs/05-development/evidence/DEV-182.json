@@ -1,0 +1,180 @@
+{
+  "task": "DEV-182",
+  "requirements": [
+    "REQ-07",
+    "DEC-046"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "57386de",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 202 files, 2233 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 105 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "vitest run --project unit test/unit/keyTools.test.ts (from app/), written before keyTools.ts existed",
+      "exit_code": 1,
+      "summary": "23 of 23 failed (the functions did not exist)"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom test/unit/keyTools.test.ts test/dom/keyTools.test.tsx (from app/), after the QA fixes",
+      "exit_code": 0,
+      "summary": "2 files, 44 tests passed"
+    },
+    {
+      "cmd": "tsc --noEmit for tsconfig.shared.json, tsconfig.node.json, tsconfig.web.json, tsconfig.e2e.json (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "189 files checked, 0 problems"
+    },
+    {
+      "cmd": "vitest run --project unit --project dom (from app/), 3 consecutive runs after the last edit",
+      "exit_code": 0,
+      "summary": "68 files, 996 tests passed in each run (952 before this task, 44 new)"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; main, preload and renderer bundles"
+    },
+    {
+      "cmd": "check_docs.py, after the INTERACTION_SPEC, TASKS and record edits",
+      "exit_code": 0,
+      "summary": "check_docs: 202 files, 0 problems"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written first, four type checks, import lint, full suite three times, production build",
+      "commands": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "findings": [
+        "The e2e suite and the packaged smoke test were not run (they open the app window; the owner decides per task).",
+        "Whether Cmd+C and Cmd+V reach the page on macOS before the native Edit menu is not verified; the e2e key presses do not go through the native menu."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion checked against test output",
+      "commands": [
+        9,
+        12
+      ],
+      "findings": [],
+      "criteria": {
+        "Copy then paste puts the keys at the playhead with the same relative times, values and eases, as one undo step": "met: unit test of times, values and eases; dom test of one history entry, undo equal to the original, redo equal to the result",
+        "A pasted key replaces a key at the same tick; a property the target lacks is skipped and reported; a locked layer refuses; at most 500 keys per paste": "met: unit tests (replace, skip counts, 500 allowed and 501 refused, cap over all targets); dom tests (skip toast, locked layer, copy and duplicate over 500 refused)",
+        "Scale in time keeps the first key fixed, snaps to frames, refuses when two keys would meet or one would pass the start; factor 0.1 to 10": "met: unit tests for pivot, snapping, meeting keys (selected and unselected), limits, and a key that would pass an off-grid first key",
+        "Undo restores a document equal to the original, and redo reproduces the result": "met: patches test for paste and scale; dom test through the project store",
+        "The saved project holds only ordinary keys and the strict schema accepts it": "met: validateProject runs after every paste and scale in the unit and dom tests; the code writes only {id, t, value, ease}",
+        "Mod+C and Mod+V in a text field still copy and paste text": "met by test: inside the timeline a key press on a button is default-prevented and acts, while the same press on an input is passed on. Not tried in the running app."
+      }
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "two independent reviews, interpretation not observed evidence",
+      "commands": [
+        9
+      ],
+      "reviews": [
+        {
+          "by": "qa-engineer",
+          "summary": "Criteria PASS except two NOT VERIFIED. Defects: (1) scale 'would pass the start' was reachable when the first key is off the frame grid: fixed (refused) and tested; (2) the text-field test sat outside the timeline and was vacuous: rewritten inside the timeline with a button control; (3) untested camera roll clamp, swap forced to hold, keys of several layers, paste onto several selected layers, scale on a locked layer: tests added; (4) keys of a deleted source layer were not counted as skipped: fixed and tested; (6) selection assertion now checks key IDs. Accepted: (5) a duplicate with the playhead on the first key replaces its own keys with identical ones and adds one undo step, which is harmless and undoable."
+        },
+        {
+          "by": "security-reviewer",
+          "summary": "Risk LOW; no critical, high or medium finding. Property paths and values written by paste line up with projectRules; Object.hasOwn is enough because part and set IDs cannot contain a dot or a prototype name; no data leaves the app (no system clipboard, no IPC). S1 (Math.min spread over a large selection) fixed with loops. S2 (copy had no cap; duplicate set the clipboard before its plan was checked) fixed: copy and duplicate refuse over 500 keys and the clipboard changes only after a successful duplicate; tested. S3 (repeated paste grows the document, as pressing K already can; the 10 MiB cap is checked at save) accepted, not new. Not verified by it: that main applies checkOverrides to saved shortcut settings; macOS native Edit-menu handling of Cmd+C and Cmd+V."
+        }
+      ],
+      "findings": []
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

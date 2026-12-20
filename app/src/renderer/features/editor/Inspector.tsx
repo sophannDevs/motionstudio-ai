@@ -3,14 +3,14 @@
 // Out-of-range input is corrected with an inline message, never silently (INTERACTION_SPEC §4).
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
-import { CAMERA_MAX_ROLL, PROP_LIMITS, isLocked, keysOf, type KeyRef } from '../../../shared/commands';
+import { CAMERA_MAX_ROLL, PROP_LIMITS, SCALE_LIMITS, isLocked, keysOf, type KeyRef } from '../../../shared/commands';
 import { NAMED_BEZIERS, isAnimated, propAt, type Ease, type LayerProp } from '../../../shared/evaluator';
-import { Icon } from '../../ui';
+import { Button, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
 import { useProjectStore } from '../../state/projectStore';
 import { round, setLayerProps, setLockedFor, setVisibleFor } from './editorActions';
-import { addKeyAtPlayhead, removeKeyAtPlayhead, setEaseFor } from './timelineActions';
+import { addKeyAtPlayhead, copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys, removeKeyAtPlayhead, scaleSelectedKeys, setEaseFor } from './timelineActions';
 import { AudioInspector } from './AudioInspector';
 import { CharacterInspector } from './CharacterInspector';
 import { TextInspector } from './TextInspector';
@@ -247,7 +247,70 @@ function AnimationSection({ doc, layer, tick, readOnly }: { doc: ProjectDocument
           {value === 'custom' ? <BezierFields bezier={bezier} readOnly={readOnly} onChange={(bz) => setEaseFor(keys, { bezier: bz }, `Set curve of “${layer.name}”`)} /> : null}
         </>
       )}
+      <KeyTools readOnly={readOnly} />
     </fieldset>
+  );
+}
+
+const SCALE_PERCENT = { min: Math.round(SCALE_LIMITS.min * 100), max: Math.round(SCALE_LIMITS.max * 100) };
+
+/** Copy, paste, duplicate and scale in time for the keys selected in the timeline (TIME-08). */
+function KeyTools({ readOnly }: { readOnly: boolean }) {
+  const selected = useEditorStore((s) => s.keys.length);
+  const copied = useEditorStore((s) => s.clipboard.length);
+  const [percent, setPercent] = useState('100');
+  const [message, setMessage] = useState<string | null>(null);
+  const id = useId();
+  if (selected === 0 && copied === 0) return null;
+  const locked = readOnly ? 'Locked. Unlock the layer to edit its keys.' : undefined;
+  const needKeys = selected === 0 ? 'Select keys in the timeline first.' : undefined;
+  const apply = () => {
+    const n = Number(percent.replace(',', '.'));
+    if (!Number.isFinite(n) || n < SCALE_PERCENT.min || n > SCALE_PERCENT.max) {
+      setMessage(`Enter a percent from ${SCALE_PERCENT.min} to ${SCALE_PERCENT.max}.`);
+      return;
+    }
+    setMessage(null);
+    if (scaleSelectedKeys(n)) setPercent('100');
+  };
+  return (
+    <div className="mt-4 flex flex-col gap-6 border-t border-line pt-8" data-testid="key-tools">
+      <p className="text-label text-fg-3">
+        {selected} selected key{selected === 1 ? '' : 's'}
+        {copied > 0 ? ` · ${copied} copied` : ''}
+      </p>
+      <div className="grid grid-cols-3 gap-6">
+        <Button size="sm" disabledReason={needKeys} onClick={() => void copySelectedKeys()}>
+          Copy
+        </Button>
+        <Button size="sm" disabledReason={copied === 0 ? 'Copy keys first.' : locked} onClick={() => void pasteCopiedKeys()}>
+          Paste
+        </Button>
+        <Button size="sm" disabledReason={needKeys ?? locked} onClick={() => void duplicateSelectedKeys()}>
+          Duplicate
+        </Button>
+      </div>
+      <div className="flex items-end gap-6">
+        <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-2 text-label text-fg-3">
+          Scale time (%)
+          <input
+            id={id}
+            value={percent}
+            readOnly={readOnly}
+            inputMode="decimal"
+            onChange={(e) => setPercent(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && apply()}
+            className="h-28 w-full min-w-0 rounded-md border border-line bg-app px-6 text-body tabular-nums text-fg focus:border-accent"
+          />
+        </label>
+        <Button size="sm" disabledReason={needKeys ?? locked} onClick={apply}>
+          Scale
+        </Button>
+      </div>
+      <p role="status" className={cx('text-[11px] text-warning-text', !message && 'sr-only')}>
+        {message ?? ''}
+      </p>
+    </div>
   );
 }
 

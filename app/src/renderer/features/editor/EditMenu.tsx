@@ -8,6 +8,8 @@ import { Menu } from '../../ui';
 import { useProjectStore } from '../../state/projectStore';
 import { redo, undo } from '../../state/projectActions';
 import { useKeyLabel } from '../../shortcuts';
+import { useEditorStore } from './editorStore';
+import { copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys } from './timelineActions';
 
 /** Longest command name shown, in graphemes, so a long layer name cannot widen the menu past the window. */
 export const MAX_LABEL = 36;
@@ -23,6 +25,8 @@ export function EditMenu() {
   const { keyHint } = useKeyLabel();
   const undoLabel = useProjectStore((s) => s.past.at(-1)?.label);
   const redoLabel = useProjectStore((s) => s.future[0]?.label);
+  const selectedKeys = useEditorStore((s) => s.keys.length);
+  const copiedKeys = useEditorStore((s) => s.clipboard.length);
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
@@ -55,6 +59,14 @@ export function EditMenu() {
             redoLabel !== undefined
               ? { label: `Redo ${shortLabel(redoLabel)}`, hint: keyHint('edit.redo'), run: redo }
               : { label: 'Nothing to redo', run: () => undefined },
+            // Keys (TIME-08): shown only when there are keys to copy or paste, so the menu stays Undo and Redo otherwise.
+            ...(selectedKeys > 0
+              ? [
+                  { label: `Copy ${selectedKeys} key${selectedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.copy'), run: () => void copySelectedKeys() },
+                  { label: `Duplicate ${selectedKeys} key${selectedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.duplicate'), run: () => void duplicateSelectedKeys() },
+                ]
+              : []),
+            ...(copiedKeys > 0 ? [{ label: `Paste ${copiedKeys} key${copiedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.paste'), run: () => void pasteCopiedKeys() }] : []),
           ]}
         />
       ) : null}

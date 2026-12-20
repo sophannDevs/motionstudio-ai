@@ -8,16 +8,24 @@ import {
   deleteKeys,
   keyMoveProblem,
   keysOf,
+  MAX_PASTE_KEYS,
+  copyKeys,
   moveKeys,
+  pastePlan,
+  pasteKeys,
   propsFor,
   removeKeysAt,
+  scaleKeys,
+  scalePlan,
   setKeyEase,
   setRange,
   setSpans,
   spanProblem,
   splitClip,
   splitProblem,
+  type ClipKey,
   type KeyRef,
+  type PasteTarget,
 } from '../../../shared/commands';
 import type { Ease, LayerProp } from '../../../shared/evaluator';
 import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
@@ -235,6 +243,128 @@ export function setEaseFor(keys: readonly KeyRef[], ease: Ease, label = 'Set eas
   if (!doc || keys.length === 0) return;
   if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return;
   project().apply(label, setKeyEase(keys, ease));
+}
+
+// ---------- key copy, paste, duplicate and scale (TIME-08) ----------
+
+const keyWord = (n: number) => (n === 1 ? 'key' : 'keys');
+
+/** The selected keys that are still in the document. */
+function selectedKeys(doc: ProjectDocument): KeyRef[] {
+  return editor().keys.filter((k) => doc.entities.layers[k.layerId]?.anim[k.prop]?.keys.some((x) => x.id === k.keyId));
+}
+
+/** A copy or duplicate of more keys than one paste may write is refused up front, so a copy can always be pasted. */
+function tooMany(n: number): true {
+  toast({ tone: 'warning', title: 'Too many keys', detail: `One copy or paste holds at most ${MAX_PASTE_KEYS} keys; ${n} are selected. Select fewer.` });
+  return true;
+}
+
+/** Mod+C and the Edit menu: copies the selected keys into the editor's own clipboard. False when none are selected. */
+export function copySelectedKeys(): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  const clip = copyKeys(doc, selectedKeys(doc));
+  if (clip.length === 0) return false;
+  if (clip.length > MAX_PASTE_KEYS) return tooMany(clip.length);
+  editor().setClipboard(clip);
+  say(`Copied ${clip.length} ${keyWord(clip.length)}`);
+  editor().announce(`Copied ${clip.length} ${keyWord(clip.length)}`);
+  return true;
+}
+
+/** Each layer the copied keys came from receives its own keys. A layer that is gone stays, so its keys count as skipped. */
+function sourceTargets(clip: readonly ClipKey[]): PasteTarget[] {
+  return [...new Set(clip.map((c) => c.layerId))].map((layerId) => ({ layerId, keys: clip.filter((c) => c.layerId === layerId) }));
+}
+
+/** Runs one paste: refuses on a lock or a problem, tells what was skipped, and selects the keys it wrote. */
+function paste(doc: ProjectDocument, targets: PasteTarget[], verb: string): boolean {
+  const layerIds = targets.map((t) => t.layerId).filter((id) => doc.entities.layers[id]);
+  if (layerIds.length === 0) {
+    say('The layers the keys came from are gone. Select a layer to paste onto.');
+    return false;
+  }
+  if (refuseLocked(doc, layerIds)) return false;
+  const at = editor().playhead;
+  const plan = pastePlan(doc, targets, at);
+  if (plan.problem !== null) {
+    toast({ tone: 'warning', title: 'Nothing pasted', detail: plan.problem });
+    return false;
+  }
+  const n = plan.items.length;
+  const label = layerIds.length === 1 ? `${verb} ${n} ${keyWord(n)} onto “${layerName(doc, layerIds[0]!)}”` : `${verb} ${n} ${keyWord(n)} onto ${layerIds.length} layers`;
+  if (!project().apply(label, pasteKeys(targets, at, () => newId('key')))) return false;
+  // Select what was written, found again by place: replaced keys have new IDs.
+  const written = project().doc;
+  const made: KeyRef[] = [];
+  for (const item of plan.items) {
+    const key = written?.entities.layers[item.layerId]?.anim[item.prop]?.keys.find((k) => k.t === item.t);
+    if (key) made.push({ layerId: item.layerId, prop: item.prop, keyId: key.id });
+  }
+  editor().selectKeys(made);
+  const where = timecode(at, doc.settings.fps);
+  if (plan.skipped > 0) {
+    toast({ tone: 'warning', title: `${verb === 'Paste' ? 'Pasted' : 'Duplicated'} ${n} ${keyWord(n)}, skipped ${plan.skipped}`, detail: 'A skipped key is for a property, part or swap set the layer does not have.' });
+  } else {
+    commandToast({ tone: 'success', title: `${verb === 'Paste' ? 'Pasted' : 'Duplicated'} ${n} ${keyWord(n)} at ${where}` });
+  }
+  editor().announce(`${verb === 'Paste' ? 'Pasted' : 'Duplicated'} ${n} ${keyWord(n)} at ${where}`);
+  return true;
+}
+
+/**
+ * Mod+V and the Edit menu: puts the copied keys at the playhead, the earliest at the playhead. Keys copied from one
+ * layer go onto each selected layer (or back onto that layer when none is selected); keys copied from several layers
+ * go back onto their own layers. False when nothing is copied.
+ */
+export function pasteCopiedKeys(): boolean {
+  const doc = project().doc;
+  const clip = editor().clipboard;
+  if (!doc || clip.length === 0) return false;
+  const sources = new Set(clip.map((c) => c.layerId));
+  const selected = editor().selection.filter((id) => doc.entities.layers[id]);
+  const targets: PasteTarget[] = sources.size === 1 && selected.length > 0 ? selected.map((layerId) => ({ layerId, keys: clip })) : sourceTargets(clip);
+  paste(doc, targets, 'Paste');
+  return true;
+}
+
+/** Mod+D on keys: copies the selected keys and pastes them at the playhead on their own layers. False when none are selected. */
+export function duplicateSelectedKeys(): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  const clip = copyKeys(doc, selectedKeys(doc));
+  if (clip.length === 0) return false;
+  if (clip.length > MAX_PASTE_KEYS) return tooMany(clip.length);
+  // The clipboard changes only when the duplicate was made.
+  if (paste(doc, sourceTargets(clip), 'Duplicate')) editor().setClipboard(clip);
+  return true;
+}
+
+/** The Inspector's scale field: the gaps between the selected keys times `percent` / 100, about the earliest key. */
+export function scaleSelectedKeys(percent: number): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  const keys = selectedKeys(doc);
+  if (keys.length === 0) {
+    say('Select keys in the timeline to scale them');
+    return false;
+  }
+  if (refuseLocked(doc, [...new Set(keys.map((k) => k.layerId))])) return false;
+  const fps = doc.settings.fps;
+  const plan = scalePlan(doc, keys, percent / 100, fps);
+  if (plan.problem !== null) {
+    toast({ tone: 'warning', title: 'Keys not scaled', detail: plan.problem });
+    return false;
+  }
+  if (!plan.changed) {
+    say('The keys already have that spacing');
+    return false;
+  }
+  const shown = Math.round(percent * 100) / 100;
+  const ok = project().apply(`Scale ${keys.length} ${keyWord(keys.length)} in time to ${shown} %`, scaleKeys(keys, percent / 100, fps));
+  if (ok) editor().announce(`Scaled ${keys.length} ${keyWord(keys.length)} to ${shown} %`);
+  return ok;
 }
 
 /** The keys of a layer at the playhead. */

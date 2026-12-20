@@ -32,6 +32,9 @@ import {
   jumpKey,
   nudgeClips,
   nudgeKeys,
+  copySelectedKeys,
+  duplicateSelectedKeys,
+  pasteCopiedKeys,
   seekTo,
   setInPoint,
   setOutPoint,
@@ -97,7 +100,10 @@ export function EditorScreen() {
     'playback.loop': () => toggleLoop(),
     'playback.shuttleBack': () => shuttle(-1),
     'playback.shuttleForward': () => shuttle(1),
-    'edit.duplicate': (e) => (onLayers(e) ? duplicateSelection() : false),
+    // Keys first, as Delete does: with keys selected, Duplicate and Copy act on them; with none, Copy and Paste pass on.
+    'edit.copy': (e) => (onLayers(e) ? copySelectedKeys() : false),
+    'edit.paste': (e) => (onLayers(e) ? pasteCopiedKeys() : false),
+    'edit.duplicate': (e) => (onLayers(e) ? duplicateSelectedKeys() || duplicateSelection() : false),
     'edit.delete': (e) => (onLayers(e) ? deleteAny() : false),
     'edit.deselect': () => {
       const ed = useEditorStore.getState();

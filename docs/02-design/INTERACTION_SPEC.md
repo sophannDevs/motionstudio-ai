@@ -175,7 +175,7 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
 
 **Rule.** On macOS, Cmd takes the place of Ctrl in every binding that is written with `Mod` (`app/src/shared/shortcuts/binding.ts`). There are no extra macOS-only shortcuts, and nothing else changes. Bindings are physical keys (`KeyboardEvent.code`), so the keys stay in the same place on every layout.
 
-**Counts** (a script over `app/src/shared/shortcuts/actions.ts`, 2026-12-19): 47 actions; 15 have a `Mod` default and map to Cmd; the other 32 use no Ctrl and are the same on both systems. The 15:
+**Counts** (a script over `app/src/shared/shortcuts/actions.ts`, 2026-12-19): 47 actions; 15 have a `Mod` default and map to Cmd; the other 32 use no Ctrl and are the same on both systems. The 15 are listed below. **Update, 2026-12-20 (DEV-182):** two fixed actions were added, Copy keys and Paste keys, so a script over the same file now counts 49 actions, 17 with a `Mod` default (the 15 below and these two, which are in the second table).
 
 | Action | Action ID | Scope | Windows | macOS | Works while typing |
 |---|---|---|---|---|---|
@@ -195,6 +195,15 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
 | Command palette | app.palette | global | Ctrl+K | ⌘K | yes |
 | Open Settings | app.settings | global | Ctrl+, | ⌘, | yes |
 
+Added by DEV-182 (2026-12-20), fixed because Cmd+C and Cmd+V are reserved (DD-23), editor scope, never while typing:
+
+| Action | Action ID | Scope | Windows | macOS | Works while typing |
+|---|---|---|---|---|---|
+| Copy keys | edit.copy | editor | Ctrl+C | ⌘C | no |
+| Paste keys | edit.paste | editor | Ctrl+V | ⌘V | no |
+
+Both act only when keys are selected (copy) or copied (paste); otherwise they pass the key on, so copy and paste elsewhere keep their meaning. **Not verified on a real Mac:** the app's macOS Edit menu (`app/src/main/menu.ts`) also owns Cmd+C and Cmd+V through its roles, and whether the page receives those key presses before the menu acts has not been tested; the e2e key presses do not go through the native menu. The Edit menu and the Inspector offer the same actions without a key.
+
 **Key text on macOS** follows Apple's order: Control, Option, Shift, Command, then the key (⌃⌥⇧⌘Z). Spoken names read "Command", "Option" and "Shift" (DD-26). Backspace reads ⌫ and Delete ⌦. Both the key text and the spoken name come from one function, so REQ-04 AC1 ("the same key text everywhere") still holds.
 
 **Checked against SYS-03 and REQ-04.**
@@ -202,7 +211,7 @@ The production rules for how MotionStudio AI behaves, written on top of the appr
 - AC3 (conflicts): unchanged, scopes do not depend on the platform.
 - AC4 (single keys never fire while typing): unchanged. On macOS, Option plus a letter types a character, and the typing guard already blocks every binding without Cmd or Ctrl in a text field.
 - The J/K/L decision (DQ-17) stands: shuttle is Option+J and Option+L (the same `Alt+KeyJ` and `Alt+KeyL`).
-- Not in the registry yet, so not mapped: Ctrl+Shift+V paste special (named in the list above) and the tool, ruler and clipboard actions.
+- Not in the registry yet, so not mapped: Ctrl+Shift+V paste special (named in the list above) and the tool and ruler actions. The clipboard actions that exist are Copy keys and Paste keys (DEV-182, above).
 
 **Conflicts with macOS itself.**
 - The macOS menu already holds Cmd+Q, Cmd+W (Close), Cmd+H (Hide), Cmd+M (Minimize), and Cmd+Z, Cmd+Shift+Z, Cmd+X, Cmd+C, Cmd+V and Cmd+A through its roles (`app/src/main/menu.ts`). The reserved list has Cmd+Q, Cmd+W and the clipboard keys; **Cmd+H and Cmd+M are not reserved**, so a user could bind them and they would not work.
@@ -364,3 +373,4 @@ DQ-01 to DQ-12 are in [DESIGN_GAP_ANALYSIS.md](DESIGN_GAP_ANALYSIS.md) §7. DQ-1
 | 2026-12-19 | DEV-034: §9.1 macOS map (Cmd for Ctrl on the 15 `Mod` actions, key text, macOS conflicts, the code changes it needs; PROPOSED) |
 | 2026-12-20 | DEV-034: the owner confirmed the §9.1 macOS map as written; the three code changes are still to decide |
 | 2026-12-20 | DEV-034: §9.1 code change 2 (Cmd-only `Mod` on macOS) made and tested; changes 1 and 3 not chosen |
+| 2026-12-20 | §9.1: Copy keys and Paste keys added to the shortcut map and counts (DEV-182); macOS native-menu behaviour marked not verified |

@@ -5,3 +5,4 @@ export * from './audio';
 export * from './characters';
 export * from './text';
 export * from './presets';
+export * from './keyTools';

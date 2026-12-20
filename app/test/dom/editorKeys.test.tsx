@@ -109,6 +109,8 @@ describe('the Export dialog suspends the editor shortcuts', () => {
       { key: ']', code: 'BracketRight' },
       { key: '=', code: 'Equal' },
       { key: 'd', code: 'KeyD', ctrlKey: true },
+      { key: 'c', code: 'KeyC', ctrlKey: true },
+      { key: 'v', code: 'KeyV', ctrlKey: true },
       { key: 'g', code: 'KeyG', ctrlKey: true },
       { key: ']', code: 'BracketRight', ctrlKey: true },
       { key: 'L', code: 'KeyL', shiftKey: true },

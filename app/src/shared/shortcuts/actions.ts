@@ -2,8 +2,10 @@
 // its label and category as Settings shows them, its scope, and its default bindings. Labels and categories
 // follow the design's master list (design/prototype/project/Settings.dc.html:171); the bindings are the ones the
 // app has today (EditorScreen, PreviewScreen and ProjectRuntime key handlers, as committed at the start of DEV-057).
-// Only actions that work are listed (REQ-04 AC1): no AI Director or voice action (DD-24), no tool, ruler or
-// clipboard action while those are not built.
+// Only actions that work are listed (REQ-04 AC1): no AI Director or voice action (DD-24), no tool or ruler
+// action while those are not built. The clipboard actions copy and paste keys in the editor (TIME-08, DEV-182);
+// they are fixed, because Mod+C and Mod+V are reserved (DD-23), and they never run in a text field, which keeps
+// its own copy and paste.
 
 import type { Binding } from './binding';
 
@@ -47,6 +49,8 @@ const ACTIONS = {
   // Edit
   'edit.undo': { label: 'Undo', category: 'Edit', scope: 'global', defaults: ['Mod+KeyZ'], fixed: true },
   'edit.redo': { label: 'Redo', category: 'Edit', scope: 'global', defaults: ['Mod+Shift+KeyZ', 'Mod+KeyY'], fixed: true },
+  'edit.copy': { label: 'Copy keys', category: 'Edit', scope: 'editor', defaults: ['Mod+KeyC'], fixed: true },
+  'edit.paste': { label: 'Paste keys', category: 'Edit', scope: 'editor', defaults: ['Mod+KeyV'], fixed: true },
   'edit.duplicate': { label: 'Duplicate', category: 'Edit', scope: 'editor', defaults: ['Mod+KeyD'] },
   'edit.delete': { label: 'Delete selection', category: 'Edit', scope: 'editor', defaults: ['Delete', 'Backspace'] },
   'edit.deselect': { label: 'Clear selection', category: 'Edit', scope: 'editor', defaults: ['Escape'], fixed: true },

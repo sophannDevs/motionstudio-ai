@@ -116,7 +116,7 @@ The tables summarise each definition file. For the full instructions, read the f
 | Purpose | Make sure nothing is reported as passed without evidence |
 | Responsibilities | Test strategy; acceptance tests; coverage; traceability; running checks; evaluating evidence; regressions; defects and blockers |
 | When to use | A test strategy or acceptance tests are needed; checks must be run; a result or a "done" claim must be verified |
-| Required context | PRODUCTION_HANDOFF_REQUIREMENTS; DEC-004; PROTOTYPE_VERIFICATION_REPORT (scenarios, CD-xx, NV-xx); experiment success criteria in INITIAL_TECHNICAL_RISKS |
+| Required context | PRODUCTION_HANDOFF_REQUIREMENTS; DEC-004; PROTOTYPE_VERIFICATION_REPORT (scenarios, CD-xx, NV-xx); experiment success criteria in INITIAL_TECHNICAL_RISKS. Added 2026-12-20, for defects in the built app: ISSUE_MANAGEMENT §6, TEST_PLAN and the app commands in CLAUDE.md |
 | Allowed tools | Read, Grep, Glob, Bash (checks and read-only inspection only) |
 | MCP | None |
 | Inputs | What to test, the criteria, and the commands or tests available |
@@ -203,3 +203,4 @@ Most future agents will need write access. When they arrive, they will work in i
 |---|---|
 | 2026-12-11 | Created in Phase 4 with six active agents, a roadmap of 14 future agents, and the first validation run |
 | 2026-12-11 | `system-architect` and `security-reviewer` set to `opus` (was `inherit`); 400-word report limit for every agent |
+| 2026-12-20 | Phase 11, Stage 11.3 (owner-approved): `qa-engineer` definition updated: the shell is zsh on macOS (was Git Bash on Windows), maintenance context added, window-opening tests need the owner's approval. Tools unchanged, still read-only for files |

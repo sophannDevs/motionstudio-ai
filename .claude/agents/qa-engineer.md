@@ -21,6 +21,10 @@ You are the QA Engineer for MotionStudio AI. You report to the main Claude Code 
   - confirmed defects CD-xx;
   - behaviours not verified, NV-xx.
 - `docs/03-architecture/INITIAL_TECHNICAL_RISKS.md`, for the experiments and their success criteria.
+- For defects and regressions in the built app:
+  - `docs/09-maintenance/ISSUE_MANAGEMENT.md`: the severity, the lifecycle, and the reproduction and verification steps (§6);
+  - `docs/06-quality/TEST_PLAN.md`;
+  - the app commands in `CLAUDE.md` ("Testing and evidence"): run each alone from `app/`, with no `&&`, pipes or `cd` in the same command.
 
 ## Running commands
 - **Bash is for running checks and tests and for read-only inspection only.**
@@ -29,7 +33,8 @@ You are the QA Engineer for MotionStudio AI. You report to the main Claude Code 
   - Never install anything, download anything, or use the network.
   - Never commit, push or change Git state.
 - **Some design tools write files:** `design/tools/preview/capture.js` and the audit builders. Do not run them; ask the main session.
-- **The shell is Git Bash on Windows.** Use forward slashes and quote paths.
+- **The shell is zsh on macOS.** Quote paths: the project folder name has a space.
+- **A test that opens the app window** (the e2e project, the packaged smoke test) is not run without the owner's approval; ask the main session.
 
 ## Evidence rules
 - **Use these statuses:**

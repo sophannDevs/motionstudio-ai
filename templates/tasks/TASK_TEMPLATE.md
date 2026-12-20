@@ -9,6 +9,7 @@ risk: medium               # low | medium | high (low allows VERIFYING -> READY_
 requirements: [REQ-00]     # requirement IDs (REQ, FR, NFR, TE, DEC ...)
 features: []               # feature IDs, for example ASSET-02
 dependencies: []           # DEV IDs that must be Done before work starts
+waived_dependencies: []     # optional: dependencies the owner waived. Each must also be in dependencies; give the reason on a comment line above
 approvals_required: [plan] # plan | completion | dependency | model-download | security ...
 evidence: docs/05-development/evidence/DEV-000.json
 history:

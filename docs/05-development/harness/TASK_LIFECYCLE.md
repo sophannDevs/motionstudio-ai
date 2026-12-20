@@ -45,7 +45,9 @@ When a record reaches COMPLETED, the owner-approved change to the TASKS.md row i
 
 ## 4. Record format
 
-Front matter (id, title, type, status, priority, owner_role, risk, requirements, features, dependencies, approvals_required, evidence, history) followed by sections: Description, Related documents, Scope, Out of scope, Affected components, Expected deliverables, Acceptance criteria, Verification commands, Risks, Completion summary. See the template. Task types are `doc`, `research`, `poc` and `code`; the type decides which gates are mandatory.
+Front matter (id, title, type, status, priority, owner_role, risk, requirements, features, dependencies, the optional waived_dependencies, approvals_required, evidence, history) followed by sections: Description, Related documents, Scope, Out of scope, Affected components, Expected deliverables, Acceptance criteria, Verification commands, Risks, Completion summary. See the template. Task types are `doc`, `research`, `poc` and `code`; the type decides which gates are mandatory.
+
+**Waived dependencies (HD-02, 2026-12-20).** A list line may end with a comment (`dependencies: [DEV-055]   # reason`); the parser reads the list and ignores the comment. A list that opens with `[` and is not closed is an error. A dependency that is not Done blocks a started task unless the owner waived it: list it in `waived_dependencies`, which must be a subset of `dependencies`, and give the reason on a comment line. A waived ID must still exist.
 
 ---
 
@@ -54,3 +56,4 @@ Front matter (id, title, type, status, priority, owner_role, risk, requirements,
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created in Phase 6 |
+| 2026-12-20 | HD-02 (KI-29): §4 describes list lines with comments and the optional `waived_dependencies` field |

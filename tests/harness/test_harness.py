@@ -202,6 +202,67 @@ class ValidateTask(Base):
         self.assertEqual(cli("validate_task.py", "--root", self.f.root, self.f.root / "bad.md")[0], 2)
 
 
+class ValidateTaskComments(Base):
+    """KI-29 (HD-02): a list line with a trailing comment must still be read as a list."""
+
+    def run_v(self, **kw):
+        return cli("validate_task.py", "--root", self.f.root, self.f.record(**kw))
+
+    def test_parse_record_returns_a_list_for_a_trailing_comment(self):
+        sys.path.insert(0, str(S))
+        try:
+            import _common
+            path = self.f.record(deps="[DEV-002, DEV-001]   # waived by the owner, 2026-12-20")
+            meta, _ = _common.parse_record(path)
+        finally:
+            sys.path.remove(str(S))
+        self.assertEqual(meta["dependencies"], ["DEV-002", "DEV-001"])
+
+    def test_dependency_check_runs_with_a_trailing_comment(self):
+        code, out = self.run_v(deps="[DEV-001]   # a note")
+        self.assertEqual(code, 1)
+        self.assertIn("dependency DEV-001", out)
+
+    def test_id_check_runs_with_a_trailing_comment(self):
+        code, out = self.run_v(deps="[DEV-777]   # a note")
+        self.assertEqual(code, 1)
+        self.assertIn("DEV-777 does not exist", out)
+
+    def test_done_dependency_with_a_trailing_comment_is_ok(self):
+        self.assertEqual(self.run_v(deps="[DEV-002]   # a note")[0], 0)
+
+    def test_unclosed_list_is_refused_not_read_as_text(self):
+        code, out = self.run_v(deps="[DEV-002   # a note")
+        self.assertEqual(code, 2)
+        self.assertIn("list", out)
+
+
+class ValidateTaskWaivers(Base):
+    """HD-02: waived_dependencies skips the Done check only, and only for a listed dependency."""
+
+    def run_v(self, **kw):
+        return cli("validate_task.py", "--root", self.f.root, self.f.record(**kw))
+
+    def test_waived_dependency_skips_the_done_check(self):
+        code, out = self.run_v(deps="[DEV-001]", extra="waived_dependencies: [DEV-001]\n")
+        self.assertEqual(code, 0, out)
+
+    def test_waiver_must_name_a_dependency(self):
+        code, out = self.run_v(deps="[DEV-002]", extra="waived_dependencies: [DEV-001]\n")
+        self.assertEqual(code, 1)
+        self.assertIn("waived dependency DEV-001 is not in dependencies", out)
+
+    def test_waived_dependency_must_still_exist(self):
+        code, out = self.run_v(deps="[DEV-777]", extra="waived_dependencies: [DEV-777]\n")
+        self.assertEqual(code, 1)
+        self.assertIn("DEV-777 does not exist", out)
+
+    def test_an_unwaived_dependency_still_blocks(self):
+        code, out = self.run_v(deps="[DEV-001, DEV-002]", extra="waived_dependencies: [DEV-002]\n")
+        self.assertEqual(code, 1)
+        self.assertIn("dependency DEV-001", out)
+
+
 class CheckCompletion(Base):
     def go(self, target="READY_FOR_APPROVAL", extra=""):
         return cli("check_completion.py", "--root", self.f.root, "--target", target,

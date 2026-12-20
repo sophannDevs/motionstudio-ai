@@ -1,0 +1,136 @@
+{
+  "task": "HD-02",
+  "requirements": [
+    "DEC-031"
+  ],
+  "date": "2026-12-20",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "c9c48db",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 191 files, 2117 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 100 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "python3 -m unittest tests.harness.test_harness.ValidateTaskComments tests.harness.test_harness.ValidateTaskWaivers (run BEFORE the fix, the scripts unfixed)",
+      "exit_code": 1,
+      "summary": "Ran 9 tests, FAILED (failures=6): dependencies read as a string, dependency and ID checks skipped, unclosed list accepted, no waiver field. The other 3 passed already and guard existing behaviour"
+    },
+    {
+      "cmd": "python3 -m unittest discover -s tests/harness",
+      "exit_code": 0,
+      "summary": "Ran 53 tests, OK (44 before, 9 added)"
+    },
+    {
+      "cmd": "validate_task.validate over every DEV-nnn.md and HD-nn.md record (a throwaway script outside the repository)",
+      "exit_code": 0,
+      "summary": "46 records; 0 fail (before the fix: 45 records, 0 fail, 14 of them unchecked; with the parser fix alone: 4 fail)"
+    },
+    {
+      "cmd": "parse_record on DEV-057 (the original reproduction, step 1)",
+      "exit_code": 0,
+      "summary": "list ['DEV-055'] ['DEV-055'] (before the fix: str)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "harness unit tests (no app code)",
+      "commands": [
+        9
+      ],
+      "findings": []
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "regression tests written first and run failing (command 8), then passing (command 9); the original reproduction repeated (command 11); all records validated (command 10)",
+      "commands": [
+        9,
+        11,
+        10
+      ],
+      "findings": []
+    },
+    "G2": {
+      "status": "NOT_APPLICABLE",
+      "reason": "No application, architecture or boundary change: only harness scripts and four task records change. The owner approved the plan, including its design, on 2026-12-20 (HD-02.plan.md \u00a78); no agent review was planned or run"
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

@@ -92,6 +92,14 @@ def validate(path, root):
         errors.append("no acceptance criteria listed (Gate 1): add bullet items under '## Acceptance criteria'")
     if status not in ("BACKLOG", "CANCELLED") and not (meta["requirements"] or meta.get("features")):
         errors.append("no requirement or feature IDs (Gate 1)")
+    # waivers (HD-02): a waived dependency skips only the "is Done" check below
+    waived = meta.get("waived_dependencies", [])
+    if not isinstance(waived, list):
+        errors.append("waived_dependencies must be a list, for example [DEV-055]")
+        waived = []
+    for w in waived:
+        if w not in meta["dependencies"]:
+            errors.append("waived dependency %s is not in dependencies" % w)
     # referenced IDs exist
     cache = {}
     for ident in list(meta["requirements"]) + list(meta.get("features", [])) + list(meta["dependencies"]):
@@ -101,6 +109,8 @@ def validate(path, root):
     if status in STARTED:
         st = c.tasks_status(root)
         for d in meta["dependencies"]:
+            if d in waived:
+                continue
             if d.startswith("DEV-") and d in st and not st[d].lower().startswith("done"):
                 errors.append("dependency %s is '%s', not Done; the task cannot be %s" % (d, st[d], status))
     if status == "COMPLETED":

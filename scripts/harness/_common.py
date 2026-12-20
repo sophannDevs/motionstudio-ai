@@ -70,6 +70,13 @@ def parse_record(path):
             raise ValueError("%s: bad front-matter line: %r" % (path, raw))
         k, v = raw.split(":", 1)
         key, v = k.strip(), v.strip()
+        if v.startswith("["):
+            # An inline list, optionally followed by a comment (KI-29). A list that is not closed
+            # is an error: reading it as text would make the validator skip its checks.
+            m = re.match(r"^(\[[^\]]*\])(\s+#.*)?$", v)
+            if not m:
+                raise ValueError("%s: list value is not closed with ']': %r" % (path, raw))
+            v = m.group(1)
         if v.startswith("[") and v.endswith("]"):
             inner = v[1:-1].strip()
             meta[key] = [x.strip() for x in inner.split(",")] if inner else []

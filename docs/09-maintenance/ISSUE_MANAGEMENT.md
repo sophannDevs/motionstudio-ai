@@ -166,6 +166,8 @@ A first triage of the rows that concern the code or the harness, using §3 to §
 - [TASKS.md](../05-development/TASKS.md) row DEV-065 reads "not merged", which also disagrees with git. TASKS.md is the authority for task status, so the owner decides whether to correct it.
 - KI-30 cites a line number that has moved.
 
+**Update (2026-12-20, HD-02).** KI-29 was taken through the flow as the Phase 11 exercise: [HD-02](../05-development/tasks/HD-02.md) (plan and completion approved by the owner, 2026-12-20). KI-29 is closed. The exercise found one new issue, filed as KI-35 (technical debt, S4, P3).
+
 ## 12. Resolution report
 
 The `task-complete` summary of the fix task *is* the resolution report; the register row links to it. It must contain the following. Anything not verified is said so.
@@ -223,3 +225,5 @@ No new agent is created. The agents are advisory and read-only ([AGENT_REGISTRY.
 | Date | Change |
 |---|---|
 | 2026-12-20 | Created for Phase 11, Stage 11.2: types, severity, priority, lifecycle, the standard flow, templates and a first triage snapshot of the open application issues |
+| 2026-12-20 | §11: update for KI-29 (HD-02, the exercise) |
+| 2026-12-20 | §11: KI-29 closed by HD-02; KI-35 filed from the exercise |

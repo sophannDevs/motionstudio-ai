@@ -66,7 +66,7 @@ Phase 11-lite uses this baseline in place of a production baseline. If the owner
 ## 4. Not verified
 
 - **End-to-end tests** (`--project e2e`) and a fresh build on `4205b3e`. They open the app window, and the owner has not yet approved running them for Phase 11. The last records are in [DEV-065.md](../05-development/tasks/DEV-065.md) and [DEPLOYMENT.md](../07-operations/DEPLOYMENT.md) §15.1.
-- **The dependency audit.** pnpm is not installed and the owner has not approved installing it. The last audit found 0 advisories in 25 production packages ([DEV-151.md](../05-development/tasks/DEV-151.md), 2026-12-16); it is stale.
+- **The dependency audit.** Not run. On this Mac `pnpm` is a Corepack shim (corrected 2026-12-20; this line first said pnpm was not installed, which was true of the Windows PC only), and running it needs the owner's approval ([SECURITY_AND_DEPENDENCIES.md](SECURITY_AND_DEPENDENCIES.md) §8). The last audit found 0 advisories in 25 production packages ([DEV-151.md](../05-development/tasks/DEV-151.md), 2026-12-16); it is stale.
 - **The packaged build of `4205b3e`:** whether it starts, its fuses and its entitlements.
 - **The MET\* criteria** (accepted as provisionally met, no per-criterion record) and the screens against `design/screenshots/` ([readiness report](../RELEASE_TESTING_READINESS_REPORT.md) §7).
 - **Hardware performance:** no tier is named and no benchmark script exists. This Mac is not a tier.
@@ -104,3 +104,4 @@ These are pointers, not copies. The counts of open items come from the linked pa
 | Date | Change |
 |---|---|
 | 2026-12-20 | Created for Phase 11, Stage 11.1: the local-use baseline at `4205b3e`, the one build artifact and the checks run today |
+| 2026-12-20 | §4 corrected: pnpm is a Corepack shim on this Mac, not absent; the audit is still not run |

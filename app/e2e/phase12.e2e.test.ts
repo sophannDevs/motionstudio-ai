@@ -317,7 +317,9 @@ describe('the Phase 12 controls in the desktop app', () => {
     await shot('pose-after', page.getByTestId('stage-canvas'));
     await until(async () => {
       const s = await similarity();
-      return s.drawn > 100 && s.differs <= s.drawn * 0.03;
+      // The twin is 700 px away, a fractional number of screen pixels, so diagonal edges differ a little (3.6 % was
+      // measured on 2026-12-20): the paste must remove more than half of the rest pose's differences and leave at most 6 %.
+      return s.drawn > 100 && s.differs <= s.drawn * 0.06 && s.differs <= rest.differs * 0.5;
     }, 10_000, 'the twin drawn like Alex');
     const doc = await saved(page, (d) => (layerOf(d, 'Alex 2').anim['part.alex_arm.rotation']?.keys.length ?? 0) > 0);
     expect(layerOf(doc, 'Alex 2').anim['part.alex_arm.rotation']!.keys.map((k) => [k.t, k.value])).toEqual([[S(1), 100]]);
@@ -345,17 +347,21 @@ describe('the Phase 12 controls in the desktop app', () => {
 
   // ---- DEV-186: the six presets ----
 
-  it('the Library lists nine motions with an Emphasis filter of four (ANIM-10)', async () => {
+  it('the Library lists twelve motions, with an Emphasis filter of five and an Exit filter of three (ANIM-10, ANIM-12)', async () => {
     const { page } = L!;
     await tree(page, 'green').click();
     await page.getByRole('button', { name: 'Motion library' }).click();
     const nav = page.getByRole('navigation', { name: 'Motion categories' });
     await nav.waitFor();
     const counts = (await nav.getByRole('button').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
-    expect(counts).toEqual(['All motions 9', 'Entrance 3', 'Exit 1', 'Emphasis 4', 'Custom motion 1']);
+    expect(counts).toEqual(['All motions 12', 'Entrance 3', 'Exit 3', 'Emphasis 5', 'Custom motion 1']);
     await nav.getByRole('button', { name: /Emphasis/ }).click();
     const names = (await page.getByRole('list', { name: 'Motions' }).getByRole('button').allTextContents()).map((t) => t.trim());
-    expect(names.map((n) => /Spin|Pulse|Shake|Float/.exec(n)?.[0])).toEqual(['Spin', 'Pulse', 'Shake', 'Float']);
+    expect(names.map((n) => /Spin|Pulse|Shake|Float|Wave/.exec(n)?.[0])).toEqual(['Spin', 'Pulse', 'Shake', 'Float', 'Wave']);
+    await nav.getByRole('button', { name: /^Exit/ }).click();
+    const exits = (await page.getByRole('list', { name: 'Motions' }).getByRole('button').allTextContents()).map((t) => t.trim());
+    expect(exits.map((n) => /Fade out|Slide out|Pop out/.exec(n)?.[0])).toEqual(['Fade out', 'Slide out', 'Pop out']);
+    await nav.getByRole('button', { name: /Emphasis/ }).click();
   });
 
   it('the preview really animates from the key table: Spin turns the set way, Shake is drawn larger (ANIM-10 AC6)', async () => {
@@ -382,6 +388,10 @@ describe('the Phase 12 controls in the desktop app', () => {
     await expect.poll(async () => (await frames())[1] ?? '').toMatch(/translate\(12%/);
     await shot('library-shake', details);
     await details.getByRole('button', { name: 'Stop preview' }).click();
+    await list.getByRole('button', { name: /Wave/ }).click();
+    await details.getByRole('button', { name: 'Play preview' }).click();
+    await expect.poll(async () => (await frames())[1] ?? '').toMatch(/rotate\(12deg\)/);
+    await details.getByRole('button', { name: 'Stop preview' }).click();
   });
 
   it('Apply Spin from the Library keys the selected layer\'s rotation, counter-clockwise (ANIM-10 AC1, AC2)', async () => {
@@ -397,11 +407,11 @@ describe('the Phase 12 controls in the desktop app', () => {
     expect(layerOf(doc, 'green').anim.rotation!.keys.map((k) => k.value)).toEqual([0, -360, -720]);
   });
 
-  it('the Inspector has nine preset buttons; Pop in hides the layer at its first frame and shows it grown by 1 s (ANIM-10)', async () => {
+  it('the Inspector has twelve preset buttons; Pop in hides the layer at its first frame and shows it grown by 1 s (ANIM-10)', async () => {
     const { page } = L!;
     await tree(page, 'green').click();
     const names = (await page.getByRole('button', { name: /^Apply .* at the playhead$/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))) as string[];
-    expect(names).toEqual(['Slide in', 'Fade out', 'Bounce', 'Fade in', 'Pop in', 'Spin', 'Pulse', 'Shake', 'Float'].map((n) => `Apply ${n} at the playhead`));
+    expect(names).toEqual(['Slide in', 'Fade out', 'Bounce', 'Fade in', 'Pop in', 'Spin', 'Pulse', 'Shake', 'Float', 'Wave', 'Slide out', 'Pop out'].map((n) => `Apply ${n} at the playhead`));
     await shot('inspector-presets', page.getByRole('region', { name: 'Animation presets' }).or(page.locator('section[aria-labelledby^="presets-"]')));
     await canvas(page).focus();
     await page.keyboard.press('Home');

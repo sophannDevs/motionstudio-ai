@@ -53,7 +53,7 @@ The two are independent and can run in either order. Recommended: DEV-193 first 
 
 - **Added to `MOTION_PRESETS`** with the same shape as the nine existing ones, and no new UI: the Library, the Inspector's buttons, the preview and the key table all read the table (ANIM-10 AC6).
   - **Wave:** a rotation swing about the layer's pivot, left and right, repeating. Emphasis; loops follow the Loops setting; direction picks the first swing [A: 12° each way, to be tuned in the review].
-  - **Slide out:** the mirror of Slide in; the layer travels off its place in the chosen direction while keeping its opacity. Exit.
+  - **Slide out:** the mirror of Slide in; the layer travels off its place in the chosen direction while keeping its opacity. Exit. **Built differently (DEV-193, 2026-12-20):** it travels one full size and fades out over the last 40 %, because a full-size slide that kept its opacity would end on the stage, visible and off its place, next to Slide in's fade from invisible.
   - **Pop out:** scale to 0.6 and fade to 0 with a small anticipation (1.08), the mirror of Pop in. Exit.
 - **Rules unchanged:** values inside the limits, the camera and locked layers refused, one undo step named after the preset, the same keys on a second apply, and the ±1e9 bound.
 - **Tests:** the preset table tests (hand-computed values, key counts at 10 loops, direction groups), the Library filter counts (Entrance 3, Exit 3, Emphasis 5) and the preview frames from the table.
@@ -146,3 +146,4 @@ Recommended answers are first.
 |---|---|
 | 2026-12-20 | Drafted after the owner asked for slice 4 with no schema change; records DEV-192 and DEV-193 created AWAITING_APPROVAL |
 | 2026-12-20 | Approved by the owner with the recommended answers; FEATURES rows TIME-09 and ANIM-12 added to §11; no task started |
+| 2026-12-20 | DEV-193 built: Slide out fades over its last 40 % instead of keeping its opacity (note in the DEV-193 section) |

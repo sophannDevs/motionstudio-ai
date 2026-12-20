@@ -1,8 +1,8 @@
 // Motion presets (ANIM-04; DD-21; ANIMATION_ENGINE §8). Applying a preset bakes editable keys over its range,
 // as one undo step named after the preset; nothing of the preset stays in the project (the MVP schema keeps
 // `entities.presets` empty, PROJECT_SCHEMA §15). The list is PQ-08's: the three presets of the design that apply
-// to every layer kind (M8_PLAN, Needs approval 4), and the six of DEV-186 (ANIM-10; DD-29): Fade in, Pop in, Spin,
-// Pulse, Shake and Float.
+// to every layer kind (M8_PLAN, Needs approval 4), the six of DEV-186 (ANIM-10; DD-29): Fade in, Pop in, Spin,
+// Pulse, Shake and Float, and the three of DEV-193 (ANIM-12): Wave, Slide out and Pop out.
 import type { Draft } from 'immer';
 import { TIMEBASE, type Layer, type ProjectDocument } from '../schema';
 import { clampFor, propAt, type Ease, type LayerProp } from '../evaluator';
@@ -12,7 +12,7 @@ import { isLocked } from './layers';
 type Doc = Draft<ProjectDocument>;
 type Recipe = (d: Doc) => void;
 
-export type PresetId = 'slide-in' | 'fade-out' | 'bounce' | 'fade-in' | 'pop-in' | 'spin' | 'pulse' | 'shake' | 'float';
+export type PresetId = 'slide-in' | 'fade-out' | 'bounce' | 'fade-in' | 'pop-in' | 'spin' | 'pulse' | 'shake' | 'float' | 'wave' | 'slide-out' | 'pop-out';
 /** The direction the layer travels in. */
 export type PresetDirection = 'left' | 'right' | 'up' | 'down';
 
@@ -211,6 +211,53 @@ export const MOTION_PRESETS: readonly MotionPreset[] = [
       { u: 0, ease: 'inOut', offset: 0 },
       { u: 0.5, ease: 'inOut', offset: 0.05 },
       { u: 1, ease: 'linear', offset: 0 },
+    ],
+  },
+  {
+    id: 'wave',
+    name: 'Wave',
+    category: 'emphasis',
+    seconds: 1.2,
+    loops: true,
+    defaultDirection: 'right',
+    directionUse: 'turn',
+    summary: 'Swings 12° one way, back through upright, 12° the other way and back, once per cycle; the direction sets the first swing. Speed shortens or lengthens the 1.2 s cycle; loops repeat it.',
+    keys: [
+      { u: 0, ease: 'inOut', rotation: 0 },
+      { u: 0.25, ease: 'inOut', rotation: 12 },
+      { u: 0.5, ease: 'inOut', rotation: 0 },
+      { u: 0.75, ease: 'inOut', rotation: -12 },
+      { u: 1, ease: 'linear', rotation: 0 },
+    ],
+  },
+  {
+    id: 'slide-out',
+    name: 'Slide out',
+    category: 'exit',
+    seconds: 0.5,
+    loops: false,
+    defaultDirection: 'right',
+    directionUse: 'travel',
+    summary: 'Slides one full size away in the chosen direction, fading out over the last 40 %. Speed shortens or lengthens the 0.5 s.',
+    keys: [
+      { u: 0, ease: 'in', offset: 0, opacity: 1 },
+      { u: 0.6, ease: 'linear', offset: 0.5, opacity: 1 },
+      { u: 1, ease: 'linear', offset: 1, opacity: 0 },
+    ],
+  },
+  {
+    id: 'pop-out',
+    name: 'Pop out',
+    category: 'exit',
+    seconds: 0.5,
+    loops: false,
+    defaultDirection: 'right',
+    directionUse: 'none',
+    summary: 'Swells to 108 %, then shrinks to 60 % of its size while fading out. Speed shortens or lengthens the 0.5 s.',
+    keys: [
+      { u: 0, ease: 'inOut', scale: 1, opacity: 1 },
+      { u: 0.4, ease: 'in', scale: 1.08, opacity: 1 },
+      { u: 1, ease: 'linear', scale: 0.6, opacity: 0 },
     ],
   },
 ];

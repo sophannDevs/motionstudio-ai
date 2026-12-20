@@ -71,7 +71,7 @@ const apply = (d: ProjectDocument, id: string, settings: Partial<PresetSettings>
 const keys = (d: ProjectDocument, prop: string, layerId = 'L') => (d.entities.layers[layerId]!.anim[prop]?.keys ?? []).map((k) => [k.t, k.value, k.ease]);
 
 describe('the preset list (PQ-08)', () => {
-  it('has the three all-layer presets of the design and the six of DD-29, with their lengths', () => {
+  it('has the three all-layer presets of the design, the six of DD-29 and the three of ANIM-12, with their lengths', () => {
     expect(MOTION_PRESETS.map((p) => [p.name, p.seconds, p.loops])).toEqual([
       ['Slide in', 0.6, false],
       ['Fade out', 0.5, false],
@@ -82,6 +82,9 @@ describe('the preset list (PQ-08)', () => {
       ['Pulse', 0.8, true],
       ['Shake', 0.5, true],
       ['Float', 2, true],
+      ['Wave', 1.2, true],
+      ['Slide out', 0.5, false],
+      ['Pop out', 0.5, false],
     ]);
   });
   it('clamps settings: speed 0.25–2, loops 1–10 and only for looping presets, a known direction', () => {
@@ -499,6 +502,206 @@ describe('the six presets of DD-29 (ANIM-10)', () => {
     expect(presetProps(P('float'), 'left')).toEqual(['x']);
     expect(presetDirections(P('fade-in'))).toEqual([]);
     expect(presetDirections(P('shake'))).toEqual(['left', 'right', 'up', 'down']);
+  });
+});
+
+describe('the three presets of ANIM-12 (DEV-193)', () => {
+  const NEW3 = ['wave', 'slide-out', 'pop-out'];
+  const rows = (d: ProjectDocument, prop: string) => keys(d, prop);
+  const tracks = (d: ProjectDocument) => Object.entries(d.entities.layers.L!.anim).map(([p, t]) => [p, t.keys.map((k) => [k.t, k.value, k.ease])]);
+
+  it('Wave: rotation 0, +12, 0, −12, 0 degrees over 1.2 s, and nothing else', () => {
+    const d = apply(base(), 'wave', {}, S(1));
+    valid(d);
+    expect(rows(d, 'rotation')).toEqual([
+      [F(30), 0, 'inOut'],
+      [F(39), 12, 'inOut'],
+      [F(48), 0, 'inOut'],
+      [F(57), -12, 'inOut'],
+      [F(66), 0, 'linear'],
+    ]);
+    expect(Object.keys(d.entities.layers.L!.anim)).toEqual(['rotation']);
+  });
+
+  it('Wave swings first the way the direction says, from the layer’s own rotation, and ends upright again', () => {
+    const left = apply(base(), 'wave', { direction: 'left' }, S(1));
+    expect(rows(left, 'rotation').map((r) => r[1])).toEqual([0, -12, 0, 12, 0]);
+    const turned = produce(base(), (x) => {
+      x.entities.layers.L!.base.rotation = 30;
+    });
+    expect(rows(apply(turned, 'wave', {}, S(1)), 'rotation').map((r) => r[1])).toEqual([30, 42, 30, 18, 30]);
+    expect(rows(apply(turned, 'wave', { loops: 4 }, S(1)), 'rotation').at(-1)![1]).toBe(30);
+  });
+
+  it('Wave with loops repeats the swing without turning further, and the cycles share their join key', () => {
+    const d = apply(base(), 'wave', { loops: 3 }, S(1));
+    valid(d);
+    const r = rows(d, 'rotation');
+    expect(r).toHaveLength(13);
+    expect(r.map((k) => k[1])).toEqual([0, 12, 0, -12, 0, 12, 0, -12, 0, 12, 0, -12, 0]);
+    expect(r.map((k) => k[0])).toEqual([30, 39, 48, 57, 66, 75, 84, 93, 102, 111, 120, 129, 138].map(F));
+    expect(rows(apply(base(), 'wave', { loops: 10 }, S(0)), 'rotation')).toHaveLength(41);
+  });
+
+  it('Slide out: one full size along the direction over 0.5 s, fading out over the last 40 %', () => {
+    const d = apply(base(), 'slide-out', {}, S(1));
+    valid(d);
+    expect(rows(d, 'x')).toEqual([
+      [F(30), 960, 'in'],
+      [F(39), 1160, 'linear'],
+      [F(45), 1360, 'linear'],
+    ]);
+    expect(rows(d, 'opacity')).toEqual([
+      [F(30), 1, 'in'],
+      [F(39), 1, 'linear'],
+      [F(45), 0, 'linear'],
+    ]);
+    expect(Object.keys(d.entities.layers.L!.anim).sort()).toEqual(['opacity', 'x']);
+  });
+
+  it('Slide out follows the direction: up and left use the layer’s height and width and the right sign', () => {
+    const up = apply(base(), 'slide-out', { direction: 'up' }, S(1));
+    expect(rows(up, 'y').map((r) => r[1])).toEqual([540, 440, 340]);
+    expect(Object.keys(up.entities.layers.L!.anim).sort()).toEqual(['opacity', 'y']);
+    const left = apply(base(), 'slide-out', { direction: 'left' }, S(1));
+    expect(rows(left, 'x').map((r) => r[1])).toEqual([960, 760, 560]);
+    const down = apply(base(), 'slide-out', { direction: 'down' }, S(1));
+    expect(rows(down, 'y').map((r) => r[1])).toEqual([540, 640, 740]);
+  });
+
+  it('Pop out: scale 1, 1.08 at 40 %, 0.6 with opacity 1, 1, 0, as ordinary keys', () => {
+    const d = apply(base(), 'pop-out', {}, S(1));
+    valid(d);
+    for (const p of ['scaleX', 'scaleY']) {
+      expect(rows(d, p)).toEqual([
+        [F(30), 1, 'inOut'],
+        [F(36), 1.08, 'in'],
+        [F(45), 0.6, 'linear'],
+      ]);
+    }
+    expect(rows(d, 'opacity')).toEqual([
+      [F(30), 1, 'inOut'],
+      [F(36), 1, 'in'],
+      [F(45), 0, 'linear'],
+    ]);
+    expect(Object.keys(d.entities.layers.L!.anim).sort()).toEqual(['opacity', 'scaleX', 'scaleY']);
+  });
+
+  it('the exits multiply the layer’s own opacity and scale, and a speed of 2 halves the range', () => {
+    const d0 = produce(base(), (x) => {
+      x.entities.layers.L!.base.scaleX = 2;
+      x.entities.layers.L!.base.opacity = 0.5;
+    });
+    const d = apply(d0, 'pop-out', {}, S(1));
+    expect(rows(d, 'scaleX').map((r) => r[1])).toEqual([2, 2.16, 1.2]);
+    expect(rows(d, 'scaleY').map((r) => r[1])).toEqual([1, 1.08, 0.6]);
+    expect(rows(d, 'opacity').map((r) => r[1])).toEqual([0.5, 0.5, 0]);
+    const fast = apply(base(), 'pop-out', { speed: 2 }, S(1));
+    // 0.25 s from frame 30 is 7.5 frames, which snaps to frame 38.
+    expect(rows(fast, 'opacity').map((r) => r[0])).toEqual([F(30), F(33), F(38)]);
+    expect(presetRange(P('pop-out'), { speed: 2, loops: 1, direction: 'right' }, S(1), 30).end).toBe(F(38));
+  });
+
+  it('a direction given to Pop out changes nothing, and loops are ignored by the two exits', () => {
+    expect(tracks(apply(base(), 'pop-out', { direction: 'left' }, S(1)))).toEqual(tracks(apply(base(), 'pop-out', {}, S(1))));
+    for (const id of ['slide-out', 'pop-out']) expect(tracks(apply(base(), id, { loops: 5 }, S(1)))).toEqual(tracks(apply(base(), id, {}, S(1))));
+  });
+
+  it('applying again at the same playhead gives the same keys, and replaces only its own properties', () => {
+    for (const id of NEW3) {
+      const once = apply(base(), id, { loops: 2 }, S(1));
+      expect(tracks(apply(once, id, { loops: 2 }, S(1)))).toEqual(tracks(once));
+    }
+    const withX = produce(base(), addKeys('L', ['x'], S(5), ids));
+    expect(rows(withX, 'x')).toHaveLength(1);
+    const d = apply(withX, 'wave', {}, S(1));
+    expect(rows(d, 'x')).toEqual(rows(withX, 'x'));
+  });
+
+  it('keeps values inside the property limits', () => {
+    const big = produce(base(), (x) => {
+      x.entities.layers.L!.base.scaleX = 9.5;
+      x.entities.layers.L!.base.scaleY = 0.02;
+    });
+    const d = apply(big, 'pop-out', {}, S(1));
+    valid(d);
+    expect(rows(d, 'scaleX').map((r) => r[1])).toEqual([9.5, 10, 5.7]);
+    expect(rows(d, 'scaleY').map((r) => r[1])).toEqual([0.02, 0.0216, 0.012]);
+    const far = produce(base(), (x) => {
+      x.entities.layers.L!.base.x = 1e9 - 10;
+    });
+    const out = apply(far, 'slide-out', {}, S(1));
+    valid(out);
+    // 1e9 − 10 + 200 and + 400 are held at the schema bound.
+    expect(rows(out, 'x').map((r) => r[1])).toEqual([1e9 - 10, 1e9, 1e9]);
+    const turned = produce(base(), (x) => {
+      x.entities.layers.L!.base.rotation = 1e9 - 5;
+    });
+    const wave = apply(turned, 'wave', {}, S(1));
+    valid(wave);
+    expect(rows(wave, 'rotation').map((r) => r[1])).toEqual([1e9 - 5, 1e9, 1e9 - 5, 1e9 - 17, 1e9 - 5]);
+  });
+
+  it('replaces keys inside its range and keeps the ones outside, for all three', () => {
+    for (const [id, prop] of [['wave', 'rotation'], ['slide-out', 'x'], ['pop-out', 'scaleX']] as const) {
+      const withKeys = produce(base(), (x) => {
+        const l = x.entities.layers.L!;
+        l.anim[prop] = {
+          keys: [
+            { id: 'a', t: S(0.5), value: 5, ease: 'linear' },
+            { id: 'b', t: S(1.2), value: 7, ease: 'linear' },
+            { id: 'c', t: S(5), value: 9, ease: 'linear' },
+          ],
+        };
+      });
+      const d = apply(withKeys, id, {}, S(1));
+      valid(d);
+      const times = rows(d, prop).map((r) => r[0] as number);
+      expect(times).toContain(S(0.5));
+      expect(times).toContain(S(5));
+      expect(rows(d, prop).some((r) => r[0] === S(1.2) && r[1] === 7)).toBe(false);
+      expect(times).toEqual([...times].sort((x, y) => x - y));
+      expect(tracks(apply(d, id, {}, S(1)))).toEqual(tracks(d));
+    }
+  });
+
+  it('at 24 fps and 2× speed no two keys share a frame, for all three', () => {
+    const slow = produce(base(), (x) => {
+      x.settings = { ...x.settings, fps: 24 };
+    });
+    for (const id of NEW3) {
+      const d = apply(slow, id, { speed: 2, loops: id === 'wave' ? 3 : 1 }, S(1));
+      valid(d);
+      for (const [, track] of tracks(d) as [string, [number, number, string][]][]) {
+        const times = track.map((k) => k[0]);
+        expect(new Set(times).size).toBe(times.length);
+      }
+    }
+    // Wave's quarter cycle is 3.6 frames here: 0.6 s is 14.4 frames from frame 24, so the keys sit at 24, 28, 31, 35, 38.
+    const wave = apply(slow, 'wave', { speed: 2 }, S(1));
+    expect(rows(wave, 'rotation').map((r) => r[0])).toEqual([24, 28, 31, 35, 38].map((f) => frameToTick(f, 24)));
+  });
+
+  it('each is one undo step with the preset’s name, and the camera and locked layers are refused', () => {
+    for (const id of NEW3) {
+      const d = base();
+      const [next, patches, inverse] = produceWithPatches(d, applyPreset({ layerId: 'L', preset: P(id), settings: {}, start: S(1), size: SIZE, newId: ids }));
+      expect(patches.length).toBeGreaterThan(0);
+      expect(applyPatches(next, inverse)).toEqual(d);
+      expect(apply(d, id, {}, 0, 'cam')).toBe(d);
+      const locked = produce(d, setLocked(['L'], true));
+      expect(apply(locked, id, {}, 0)).toBe(locked);
+    }
+  });
+
+  it('keys these properties, and the direction applies to Slide out (travel) and Wave (turn) only', () => {
+    expect(presetProps(P('wave'), 'left')).toEqual(['rotation']);
+    expect(presetProps(P('slide-out'), 'up')).toEqual(['y', 'opacity']);
+    expect(presetProps(P('pop-out'), 'right')).toEqual(['opacity', 'scaleX', 'scaleY']);
+    expect(presetDirections(P('wave'))).toEqual(['right', 'left']);
+    expect(presetDirections(P('slide-out'))).toEqual(['left', 'right', 'up', 'down']);
+    expect(presetDirections(P('pop-out'))).toEqual([]);
+    expect(MOTION_PRESETS.filter((p) => p.category === 'exit').map((p) => p.name)).toEqual(['Fade out', 'Slide out', 'Pop out']);
   });
 });
 

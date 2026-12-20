@@ -238,6 +238,18 @@ The values follow the design's keyframes `fadein`, `fadeout` and `jump` in the p
 - **Limits:** scale is clamped to 0.01 to 10 and opacity to 0 to 1 like any key, and every written value stays inside the schema's ±1e9 (a spin on a layer already near it stops there); the camera's roll limit still applies, but the camera is refused anyway.
 - The Library preview draws Shake and Float four times larger than the keys, and says so.
 
+**Three more presets (DEV-193, ANIM-12, 2026-12-20).** They follow the same rules and the same key type; no schema change. The numbers are proposals **[A]**.
+
+| Preset | Length at 1× | Keys (u: values) | Properties | Default direction | Settings |
+|---|---|---|---|---|---|
+| Wave | 1.2 s per cycle | rotation 0, +12°, 0, −12°, 0 at u 0, 0.25, 0.5, 0.75, 1, ease-in-out; no turn is added, so every cycle ends upright | rotation | right (the first swing is clockwise) | speed, loops, direction of turn (left or right only) |
+| Slide out | 0.5 s | 0: as placed, opacity ×1, ease-in · 0.6: +50 % of the size along the direction, opacity ×1 · 1: +100 % of the size, opacity ×0 | position, opacity | right | speed, direction |
+| Pop out | 0.5 s | 0: scale ×1, opacity ×1, ease-in-out · 0.4: scale ×1.08, opacity ×1, ease-in · 1: scale ×0.6, opacity ×0 | scaleX, scaleY, opacity | none | speed |
+
+- Slide out and Pop out are exits (the Library's Exit filter lists them with Fade out); Wave is an emphasis. Slide out ends fully faded and a full size away, so it leaves the layer invisible after its range, as Fade out does.
+- **Loops share the join key:** 10 loops write 41 rotation keys for Wave.
+- **Frame snapping:** the closest keys are Wave's quarter cycle (3.6 frames at 2× speed and 24 fps), Slide out's last 40 % and Pop out's first 40 % (2.4 frames each at 2× and 24 fps), so no two keys land on one frame.
+
 ## 9. Performance
 
 | Measure | How |
@@ -299,4 +311,4 @@ TE-01 supports the time base and a pure evaluator (28 of 28; seeks equal sequent
 | 2026-12-20 | DEV-181: §9 says no per-layer cache exists and why none is recommended now; §10 says the determinism rule is enforced by `check-imports.mjs` and what it does not catch |
 | 2026-12-20 | DEV-184: §4 describes the curve shapes (Back as custom curves; bounce and elastic baked as keys) |
 | 2026-12-20 | §8: the six presets of DEV-186 (Fade in, Pop in, Spin, Pulse, Shake, Float) added |
-
+| 2026-12-20 | §8: the three presets of DEV-193 (Wave, Slide out, Pop out) added |

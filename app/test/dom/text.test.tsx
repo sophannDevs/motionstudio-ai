@@ -202,7 +202,7 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
       </MemoryRouter>,
     );
 
-  it('lists the nine presets, and Apply needs a layer selected in the editor', () => {
+  it('lists the twelve presets, and Apply needs a layer selected in the editor', () => {
     load();
     showLibrary();
     const motionTab = screen.getByRole('tab', { name: /Motion Library/ });
@@ -225,6 +225,9 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
       expect.stringContaining('Pulse'),
       expect.stringContaining('Shake'),
       expect.stringContaining('Float'),
+      expect.stringContaining('Wave'),
+      expect.stringContaining('Slide out'),
+      expect.stringContaining('Pop out'),
     ]);
     fireEvent.click(within(list).getByRole('button', { name: /Fade out/ }));
     const details = screen.getByRole('complementary', { name: 'Motion details' });
@@ -276,18 +279,21 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
     const list = () => screen.getByRole('list', { name: 'Motions' });
     const nav = () => screen.getByRole('navigation', { name: 'Motion categories' });
 
-    it('the Emphasis filter lists Spin, Pulse, Shake and Float, and the counts add up', () => {
+    it('the Emphasis filter lists Spin, Pulse, Shake, Float and Wave, the Exit filter its three, and the counts add up', () => {
       load();
       showLibrary();
       const counts = Object.fromEntries(within(nav()).getAllByRole('button').map((b) => [b.textContent!.replace(/\d+$/, ''), b.textContent!.match(/\d+$/)![0]]));
-      expect(counts).toEqual({ 'All motions': '9', Entrance: '3', Exit: '1', Emphasis: '4', 'Custom motion': '1' });
+      expect(counts).toEqual({ 'All motions': '12', Entrance: '3', Exit: '3', Emphasis: '5', 'Custom motion': '1' });
       fireEvent.click(within(nav()).getByRole('button', { name: /Emphasis/ }));
       expect(within(list()).getAllByRole('button').map((b) => b.textContent)).toEqual([
         expect.stringContaining('Spin'),
         expect.stringContaining('Pulse'),
         expect.stringContaining('Shake'),
         expect.stringContaining('Float'),
+        expect.stringContaining('Wave'),
       ]);
+      fireEvent.click(within(nav()).getByRole('button', { name: /^Exit/ }));
+      expect(within(list()).getAllByRole('button').map((b) => b.textContent)).toEqual([expect.stringContaining('Fade out'), expect.stringContaining('Slide out'), expect.stringContaining('Pop out')]);
     });
 
     it('the settings follow the preset: no direction for Fade in, turns for Spin, a preview note for Shake', () => {
@@ -336,6 +342,10 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
       expect(frames.map((f) => f.transform)).toEqual(['translate(0%, 0%) scale(1) rotate(0deg)', 'translate(0%, 0%) scale(1) rotate(-360deg)']);
       const shake = MOTION_PRESETS.find((p) => p.id === 'shake')!;
       expect(previewFrames(shake, { speed: 1, loops: 1, direction: 'right' })[1]!.transform).toBe('translate(12%, 0%) scale(1) rotate(0deg)');
+      const wave = MOTION_PRESETS.find((p) => p.id === 'wave')!;
+      expect(previewFrames(wave, { speed: 1, loops: 1, direction: 'left' }).map((f) => f.transform)).toEqual(
+        [0, -12, 0, 12, 0].map((r) => `translate(0%, 0%) scale(1) rotate(${r}deg)`),
+      );
       const pop = MOTION_PRESETS.find((p) => p.id === 'pop-in')!;
       expect(previewFrames(pop, { speed: 1, loops: 1, direction: 'right' }).map((f) => [f.opacity, f.transform])).toEqual([
         [0, 'translate(0%, 0%) scale(0.6) rotate(0deg)'],
@@ -344,14 +354,14 @@ describe('Library Motion tab (ANIM-04 AC1 and AC2)', () => {
       ]);
     });
 
-    it('the Inspector shows nine preset buttons, each with its review text', async () => {
+    it('the Inspector shows twelve preset buttons, each with its review text', async () => {
       load();
       showEditor();
       fireEvent.click(screen.getByRole('button', { name: 'Objects' }));
       fireEvent.click(screen.getByRole('button', { name: 'Add desk.png as an object' }));
       await screen.findByRole('treeitem', { name: /desk/ });
       const names = screen.getAllByRole('button', { name: /^Apply .* at the playhead$/ }).map((b) => b.getAttribute('aria-label'));
-      expect(names).toEqual(['Slide in', 'Fade out', 'Bounce', 'Fade in', 'Pop in', 'Spin', 'Pulse', 'Shake', 'Float'].map((n) => `Apply ${n} at the playhead`));
+      expect(names).toEqual(['Slide in', 'Fade out', 'Bounce', 'Fade in', 'Pop in', 'Spin', 'Pulse', 'Shake', 'Float', 'Wave', 'Slide out', 'Pop out'].map((n) => `Apply ${n} at the playhead`));
       expect(screen.getByRole('button', { name: 'Apply Pop in at the playhead' }).getAttribute('title')).toBe('Apply Pop in at the playhead. Adds keys from the playhead for 0.5 s, replacing keys of opacity and scale in that range.');
       fireEvent.click(screen.getByRole('button', { name: 'Apply Pulse at the playhead' }));
       expect(lastLabel()).toMatch(/^Apply Pulse to “desk”$/);

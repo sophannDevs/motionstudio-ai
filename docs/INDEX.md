@@ -52,6 +52,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [09-maintenance/BACKUP_ROLLBACK_COMPATIBILITY.md](09-maintenance/BACKUP_ROLLBACK_COMPATIBILITY.md) | **Phase 11, Stage 11.7.** What is kept and how it is protected, the backup and rollback procedure for local use, compatibility today, the checklist before a format change, and six gaps | 11 · Maintenance | For owner review |
 | [MG1_SHELL_NOTIFICATIONS_REPORT.md](MG1_SHELL_NOTIFICATIONS_REPORT.md) | **Phase 9, MG-1.** The MS-02 exit (DEV-061): ROADMAP §3 checked against the task evidence, the checks run, and the conditions carried forward to stage C and MG-2 | 9 · MG-1 | Approved with conditions by the owner, 2026-12-18 |
 | [MG2_EXPORT_TASKS_REPORT.md](MG2_EXPORT_TASKS_REPORT.md) | **Phase 9, MG-2.** The MS-01 exit (DEV-051): ROADMAP §3 checked for MS-01 against the DEV-111 and DEV-162 evidence, the checks run, and the conditions carried forward | 9 · MG-2 | Draft, for the owner's decision |
+| [P12_SLICE1_REPORT.md](P12_SLICE1_REPORT.md) | **Phase 12, slice 1 (DEV-180 to DEV-183).** The closing report: what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 1 | Draft, for the owner's review |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -251,3 +252,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-20 | Phase 11, Stage 11.7: BACKUP_ROLLBACK_COMPATIBILITY.md added |
 | 2026-12-20 | Phase 11 final report: MAINTENANCE_READINESS_REPORT.md added as a draft |
 | 2026-12-20 | Phase 12: P12_MEASUREMENT_BASELINE added (DEV-180) |
+| 2026-12-20 | Phase 12: P12_SLICE1_REPORT added (slice 1 closing report, draft) |

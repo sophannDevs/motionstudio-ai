@@ -54,6 +54,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [MG2_EXPORT_TASKS_REPORT.md](MG2_EXPORT_TASKS_REPORT.md) | **Phase 9, MG-2.** The MS-01 exit (DEV-051): ROADMAP §3 checked for MS-01 against the DEV-111 and DEV-162 evidence, the checks run, and the conditions carried forward | 9 · MG-2 | Draft, for the owner's decision |
 | [P12_SLICE1_REPORT.md](P12_SLICE1_REPORT.md) | **Phase 12, slice 1 (DEV-180 to DEV-183).** The closing report: what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 1 | Draft, for the owner's review |
 | [P12_SLICE2_REPORT.md](P12_SLICE2_REPORT.md) | **Phase 12, slice 2 (DEV-184 to DEV-186).** The closing report: what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 2 | Draft, for the owner's review |
+| [P12_SLICE3_REPORT.md](P12_SLICE3_REPORT.md) | **Phase 12, slice 3 (DEV-187 to DEV-189).** The closing report on the value graph (ANIM-11): what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 3 | Draft, for the owner's review |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -255,3 +256,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-20 | Phase 12: P12_MEASUREMENT_BASELINE added (DEV-180) |
 | 2026-12-20 | Phase 12: P12_SLICE1_REPORT added (slice 1 closing report, draft) |
 | 2026-12-20 | Phase 12: P12_SLICE2_REPORT added (slice 2 closing report, draft) |
+| 2026-12-20 | Phase 12: P12_SLICE3_REPORT added (slice 3 closing report, draft) |

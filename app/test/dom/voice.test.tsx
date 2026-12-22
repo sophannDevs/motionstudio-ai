@@ -77,6 +77,39 @@ describe('Voiceover screen (DEV-141)', () => {
     expect(Object.values(doc().entities.audioTracks).map((t) => t.kind)).toEqual(['voiceover']);
   });
 
+  it('uses each line’s own voice for its settings and reference (DEV-200)', async () => {
+    const params = { style: 'A low voice', cfgValue: 2, inferenceTimesteps: 10, seed: 11, pauseMs: 250 };
+    const voice = (id: string, name: string, style: string, seed: number) => ({ id, name, engine: 'voxcpm2' as const, modelId: 'openbmb/VoxCPM2', modelVersion: '2.0.3', languages: ['km' as const], params: { ...params, style, seed } });
+    useProjectStore.getState().apply('Two voices', (d) => {
+      d.entities.voices.v1 = voice('v1', 'Alex', 'A low voice', 11);
+      d.entities.voices.v2 = voice('v2', 'Mia', 'A bright voice', 27);
+      d.entities.lines.l1 = { id: 'l1', sceneId: 's1', voiceId: 'v1', text: LINE1, lang: 'km', plannedStart: 0, index: 0 };
+      d.entities.lines.l2 = { id: 'l2', sceneId: 's1', voiceId: 'v2', text: LINE2, lang: 'km', plannedStart: 0, index: 1 };
+    });
+    render(<MemoryRouter><VoiceoverScreen /></MemoryRouter>);
+    await screen.findByText(/VoxCPM2 · ready · cpu/);
+    const doc = () => useProjectStore.getState().doc!;
+    fireEvent.click(screen.getByRole('button', { name: /Generate all \(2\)/ }));
+    await waitFor(() => expect(Object.keys(doc().entities.takes)).toHaveLength(2));
+    expect(vi.mocked(api.voice.generate).mock.calls.map((c) => (c[0] as { params: { style: string } }).params.style)).toEqual(['A low voice', 'A bright voice']);
+    await screen.findAllByText('Ready');
+
+    // A reference set on the second line belongs to the second voice only.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Use as voice reference' })[1]!);
+    expect(doc().entities.voices.v2!.anchorTakeId).toBeDefined();
+    expect(doc().entities.voices.v1!.anchorTakeId).toBeUndefined();
+    expect(screen.getAllByText('Ready')).toHaveLength(2);
+
+    // The settings edit the picked voice, not always the first one.
+    fireEvent.change(screen.getByRole('combobox', { name: 'Voice' }), { target: { value: 'v2' } });
+    const style = screen.getByRole('textbox', { name: /Voice description/ }) as HTMLTextAreaElement;
+    expect(style.value).toBe('A bright voice');
+    expect((screen.getByRole('spinbutton', { name: /Seed/ }) as HTMLInputElement).value).toBe('27');
+    fireEvent.change(style, { target: { value: 'A quiet voice' } });
+    fireEvent.blur(style);
+    expect([doc().entities.voices.v1!.params.style, doc().entities.voices.v2!.params.style]).toEqual(['A low voice', 'A quiet voice']);
+  });
+
   it('shows why the engine is unavailable and keeps the script editable', async () => {
     vi.mocked(api.voice.status).mockResolvedValue(ok({ engine: 'voxcpm2', state: 'unavailable', reason: 'The VoxCPM2 Python environment is not installed.' }) as never);
     render(<MemoryRouter><VoiceoverScreen /></MemoryRouter>);

@@ -73,7 +73,10 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
   useEffect(() => setText(line.text), [line.text]);
   const takes = takesOf(doc, line.id);
   const approved = line.approvedTakeId ? doc.entities.takes[line.approvedTakeId] : undefined;
-  const voice = mainVoice(doc);
+  // The line's own voice; with several speakers each has one (STORY-03).
+  const voice = line.voiceId ? doc.entities.voices[line.voiceId] : mainVoice(doc);
+  const severalVoices = Object.keys(doc.entities.voices).length > 1;
+  const speaker = line.speakerId ? doc.entities.characters[line.speakerId]?.name : undefined;
   const warnings = khmerWarnings(line.text);
   const progress = ui.current === line.id ? ui.progress : null;
   const commit = () => {
@@ -85,6 +88,7 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
     <li className="rounded-lg border border-line-subtle bg-panel p-12" data-line-id={line.id}>
       <div className="flex items-center gap-8">
         <span className="text-label font-semibold text-fg-2">Line {line.index + 1}</span>
+        {speaker ? <span className="text-label text-fg-2">{speaker}</span> : null}
         <select
           aria-label={`Scene for line ${line.index + 1}`}
           value={line.sceneId}
@@ -153,13 +157,13 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
                   Use
                 </button>
               ) : null}
-              {voice ? (
+              {voice && t.voiceId === voice.id ? (
                 voice.anchorTakeId === t.id ? (
-                  <button type="button" className="text-teal" title="Every other line is generated with this take as the voice reference." onClick={() => apply('Clear voice reference', voiceCommands.setAnchor(voice.id, null))}>
+                  <button type="button" className="text-teal" title={severalVoices ? `Every other line of ${voice.name} is generated with this take as the voice reference.` : 'Every other line is generated with this take as the voice reference.'} onClick={() => apply('Clear voice reference', voiceCommands.setAnchor(voice.id, null))}>
                     Voice reference ✓
                   </button>
                 ) : (
-                  <button type="button" className="text-fg-3 hover:text-fg" title="Use this take's voice for every other line, so the narrator sounds the same throughout." onClick={() => apply('Set voice reference', voiceCommands.setAnchor(voice.id, t.id))}>
+                  <button type="button" className="text-fg-3 hover:text-fg" title={severalVoices ? `Use this take's voice for every other line of ${voice.name}, so it sounds the same throughout.` : "Use this take's voice for every other line, so the narrator sounds the same throughout."} onClick={() => apply('Set voice reference', voiceCommands.setAnchor(voice.id, t.id))}>
                     Use as voice reference
                   </button>
                 )
@@ -174,13 +178,26 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
 
 function VoiceSettings({ doc }: { doc: ProjectDocument }) {
   const apply = useProjectStore((s) => s.apply);
-  const voice = mainVoice(doc);
+  const [picked, setPicked] = useState<string | null>(null);
+  const voices = Object.values(doc.entities.voices);
+  const voice = voices.find((v) => v.id === picked) ?? voices[0];
   if (!voice) return null;
+  const several = voices.length > 1;
   const set = (p: Partial<VoiceParams>) => apply('Change voice settings', voiceCommands.setVoiceParams(voice.id, { ...voice.params, ...p }));
   const preset = Object.entries(VOICE_PRESETS).find(([, v]) => v.params.style === voice.params.style)?.[0] ?? '';
   return (
     <section aria-label="Voice settings" className="flex flex-col gap-10 rounded-lg border border-line-subtle bg-panel p-12">
-      <h2 className="text-body font-semibold">Narrator voice</h2>
+      <h2 className="text-body font-semibold">{several ? 'Voices' : 'Narrator voice'}</h2>
+      {several ? (
+        <label className="flex flex-col gap-4 text-label text-fg-2">
+          Voice
+          <select value={voice.id} onChange={(e) => setPicked(e.target.value)} className="h-28 rounded-md border border-line bg-raised px-6 text-ctl-md text-fg">
+            {voices.map((v) => (
+              <option key={v.id} value={v.id}>{v.name}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className="flex flex-col gap-4 text-label text-fg-2">
         Preset
         <select value={preset} onChange={(e) => e.target.value && set(VOICE_PRESETS[e.target.value]!.params)} className="h-28 rounded-md border border-line bg-raised px-6 text-ctl-md text-fg">
@@ -192,7 +209,7 @@ function VoiceSettings({ doc }: { doc: ProjectDocument }) {
       </label>
       <label className="flex flex-col gap-4 text-label text-fg-2">
         Voice description (English works best)
-        <textarea defaultValue={voice.params.style} key={voice.params.style} onBlur={(e) => e.target.value !== voice.params.style && set({ style: e.target.value.slice(0, 300) })} rows={3} className="rounded-md border border-line bg-raised px-8 py-6 text-body text-fg" />
+        <textarea defaultValue={voice.params.style} key={`${voice.id}:${voice.params.style}`} onBlur={(e) => e.target.value !== voice.params.style && set({ style: e.target.value.slice(0, 300) })} rows={3} className="rounded-md border border-line bg-raised px-8 py-6 text-body text-fg" />
       </label>
       <div className="grid grid-cols-2 gap-8">
         <label className="flex flex-col gap-4 text-label text-fg-2">
@@ -213,7 +230,9 @@ function VoiceSettings({ doc }: { doc: ProjectDocument }) {
         </label>
       </div>
       <p className="text-label text-fg-3">
-        {voice.anchorTakeId ? 'A voice reference take is set: other lines copy its voice.' : 'For one consistent narrator, generate a line you like and choose “Use as voice reference”.'} Changing a setting marks lines as Changed; “Generate changed” renders only those.
+        {voice.anchorTakeId
+          ? several ? 'A voice reference take is set: this voice’s other lines copy it.' : 'A voice reference take is set: other lines copy its voice.'
+          : several ? 'For a steady voice, generate one of its lines you like and choose “Use as voice reference”.' : 'For one consistent narrator, generate a line you like and choose “Use as voice reference”.'} Changing a setting marks lines as Changed; “Generate changed” renders only those.
       </p>
     </section>
   );

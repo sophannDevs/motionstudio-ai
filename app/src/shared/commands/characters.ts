@@ -153,6 +153,8 @@ export const deleteCharacter =
   (d) => {
     const layers = characterLayers(d as ProjectDocument, id).map((l) => l.id);
     if (layers.length > 0) deleteLayers(layers)(d);
+    // Their script lines stay, with the voice and takes, but no longer name a speaker (STORY-03).
+    for (const l of Object.values(d.entities.lines)) if (l.speakerId === id) delete l.speakerId;
     delete d.entities.characters[id];
   };
 

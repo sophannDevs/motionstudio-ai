@@ -3,6 +3,7 @@
 import type { Draft } from 'immer';
 import { TIMEBASE, secondsToTicks, type Asset, type DialogueLine, type ProjectDocument, type Take, type VoiceParams, type VoiceProfile } from '../../shared/schema';
 import type { ScriptLine } from '../../shared/text/khmer';
+import { SCRIPT_LIMITS, speakerKey, type DialogueScript } from '../../shared/text/script';
 
 export const newId = (prefix: string): string => {
   const b = new Uint8Array(8);
@@ -10,14 +11,38 @@ export const newId = (prefix: string): string => {
   return `${prefix}-${[...b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 };
 
-/** Narrator presets. The cfg and step values follow the voxcpm2-khmer-tts kit's presets; the descriptions are the app's own. */
+/**
+ * Voice presets. The cfg and step values follow the voxcpm2-khmer-tts kit's presets; the descriptions are the app's
+ * own. The last two are the pair the owner listened to and passed for two-speaker scripts (DEV-200, 2026-12-22).
+ */
 export const VOICE_PRESETS: Record<string, { label: string; params: VoiceParams }> = {
   storyteller: { label: 'Storyteller', params: { style: 'A warm, gentle storyteller who reads calmly with natural pauses', cfgValue: 2.2, inferenceTimesteps: 12, seed: 42, pauseMs: 300 } },
   news_anchor: { label: 'News anchor', params: { style: 'A clear, confident news presenter with an even pace and a neutral tone', cfgValue: 2.0, inferenceTimesteps: 10, seed: 42, pauseMs: 250 } },
   teacher: { label: 'Teacher', params: { style: 'A calm, patient teacher who pronounces every word clearly at a measured pace', cfgValue: 2.0, inferenceTimesteps: 10, seed: 42, pauseMs: 250 } },
   short_reel: { label: 'Short reel', params: { style: 'A lively young presenter for short videos, upbeat and a little faster', cfgValue: 2.0, inferenceTimesteps: 10, seed: 42, pauseMs: 180 } },
+  man_low: { label: 'Man, low and calm', params: { style: 'A man with a low, deep voice who speaks calmly and slowly', cfgValue: 2.0, inferenceTimesteps: 10, seed: 11, pauseMs: 250 } },
+  woman_bright: { label: 'Woman, bright and cheerful', params: { style: 'A young woman with a bright, high, cheerful voice', cfgValue: 2.0, inferenceTimesteps: 10, seed: 27, pauseMs: 250 } },
 };
 export const DEFAULT_PRESET = 'storyteller';
+
+/**
+ * The voice a new speaker gets, by speaking order; a name never decides. The third and fourth have their own seeds
+ * [A] and have not been listened to.
+ */
+const SPEAKER_VOICES: readonly VoiceParams[] = [
+  VOICE_PRESETS['man_low']!.params,
+  VOICE_PRESETS['woman_bright']!.params,
+  { ...VOICE_PRESETS['teacher']!.params, seed: 53 },
+  { ...VOICE_PRESETS['news_anchor']!.params, seed: 71 },
+];
+
+/** A scene list whose lines already name their character (the script after speakers are matched). */
+export interface CastScript {
+  scenes: { title: string; lines: { characterId: string; text: string }[] }[];
+}
+
+/** A scene's length until the voice sync fits it to its lines. */
+const NEW_SCENE_SECONDS = 5;
 
 /** Silence before the first line of a scene and after its last line when scenes are fitted [A]. */
 export const SCENE_LEAD_SECONDS = 0.3;
@@ -32,6 +57,8 @@ export type LineStatus = 'none' | 'ready' | 'changed';
 export function lineStatus(doc: ProjectDocument, line: DialogueLine): LineStatus {
   const take = line.approvedTakeId ? doc.entities.takes[line.approvedTakeId] : undefined;
   if (!take) return 'none';
+  // A line moved to another speaker still has the old voice's take.
+  if (take.voiceId !== (line.voiceId ?? mainVoice(doc)?.id)) return 'changed';
   const voice = doc.entities.voices[take.voiceId];
   const same = take.textSnapshot === line.text && (!voice || JSON.stringify(voice.params) === JSON.stringify(take.params));
   return same && take.referenceAssetId === referenceFor(doc, line) ? 'ready' : 'changed';
@@ -42,6 +69,49 @@ export function referenceFor(doc: ProjectDocument, line: DialogueLine): string |
   const voice = line.voiceId ? doc.entities.voices[line.voiceId] : mainVoice(doc);
   const anchor = voice?.anchorTakeId ? doc.entities.takes[voice.anchorTakeId] : undefined;
   return anchor && anchor.lineId !== line.id ? anchor.audioAssetId : undefined;
+}
+
+/** Each speaker's character by name, ignoring case; a speaker with no such character is left out. */
+export function matchSpeakers(doc: ProjectDocument, speakers: readonly string[]): Record<string, string> {
+  const byName = new Map(Object.values(doc.entities.characters).map((c) => [speakerKey(c.name), c.id]));
+  const out: Record<string, string> = {};
+  for (const s of speakers) {
+    const id = byName.get(speakerKey(s));
+    if (id !== undefined) out[s] = id;
+  }
+  return out;
+}
+
+/** The script with its speakers replaced by characters: every speaker needs one, and no two the same (STORY-03). */
+export function castScript(doc: ProjectDocument, script: DialogueScript, cast: Readonly<Record<string, string>>): { ok: true; input: CastScript } | { ok: false; reason: string } {
+  const taken = new Map<string, string>();
+  for (const speaker of script.speakers) {
+    const id = cast[speaker];
+    const c = id === undefined ? undefined : doc.entities.characters[id];
+    if (!c) return { ok: false, reason: `Choose a character for “${speaker}”.` };
+    const other = taken.get(c.id);
+    if (other !== undefined) return { ok: false, reason: `“${other}” and “${speaker}” cannot both be ${c.name}.` };
+    taken.set(c.id, speaker);
+  }
+  return { ok: true, input: { scenes: script.scenes.map((s) => ({ title: s.title, lines: s.lines.map((l) => ({ characterId: cast[l.speaker]!, text: l.text })) })) } };
+}
+
+/**
+ * Why the script cannot replace the project's scenes and lines, or null. It changes scene lengths, so content
+ * placed at a time of its own would fall out of step: any layer but the camera, and any audio but generated voice
+ * audio. Camera keys are allowed and stay at their times.
+ */
+export function scriptProblem(doc: ProjectDocument, input: CastScript): string | null {
+  if (Object.values(doc.entities.layers).some((l) => l.kind !== 'camera'))
+    return 'This project already has content on the timeline. Use an empty timeline, or remove it first.';
+  // By origin, not by take: "Import lines" with replace leaves clips whose takes are gone.
+  if (Object.values(doc.entities.audioClips).some((c) => doc.entities.assets[c.source.assetId]?.origin.kind !== 'generated'))
+    return 'This project has music or other audio on the timeline. Remove it first.';
+  if (input.scenes.length === 0 || input.scenes.some((s) => s.lines.length === 0)) return 'Every scene needs at least one line.';
+  if (input.scenes.some((s) => s.lines.some((l) => !doc.entities.characters[l.characterId]))) return 'A speaker’s character is no longer in the project.';
+  const fits = (value: string, max: number) => value.length > 0 && value.length <= max;
+  if (input.scenes.some((s) => !fits(s.title, SCRIPT_LIMITS.titleChars) || s.lines.some((l) => !fits(l.text, SCRIPT_LIMITS.lineChars)))) return 'A scene title or a line is empty or too long.';
+  return null;
 }
 
 export const voiceCommands = {
@@ -55,8 +125,65 @@ export const voiceCommands = {
   setAnchor: (voiceId: string, takeId: string | null) => (d: Draft<ProjectDocument>) => {
     const v = d.entities.voices[voiceId];
     if (!v) return;
+    // A project whose reference is another voice's take does not validate.
+    if (takeId && d.entities.takes[takeId]?.voiceId !== voiceId) return;
     if (takeId) v.anchorTakeId = takeId;
     else delete v.anchorTakeId;
+  },
+
+  /**
+   * Replaces the project's scenes and lines with the script's, each line with its speaker and that speaker's own
+   * voice (STORY-03). A line whose speaker and text did not change keeps its takes; other lines go, with their
+   * takes and audio. Take clips leave the timeline; the voice sync places them again. Refused by scriptProblem.
+   */
+  applyScript: (input: CastScript, ids: () => string) => (d: Draft<ProjectDocument>) => {
+    const doc = d as ProjectDocument;
+    if (scriptProblem(doc, input) !== null) return;
+    const e = d.entities;
+    const before = orderedLines(doc);
+
+    // One voice per speaker: the one their lines already use, else one with their name, else a new one.
+    const speakers = [...new Set(input.scenes.flatMap((s) => s.lines.map((l) => l.characterId)))];
+    const voiceOf = new Map<string, string>();
+    for (const id of speakers) {
+      const used = before.find((l) => l.speakerId === id && l.voiceId !== undefined)?.voiceId;
+      // Lines that name nobody ("Import lines") may borrow the voice; that does not make it another speaker's.
+      const named = Object.values(e.voices).find((v) => v.name === e.characters[id]!.name && !before.some((l) => l.voiceId === v.id && l.speakerId !== undefined && l.speakerId !== id))?.id;
+      const found = used ?? named;
+      if (found !== undefined) voiceOf.set(id, found);
+    }
+    speakers.forEach((id, i) => {
+      if (voiceOf.has(id)) return;
+      const styles = new Set([...voiceOf.values()].map((v) => e.voices[v]!.params.style));
+      const own = SPEAKER_VOICES[i % SPEAKER_VOICES.length]!;
+      const params = styles.has(own.style) ? (SPEAKER_VOICES.find((p) => !styles.has(p.style)) ?? own) : own;
+      const voiceId = ids();
+      e.voices[voiceId] = { id: voiceId, name: e.characters[id]!.name, engine: 'voxcpm2', modelId: 'openbmb/VoxCPM2', modelVersion: '2.0.3', languages: ['km'], params: { ...params } };
+      voiceOf.set(id, voiceId);
+    });
+
+    // Old lines by speaker and text, each used once, so a repeated sentence keeps one take per repeat.
+    const reusable = new Map<string, string[]>();
+    const key = (speaker: string | undefined, text: string) => JSON.stringify([speaker, text]);
+    for (const l of before) reusable.set(key(l.speakerId, l.text), [...(reusable.get(key(l.speakerId, l.text)) ?? []), l.id]);
+
+    const scenes = input.scenes.map((s, i) => ({ ...s, id: d.order.scenes[i] ?? ids() }));
+    const kept = new Set<string>();
+    let index = 0;
+    for (const scene of scenes)
+      for (const l of scene.lines) {
+        const id = reusable.get(key(l.characterId, l.text))?.shift() ?? ids();
+        kept.add(id);
+        e.lines[id] = { ...e.lines[id], id, sceneId: scene.id, speakerId: l.characterId, voiceId: voiceOf.get(l.characterId)!, text: l.text, lang: 'km', plannedStart: 0, index: index++ };
+      }
+    for (const l of before) if (!kept.has(l.id)) voiceCommands.removeLine(l.id)(d);
+    for (const k of Object.keys(e.audioClips)) delete e.audioClips[k];
+
+    for (const id of d.order.scenes.slice(scenes.length)) delete e.scenes[id];
+    for (const s of scenes) e.scenes[s.id] = { ...(e.scenes[s.id] ?? { duration: secondsToTicks(NEW_SCENE_SECONDS) }), id: s.id, title: s.title };
+    d.order.scenes = scenes.map((s) => s.id);
+    const total = d.order.scenes.reduce((sum, id) => sum + e.scenes[id]!.duration, 0);
+    if (d.range && d.range.out > total) delete d.range;
   },
 
   /**

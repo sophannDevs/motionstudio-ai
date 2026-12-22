@@ -8,7 +8,8 @@ import type { Asset, ProjectDocument } from '../../../shared/schema';
 import type { Readiness } from '../../../shared/character';
 import { readinessLabel } from '../../../shared/character';
 import { partImage, rigBounds, rigMatrices, type Character, type Matrix2x3 } from '../../../shared/evaluator';
-import { multiply, translate } from '../../../shared/evaluator';
+import { apply, corners, invert, multiply, translate } from '../../../shared/evaluator';
+import { FULL_BOX, isVisibleAt, useVisiblePixels } from '../../stage/visiblePixels';
 import { useProjectStore } from '../../state/projectStore';
 import { importImages } from '../../state/projectActions';
 import { projectImages } from './characterActions';
@@ -253,6 +254,33 @@ export function RigCanvas({
     return { x: v[0] * px + v[2] * py + v[4], y: v[1] * px + v[3] * py + v[5] };
   };
   const pivot = sel && selM ? pivotAt(selM, sel.pivot.x, sel.pivot.y) : null;
+  const visible = useVisiblePixels(session, useMemo(() => view.parts.map((p) => doc.entities.assets[p.assetId]), [view, doc]));
+  /** What can be seen of the selected part, in its image's pixels. */
+  const seen = (() => {
+    const p = sel ? view.parts.find((x) => x.partId === sel.id) : undefined;
+    if (!p) return null;
+    const b = visible(p.assetId)?.box ?? FULL_BOX;
+    return { matrix: p.matrix, x: b.x * p.width, y: b.y * p.height, width: b.width * p.width, height: b.height * p.height };
+  })();
+  /**
+   * Selects the front-most part with a visible pixel under the pointer (CHAR-11 AC5). The browser gives the
+   * front-most image box; from there back, each image is checked for a visible pixel.
+   */
+  const pick = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const top = (e.target as Element).getAttribute('data-part');
+    if (!onSelect || top === null) return;
+    const from = view.parts.findIndex((p) => p.partId === top);
+    const r = e.currentTarget.getBoundingClientRect();
+    const at = { x: e.clientX - r.left - e.currentTarget.clientLeft, y: e.clientY - r.top - e.currentTarget.clientTop };
+    for (let i = from; i >= 0; i--) {
+      const p = view.parts[i]!;
+      const pixels = visible(p.assetId);
+      if (i === from && !pixels) return onSelect(p.partId); // the browser has already checked its box
+      const back = invert(multiply(toView, p.matrix));
+      const q = back ? apply(back, at.x, at.y) : null;
+      if (q && isVisibleAt(pixels, q.x / p.width, q.y / p.height)) return onSelect(p.partId);
+    }
+  };
   const start = (e: ReactPointerEvent) => {
     if (!sel || !onPivotDrag) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -278,12 +306,8 @@ export function RigCanvas({
   const lim = sel?.rotationLimits;
   const wedge = (() => {
     if (!pivot || !lim || !sel || !selM) return null;
-    // Where the part points now (pivot to image centre), turned by how far it may still go each way.
-    const size = (() => {
-      const img = view.parts.find((p) => p.partId === sel.id);
-      return img ? { w: img.width, h: img.height } : { w: sel.pivot.x * 2, h: sel.pivot.y * 2 };
-    })();
-    const centre = pivotAt(selM, size.w / 2, size.h / 2);
+    // Where the part points now (pivot to the centre of what is visible), turned by how far it may still go each way.
+    const centre = seen ? pivotAt(seen.matrix, seen.x + seen.width / 2, seen.y + seen.height / 2) : pivot;
     const now = Math.atan2(centre.y - pivot.y, centre.x - pivot.x) * (180 / Math.PI);
     const r = 46;
     const p = (deg: number) => {
@@ -300,6 +324,7 @@ export function RigCanvas({
       aria-label={label}
       className="checker relative mx-auto overflow-hidden rounded-lg border border-line-subtle"
       style={{ width: w, height }}
+      onPointerDown={pick}
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={() => setDrag(null)}
@@ -311,12 +336,20 @@ export function RigCanvas({
           alt=""
           draggable={false}
           data-part={p.partId}
-          onPointerDown={() => onSelect?.(p.partId)}
-          className={cx('absolute left-0 top-0 max-w-none origin-top-left select-none', onSelect && 'cursor-pointer', selected === p.partId && 'outline outline-2 outline-accent')}
+          className={cx('absolute left-0 top-0 max-w-none origin-top-left select-none', onSelect && 'cursor-pointer')}
           style={{ width: p.width, height: p.height, transform: css(multiply(toView, p.matrix)) }}
         />
       ))}
       <svg className="pointer-events-none absolute inset-0" width={w} height={height} aria-hidden="true">
+        {seen ? (
+          <polygon
+            data-part-outline={sel!.id}
+            points={corners(multiply(multiply(toView, seen.matrix), translate(seen.x, seen.y)), seen.width, seen.height).map((q) => `${q.x},${q.y}`).join(' ')}
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth="2"
+          />
+        ) : null}
         {wedge ? <path d={wedge} fill="color-mix(in srgb, var(--color-warning) 25%, transparent)" stroke="var(--color-warning)" strokeWidth="1.5" /> : null}
       </svg>
       {pivot ? (

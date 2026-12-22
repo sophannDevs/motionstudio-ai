@@ -127,6 +127,20 @@ export const AssetRelinkFoundResponseSchema = z.strictObject({
 });
 export const AssetReplaceResponseSchema = z.strictObject({ asset: AssetSchema });
 
+/** The engine name main records on an image made by the cut-out tool (DEV-210). */
+export const CUT_OUT_ENGINE = 'cut-out';
+/** Limits for one image the app made (IPC-26) [A]. */
+export const MADE_IMAGE_LIMITS = { maxBytes: 16 * 1024 * 1024, maxSide: 2048 } as const;
+/** The PNG travels as base64 text, because messages are measured as JSON; the text itself is checked in main. */
+export const MADE_IMAGE_MAX_TEXT = Math.ceil(MADE_IMAGE_LIMITS.maxBytes / 3) * 4;
+export const SaveImageRequestSchema = z.strictObject({
+  projectId: IdSchema,
+  /** What the picture is, such as a part's name. Main makes the asset's name from it, never a path. */
+  label: z.string().max(120),
+  png: z.string().min(1).max(MADE_IMAGE_MAX_TEXT),
+});
+export const SaveImageResponseSchema = AssetReplaceResponseSchema;
+
 // ---- Quit guard (IPC-86) ----
 export const QuitRequestSchema = z.strictObject({ proceed: z.boolean() });
 /** `tasks`: how many background tasks are still queued or running; closing cancels them. */

@@ -180,6 +180,8 @@ The IPC rules are specified in [IPC_SPEC.md](../03-architecture/IPC_SPEC.md); th
 | SR-24 | **Subtitle files** (Could) are parsed as plain text with size limits, and never rendered as HTML | — |
 | SR-25 | **Stores in app data** that fail validation are set aside, not trusted or deleted | [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §6 |
 
+**Images the app makes (IPC-26, DEV-210).** The editor window may send pixels, not only file grants. Main treats them as untrusted, under SR-14 to SR-17 and SR-23: ownership, strict base64, PNG only, size limits, a full decode, a name chosen by main, and no write through a link. Such an image is never added to the generated-voice ledger, so it cannot become a voice reference. **Residual risk:** the full decode (`nativeImage`) runs in the main process on bytes the window sent, so a flaw in the image decoder could be reached from a compromised window. The PNG structure and the size limits are checked first, which narrows this but does not remove it (DEV-210 security review, finding F2).
+
 ## 6. Child processes
 
 | ID | Requirement | Detail |
@@ -391,3 +393,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-19 | SR-49: UNC and device paths are now refused where they are used, not at parse (KI-31); grants bind to the real path and go with a deleted project (KI-33) |
 | 2026-12-19 | M9 stage 2a: §14 note for the macOS build (fuses read back, smoke test, the entitlements finding for SR-48) |
 | 2026-12-19 | SR-49: the relink offer for the other files in the same folder (DEV-066, KI-32): one OS dialog for the folder, then an in-app confirmation of exact-hash matches, owner's reading of "through an OS dialog" (question 1) |
+| 2026-12-23 | §5: note on images the app makes (IPC-26, DEV-210) |

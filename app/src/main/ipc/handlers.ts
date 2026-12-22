@@ -254,6 +254,11 @@ export function createHandlers(d: HandlerDeps) {
       if (!dir) return fail('E_NOT_FOUND');
       return service.importFiles(s.windowId, req.projectId, SAMPLE_FILES.map((f) => join(dir, f)), 'copy');
     },
+    // IPC-26 (DEV-210): a picture the window made. It sends pixels and a label; main checks and names the file.
+    [CH.assetsSaveImage]: async (input, s) => {
+      const req = input as In<typeof CH.assetsSaveImage>;
+      return service.saveMadeImage(s.windowId, req.projectId, req.label, req.png);
+    },
     [CH.assetsRelink]: async (input, s) => {
       const req = input as In<typeof CH.assetsRelink>;
       const p = take(req.file, s, ['relink']);
@@ -361,6 +366,7 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
         return own(input, s) && g((input as In<typeof CH.assetsRelink>).file, s, ['relink']);
       case CH.assetsRelinkFound:
       case CH.assetsImportSample:
+      case CH.assetsSaveImage:
       case CH.voiceGenerate:
         return own(input, s);
       case CH.assetsReplace:

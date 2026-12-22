@@ -11,6 +11,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { Button, ErrorState, Spinner } from '../../ui';
 import { qualityFor, type StageRenderer } from '../../stage/StageRenderer';
 import { SAFE_AREAS, safeAreaCorners } from '../../stage/safeAreas';
+import { FULL_BOX, isVisibleAt, useVisiblePixels } from '../../stage/visiblePixels';
 import { useEditorStore } from './editorStore';
 import { labelFor, newId, refuseLocked, round } from './editorActions';
 import { stageFactory } from './stageContext';
@@ -371,8 +372,13 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
 
   // ---- parts (CHAR-02) ----
   const selectedPart = useEditorStore((s) => s.part);
+  const rigImages = useMemo(() => {
+    const only = selection.length === 1 && doc.entities.layers[selection[0]!]?.kind === 'character' ? selection[0] : undefined;
+    return only === undefined ? [] : list.items.flatMap((i) => (i.layerId === only && i.partId && i.content.kind === 'image' ? [doc.entities.assets[i.content.assetId]] : []));
+  }, [doc, list, selection]);
+  const visible = useVisiblePixels(session, rigImages);
   const partItem = (layerId: string, partId: string): DisplayItem | undefined => list.items.find((i) => i.layerId === layerId && i.partId === partId);
-  /** The part of a character layer under a point, front-most first. */
+  /** The part of a character layer with a visible pixel under a point, front-most first (CHAR-11 AC5). */
   function partHit(p: Pt, layerId: string): string | null {
     const s = toStage(p);
     for (let i = list.items.length - 1; i >= 0; i--) {
@@ -380,7 +386,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
       if (item.layerId !== layerId || !item.partId || item.content.kind === 'text') continue;
       const inv = invert(item.world);
       const q = inv ? apply(inv, s.x, s.y) : null;
-      if (q && q.x >= 0 && q.y >= 0 && q.x <= item.content.width && q.y <= item.content.height) return item.partId;
+      if (q && isVisibleAt(item.content.kind === 'image' ? visible(item.content.assetId) : undefined, q.x / item.content.width, q.y / item.content.height)) return item.partId;
     }
     return null;
   }
@@ -395,8 +401,12 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
     const img = partImage(c.rig, part, l, tick, () => true);
     const off = img?.offset ?? { x: 0, y: 0 };
     const pivotStage = apply(item.world, part.pivot.x - off.x, part.pivot.y - off.y);
-    const centre = apply(item.world, item.content.width / 2, item.content.height / 2);
-    return { layerId: l.id, partId: part.id, name: part.name, item, pivotStage, centreStage: centre, width: item.content.width, height: item.content.height };
+    // The outline and the turn handle follow what can be seen of the part, not its image's box.
+    const { width: w, height: h } = item.content;
+    const seen = (item.content.kind === 'image' ? visible(item.content.assetId)?.box : null) ?? FULL_BOX;
+    const outline = corners(multiply(item.world, translate(seen.x * w, seen.y * h)), seen.width * w, seen.height * h);
+    const centre = apply(item.world, (seen.x + seen.width / 2) * w, (seen.y + seen.height / 2) * h);
+    return { layerId: l.id, partId: part.id, name: part.name, item, pivotStage, centreStage: centre, outline };
   })();
 
   // ---- overlay ----
@@ -515,7 +525,7 @@ export function CanvasView({ doc, session, tick, ctx }: { doc: ProjectDocument; 
           )}
           {partOverlay
             ? (() => {
-                const pts = corners(partOverlay.item.world, partOverlay.width, partOverlay.height).map((q) => apply(view, q.x, q.y));
+                const pts = partOverlay.outline.map((q) => apply(view, q.x, q.y));
                 const pv = apply(view, partOverlay.pivotStage.x, partOverlay.pivotStage.y);
                 const ce = apply(view, partOverlay.centreStage.x, partOverlay.centreStage.y);
                 let dx = ce.x - pv.x;

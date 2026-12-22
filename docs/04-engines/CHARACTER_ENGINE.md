@@ -42,6 +42,12 @@ world(part) = world(parent) · local(part)        // the root's parent is the ch
 
 This is the layer rule of [ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §3.2 with the pivot in image pixels instead of a fractional anchor. Rotating a parent rotates its children about the parent's pivot, at any frame (CHAR-02 criterion 2).
 
+**Moving a pivot (DEV-210, built).** Moving a part's pivot in Rigging does not move the picture at rest. The rest position moves with it: `rest' = rest + R · S · (pivot' − pivot)`. This holds for every character. Keys on the part then turn it about the new pivot.
+
+**Parts cut from one drawing (DEV-210, built).** Each part is an image of the drawing's size, transparent outside the part. On an unposed rig a joint clicked at P is `pivot = P` and `rest = P`. In general, `cutParts` (`app/src/shared/commands/cutout.ts`) keeps every part's rest matrix and works out the new local pose from it. It refuses a loop, a parent under which the part would need a slant, and a re-cut image of another size (except the first framing, while the character has one part). The Parent field in Rigging uses `reparentPart` instead, which keeps the stored rest pose, so there a part can move (DEC-045).
+
+**Selecting a part (DEV-210, built).** Because such images overlap completely, the editor and Rigging select the front-most part with a visible pixel under the pointer (alpha 8 of 255 or more **[A]**). The outline, the turn handle and the rotation wedge follow the visible area. While an image is loading or cannot be read, its box is used.
+
 ### 3.1 Animating parts
 
 The schema keys properties per layer (`Layer.anim`, PROJECT_SCHEMA §7.11), not per part. To animate an arm, the proposal extends the property path with the part: `part.<partId>.rotation`, `part.<partId>.x` and so on, evaluated like any other key track ([ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §4) and added to the part's rest pose.
@@ -155,3 +161,4 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: character kinds, cut-out rig evaluation (§3), swap sets, lip sync with the 9-to-7 mapping, offset and smoothing, non-destructive background removal and mask editor, readiness for the MVP kinds, adding to a scene, open questions |
 | 2026-12-12 | Phase 8 note added |
+| 2026-12-23 | §3: moving a pivot, parts cut from one drawing, and selection by visible pixels (DEV-210) |

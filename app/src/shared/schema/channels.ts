@@ -12,6 +12,7 @@ import {
   AssetsImportResponseSchema,
   ChooseFolderRequestSchema,
   GrantSchema,
+  MADE_IMAGE_MAX_TEXT,
   OpenFilesRequestSchema,
   OpenedProjectSchema,
   ProjectCreateRequestSchema,
@@ -25,6 +26,8 @@ import {
   RecentIdRequestSchema,
   RecentViewSchema,
   RestoreResponseSchema,
+  SaveImageRequestSchema,
+  SaveImageResponseSchema,
   SnapshotRequestSchema,
   SnapshotResponseSchema,
 } from './projectIpc';
@@ -145,6 +148,7 @@ export const CHANNELS = {
   [CH.assetsRelinkFound]: inv('IPC-21', 'D2', AssetRelinkFoundRequestSchema, AssetRelinkFoundResponseSchema),
   [CH.assetsReplace]: inv('IPC-22', 'D2', AssetFileRequestSchema, AssetReplaceResponseSchema),
   [CH.assetsImportSample]: inv('IPC-25', 'D2', ProjectIdRequestSchema, AssetsImportResponseSchema),
+  [CH.assetsSaveImage]: inv('IPC-26', 'D2', SaveImageRequestSchema, SaveImageResponseSchema, MADE_IMAGE_MAX_TEXT + 4096),
   [CH.tasksList]: inv('IPC-30', 'D0', TaskListRequestSchema, TaskListSchema),
   [CH.tasksCancel]: inv('IPC-31', 'D1', TaskIdRequestSchema, z.null()),
   // D1, not D2 (IPC_SPEC): Retry reuses the job and the grants it was started with; the handler checks that the

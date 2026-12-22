@@ -1980,6 +1980,32 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-055 · Cut-out parts are images of the drawing's size
+
+**Status:** PROPOSED · **Date:** 2026-12-23 · **Related:** [P14_SLICE1_PLAN.md](../05-development/tasks/P14_SLICE1_PLAN.md); DEC-053; [CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §3; CHAR-10, CHAR-11; DEV-210.
+
+**Context.** Phase 14 cuts one drawing into parts by hand. The project format has no mask or source-region field, and there is no project migration.
+
+**Proposal.**
+1. Each part is a PNG of the framed drawing's size, transparent outside the part. Its transparency is the mask. A re-cut keeps the size; only the first framing may change it.
+2. A joint is a point on the drawing. Adding, re-cutting or re-parenting parts **with the cut-out tool** (`cutParts`) keeps every part where it was at rest. The Parent field in Rigging (`reparentPart`) is unchanged: it keeps the stored rest pose, so a part can move (DEC-045).
+3. Moving a pivot keeps the picture still, for all characters.
+4. Selection uses visible pixels, because the image boxes overlap.
+5. The editor window sends made images to main as base64 PNG text (IPC-26), so the message check stays as it is.
+
+**Alternatives considered.**
+- Images trimmed to each part, with offsets: smaller, but every re-cut would move the pivot, the rest pose and the keys' meaning.
+- A mask entity in the project: needs schema version 2 and a migration.
+- Sending raw bytes: messages are measured as JSON, where 1 MB of bytes measured 12.5 MB.
+
+**Consequences.**
+- No schema, evaluator or renderer change.
+- More graphics memory per part: about 8.4 MB for 1024 × 2048, uncompressed. The side limit is 2048 px; DEV-214 measures memory.
+
+**Validation required before acceptance.** DEV-210 to DEV-214 meet CHAR-10 and CHAR-11 with no schema change, and the owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2036,3 +2062,4 @@ The status stays PROPOSED.
 | 2026-12-20 | Phase 11, Stage 11.2: DEC-052 added (the issue register is KNOWN_ISSUES.md, no public issue tracker), PROPOSED |
 | 2026-12-22 | DEV-196: DEC-053 added (the cut-out rig is the skeleton; no Bone entity), PROPOSED |
 | 2026-12-22 | Phase 13 slice 1: DEC-054 added (script to animation: code computes; the plan is not saved), PROPOSED |
+| 2026-12-23 | Phase 14 slice 1: DEC-055 added (cut-out parts are images of the drawing's size), PROPOSED |

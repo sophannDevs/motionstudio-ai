@@ -89,6 +89,7 @@ The owner approved the UI proposal [P13_DEV202_UI_PROPOSAL.md](../../docs/05-dev
 | ID | Decision | What changes in the design | Answers |
 |---|---|---|---|
 | DD-32 | **A reduced AI Studio, rule-based (Phase 13).** AI Studio builds an animation from a finished Khmer script in four steps (Content, Asset mapping, Voices, Review and apply) with fixed rules and no model. It keeps the approved name, and shows "Rule-based · no AI model". Prompt and Topic modes, the storyboard step and objects stay out until a model passes its gate. The differences from the prototype are listed in the proposal §4; `design/prototype/` and its screenshots are unchanged | AI Studio (SCR-05) and its two entry points: the sidebar item and workflow step 4 | STORY-05 |
+| DD-33 | **Cut out by hand (Phase 14).** Character Studio gets a Cut out tab that frames one drawing, cuts it into parts, places joints and tries poses, with no AI model. Model controls stay out until a background model passes its gate. The editor's inspector gets Wave, Point and Talk for cut-out characters, and characters can be exported and imported as packages. The differences from the prototype are listed in the proposal (`docs/05-development/tasks/P14_CUT_OUT_UI_PROPOSAL.md` §8); the prototype and its screenshots are unchanged | Character Studio (SCR-04) and the editor's character inspector (SCR-08) | CHAR-10 to CHAR-13 |
 
 ---
 
@@ -111,3 +112,4 @@ The owner approved the UI proposal [P13_DEV202_UI_PROPOSAL.md](../../docs/05-dev
 | 2026-12-20 | DD-30 added: a value graph (Curves view) in the timeline area (owner, DEV-188 UI proposal approval) |
 | 2026-12-20 | DD-31 added: several properties, Bézier handles and multi-select in the value graph (owner, DEV-189 UI proposal approval) |
 | 2026-12-22 | DD-32 added: a reduced, rule-based AI Studio (owner, DEV-202 UI proposal approval) |
+| 2026-12-23 | DD-33 added: cutting a drawing by hand, gestures and character packages (owner, Phase 14 UI proposal approval) |

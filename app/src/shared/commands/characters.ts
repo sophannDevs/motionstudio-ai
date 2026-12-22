@@ -3,7 +3,7 @@
 // refuse an edit (the part limit, cycles, the last variant) are separate functions the caller runs first.
 import type { Draft } from 'immer';
 import { MAX_RIG_PARTS, PART_PROPS, type Asset, type Layer, type ProjectDocument } from '../schema';
-import { NUM_BOUND, clampProp, interpolate, type Character, type PartProp } from '../evaluator';
+import { NUM_BOUND, applyLinear, clampProp, interpolate, multiply, rotate, scale, type Character, type PartProp } from '../evaluator';
 import { deleteLayers, parentOf } from './layers';
 import { DEFAULT_EASE } from './keys';
 
@@ -219,14 +219,30 @@ export interface PartPatch {
 
 const finite = (v: number | undefined, fallback: number) => (v !== undefined && Number.isFinite(v) ? v : fallback);
 
-/** Edits a part's name, pivot, rest pose or rotation limits. A rest rotation is clamped to the limits. */
+/** The rest position that keeps a part's picture still when its pivot moves: rest + R·S·(new pivot − old pivot). */
+export function movedRest(part: Pick<RigPartDef, 'pivot' | 'rest'>, pivot: { x: number; y: number }): { x: number; y: number } {
+  const { x, y, rotation, scaleX, scaleY } = part.rest;
+  const by = applyLinear(multiply(rotate(rotation), scale(scaleX, scaleY)), pivot.x - part.pivot.x, pivot.y - part.pivot.y);
+  return { x: x + by.x, y: y + by.y };
+}
+
+/**
+ * Edits a part's name, pivot, rest pose or rotation limits. A rest rotation is clamped to the limits. Moving the
+ * pivot does not move the picture at rest (CHAR-11 AC1): only a rest position in the same patch does.
+ */
 export const updatePart =
   (characterId: string, partId: string, patch: PartPatch): Recipe =>
   (d) => {
     const part = rigOf(d, characterId)?.parts[partId];
     if (!part) return;
     if (patch.name !== undefined && cleanName(patch.name)) part.name = cleanName(patch.name);
-    if (patch.pivot) part.pivot = { x: finite(patch.pivot.x, part.pivot.x), y: finite(patch.pivot.y, part.pivot.y) };
+    if (patch.pivot) {
+      const pivot = { x: finite(patch.pivot.x, part.pivot.x), y: finite(patch.pivot.y, part.pivot.y) };
+      const at = movedRest(part, pivot);
+      part.pivot = pivot;
+      part.rest.x = clampProp('x', at.x);
+      part.rest.y = clampProp('y', at.y);
+    }
     if (patch.rotationLimits === null) delete part.rotationLimits;
     else if (patch.rotationLimits) {
       const a = finite(patch.rotationLimits.min, -180);

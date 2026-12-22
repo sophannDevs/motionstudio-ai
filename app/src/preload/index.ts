@@ -76,6 +76,7 @@ const api: MsApi = {
     relinkFound: call(CH.assetsRelinkFound),
     replace: call(CH.assetsReplace),
     importSample: call(CH.assetsImportSample),
+    saveImage: call(CH.assetsSaveImage),
   }),
   tasks: Object.freeze({
     list: call(CH.tasksList),

@@ -5,6 +5,8 @@ import { createReadStream } from 'node:fs';
 import { cp, lstat, mkdir, open as openFile, readFile, readdir, realpath, rename, rm, stat, utimes } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
+  CUT_OUT_ENGINE,
+  MADE_IMAGE_LIMITS,
   PROJECT_FOLDER_SUFFIX,
   PROJECT_MAX_BYTES,
   appError,
@@ -27,7 +29,7 @@ import {
 import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic';
 import { RecentStore, viewOf } from '../storage/recent';
 import { LinkGrants, isNetworkOrDevicePath } from './linkGrants';
-import { probeImage, IMAGE_LIMITS } from '../assets/probe';
+import { pngIsWhole, probeImage, IMAGE_LIMITS } from '../assets/probe';
 import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
 import { probeWav } from '../assets/wav';
 
@@ -96,6 +98,11 @@ function trustAsset(entry: OpenEntry, a: Asset): void {
 const LOCK = '.msproj-lock';
 const id = (prefix: string) => `${prefix}-${randomBytes(8).toString('hex')}`;
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
+/**
+ * An image the app made that now holds another file is the user's own: the cut-out tool may drop only images it made
+ * (DEV-210 review F1). Audio keeps its origin, which staging and voice references read.
+ */
+const originAfter = (cur: Asset, m: Media, hash: string): Partial<Asset> => (m.kind === 'image' && hash !== cur.sha256 ? { origin: { kind: 'import' } } : {});
 
 /** Plain-language reason for a file-system error; never a path (IPC_SPEC §9). */
 export function ioMessage(e: unknown): string {
@@ -135,6 +142,8 @@ export class ProjectService {
   private readonly deleting = new Set<string>();
   /** DEV-066: the files offered after a relink, by offer ID. Held in main only; the renderer names an offer, never a path. */
   private readonly offers = new Map<string, RelinkOffer>();
+  /** Projects with a made image being written (IPC-26). */
+  private readonly savingImage = new Set<string>();
 
   constructor(private readonly d: ServiceDeps) {
     this.recent = new RecentStore(d.appDataDir, d.appVersion, (m) => d.log.warn('recent', m));
@@ -948,7 +957,7 @@ export class ProjectService {
     } else {
       next = { ...cur, path: resolve(path), sizeBytes: m.bytes.byteLength, sha256: hash };
     }
-    next = { ...next, mime: m.mime };
+    next = { ...next, mime: m.mime, ...originAfter(cur, m, hash) };
     delete next.image;
     delete next.audio;
     next = { ...next, ...describe(m) };
@@ -1077,6 +1086,7 @@ export class ProjectService {
       sha256: sha256(m.bytes),
       mime: m.mime,
       importedAt: this.iso(),
+      ...originAfter(cur, m, sha256(m.bytes)),
     };
     delete next.image;
     delete next.audio;
@@ -1084,6 +1094,69 @@ export class ProjectService {
     delete next.placeholder;
     trustAsset(entry, next);
     return ok({ asset: next });
+  }
+
+  // ---------- images the app made (IPC-26, DEV-210) ----------
+
+  /**
+   * Checks a PNG the window made and writes it into the open project as a new asset. The window gives a label;
+   * main sets the ID, the file, the path and the origin. Every check runs before anything is written, cheapest
+   * first, so a refused image leaves no file. It is not added to the voice ledger, so it can never be a voice
+   * reference.
+   */
+  async saveMadeImage(windowId: number, projectId: string, label: string, png: string): Promise<Result<{ asset: Asset }>> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) return fail('E_NOT_FOUND');
+    // One at a time per project, so waiting images cannot pile up in memory. Checked before the costly decode;
+    // nothing below waits until the lock is taken.
+    if (this.savingImage.has(projectId)) return fail('E_RATE');
+    const refuse = (message: string) => fail('E_INVALID', { message });
+    const bytes = Buffer.from(png, 'base64');
+    // Buffer skips characters that are not base64, so the text must come back the same.
+    if (bytes.toString('base64') !== png) return refuse('The image data is damaged.');
+    if (bytes.byteLength > MADE_IMAGE_LIMITS.maxBytes) return refuse(`The image is larger than ${MADE_IMAGE_LIMITS.maxBytes / 1024 / 1024} MB.`);
+    const probe = probeImage(bytes);
+    if (!probe.ok) return refuse(probe.reason);
+    const { mime, width, height, hasAlpha } = probe.info;
+    if (mime !== 'image/png') return refuse('Only PNG images can be saved here.');
+    if (Math.max(width, height) > MADE_IMAGE_LIMITS.maxSide) return refuse(`The image is larger than ${MADE_IMAGE_LIMITS.maxSide} px on a side.`);
+    // A cut-off file, or one with something added after its end, is refused.
+    if (!pngIsWhole(bytes) || this.d.decodes(bytes, mime) === false) return refuse('The image data is damaged.');
+    const assetId = id('a');
+    this.savingImage.add(projectId);
+    try {
+      const folder = await this.mediaFolder(entry, 'images', true);
+      if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
+      const file = join(folder, `${assetId}.png`);
+      await writeFileAtomic(file, bytes);
+      if (this.open.get(projectId) !== entry) {
+        // The project closed meanwhile, after its unused files were removed: do not leave a new one.
+        await rm(file, { force: true }).catch(() => undefined);
+        return fail('E_NOT_FOUND');
+      }
+    } catch (e) {
+      return ioFail(e);
+    } finally {
+      this.savingImage.delete(projectId);
+    }
+    // No control characters, half characters or text-direction overrides; Khmer's zero-width spaces stay.
+    const clean = label.replace(/[\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
+    const name = [...clean].slice(0, 50).join('').trim() || 'Image';
+    const asset: Asset = {
+      id: assetId,
+      kind: 'image',
+      name: `${name}.png`,
+      storage: 'copied',
+      path: `assets/images/${assetId}.png`,
+      sizeBytes: bytes.byteLength,
+      sha256: sha256(bytes),
+      mime,
+      image: { width, height, hasAlpha },
+      origin: { kind: 'generated', engine: CUT_OUT_ENGINE },
+      importedAt: this.iso(),
+    };
+    trustAsset(entry, asset);
+    return ok({ asset });
   }
 
   // ---------- generated voice audio (DEV-141) ----------

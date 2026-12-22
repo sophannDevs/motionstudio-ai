@@ -1,0 +1,214 @@
+{
+  "task": "DEV-210",
+  "requirements": [
+    "REQ-01",
+    "REQ-07"
+  ],
+  "date": "2026-12-23",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "659a979",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 250 files, 2517 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 117 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "1491 of 1491 tests passed, 90 files"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "213 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; fingerprint of out/ unchanged after the end-to-end parts"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e --shard=1/3 (from app/), three parts at once",
+      "exit_code": 0,
+      "summary": "64 passed"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e --shard=2/3 (from app/), three parts at once",
+      "exit_code": 1,
+      "summary": "54 passed, 1 failed (phase12, Copy pose), 1 skipped; see KI-43"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e --shard=3/3 (from app/), three parts at once",
+      "exit_code": 0,
+      "summary": "45 passed"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/phase12.e2e.test.ts (from app/), alone, two runs, same build",
+      "exit_code": 0,
+      "summary": "18 of 18 passed in each"
+    },
+    {
+      "cmd": "the same file, three copies at once, on a build of commit 659a979",
+      "exit_code": 1,
+      "summary": "17 passed, 1 failed in each: the same test"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), one file at a time, build before the last review fixes",
+      "exit_code": 0,
+      "summary": "164 passed, 1 skipped"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/cutoutFoundations.e2e.test.ts e2e/launch.e2e.test.ts (from app/), final build",
+      "exit_code": 0,
+      "summary": "17 passed (17)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": [],
+      "review": {
+        "by": "security-reviewer",
+        "summary": "Two code-reading reviews, nothing blocks, overall risk low. F1, F3, F4, F5a, N1 and N2 fixed (N1 and N2 not reviewed again). Open: F2 (residual risk in SECURITY section 5), F5b and F5c (there before this task)."
+      }
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the record's verification commands",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        20,
+        21
+      ],
+      "findings": [
+        "Part 2 of the split end-to-end run exited 1 (command 16): one pose test, which passes alone on the same build and fails the same way on the last commit (command 19). Filed as KI-43.",
+        "An earlier full unit run failed once on the palette test of KI-40; it passed alone and in two later full runs.",
+        "The working tree also holds another session's uncommitted AI Studio change, which these runs include."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "the record's acceptance criteria against cutout, savedImage and visiblePixels tests and e2e/cutoutFoundations",
+      "commands": [
+        8,
+        15,
+        17,
+        18,
+        21
+      ],
+      "findings": [
+        "The mapping of criteria to tests is in the record. Real drawings are left to DEV-214."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, interpretation not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "Compliant, no blocker, pivot formula correct. Two should-fix findings (DEC-055 against DEC-045; re-cut size) were fixed afterwards and not reviewed again."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

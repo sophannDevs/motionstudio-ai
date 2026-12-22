@@ -156,8 +156,14 @@ interface OpenedProject {
 | IPC-23 | `assets:peaks` | `{ projectId, assetId, resolution }` | `{ peaks: number[] }` (cached in `cache/`) | D0 | E | Must | ASSET-02 |
 | IPC-24 | `assets:purgeUnused` | `{ projectId, assetIds: ID[] }` | `{ removed: ID[] }` | D2 | E | Should | ASSET-03 |
 | IPC-25 | `assets:importSample` | `{ projectId }` | `{ assets, failures }` (the shape of IPC-20 as built) | D2 | E | Should (Phase 13) | STORY-05 |
+| IPC-26 | `assets:saveImage` | `{ projectId, label, png }` (`png`: base64 text) | `{ asset }` | D2 | E | Should (Phase 14) | CHAR-10 |
 
 - IPC-25 (DEV-202, built) copies the app's own sample images (`app/samples/cast/`) into the project. The renderer names only the project, never a path: the file list is fixed in main. It is allowed only for the window that has the project open.
+- IPC-26 (DEV-210, built) saves a picture the editor window made, such as a cut-out part. Allowed only for the window that has the project open.
+  - The window sends pixels and a label, never a path. Main sets the asset ID, the file, its path and its origin (`generated`, engine `cut-out`), and makes the asset name from the label.
+  - Main refuses anything that is not a complete PNG, over 16 MiB, over 2048 px on a side, or that Electron cannot decode **[A: the two limits]**. All checks run before the write, so a refused image leaves no file.
+  - The PNG travels as base64 text because messages are measured as JSON (§4); the channel's own size cap is the text of 16 MiB plus 4 KiB. The rate limit (§10) applies. Main also saves one image at a time per project: a second call before the first ends gets `E_RATE`, so the window sends them one after another.
+  - The asset joins the project only when the window adds it to the document. Otherwise the file is removed when the project closes.
 - Imports are tasks because probing, hashing and copying can take time. The result is the new asset records; the renderer adds them to the document as one command (ARCHITECTURE §6: results are applied as commands).
 - Deleting an asset from the project is a document command with undo; its file is removed only when the project is saved without it, through `assets:purgeUnused` **[A]**. Q-02 asks whether files are kept until the user empties them.
 
@@ -338,6 +344,7 @@ The preload unwraps nothing: renderer code gets the `Result` and must handle bot
 |---|---|---|
 | Payload size, ordinary channels | 1 MB serialized | TE-08 |
 | Payload size, `project:save`, `project.recovery:snapshot`, `export:start` | The project file size cap | TE-10 ([PROJECT_SCHEMA.md](PROJECT_SCHEMA.md) §9) |
+| Payload size, `assets:saveImage` | The base64 text of 16 MiB plus 4 KiB; one save at a time per project | DEV-210 **[A]** (§7.3) |
 | `log:write` | 2 KB per message; 50 messages per second per window, then dropped with one summary line | TE-08 |
 | D1 rate limit | 20 calls per second per channel | TE-08 |
 | Concurrent calls per window | 64 in flight; further calls get `E_RATE` | TE-08 |
@@ -417,3 +424,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-12 | DEV-141 note on IPC-96 (Khmer voiceover deviation, DEC-039) |
 | 2026-12-19 | DEV-066: IPC-21 as built (`alsoFound` with names and an `offerId`) and the channel `assets:relinkFound` (KI-32) |
 | 2026-12-22 | §7.3: IPC-25 `assets:importSample` added for the sample cast (DEV-202) |
+| 2026-12-23 | §7.3 and §10: IPC-26 `assets:saveImage` and its limits added for images the app makes (DEV-210) |

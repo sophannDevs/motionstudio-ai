@@ -330,6 +330,24 @@ Added on 2026-12-22, with the owner's approval of the Phase 13 slice 1 plan ([P1
 | STORY-04 | 1. Background, characters, entrances, camera cuts, captions and mouths are ordinary editable data; no schema change. 2. One undo removes them and restores the earlier voice track and scene lengths. 3. The same input gives the same result apart from IDs. 4. The project passes validation. 5. Captions show only during their line and stay inside the frame; mouth keys fall only within that character's lines and end at rest. 6. A character without a mouth set gets a warning, not a failure |
 | STORY-05 | 1. Four steps; a later step opens when the earlier ones are complete. 2. Nothing is staged before Apply, and Apply is one undo step. 3. When Apply is blocked, the reason is shown. 4. The screen says no AI model is used and shows no control without effect. 5. Keyboard reachable; progress is announced. 6. Leaving with unsaved script text asks first. 7. An MP4 of the four-line run exports and plays |
 
+## 13. Phase 14 additions (after the MVP)
+
+Added on 2026-12-23, with the owner's approval of the Phase 14 slice 1 plan ([P14_SLICE1_PLAN.md](../05-development/tasks/P14_SLICE1_PLAN.md)). These rows are **not counted** in §9. Tier "Should (Phase 14)". The person cuts and places joints by hand; no AI model is involved. CHAR-05 stays gated, and CHAR-08 and AI-04 stay Deferred.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| CHAR-10 | Cut one drawing into parts | Frame a drawing, outline its parts and refine them with brushes; the original is kept | Should (Phase 14) | CHAR-02 | REQ-07, REQ-01 | SCR-04 | DEV-210, DEV-211 |
+| CHAR-11 | Joints from clicks, and pose testing | Click where each part turns; the app builds the rig; try poses without saving | Should (Phase 14) | CHAR-10 | REQ-07 | SCR-04 | DEV-210, DEV-211 |
+| CHAR-12 | Mouth preparation and arm gestures | A mouth set made from the drawing; Wave, Point and Talk as ordinary keys | Should (Phase 14) | CHAR-03, CHAR-11 | REQ-07 | SCR-04, SCR-08 | DEV-212 |
+| CHAR-13 | Character package | Export a character as a folder and import it into another project | Should (Phase 14) | CHAR-01 | REQ-01, REQ-07 | SCR-04 | DEV-213 |
+
+| ID | Acceptance criteria |
+|---|---|
+| CHAR-10 | 1. The original file is byte-identical afterwards. 2. At rest, the assembled parts match the framed source within 1 level per channel wherever the source is fully opaque and not erased, with no uncovered pixel; soft-edge pixels are counted and reported. 3. Every stroke and cut can be undone inside the tool, and Apply is one project undo step. 4. After save and reopen, parts can be cut and restored again. 5. Re-cutting keeps part IDs and animation keys. 6. Leaving with unapplied work asks first |
+| CHAR-11 | 1. Placing or moving a joint does not move the picture at rest. 2. A part turns about its joint and its children follow. 3. A parent that would make a loop is refused with the reason. 4. Trying a pose changes nothing in the project. 5. Clicking a part in Rigging and in the editor selects the front-most part with a visible pixel there |
+| CHAR-12 | 1. Wave, Point and Talk write ordinary keys, as one undo step each. 2. Keys respect rotation limits, and a clamped gesture says so. 3. Wave works with a whole arm and with an upper arm plus forearm. 4. Applying the same gesture again at the same place gives the same keys apart from IDs. 5. A mouth made here works in script staging without changes. 6. Preview and export show the same part at sampled points |
+| CHAR-13 | 1. Export then import into another project gives the same picture at rest. 2. Importing twice gives two independent characters. 3. Each hostile case listed in the slice plan under DEV-213 is refused with a reason and leaves no file behind. 4. Export never overwrites. 5. Import is one undo step |
+
 ## Change history
 
 | Date | Change |
@@ -350,3 +368,4 @@ Added on 2026-12-22, with the owner's approval of the Phase 13 slice 1 plan ([P1
 | 2026-12-22 | §12: STORY-03 to STORY-05 added as Phase 13 additions (owner approval of the Phase 13 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-22 | §12: STORY-03 criterion 5 also refuses audio clips other than generated voice audio (DEV-200; stricter than the approved plan, for the owner to confirm with the completion approval) |
 | 2026-12-22 | §12: the owner approved DEV-200 as complete, including the stricter STORY-03 criterion 5 |
+| 2026-12-23 | §13: CHAR-10 to CHAR-13 added as Phase 14 additions (owner approval of the Phase 14 slice 1 plan); the MVP counts in §9 are unchanged |

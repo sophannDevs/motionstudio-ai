@@ -37,6 +37,12 @@ function probePng(b: Uint8Array): ProbeResult {
   return { ok: true, info: { mime: 'image/png', ext: 'png', width, height, hasAlpha } };
 }
 
+/** Whether a PNG's chunks run unbroken to its first IEND, and nothing follows that. It does not check the pixels. */
+export function pngIsWhole(b: Uint8Array): boolean {
+  for (let o = 8; o + 12 <= b.length; o += 12 + u32be(b, o)) if (ascii(b, o + 4, 4) === 'IEND') return u32be(b, o) === 0 && o + 12 === b.length;
+  return false;
+}
+
 function probeJpeg(b: Uint8Array): ProbeResult {
   let o = 2;
   while (o + 4 <= b.length) {

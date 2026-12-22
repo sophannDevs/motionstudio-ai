@@ -75,6 +75,7 @@ export interface MsApi {
     readonly relinkFound: Call<typeof CH.assetsRelinkFound>;
     readonly replace: Call<typeof CH.assetsReplace>;
     readonly importSample: Call<typeof CH.assetsImportSample>;
+    readonly saveImage: Call<typeof CH.assetsSaveImage>;
   };
   readonly tasks: {
     readonly list: Call<typeof CH.tasksList>;

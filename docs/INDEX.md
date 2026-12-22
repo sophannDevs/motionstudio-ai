@@ -61,10 +61,13 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/tasks/P13_M0_PLAN.md](05-development/tasks/P13_M0_PLAN.md) | **Phase 13, Milestone 13.0.** The AI Director audit and architecture proposal: what exists for script-to-animation, the proposed first slice, experiments and the decisions needed | 13 · AI Director | Draft, for the owner's review |
 | [05-development/tasks/P13_SLICE1_PLAN.md](05-development/tasks/P13_SLICE1_PLAN.md) | **Phase 13, slice 1 (DEV-200 to DEV-203).** Script to animation with fixed rules: tasks, staging rules, proposed feature rows and approvals | 13 · AI Director | Approved by the owner, 2026-12-22 |
 | [05-development/tasks/P13_DEV202_UI_PROPOSAL.md](05-development/tasks/P13_DEV202_UI_PROPOSAL.md) | **Phase 13, DEV-202.** The reduced, rule-based AI Studio screen and its differences from the approved design | 13 · AI Director | Approved by the owner, 2026-12-22 |
+| [05-development/tasks/P14_M0_PLAN.md](05-development/tasks/P14_M0_PLAN.md) | **Phase 14, Milestone 14.0.** The character engine audit and architecture proposal: what exists, the first slice, model candidates, experiments and risks | 14 · Characters | Approved by the owner, 2026-12-23 |
+| [05-development/tasks/P14_SLICE1_PLAN.md](05-development/tasks/P14_SLICE1_PLAN.md) | **Phase 14, slice 1 (DEV-210 to DEV-214).** One drawing to a waving, talking character, cut by hand: tasks, criteria and approvals | 14 · Characters | Approved by the owner, 2026-12-23 |
+| [05-development/tasks/P14_CUT_OUT_UI_PROPOSAL.md](05-development/tasks/P14_CUT_OUT_UI_PROPOSAL.md) | **Phase 14, slice 1.** The Cut out tab, gestures and character packages, and their differences from the approved design | 14 · Characters | Approved by the owner, 2026-12-23 |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
-| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-053, all PROPOSED | 2–5, ongoing | For owner review |
+| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-055, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
 | [01-product/PRD.md](01-product/PRD.md) | Personas, requirement-to-tier mapping, FR and NFR items, requirement conflicts (RA) | 5 · Documentation | Draft |
 | [01-product/FEATURES.md](01-product/FEATURES.md) | 87 features with tiers, screen features and acceptance criteria | 5 · Documentation | Draft |
@@ -270,4 +273,6 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-22 | Phase 13: P13_SLICE1_PLAN and P13_DEV202_UI_PROPOSAL added (awaiting approval) |
 | 2026-12-22 | Phase 13: slice 1 plan and screen proposal approved by the owner; decision log now DEC-001 to DEC-054 |
 | 2026-12-23 | Phase 13: P13_SLICE1_REPORT added (slice 1 closing report, draft) |
+| 2026-12-23 | Phase 14: P14_M0_PLAN, P14_SLICE1_PLAN and P14_CUT_OUT_UI_PROPOSAL added (approved by the owner) |
 | 2026-12-23 | P13_SLICE1_REPORT: slice 1 closed by the owner |
+| 2026-12-23 | DEV-210: decision log now DEC-001 to DEC-055 |

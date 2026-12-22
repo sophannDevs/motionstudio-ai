@@ -46,7 +46,7 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
       onChanged: vi.fn(() => () => undefined),
     },
     storage: { usage: none(), clearCache: none() },
-    assets: { import: none(), relink: none(), relinkFound: none(), replace: none(), importSample: none() },
+    assets: { import: none(), relink: none(), relinkFound: none(), replace: none(), importSample: none(), saveImage: none() },
     tasks: { list: vi.fn(async () => ok([]) as never), cancel: none(), retry: vi.fn(async () => ok({ taskId: 'retried' }) as never), clearHistory: vi.fn(async () => ok({ tasks: 0, exports: 0 }) as never), onSnapshot: vi.fn(() => () => undefined) },
     voice: {
       status: vi.fn(async () => ok({ engine: 'voxcpm2', state: 'unavailable', reason: 'Not installed in tests.' }) as never),

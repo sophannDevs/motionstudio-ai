@@ -206,6 +206,18 @@ Phase 13 follows the Phase 13 brief (the "Prompt 13" file at the repository root
 | DEV-202 | Reduced AI Studio screen (proposed STORY-05) | 13 | P13_DEV202_UI_PROPOSAL; REQ-01 | DEV-200, DEV-201 | The proposed STORY-05 criteria 1 to 6 are met with evidence; the owner approves | L | Done 2026-12-22, approved by the owner |
 | DEV-203 | End-to-end test and one real Khmer run to MP4 | 13 | P13_SLICE1_PLAN; REQ-01 | DEV-202 | The proposed STORY-05 criterion 7 is met and the two results are reported separately; the owner approves | M | Done 2026-12-23, approved by the owner |
 
+## 11. Phase 14: characters from one drawing
+
+Phase 14 follows the Phase 14 brief (the "Prompt 14" file at the repository root). Only slice 1 (14.A: cutting by hand, no AI model) is planned; see [P14_SLICE1_PLAN.md](tasks/P14_SLICE1_PLAN.md). IDs from DEV-210 onward are reserved for Phase 14.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-210 | Foundations: save a made image, part geometry, visible-pixel selection | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-11 | DEV-203 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-23, approved by the owner |
+| DEV-211 | The Cut out screen: frame, cut, joints, try a pose | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-11 | DEV-210 | The record's criteria are met with evidence and no schema change; the owner approves | L | Plan approved 2026-12-23; not started |
+| DEV-212 | Mouth from the drawing, and Wave, Point and Talk | 14 | P14_SLICE1_PLAN; CHAR-12 | DEV-211 | The record's criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-23; not started |
+| DEV-213 | Character package: export and import | 14 | P14_SLICE1_PLAN; CHAR-13 | DEV-210 | The record's criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-23; not started |
+| DEV-214 | Proof: automated run, then the owner's character to MP4 | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-12, CHAR-13 | DEV-211, DEV-212, DEV-213 | The record's criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-23; not started |
+
 ---
 
 ## Change history
@@ -366,4 +378,7 @@ Phase 13 follows the Phase 13 brief (the "Prompt 13" file at the repository root
 | 2026-12-22 | §10: DEV-202 started; in progress |
 | 2026-12-22 | DEV-202 approved by the owner; COMPLETED. DEV-203 started |
 | 2026-12-23 | DEV-203: the owner's real Khmer run passed; awaiting completion approval |
-| 2026-12-23 | DEV-203 approved by the owner; COMPLETED |
+| 2026-12-23 | §11 added: Phase 14 slice 1, DEV-210 to DEV-214, plan approved by the owner; not started; IDs from DEV-210 reserved for Phase 14 |
+| 2026-12-23 | DEV-203 approved by the owner; COMPLETED. DEV-210 started |
+| 2026-12-23 | DEV-210 built and reviewed; awaiting completion approval |
+| 2026-12-23 | DEV-210 approved by the owner; COMPLETED |

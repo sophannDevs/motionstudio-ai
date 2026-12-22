@@ -189,6 +189,9 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | DEV-191 | End-to-end tests for the value graph (DEV-188, DEV-189) | 12 | P12_E2E_VALUEGRAPH_PLAN; REQ-07 | DEV-189 | The planned e2e tests pass on the owner's Mac, each area has a deliberate break that fails one, no app change; the owner approves | M | Completed 2026-12-20 (15 tests, 3 runs, 9 breaks) |
 | DEV-192 | Ripple delete and close gap for clips (P12-18 part; proposed TIME-09) | 12 | P12_SLICE4_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-09 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-20, approved by the owner |
 | DEV-193 | Wave, Slide out and Pop out presets (P12-12 rest; proposed ANIM-12) | 12 | P12_SLICE4_PLAN; REQ-07 | — | The proposed ANIM-12 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-20, approved by the owner |
+| DEV-194 | Ripple trim for clips (P12-18 part; proposed TIME-10) | 12 | P12_SLICE5_PLAN; REQ-07 | DEV-192 | A UI proposal is approved, then the proposed TIME-10 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-22, not started |
+| DEV-195 | Filter and search tracks in the timeline (P12-18 part; proposed TIME-11) | 12 | P12_SLICE5_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-11 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-22, not started |
+| DEV-196 | Stabilise KI-37 and KI-38 and correct three open document items | 12 | P12_SLICE5_PLAN; KNOWN_ISSUES | — | Each test passes ten full-suite runs in a row or the entry stays open with the reason; the three document items are corrected; docs check clean; the owner approves | S | Plan approved 2026-12-22, not started |
 
 ---
 
@@ -331,3 +334,5 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-20 | DEV-191 e2e file passes three runs and nine deliberate breaks fail it; approved by the owner; COMPLETED |
 | 2026-12-20 | DEV-192 started; UI proposal drafted (P12_DEV192_UI_PROPOSAL) |
 | 2026-12-20 | DEV-192 UI proposal approved by the owner; built and reviewed; approved by the owner; COMPLETED |
+| 2026-12-22 | §9: slice 5 planned (DEV-194 ripple trim, DEV-195 track filter, DEV-196 housekeeping; P12_SLICE5_PLAN); records AWAITING_APPROVAL |
+| 2026-12-22 | Slice 5 plan approved by the owner with the recommended answers; TIME-10 and TIME-11 added to FEATURES §11; no task started |

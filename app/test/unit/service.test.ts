@@ -323,7 +323,10 @@ describe('recent projects (PROJ-02)', () => {
     expect((await s.listRecent()).map((r) => r.name)).toEqual(['Gone']); // hidden while pending
     expect(s.undoDelete(keep!.recentId).ok).toBe(true);
     await s.scheduleDelete(gone!.recentId);
-    await vi.advanceTimersByTimeAsync(50);
+    await vi.advanceTimersByTimeAsync(49);
+    expect(vi.getTimerCount(), 'still inside the Undo window').toBe(1);
+    expect(trashed).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
     vi.useRealTimers();
     // The move runs in the background. listRecent hides an entry as soon as its move starts, so wait for the last
     // step of the delete; otherwise the teardown removes the folder while the recent list is being written (KI-37).

@@ -34,6 +34,9 @@ import {
   closeGapPlan,
   rippleDelete,
   ripplePlan,
+  rippleTrim,
+  rippleTrimPlan,
+  type TrimPlan,
 } from '../../../shared/commands';
 import type { Ease, LayerProp } from '../../../shared/evaluator';
 import { TIMEBASE, type ProjectDocument } from '../../../shared/schema';
@@ -496,6 +499,54 @@ export function rippleDeleteSelected(): boolean {
     detail: `${moved > 0 ? `${moved} later ${moved === 1 ? 'clip' : 'clips'} on the same track moved earlier.` : 'No later clips to move.'} ${RIPPLE_NOTE}`,
   });
   editor().announce(`${label}. ${RIPPLE_NOTE}`);
+  return true;
+}
+
+export const rippleTrimLabel = (doc: ProjectDocument, layerId: string): string => `Ripple trim clip of “${layerName(doc, layerId)}”`;
+
+/**
+ * The message and the announcement after a ripple trim, from the menu or from a drag (TIME-10 AC5). `stopped` is
+ * why a drag went no further: it becomes the title of the one message, so it does not replace the result and Undo.
+ */
+export function reportRippleTrim(label: string, plan: TrimPlan, stopped: string | null = null): void {
+  const { moved, delta } = plan;
+  const what =
+    moved > 0 ? `${moved} later ${moved === 1 ? 'clip' : 'clips'} on the same track moved ${delta < 0 ? 'earlier' : 'later'}.` : 'No later clips to move.';
+  commandToast({ tone: stopped ? 'warning' : 'success', title: stopped ?? 'Ripple trimmed clip', detail: `${what} ${RIPPLE_NOTE}` });
+  editor().announce(`${label}. ${RIPPLE_NOTE}`);
+}
+
+/**
+ * The clip and new length for "Ripple trim end to playhead", or null when the item does not apply: exactly one
+ * layer clip selected and the playhead at or after its start. The new end is the end of the playhead's frame, as
+ * for Set Out, so that frame stays in the clip and the end of the project can be reached.
+ */
+export function rippleTrimTarget(doc: ProjectDocument): { clipId: string; duration: number } | null {
+  const ids = editor().clips;
+  const c = ids.length === 1 ? doc.entities.clips[ids[0]!] : undefined;
+  const t = editor().playhead;
+  if (!c || t < c.start) return null;
+  const duration = Math.round(t + frame(doc)) - c.start;
+  return duration === c.duration ? null : { clipId: c.id, duration };
+}
+
+/** Ripple trim from the Edit menu, the route that needs no drag (TIME-10). Refused: a locked layer, a later clip pushed past the end. */
+export function rippleTrimToPlayhead(): boolean {
+  const doc = project().doc;
+  if (!doc) return false;
+  const target = rippleTrimTarget(doc);
+  // The playhead can move while the menu is open (playback), so the item may no longer apply.
+  if (!target) return refuse('Select one clip and put the playhead in or after it, away from its current end.');
+  const { layerId } = doc.entities.clips[target.clipId]!;
+  if (refuseLocked(doc, [layerId])) {
+    editor().announce('A locked track: nothing changed');
+    return false;
+  }
+  const plan = rippleTrimPlan(doc, target.clipId, target.duration, frame(doc));
+  if (plan.problem) return refuse(plan.problem);
+  const label = rippleTrimLabel(doc, layerId);
+  if (!project().apply(label, rippleTrim(plan))) return false;
+  reportRippleTrim(label, plan);
   return true;
 }
 

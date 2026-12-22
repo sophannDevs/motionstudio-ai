@@ -10,7 +10,7 @@ import { setStageFactory } from '../../src/renderer/features/editor/stageContext
 import { pause, play } from '../../src/renderer/features/editor/timelineActions';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
-import { setLocked, setSpans } from '../../src/shared/commands';
+import { groupLayers, setLocked, setSpans } from '../../src/shared/commands';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, serializeProject, validateProject, type Asset, type OpenedProject } from '../../src/shared/schema';
 import { fakeApi } from './fakeApi';
 
@@ -362,6 +362,233 @@ describe('ripple delete and close gap (TIME-09, DEV-192)', () => {
     expect(within(menu).getByRole('menuitem', { name: 'Ripple delete 1 clip' })).toBeTruthy();
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Close gap' }));
     expect(starts(desk).map((r) => r[1])).toEqual([1, 2, 4]);
+  });
+
+  describe('ripple trim (TIME-10, DEV-194)', () => {
+    const PPS = 80; // the initial zoom, px per second
+    const HEADER = 200;
+    const menuItem = () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Edit$/ }));
+      const menu = screen.getByRole('menu', { name: 'Edit' });
+      return { menu, item: within(menu).queryByRole('menuitem', { name: 'Ripple trim end to playhead' }) };
+    };
+    const choose = () => fireEvent.click(menuItem().item!);
+    /** Presses `from` px inside the clip's edge and drags by dx. jsdom has no layout, so the box is given from its times. */
+    function drag(clipId: string, edge: 'start' | 'end' | 'body', dx: number, extra: { metaKey?: boolean; shiftKey?: boolean; altKey?: boolean } = { metaKey: true }) {
+      const el = timeline().querySelector<HTMLElement>(`[data-clip="${clipId}"]`)!;
+      const c = doc().entities.clips[clipId]!;
+      const left = HEADER + (c.start / S) * PPS;
+      const right = left + (c.duration / S) * PPS;
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left, right, top: 0, bottom: 28, width: right - left, height: 28, x: left, y: 0, toJSON: () => ({}) });
+      const x0 = edge === 'end' ? right - 2 : edge === 'start' ? left + 2 : (left + right) / 2;
+      fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: x0, ...extra });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: x0 + dx / 2, altKey: extra.altKey });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: x0 + dx, altKey: extra.altKey });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: x0 + dx });
+    }
+
+    it('the Edit menu item sets the end to the playhead’s frame and moves the later clips; one Undo restores', async () => {
+      const { desk, lamp } = await gapped();
+      const before = serializeProject(doc());
+      const lampClips = starts(lamp);
+      const past = store().past.length;
+      act(() => ed().selectClips(['b']));
+      act(() => ed().setPlayhead(3.5 * S - FRAME)); // the frame that ends at 3.5 s
+      choose();
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3, 0.5], [4.5, 2]]);
+      expect(starts(lamp)).toEqual(lampClips);
+      expect(doc().entities.layers[desk]!.anim.x!.keys.map((k) => k.t)).toEqual([4.5 * S]);
+      expect(store().past.length).toBe(past + 1);
+      expect(store().past.at(-1)!.label).toBe('Ripple trim clip of “desk”');
+      expect(titles()).toContain('Ripple trimmed clip');
+      expect(details()).toContain('1 later clip on the same track moved earlier. Keys and audio did not move.');
+      valid();
+      act(() => void store().undo());
+      expect(serializeProject(doc())).toBe(before);
+    });
+
+    it('the menu item can lengthen: later clips move later', async () => {
+      const { desk, a } = await gapped();
+      act(() => ed().selectClips([a]));
+      act(() => ed().setPlayhead(2.5 * S - FRAME));
+      choose();
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1.5], [3.5, 1], [5.5, 2]]);
+      expect(details()).toContain('2 later clips on the same track moved later. Keys and audio did not move.');
+    });
+
+    it('the menu item is offered only when it would change the end of one selected layer clip', async () => {
+      const { a } = await gapped();
+      const offered = (ids: string[], playhead: number) => {
+        act(() => ed().selectClips(ids));
+        act(() => ed().setPlayhead(playhead));
+        const { menu, item } = menuItem();
+        fireEvent.keyDown(menu, { key: 'Escape' });
+        return item !== null;
+      };
+      expect(offered([], 1.5 * S)).toBe(false);
+      expect(offered([a, 'b'], 1.5 * S)).toBe(false);
+      expect(offered(['an-audio-clip'], 1.5 * S)).toBe(false);
+      expect(offered([a], 1 * S - FRAME)).toBe(false); // before the clip starts
+      expect(offered([a], 2 * S - FRAME)).toBe(false); // the end it has already
+      expect(offered([a], 1 * S)).toBe(true); // its first frame: one frame long
+      expect(offered([a], 6 * S)).toBe(true);
+    });
+
+    it('a locked layer, or a later clip pushed past the end of the project, says why and changes nothing', async () => {
+      const { desk, a } = await gapped();
+      const end = doc().order.scenes.reduce((sum, id) => sum + doc().entities.scenes[id]!.duration, 0);
+      act(() => ed().selectClips([a]));
+      const before = serializeProject(doc());
+      act(() => ed().setPlayhead(end - FRAME));
+      choose();
+      expect(titles()).toContain('A later clip cannot run past the end of the project.');
+      expect(serializeProject(doc())).toBe(before);
+      act(() => store().apply('lock', setLocked([desk], true)));
+      const locked = serializeProject(doc());
+      act(() => ed().setPlayhead(1.5 * S - FRAME));
+      choose();
+      expect(titles()).toContain('“desk” is locked');
+      expect(serializeProject(doc())).toBe(locked);
+    });
+
+    it('Cmd-dragging the end edge ripples the later clips as one step; keys do not move', async () => {
+      const { desk } = await gapped();
+      const before = serializeProject(doc());
+      const past = store().past.length;
+      drag('b', 'end', -0.5 * PPS, { metaKey: true, altKey: true });
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3, 0.5], [4.5, 2]]);
+      expect(doc().entities.layers[desk]!.anim.x!.keys.map((k) => k.t)).toEqual([4.5 * S]);
+      expect(store().past.length).toBe(past + 1);
+      expect(store().past.at(-1)!.label).toBe('Ripple trim clip of “desk”');
+      expect(details()).toContain('1 later clip on the same track moved earlier. Keys and audio did not move.');
+      valid();
+      act(() => void store().undo());
+      expect(serializeProject(doc())).toBe(before);
+    });
+
+    it('a ripple drag does not snap to the later clips it is moving', async () => {
+      const { desk } = await gapped();
+      // b ends at 4 s and c starts at 5 s: 3 px short of 5 s would snap to c if c were a target. One move only: an
+      // earlier move would already have pushed c out of reach, and the test would pass without the exclusion.
+      const el = timeline().querySelector<HTMLElement>('[data-clip="b"]')!;
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left: 440, right: 520, top: 0, bottom: 28, width: 80, height: 28, x: 440, y: 0, toJSON: () => ({}) });
+      fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 518, metaKey: true });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 518 + PPS - 3 });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: 518 + PPS - 3 });
+      const b = starts(desk)[1]!;
+      expect(Math.round(Number(b[2]) * S)).toBe(S + 29 * FRAME); // 4.9625 s → the frame at 4.967 s, not c's start at 5 s
+    });
+
+    it('a drag that would push a later clip past the end keeps its last valid position and says why', async () => {
+      const { desk } = await gapped();
+      const el = timeline().querySelector<HTMLElement>('[data-clip="b"]')!;
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left: 440, right: 520, top: 0, bottom: 28, width: 80, height: 28, x: 440, y: 0, toJSON: () => ({}) });
+      fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 518, metaKey: true });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 518 + PPS }); // 1 s longer: fits
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 518 + 60 * PPS }); // far past the end: refused
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: 518 + 60 * PPS });
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3, 2], [6, 2]]);
+      // One message holds the reason and the result, so the reason does not replace the result and its Undo.
+      expect(titles()).toEqual(['A later clip cannot run past the end of the project.']);
+      expect(details()).toEqual(['1 later clip on the same track moved later. Keys and audio did not move.']);
+      expect(useToastStore.getState().toasts[0]!.undo).toBeDefined();
+      valid();
+    });
+
+    it('a drag that ends where it began adds no step and says nothing', async () => {
+      await gapped();
+      const before = serializeProject(doc());
+      const past = store().past.length;
+      const el = timeline().querySelector<HTMLElement>('[data-clip="b"]')!;
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left: 440, right: 520, top: 0, bottom: 28, width: 80, height: 28, x: 440, y: 0, toJSON: () => ({}) });
+      fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 518, metaKey: true });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 478 });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 518 });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: 518 });
+      expect(serializeProject(doc())).toBe(before);
+      expect(store().past.length).toBe(past);
+      expect(titles()).not.toContain('Ripple trimmed clip');
+    });
+
+    it('without Cmd the end edge trims only that clip; with Cmd the body moves it and the start edge trims its start', async () => {
+      const { desk } = await gapped();
+      drag('b', 'end', -0.5 * PPS, { altKey: true });
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3, 0.5], [5, 2]]);
+      expect(store().past.at(-1)!.label).toBe('Trim clip of “desk”');
+      drag('b', 'body', 0.5 * PPS, { metaKey: true, altKey: true });
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3.5, 0.5], [5, 2]]);
+      expect(store().past.at(-1)!.label).toBe('Move clip of “desk”');
+      drag('c', 'start', 0.5 * PPS, { metaKey: true, altKey: true });
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3.5, 0.5], [5.5, 1.5]]);
+      expect(store().past.at(-1)!.label).toBe('Trim clip of “desk”');
+    });
+
+    it('Shift with Cmd only toggles the selection', async () => {
+      await gapped();
+      const before = serializeProject(doc());
+      drag('b', 'end', -0.5 * PPS, { metaKey: true, shiftKey: true });
+      expect(ed().clips).toEqual(['b']);
+      expect(serializeProject(doc())).toBe(before);
+    });
+
+    it('with Cmd, a clip too narrow for two edge zones is ripple trimmed, not start trimmed', async () => {
+      const { desk } = await gapped();
+      act(() => store().apply('narrow', setSpans([{ id: 'b', start: 3 * S, duration: 2 * FRAME }])));
+      const el = timeline().querySelector<HTMLElement>('[data-clip="b"]')!;
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ left: 440, right: 445, top: 0, bottom: 28, width: 5, height: 28, x: 440, y: 0, toJSON: () => ({}) });
+      fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 441, metaKey: true });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 441 + PPS, altKey: true });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: 441 + PPS });
+      expect(starts(desk)[1]![1]).toBe(3); // the start stayed
+      expect(store().past.at(-1)!.label).toBe('Ripple trim clip of “desk”');
+      expect(starts(desk)[2]![1]).toBe(6);
+    });
+
+    it('a ripple drag stops at one frame', async () => {
+      const { desk } = await gapped();
+      drag('b', 'end', -10 * PPS, { metaKey: true, altKey: true });
+      expect(Math.round(Number(starts(desk)[1]![2]) * S)).toBe(FRAME);
+      valid();
+    });
+
+    it('with several clips selected, a Cmd drag trims only the pressed one', async () => {
+      const { desk, lamp, a } = await gapped();
+      const lampClips = starts(lamp);
+      act(() => ed().selectClips([a, 'b']));
+      drag('b', 'end', -0.5 * PPS, { metaKey: true, altKey: true });
+      expect(starts(desk).map((r) => [r[1], r[2]])).toEqual([[1, 1], [3, 0.5], [4.5, 2]]);
+      expect(starts(lamp)).toEqual(lampClips);
+      expect(ed().clips).toEqual(['b']);
+    });
+
+    it('trimming the last clip of a track says no later clip moved', async () => {
+      await gapped();
+      drag('c', 'end', -0.5 * PPS, { metaKey: true, altKey: true });
+      expect(details()).toContain('No later clips to move. Keys and audio did not move.');
+    });
+
+    it('a layer inside a locked group is refused, from the menu and by drag', async () => {
+      const { desk } = await gapped();
+      act(() => store().apply('group', groupLayers([desk], 'g1', 'Set')));
+      act(() => store().apply('lock', setLocked(['g1'], true)));
+      expect(doc().entities.layers[desk]!.locked).toBe(false);
+      const locked = serializeProject(doc());
+      act(() => ed().selectClips(['b']));
+      act(() => ed().setPlayhead(3.5 * S - FRAME));
+      choose();
+      expect(serializeProject(doc())).toBe(locked);
+      drag('b', 'end', -0.5 * PPS);
+      expect(serializeProject(doc())).toBe(locked);
+    });
+
+    it('a Cmd drag on a locked layer is refused', async () => {
+      const { desk } = await gapped();
+      act(() => store().apply('lock', setLocked([desk], true)));
+      const locked = serializeProject(doc());
+      drag('b', 'end', -0.5 * PPS);
+      expect(serializeProject(doc())).toBe(locked);
+      expect(titles()).toContain('“desk” is locked');
+    });
   });
 });
 

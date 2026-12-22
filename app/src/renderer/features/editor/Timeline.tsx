@@ -6,10 +6,13 @@ import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, typ
 import type { Layer, ProjectDocument } from '../../../shared/schema';
 import { TIMEBASE } from '../../../shared/schema';
 import {
+  clipsOf,
   isLocked,
   keyMoveProblem,
   moveKeys,
   moveLayerTo,
+  rippleTrim,
+  rippleTrimPlan,
   setAudioSpans,
   setSpans,
   spanProblem,
@@ -19,6 +22,7 @@ import {
   type AudioTrackKind,
   type KeyRef,
   type Span,
+  type TrimPlan,
 } from '../../../shared/commands';
 import { Waveform } from '../../audio/Waveform';
 import { audioSpanCheck, deleteAudio, KIND_LABEL, nudgeAudio, refuseLockedTracks, toggleTrack } from './audioActions';
@@ -26,6 +30,7 @@ import { sceneStarts, walkLayers } from '../../../shared/evaluator';
 import { projectDuration, snapTick, timecode } from '../../../shared/time';
 import { Button, Icon, IconButton, Select, type IconName } from '../../ui';
 import { useKeyLabel } from '../../shortcuts';
+import { IS_MAC } from '../../shortcuts/platform';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
@@ -40,6 +45,8 @@ import {
   closeGapAtPlayhead,
   deleteAny,
   rippleDeleteSelected,
+  reportRippleTrim,
+  rippleTrimLabel,
   nudgeClips,
   nudgeKeys,
   pause,
@@ -137,7 +144,8 @@ function rowsOf(doc: ProjectDocument): Row[] {
 type Drag =
   | { kind: 'scrub' }
   // `base` is the document when the drag began: previews apply to it, so checks must use it too (DEC-043).
-  | { kind: 'clip'; edge: 'move' | 'start' | 'end'; ids: string[]; x0: number; spans: Span[]; started: boolean; problem: string | null; label: string; base: ProjectDocument }
+  // `ripple`: a ripple trim of the end edge (TIME-10), fixed at the press; `plan` is the last one applied.
+  | { kind: 'clip'; edge: 'move' | 'start' | 'end'; ripple: boolean; plan?: TrimPlan; ids: string[]; x0: number; spans: Span[]; started: boolean; problem: string | null; label: string; base: ProjectDocument }
   | { kind: 'aclip'; edge: 'move' | 'start' | 'end'; ids: string[]; x0: number; spans: AudioSpan[]; started: boolean; problem: string | null; label: string; base: ProjectDocument }
   | { kind: 'keys'; refs: KeyRef[]; x0: number; first: number; started: boolean; problem: string | null; base: ProjectDocument }
   | { kind: 'track'; id: string; y0: number; parentId: string | null; from: number; to: number };
@@ -279,7 +287,9 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     if (!c) return;
     const el = e.currentTarget as HTMLElement;
     const r = el.getBoundingClientRect();
-    const edge = e.clientX - r.left < EDGE_PX ? 'start' : r.right - e.clientX < EDGE_PX ? 'end' : 'move';
+    // With Mod the end edge wins, so a clip too narrow for two edge zones can still be ripple trimmed (TIME-10).
+    const ripple = (IS_MAC ? e.metaKey : e.ctrlKey || e.metaKey) && r.right - e.clientX < EDGE_PX;
+    const edge = ripple ? 'end' : e.clientX - r.left < EDGE_PX ? 'start' : r.right - e.clientX < EDGE_PX ? 'end' : 'move';
     let ids = editor().clips;
     if (e.shiftKey) {
       editor().selectClips(ids.includes(clipId) ? ids.filter((x2) => x2 !== clipId) : [...ids, clipId]);
@@ -291,7 +301,8 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     el.setPointerCapture(e.pointerId);
     const spans = ids.map((id) => doc.entities.clips[id]).filter((cl) => cl).map((cl) => ({ id: cl!.id, start: cl!.start, duration: cl!.duration }));
     const verb = edge === 'move' ? 'Move' : 'Trim';
-    drag.current = { kind: 'clip', edge, ids, x0: e.clientX, spans, started: false, problem: null, label: spans.length === 1 ? `${verb} clip of “${layerName(doc, c.layerId)}”` : `${verb} ${spans.length} clips`, base: doc };
+    const label = ripple ? rippleTrimLabel(doc, c.layerId) : spans.length === 1 ? `${verb} clip of “${layerName(doc, c.layerId)}”` : `${verb} ${spans.length} clips`;
+    drag.current = { kind: 'clip', edge, ripple, ids, x0: e.clientX, spans, started: false, problem: null, label, base: doc };
   }
 
   /** Selects an audio clip (Shift adds or removes it) and its track. */
@@ -437,6 +448,19 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       return;
     }
     const exclude = new Set(d.ids);
+    if (d.ripple) {
+      const s = d.spans[0]!;
+      // The later clips move with the edge, so they are not snap targets.
+      for (const c of clipsOf(d.base, d.base.entities.clips[s.id]!.layerId)) if (c.start > s.start) exclude.add(c.id);
+      const end = Math.max(snapTo(s.start + s.duration + deltaRaw, exclude, e.altKey), s.start + frame);
+      const plan = rippleTrimPlan(d.base, s.id, Math.round(end - s.start), Math.round(frame));
+      d.problem = plan.problem;
+      if (!plan.problem) {
+        project().preview(rippleTrim(plan));
+        d.plan = plan;
+      }
+      return;
+    }
     let spans: Span[];
     if (d.edge === 'move') {
       const lead = d.spans[0]!;
@@ -505,9 +529,15 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
       return;
     }
     if (d.kind === 'scrub' || !d.started) return;
-    if (project().commit()) editor().announce(project().past.at(-1)?.label ?? '');
+    let reported = false;
+    if (project().commit()) {
+      if (d.kind === 'clip' && d.ripple && d.plan) {
+        reportRippleTrim(d.label, d.plan, d.problem);
+        reported = true;
+      } else editor().announce(project().past.at(-1)?.label ?? '');
+    }
     // The last position that was refused is reported, never dropped silently (TIME-02 AC3).
-    if (d.problem) toast({ tone: 'warning', title: d.problem });
+    if (d.problem && !reported) toast({ tone: 'warning', title: d.problem });
   }
 
   const onClipKey = (e: KeyboardEvent<HTMLElement>, clipId: string) => {
@@ -764,7 +794,11 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                         >
                           <span className="truncate">{c.name ?? l.name}</span>
                           <span className="absolute inset-y-0 left-0 w-[6px] cursor-ew-resize" aria-hidden="true" />
-                          <span className="absolute inset-y-0 right-0 w-[6px] cursor-ew-resize" aria-hidden="true" />
+                          <span
+                            className="absolute inset-y-0 right-0 w-[6px] cursor-ew-resize"
+                            aria-hidden="true"
+                            title={`Drag to trim. ${IS_MAC ? '⌘' : 'Ctrl'}-drag to ripple trim: later clips on this track move; keys and audio do not.`}
+                          />
                         </button>
                       );
                     })}

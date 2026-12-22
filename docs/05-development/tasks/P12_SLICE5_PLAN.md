@@ -45,7 +45,7 @@ The three are independent. Recommended order: DEV-196 first (it stabilises the s
 - **Not in scope:** the evaluator's Bézier solver task (it changes the evaluator and needs its own plan), the light-theme handle contrast (a design token question).
 
 ### DEV-194 · Ripple trim for clips (P12-18, part)
-- Trimming a clip's start or end edge moves the later clips of the same track by the change, as one undo step named "Ripple trim". The same refusals as DEV-192: a locked layer, a start before 0, an overlap, an end past the project.
+- Trimming a clip's end edge (not its start edge: [P12_DEV194_UI_PROPOSAL.md](P12_DEV194_UI_PROPOSAL.md) §1, approved 2026-12-22) moves the later clips of the same track by the change, as one undo step named "Ripple trim". The same refusals as DEV-192: a locked layer, a start before 0, an overlap, an end past the project.
 - **How it is asked** is decided in a half-page UI proposal after the clip drag code is read. Options: a modifier key held during the existing trim drag (a shortcut question for you), or a "Ripple trim" button that applies to the selected clip's last trim. A persistent ripple mode is **not** proposed.
 - **Pure function first** in `ripple.ts`, tested without a window, as for DEV-192.
 - **Not in scope:** a ripple mode, moving keys or audio, markers and regions.
@@ -137,3 +137,4 @@ Recommended answers are first.
 |---|---|
 | 2026-12-22 | Drafted after the owner asked for slice 5 with no schema change; records DEV-194 to DEV-196 created AWAITING_APPROVAL |
 | 2026-12-22 | Approved by the owner with the recommended answers; FEATURES rows TIME-10 and TIME-11 added to §11; DEV-196 record type set to `code`; no task started |
+| 2026-12-22 | DEV-194 narrowed to the end edge (owner, UI proposal approval). The TIME-10 row and criteria proposed above are the first wording; [FEATURES.md](../../01-product/FEATURES.md) §11 holds the current one |

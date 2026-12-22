@@ -1,9 +1,11 @@
-// Ripple delete and close gap for layer clips (TIME-09; DEV-192; P12_DEV192_UI_PROPOSAL §3). Both only change clip
-// `start` values and delete clips, through the writers of `clips.ts`, so nothing new is saved and the schema is
-// unchanged. Only clips on the same track move: keys, audio clips, other tracks and the in/out range stay where
-// they are. Each plan is a pure function that names its problem first; the recipes then apply it as one undo step.
+// Ripple delete, close gap and ripple trim for layer clips (TIME-09, TIME-10; DEV-192, DEV-194). They only change
+// clip `start` and `duration` values and delete clips, through the writers of `clips.ts`, so nothing new is saved
+// and the schema is unchanged. Only clips on the same track move: keys, audio clips, other tracks and the in/out
+// range stay where they are. Each plan is a pure function that names its problem first; the recipes then apply it
+// as one undo step.
 import type { Draft } from 'immer';
 import type { ProjectDocument } from '../schema';
+import { projectDuration } from '../time';
 import { clipAt, clipsOf, deleteClips, setSpans, spanProblem, type Span } from './clips';
 
 type Doc = Draft<ProjectDocument>;
@@ -99,3 +101,38 @@ export function closeGapPlan(doc: ProjectDocument, layerIds: readonly string[], 
 
 /** Moves the later clips. The caller checks `closeGapPlan` and the locks first. */
 export const closeGap = (plan: GapPlan): Recipe => setSpans(plan.spans);
+
+export interface TrimPlan {
+  /** The trimmed clip first, then every later clip of its track, all with their new values. */
+  spans: Span[];
+  /** How many later clips move. */
+  moved: number;
+  /** The change in the trimmed clip's length, in ticks: positive is longer. */
+  delta: number;
+  problem: string | null;
+}
+
+/**
+ * Ripple trim (TIME-10; P12_DEV194_UI_PROPOSAL §1, §3): the clip keeps its start and gets the new length, and each
+ * later clip on its track moves by the change. There is no start-edge form: a layer clip has no source offset, so
+ * it would save the same document.
+ */
+export function rippleTrimPlan(doc: ProjectDocument, clipId: string, duration: number, minDuration: number): TrimPlan {
+  const c = doc.entities.clips[clipId];
+  if (!c) return { spans: [], moved: 0, delta: 0, problem: 'That clip no longer exists.' };
+  const delta = duration - c.duration;
+  const later = clipsOf(doc, c.layerId)
+    .filter((o) => o.start > c.start)
+    .map((o) => ({ id: o.id, start: o.start + delta, duration: o.duration }));
+  const spans = [{ id: c.id, start: c.start, duration }, ...later];
+  const moved = delta === 0 ? 0 : later.length;
+  let problem: string | null;
+  if (duration < minDuration) problem = 'A clip must be at least one frame long.';
+  // Said first, because it is a clip the user did not touch that stops the trim.
+  else if (later.some((s) => s.start + s.duration > projectDuration(doc))) problem = 'A later clip cannot run past the end of the project.';
+  else problem = spanProblem(doc, spans, minDuration);
+  return { spans, moved, delta, problem };
+}
+
+/** Sets the new length and moves the later clips. The caller checks `rippleTrimPlan` and the lock first. */
+export const rippleTrim = (plan: TrimPlan): Recipe => setSpans(plan.spans);

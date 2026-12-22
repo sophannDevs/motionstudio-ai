@@ -501,6 +501,56 @@ describe('the Phase 12 controls in the desktop app', () => {
     expect(clipsOfMia(doc)).toEqual([[0, 2], [3, total - 3]]);
   });
 
+  // ---- DEV-194: ripple trim ----
+
+  it('Cmd+dragging a clip’s end edge, and the Edit menu item, trim it and move the later clip (TIME-10)', async () => {
+    const { page } = L!;
+    const clipsOfMia = (d: ProjectDocument) =>
+      Object.values(d.entities.clips)
+        .filter((c) => c.layerId === 'L_mia')
+        .sort((x, y) => x.start - y.start)
+        .map((c) => ({ start: c.start, duration: c.duration }));
+    const clips = page.locator('[data-testid="timeline"] [data-track="L_mia"] [data-clip]');
+    const first = page.locator('[data-testid="timeline"] [data-track="L_mia"] [data-clip][aria-label*="00:00:00:00 to"]');
+    const before = clipsOfMia(await saved(page));
+    expect(before.length).toBe(2);
+    expect(await clips.count()).toBe(2);
+    const [one, two] = [before[0]!, before[1]!];
+    const gap = two.start - one.duration;
+
+    // A real drag of the end edge, a quarter of the clip to the left, with Cmd held at the press.
+    await first.scrollIntoViewIfNeeded();
+    const box = (await first.boundingBox())!;
+    const [x, y] = [box.x + box.width - 3, box.y + box.height / 2];
+    const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+    await page.mouse.move(x, y);
+    await page.keyboard.down(mod);
+    await page.mouse.down();
+    await page.keyboard.up(mod);
+    await page.mouse.move(x - box.width / 4, y, { steps: 8 });
+    await page.mouse.up();
+    await visibleText(page, 'Ripple trimmed clip');
+    let doc = await saved(page, (d) => clipsOfMia(d)[0]!.duration < one.duration);
+    const short = clipsOfMia(doc)[0]!.duration;
+    expect(clipsOfMia(doc)).toEqual([{ start: 0, duration: short }, { start: short + gap, duration: two.duration }]);
+    await shot('ripple-trim', page.getByTestId('timeline'));
+    await undo(page);
+    doc = await saved(page, (d) => clipsOfMia(d)[0]!.duration === one.duration);
+    expect(clipsOfMia(doc)).toEqual(before);
+
+    // The menu: the frame under the playhead stays in the clip, so at 1 s the clip ends one frame after it.
+    await seekTo(page, 1);
+    await first.click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ripple trim end to playhead' }).click();
+    const end = S(1) + TIMEBASE / 30;
+    doc = await saved(page, (d) => clipsOfMia(d)[0]!.duration === end);
+    expect(clipsOfMia(doc)).toEqual([{ start: 0, duration: end }, { start: end + gap, duration: two.duration }]);
+    await undo(page);
+    doc = await saved(page, (d) => clipsOfMia(d)[0]!.duration === one.duration);
+    expect(clipsOfMia(doc)).toEqual(before);
+  });
+
   // ---- DEV-195: the track filter ----
 
   it('the track filter fits above the row headers, shows the matching tracks and changes nothing in the file (TIME-11)', async () => {

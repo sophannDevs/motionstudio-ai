@@ -1,0 +1,170 @@
+{
+  "task": "DEV-194",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-22",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "c2b295a",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 233 files, 2416 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 109 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "82 files, 1391 tests passed (final code, shared tree with DEV-195's changes, before its commit c2b295a)"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 200 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/phase12.e2e.test.ts (from app/), on the final build",
+      "exit_code": 0,
+      "summary": "18 passed (18), 25.68 s"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written with the code, six deliberate breaks, four type checks, import lint, full suite, production build, the Phase 12 e2e file",
+      "commands": [8, 9, 10, 11, 12, 13, 14, 15],
+      "findings": [
+        "Six deliberate breaks, each restored. Five failed at least one test at once: later clips not moved; playhead frame excluded; no lock check in the menu action; Cmd anywhere on a clip rippling; a later clip past the end not named. One survived at first (later clips left as snap targets, 72 of 72 passed): its test sent two pointer moves and passed either way. The test was rewritten to one move, the break then failed it, and after restoring, 82 files and 1391 tests passed and the web type check was clean. The other dom cases added after the QA review were not mutation-checked.",
+        "Not tested: Ctrl alone not rippling on macOS (jsdom is not macOS); Cmd on an audio clip. The packaged smoke test and a hand check on the Mac were not run."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each TIME-10 criterion checked against test output",
+      "commands": [8, 15],
+      "findings": [
+        "1 later clips move by the change, one undo step: ripple.test.ts, timeline.test.tsx, the e2e case. 2 length and one-frame minimum: ripple.test.ts, timeline.test.tsx. 3 past the end refused, menu changes nothing and a drag keeps its last valid position: both. 4 locked layer and locked group refused: timeline.test.tsx. 5 keys, audio and other tracks stay: the recipe patches only clips (ripple.test.ts); the end-edge tooltip and the result message say so; the menu item itself says it only after the trim. 6 undo and redo: ripple.test.ts. 7 ordinary clips only: valid() on results, no schema change."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "three reviews by agents, interpretation not observed evidence",
+      "commands": [8],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer (proposal)",
+          "summary": "Approve after changes; the end-edge reasoning confirmed against the schema and evaluator. Applied before the owner's approval, except clamping the drag exactly to the limit."
+        },
+        {
+          "by": "ui-ux-reviewer (result)",
+          "summary": "Matches the proposal in the normal cases. Open: a key diamond near a clip's end takes the Cmd press (read from the layout, not reproduced; plain trim has the same overlap). Fixed: the refusal text when the playhead moved while the menu was open; the menu item's visibility is still read when the menu opens."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "All seven criteria met by inspection; no functional defect. It ran no tests. Dom cases added for its main gaps."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

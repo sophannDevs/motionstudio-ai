@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyPatches, enablePatches, produce, produceWithPatches } from 'immer';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, secondsToTicks, validateProject, type Asset, type ProjectDocument } from '../../src/shared/schema';
-import { addImageLayer, clipsOf, closeGap, closeGapPlan, rippleDelete, ripplePlan } from '../../src/shared/commands';
+import { addImageLayer, clipsOf, closeGap, closeGapPlan, rippleDelete, ripplePlan, rippleTrim, rippleTrimPlan } from '../../src/shared/commands';
+import { projectDuration } from '../../src/shared/time';
 
 enablePatches();
 
@@ -218,5 +219,64 @@ describe('close gap (TIME-09 AC2)', () => {
       x.entities.clips.D!.duration = S(100000);
     });
     expect(closeGapPlan(d0, ['L'], S(2.5), FRAME).problem).toBe('A clip cannot run past the end of the project.');
+  });
+});
+
+describe('ripple trim (TIME-10)', () => {
+  const trim = (d: ProjectDocument, id: string, seconds: number) => {
+    const plan = rippleTrimPlan(d, id, S(seconds), FRAME);
+    expect(plan.problem).toBeNull();
+    return { plan, result: produceWithPatches(d, rippleTrim(plan)) };
+  };
+
+  it('shortens the clip and moves each later clip on its track earlier by the same amount (AC1, AC2)', () => {
+    const { plan, result } = trim(base(), 'B', 0.5);
+    const [d] = result;
+    valid(d);
+    expect(spans(d, 'L')).toEqual([['A', 1, 1], ['B', 3, 0.5], ['C', 4.5, 2], ['D', 7.5, 1]]);
+    expect(spans(d, 'M')).toEqual([['E', 2, 2], ['F', 6, 2]]);
+    expect([plan.moved, plan.delta]).toEqual([2, -S(0.5)]);
+  });
+
+  it('lengthens the clip and moves the later clips later, keeping the gaps', () => {
+    const { plan, result } = trim(base(), 'B', 2);
+    valid(result[0]);
+    expect(spans(result[0], 'L')).toEqual([['A', 1, 1], ['B', 3, 2], ['C', 6, 2], ['D', 9, 1]]);
+    expect([plan.moved, plan.delta]).toEqual([2, S(1)]);
+  });
+
+  it('changes clips only, so keys, audio and the range stay (AC5)', () => {
+    const d = produce(base(), (x) => {
+      x.entities.layers.L!.anim.x = { keys: [{ id: 'k', t: S(5.5), value: 3, ease: 'linear' }] };
+      x.range = { in: S(1), out: S(6) };
+    });
+    const [, patches] = trim(d, 'B', 0.5).result;
+    expect(patches.length).toBeGreaterThan(0);
+    expect(patches.filter((p) => p.path[0] !== 'entities' || p.path[1] !== 'clips')).toEqual([]);
+  });
+
+  it('refuses less than one frame, and a clip or a later clip past the end of the project (AC2, AC3)', () => {
+    const d = base();
+    const end = projectDuration(d);
+    const problem = (id: string, ticks: number) => rippleTrimPlan(d, id, ticks, FRAME).problem;
+    expect(problem('B', FRAME)).toBeNull();
+    expect(problem('B', FRAME - 1)).toBe('A clip must be at least one frame long.');
+    // D ends at 9 s: B may grow until D ends at the project's end, and no further.
+    expect(problem('B', S(1) + end - S(9))).toBeNull();
+    expect(problem('B', S(1) + end - S(9) + FRAME)).toBe('A later clip cannot run past the end of the project.');
+    // D has nothing after it, so it is the clip itself that does not fit.
+    expect(problem('D', end - S(8) + FRAME)).toBe('A clip cannot run past the end of the project.');
+    expect(problem('nope', S(1))).toBe('That clip no longer exists.');
+  });
+
+  it('the same length changes nothing, and undo restores an equal document (AC6)', () => {
+    const d = base();
+    const same = trim(d, 'B', 1);
+    expect(same.plan.moved).toBe(0);
+    expect(same.result[1]).toEqual([]);
+    const { result } = trim(d, 'B', 0.5);
+    const [next, patches, inverse] = result;
+    expect(applyPatches(next, inverse)).toEqual(d);
+    expect(applyPatches(d, patches)).toEqual(next);
   });
 });

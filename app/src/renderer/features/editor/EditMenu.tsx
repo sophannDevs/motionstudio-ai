@@ -9,7 +9,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { redo, undo } from '../../state/projectActions';
 import { useKeyLabel } from '../../shortcuts';
 import { useEditorStore } from './editorStore';
-import { closeGapAtPlayhead, closeGapProblem, copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys, rippleDeleteSelected } from './timelineActions';
+import { closeGapAtPlayhead, closeGapProblem, copySelectedKeys, duplicateSelectedKeys, pasteCopiedKeys, rippleDeleteSelected, rippleTrimTarget, rippleTrimToPlayhead } from './timelineActions';
 import { copyPoseFromSelection, pasteCopiedPose } from './characterKeys';
 import { copyPoseProblem } from '../../../shared/commands';
 
@@ -75,8 +75,10 @@ export function EditMenu() {
                   { label: `Duplicate ${selectedKeys} key${selectedKeys === 1 ? '' : 's'}`, hint: keyHint('edit.duplicate'), run: () => void duplicateSelectedKeys() },
                 ]
               : []),
-            // Clips (TIME-09): Ripple delete while layer clips are selected; Close gap while the playhead is in a gap that can close.
+            // Clips (TIME-09, TIME-10): Ripple delete while layer clips are selected; Ripple trim while one is and the
+            // playhead would change its end; Close gap while the playhead is in a gap that can close.
             ...(selectedClips > 0 ? [{ label: `Ripple delete ${selectedClips} clip${selectedClips === 1 ? '' : 's'}`, run: () => void rippleDeleteSelected() }] : []),
+            ...(doc !== null && rippleTrimTarget(doc) !== null ? [{ label: 'Ripple trim end to playhead', run: () => void rippleTrimToPlayhead() }] : []),
             ...(doc !== null && closeGapProblem(doc) === null ? [{ label: 'Close gap', run: () => void closeGapAtPlayhead() }] : []),
             // Poses (CHAR-09): shown only when a rig layer is selected, or a pose is copied.
             ...(canCopyPose ? [{ label: 'Copy pose', run: () => void copyPoseFromSelection() }] : []),

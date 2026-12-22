@@ -132,7 +132,8 @@
       "method": "full unit and component suite, four type checks, import lint, production build, full end-to-end suite",
       "commands": [8, 9, 10, 11, 12, 13, 14, 15],
       "findings": [
-        "Run after the last DEV-202 change. During the end-to-end run another session edited app/e2e/valueGraph.e2e.test.ts (a longer wait for the plot size); which version ran is not known. Not run: the packaged app."
+        "Run after the last DEV-202 change. During the end-to-end run another session edited app/e2e/valueGraph.e2e.test.ts (a longer wait for the plot size); which version ran is not known. Not run: the packaged app.",
+        "Reported by the session that built the screen, not observed by this one: three other full end-to-end runs each had one failure (valueGraph.e2e plot size twice, export.e2e 'Range corrected' once); each file passed alone. Intermittent, cause not confirmed."
       ]
     },
     "G4": {

@@ -151,7 +151,7 @@ describe('building the animation', () => {
   });
 
   it('places the characters evenly, feet near the bottom, sliding in once from the nearer side', () => {
-    const doc = build(project());
+    const doc = build(project(), { ...CHOICES, captions: false });
     const alex = character(doc, 'alex');
     const mia = character(doc, 'miaC');
     expect([alex.base.x, mia.base.x]).toEqual([640, 1280]);
@@ -162,6 +162,23 @@ describe('building the animation', () => {
     expect(mia.anim['x']!.keys[0]!.value as number).toBeGreaterThan(1280);
     expect(mia.anim['opacity']!.keys[0]).toMatchObject({ t: 0, value: 0 });
     expect(mia.anim['x']!.keys.at(-1)!.t).toBeLessThan(TIMEBASE);
+  });
+
+  it('keeps captions clear of the characters at both zooms, with the heads in the frame', () => {
+    const long = `[មួយ]\nAlex: ${'សួស្តី '.repeat(17).trim()}\nMia: បាទ។\n[ពីរ]\nMia: ${'សួស្តី '.repeat(17).trim()}\nAlex: បាទ។`;
+    for (const setup of [{}, { script: long }, { width: 1080, height: 1920 }, { width: 1080, height: 1080, script: long }]) {
+      const doc = build(project(setup));
+      const { height } = doc.settings;
+      for (const { start, end } of spoken(doc)) {
+        const list = evaluate(doc, Math.floor((start + end) / 2), evalContext);
+        const ys = (item: (typeof list.items)[number], w: number, h: number) => corners(multiply(list.view, item.world), w, h).map((p) => p.y);
+        const captionTop = Math.min(...list.items.flatMap((i) => (i.content.kind === 'text' ? ys(i, i.content.box.width, i.content.box.height) : [])));
+        const body = list.items.flatMap((i) => (i.content.kind === 'image' && i.content.assetId !== 'bg' ? ys(i, i.content.width, i.content.height) : []));
+        expect(body.length).toBeGreaterThan(0);
+        expect(Math.max(...body)).toBeLessThan(captionTop - height * 0.01);
+        expect(Math.min(...body)).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 
   it('cuts the camera at each scene, every second one closer', () => {

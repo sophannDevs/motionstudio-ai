@@ -22,8 +22,10 @@ export const STAGE_RULES = {
   /** Every second scene is this much closer. */
   closeZoom: 1.15,
   characterHeight: 0.7,
-  /** Where characters stand; the close view shows down to about 0.935. */
+  /** The lowest characters stand; the close view shows down to about 0.935. Captions raise it (characterSpace). */
   feet: 0.93,
+  /** Kept clear between the tallest caption and the feet, and above the heads when captions raise them. */
+  clearance: 0.015,
   captionBottom: 0.97,
   captionWidth: 0.9,
   captionMaxHeight: 0.4,
@@ -196,6 +198,21 @@ function captionText(line: string, color: string, frame: Size, measure: StageScr
   return k < 1 ? { ...text, fontSize: Math.max(TEXT_LIMITS.minSize, Math.floor(text.fontSize * k)) } : text;
 }
 
+/**
+ * Where the characters stand and how tall they may be, in frame pixels: above the tallest caption at every zoom,
+ * the same in every scene, and shorter only when the head would otherwise leave the closest view.
+ */
+function characterSpace(H: number, captionHeight: number, closest: number): { feet: number; height: number } {
+  const lowest = H * STAGE_RULES.feet;
+  const tallest = H * STAGE_RULES.characterHeight;
+  if (captionHeight <= 0) return { feet: lowest, height: tallest };
+  // A place on the screen, as the place in the frame that the closest view shows there.
+  const inFrame = (screenY: number) => H / 2 + (screenY - H / 2) / closest;
+  const gap = H * STAGE_RULES.clearance;
+  const feet = Math.min(lowest, inFrame(H * STAGE_RULES.captionBottom - captionHeight - gap));
+  return { feet, height: Math.min(tallest, feet - inFrame(gap)) };
+}
+
 // ---------- the recipe ----------
 
 /** The first frame that starts at or after the tick. */
@@ -240,13 +257,17 @@ export function stageScript(input: StageScript): Recipe {
     // An asset's name can be longer than a layer's may be; renaming shortens it.
     renameLayer(backgroundId, d.entities.layers[backgroundId]!.name)(d);
 
+    const color = CAPTION_COLORS[input.captionColor];
+    const captionOf = new Map(input.captions ? lines.map((l) => [l.id, captionText(l.text, color, d.settings, input.measure)] as const) : []);
+    const space = characterSpace(H, Math.max(0, ...[...captionOf.values()].map((t) => input.measure(t).height)), Math.max(...zoomOf.values()));
+
     // Characters: evenly spaced in speaking order, one layer each, shown in the scenes where they speak.
     const slide = presetById('slide-in')!;
     shown.forEach((c, i) => {
       const own = lines.filter((l) => l.speakerId === c.id);
       const inScenes = scenes.filter((s) => own.some((l) => l.sceneId === s.id));
       const size = input.sizes[c.id] ?? { width: 200, height: 200 };
-      const fit = Math.min((H * STAGE_RULES.characterHeight) / size.height, ((W / (shown.length + 1)) * 0.95) / size.width);
+      const fit = Math.min(space.height / size.height, ((W / (shown.length + 1)) * 0.95) / size.width);
       const k = Math.min(PROP_LIMITS.scaleX.max, Math.max(PROP_LIMITS.scaleX.min, Math.round(fit * 10000) / 10000));
       const x = (W * (i + 1)) / (shown.length + 1);
       const layerId = input.newId();
@@ -255,7 +276,7 @@ export function stageScript(input: StageScript): Recipe {
         const id = input.newId();
         d.entities.clips[id] = { id, layerId, start: s.start, duration: s.duration };
       }
-      setProps({ [layerId]: { x, y: H * STAGE_RULES.feet - (k * size.height) / 2, scaleX: k, scaleY: k } })(d);
+      setProps({ [layerId]: { x, y: space.feet - (k * size.height) / 2, scaleX: k, scaleY: k } })(d);
       // From the nearer side; the direction is the way it travels.
       applyPreset({ layerId, preset: slide, settings: { direction: x <= W / 2 ? 'right' : 'left' }, start: inScenes[0]!.start, size: presetSize(size.width, size.height, k, k, d.settings), newId: input.newId })(d);
 
@@ -278,7 +299,6 @@ export function stageScript(input: StageScript): Recipe {
     });
 
     if (!input.captions) return;
-    const color = CAPTION_COLORS[input.captionColor];
     const made: string[] = [];
     // Last line first: each new layer goes in front, so the group lists the lines in script order.
     for (const l of [...lines].reverse()) {
@@ -286,7 +306,7 @@ export function stageScript(input: StageScript): Recipe {
       const from = frameFrom(start, fps);
       const to = Math.max(from + 1, tickToFrame(end, fps));
       const layerId = input.newId();
-      addTextLayer({ id: layerId, clipId: input.newId(), text: captionText(l.text, color, d.settings, input.measure), span: { start: frameToTick(from, fps), duration: frameToTick(to, fps) - frameToTick(from, fps) } })(d);
+      addTextLayer({ id: layerId, clipId: input.newId(), text: captionOf.get(l.id)!, span: { start: frameToTick(from, fps), duration: frameToTick(to, fps) - frameToTick(from, fps) } })(d);
       // The camera's zoom applies to text too, so the caption is placed and sized to cancel it.
       const z = zoomOf.get(l.sceneId)!;
       setProps({ [layerId]: { x: W / 2, y: H / 2 + (H * STAGE_RULES.captionBottom - H / 2) / z, scaleX: 1 / z, scaleY: 1 / z, anchorY: 1 } })(d);

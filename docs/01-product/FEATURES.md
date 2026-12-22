@@ -314,6 +314,22 @@ Added on 2026-12-20, with the owner's approval of the Phase 12 slice 1 plan ([P1
 | TIME-10 | 1. A ripple trim of a clip's end edge moves each later clip of the same track by the change in the clip's length, as one undo step named "Ripple trim". 2. The trimmed clip's length changes by the trim; a trim that would make it shorter than one frame is refused. 3. No clip starts before 0, overlaps another or runs past the project end; otherwise refused with a message: from the menu nothing changes, and a drag stays at its last valid position. 4. A locked layer refuses with the lock message. 5. Keys, audio and other tracks do not move, and the control says so. 6. Undo restores a document equal to the original and redo repeats the result. 7. No schema change; only ordinary clips are saved |
 | TIME-11 | 1. Typing a name shows only the rows whose name contains it, ignoring case; clearing it shows all rows. 2. A type filter shows only that kind of row. 3. Hidden rows keep their clips, keys and selection; selection actions work as before. 4. The number of hidden rows is shown. 5. The filter is not saved and changes no document field. 6. The text box is reachable by keyboard and its state is announced |
 
+## 12. Phase 13 additions (after the MVP)
+
+Added on 2026-12-22, with the owner's approval of the Phase 13 slice 1 plan ([P13_SLICE1_PLAN.md](../05-development/tasks/P13_SLICE1_PLAN.md)). These rows are **not counted** in §9. Tier "Should (Phase 13)". Fixed rules make every choice; no AI model is involved, and AI-01 to AI-03 stay Deferred.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| STORY-03 | Script with scenes and speakers | Read `Name: line` and `[Scene: …]` rows; give each speaker a character and a voice. Start an animation from a finished script | Should (Phase 13) | STORY-01, CHAR-01 | REQ-01, REQ-09 | SCR-05 | DEV-200 |
+| STORY-04 | Staging from a script | Background, characters, entrances, camera cuts, captions and mouth movement by fixed rules, as editable data | Should (Phase 13) | STORY-03, CHAR-06, ANIM-04 | REQ-01 | SCR-05 | DEV-201 |
+| STORY-05 | Script-to-animation screen (rule-based) | A four-step AI Studio that reviews and applies the staging | Should (Phase 13) | STORY-04 | REQ-01 | SCR-05 | DEV-202, DEV-203 |
+
+| ID | Acceptance criteria |
+|---|---|
+| STORY-03 | 1. `Name: line` and `[…]` rows give scenes, speakers and lines, with line text unchanged. 2. A row that cannot be read is reported by number and nothing changes. 3. Each speaker is matched to one character of the project, and no two speakers to the same one. 4. Each speaker's lines use that speaker's voice, and a voice reference applies to that voice only. 5. The script is refused, with the reason, on a project with any layer besides the camera, or with audio clips other than generated voice audio |
+| STORY-04 | 1. Background, characters, entrances, camera cuts, captions and mouths are ordinary editable data; no schema change. 2. One undo removes them and restores the earlier voice track and scene lengths. 3. The same input gives the same result apart from IDs. 4. The project passes validation. 5. Captions show only during their line and stay inside the frame; mouth keys fall only within that character's lines and end at rest. 6. A character without a mouth set gets a warning, not a failure |
+| STORY-05 | 1. Four steps; a later step opens when the earlier ones are complete. 2. Nothing is staged before Apply, and Apply is one undo step. 3. When Apply is blocked, the reason is shown. 4. The screen says no AI model is used and shows no control without effect. 5. Keyboard reachable; progress is announced. 6. Leaving with unsaved script text asks first. 7. An MP4 of the four-line run exports and plays |
+
 ## Change history
 
 | Date | Change |
@@ -331,3 +347,6 @@ Added on 2026-12-20, with the owner's approval of the Phase 12 slice 1 plan ([P1
 | 2026-12-20 | §11: TIME-09 and ANIM-12 added as Phase 12 additions (owner approval of the slice 4 plan); the MVP counts in §9 are unchanged |
 | 2026-12-22 | §11: TIME-10 and TIME-11 added as Phase 12 additions (owner approval of the slice 5 plan); the MVP counts in §9 are unchanged |
 | 2026-12-22 | §11: TIME-10 narrowed to the end edge (description and criterion 1), and criterion 3 states what a refused drag does (owner, DEV-194 UI proposal approval) |
+| 2026-12-22 | §12: STORY-03 to STORY-05 added as Phase 13 additions (owner approval of the Phase 13 slice 1 plan); the MVP counts in §9 are unchanged |
+| 2026-12-22 | §12: STORY-03 criterion 5 also refuses audio clips other than generated voice audio (DEV-200; stricter than the approved plan, for the owner to confirm with the completion approval) |
+| 2026-12-22 | §12: the owner approved DEV-200 as complete, including the stricter STORY-03 criterion 5 |

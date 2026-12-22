@@ -82,6 +82,14 @@ The owner approved the UI proposal [P12_DEV186_UI_PROPOSAL.md](../../docs/05-dev
 | DD-30 | **A value graph, post-MVP (Phase 12).** The timeline area has a **Dope sheet \| Curves** toggle. Curves shows one keyed property of the selected layer as a curve over time, with a point per key that can be dragged in time and value, its own zoom and pan, and the property's units as the Inspector shows them. While Curves shows, `+` and `−` zoom the graph. The approved timeline and the prototype are unchanged; the dope sheet stays the default. The view is not in the prototype and has no screenshot; it is reviewed against the dope sheet as built and the design tokens | The timeline (SCR-08) | ANIM-11 |
 | DD-31 | **The value graph gains several properties, Bézier handles and multi-select (Phase 12).** The Curves view (DD-30) shows the layer's other keyed properties as dimmed curves, each fitted to the plot's height, with a Show checkbox per property; shows two handles for the outgoing segment of one selected key, drawn in time and value, which write a custom ease; and selects several keys with Shift+click, Shift+drag (a marquee) and a Select all keys button, moving them together. A plain drag on the empty plot still scrubs. The parts are not in the prototype and have no screenshot; they are reviewed against the segment graph (§3.5), the dope sheet and the Curves view as built | The timeline (SCR-08) | ANIM-11 |
 
+## Decisions of 2026-12-22 (DEV-202, Phase 13)
+
+The owner approved the UI proposal [P13_DEV202_UI_PROPOSAL.md](../../docs/05-development/tasks/P13_DEV202_UI_PROPOSAL.md) on 2026-12-22 with the recommended answer to each question.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-32 | **A reduced AI Studio, rule-based (Phase 13).** AI Studio builds an animation from a finished Khmer script in four steps (Content, Asset mapping, Voices, Review and apply) with fixed rules and no model. It keeps the approved name, and shows "Rule-based · no AI model". Prompt and Topic modes, the storyboard step and objects stay out until a model passes its gate. The differences from the prototype are listed in the proposal §4; `design/prototype/` and its screenshots are unchanged | AI Studio (SCR-05) and its two entry points: the sidebar item and workflow step 4 | STORY-05 |
+
 ---
 
 ## Change history
@@ -102,3 +110,4 @@ The owner approved the UI proposal [P12_DEV186_UI_PROPOSAL.md](../../docs/05-dev
 | 2026-12-20 | DD-29 added: six more motion presets and an Emphasis filter (owner, DEV-186 UI proposal approval) |
 | 2026-12-20 | DD-30 added: a value graph (Curves view) in the timeline area (owner, DEV-188 UI proposal approval) |
 | 2026-12-20 | DD-31 added: several properties, Bézier handles and multi-select in the value graph (owner, DEV-189 UI proposal approval) |
+| 2026-12-22 | DD-32 added: a reduced, rule-based AI Studio (owner, DEV-202 UI proposal approval) |

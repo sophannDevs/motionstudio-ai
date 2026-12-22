@@ -195,6 +195,17 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | DEV-195 | Filter and search tracks in the timeline (P12-18 part; proposed TIME-11) | 12 | P12_SLICE5_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-11 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-22, approved by the owner |
 | DEV-196 | Stabilise KI-37 and KI-38 and correct three open document items | 12 | P12_SLICE5_PLAN; KNOWN_ISSUES | — | Each test passes ten full-suite runs in a row or the entry stays open with the reason; the three document items are corrected; docs check clean; the owner approves | S | Done 2026-12-22, approved by the owner |
 
+## 10. Phase 13: script to animation
+
+Phase 13 follows the Phase 13 brief (the "Prompt 13" file at the repository root). Only slice 1 (13.A: fixed rules, no AI model) is planned; see [P13_SLICE1_PLAN.md](tasks/P13_SLICE1_PLAN.md). IDs from DEV-200 onward are reserved for Phase 13.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-200 | Script with scenes and speakers, a voice each (proposed STORY-03) | 13 | P13_SLICE1_PLAN; REQ-01, REQ-09 | — | The proposed STORY-03 criteria are met with evidence and no schema change; the owner approves | M | Completed (owner, 2026-12-22) |
+| DEV-201 | Staging rules from a script (proposed STORY-04) | 13 | P13_SLICE1_PLAN; REQ-01 | DEV-200 | The proposed STORY-04 criteria are met with evidence and no schema change; the owner approves | L | Plan approved; not started |
+| DEV-202 | Reduced AI Studio screen (proposed STORY-05) | 13 | P13_DEV202_UI_PROPOSAL; REQ-01 | DEV-200, DEV-201 | The proposed STORY-05 criteria 1 to 6 are met with evidence; the owner approves | L | Plan approved; waits for DEV-201 |
+| DEV-203 | End-to-end test and one real Khmer run to MP4 | 13 | P13_SLICE1_PLAN; REQ-01 | DEV-202 | The proposed STORY-05 criterion 7 is met and the two results are reported separately; the owner approves | M | Plan approved; waits for DEV-202 |
+
 ---
 
 ## Change history
@@ -346,3 +357,6 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-22 | DEV-194 UI proposal approved by the owner; built and reviewed; ready for the owner's approval |
 | 2026-12-22 | DEV-194 approved by the owner; COMPLETED |
 | 2026-12-22 | §9: Phase 12 closed on the owner's instruction, with open checks (P12_SLICE5_REPORT); heading and introduction updated to cover all five slices |
+| 2026-12-22 | §10 added: Phase 13 slice 1, DEV-200 to DEV-203, awaiting plan approval; IDs from DEV-200 reserved for Phase 13 |
+| 2026-12-22 | §10: DEV-200 built and checked; waits for the owner's completion approval |
+| 2026-12-22 | DEV-200 approved by the owner; COMPLETED |

@@ -70,6 +70,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-051](#dec-051--export-estimates-and-memory-admission) | Export estimates and memory admission | PROPOSED | Not yet reviewed (approach approved with the MG-2 plan, owner, 2026-12-18) | DEV-111 (EXPORT-02 AC3, TASK-02 AC2) |
 | [DEC-052](#dec-052--the-issue-register-is-known_issuesmd-no-public-issue-tracker) | The issue register is KNOWN_ISSUES.md; no public issue tracker | PROPOSED | Not yet reviewed (Phase 11-lite approved by the owner, 2026-12-20) | Phase 11 Stage 11.2 (ISSUE_MANAGEMENT.md) |
 | [DEC-053](#dec-053--the-cut-out-rig-is-the-skeleton-no-bone-entity) | The cut-out rig is the skeleton; no Bone entity | PROPOSED | Not yet reviewed (writing the entry approved with the slice 5 plan, owner, 2026-12-22) | Owner review; POC-12-06 if inverse kinematics is approved |
+| [DEC-054](#dec-054--script-to-animation-code-computes-the-plan-is-not-saved) | Script to animation: code computes; the plan is not saved | PROPOSED | Not yet reviewed (approach approved with the Phase 13 slice 1 plan, owner, 2026-12-22) | DEV-201 (STORY-04) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1955,6 +1956,30 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-054 · Script to animation: code computes; the plan is not saved
+
+**Status:** PROPOSED · **Date:** 2026-12-22 · **Related:** [P13_SLICE1_PLAN.md](../05-development/tasks/P13_SLICE1_PLAN.md); DEC-033; [AI_ENGINE.md](../04-engines/AI_ENGINE.md) §6, §10; STORY-03 to STORY-05.
+
+**Context.** Phase 13 asks for an animation from a script. The local model failed its gate (TE-04, DEC-033), and part of the failures were wrong time arithmetic and unknown names.
+
+**Proposal.**
+1. The app computes every time and value. Staging is one recipe over the project that calls the existing edit commands, applied as one undo step.
+2. Slice 1 makes every choice with fixed rules. A model, if one passes a later gate, may only choose from closed lists (characters, presets, camera moves).
+3. The plan is not saved in the project, so no schema change is needed.
+
+**Alternatives considered.**
+- A model that writes keys and times: failed TE-04.
+- Saving the plan or a generation record: needs schema version 2 (`aiRecords` must be empty), and there is no project migration.
+
+**Consequences.**
+- One command layer serves manual editing and staging.
+- Staging cannot be regenerated partly; undo and apply again.
+- A model-made choice would have no saved generation record, which AI_ENGINE §10 asks for. Revisit before any model is used.
+
+**Validation required before acceptance.** DEV-201 meets the STORY-04 criteria with no schema change, and the owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2010,3 +2035,4 @@ The status stays PROPOSED.
 | 2026-12-19 | DEC-029 and DEC-044: dated notes (local use only; legal review dropped, the bundled build clarified); statuses unchanged |
 | 2026-12-20 | Phase 11, Stage 11.2: DEC-052 added (the issue register is KNOWN_ISSUES.md, no public issue tracker), PROPOSED |
 | 2026-12-22 | DEV-196: DEC-053 added (the cut-out rig is the skeleton; no Bone entity), PROPOSED |
+| 2026-12-22 | Phase 13 slice 1: DEC-054 added (script to animation: code computes; the plan is not saved), PROPOSED |

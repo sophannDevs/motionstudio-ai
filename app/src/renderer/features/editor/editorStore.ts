@@ -2,7 +2,9 @@
 // the project store; this store holds only what the editor shows.
 import { create } from 'zustand';
 import type { ClipKey, KeyRef, PoseClip } from '../../../shared/commands';
+import { useProjectStore } from '../../state/projectStore';
 import { registerSelectionScope } from '../../state/selectionScopes';
+import { NO_FILTER, type TrackFilter } from './trackFilter';
 
 export type RailTab = 'media' | 'characters' | 'backgrounds' | 'objects' | 'audio' | 'text';
 export type CanvasMode = 'camera' | 'stage';
@@ -45,6 +47,9 @@ interface EditorState {
   /** Timeline zoom in screen pixels per second. */
   zoom: number;
   timelineView: TimelineView;
+  /** Which timeline tracks show (TIME-11): a view state, cleared with the project's session. */
+  trackFilter: TrackFilter;
+  setTrackFilter: (change: Partial<TrackFilter>) => void;
   announce: (m: string) => void;
   reset: (projectId: string | null) => void;
   select: (ids: string[]) => void;
@@ -83,6 +88,7 @@ const initial = {
   rate: 1,
   timelineView: 'dope' as TimelineView,
   graphHidden: [] as string[],
+  trackFilter: NO_FILTER,
 };
 
 export const useEditorStore = create<EditorState>()((set) => ({
@@ -115,8 +121,14 @@ export const useEditorStore = create<EditorState>()((set) => ({
   setSafeAreas: (safeAreas) => set({ safeAreas }),
   setZoom: (zoom) => set({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) }),
   setTimelineView: (timelineView) => set({ timelineView }),
+  setTrackFilter: (change) => set((s) => ({ trackFilter: { ...s.trackFilter, ...change } })),
   toggleGraphProp: (prop) => set((s) => ({ graphHidden: s.graphHidden.includes(prop) ? s.graphHidden.filter((p) => p !== prop) : [...s.graphHidden, prop] })),
 }));
+
+// Closing a project and opening it again keeps its id, so `reset` does not run; the session is new each time.
+useProjectStore.subscribe((s, prev) => {
+  if (s.session !== prev.session) useEditorStore.setState({ trackFilter: NO_FILTER });
+});
 
 // Undo brings back the selection the command started from; Redo the one shown when Undo ran (REQ-06 AC4; DEV-058).
 type EditorSelection = Pick<EditorState, 'selection' | 'clips' | 'keys' | 'audioTrack' | 'part'>;

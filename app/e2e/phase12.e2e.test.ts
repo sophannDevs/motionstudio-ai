@@ -501,6 +501,48 @@ describe('the Phase 12 controls in the desktop app', () => {
     expect(clipsOfMia(doc)).toEqual([[0, 2], [3, total - 3]]);
   });
 
+  // ---- DEV-195: the track filter ----
+
+  it('the track filter fits above the row headers, shows the matching tracks and changes nothing in the file (TIME-11)', async () => {
+    const { page } = L!;
+    const timeline = page.getByTestId('timeline');
+    const box = timeline.getByRole('searchbox', { name: 'Filter tracks' });
+    const types = timeline.getByRole('combobox', { name: 'Track type' });
+    const cell = page.getByTestId('track-count').locator('..');
+    const rows = () => timeline.locator('[data-track]').count();
+    const before = await saved(page);
+    const all = await rows();
+
+    await box.fill('alex');
+    await expect.poll(rows).toBe(2);
+    await expect.poll(() => page.getByTestId('track-count').innerText()).toContain('filtered out');
+    // Both lines and all three controls are inside the 200 by 40 px cell.
+    const fit = await cell.evaluate((el) => {
+      const p = el.getBoundingClientRect();
+      const outside = [...el.querySelectorAll('input, select, button')].filter((c) => {
+        const r = c.getBoundingClientRect();
+        return r.left < p.left - 1 || r.right > p.right + 1 || r.top < p.top - 1 || r.bottom > p.bottom + 1;
+      });
+      return { outside: outside.length, overflow: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1, inputWidth: el.querySelector('input')!.getBoundingClientRect().width };
+    });
+    expect(fit).toMatchObject({ outside: 0, overflow: false });
+    expect(fit.inputWidth).toBeGreaterThanOrEqual(80);
+    await shot('track-filter', cell);
+
+    // Delete typed in the box edits the text, not the selected layer.
+    await tree(page, 'Mia').click();
+    await box.click();
+    await page.keyboard.press('Delete');
+    await page.keyboard.press('Escape');
+    await expect.poll(rows).toBe(all);
+    await types.selectOption('camera');
+    await expect.poll(rows).toBe(1);
+    await timeline.getByRole('button', { name: 'Clear track filter' }).click();
+    await expect.poll(rows).toBe(all);
+    expect(await box.evaluate((el) => el === document.activeElement)).toBe(true);
+    expect((await saved(page)).entities).toEqual(before.entities);
+  });
+
   // ---- layout ----
 
   it('at the real Inspector width nothing in the new blocks overflows or is clipped', async () => {

@@ -24,12 +24,14 @@ export interface SelectProps<T extends SelectValue> extends Native {
   onChange: (value: T) => void;
   /** When set, the select cannot be changed and this text explains why. */
   disabledReason?: string;
+  /** The 26 px size for tight rows (TK controlSizes.sm); 28 px without it. */
+  compact?: boolean;
 }
 
 /** Keys that would open the list or change the value. Tab and Esc still work. */
 const CHANGE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ']);
 
-function SelectInner<T extends SelectValue>({ value, options, onChange, disabledReason, className, onKeyDown, onMouseDown, ...rest }: SelectProps<T>, ref: React.ForwardedRef<HTMLSelectElement>) {
+function SelectInner<T extends SelectValue>({ value, options, onChange, disabledReason, compact, className, onKeyDown, onMouseDown, ...rest }: SelectProps<T>, ref: React.ForwardedRef<HTMLSelectElement>) {
   const unavailable = Boolean(disabledReason);
   const known = options.some((o) => String(o.value) === String(value));
   const el = (
@@ -53,7 +55,8 @@ function SelectInner<T extends SelectValue>({ value, options, onChange, disabled
         onKeyDown?.(e);
       }}
       className={cx(
-        'h-28 min-w-0 rounded-md border border-line bg-app px-9 text-ctl-md text-fg hover:border-line-strong',
+        'min-w-0 rounded-md border border-line bg-app text-fg hover:border-line-strong',
+        compact ? 'h-26 px-4 text-label' : 'h-28 px-9 text-ctl-md',
         (unavailable || rest.disabled) && 'cursor-not-allowed opacity-[var(--disabled-opacity)] hover:border-line',
         className,
       )}

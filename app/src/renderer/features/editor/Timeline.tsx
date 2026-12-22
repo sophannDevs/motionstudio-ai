@@ -24,12 +24,13 @@ import { Waveform } from '../../audio/Waveform';
 import { audioSpanCheck, deleteAudio, KIND_LABEL, nudgeAudio, refuseLockedTracks, toggleTrack } from './audioActions';
 import { sceneStarts, walkLayers } from '../../../shared/evaluator';
 import { projectDuration, snapTick, timecode } from '../../../shared/time';
-import { Icon, IconButton, type IconName } from '../../ui';
+import { Button, Icon, IconButton, Select, type IconName } from '../../ui';
 import { useKeyLabel } from '../../shortcuts';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
 import { toast } from '../../state/toastStore';
 import { useEditorStore, ZOOM } from './editorStore';
+import { isFiltering, matchesAudio, matchesLayer, NO_FILTER, selectedAmong, TRACK_TYPES } from './trackFilter';
 import { ValueGraph } from './ValueGraph';
 import { graphBus } from './valueGraphBus';
 import { labelFor, layerName, refuseLocked, setLockedFor, setVisibleFor } from './editorActions';
@@ -193,6 +194,30 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
     }
     return m;
   }, [doc]);
+  // The filter only chooses which tracks are drawn; edits, snapping and solo still see all of them (TIME-11).
+  const filter = useEditorStore((s) => s.trackFilter);
+  const filterBox = useRef<HTMLInputElement>(null);
+  const filtering = isFiltering(filter);
+  const shownRows = filtering ? rows.filter((r) => matchesLayer(filter, r.layer)) : rows;
+  const shownAudio = filtering ? audioTracks.filter((t) => matchesAudio(filter, t)) : audioTracks;
+  const trackCount = rows.length + audioTracks.length;
+  const shownCount = shownRows.length + shownAudio.length;
+  const selectedOut = filtering
+    ? selectedAmong(
+        doc,
+        {
+          layers: rows.filter((r) => !shownRows.includes(r)).map((r) => r.layer.id),
+          audioTracks: audioTracks.filter((t) => !shownAudio.includes(t)).map((t) => t.id),
+        },
+        { selection, audioTrack: audioTrackSel, clips: clipSel, keys: keySel },
+      )
+    : 0;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  // The button pressed goes away, so focus moves to the name box.
+  const clearFilter = () => {
+    useEditorStore.getState().setTrackFilter(NO_FILTER);
+    filterBox.current?.focus();
+  };
   const x = (tick: number) => (tick / TIMEBASE) * pps;
   const width = x(total) + PAD_PX;
   const project = () => useProjectStore.getState();
@@ -616,8 +641,39 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
         <div className="relative" style={{ width: HEADER_W + width, minHeight: '100%' }}>
           {/* Ruler: scene segments and time labels; press or drag to move the playhead. */}
           <div className="sticky top-0 z-20 flex h-40 bg-panel">
-            <div className="sticky left-0 z-30 flex shrink-0 items-end border-b border-r border-line-subtle bg-panel px-8 pb-4 text-[11px] text-fg-3" style={{ width: HEADER_W }}>
-              {rows.length + audioTracks.length} track{rows.length + audioTracks.length === 1 ? '' : 's'} · {scenes.length} scene{scenes.length === 1 ? '' : 's'}
+            <div className="sticky left-0 z-30 flex shrink-0 flex-col border-b border-r border-line-subtle bg-panel px-4 text-[11px] text-fg-3" style={{ width: HEADER_W }}>
+              <span className="h-13 truncate px-4 leading-[13px]" data-testid="track-count">
+                {filtering
+                  ? `${trackCount - shownCount} filtered out${selectedOut > 0 ? ` · ${selectedOut} selected` : ''}`
+                  : `${plural(trackCount, 'track')} · ${plural(scenes.length, 'scene')}`}
+              </span>
+              <span className="sr-only" aria-live="polite" data-testid="filter-status">
+                {!filtering
+                  ? // No count here: adding or deleting a track with no filter must not be announced by this region.
+                    'All tracks shown'
+                  :`${shownCount === 0 ? 'No tracks match' : `${shownCount} of ${plural(trackCount, 'track')} shown`}${selectedOut > 0 ? `, ${selectedOut} filtered out with a selection` : ''}`}
+              </span>
+              <div className="flex h-26 items-center gap-4">
+                <input
+                  ref={filterBox}
+                  type="search"
+                  value={filter.name}
+                  onChange={(e) => editor().setTrackFilter({ name: e.target.value })}
+                  onKeyDown={(e) => {
+                    // Esc while an input method is composing belongs to it (Khmer, Korean).
+                    if (e.key !== 'Escape' || e.nativeEvent.isComposing || filter.name === '') return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    editor().setTrackFilter({ name: '' });
+                  }}
+                  placeholder="Filter tracks"
+                  aria-label="Filter tracks"
+                  className="h-26 min-w-0 flex-1 rounded-md border border-line bg-app px-6 text-label text-fg placeholder:text-fg-muted focus:border-accent focus-visible:-outline-offset-2! [&::-webkit-search-cancel-button]:appearance-none"
+                />
+                {/* The focus ring is drawn inside these controls, so it does not cover the status line above them. */}
+                <Select compact aria-label="Track type" className="w-72 shrink-0 focus-visible:-outline-offset-2!" value={filter.type} options={TRACK_TYPES} onChange={(type) => editor().setTrackFilter({ type })} />
+                {filtering ? <IconButton icon="close" label="Clear track filter" className="h-26! w-26! focus-visible:-outline-offset-2!" onClick={clearFilter} /> : null}
+              </div>
             </div>
             <div className="relative border-b border-line-subtle" style={{ width }} onPointerDown={startScrub} data-testid="ruler" aria-hidden="true">
               {scenes.map((s, i) => (
@@ -640,7 +696,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
           </div>
           {/* Tracks: the layer tree, front at the top, camera first (REQ-03). */}
           <ul role="list" aria-label="Tracks">
-            {rows.map((row) => {
+            {shownRows.map((row) => {
               const l = row.layer;
               const locked = isLocked(doc, l.id);
               const selected = selection.includes(l.id);
@@ -654,7 +710,7 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                     className={cx('sticky left-0 z-10 flex shrink-0 items-center gap-4 border-r border-line-subtle bg-panel pr-4', selected && 'shadow-[inset_2px_0_0_var(--color-accent)]', dropHere && 'outline outline-1 outline-accent')}
                     style={{ width: HEADER_W, paddingLeft: 6 + row.depth * 12 }}
                   >
-                    {l.kind !== 'camera' ? (
+                    {l.kind !== 'camera' && !filtering ? (
                       <span
                         className="flex h-20 w-12 cursor-grab items-center justify-center text-fg-muted"
                         onPointerDown={(e) => startTrack(e, row)}
@@ -664,7 +720,8 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
                         <Icon name="grip" size={12} />
                       </span>
                     ) : (
-                      <span className="w-12" />
+                      // No drag while filtering: the landing place could be a track that is not drawn.
+                      <span className="h-20 w-12" title={l.kind === 'camera' ? undefined : 'Clear the filter to reorder by dragging'} aria-hidden="true" />
                     )}
                     <Icon name={KIND_ICON[l.kind]} size={13} className="shrink-0 text-fg-3" />
                     <button
@@ -766,9 +823,9 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
             })}
           </ul>
           {/* Audio tracks, under the visual tracks (AUDIO-02, TIME-01 AC3). */}
-          {audioTracks.length > 0 ? (
+          {shownAudio.length > 0 ? (
             <ul role="list" aria-label="Audio tracks" className="border-t border-line">
-              {audioTracks.map((t) => {
+              {shownAudio.map((t) => {
                 const color = AUDIO_COLOR[t.kind];
                 const selected = audioTrackSel === t.id;
                 const heard = !t.muted && (!audioTracks.some((o) => o.solo) || t.solo);
@@ -862,7 +919,15 @@ export function Timeline({ doc }: { doc: ProjectDocument }) {
               })}
             </ul>
           ) : null}
-          {rows.length <= 1 && audioTracks.length === 0 ? (
+          {filtering && shownCount === 0 ? (
+            <p className="sticky left-0 flex items-center gap-8 px-12 py-8 text-label text-fg-3" style={{ width: HEADER_W + 360 }}>
+              No tracks match.
+              <Button size="sm" onClick={clearFilter}>
+                Clear filter
+              </Button>
+            </p>
+          ) : null}
+          {!filtering && rows.length <= 1 && audioTracks.length === 0 ? (
             <p className="sticky left-0 px-12 py-8 text-label text-fg-3" style={{ width: HEADER_W + 360 }}>
               No tracks yet. Add an image from the Assets panel to make its track here.
             </p>

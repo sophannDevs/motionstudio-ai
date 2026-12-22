@@ -1,0 +1,199 @@
+{
+  "task": "DEV-195",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-22",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "201bca6",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 233 files, 2412 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 109 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/), shared tree with DEV-194's unfinished changes, after the last DEV-195 edits",
+      "exit_code": 0,
+      "summary": "82 files, 1386 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/), after one test type error was fixed",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 200 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "18 deliberate breaks of the code, each run against the two new test files, in a scratch copy of the last commit plus DEV-195 only",
+      "exit_code": 0,
+      "summary": "18 of 18 caught (on an earlier set of 17, one survived on the first run and the reopen test was strengthened)"
+    },
+    {
+      "cmd": "full unit and dom suite in a scratch copy of the last commit plus DEV-195 only, without DEV-194",
+      "exit_code": 0,
+      "summary": "82 files, 1369 passed, 1 skipped; the four type checks were clean there"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/phase12.e2e.test.ts, run by the DEV-194 session at 22:01 on the shared tree (reported by that session, not observed here), before the last DEV-195 edits",
+      "exit_code": 0,
+      "summary": "18 of 18 passed, including the DEV-195 case"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "unit and dom tests written with the code and checked by mutation, four type checks, import lint, full suite, production build, the Phase 12 e2e file",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "findings": [
+        "The e2e case passed in a run made by the DEV-194 session on a tree holding both tasks; it was not repeated after the review fixes (focus ring offset, aria-hidden on the grip spacer, the shared Button, name normalisation).",
+        "The screenshot from that run shows the 200 by 40 px cell fitting, and shows the focus ring painting over the status line. The ring was then drawn inside the controls; that fix has not been seen rendered.",
+        "The packaged smoke test and a hand check on the Mac were not run. Contrast and a screen reader were not measured."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each TIME-11 criterion checked against test output",
+      "commands": [
+        8,
+        15,
+        17
+      ],
+      "findings": [
+        "1 name filter ignores case and clearing shows all: trackFilter.test.ts and test/dom/trackFilter.test.tsx. 2 type filter: both files. 3 filtered-out rows keep their selected layer, clip, audio clip and key, and Ripple delete and Delete act on them: dom tests. 4 the number of filtered-out tracks is shown: dom tests. 5 no document change, no undo step, cleared on reopen: dom tests. 6 the box is a search field in the tab order (tabIndex 0), with a polite live region; keys typed there change nothing: dom tests.",
+        "Criterion 1 is read as about tracks: a shown character's part and swap rows show whatever their names are. The owner approved this reading with the completion (2026-12-22)."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "three reviews, interpretation not observed evidence; the UI proposal was reviewed before code and the result after it",
+      "commands": [
+        8
+      ],
+      "reviews": [
+        {
+          "by": "ui-ux-reviewer (proposal)",
+          "summary": "Three layout and focus problems, applied before code: the two lines did not fit 39 px at 28 px controls; the clear button was on the text line; focus was lost when a clear button disappeared. Also applied: a live region for the count, 'filtered out' instead of 'hidden', empty states, the grip's space, the field name. Left as is: the playhead line can paint over the left column when scrolled sideways, as it already does over the row headers."
+        },
+        {
+          "by": "qa-engineer",
+          "summary": "By code reading only; no defect in the filtering. Fixed: with no filter the live region would announce every track add or delete; the reopen test did not prove the session subscription; weak checks of the announcement, tab order and typed keys (a positive control added); hidden key and audio-clip selections and part rows were untested. Not tested: the indent of a child shown without its group, snapping to hidden rows, the reorder shortcuts while filtering. The e2e unchanged-file assertion is weak because it can read the file before the save lands."
+        },
+        {
+          "by": "ui-ux-reviewer (result)",
+          "summary": "The build matches the proposal; no high-severity defect. Fixed: the focus ring could paint over the status line (then seen in the e2e screenshot); the grip spacer lacked aria-hidden; the empty state's button is now the shared small Button; names are normalised so that decomposed Korean names match. Left as is: the small controls' text is 11.5 px (text-label, as the Layers panel's search) and not the 12 px token; the clear button is 26 px and not the 28 px icon-button size; with the clear button shown, the name box's placeholder may be clipped (not observed)."
+        }
+      ]
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

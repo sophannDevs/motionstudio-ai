@@ -190,7 +190,7 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | DEV-192 | Ripple delete and close gap for clips (P12-18 part; proposed TIME-09) | 12 | P12_SLICE4_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-09 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-20, approved by the owner |
 | DEV-193 | Wave, Slide out and Pop out presets (P12-12 rest; proposed ANIM-12) | 12 | P12_SLICE4_PLAN; REQ-07 | — | The proposed ANIM-12 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-20, approved by the owner |
 | DEV-194 | Ripple trim for clips (P12-18 part; proposed TIME-10) | 12 | P12_SLICE5_PLAN; REQ-07 | DEV-192 | A UI proposal is approved, then the proposed TIME-10 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-22, not started |
-| DEV-195 | Filter and search tracks in the timeline (P12-18 part; proposed TIME-11) | 12 | P12_SLICE5_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-11 criteria are met with evidence and no schema change; the owner approves | S | Plan approved 2026-12-22, not started |
+| DEV-195 | Filter and search tracks in the timeline (P12-18 part; proposed TIME-11) | 12 | P12_SLICE5_PLAN; REQ-07 | — | A UI proposal is approved, then the proposed TIME-11 criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-22, approved by the owner |
 | DEV-196 | Stabilise KI-37 and KI-38 and correct three open document items | 12 | P12_SLICE5_PLAN; KNOWN_ISSUES | — | Each test passes ten full-suite runs in a row or the entry stays open with the reason; the three document items are corrected; docs check clean; the owner approves | S | Done 2026-12-22, approved by the owner |
 
 ---
@@ -339,3 +339,5 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-22 | DEV-196 started (KI-37, KI-38, three document corrections) |
 | 2026-12-22 | DEV-196 done and ready for approval: KI-37 fixed, KI-38 not reproduced, KI-39 and KI-40 filed, DEC-053 (PROPOSED) |
 | 2026-12-22 | DEV-196 approved by the owner; COMPLETED |
+| 2026-12-22 | DEV-195 built and reviewed; ready for the owner's approval |
+| 2026-12-22 | DEV-195 approved by the owner; COMPLETED |

@@ -84,7 +84,12 @@ function problems(where: string, a: Awaited<ReturnType<typeof audit>>, allowed: 
   const out: string[] = [];
   for (const [c, at] of a.colours) if (!allowed.has(c)) out.push(`${where}: ${c} at ${at}`);
   for (const b of a.buttons.filter((b) => b.size !== null && b.size !== 'select')) if (![26, 28, 32].includes(b.h)) out.push(`${where}: button ${b.text} ${b.h}px`);
-  for (const b of a.buttons.filter((b) => b.size === 'select')) if (b.h !== 28) out.push(`${where}: ${b.text} ${b.h}px, not 28`);
+  for (const b of a.buttons.filter((b) => b.size === 'select')) {
+    // One exception: the timeline's track type list uses the small 26 px control size to fit the 39 px ruler cell
+    // (owner-approved, P12_DEV195_UI_PROPOSAL).
+    const want = b.text === 'select Track type' ? 26 : 28;
+    if (b.h !== want) out.push(`${where}: ${b.text} ${b.h}px, not ${want}`);
+  }
   for (const f of a.fontMisses) out.push(`${where}: no Khmer or Korean fallback on ${f}`);
   return out;
 }

@@ -1,0 +1,154 @@
+{
+  "task": "DEV-201",
+  "requirements": [
+    "REQ-01"
+  ],
+  "date": "2026-12-22",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "b28bc88",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 241 files, 2469 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 113 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "85 files, 1437 tests passed (final code)"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 203 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "tests written with the code, full unit and component suite, four type checks, import lint, production build",
+      "commands": [8, 9, 10, 11, 12, 13, 14],
+      "findings": [
+        "Not run: the end-to-end tests (the plan puts them in DEV-202 and DEV-203). No screen calls the code, so nothing was seen in the running app. Caption widths use the stand-in text measure, not real Khmer fonts. The tests were not mutation-checked."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each STORY-04 criterion checked against named tests in production.test.tsx",
+      "commands": [8],
+      "findings": [
+        "1 ordinary editable data, no schema change: layer order, placement, camera and mouth cases; every built project passes validateProject. 2 one undo: 'is one undo step that restores the voice track and the scene lengths'. 3 same input, same result: 'apart from IDs'. 4 validates: asserted by the build helper, including the long background name. 5 captions only during their line and inside the frame (16:9, 9:16, 1:1, 24 fps, zero pause); mouth keys inside that character's lines, ending at rest. 6 warning, not failure: the plan for a static character without a mouth set.",
+        "Limit on criterion 5: a mouth set whose default shape is not rest shows that shape before the first line; the review warns, and no key is added outside the lines."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, interpretation not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "No architecture violation; no schema, evaluator, IPC or dependency change; DEC-054 and DEC-033 treated as proposals; nothing undo cannot restore. Read the code, ran nothing. Seven findings: two blocking (generated audio on another track, a long background name, both leaving an unsavable project) fixed with tests; mouth default shape (warning added), take audio not generated (refused), camera reset warning, closing mark at a row start (all fixed); renderer state importing from features (left, no rule forbids it). The fixes were made after the review and are covered by tests, not re-reviewed."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

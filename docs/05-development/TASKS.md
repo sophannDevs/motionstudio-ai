@@ -159,9 +159,11 @@ Phase 10 follows Phase 9 (the "Prompt 10" brief at the repository root). Only it
 |---|---|---|---|---|---|---|---|
 | DEV-170 | Phase 10 readiness check: is Phase 9 ready for release testing? | 10 (readiness check only) | Prompt 10 §5; ROADMAP §1 (Phase 9 exit); RELEASE_PROCESS §3 and §6; DEC-032 | — | A report classifies Phase 9 as READY FOR RELEASE TESTING, READY WITH CONDITIONS or NOT READY, with evidence for each item of Prompt 10 §5, and lists by DEV ID the work that returns to Phase 9; the owner approves | M | Done (approved by the owner, 2026-12-16): Phase 9 NOT READY for release testing; decisions D1 to D9 answered by 2026-12-19 except DQ-01 and B-05, which stay open ([report](../RELEASE_TESTING_READINESS_REPORT.md); [plan](tasks/DEV-170.plan.md)) |
 
-## 9. Phase 12: advanced animation (slice 1)
+## 9. Phase 12: advanced animation
 
-Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root). The owner approved only the first slice, with **no schema change**, on 2026-12-20; the rest of the brief is not planned. IDs from DEV-180 onward are reserved for Phase 12. The scope, evidence and review are in [P12_M0_PLAN.md](tasks/P12_M0_PLAN.md); the slice plan is [P12_SLICE1_PLAN.md](tasks/P12_SLICE1_PLAN.md).
+**Closed by the owner on 2026-12-22, with open checks** ([P12_SLICE5_REPORT.md](../P12_SLICE5_REPORT.md) §4, §5).
+
+Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root). The owner approved it slice by slice, five slices from 2026-12-20 to 2026-12-22, each with **no schema change**; the rest of the brief is not planned. IDs from DEV-180 onward are reserved for Phase 12. The scope, evidence and review are in [P12_M0_PLAN.md](tasks/P12_M0_PLAN.md); the first slice plan is [P12_SLICE1_PLAN.md](tasks/P12_SLICE1_PLAN.md).
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
@@ -343,3 +345,4 @@ Phase 12 follows the Phase 12 brief (the "Prompt 12" file at the repository root
 | 2026-12-22 | DEV-195 approved by the owner; COMPLETED |
 | 2026-12-22 | DEV-194 UI proposal approved by the owner; built and reviewed; ready for the owner's approval |
 | 2026-12-22 | DEV-194 approved by the owner; COMPLETED |
+| 2026-12-22 | §9: Phase 12 closed on the owner's instruction, with open checks (P12_SLICE5_REPORT); heading and introduction updated to cover all five slices |

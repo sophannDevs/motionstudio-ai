@@ -56,6 +56,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [P12_SLICE2_REPORT.md](P12_SLICE2_REPORT.md) | **Phase 12, slice 2 (DEV-184 to DEV-186).** The closing report: what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 2 | Draft, for the owner's review |
 | [P12_SLICE3_REPORT.md](P12_SLICE3_REPORT.md) | **Phase 12, slice 3 (DEV-187 to DEV-189).** The closing report on the value graph (ANIM-11): what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 3 | Draft, for the owner's review |
 | [P12_SLICE4_REPORT.md](P12_SLICE4_REPORT.md) | **Phase 12, slice 4 (DEV-192, DEV-193).** The closing report on the three more presets (ANIM-12) and ripple delete and close gap (TIME-09): what was built, criteria against evidence, the checks re-run, what was not verified, and the decisions for the owner | 12 · Slice 4 | Draft, for the owner's review |
+| [P12_SLICE5_REPORT.md](P12_SLICE5_REPORT.md) | **Phase 12, slice 5 (DEV-194 to DEV-196) and the closure of Phase 12.** Ripple trim (TIME-10), the track filter (TIME-11), housekeeping, the checks re-run, the open checks, and the outcome of each P12 item | 12 · Slice 5 | Draft, for the owner's review; Phase 12 closed |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
@@ -260,3 +261,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-20 | Phase 12: P12_SLICE3_REPORT added (slice 3 closing report, draft) |
 | 2026-12-20 | Phase 12: P12_SLICE4_REPORT added (slice 4 closing report, draft) |
 | 2026-12-22 | DEV-196: decision log now DEC-001 to DEC-053 |
+| 2026-12-22 | Phase 12: P12_SLICE5_REPORT added (slice 5 closing report and the closure of Phase 12, draft) |

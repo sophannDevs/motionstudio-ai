@@ -256,6 +256,54 @@ describe('AI Studio (DEV-202, STORY-05)', () => {
     expect(screen.getByRole('combobox', { name: 'Voice preset for Alex' }).getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('steadies one speaker’s voice with a reference line', async () => {
+    open();
+    await addCast();
+    type(`${SCRIPT}\nAlex: អរគុណ!`); // lines 1 and 3 are Alex's, line 2 is Mia's
+    fireEvent.click(button('Match characters'));
+    fireEvent.click(button('Continue to voices'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Generate 3 lines' }));
+    await screen.findByText('3 of 3 lines ready');
+    const row = (n: number) => within(screen.getByRole('region', { name: 'Lines' })).getAllByRole('listitem')[n - 1]!;
+    const use = (n: number) => button(`Use as voice reference: line ${n}, Alex`);
+    const asset = (n: number) => doc().entities.takes[Object.values(doc().entities.lines).find((l) => l.index === n - 1)!.approvedTakeId!]!.audioAssetId;
+    // Mia has one line, so a reference would have no effect.
+    expect(screen.queryByRole('button', { name: /Use as voice reference: line 2/ })).toBeNull();
+
+    fireEvent.click(use(1));
+    expect(history().at(-1)).toBe('Set voice reference');
+    expect([row(1), row(2), row(3)].map((r) => /Ready|Changed/.exec(r.textContent!)![0])).toEqual(['Ready', 'Ready', 'Changed']);
+    expect(screen.getByText('Voice reference: line 1')).toBeTruthy();
+    expect(disabled('Review')).toBe(true);
+
+    const first = asset(1);
+    fireEvent.click(button('Generate 1 line'));
+    await screen.findByText('3 of 3 lines ready');
+    expect(vi.mocked(api.voice.generate).mock.calls.at(-1)![0]).toMatchObject({ text: 'អរគុណ!', referenceAssetId: first });
+    expect(disabled('Review')).toBe(false);
+
+    // A take made from a reference can become the reference, and is not asked for again.
+    fireEvent.click(use(3));
+    expect([row(1), row(3)].map((r) => /Ready|Changed/.exec(r.textContent!)![0])).toEqual(['Changed', 'Ready']);
+
+    // A new take of the reference line does not move the reference, and the speaker's row says so.
+    fireEvent.click(button('Regenerate line 3'));
+    await screen.findByText('Voice reference: line 3, an earlier take');
+    expect(validateProject(doc())).toMatchObject({ ok: true });
+    fireEvent.click(button('Clear voice reference for Alex'));
+    expect(Object.values(doc().entities.voices).every((v) => v.anchorTakeId === undefined)).toBe(true);
+
+    fireEvent.click(use(1));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Stop generating' })).toBeNull());
+    fireEvent.click(button('Generate 1 line'));
+    await screen.findByText('3 of 3 lines ready');
+    fireEvent.click(button('Review'));
+    await screen.findByText(/full view/);
+    fireEvent.click(button('Apply to project'));
+    fireEvent.click(stepButton('Voices'));
+    expect([disabled('Clear voice reference for Alex'), disabled('Use as voice reference: line 3, Alex')]).toEqual([true, true]);
+  });
+
   it('keeps the typed script when Save As gives the project a new ID', async () => {
     open();
     await addCast();

@@ -64,6 +64,7 @@ Quality is not rated by native listeners; listen to every line.
 
 - Pressing **Continue to voices** saves the scenes, lines and speakers in the project. If the project already has voiceover lines, it asks before replacing them.
 - "Review" is enabled when every line has up-to-date audio.
+- **Added 2026-12-23, at the owner's request:** a speaker with two or more lines can have a voice reference. "Use as voice reference" on a line makes that speaker's other lines copy it, and they show Changed until generated again. The speaker's row names the reference line and has Clear.
 
 ### Step 4 · Review and apply
 
@@ -99,7 +100,7 @@ Unsaved script text asks "Leave AI Studio?" with **Stay** focused, as in the des
 | Script, Prompt and Topic modes | Script only | The others need a model |
 | Audience, duration, animation style | Left out | They would have no effect |
 | Objects panel, upload in the picker | Left out | Objects are added in the editor; images are imported in the Library |
-| 6 voice profiles, emotion, speed, pronunciation | A preset and seed per speaker | What the voice engine screen supports today |
+| 6 voice profiles, emotion, speed, pronunciation | A preset, a seed and (since 2026-12-23) a voice reference per speaker | What the voice engine screen supports today |
 | Voices generated in the last step | Generated in step 3 | Scene lengths come from the real audio |
 | Model pill and "Simulated" pill | "Rule-based · no AI model" | True to what runs |
 | Pause, resume, cancel of a project generation | Not needed | Apply is immediate and can be undone |
@@ -123,3 +124,4 @@ Recommended answers are first.
 | Date | Change |
 |---|---|
 | 2026-12-22 | Created, awaiting the owner's approval |
+| 2026-12-23 | Step 3 and §4: voice reference per speaker, requested by the owner |

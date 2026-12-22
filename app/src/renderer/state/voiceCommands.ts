@@ -61,7 +61,8 @@ export function lineStatus(doc: ProjectDocument, line: DialogueLine): LineStatus
   if (take.voiceId !== (line.voiceId ?? mainVoice(doc)?.id)) return 'changed';
   const voice = doc.entities.voices[take.voiceId];
   const same = take.textSnapshot === line.text && (!voice || JSON.stringify(voice.params) === JSON.stringify(take.params));
-  return same && take.referenceAssetId === referenceFor(doc, line) ? 'ready' : 'changed';
+  // The voice's reference take is what the other lines copy, so it stays valid even if it was itself made from an earlier reference.
+  return same && (take.id === voice?.anchorTakeId || take.referenceAssetId === referenceFor(doc, line)) ? 'ready' : 'changed';
 }
 
 /** The reference audio a line is generated with now: the voice's anchor take, unless it is a take of this line. */

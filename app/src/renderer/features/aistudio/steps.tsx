@@ -264,8 +264,13 @@ export function MappingStep({
   );
 }
 
-function SpeakerVoice({ name, voice, locked }: { name: string; voice: VoiceProfile; locked: string | undefined }) {
+/** How many lines a voice speaks. With one line, a voice reference would have nothing to steady. */
+const linesOf = (doc: ProjectDocument, voiceId: string) => Object.values(doc.entities.lines).filter((l) => l.voiceId === voiceId).length;
+
+function SpeakerVoice({ doc, name, voice, locked }: { doc: ProjectDocument; name: string; voice: VoiceProfile; locked: string | undefined }) {
   const apply = useProjectStore((s) => s.apply);
+  const reference = voice.anchorTakeId ? doc.entities.takes[voice.anchorTakeId] : undefined;
+  const referenceLine = reference ? doc.entities.lines[reference.lineId] : undefined;
   const preset = Object.entries(VOICE_PRESETS).find(([, v]) => v.params.style === voice.params.style)?.[0] ?? '';
   const commitSeed = (input: HTMLInputElement) => {
     const seed = Math.max(0, Math.min(2_147_483_647, Math.round(Number(input.value) || 0)));
@@ -299,12 +304,26 @@ function SpeakerVoice({ name, voice, locked }: { name: string; voice: VoiceProfi
           className="h-28 w-96 rounded-md border border-line bg-raised px-6 text-fg"
         />
       </label>
+      {reference && referenceLine ? (
+        <>
+          <span className="text-label text-teal">
+            Voice reference: line {orderedLines(doc).indexOf(referenceLine) + 1}
+            {referenceLine.approvedTakeId === reference.id ? '' : ', an earlier take'}
+          </span>
+          <Button size="sm" variant="ghost" aria-label={`Clear voice reference for ${name}`} disabledReason={locked} onClick={() => apply('Clear voice reference', voiceCommands.setAnchor(voice.id, null))}>
+            Clear
+          </Button>
+        </>
+      ) : linesOf(doc, voice.id) > 1 ? (
+        <span className="text-label text-fg-3">No voice reference: the voice can change between lines.</span>
+      ) : null}
     </li>
   );
 }
 
 export function VoicesStep({ doc, locked }: { doc: ProjectDocument; locked: string | undefined }) {
   const session = useProjectStore((s) => s.session);
+  const apply = useProjectStore((s) => s.apply);
   const ui = useVoiceUi();
   const player = usePlayer(session ?? 'none');
   const lines = orderedLines(doc);
@@ -348,9 +367,12 @@ export function VoicesStep({ doc, locked }: { doc: ProjectDocument; locked: stri
       <Panel title="Voice for each speaker">
         <ul className="flex flex-col gap-8">
           {speakers.map((s) => (
-            <SpeakerVoice key={s.id} name={s.name} voice={s.voice} locked={locked} />
+            <SpeakerVoice key={s.id} doc={doc} name={s.name} voice={s.voice} locked={locked} />
           ))}
         </ul>
+        {speakers.some((s) => linesOf(doc, s.voice.id) > 1) ? (
+          <p className="text-label text-fg-3">For a steady voice, generate one line you like and choose “Use as voice reference”. That speaker’s other lines then copy it and need generating again.</p>
+        ) : null}
       </Panel>
       <Panel
         title="Lines"
@@ -399,6 +421,21 @@ export function VoicesStep({ doc, locked }: { doc: ProjectDocument; locked: stri
                     ) : (
                       <Button size="sm" variant="secondary" icon="play" aria-label={`Play line ${i + 1}`} onClick={() => player.playAsset(take.audioAssetId)}>
                         Play
+                      </Button>
+                    )
+                  ) : null}
+                  {take && take.voiceId === l.voiceId && linesOf(doc, take.voiceId) > 1 ? (
+                    doc.entities.voices[take.voiceId]?.anchorTakeId === take.id ? (
+                      <span className="whitespace-nowrap text-label text-teal">Voice reference ✓</span>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Use as voice reference: line ${i + 1}, ${name}`}
+                        disabledReason={locked}
+                        onClick={() => apply('Set voice reference', voiceCommands.setAnchor(take.voiceId, take.id))}
+                      >
+                        Use as voice reference
                       </Button>
                     )
                   ) : null}

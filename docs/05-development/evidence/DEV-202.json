@@ -1,0 +1,161 @@
+{
+  "task": "DEV-202",
+  "requirements": [
+    "REQ-01"
+  ],
+  "date": "2026-12-22",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "711c5a4",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 241 files, 2469 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 113 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "87 files, 1453 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 210 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/)",
+      "exit_code": 0,
+      "summary": "24 files passed, 1 skipped; 154 tests passed, 1 skipped (the real-voice test, which needs MS_E2E_VOICE=1)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": [
+        "verify_package.py exited 1 once in an earlier run of this gate, then 0 in seven runs with no change to design/. The failing check was not captured. Another session was seen running the same check at about that time; a clash between the two is a guess."
+      ]
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "full unit and component suite, four type checks, import lint, production build, full end-to-end suite",
+      "commands": [8, 9, 10, 11, 12, 13, 14, 15],
+      "findings": [
+        "Run after the last DEV-202 change. During the end-to-end run another session edited app/e2e/valueGraph.e2e.test.ts (a longer wait for the plot size); which version ran is not known. Not run: the packaged app."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "STORY-05 criteria 1 to 6 checked against named tests in app/test/dom/aistudio.test.tsx",
+      "commands": [8, 15],
+      "findings": [
+        "1 and 2: 'opens its steps one by one, stages nothing before Apply, and applies as one undo step'. 3: 'shows why each step cannot go on, and changes nothing' and 'refuses Apply while a voice file is missing'. 4: the no-AI label is asserted; options without effect are asserted off with a reason. 5: 'uses controls the keyboard reaches and moves focus to the new step' and the status role in 'reports generation per line'. 6: 'asks before leaving with script text the project does not hold' and the quit test.",
+        "Criterion 7 belongs to DEV-203. No screen reader was used."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, taken from the task record, interpretation not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "As written in the completion summary of the task record: by reading only, no blocking finding. The fixes made after it (reading saved lines back, refusing Apply on a missing file, the quit guard, a double press of Add sample cast, wording) have not been reviewed again."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

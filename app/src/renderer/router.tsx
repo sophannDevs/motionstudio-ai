@@ -8,6 +8,7 @@ import { CharacterStudio } from './features/characters/CharacterStudio';
 import { EditorShell } from './shell/EditorShell';
 import { PreviewScreen } from './features/preview/PreviewScreen';
 import { VoiceoverScreen } from './features/voice/VoiceoverScreen';
+import { AIStudioScreen } from './features/aistudio/AIStudioScreen';
 import { NotAvailableScreen } from './features/unavailable/NotAvailableScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { ExportManager } from './features/export/ExportManager';
@@ -44,6 +45,7 @@ const screens: RouteObject[] = [
       { path: 'models', element: <Navigate to="/models/tasks" replace /> },
       { path: 'models/:tab', element: <ModelsRoute /> },
       { path: 'voice', element: <VoiceoverScreen /> },
+      { path: 'ai-studio', element: <AIStudioScreen /> },
       ...SCREENS.filter((s) => s.availability.kind !== 'built').map((s) => ({
         path: s.path.slice(1),
         element: <NotAvailableScreen screen={s} />,

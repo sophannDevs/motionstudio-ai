@@ -4,6 +4,7 @@ import {
   EV,
   IPC_CONTRACT_VERSION,
   PlatformSchema,
+  SAMPLE_FILES,
   fail,
   folderUsable,
   ok,
@@ -28,6 +29,7 @@ import { jobForWindow, windowFailed } from '../export/job';
 import type { SettingsStore } from '../storage/settings';
 import { cacheBytes, checkFolder, clearCache, freeBytes } from '../storage/folders';
 import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const exists = (p: string) => stat(p).then((s) => s.isFile(), () => false);
 
@@ -56,6 +58,8 @@ export interface HandlerDeps {
   showInFolder?: (path: string) => void;
   /** Test hook; a stat of the path by default. */
   fileExists?: (path: string) => Promise<boolean>;
+  /** The folder of the app's own sample cast images (IPC-25); without it there is no sample to add. */
+  sampleDir?: string;
   /** The app data folder, which holds the app cache folder (IPC-75). */
   appDataDir: string;
   /** Test hook: how a folder is checked (SYS-05 AC2); `checkFolder` by default. */
@@ -242,6 +246,14 @@ export function createHandlers(d: HandlerDeps) {
       }
       return service.importFiles(s.windowId, req.projectId, paths, req.mode);
     },
+    // IPC-25 (DEV-202): the sample cast. The renderer names only the project; the files are a fixed list in the
+    // app's own folder, copied in like any import.
+    [CH.assetsImportSample]: async (input, s) => {
+      const req = input as In<typeof CH.assetsImportSample>;
+      const dir = d.sampleDir;
+      if (!dir) return fail('E_NOT_FOUND');
+      return service.importFiles(s.windowId, req.projectId, SAMPLE_FILES.map((f) => join(dir, f)), 'copy');
+    },
     [CH.assetsRelink]: async (input, s) => {
       const req = input as In<typeof CH.assetsRelink>;
       const p = take(req.file, s, ['relink']);
@@ -348,6 +360,7 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
       case CH.assetsRelink:
         return own(input, s) && g((input as In<typeof CH.assetsRelink>).file, s, ['relink']);
       case CH.assetsRelinkFound:
+      case CH.assetsImportSample:
       case CH.voiceGenerate:
         return own(input, s);
       case CH.assetsReplace:

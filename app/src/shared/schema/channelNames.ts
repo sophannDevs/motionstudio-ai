@@ -32,6 +32,7 @@ export const CH = {
   assetsRelink: 'assets:relink', // IPC-21
   assetsRelinkFound: 'assets:relinkFound', // IPC-21 (the offer after a relink, DEV-066)
   assetsReplace: 'assets:replace', // IPC-22
+  assetsImportSample: 'assets:importSample', // IPC-25 (DEV-202)
   tasksList: 'tasks:list', // IPC-30
   tasksCancel: 'tasks:cancel', // IPC-31
   tasksRetry: 'tasks:retry', // IPC-33

@@ -90,8 +90,13 @@ export function pendingLineIds(): string[] {
   return doc ? orderedLines(doc).filter((l) => lineStatus(doc, l) !== 'ready').map((l) => l.id) : [];
 }
 
+const SYNC_HINT = 'Use “Sync to scenes” to place them on the Voiceover track.';
+/** What the "generated" message says next; the screen that last asked sets it. */
+let doneHint = SYNC_HINT;
+
 /** Queues lines; `force` regenerates even when the approved take still matches. */
-export function generate(lineIds: string[], force = false): void {
+export function generate(lineIds: string[], force = false, hint = SYNC_HINT): void {
+  doneHint = hint;
   const ui = useVoiceUi.getState();
   const doc = store().doc;
   if (!doc) return;
@@ -136,7 +141,7 @@ async function run(): Promise<void> {
     void refreshVoiceStatus();
     if (stopped) toast({ tone: 'info', title: 'Generation stopped', detail: `${done} line${done === 1 ? '' : 's'} finished.` });
     else if (failed > 0) toast({ tone: 'warning', title: `Generated ${done} of ${done + failed} lines`, detail: 'The failed lines show the reason.' });
-    else if (done > 0) toast({ tone: 'success', title: `Generated ${done} line${done === 1 ? '' : 's'}`, detail: 'Use “Sync to scenes” to place them on the Voiceover track.' });
+    else if (done > 0) toast({ tone: 'success', title: `Generated ${done} line${done === 1 ? '' : 's'}`, detail: doneHint });
   }
 }
 

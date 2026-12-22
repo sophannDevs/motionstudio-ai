@@ -23,37 +23,9 @@ import {
   syncVoiceover,
   useVoiceUi,
 } from '../../state/voiceActions';
+import { usePlayer } from './usePlayer';
 
 const secs = (ticks: number) => `${(ticks / TIMEBASE).toFixed(1)} s`;
-const mediaUrl = (session: string, assetId: string) => `ms-media://${session}/asset/${encodeURIComponent(assetId)}`;
-
-/** One shared player, so only one take sounds at a time; "Play all" walks the approved takes in order. */
-function usePlayer(session: string) {
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = useState<string | null>(null);
-  const playlist = useRef<string[]>([]);
-  useEffect(() => () => audio.current?.pause(), []);
-  const playAsset = (assetId: string, rest: string[] = []) => {
-    audio.current?.pause();
-    const a = new Audio(mediaUrl(session, assetId));
-    audio.current = a;
-    playlist.current = rest;
-    setPlaying(assetId);
-    a.onended = () => {
-      const next = playlist.current.shift();
-      if (next) playAsset(next, playlist.current);
-      else setPlaying(null);
-    };
-    a.onerror = () => setPlaying(null);
-    void a.play().catch(() => setPlaying(null));
-  };
-  const stop = () => {
-    playlist.current = [];
-    audio.current?.pause();
-    setPlaying(null);
-  };
-  return { playing, playAsset, stop };
-}
 
 function StatusBadge({ doc, line }: { doc: ProjectDocument; line: DialogueLine }) {
   const ui = useVoiceUi();
@@ -364,6 +336,12 @@ export function VoiceoverScreen() {
             <p className="text-label text-fg-2">
               Places the chosen takes on the Voiceover track, in script order inside each scene. Narration: {narrationSeconds(doc).toFixed(1)} s.
             </p>
+            {Object.values(doc.entities.layers).some((l) => l.kind !== 'camera') ? (
+              <p className="flex gap-6 text-label text-warning-text">
+                <Icon name="warning" className="mt-2 shrink-0" />
+                <span>The timeline already has content, such as a staged animation. Syncing moves the voice, and may change scene lengths, but captions, mouth movement and layers stay where they are.</span>
+              </p>
+            ) : null}
             <label className="flex items-center gap-6 text-label text-fg-2">
               <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} /> Fit scene lengths to the narration
             </label>

@@ -155,7 +155,9 @@ interface OpenedProject {
 | IPC-22 | `assets:replace` | `{ projectId, assetId, file: Grant }` | `{ taskId }` | D2 | E | Must | ASSET-03 |
 | IPC-23 | `assets:peaks` | `{ projectId, assetId, resolution }` | `{ peaks: number[] }` (cached in `cache/`) | D0 | E | Must | ASSET-02 |
 | IPC-24 | `assets:purgeUnused` | `{ projectId, assetIds: ID[] }` | `{ removed: ID[] }` | D2 | E | Should | ASSET-03 |
+| IPC-25 | `assets:importSample` | `{ projectId }` | `{ assets, failures }` (the shape of IPC-20 as built) | D2 | E | Should (Phase 13) | STORY-05 |
 
+- IPC-25 (DEV-202, built) copies the app's own sample images (`app/samples/cast/`) into the project. The renderer names only the project, never a path: the file list is fixed in main. It is allowed only for the window that has the project open.
 - Imports are tasks because probing, hashing and copying can take time. The result is the new asset records; the renderer adds them to the document as one command (ARCHITECTURE §6: results are applied as commands).
 - Deleting an asset from the project is a document command with undo; its file is removed only when the project is saved without it, through `assets:purgeUnused` **[A]**. Q-02 asks whether files are kept until the user empties them.
 
@@ -414,3 +416,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-18 | MG-2, DEV-111: §7.5 as-built note (IPC-40 estimate and the memory blocker; DEC-051) |
 | 2026-12-12 | DEV-141 note on IPC-96 (Khmer voiceover deviation, DEC-039) |
 | 2026-12-19 | DEV-066: IPC-21 as built (`alsoFound` with names and an `offerId`) and the channel `assets:relinkFound` (KI-32) |
+| 2026-12-22 | §7.3: IPC-25 `assets:importSample` added for the sample cast (DEV-202) |

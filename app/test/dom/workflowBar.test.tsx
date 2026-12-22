@@ -50,10 +50,12 @@ describe('completion from project data (SYS-08 AC1, DQ-25)', () => {
     expect(done(workflowSteps(d, false))).toEqual(['Create', 'Import', 'Characters', 'Timeline']);
     expect(done(workflowSteps(withEntities(blank(), { audioClips: 1 }), true))).toEqual(['Create', 'Timeline', 'Export']);
   });
-  it('Prompt, Storyboard and Voices are unavailable with a reason; Preview has no completion rule', () => {
+  it('Storyboard and Voices are unavailable with a reason; Prompt opens AI Studio (DD-32); Prompt and Preview have no completion rule', () => {
     const steps = workflowSteps(withEntities(blank(), { assets: 1, characters: 1, clips: 1 }), true);
-    expect(steps.filter((s) => s.unavailable).map((s) => s.short)).toEqual(['Prompt', 'Storyboard', 'Voices']);
+    expect(steps.filter((s) => s.unavailable).map((s) => s.short)).toEqual(['Storyboard', 'Voices']);
     for (const s of steps.filter((x) => x.unavailable)) expect(s.unavailable!.length).toBeGreaterThan(10);
+    expect(steps.find((s) => s.short === 'Prompt')!.href).toBe('/ai-studio');
+    expect(steps.find((s) => s.short === 'Prompt')!.done).toBe(false);
     expect(steps.find((s) => s.short === 'Preview')!.done).toBe(false);
   });
   it('the bar marks Export done only for an export of the open project that finished', () => {
@@ -106,15 +108,15 @@ describe('the bar (SCR-15; SYS-08 AC1 and AC2)', () => {
   });
   it('Back and Next skip unavailable steps', () => {
     const { nav, onGo } = renderBar(2);
-    fireEvent.click(within(nav).getByRole('link', { name: 'Next step: Edit timeline' }));
-    expect(onGo).toHaveBeenLastCalledWith(6);
+    fireEvent.click(within(nav).getByRole('link', { name: 'Next step: Animation prompt' }));
+    expect(onGo).toHaveBeenLastCalledWith(3);
     fireEvent.click(within(nav).getByRole('link', { name: 'Back to Import assets' }));
     expect(onGo).toHaveBeenLastCalledWith(1);
   });
-  it('from the Timeline, Back goes to Characters', () => {
+  it('from the Timeline, Back goes to the Prompt step, past Voices and Storyboard', () => {
     const { nav, onGo } = renderBar(6);
-    fireEvent.click(within(nav).getByRole('link', { name: 'Back to Prepare characters' }));
-    expect(onGo).toHaveBeenLastCalledWith(2);
+    fireEvent.click(within(nav).getByRole('link', { name: 'Back to Animation prompt' }));
+    expect(onGo).toHaveBeenLastCalledWith(3);
   });
   it('hides Back at step 1 and Next at step 9', () => {
     renderBar(0);

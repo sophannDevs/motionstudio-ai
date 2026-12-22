@@ -203,8 +203,8 @@ Phase 13 follows the Phase 13 brief (the "Prompt 13" file at the repository root
 |---|---|---|---|---|---|---|---|
 | DEV-200 | Script with scenes and speakers, a voice each (proposed STORY-03) | 13 | P13_SLICE1_PLAN; REQ-01, REQ-09 | — | The proposed STORY-03 criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-22, approved by the owner |
 | DEV-201 | Staging rules from a script (proposed STORY-04) | 13 | P13_SLICE1_PLAN; REQ-01 | DEV-200 | The proposed STORY-04 criteria are met with evidence and no schema change; the owner approves | L | Done 2026-12-22, approved by the owner |
-| DEV-202 | Reduced AI Studio screen (proposed STORY-05) | 13 | P13_DEV202_UI_PROPOSAL; REQ-01 | DEV-200, DEV-201 | The proposed STORY-05 criteria 1 to 6 are met with evidence; the owner approves | L | Plan approved; waits for DEV-201 |
-| DEV-203 | End-to-end test and one real Khmer run to MP4 | 13 | P13_SLICE1_PLAN; REQ-01 | DEV-202 | The proposed STORY-05 criterion 7 is met and the two results are reported separately; the owner approves | M | Plan approved; waits for DEV-202 |
+| DEV-202 | Reduced AI Studio screen (proposed STORY-05) | 13 | P13_DEV202_UI_PROPOSAL; REQ-01 | DEV-200, DEV-201 | The proposed STORY-05 criteria 1 to 6 are met with evidence; the owner approves | L | Done 2026-12-22, approved by the owner |
+| DEV-203 | End-to-end test and one real Khmer run to MP4 | 13 | P13_SLICE1_PLAN; REQ-01 | DEV-202 | The proposed STORY-05 criterion 7 is met and the two results are reported separately; the owner approves | M | In progress: the end-to-end test passes; the owner's real run is open |
 
 ---
 
@@ -363,3 +363,5 @@ Phase 13 follows the Phase 13 brief (the "Prompt 13" file at the repository root
 | 2026-12-22 | §10: DEV-200 status reworded to "Done", the word the task checker reads for dependencies; DEV-201 started |
 | 2026-12-22 | §10: DEV-201 built and checked; waits for the owner's completion approval |
 | 2026-12-22 | DEV-201 approved by the owner; COMPLETED |
+| 2026-12-22 | §10: DEV-202 started; in progress |
+| 2026-12-22 | DEV-202 approved by the owner; COMPLETED. DEV-203 started |

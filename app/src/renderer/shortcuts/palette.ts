@@ -13,8 +13,11 @@ export type PaletteEntry =
   | { kind: 'screen'; key: string; label: string; hint: string; route: Route; keys: ''; spoken: '' }
   | { kind: 'history'; key: string; label: string; hint: string; direction: 'back' | 'forward'; keys: ''; spoken: '' };
 
-/** The palette opens itself, and Settings has its own action, so neither is repeated as a screen. */
-const SCREEN_SKIP = new Set(['settings']);
+/**
+ * The palette opens itself, and Settings has its own action, so neither is repeated as a screen. AI Studio has two
+ * entry points only, the sidebar and workflow step 4 (DD-32), and the palette lists nothing for AI (DD-24).
+ */
+const SCREEN_SKIP = new Set(['settings', 'ai-studio']);
 
 export function paletteEntries(dispatcher: ShortcutDispatcher<ActionId>, history: { back: boolean; forward: boolean } = { back: false, forward: false }): PaletteEntry[] {
   const out: PaletteEntry[] = [];

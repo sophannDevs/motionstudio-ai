@@ -22,6 +22,8 @@ directories:
 files:
   - out/**/*
   - package.json
+  # The sample cast images (DEV-202, IPC-25), the project's own art.
+  - samples/**/*
   - "!node_modules${/*}"
   - node_modules/zod${/*}
 asar: true

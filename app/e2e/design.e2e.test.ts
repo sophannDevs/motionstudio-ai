@@ -5,26 +5,14 @@
 // sizes SCREEN_SPECIFICATIONS gives. Written on macOS without being run; it runs in stage C (D5).
 // Subtrees marked data-content show the user's own colours or fonts and are left out (DEV-055 plan, Q3 and Q6).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { APP_DIR, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
+import { auditPage, problems, tokenColours } from './support/audit';
 import { png } from '../test/support/images';
 import { PART_IMAGES } from '../test/support/rig';
 
-const TOKENS_CSS = path.resolve(APP_DIR, '../design/assets/tokens/tokens.css');
 const SHOTS = path.join(APP_DIR, 'test-results/screens');
-
-/** Dark token colours from the tokens file, as rgb() strings. */
-function tokenColours(): Set<string> {
-  const css = readFileSync(TOKENS_CSS, 'utf8');
-  const dark = css.slice(0, css.indexOf('[data-theme="light"]'));
-  const out = new Set<string>();
-  for (const m of dark.matchAll(/#([0-9a-fA-F]{6})/g)) {
-    const h = m[1]!;
-    out.add(`rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})`);
-  }
-  return out;
-}
 
 let L: Launched;
 beforeAll(async () => {
@@ -41,58 +29,7 @@ async function setSize(w: number, h: number) {
   await L.page.waitForTimeout(250);
 }
 
-async function audit() {
-  return L.page.evaluate(() => {
-    const colourProps = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor'] as const;
-    const colours = new Map<string, string>();
-    const buttons: { text: string; h: number; w: number; size: string | null }[] = [];
-    const fontMisses: string[] = [];
-    const isControl = (el: Element) => ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(el.tagName);
-    const hasText = (el: Element) => Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
-      if (el.closest('[hidden]') || el.closest('dialog:not([open])')) continue;
-      // The user's own colours and fonts (swatches, font previews) are content, not chrome.
-      if (el.closest('[data-content]')) continue;
-      // <option> rows carry the native list's own colours and have no box of their own.
-      if (el.tagName === 'OPTION') continue;
-      const cs = getComputedStyle(el);
-      // REQ-12 AC1: every visible piece of text, and every control, falls back to the bundled Khmer and Korean faces.
-      if ((hasText(el) || isControl(el)) && el.getClientRects().length > 0 && !(cs.fontFamily.includes('Noto Sans Khmer') && cs.fontFamily.includes('Noto Sans KR'))) {
-        fontMisses.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 20)}": ${cs.fontFamily}`);
-      }
-      for (const p of colourProps) {
-        const v = cs[p];
-        // Only opaque colours count; transparent and alpha variants of tokens are skipped.
-        if (/^rgb\(/.test(v) && !colours.has(v)) colours.set(v, `${el.tagName.toLowerCase()}.${p}`);
-      }
-      // Select components are 28 px like the design's .inp (DS:24); the raw text inputs (30 px) are a known gap.
-      if (el.dataset.component === 'Select') {
-        const r = el.getBoundingClientRect();
-        if (r.height > 0) buttons.push({ text: `select ${el.getAttribute('aria-label') ?? ''}`.trim(), h: Math.round(r.height), w: Math.round(r.width), size: 'select' });
-      }
-      if (el.tagName === 'BUTTON') {
-        const r = el.getBoundingClientRect();
-        if (r.height > 0) buttons.push({ text: (el.textContent ?? '').trim().slice(0, 30), h: Math.round(r.height), w: Math.round(r.width), size: el.getAttribute('data-size') });
-      }
-    }
-    return { colours: [...colours.entries()], buttons, fontMisses, font: getComputedStyle(document.body).fontFamily };
-  });
-}
-
-/** Colours outside the tokens, controls outside 26/28/32 px, and text without the font fallbacks (REQ-12 AC1). */
-function problems(where: string, a: Awaited<ReturnType<typeof audit>>, allowed: Set<string>): string[] {
-  const out: string[] = [];
-  for (const [c, at] of a.colours) if (!allowed.has(c)) out.push(`${where}: ${c} at ${at}`);
-  for (const b of a.buttons.filter((b) => b.size !== null && b.size !== 'select')) if (![26, 28, 32].includes(b.h)) out.push(`${where}: button ${b.text} ${b.h}px`);
-  for (const b of a.buttons.filter((b) => b.size === 'select')) {
-    // One exception: the timeline's track type list uses the small 26 px control size to fit the 39 px ruler cell
-    // (owner-approved, P12_DEV195_UI_PROPOSAL).
-    const want = b.text === 'select Track type' ? 26 : 28;
-    if (b.h !== want) out.push(`${where}: ${b.text} ${b.h}px, not ${want}`);
-  }
-  for (const f of a.fontMisses) out.push(`${where}: no Khmer or Korean fallback on ${f}`);
-  return out;
-}
+const audit = () => auditPage(L.page);
 
 describe('design system in the running app', () => {
   it.each([
@@ -188,7 +125,7 @@ describe('design system in the running app', () => {
         await L.page.getByRole('button', { name: 'Home', exact: true }).click();
         continue;
       }
-      if (label === 'My Projects' || label === 'Asset Library' || label === 'Character Library' || label === 'Voice Library' || label === 'Export Manager' || label === 'AI Model Manager') continue; // built in M1, M6 and DEV-111
+      if (['My Projects', 'AI Studio', 'Asset Library', 'Character Library', 'Voice Library', 'Export Manager', 'AI Model Manager'].includes(label)) continue; // built in M1, M6, DEV-111 and DEV-202
       const text = await L.page.locator('main').innerText();
       expect(/not available yet|not part of the MVP/i.test(text)).toBe(true);
     }

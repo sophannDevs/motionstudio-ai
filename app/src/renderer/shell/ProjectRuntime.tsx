@@ -2,6 +2,7 @@
 // guard (IPC-86), autosave (PROJ-04) and the M1 keyboard shortcuts (the full registry is DEV-057).
 import { useEffect } from 'react';
 import { useGo } from '../nav';
+import { confirmLeave } from '../nav/guard';
 
 import { Button, Dialog } from '../ui';
 import { ask, useConfirmStore } from '../state/confirmStore';
@@ -91,6 +92,11 @@ export function ProjectRuntime() {
           await window.msApi?.app.quit({ proceed: false });
           return;
         }
+      }
+      // Work a screen has not put in the project yet; saving would not keep it.
+      if (!(await confirmLeave())) {
+        await window.msApi?.app.quit({ proceed: false });
+        return;
       }
       if (s === 'unsaved' || s === 'failed' || s === 'saving') {
         const choice = await ask({

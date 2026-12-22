@@ -301,6 +301,7 @@ async function start() {
     showInFolder: (p) => shell.showItemInFolder(p),
     settings: store,
     appDataDir: app.getPath('userData'),
+    sampleDir: join(app.getAppPath(), 'samples', 'cast'),
     appVersion: config.appVersion,
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     platform: process.platform,

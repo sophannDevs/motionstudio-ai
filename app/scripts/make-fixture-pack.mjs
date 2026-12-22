@@ -383,8 +383,20 @@ export function writeFixturePack(dir = PACK_DIR) {
   return [...files.keys()];
 }
 
+/** The app's sample cast (DEV-202): the same pictures, shipped with the app. */
+export const SAMPLE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../samples/cast');
+
+export function writeSampleCast(dir = SAMPLE_DIR) {
+  const files = [...buildFixturePack()].filter(([name]) => name.endsWith('.png'));
+  mkdirSync(dir, { recursive: true });
+  for (const name of readdirSync(dir)) if (!files.some(([n]) => n === name)) rmSync(path.join(dir, name));
+  for (const [name, bytes] of files) writeFileSync(path.join(dir, name), bytes);
+  return files.map(([name]) => name);
+}
+
 const invoked = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 if (invoked) {
   const names = writeFixturePack();
   console.log(`fixture pack: ${names.length} files in ${path.relative(process.cwd(), PACK_DIR) || '.'}`);
+  console.log(`sample cast: ${writeSampleCast().length} images in ${path.relative(process.cwd(), SAMPLE_DIR) || '.'}`);
 }

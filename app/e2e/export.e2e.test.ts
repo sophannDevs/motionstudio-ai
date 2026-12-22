@@ -222,6 +222,8 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await until(() => existsSync(retried), 60_000);
     await page.locator('[data-status="done"]').first().waitFor();
     await until(() => readdirSync(goneDir).length === 1);
+    // Its toast comes after the status; wait for it, or it replaces the next test's toast (one toast at a time).
+    await page.getByRole('region', { name: 'Notifications' }).getByText('Export finished').waitFor();
     expect(readdirSync(goneDir)).toEqual(['Retried film.mp4']);
   });
 

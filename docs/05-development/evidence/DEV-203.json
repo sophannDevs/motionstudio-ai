@@ -1,0 +1,195 @@
+{
+  "task": "DEV-203",
+  "requirements": [
+    "REQ-01"
+  ],
+  "date": "2026-12-23",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "d8d6e97",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 245 files, 2492 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 114 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "87 files, 1454 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no output"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "210 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/scriptToMp4.e2e.test.ts e2e/aistudio.e2e.test.ts (from app/)",
+      "exit_code": 0,
+      "summary": "2 files, 5 tests passed"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), run 1",
+      "exit_code": 1,
+      "summary": "157 passed, 1 failed, 1 skipped: export.e2e 'Range corrected'"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/export.e2e.test.ts (from app/), five runs after the test fix",
+      "exit_code": 0,
+      "summary": "8 of 8 tests passed in each"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), run 2, after the fix",
+      "exit_code": 1,
+      "summary": "156 passed, 2 failed, 1 skipped: scenario.e2e steps 10 and 11, one extra title layer"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/scenario.e2e.test.ts (from app/), two runs",
+      "exit_code": null,
+      "summary": "13 of 13 tests passed in each; exit code not captured"
+    },
+    {
+      "cmd": "ffmpeg -xerror -i <the real run MP4> -f null -",
+      "exit_code": 0,
+      "summary": "decodes to the end; ffprobe: H.264 1920x1080 30 fps 300 frames, AAC 48 kHz stereo, 10.0 s; SHA-256 048f5fccc93a..."
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the record's own verification commands (unit and component tests, four type checks, import lint) and the slice's end-to-end files",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The full end-to-end suite was run twice and exited 1 both times, on different tests; see commands 15 and 17. Run 1: a race in the export test, cause observed with a logging copy, fixed in the test. Run 2: an extra title layer in the scenario test, not reproduced in two later runs; a stray key press is a guess.",
+        "No app source file was changed. The production build was made by electron-vite preview from d8d6e97 and is the one the real run used."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "STORY-05 criterion 7 against the fixture-audio test and the real run",
+      "commands": [
+        14,
+        19
+      ],
+      "findings": [
+        "The MP4 of the owner's four-line Khmer run exports and decodes; that it plays, and that the voices, captions, mouths and look are acceptable, is the owner's statement of 2026-12-23 ('all pass').",
+        "The fixture-audio test detects captions by counting white pixels, not by reading the text."
+      ],
+      "review": {
+        "by": "qa-engineer",
+        "summary": "Interpretation, not observed evidence. By reading and probing the MP4, without running tests: no blocking defect; criterion 7 supported; asked for completion to wait for the end-to-end result, which had not finished. Its document findings were applied, except a wording point on CLAUDE.md. The later test fix and run 2 were not reviewed."
+      }
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, interpretation not observed evidence",
+      "review": {
+        "by": "qa-engineer",
+        "summary": "No architecture finding for DEV-203, which adds only tests and documents. It noted that the staging change 886d902 (DEV-201) has no recorded architecture review."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

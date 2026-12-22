@@ -69,6 +69,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-050](#dec-050--an-in-app-edit-menu-in-the-editor-header) | An in-app Edit menu in the editor header | PROPOSED | Not yet reviewed (approach approved with the DEV-161 plan, owner, 2026-12-17) | DEV-161 (TIME-05 AC2) |
 | [DEC-051](#dec-051--export-estimates-and-memory-admission) | Export estimates and memory admission | PROPOSED | Not yet reviewed (approach approved with the MG-2 plan, owner, 2026-12-18) | DEV-111 (EXPORT-02 AC3, TASK-02 AC2) |
 | [DEC-052](#dec-052--the-issue-register-is-known_issuesmd-no-public-issue-tracker) | The issue register is KNOWN_ISSUES.md; no public issue tracker | PROPOSED | Not yet reviewed (Phase 11-lite approved by the owner, 2026-12-20) | Phase 11 Stage 11.2 (ISSUE_MANAGEMENT.md) |
+| [DEC-053](#dec-053--the-cut-out-rig-is-the-skeleton-no-bone-entity) | The cut-out rig is the skeleton; no Bone entity | PROPOSED | Not yet reviewed (writing the entry approved with the slice 5 plan, owner, 2026-12-22) | Owner review; POC-12-06 if inverse kinematics is approved |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1932,6 +1933,28 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-053 · The cut-out rig is the skeleton; no Bone entity
+
+**Status:** PROPOSED · **Date:** 2026-12-22 · **Related:** [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §7.6, §7.7; [P12_M0_PLAN.md](../05-development/tasks/P12_M0_PLAN.md) §8 (P12-08), §14 question 6; CHAR-08 (Deferred); DEV-196.
+
+**Context.** PROJECT_SCHEMA §7.7 sketches a `Bone` entity for later: a migration would add a `bones` map to `CharacterRig`. Phase 12 asked for skeleton work. The rig already has parts with `parentId`, `pivot` and `rest`, which move as rigid bones with forward kinematics.
+
+**Proposal.**
+1. Treat the cut-out rig as the skeleton. Do not add a `Bone` entity, a `bones` map or a migration for one.
+2. Any inverse kinematics, if CHAR-08 is approved later, targets the existing parts.
+3. §7.7 stays as a sketch, not a plan.
+
+**Alternatives considered.**
+- Add the `Bone` entity of §7.7: needs schema version 2 with a migration, and repeats what parts already hold.
+
+**Consequences.**
+- No schema change for skeleton work.
+- A part cannot have a length or joint of its own apart from its image and pivot, so deformable meshes are not covered. Revisit this decision if they are approved.
+
+**Validation required before acceptance.** The owner's approval. If inverse kinematics is approved, its proof of concept (POC-12-06) shows that parts are enough for a two-bone solve.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -1986,3 +2009,4 @@ The status stays PROPOSED.
 | 2026-12-19 | DEC-047: dated note: the macOS shortcut map is proposed (INTERACTION_SPEC §9.1); status unchanged |
 | 2026-12-19 | DEC-029 and DEC-044: dated notes (local use only; legal review dropped, the bundled build clarified); statuses unchanged |
 | 2026-12-20 | Phase 11, Stage 11.2: DEC-052 added (the issue register is KNOWN_ISSUES.md, no public issue tracker), PROPOSED |
+| 2026-12-22 | DEV-196: DEC-053 added (the cut-out rig is the skeleton; no Bone entity), PROPOSED |

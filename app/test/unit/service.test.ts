@@ -43,6 +43,7 @@ beforeEach(async () => {
   clock = Date.parse('2026-12-12T09:00:00Z');
 });
 afterEach(async () => {
+  vi.useRealTimers();
   await chmod(projects, 0o755).catch(() => undefined);
   await rm(root, { recursive: true, force: true });
 });
@@ -308,26 +309,27 @@ describe('recent projects (PROJ-02)', () => {
     expect(await readdir(join(projects, 'Demo copy.msproj'))).not.toContain('.msproj-lock');
   });
   it('delete waits for the Undo window, then moves the folder to the trash; Undo keeps it (DQ-07)', async () => {
-    const s = makeService();
+    const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+    const s = makeService({ log });
     await s.init();
     const a = await created(s, 'Keep');
     await s.close(W, a.projectId);
     const b = await created(s, 'Gone');
     await s.close(W, b.projectId);
     const [gone, keep] = await s.listRecent();
+    // The Undo window runs on a fake clock, so a busy run cannot let it expire between these steps (KI-37).
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await s.scheduleDelete(keep!.recentId);
     expect((await s.listRecent()).map((r) => r.name)).toEqual(['Gone']); // hidden while pending
     expect(s.undoDelete(keep!.recentId).ok).toBe(true);
     await s.scheduleDelete(gone!.recentId);
-    // The 50 ms window, then a move in the background: wait for it rather than for a fixed time, which a busy
-    // full run outlasted (2026-12-15). The recent entry is removed just after the move, so both are awaited.
-    await vi.waitFor(
-      async () => {
-        expect(trashed).toEqual([join(projects, 'Gone.msproj')]);
-        expect((await s.listRecent()).map((r) => r.name)).toEqual(['Keep']);
-      },
-      { timeout: 5000 },
-    );
+    await vi.advanceTimersByTimeAsync(50);
+    vi.useRealTimers();
+    // The move runs in the background. listRecent hides an entry as soon as its move starts, so wait for the last
+    // step of the delete; otherwise the teardown removes the folder while the recent list is being written (KI-37).
+    await vi.waitFor(() => expect(log.info).toHaveBeenCalledWith('project', 'moved to the trash', { projectId: b.projectId }), { timeout: 5000 });
+    expect(trashed).toEqual([join(projects, 'Gone.msproj')]);
+    expect((await s.listRecent()).map((r) => r.name)).toEqual(['Keep']);
     expect(s.undoDelete(gone!.recentId).ok).toBe(false); // too late
   });
   it('a project stays hidden while it is moved to the trash, and cannot be opened, renamed or deleted again', async () => {

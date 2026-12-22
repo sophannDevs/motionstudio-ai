@@ -1,0 +1,187 @@
+{
+  "task": "DEV-196",
+  "requirements": [
+    "REQ-07"
+  ],
+  "date": "2026-12-22",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "ad85eb3",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 233 files, 2412 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 109 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "unit and dom suite, unchanged, 20 times in a row (vitest run --project unit --project dom)",
+      "exit_code": 1,
+      "summary": "16 runs passed 1349 of 1349; 4 failed one test each: service.test.ts delete Undo window 3 times (ENOTEMPTY, rmdir appdata), nav.test.tsx palette Go forward once"
+    },
+    {
+      "cmd": "old test with a delayed recent-list write (temporary probe)",
+      "exit_code": 1,
+      "summary": "failed: the delete had not finished when the test ended"
+    },
+    {
+      "cmd": "old test with an 80 ms pause before Undo (temporary probe)",
+      "exit_code": 1,
+      "summary": "failed: undoDelete returned false"
+    },
+    {
+      "cmd": "fixed test with the same delayed write (temporary probe)",
+      "exit_code": 0,
+      "summary": "1 passed, 59 skipped"
+    },
+    {
+      "cmd": "fixed test with the same 80 ms pause (temporary probe)",
+      "exit_code": 0,
+      "summary": "1 passed, 59 skipped"
+    },
+    {
+      "cmd": "fixed test with Undo broken (timer not cancelled; source restored after)",
+      "exit_code": 1,
+      "summary": "failed, as it should"
+    },
+    {
+      "cmd": "unit and dom suite after the fix, 20 times in a row",
+      "exit_code": 0,
+      "summary": "20 of 20 runs: 80 files, 1349 tests passed"
+    },
+    {
+      "cmd": "tsc -p tsconfig.shared.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "tsc -p tsconfig.node.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "tsc -p tsconfig.web.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "tsc -p tsconfig.e2e.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs",
+      "exit_code": 0,
+      "summary": "199 files checked, 0 problems"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the fixed test against temporary probes, four type checks, import lint, 20 full runs",
+      "commands": [
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "findings": [
+        "Production build not run: no built source changed.",
+        "Listed but not cited (exit 1 by design): commands 8, 9, 10, 13."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "the two acceptance criteria checked against run output",
+      "commands": [
+        14
+      ],
+      "findings": [
+        "Criterion 1: KI-37 and KI-38 passed 20 full runs in a row after the fix (plan asked for ten). KI-38 was not reproduced before or after, so its entry stays open, as the criterion allows.",
+        "Criterion 2: PROJECT_SCHEMA §15 corrected, DEC-053 written, change-history rows added, check_docs 0 problems. The depth mismatch is in code, not in a document: filed as KI-39, not fixed."
+      ]
+    },
+    "G2": {
+      "status": "NOT_APPLICABLE",
+      "reason": "no application source changed (one test file and documents), so there is no architecture to check; the approved plan lists no review for DEV-196"
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

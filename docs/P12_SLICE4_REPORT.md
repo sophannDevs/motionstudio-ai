@@ -12,7 +12,7 @@ The closing report for Phase 12 slice 4 (DEV-192 and DEV-193), checked against t
 - **Built and pushed to `main`, with no schema change:** three more motion presets (Wave, Slide out, Pop out), which brings the Library to 12 motions with an Exit filter of three; and two timeline clip actions, **Ripple delete** and **Close gap**, which move the later clips of one track and leave keys, audio and other tracks alone.
 - **Both tasks are COMPLETED**, each with the owner's approval recorded in its record, and `check_completion.py --target COMPLETED` passed for each. DEV-192 had a UI proposal approved before code.
 - **Checks re-run for this report** at `2d20a25` (§3): unit and dom tests 1349 of 1349 pass; the four type checks, the import lint and the design package check exit 0.
-- **e2e:** `phase12.e2e.test.ts` (16 tests, including a new ripple case) passed three runs in a row on the first build of DEV-192 and once more on its final build. The rest of the e2e suite was **not** re-run for this slice (§4).
+- **e2e:** `phase12.e2e.test.ts` (16 tests, including a new ripple case) passed three runs in a row on the first build of DEV-192 and once more on its final build. The full e2e suite was run afterwards on a fresh build of `d402fe2` (the report commit; no app source differs from `2d20a25`): 23 files passed and 1 skipped, 151 tests passed and 1 skipped, in 281 s (§3).
 - **Not run:** the packaged smoke test and a hand check on the Mac of the new presets and buttons (§4).
 - **Approval timing, for the record:** your DEV-192 approval came while its two result reviews were still running. They found one defect afterwards (an Edit menu item for audio-only selections), fixed before the commit. This is written in the DEV-192 record.
 
@@ -67,6 +67,8 @@ Run from `app/` at `2d20a25`, each command alone, on 2026-12-20. The working tre
 | `node scripts/check-imports.mjs` | exit 0; 199 files checked, 0 problems |
 | `python3 design/tools/verify/verify_package.py --no-write` (from the repository root) | exit 0; its output ends with the list of what it does not cover |
 
+**Full e2e suite** (2026-12-22, `node node_modules/vitest/vitest.mjs run --project e2e` after a build of `d402fe2`, which carries the slice 4 source unchanged): 23 files passed and 1 skipped (24), 151 tests passed and 1 skipped (152), 281 s. This includes the DEV-191 value graph file from the other session.
+
 The document check (`python3 tools/docs/check_docs.py`) is run after this report is added; its result is in the task summary, not here.
 
 **e2e runs this slice (recorded in the task evidence):** DEV-193: the Phase 12 file failed twice on the pose-paste test (a pixel difference of 3.6 % against a 3 % limit, down from 83 points before the paste, with a 700 px offset that is not a whole number of screen pixels); the limit was loosened to 6 % and at most half of the unpasted difference, and the file passed three runs in a row. DEV-192: one failure in the new test (a clip chosen by position was the wrong one after an Undo; it now picks by time label), then three passes and a pass on the final build. A flaky unit test from the register (KI-37) failed once in a full-suite run and passed on rerun.
@@ -77,7 +79,7 @@ Reviews, kept in the evidence files and the UI proposal: `qa-engineer` (both tas
 
 ## 4. Not run or not verified
 
-- **The full e2e suite for this slice.** Only `phase12.e2e.test.ts` was run. The last full run (22 files passed, 1 skipped) was before DEV-189, DEV-193 and DEV-192, and it is not evidence for `2d20a25`. DEV-191 added an e2e file for the value graph in another session; its results are not part of this report. Each run opens the app window and needs your approval.
+- **The packaged build.** The full e2e run (§3) uses the built app in `out/`, not the packaged app. The one skipped test was not examined here; it is probably the FFmpeg text export test skipped in the last full run, but this was not checked.
 - **The packaged smoke test,** for all of Phase 12.
 - **Hand checks on the Mac** of the three presets (how they look in the Library preview and on the canvas, especially Slide out's last frame while the clip still shows) and of the two buttons (feel, focus, the Edit menu).
 - **Contrast** of the two new buttons (not measured), **focus after Ripple delete** (no assertion exists), **a screen reader,** and **Khmer and Korean labels.**
@@ -95,8 +97,8 @@ Anything that must change the file format needs P12-00 first and your approval. 
 
 Recommended answers are first. Nothing here changes unless you say so.
 
-1. **Next step:** (a) a hand check on the Mac of slices 1 to 4, and a full e2e run, since the Library, the Curves view and the clip buttons are verified mostly by tests (recommended); (b) plan slice 5 with no schema change from what is left (little remains that needs no decision from you: ripple trim, the camera presets, IK as a proof of concept); (c) approve P12-00 and format-changing items; (d) stop Phase 12 here.
-2. **A full e2e run** of the whole suite on the current build (22 or more files; it opens the app window and needs your approval).
+1. **Next step:** (a) a hand check on the Mac of slices 1 to 4, since the Library, the Curves view and the clip buttons are verified mostly by tests (recommended); (b) plan slice 5 with no schema change from what is left (little remains that needs no decision from you: ripple trim, the camera presets, IK as a proof of concept); (c) approve P12-00 and format-changing items; (d) stop Phase 12 here.
+2. **The one skipped e2e test:** whether to look into why it is skipped (the full e2e run itself is done, §3).
 3. **Slide out's fade** (the deviation above): keep it, or make it keep its opacity as the plan first said.
 4. **The two Edit menu and toolbar details** the reviewer raised (a separator before the new buttons, the `text-fg-2` shade): leave as is (recommended), or tidy.
 5. **From earlier slices, still open:** the depth 32 against 64 mismatch, the PROJECT_SCHEMA §15 correction, a PROPOSED decision for not adding a Bone entity, and a separate task for the evaluator's Bézier solver.
@@ -106,3 +108,4 @@ Recommended answers are first. Nothing here changes unless you say so.
 | Date | Change |
 |---|---|
 | 2026-12-20 | Drafted at the close of slice 4 (DEV-192 and DEV-193); checks re-run at `2d20a25` |
+| 2026-12-22 | Added the full e2e run (23 files, 151 tests passed, 1 skipped) in §1, §3, §4 and §6 |

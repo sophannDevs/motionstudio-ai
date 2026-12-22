@@ -199,8 +199,10 @@ describe('the value graph in the desktop app', () => {
     expect(box.width).toBeGreaterThan(160);
     expect(box.height).toBeGreaterThan(60);
     // The drawing's own size follows the measured size, which jsdom cannot show (it keeps a 600 × 200 default).
-    const view = await plot(page).locator('svg').first().getAttribute('viewBox');
-    const [w, h] = view!.split(' ').slice(2).map(Number);
+    const size = async () => (await plot(page).locator('svg').first().getAttribute('viewBox'))!.split(' ').slice(2).map(Number);
+    // It arrives with a resize observation, which can come after the view is shown.
+    await until(async () => Math.abs((await size())[0]! - box.width) < 1.5, 10_000, 'the plot measured');
+    const [w, h] = await size();
     expect(Math.abs(w! - box.width)).toBeLessThan(1.5);
     expect(Math.abs(h! - box.height)).toBeLessThan(1.5);
     for (const id of ['b1', 'b2', 'b3']) {

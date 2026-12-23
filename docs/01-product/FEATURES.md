@@ -348,6 +348,20 @@ Added on 2026-12-23, with the owner's approval of the Phase 14 slice 1 plan ([P1
 | CHAR-12 | 1. Wave, Point and Talk write ordinary keys, as one undo step each. 2. Keys respect rotation limits, and a clamped gesture says so. 3. Wave works with a whole arm and with an upper arm plus forearm. 4. Applying the same gesture again at the same place gives the same keys apart from IDs. 5. A mouth made here works in script staging without changes. 6. Preview and export show the same part at sampled points |
 | CHAR-13 | 1. Export then import into another project gives the same picture at rest. 2. Importing twice gives two independent characters. 3. Each hostile case listed in the slice plan under DEV-213 is refused with a reason and leaves no file behind. 4. Export never overwrites. 5. Import is one undo step |
 
+## 14. Phase 15 additions (after the MVP)
+
+Added on 2026-12-24, with the owner's approval of the Phase 15 slice 1 plan ([P15_SLICE1_PLAN.md](../05-development/tasks/P15_SLICE1_PLAN.md)). These rows are **not counted** in §9. Tier "Should (Phase 15)". No AI model is involved. LIP-03 follows loudness only and does **not** satisfy LIP-01.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| LIP-03 | Mouths follow the loudness of a voice clip | The mouth moves while the voice sounds and stays shut in silence, in AI Studio and on a chosen clip | Should (Phase 15) | CHAR-03, VOICE-04 | REQ-09 | SCR-08, AI Studio | DEV-221, DEV-222 |
+| VOICE-09 | English dialogue lines handled as English | The language is taken from the line's text; English lines are saved, checked and split as English | Should (Phase 15) | VOICE-01 | REQ-09 | SCR-07, AI Studio | DEV-220 |
+
+| ID | Acceptance criteria |
+|---|---|
+| LIP-03 | 1. On made tones, the mouth first opens within 1 frame of the sound's start and is shut no later than 1 frame after its end. 2. Every silence of 0.2 s or more shows a shut mouth, and no open stretch is longer than the set time. 3. The same sound and project give the same keys apart from IDs. 4. Keys are ordinary hold keys, written in one undo step. 5. Running it again changes only mouth keys inside the clip's time. 6. Preview and MP4 show the same mouth at sampled points. 7. The app never calls it lip sync |
+| VOICE-09 | 1. A new or edited line in Latin letters without Khmer is saved as English, and a Khmer line as Khmer. 2. An English line shows no Khmer warning. 3. Long English text is split at sentence ends. 4. Khmer text is split exactly as before. 5. Existing takes stay ready |
+
 ## Change history
 
 | Date | Change |
@@ -369,3 +383,4 @@ Added on 2026-12-23, with the owner's approval of the Phase 14 slice 1 plan ([P1
 | 2026-12-22 | §12: STORY-03 criterion 5 also refuses audio clips other than generated voice audio (DEV-200; stricter than the approved plan, for the owner to confirm with the completion approval) |
 | 2026-12-22 | §12: the owner approved DEV-200 as complete, including the stricter STORY-03 criterion 5 |
 | 2026-12-23 | §13: CHAR-10 to CHAR-13 added as Phase 14 additions (owner approval of the Phase 14 slice 1 plan); the MVP counts in §9 are unchanged |
+| 2026-12-24 | §14: LIP-03 and VOICE-09 added as Phase 15 additions (owner approval of the Phase 15 slice 1 plan); the MVP counts in §9 are unchanged |

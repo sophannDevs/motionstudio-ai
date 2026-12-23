@@ -218,6 +218,17 @@ Phase 14 follows the Phase 14 brief (the "Prompt 14" file at the repository root
 | DEV-213 | Character package: export and import | 14 | P14_SLICE1_PLAN; CHAR-13 | DEV-210 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-23, approved by the owner |
 | DEV-214 | Proof: automated run, then the owner's character to MP4 | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-12, CHAR-13 | DEV-211, DEV-212, DEV-213 | The record's criteria are met with evidence and no schema change; the owner approves | M | In progress since 2026-12-23 |
 
+## 12. Phase 15: voice and lip sync
+
+Phase 15 follows the Phase 15 brief (the "Prompt 15" file at the repository root), for Khmer and English only. Only slice 1 (15.A: mouths follow the sound, and English lines; no AI model) is planned; see [P15_SLICE1_PLAN.md](tasks/P15_SLICE1_PLAN.md). IDs from DEV-220 onward are reserved for Phase 15.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-220 | English dialogue lines handled as English | 15 | P15_SLICE1_PLAN; VOICE-09 | DEV-214 | The record's criteria are met with evidence and no schema change; the owner approves | S | Not started; waits for DEV-214 |
+| DEV-221 | The mouth rule, used by AI Studio | 15 | P15_SLICE1_PLAN; LIP-03 | DEV-214, DEV-220 | The record's criteria are met with evidence and no schema change; the owner approves | M | Not started |
+| DEV-222 | Move a mouth with a chosen voice clip in the editor | 15 | P15_SLICE1_PLAN; LIP-03 | DEV-221 | The record's criteria are met with evidence and no schema change; the owner approves | M | Not started |
+| DEV-223 | Proof: tones, real speech, then the owner's two videos | 15 | P15_SLICE1_PLAN; LIP-03, VOICE-09 | DEV-220, DEV-222 | The record's criteria are met with evidence and no schema change; the owner approves | S | Not started |
+
 ---
 
 ## Change history
@@ -392,3 +403,4 @@ Phase 14 follows the Phase 14 brief (the "Prompt 14" file at the repository root
 | 2026-12-23 | DEV-213 completion approved by the owner |
 | 2026-12-23 | DEV-212 and DEV-213 rows: status worded "Done", as the task checker reads it |
 | 2026-12-23 | DEV-214 started |
+| 2026-12-24 | §12 added: Phase 15 slice 1, DEV-220 to DEV-223, plan approved by the owner; not started; IDs from DEV-220 reserved for Phase 15 |

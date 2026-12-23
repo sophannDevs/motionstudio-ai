@@ -91,6 +91,14 @@ The owner approved the UI proposal [P13_DEV202_UI_PROPOSAL.md](../../docs/05-dev
 | DD-32 | **A reduced AI Studio, rule-based (Phase 13).** AI Studio builds an animation from a finished Khmer script in four steps (Content, Asset mapping, Voices, Review and apply) with fixed rules and no model. It keeps the approved name, and shows "Rule-based · no AI model". Prompt and Topic modes, the storyboard step and objects stay out until a model passes its gate. The differences from the prototype are listed in the proposal §4; `design/prototype/` and its screenshots are unchanged | AI Studio (SCR-05) and its two entry points: the sidebar item and workflow step 4 | STORY-05 |
 | DD-33 | **Cut out by hand (Phase 14).** Character Studio gets a Cut out tab that frames one drawing, cuts it into parts, places joints and tries poses, with no AI model. Model controls stay out until a background model passes its gate. The editor's inspector gets Wave, Point and Talk for cut-out characters, and characters can be exported and imported as packages. The differences from the prototype are listed in the proposal (`docs/05-development/tasks/P14_CUT_OUT_UI_PROPOSAL.md` §8); the prototype and its screenshots are unchanged. Accepted with DEV-211 (owner, 2026-12-23): once there are cuts the frame is locked, and "Frame again" starts the cuts over, where the proposal §3 says you can go back at any time; an empty part's message says "Restore or paint into it, or remove it" instead of "Cut it again or remove it". Accepted with DEV-213 (owner, 2026-12-23): importing a character is an icon button beside "+ New", named "Import character…", where the proposal §5 says an "Import…" text button, because the text did not fit the column | Character Studio (SCR-04) and the editor's character inspector (SCR-08) | CHAR-10 to CHAR-13 |
 
+## Decisions of 2026-12-24 (Phase 15, slice 1)
+
+The owner approved the UI proposal [P15_MOUTH_UI_PROPOSAL.md](../../docs/05-development/tasks/P15_MOUTH_UI_PROPOSAL.md) on 2026-12-24 with the recommended answer to each question.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-34 | **Mouths follow the sound (Phase 15).** The editor's audio panel gets a Mouth section for one selected clip: a character choice and "Move mouth with this sound". AI Studio's mouth movement follows each line's sound, says it is not lip sync, and stops with the file's name when a sound cannot be read. An English line no longer shows the Khmer advice on Voiceover. The Talk gesture is unchanged. The prototype and its screenshots are unchanged | The editor's audio panel (SCR-08), AI Studio (SCR-05) and Voiceover (SCR-07) | LIP-03, VOICE-09 |
+
 ---
 
 ## Change history
@@ -115,3 +123,4 @@ The owner approved the UI proposal [P13_DEV202_UI_PROPOSAL.md](../../docs/05-dev
 | 2026-12-23 | DD-33 added: cutting a drawing by hand, gestures and character packages (owner, Phase 14 UI proposal approval) |
 | 2026-12-23 | DD-33: two DEV-211 differences from the proposal added (owner, DEV-211 approval) |
 | 2026-12-23 | DD-33: one DEV-213 difference from the proposal added (owner, DEV-213 approval) |
+| 2026-12-24 | DD-34 added: mouths follow the sound (owner, Phase 15 UI proposal approval) |

@@ -6,7 +6,7 @@ export const LIBRARY_TABS = ['assets', 'motion'] as const;
 export type LibraryTab = (typeof LIBRARY_TABS)[number];
 
 /** Character Studio's tabs (SCR-04, DD-20); CharacterStudio's tab bar lists the same IDs. */
-export const CHARACTER_TAB_IDS = ['overview', 'parts', 'rigging', 'expressions'] as const;
+export const CHARACTER_TAB_IDS = ['overview', 'cutout', 'parts', 'rigging', 'expressions'] as const;
 export type CharacterTabId = (typeof CHARACTER_TAB_IDS)[number];
 
 /** The Models screen's tabs (SCR-12, `/models/:tab`). Only the Task center is built in the MVP (MR-03, DEV-111). */

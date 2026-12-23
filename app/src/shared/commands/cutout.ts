@@ -1,11 +1,11 @@
 // Cut-out parts made from one drawing (CHAR-10, CHAR-11; DEV-210; P14_SLICE1_PLAN). Every part cut from a drawing is
 // an image of the same size as the drawing, transparent outside the part, so a joint clicked on the drawing is the
 // part's pivot as it stands. Adding, re-cutting or re-parenting parts here keeps every part where it was at rest.
-import type { Draft } from 'immer';
+import { current, isDraft, produce, type Draft } from 'immer';
 import { CUT_OUT_ENGINE, MAX_RIG_PARTS, type Asset, type ProjectDocument } from '../schema';
 import { IDENTITY, NUM_BOUND, apply, clampProp, decompose, invert, multiply, partLocal, rigMatrices, type Character, type Matrix2x3 } from '../evaluator';
 import { assetUses } from './assetUses';
-import { clampRotation, movedRest, reparentProblem, type RigPartDef } from './characters';
+import { clampRotation, convertToCutout, movedRest, removePart, reparentProblem, type RigPartDef } from './characters';
 
 type Recipe = (d: Draft<ProjectDocument>) => void;
 type Rig = NonNullable<Character['rig']>;
@@ -144,8 +144,71 @@ export const cutParts =
     const replaced = input.flatMap((p) => (p.asset ? (doc.entities.characters[characterId]!.rig!.parts[p.id]?.assetId ?? []) : []));
     for (const p of input) if (p.asset) d.entities.assets[p.asset.id] = { ...p.asset } as Draft<Asset>;
     d.entities.characters[characterId]!.rig = plan.rig as Draft<Rig>;
-    for (const id of new Set(replaced)) {
-      const origin = d.entities.assets[id]?.origin;
-      if (origin?.kind === 'generated' && origin.engine === CUT_OUT_ENGINE && assetUses(doc, id).length === 0) delete d.entities.assets[id];
-    }
+    for (const id of new Set(replaced)) dropToolImage(d, id);
+  };
+
+/** Removes an image from the Library if the cut-out tool made it and nothing uses it any more. */
+function dropToolImage(d: Draft<ProjectDocument>, id: string | undefined): void {
+  const origin = id === undefined ? undefined : d.entities.assets[id]?.origin;
+  if (origin?.kind === 'generated' && origin.engine === CUT_OUT_ENGINE && assetUses(d as ProjectDocument, id!).length === 0) delete d.entities.assets[id!];
+}
+
+export interface CutOut {
+  /** The framed drawing, on the first Apply: it becomes the character's source image. */
+  source?: Asset;
+  /** For a static character, which becomes a cut-out: the ID of its first part. */
+  rootPartId: string;
+  parts: readonly CutPart[];
+  /** Parts merged away or removed. Nothing may hang from them once `parts` is applied. */
+  removed: readonly string[];
+  /** Every part that is left, back to front. */
+  order: readonly string[];
+}
+
+/** One Apply of the cut-out tool on a draft; returns why it cannot be done. A refusal can leave the draft half done. */
+function applyCutOut(d: Draft<ProjectDocument>, characterId: string, input: CutOut): string | null {
+  const doc = d as ProjectDocument;
+  if (doc.entities.characters[characterId]?.kind === 'static') convertToCutout(characterId, input.rootPartId)(d);
+  const problem = cutPartsProblem(doc, characterId, input.parts);
+  if (problem) return problem;
+  cutParts(characterId, input.parts)(d);
+  const c = d.entities.characters[characterId]!;
+  for (const id of input.removed) {
+    if (Object.values(c.rig!.parts).some((p) => p.parentId === id && !input.removed.includes(p.id))) return 'A part still hangs from one that was removed.';
+    const assetId = c.rig!.parts[id]?.assetId;
+    removePart(characterId, id)(d);
+    dropToolImage(d, assetId);
+  }
+  if (input.source) {
+    d.entities.assets[input.source.id] = { ...input.source } as Draft<Asset>;
+    const before = c.imageAssetId;
+    c.imageAssetId = input.source.id;
+    dropToolImage(d, before);
+  }
+  const left = Object.keys(c.rig!.parts);
+  if (left.length === 0) return 'A character keeps at least one part.';
+  if (input.order.length !== left.length || new Set(input.order).size !== left.length || left.some((id) => !input.order.includes(id))) return 'The parts of this character have changed.';
+  c.rig!.drawOrder = [...input.order];
+  return null;
+}
+
+/** Why the cut-out tool's work cannot be applied, or null. */
+export function cutOutProblem(doc: ProjectDocument, characterId: string, input: CutOut): string | null {
+  const r = cutOutPreview(doc, characterId, input);
+  return typeof r === 'string' ? r : null;
+}
+/** The project as it would be after Apply, or why it cannot be. The project itself is not changed. */
+export function cutOutPreview(doc: ProjectDocument, characterId: string, input: CutOut): ProjectDocument | string {
+  let problem: string | null = null;
+  const next = produce(doc, (d) => {
+    problem = applyCutOut(d, characterId, input);
+  });
+  return problem ?? next;
+}
+
+/** One Apply of the cut-out tool, as one undo step (CHAR-10 AC3). Does nothing if there is a problem: check first. */
+export const cutOut =
+  (characterId: string, input: CutOut): Recipe =>
+  (d) => {
+    if (cutOutProblem((isDraft(d) ? current(d) : d) as ProjectDocument, characterId, input) === null) applyCutOut(d, characterId, input);
   };

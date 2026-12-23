@@ -48,6 +48,14 @@ This is the layer rule of [ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §3.2 with 
 
 **Selecting a part (DEV-210, built).** Because such images overlap completely, the editor and Rigging select the front-most part with a visible pixel under the pointer (alpha 8 of 255 or more **[A]**). The outline, the turn handle and the rotation wedge follow the visible area. While an image is loading or cannot be read, its box is used.
 
+**The Cut out tab (DEV-211, built; awaiting acceptance).** It makes those parts by hand, with no AI model (DD-33; `app/src/renderer/features/characters/cutout/`).
+- **Pixels** (`app/src/shared/character/cutWork.ts`): an outline moves whole pixels from the selected part to a new one, so the parts on top of each other are the drawing again. Sizes and colours come from the decoded image, not from the asset record (KI-42).
+- **Overlap at a joint:** at Apply, and while trying a pose, a disc of opaque pixels around the joint is copied between a part and its parent. It copies only what is already visible there, and nothing to in front of a part it cannot read (a mouth set, for example), so the picture at rest does not change. After Apply the disc is part of the pixels (KI-44).
+- **History:** the tool has its own. While the tab is open, Undo and Redo, from the keys and the header, act on the tool. With nothing of its own to undo they reach the tool's last Apply, and no older project step.
+- **Apply** checks the plan, saves the changed images one after another (IPC-26), checks that the character has not changed meanwhile, and then makes one project undo step. If a save fails, the project is unchanged; files already saved go when the project closes.
+- **The frame** can change until something is cut. After that, framing again starts the cuts over, and after the first Apply the frame is fixed.
+- **Try a pose** draws with the shared evaluator's matrices and writes nothing.
+
 ### 3.1 Animating parts
 
 The schema keys properties per layer (`Layer.anim`, PROJECT_SCHEMA §7.11), not per part. To animate an arm, the proposal extends the property path with the part: `part.<partId>.rotation`, `part.<partId>.x` and so on, evaluated like any other key track ([ANIMATION_ENGINE.md](ANIMATION_ENGINE.md) §4) and added to the part's rest pose.
@@ -162,3 +170,4 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-11 | Written in Phase 5, Stage F: character kinds, cut-out rig evaluation (§3), swap sets, lip sync with the 9-to-7 mapping, offset and smoothing, non-destructive background removal and mask editor, readiness for the MVP kinds, adding to a scene, open questions |
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-23 | §3: moving a pivot, parts cut from one drawing, and selection by visible pixels (DEV-210) |
+| 2026-12-23 | §3: how the Cut out tab works (DEV-211) |

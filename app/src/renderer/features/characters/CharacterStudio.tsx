@@ -1,10 +1,9 @@
 // SCR-04 Character Studio, reduced in M6 (DD-20). Design: 04-characters.png, characters-rigging.png,
 // characters-expressions.png. The cast list with "+ New", the title with type and readiness badges, and the tabs
-// Overview, Body parts, Rigging and Expressions. Left out until their features arrive: Appearance · Cutout,
-// Voice, Lip Sync, Animations, auto-rig, bones and IK, the global library and the workflow bar (DD-20).
+// Overview, Cut out (DD-33), Body parts, Rigging and Expressions. Left out until their features arrive: Voice, Lip Sync, Animations, auto-rig, bones and IK, the global library and the workflow bar (DD-20).
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { WorkflowBar } from '../../shell/WorkflowBar';
-import { LEAVE_OK, href, useGo } from '../../nav';
+import { href, useGo } from '../../nav';
 import { registerSelectionScope } from '../../state/selectionScopes';
 import { Navigate, useParams } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
@@ -19,12 +18,13 @@ import type { ProjectDocument } from '../../../shared/schema';
 import {
   addCharacterToScene,
   convertToCutoutAction,
-  createCharacterFrom,
   deleteCharacterAction,
   duplicateCharacterAction,
   renameCharacterAction,
 } from './characterActions';
-import { AssetImage, Card, ImagePicker, ReadyBadge, TypeBadge } from './parts';
+import { AssetImage, Card, ReadyBadge, TypeBadge } from './parts';
+import { NewCharacter } from './NewCharacter';
+import { CutOutTab } from './cutout/CutOutTab';
 import { BodyPartsTab } from './BodyPartsTab';
 import { RiggingTab } from './RiggingTab';
 import { ExpressionsTab } from './ExpressionsTab';
@@ -32,6 +32,7 @@ import { setCharacterDescription } from '../../../shared/commands';
 
 export const CHARACTER_TABS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'cutout', label: 'Cut out' },
   { id: 'parts', label: 'Body parts' },
   { id: 'rigging', label: 'Rigging' },
   { id: 'expressions', label: 'Expressions' },
@@ -39,50 +40,6 @@ export const CHARACTER_TABS = [
 export type CharacterTab = (typeof CHARACTER_TABS)[number]['id'];
 
 const castOrder = (doc: ProjectDocument) => Object.values(doc.entities.characters).filter((c) => c.kind !== 'voiceOnly').sort((a, b) => a.name.localeCompare(b.name));
-
-/** The "+ New" flow: an image from the Library, as Static or Cut-out (CHAR-01 AC1). */
-function NewCharacter({ onCreated }: { onCreated: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<'static' | 'cutout'>('cutout');
-  return (
-    <>
-      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
-        New
-      </Button>
-      <ImagePicker
-        open={open}
-        title="New character"
-        multiple={false}
-        confirm="Create character"
-        onClose={() => setOpen(false)}
-        onPick={([a]) => {
-          const id = a ? createCharacterFrom(a.id, kind) : null;
-          setOpen(false);
-          if (id) onCreated(id);
-        }}
-        extra={
-          <fieldset className="mb-12 flex flex-col gap-6">
-            <legend className="mb-6 text-label text-fg-2">Type</legend>
-            {(
-              [
-                ['cutout', 'Cut-out', 'Parts you can pivot and animate, plus expression, mouth and pose sets. The image becomes the first part.'],
-                ['static', 'Static', 'One image you move, scale and rotate. You can make it a cut-out later.'],
-              ] as const
-            ).map(([k, label, hint]) => (
-              <label key={k} className="flex items-start gap-8 text-body text-fg">
-                <input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} className="mt-3" />
-                <span>
-                  {label} <span className="block text-label text-fg-3">{hint}</span>
-                </span>
-              </label>
-            ))}
-            <p className="text-label text-fg-3">Choose the image below.</p>
-          </fieldset>
-        }
-      />
-    </>
-  );
-}
 
 function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string | null; tab: CharacterTab }) {
   const go = useGo();
@@ -94,7 +51,7 @@ function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string
           Characters <span className="text-label font-normal text-fg-3">· {cast.length}</span>
         </h2>
         <div className="flex-1" />
-        <NewCharacter onCreated={(id) => go({ to: 'characters', id, tab: 'overview' }, { state: LEAVE_OK })} />
+        <NewCharacter />
       </div>
       <ul className="flex min-h-0 flex-col gap-6 overflow-y-auto" aria-label="Cast">
         {cast.map((c) => {
@@ -437,8 +394,9 @@ export function CharacterStudio() {
               <div className="w-12" />
               <TabBar id={c.id} tab={tab} />
             </div>
-            <div id="character-panel" role="tabpanel" aria-labelledby={`character-tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto p-16">
+            <div id="character-panel" role="tabpanel" aria-labelledby={`character-tab-${tab}`} className={cx('min-h-0 flex-1', tab === 'cutout' ? 'overflow-hidden' : 'overflow-y-auto p-16')}>
               {tab === 'overview' ? <Overview key={c.id} c={c} readiness={readiness} /> : null}
+              {tab === 'cutout' ? <CutOutTab key={c.id} c={c} /> : null}
               {tab === 'parts' ? <BodyPartsTab key={c.id} c={c} /> : null}
               {tab === 'rigging' ? <RiggingTab key={c.id} c={c} /> : null}
               {tab === 'expressions' ? <ExpressionsTab key={c.id} c={c} /> : null}

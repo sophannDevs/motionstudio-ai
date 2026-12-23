@@ -1,0 +1,181 @@
+{
+  "task": "DEV-211",
+  "requirements": [
+    "REQ-01",
+    "REQ-07"
+  ],
+  "date": "2026-12-23",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "e0b0a2f",
+    "branch": "main",
+    "working_tree": "dirty",
+    "note": "The working tree also holds DEV-213 work in progress from another session. Unit and DOM tests and type checks ran on it as of about 21:03; the build and e2e run include it as of 20:50."
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 250 files, 2518 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 117 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom",
+      "exit_code": 0,
+      "summary": "94 files, 1583 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs",
+      "exit_code": 0,
+      "summary": "228 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build",
+      "exit_code": 0,
+      "summary": "built 2026-12-23 20:50, after the last DEV-211 source change"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e --no-file-parallelism",
+      "exit_code": 0,
+      "summary": "on that build: 27 files passed, 1 skipped; 169 tests passed, 1 skipped"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e --shard=N/3 (three processes at once, phase12.e2e.test.ts left out)",
+      "exit_code": 1,
+      "summary": "part 1: 2 failed, 62 passed. cutOut.e2e.test.ts: the saved Left arm pivot was 172 px off (sum of x and y) after the X check at the click had passed. cutoutFoundations.e2e.test.ts: after a click in Rigging another part was selected. Parts 2 and 3 passed; same build. Cause not known"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e --shard=N/3 (three processes at once, phase12.e2e.test.ts left out) (the same run, repeated once)",
+      "exit_code": 0,
+      "summary": "same build: 151 passed, 1 skipped; the failure did not reproduce"
+    },
+    {
+      "cmd": "DEV-211 files alone on HEAD e0b0a2f, in a copy outside the tree: four type checks, import lint, unit and DOM tests, build, e2e",
+      "exit_code": 0,
+      "summary": "no type errors; 223 files, 0 problems; 92 files, 1531 passed, 1 skipped (needs a built renderer, and these ran before the build); build passed; e2e 169 passed, 1 skipped"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "unit, DOM and e2e tests; four type checks; import lint; build",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        18
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each acceptance criterion mapped to a test in the task record",
+      "commands": [
+        8,
+        15
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "review": {
+        "by": "system-architect",
+        "summary": "Review by reading code; failed twice, findings fixed, third pass PASS. Its last low finding was fixed with a test and not reviewed again. An agent opinion, not observed evidence."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

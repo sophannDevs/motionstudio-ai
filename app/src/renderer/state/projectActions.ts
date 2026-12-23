@@ -5,6 +5,7 @@ import { commands, useProjectStore } from './projectStore';
 import { toast, type ToastInput } from './toastStore';
 import { ask } from './confirmStore';
 import { useUiStore } from './uiStore';
+import { useUndoTarget } from './undoTarget';
 
 function api(): MsApi | undefined {
   return typeof window !== 'undefined' ? window.msApi : undefined;
@@ -98,8 +99,8 @@ function recoveryPending(): boolean {
  */
 export function undoCommand(id: number): void {
   const { past, future } = store();
-  if (past.at(-1)?.id === id) {
-    undo();
+  if (past.at(-1)?.id === id && !useUndoTarget.getState().target?.holdsWork) {
+    undoProject();
     return;
   }
   if (future.some((e) => e.id === id)) toast({ tone: 'info', title: 'Already undone' });
@@ -195,11 +196,22 @@ export async function discardRecovery(): Promise<void> {
 
 // ---------- undo and redo ----------
 
+/** Undo for the keys and the header's button: a tool with work of its own takes it over while it is open. */
 export function undo(): void {
+  const { target } = useUndoTarget.getState();
+  if (target) target.undo();
+  else undoProject();
+}
+export function redo(): void {
+  const { target } = useUndoTarget.getState();
+  if (target) target.redo();
+  else redoProject();
+}
+export function undoProject(): void {
   const label = store().undo();
   if (label) toast({ tone: 'info', title: `Undid “${label}”` });
 }
-export function redo(): void {
+export function redoProject(): void {
   const label = store().redo();
   if (label) toast({ tone: 'info', title: `Redid “${label}”` });
 }
@@ -212,6 +224,17 @@ function count(assets: readonly Asset[]): string {
   const kinds = new Set(assets.map((a) => a.kind));
   const noun = kinds.size === 1 && kinds.has('image') ? 'image' : kinds.size === 1 && kinds.has('audio') ? 'audio file' : 'file';
   return `${n} ${noun}${n === 1 ? '' : 's'}`;
+}
+
+/**
+ * Saves a picture the app made (IPC-26). The asset it returns joins the project only when a command adds it.
+ * Main saves one at a time, so callers wait for each.
+ */
+export async function saveMadeImage(label: string, png: string): Promise<Result<Asset>> {
+  const { projectId } = store();
+  if (!projectId) return { ok: false, error: appError('E_NOT_FOUND') };
+  const r = await call((a) => a.assets.saveImage({ projectId, label: label.slice(0, 120), png }));
+  return r.ok ? { ok: true, value: r.value.asset } : r;
 }
 
 /** Imports images and, since M4, audio (ASSET-02). */

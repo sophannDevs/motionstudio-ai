@@ -1,0 +1,1012 @@
+{
+  "appVersion": "0.1.0",
+  "entities": {
+    "aiRecords": {},
+    "assets": {
+      "a-1ba5205b3076d7e5": {
+        "id": "a-1ba5205b3076d7e5",
+        "image": {
+          "hasAlpha": true,
+          "height": 60,
+          "width": 120
+        },
+        "importedAt": "2026-12-23T16:09:38.921Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-face-neutral.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-1ba5205b3076d7e5.png",
+        "sha256": "f66ecedc655d5569e0575c8815c8b6a14d50ec6a6dd5683bc84701552f6de855",
+        "sizeBytes": 238,
+        "storage": "copied"
+      },
+      "a-26af9fd974f9af23": {
+        "id": "a-26af9fd974f9af23",
+        "image": {
+          "hasAlpha": true,
+          "height": 1080,
+          "width": 1920
+        },
+        "importedAt": "2026-12-23T16:09:38.864Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "background-classroom.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-26af9fd974f9af23.png",
+        "sha256": "dbd6cf11c915ce8e1db078de95670dfc100255719a2e149d3e9c1e9d07948626",
+        "sizeBytes": 14239,
+        "storage": "copied"
+      },
+      "a-2e8959b9e047ed68": {
+        "id": "a-2e8959b9e047ed68",
+        "image": {
+          "hasAlpha": true,
+          "height": 240,
+          "width": 160
+        },
+        "importedAt": "2026-12-23T16:09:38.868Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-torso.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-2e8959b9e047ed68.png",
+        "sha256": "15c67204c566fd8d85fb6387ffd71bf400893f177d9775e0c73362636f2264e2",
+        "sizeBytes": 767,
+        "storage": "copied"
+      },
+      "a-3d637a494ba4de4e": {
+        "id": "a-3d637a494ba4de4e",
+        "image": {
+          "hasAlpha": true,
+          "height": 40,
+          "width": 60
+        },
+        "importedAt": "2026-12-23T16:09:38.933Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-mouth-ai.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-3d637a494ba4de4e.png",
+        "sha256": "94fea66d8646eb20458aa97dd4502d6c5d8355358d046da8db4d74dd52950b4a",
+        "sizeBytes": 203,
+        "storage": "copied"
+      },
+      "a-57587bfae50d8100": {
+        "id": "a-57587bfae50d8100",
+        "image": {
+          "hasAlpha": true,
+          "height": 190,
+          "width": 52
+        },
+        "importedAt": "2026-12-23T16:09:38.883Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-leg-left.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-57587bfae50d8100.png",
+        "sha256": "2dd4ddf9ecad32ea2c2f460034f5c7bef9f419a7f7a6c3318e75e8a153eec98e",
+        "sizeBytes": 411,
+        "storage": "copied"
+      },
+      "a-5812213636be7ab9": {
+        "id": "a-5812213636be7ab9",
+        "image": {
+          "hasAlpha": true,
+          "height": 120,
+          "width": 120
+        },
+        "importedAt": "2026-12-23T16:09:38.904Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-head.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-5812213636be7ab9.png",
+        "sha256": "e562c78675177c1315e18bb4617fd8b1fa0ea955244edfdc70f2417f29d2e790",
+        "sizeBytes": 615,
+        "storage": "copied"
+      },
+      "a-5b4af25685695346": {
+        "id": "a-5b4af25685695346",
+        "image": {
+          "hasAlpha": true,
+          "height": 190,
+          "width": 52
+        },
+        "importedAt": "2026-12-23T16:09:38.885Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-leg-right.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-5b4af25685695346.png",
+        "sha256": "2dd4ddf9ecad32ea2c2f460034f5c7bef9f419a7f7a6c3318e75e8a153eec98e",
+        "sizeBytes": 411,
+        "storage": "copied"
+      },
+      "a-664ec0f1d72ce40a": {
+        "id": "a-664ec0f1d72ce40a",
+        "image": {
+          "hasAlpha": true,
+          "height": 150,
+          "width": 44
+        },
+        "importedAt": "2026-12-23T16:09:38.880Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-arm-right.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-664ec0f1d72ce40a.png",
+        "sha256": "4ddc85759234fb1c723839e832675fd0984857140c9e181c3a0c69f705b95917",
+        "sizeBytes": 412,
+        "storage": "copied"
+      },
+      "a-6e72b78e2f65046c": {
+        "id": "a-6e72b78e2f65046c",
+        "image": {
+          "hasAlpha": true,
+          "height": 190,
+          "width": 52
+        },
+        "importedAt": "2026-12-23T16:09:38.917Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-leg-right.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-6e72b78e2f65046c.png",
+        "sha256": "36f3f4b604d0d04c131331c4f37235636b2c345b7953a65c00bf6ee92eea4103",
+        "sizeBytes": 411,
+        "storage": "copied"
+      },
+      "a-7351a66733634264": {
+        "id": "a-7351a66733634264",
+        "image": {
+          "hasAlpha": true,
+          "height": 120,
+          "width": 120
+        },
+        "importedAt": "2026-12-23T16:09:38.872Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-head.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-7351a66733634264.png",
+        "sha256": "269dd23f0b25d0c1c6b63747c5ecb382aa23f1aa15f4d0cc81c21f63c880626d",
+        "sizeBytes": 498,
+        "storage": "copied"
+      },
+      "a-7de42e8c49dfda6d": {
+        "id": "a-7de42e8c49dfda6d",
+        "image": {
+          "hasAlpha": true,
+          "height": 150,
+          "width": 44
+        },
+        "importedAt": "2026-12-23T16:09:38.906Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-arm-left.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-7de42e8c49dfda6d.png",
+        "sha256": "6138cb0ff7c97cda689ab90e0ebc778d0f8405d4c917fbbdd0ad6a04d2e1b937",
+        "sizeBytes": 412,
+        "storage": "copied"
+      },
+      "a-81b94c04ab0cc6c1": {
+        "id": "a-81b94c04ab0cc6c1",
+        "image": {
+          "hasAlpha": true,
+          "height": 60,
+          "width": 120
+        },
+        "importedAt": "2026-12-23T16:09:38.891Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-face-happy.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-81b94c04ab0cc6c1.png",
+        "sha256": "ee098385191fe0a1f87cd8d97980fbeef486982e36c00e4b9f4f52d6b568f57e",
+        "sizeBytes": 260,
+        "storage": "copied"
+      },
+      "a-865ae5003ae2eca5": {
+        "id": "a-865ae5003ae2eca5",
+        "image": {
+          "hasAlpha": true,
+          "height": 150,
+          "width": 44
+        },
+        "importedAt": "2026-12-23T16:09:38.909Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-arm-right.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-865ae5003ae2eca5.png",
+        "sha256": "6138cb0ff7c97cda689ab90e0ebc778d0f8405d4c917fbbdd0ad6a04d2e1b937",
+        "sizeBytes": 412,
+        "storage": "copied"
+      },
+      "a-88ae5a14bab656f8": {
+        "id": "a-88ae5a14bab656f8",
+        "image": {
+          "hasAlpha": true,
+          "height": 40,
+          "width": 60
+        },
+        "importedAt": "2026-12-23T16:09:38.899Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-mouth-ai.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-88ae5a14bab656f8.png",
+        "sha256": "94fea66d8646eb20458aa97dd4502d6c5d8355358d046da8db4d74dd52950b4a",
+        "sizeBytes": 203,
+        "storage": "copied"
+      },
+      "a-8fe23d5cf77c828b": {
+        "id": "a-8fe23d5cf77c828b",
+        "image": {
+          "hasAlpha": true,
+          "height": 150,
+          "width": 44
+        },
+        "importedAt": "2026-12-23T16:09:38.876Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-arm-left.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-8fe23d5cf77c828b.png",
+        "sha256": "4ddc85759234fb1c723839e832675fd0984857140c9e181c3a0c69f705b95917",
+        "sizeBytes": 412,
+        "storage": "copied"
+      },
+      "a-915250c4149920e1": {
+        "id": "a-915250c4149920e1",
+        "image": {
+          "hasAlpha": true,
+          "height": 240,
+          "width": 160
+        },
+        "importedAt": "2026-12-23T16:09:38.902Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-torso.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-915250c4149920e1.png",
+        "sha256": "d19480a519610134a56d6cbb035682cb7e2bb99df1178388e3aa9beddc9dbb73",
+        "sizeBytes": 768,
+        "storage": "copied"
+      },
+      "a-a4296a3b4bebe830": {
+        "id": "a-a4296a3b4bebe830",
+        "image": {
+          "hasAlpha": true,
+          "height": 60,
+          "width": 120
+        },
+        "importedAt": "2026-12-23T16:09:38.888Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-face-neutral.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-a4296a3b4bebe830.png",
+        "sha256": "637e741fe2900d845052ad276d1d1f5fd3e4fa6962d765337cc576ad27ecac46",
+        "sizeBytes": 237,
+        "storage": "copied"
+      },
+      "a-b0d962eb559de6ef": {
+        "id": "a-b0d962eb559de6ef",
+        "image": {
+          "hasAlpha": true,
+          "height": 40,
+          "width": 60
+        },
+        "importedAt": "2026-12-23T16:09:38.929Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-mouth-rest.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-b0d962eb559de6ef.png",
+        "sha256": "8c04369c6cd909eb7e7ceafa5a4cef13841930753e440219628189609e6f2beb",
+        "sizeBytes": 112,
+        "storage": "copied"
+      },
+      "a-b791f8a19a1a564d": {
+        "id": "a-b791f8a19a1a564d",
+        "image": {
+          "hasAlpha": true,
+          "height": 40,
+          "width": 60
+        },
+        "importedAt": "2026-12-23T16:09:38.895Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "alex-mouth-rest.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-b791f8a19a1a564d.png",
+        "sha256": "8c04369c6cd909eb7e7ceafa5a4cef13841930753e440219628189609e6f2beb",
+        "sizeBytes": 112,
+        "storage": "copied"
+      },
+      "a-cd648843cd4b9455": {
+        "id": "a-cd648843cd4b9455",
+        "image": {
+          "hasAlpha": true,
+          "height": 60,
+          "width": 120
+        },
+        "importedAt": "2026-12-23T16:09:38.925Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-face-happy.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-cd648843cd4b9455.png",
+        "sha256": "904cec7fc8e4623cc2f604aac612ec81b9950db2030799e5072e270354e45ce7",
+        "sizeBytes": 262,
+        "storage": "copied"
+      },
+      "a-e8477ee6bec89554": {
+        "id": "a-e8477ee6bec89554",
+        "image": {
+          "hasAlpha": true,
+          "height": 190,
+          "width": 52
+        },
+        "importedAt": "2026-12-23T16:09:38.913Z",
+        "kind": "image",
+        "mime": "image/png",
+        "name": "mia-leg-left.png",
+        "origin": {
+          "kind": "import"
+        },
+        "path": "assets/images/a-e8477ee6bec89554.png",
+        "sha256": "36f3f4b604d0d04c131331c4f37235636b2c345b7953a65c00bf6ee92eea4103",
+        "sizeBytes": 411,
+        "storage": "copied"
+      }
+    },
+    "audioClips": {},
+    "audioTracks": {},
+    "characters": {
+      "ch-80ed8c8d42873c8f": {
+        "id": "ch-80ed8c8d42873c8f",
+        "imageAssetId": "a-2e8959b9e047ed68",
+        "kind": "cutout",
+        "name": "Alex",
+        "rig": {
+          "drawOrder": [
+            "part-705f8ac6e3bd9189",
+            "part-65f041eba765d0e4",
+            "part-04b8956d07c19302",
+            "part-6e2b306eaf96df81",
+            "part-50aadbc52a6bc6cb",
+            "part-f8487eebb3a763f1",
+            "part-4259bb58ee5390b7",
+            "part-db1e08fc34f1c912"
+          ],
+          "parts": {
+            "part-04b8956d07c19302": {
+              "assetId": "a-8fe23d5cf77c828b",
+              "id": "part-04b8956d07c19302",
+              "name": "Left arm",
+              "parentId": "part-6e2b306eaf96df81",
+              "pivot": {
+                "x": 22,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 14,
+                "y": 26
+              },
+              "rotationLimits": {
+                "max": 120,
+                "min": -120
+              }
+            },
+            "part-4259bb58ee5390b7": {
+              "id": "part-4259bb58ee5390b7",
+              "name": "Mouth",
+              "parentId": "part-50aadbc52a6bc6cb",
+              "pivot": {
+                "x": 30,
+                "y": 20
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 60,
+                "y": 90
+              },
+              "swapSetId": "set-4050c152af348114"
+            },
+            "part-50aadbc52a6bc6cb": {
+              "assetId": "a-7351a66733634264",
+              "id": "part-50aadbc52a6bc6cb",
+              "name": "Head",
+              "parentId": "part-6e2b306eaf96df81",
+              "pivot": {
+                "x": 60,
+                "y": 116
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 80,
+                "y": 6
+              },
+              "rotationLimits": {
+                "max": 30,
+                "min": -30
+              }
+            },
+            "part-65f041eba765d0e4": {
+              "assetId": "a-5b4af25685695346",
+              "id": "part-65f041eba765d0e4",
+              "name": "Right leg",
+              "parentId": "part-6e2b306eaf96df81",
+              "pivot": {
+                "x": 26,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 108,
+                "y": 226
+              },
+              "rotationLimits": {
+                "max": 45,
+                "min": -45
+              }
+            },
+            "part-6e2b306eaf96df81": {
+              "assetId": "a-2e8959b9e047ed68",
+              "id": "part-6e2b306eaf96df81",
+              "name": "Torso",
+              "pivot": {
+                "x": 80,
+                "y": 0
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 0,
+                "y": 0
+              }
+            },
+            "part-705f8ac6e3bd9189": {
+              "assetId": "a-57587bfae50d8100",
+              "id": "part-705f8ac6e3bd9189",
+              "name": "Left leg",
+              "parentId": "part-6e2b306eaf96df81",
+              "pivot": {
+                "x": 26,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 52,
+                "y": 226
+              },
+              "rotationLimits": {
+                "max": 45,
+                "min": -45
+              }
+            },
+            "part-db1e08fc34f1c912": {
+              "assetId": "a-664ec0f1d72ce40a",
+              "id": "part-db1e08fc34f1c912",
+              "name": "Right arm",
+              "parentId": "part-6e2b306eaf96df81",
+              "pivot": {
+                "x": 22,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 146,
+                "y": 26
+              },
+              "rotationLimits": {
+                "max": 120,
+                "min": -120
+              }
+            },
+            "part-f8487eebb3a763f1": {
+              "id": "part-f8487eebb3a763f1",
+              "name": "Face",
+              "parentId": "part-50aadbc52a6bc6cb",
+              "pivot": {
+                "x": 60,
+                "y": 30
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 60,
+                "y": 56
+              },
+              "swapSetId": "set-b20149f6fcda0c93"
+            }
+          },
+          "swapSets": {
+            "set-4050c152af348114": {
+              "defaultVariantId": "var-2175c491ecb181e4",
+              "id": "set-4050c152af348114",
+              "name": "Mouths",
+              "slot": "mouth",
+              "variants": [
+                {
+                  "assetId": "a-b791f8a19a1a564d",
+                  "id": "var-2175c491ecb181e4",
+                  "mouthShape": "rest",
+                  "name": "Rest"
+                },
+                {
+                  "assetId": "a-88ae5a14bab656f8",
+                  "id": "var-37cc72a9d1ee0f28",
+                  "mouthShape": "AI",
+                  "name": "A/I"
+                }
+              ]
+            },
+            "set-b20149f6fcda0c93": {
+              "defaultVariantId": "var-d6e400559cfc23b8",
+              "id": "set-b20149f6fcda0c93",
+              "name": "Expressions",
+              "slot": "expression",
+              "variants": [
+                {
+                  "assetId": "a-a4296a3b4bebe830",
+                  "expression": "neutral",
+                  "id": "var-d6e400559cfc23b8",
+                  "name": "Neutral"
+                },
+                {
+                  "assetId": "a-81b94c04ab0cc6c1",
+                  "expression": "happy",
+                  "id": "var-0bc733d8bfe04c62",
+                  "name": "Happy"
+                }
+              ]
+            }
+          }
+        },
+        "speakerColor": "#9DB8FF"
+      },
+      "ch-e328d995b504d280": {
+        "id": "ch-e328d995b504d280",
+        "imageAssetId": "a-915250c4149920e1",
+        "kind": "cutout",
+        "name": "Mia",
+        "rig": {
+          "drawOrder": [
+            "part-c047ed6b7f2d23cb",
+            "part-541b5f8db61321eb",
+            "part-1cd53f774abd56a6",
+            "part-80da8cb6f37cba07",
+            "part-b667a8896b723d0c",
+            "part-9f5f69735049d4ab",
+            "part-78c6397082a6ef27",
+            "part-8c10420014071470"
+          ],
+          "parts": {
+            "part-1cd53f774abd56a6": {
+              "assetId": "a-7de42e8c49dfda6d",
+              "id": "part-1cd53f774abd56a6",
+              "name": "Left arm",
+              "parentId": "part-80da8cb6f37cba07",
+              "pivot": {
+                "x": 22,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 14,
+                "y": 26
+              },
+              "rotationLimits": {
+                "max": 120,
+                "min": -120
+              }
+            },
+            "part-541b5f8db61321eb": {
+              "assetId": "a-6e72b78e2f65046c",
+              "id": "part-541b5f8db61321eb",
+              "name": "Right leg",
+              "parentId": "part-80da8cb6f37cba07",
+              "pivot": {
+                "x": 26,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 108,
+                "y": 226
+              },
+              "rotationLimits": {
+                "max": 45,
+                "min": -45
+              }
+            },
+            "part-78c6397082a6ef27": {
+              "id": "part-78c6397082a6ef27",
+              "name": "Mouth",
+              "parentId": "part-b667a8896b723d0c",
+              "pivot": {
+                "x": 30,
+                "y": 20
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 60,
+                "y": 90
+              },
+              "swapSetId": "set-bf75418658da45fd"
+            },
+            "part-80da8cb6f37cba07": {
+              "assetId": "a-915250c4149920e1",
+              "id": "part-80da8cb6f37cba07",
+              "name": "Torso",
+              "pivot": {
+                "x": 80,
+                "y": 0
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 0,
+                "y": 0
+              }
+            },
+            "part-8c10420014071470": {
+              "assetId": "a-865ae5003ae2eca5",
+              "id": "part-8c10420014071470",
+              "name": "Right arm",
+              "parentId": "part-80da8cb6f37cba07",
+              "pivot": {
+                "x": 22,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 146,
+                "y": 26
+              },
+              "rotationLimits": {
+                "max": 120,
+                "min": -120
+              }
+            },
+            "part-9f5f69735049d4ab": {
+              "id": "part-9f5f69735049d4ab",
+              "name": "Face",
+              "parentId": "part-b667a8896b723d0c",
+              "pivot": {
+                "x": 60,
+                "y": 30
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 60,
+                "y": 56
+              },
+              "swapSetId": "set-80eed35396587ff1"
+            },
+            "part-b667a8896b723d0c": {
+              "assetId": "a-5812213636be7ab9",
+              "id": "part-b667a8896b723d0c",
+              "name": "Head",
+              "parentId": "part-80da8cb6f37cba07",
+              "pivot": {
+                "x": 60,
+                "y": 116
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 80,
+                "y": 6
+              },
+              "rotationLimits": {
+                "max": 30,
+                "min": -30
+              }
+            },
+            "part-c047ed6b7f2d23cb": {
+              "assetId": "a-e8477ee6bec89554",
+              "id": "part-c047ed6b7f2d23cb",
+              "name": "Left leg",
+              "parentId": "part-80da8cb6f37cba07",
+              "pivot": {
+                "x": 26,
+                "y": 14
+              },
+              "rest": {
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "x": 52,
+                "y": 226
+              },
+              "rotationLimits": {
+                "max": 45,
+                "min": -45
+              }
+            }
+          },
+          "swapSets": {
+            "set-80eed35396587ff1": {
+              "defaultVariantId": "var-757bf2361557862d",
+              "id": "set-80eed35396587ff1",
+              "name": "Expressions",
+              "slot": "expression",
+              "variants": [
+                {
+                  "assetId": "a-1ba5205b3076d7e5",
+                  "expression": "neutral",
+                  "id": "var-757bf2361557862d",
+                  "name": "Neutral"
+                },
+                {
+                  "assetId": "a-cd648843cd4b9455",
+                  "expression": "happy",
+                  "id": "var-6c45e28aff739238",
+                  "name": "Happy"
+                }
+              ]
+            },
+            "set-bf75418658da45fd": {
+              "defaultVariantId": "var-d362af72fb0fda25",
+              "id": "set-bf75418658da45fd",
+              "name": "Mouths",
+              "slot": "mouth",
+              "variants": [
+                {
+                  "assetId": "a-b0d962eb559de6ef",
+                  "id": "var-d362af72fb0fda25",
+                  "mouthShape": "rest",
+                  "name": "Rest"
+                },
+                {
+                  "assetId": "a-3d637a494ba4de4e",
+                  "id": "var-0dd7222f5d52b6da",
+                  "mouthShape": "AI",
+                  "name": "A/I"
+                }
+              ]
+            }
+          }
+        },
+        "speakerColor": "#36CFC0"
+      }
+    },
+    "clips": {
+      "clip-5a48f1d9-1cb1-4fc0-a3c1-ff7e2b80459c": {
+        "duration": 7056000000,
+        "id": "clip-5a48f1d9-1cb1-4fc0-a3c1-ff7e2b80459c",
+        "layerId": "layer-c583beac-3b6b-47b8-8687-97dea056e706",
+        "start": 0
+      }
+    },
+    "cues": {},
+    "exportPresets": {},
+    "layers": {
+      "cam": {
+        "anim": {},
+        "base": {
+          "rotation": 0,
+          "x": 960,
+          "y": 540,
+          "zoom": 1
+        },
+        "blendMode": "normal",
+        "id": "cam",
+        "kind": "camera",
+        "locked": false,
+        "name": "Camera",
+        "visible": true
+      },
+      "layer-c583beac-3b6b-47b8-8687-97dea056e706": {
+        "anim": {
+          "y": {
+            "keys": [
+              {
+                "ease": "inOut",
+                "id": "key-04f2cea3-f9df-4b33-9ded-b3679321862a",
+                "t": 0,
+                "value": 540
+              },
+              {
+                "ease": "inOut",
+                "id": "key-29eece5e-cf5f-4e74-8137-ba85dc26f773",
+                "t": 399840000,
+                "value": 386.4
+              },
+              {
+                "ease": "linear",
+                "id": "key-b384b6f8-f0b7-4989-badd-ae372ced6cda",
+                "t": 987840000,
+                "value": 540
+              }
+            ]
+          }
+        },
+        "base": {
+          "x": 960,
+          "y": 540
+        },
+        "blendMode": "normal",
+        "characterId": "ch-80ed8c8d42873c8f",
+        "id": "layer-c583beac-3b6b-47b8-8687-97dea056e706",
+        "kind": "character",
+        "locked": false,
+        "name": "Alex",
+        "visible": true
+      }
+    },
+    "lexicon": {},
+    "lines": {
+      "x-d6321f0fa6d1f799": {
+        "id": "x-d6321f0fa6d1f799",
+        "index": 0,
+        "lang": "km",
+        "plannedStart": 0,
+        "sceneId": "s-15e88babe6baa571",
+        "speakerId": "ch-80ed8c8d42873c8f",
+        "text": "សួស្តី Mia!",
+        "voiceId": "x-cace4510787d105f"
+      },
+      "x-fbb0bf581b4ecdc2": {
+        "id": "x-fbb0bf581b4ecdc2",
+        "index": 1,
+        "lang": "km",
+        "plannedStart": 0,
+        "sceneId": "s-15e88babe6baa571",
+        "speakerId": "ch-e328d995b504d280",
+        "text": "សួស្តី Alex!",
+        "voiceId": "x-999f4b45eae2830f"
+      }
+    },
+    "notes": {},
+    "presets": {},
+    "scenes": {
+      "s-15e88babe6baa571": {
+        "duration": 7056000000,
+        "id": "s-15e88babe6baa571",
+        "title": "ថ្នាក់រៀន"
+      }
+    },
+    "takes": {},
+    "voices": {
+      "x-999f4b45eae2830f": {
+        "engine": "voxcpm2",
+        "id": "x-999f4b45eae2830f",
+        "languages": [
+          "km"
+        ],
+        "modelId": "openbmb/VoxCPM2",
+        "modelVersion": "2.0.3",
+        "name": "Mia",
+        "params": {
+          "cfgValue": 2,
+          "inferenceTimesteps": 10,
+          "pauseMs": 250,
+          "seed": 27,
+          "style": "A young woman with a bright, high, cheerful voice"
+        }
+      },
+      "x-cace4510787d105f": {
+        "engine": "voxcpm2",
+        "id": "x-cace4510787d105f",
+        "languages": [
+          "km"
+        ],
+        "modelId": "openbmb/VoxCPM2",
+        "modelVersion": "2.0.3",
+        "name": "Alex",
+        "params": {
+          "cfgValue": 2,
+          "inferenceTimesteps": 10,
+          "pauseMs": 250,
+          "seed": 11,
+          "style": "A man with a low, deep voice who speaks calmly and slowly"
+        }
+      }
+    }
+  },
+  "format": "motionstudio.project",
+  "order": {
+    "audioTracks": [],
+    "scenes": [
+      "s-15e88babe6baa571"
+    ],
+    "visualRoot": [
+      "cam",
+      "layer-c583beac-3b6b-47b8-8687-97dea056e706"
+    ]
+  },
+  "project": {
+    "createdAt": "2026-12-23T16:09:38.746Z",
+    "id": "p-b044d10ee2ec56eb",
+    "modifiedAt": "2026-12-23T16:09:39.161Z",
+    "name": "Story"
+  },
+  "schemaVersion": 1,
+  "settings": {
+    "background": "#111318",
+    "fps": 30,
+    "height": 1080,
+    "languages": {
+      "content": [
+        "en"
+      ],
+      "source": "en"
+    },
+    "sampleRate": 48000,
+    "width": 1920
+  },
+  "timebase": 705600000
+}

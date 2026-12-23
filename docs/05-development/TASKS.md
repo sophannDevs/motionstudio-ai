@@ -214,9 +214,9 @@ Phase 14 follows the Phase 14 brief (the "Prompt 14" file at the repository root
 |---|---|---|---|---|---|---|---|
 | DEV-210 | Foundations: save a made image, part geometry, visible-pixel selection | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-11 | DEV-203 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-23, approved by the owner |
 | DEV-211 | The Cut out screen: frame, cut, joints, try a pose | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-11 | DEV-210 | The record's criteria are met with evidence and no schema change; the owner approves | L | Done 2026-12-23, approved by the owner |
-| DEV-212 | Mouth from the drawing, and Wave, Point and Talk | 14 | P14_SLICE1_PLAN; CHAR-12 | DEV-211 | The record's criteria are met with evidence and no schema change; the owner approves | M | Completed, approved by the owner 2026-12-23 |
-| DEV-213 | Character package: export and import | 14 | P14_SLICE1_PLAN; CHAR-13 | DEV-210 | The record's criteria are met with evidence and no schema change; the owner approves | M | Completed, approved by the owner 2026-12-23 |
-| DEV-214 | Proof: automated run, then the owner's character to MP4 | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-12, CHAR-13 | DEV-211, DEV-212, DEV-213 | The record's criteria are met with evidence and no schema change; the owner approves | M | Plan approved 2026-12-23; not started |
+| DEV-212 | Mouth from the drawing, and Wave, Point and Talk | 14 | P14_SLICE1_PLAN; CHAR-12 | DEV-211 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-23, approved by the owner |
+| DEV-213 | Character package: export and import | 14 | P14_SLICE1_PLAN; CHAR-13 | DEV-210 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-23, approved by the owner |
+| DEV-214 | Proof: automated run, then the owner's character to MP4 | 14 | P14_SLICE1_PLAN; CHAR-10, CHAR-12, CHAR-13 | DEV-211, DEV-212, DEV-213 | The record's criteria are met with evidence and no schema change; the owner approves | M | In progress since 2026-12-23 |
 
 ---
 
@@ -390,3 +390,5 @@ Phase 14 follows the Phase 14 brief (the "Prompt 14" file at the repository root
 | 2026-12-23 | DEV-212 completion approved by the owner |
 | 2026-12-23 | DEV-213 built and reviewed; awaiting completion approval |
 | 2026-12-23 | DEV-213 completion approved by the owner |
+| 2026-12-23 | DEV-212 and DEV-213 rows: status worded "Done", as the task checker reads it |
+| 2026-12-23 | DEV-214 started |

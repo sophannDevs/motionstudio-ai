@@ -105,6 +105,12 @@ export function mouthSets(c: Character): { setId: string; restId: string; openId
   });
 }
 
+/** Talking over the frames [first, last): open and shut by turns, and shut at `last` (STAGE_RULES.mouthFrames each). */
+export function talkKeys(first: number, last: number, openId: string, restId: string, keys = new Map<number, string>()): Map<number, string> {
+  for (let f = first, n = 0; f < last; f += STAGE_RULES.mouthFrames, n++) keys.set(f, n % 2 === 0 ? openId : restId);
+  return keys.set(last, restId);
+}
+
 /** What the result will lack or replace, in words; read from the project before staging. */
 export function stagingWarnings(doc: ProjectDocument, choices: Pick<StageChoices, 'mouths'>): string[] {
   const out: string[] = [];
@@ -288,8 +294,7 @@ export function stageScript(input: StageScript): Recipe {
           const first = frameFrom(start, fps);
           const last = tickToFrame(end - 1, fps);
           if (last <= first) continue;
-          for (let f = first, n = 0; f < last; f += STAGE_RULES.mouthFrames, n++) keys.set(f, n % 2 === 0 ? set.openId : set.restId);
-          keys.set(last, set.restId);
+          talkKeys(first, last, set.openId, set.restId, keys);
         }
         if (keys.size === 0) continue;
         d.entities.layers[layerId]!.anim[`swap.${set.setId}`] = {

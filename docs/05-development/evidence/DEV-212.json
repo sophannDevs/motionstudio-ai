@@ -1,0 +1,170 @@
+{
+ "task": "DEV-212",
+ "requirements": [
+  "REQ-07"
+ ],
+ "date": "2026-12-23",
+ "environment": {
+  "os": "Darwin 27.0.0",
+  "python": "3.15.2",
+  "runner": "scripts/harness/run_gates.py"
+ },
+ "git": {
+  "commit": "09c37dc",
+  "branch": "main",
+  "working_tree": "dirty",
+  "note": "The working tree also holds DEV-213 work in progress from another session, so the tests ran on a copy without it."
+ },
+ "commands": [
+  {
+   "cmd": "validate_task.py <record>",
+   "exit_code": 0,
+   "summary": "record valid"
+  },
+  {
+   "cmd": "git ls-files | sensitive-name filter",
+   "exit_code": 0,
+   "summary": "none tracked"
+  },
+  {
+   "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+   "exit_code": 0,
+   "summary": "0 changed or untracked paths"
+  },
+  {
+   "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+   "exit_code": 0,
+   "summary": ""
+  },
+  {
+   "cmd": "verify_package.py --no-write",
+   "exit_code": 0,
+   "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+  },
+  {
+   "cmd": "check_docs.py",
+   "exit_code": 0,
+   "summary": "check_docs: 250 files, 2528 relative links, 0 problems"
+  },
+  {
+   "cmd": "check_ids.py",
+   "exit_code": 0,
+   "summary": "ok   no duplicate IDs in 6 registries"
+  },
+  {
+   "cmd": "check_index.py",
+   "exit_code": 0,
+   "summary": "ok   INDEX.md lists 117 documents, all exist and none is unlisted"
+  },
+  {
+   "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "94 files, 1571 tests passed"
+  },
+  {
+   "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "no errors"
+  },
+  {
+   "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "no errors"
+  },
+  {
+   "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "no errors"
+  },
+  {
+   "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "no errors"
+  },
+  {
+   "cmd": "node scripts/check-imports.mjs (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "228 files checked, 0 problems"
+  },
+  {
+   "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "build passed"
+  },
+  {
+   "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (on HEAD 09c37dc plus only DEV-212 files, in a copy outside the tree)",
+   "exit_code": 0,
+   "summary": "28 files passed, 1 skipped; 172 tests passed, 1 skipped"
+  },
+  {
+   "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/gestures.e2e.test.ts (same copy, after the Choose image run was added)",
+   "exit_code": 0,
+   "summary": "1 file, 3 tests passed"
+  }
+ ],
+ "gates": {
+  "G1": {
+   "status": "PASS",
+   "method": "scripts/harness/validate_task.py",
+   "commands": [
+    0
+   ],
+   "findings": []
+  },
+  "G5": {
+   "status": "PASS",
+   "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+   "commands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "findings": []
+  },
+  "G6": {
+   "status": "PASS",
+   "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+   "commands": [
+    5,
+    6,
+    7
+   ]
+  },
+  "G3": {
+   "status": "PASS",
+   "method": "unit, DOM and e2e tests; four type checks; import lint; build",
+   "commands": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "G4": {
+   "status": "PASS",
+   "method": "each acceptance criterion mapped to a test in the task record",
+   "commands": [
+    8,
+    16,
+    15
+   ]
+  },
+  "G2": {
+   "status": "PASS",
+   "review": {
+    "by": "system-architect",
+    "summary": "Review by reading code: architecture compliance PASS; one high, three medium and some low correctness findings. All were fixed afterwards with tests, not reviewed again, except one low finding that is open: rotation limits can hold back an arm drawn far inward although turning it the other way round would fit. An agent opinion, not observed evidence."
+   }
+  },
+  "G7": {
+   "status": "NOT_RUN",
+   "reason": "computed by check_completion.py"
+  }
+ },
+ "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

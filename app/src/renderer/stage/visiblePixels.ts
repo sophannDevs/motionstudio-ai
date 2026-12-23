@@ -105,3 +105,9 @@ export function useVisiblePixels(session: string | null, assets: readonly (Asset
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keys, loaded]);
 }
+
+/** One image's visible pixels, waiting for them to be read; undefined when they cannot be. */
+export async function visiblePixelsOf(session: string, a: Asset): Promise<VisiblePixels | undefined> {
+  if (a.image?.hasAlpha && !kept.has(keyOf(session, a))) await load(session, a);
+  return kept.get(keyOf(session, a));
+}

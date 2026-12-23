@@ -10,6 +10,7 @@ import type { Character } from '../../../shared/evaluator';
 import { SLOT_LABEL, addSwapSetFrom, addVariantsFrom, removeSwapSetAction, removeVariantAction } from './characterActions';
 import { AssetImage, ImagePicker, RigCanvas } from './parts';
 import { NeedsCutout } from './BodyPartsTab';
+import { MakeMouth } from './MakeMouth';
 
 type Rig = NonNullable<Character['rig']>;
 
@@ -33,6 +34,7 @@ export function ExpressionsTab({ c }: { c: Character }) {
   const [picking, setPicking] = useState<Picking>(null);
   const [preview, setPreview] = useState<{ setId: string; variantId: string } | null>(null);
   const [targets, setTargets] = useState<Partial<Record<SwapSlot, string>>>({});
+  const [making, setMaking] = useState(false);
   const rig = c.rig;
   if (c.kind !== 'cutout' || !rig) return <NeedsCutout c={c} />;
   const sets = Object.values(rig.swapSets);
@@ -56,6 +58,9 @@ export function ExpressionsTab({ c }: { c: Character }) {
                   </span>
                 ) : null}
                 <div className="flex-1" />
+                {slot === 'mouth' && ofSlot.length === 0 ? (
+                  <Button onClick={() => setMaking(true)}>Make from the drawing…</Button>
+                ) : null}
                 <label className="flex items-center gap-6 text-label text-fg-2">
                   {slot === 'pose' ? 'Takes over' : 'Hangs from'}
                   <select
@@ -131,6 +136,7 @@ export function ExpressionsTab({ c }: { c: Character }) {
         <RigCanvas doc={doc} rig={rig} {...(shown ? { show: shown } : {})} height={320} label={`${c.name} preview`} />
         <p className="text-label text-fg-3">Click an image to preview it on the character. In a scene, set expression, mouth and pose at the playhead from the editor’s inspector; each change is a hold key, so it swaps at exactly that frame.</p>
       </aside>
+      <MakeMouth c={{ ...c, rig }} open={making} onClose={() => setMaking(false)} />
       <ImagePicker
         open={picking !== null}
         title={picking?.kind === 'more' ? `Add images to ${rig.swapSets[picking.setId]?.name ?? 'set'}` : `New ${picking?.kind === 'new' ? SLOT_LABEL[picking.slot].toLowerCase() : ''} set`}

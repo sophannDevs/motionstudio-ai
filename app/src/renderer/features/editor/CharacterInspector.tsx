@@ -11,6 +11,7 @@ import { Button } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useEditorStore } from './editorStore';
 import { round } from './editorActions';
+import { GestureSection } from './GestureSection';
 import { PART_PROP_LABEL, clearSwapKey, copyPoseFromSelection, pasteCopiedPose, partKeyAt, setPartValues, setSwapVariant, swapKeyAt, togglePartKey } from './characterKeys';
 
 const FIELDS: { prop: PartProp; unit: string; factor: number }[] = [
@@ -123,6 +124,7 @@ export function CharacterInspector({ doc, layer, tick, readOnly }: { doc: Projec
           ) : (
             <p className="text-label text-fg-3">Choose a part, or click one on the canvas, to turn or move it.</p>
           )}
+          <GestureSection key={c.id} layer={layer} c={{ ...c, rig }} readOnly={readOnly} />
           <div className="flex flex-col gap-6" data-testid="pose-tools">
             <p className="text-label text-fg-3">Copy and paste pose{pose ? ` · from “${pose.layerName}”` : ''}</p>
             <div className="grid grid-cols-2 gap-6">

@@ -3,7 +3,7 @@
 // widths are not proven here.
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
-import { addSwapSet, captionRows, createCharacter, deleteCharacter, speakingCharacters, stageScript, type StageChoices } from '../../src/shared/commands';
+import { addMouthSet, addSwapSet, captionRows, createCharacter, deleteCharacter, removeSwapSet, speakingCharacters, stageScript, type StageChoices } from '../../src/shared/commands';
 import { measureText } from '../../src/renderer/stage/textMetrics';
 import { corners, evaluate, multiply, type EvalContext, type TextContent } from '../../src/shared/evaluator';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, secondsToTicks, validateProject, type Asset, type ProjectDocument, type Take } from '../../src/shared/schema';
@@ -233,6 +233,23 @@ describe('building the animation', () => {
         expect(tickToFrame(during[1]!.t, doc.settings.fps) - tickToFrame(during[0]!.t, doc.settings.fps)).toBe(4);
       }
       expect(character(doc, 'miaC').anim['swap.mouths']).toBeUndefined();
+    }
+  });
+
+  it('moves a mouth that was made from the drawing, with nothing changed for it (CHAR-12 AC5)', () => {
+    // The part is left with its own shut mouth, as a cut leaves it, and the set is made with the app's command.
+    const made = produce(project(), (d) => {
+      removeSwapSet('alex', 'mouths')(d);
+      addMouthSet({ characterId: 'alex', partId: 'mouth', open: asset('mouth-open', 'image', { width: 80, height: 40 }), ids: { set: 'made', rest: 'm-rest', open: 'm-open' } })(d);
+    });
+    const doc = build(made);
+    const keys = character(doc, 'alex').anim['swap.made']!.keys;
+    const own = spoken(doc).filter((s) => s.line.speakerId === 'alex');
+    expect(own.length).toBeGreaterThan(0);
+    for (const s of own) {
+      const during = keys.filter((k) => s.start <= k.t && k.t < s.end);
+      expect(during.map((k) => k.value).slice(0, 2)).toEqual(['m-open', 'm-rest']);
+      expect(during.at(-1)!.value).toBe('m-rest');
     }
   });
 

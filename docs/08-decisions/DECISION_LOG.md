@@ -71,6 +71,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-052](#dec-052--the-issue-register-is-known_issuesmd-no-public-issue-tracker) | The issue register is KNOWN_ISSUES.md; no public issue tracker | PROPOSED | Not yet reviewed (Phase 11-lite approved by the owner, 2026-12-20) | Phase 11 Stage 11.2 (ISSUE_MANAGEMENT.md) |
 | [DEC-053](#dec-053--the-cut-out-rig-is-the-skeleton-no-bone-entity) | The cut-out rig is the skeleton; no Bone entity | PROPOSED | Not yet reviewed (writing the entry approved with the slice 5 plan, owner, 2026-12-22) | Owner review; POC-12-06 if inverse kinematics is approved |
 | [DEC-054](#dec-054--script-to-animation-code-computes-the-plan-is-not-saved) | Script to animation: code computes; the plan is not saved | PROPOSED | Not yet reviewed (approach approved with the Phase 13 slice 1 plan, owner, 2026-12-22) | DEV-201 (STORY-04) |
+| [DEC-055](#dec-055--cut-out-parts-are-images-of-the-drawings-size) | Cut-out parts are images of the drawing's size | PROPOSED | `system-architect` in DEV-210 (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-210 (CHAR-10, CHAR-11) |
+| [DEC-056](#dec-056--a-character-is-shared-as-a-folder-and-import-trusts-nothing-in-it) | A character is shared as a folder, and import trusts nothing in it | PROPOSED | `security-reviewer`, by reading (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-213 (CHAR-13) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2006,6 +2008,35 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-056 · A character is shared as a folder, and import trusts nothing in it
+
+**Status:** PROPOSED · **Date:** 2026-12-23 · **Related:** [P14_SLICE1_PLAN.md](../05-development/tasks/P14_SLICE1_PLAN.md); [CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §8.1; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) IPC-27, IPC-28; [SECURITY.md](../06-quality/SECURITY.md) §5; CHAR-13; DEV-213.
+
+**Context.** A character built in one project is wanted in another. A package can come from another person, so it is input from outside.
+
+**Proposal.**
+1. A package is a folder `Name.mscharacter` with `character.json` (its own format name and version) and an `images` folder. It is separate from the project format.
+2. Import gives every item a new ID, numbers a taken name, sets each image's origin to `import`, and is one undo step.
+3. Anything the reader does not know, or over a limit, refuses the whole package. A newer version is refused, not read in part.
+4. Export never overwrites. It sends the checksum of each image the window shows, so a picture that Undo removed is not saved.
+5. The note on source and rights stays in the package. The project keeps no copy.
+
+**Alternatives considered.**
+- A zip archive: one file to share, but it needs an archive library (a new dependency) and protection against path tricks and decompression bombs.
+- A shared character library in the app data: easier reuse on one computer, but nothing to hand to someone else, and a second store to keep.
+- A field for the note in the project: needs schema version 2 and a migration.
+
+**Consequences.**
+- No project schema, evaluator, renderer or dependency change.
+- The user shares a folder, not one file.
+- Images travel byte for byte, with any hidden photo details.
+- The note is lost if the package folder is deleted.
+- A change to the package format needs a new version number and a rule for reading version 1.
+
+**Validation required before acceptance.** DEV-213 meets CHAR-13, and the owner approves. DEV-214 moves the owner's own character.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2063,3 +2094,4 @@ The status stays PROPOSED.
 | 2026-12-22 | DEV-196: DEC-053 added (the cut-out rig is the skeleton; no Bone entity), PROPOSED |
 | 2026-12-22 | Phase 13 slice 1: DEC-054 added (script to animation: code computes; the plan is not saved), PROPOSED |
 | 2026-12-23 | Phase 14 slice 1: DEC-055 added (cut-out parts are images of the drawing's size), PROPOSED |
+| 2026-12-23 | Phase 14 slice 1: DEC-056 added (a character is shared as a folder; import trusts nothing in it), PROPOSED; the index row of DEC-055, left out before, added |

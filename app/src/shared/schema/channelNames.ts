@@ -34,6 +34,8 @@ export const CH = {
   assetsReplace: 'assets:replace', // IPC-22
   assetsImportSample: 'assets:importSample', // IPC-25 (DEV-202)
   assetsSaveImage: 'assets:saveImage', // IPC-26 (DEV-210)
+  charactersExportPackage: 'characters:exportPackage', // IPC-27 (DEV-213)
+  charactersImportPackage: 'characters:importPackage', // IPC-28 (DEV-213)
   tasksList: 'tasks:list', // IPC-30
   tasksCancel: 'tasks:cancel', // IPC-31
   tasksRetry: 'tasks:retry', // IPC-33

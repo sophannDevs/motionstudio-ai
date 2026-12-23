@@ -109,7 +109,7 @@ const SwapSetSchema = z.strictObject({
     .min(1)
     .max(MAX_SWAP_VARIANTS),
 });
-const CharacterSchema = z.strictObject({
+export const CharacterSchema = z.strictObject({
   id: IdSchema,
   name: Name,
   kind: z.enum(['static', 'cutout', 'voiceOnly']),
@@ -118,6 +118,7 @@ const CharacterSchema = z.strictObject({
   imageAssetId: IdSchema.optional(),
   rig: z.strictObject({ parts: map(PartSchema), drawOrder: z.array(IdSchema), swapSets: map(SwapSetSchema) }).optional(),
 });
+export type CharacterRecord = z.infer<typeof CharacterSchema>;
 
 export const EASE_NAMES = ['linear', 'in', 'out', 'inOut', 'hold'] as const;
 const Ease = z.union([

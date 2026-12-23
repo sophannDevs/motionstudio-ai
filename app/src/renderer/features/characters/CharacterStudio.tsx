@@ -24,6 +24,7 @@ import {
 } from './characterActions';
 import { AssetImage, Card, ReadyBadge, TypeBadge } from './parts';
 import { NewCharacter } from './NewCharacter';
+import { ExportCharacter, ImportCharacter } from './CharacterPackages';
 import { CutOutTab } from './cutout/CutOutTab';
 import { BodyPartsTab } from './BodyPartsTab';
 import { RiggingTab } from './RiggingTab';
@@ -46,12 +47,14 @@ function CastList({ doc, current, tab }: { doc: ProjectDocument; current: string
   const cast = castOrder(doc);
   return (
     <nav aria-label="Characters" className="flex w-232 shrink-0 flex-col gap-8 border-r border-line-subtle bg-panel p-10">
-      <div className="flex items-center gap-8 px-4 py-4">
-        <h2 className="text-h2 font-semibold">
+      <div className="flex items-center gap-4 px-2 py-4">
+        <h2 className="whitespace-nowrap text-h2 font-semibold">
           Characters <span className="text-label font-normal text-fg-3">· {cast.length}</span>
         </h2>
-        <div className="flex-1" />
-        <NewCharacter />
+        <div className="ml-auto flex items-center">
+          <ImportCharacter />
+          <NewCharacter />
+        </div>
       </div>
       <ul className="flex min-h-0 flex-col gap-6 overflow-y-auto" aria-label="Cast">
         {cast.map((c) => {
@@ -291,6 +294,7 @@ function Overview({ c, readiness }: { c: Character; readiness: Readiness }) {
             }}>
               Duplicate
             </Button>
+            <ExportCharacter c={c} />
             <Button icon="trash" onClick={() => void go.after(() => deleteCharacterAction(c.id), { to: 'characters' }, { replace: true })}>
               Delete
             </Button>

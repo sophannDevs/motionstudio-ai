@@ -182,6 +182,16 @@ The IPC rules are specified in [IPC_SPEC.md](../03-architecture/IPC_SPEC.md); th
 
 **Images the app makes (IPC-26, DEV-210).** The editor window may send pixels, not only file grants. Main treats them as untrusted, under SR-14 to SR-17 and SR-23: ownership, strict base64, PNG only, size limits, a full decode, a name chosen by main, and no write through a link. Such an image is never added to the generated-voice ledger, so it cannot become a voice reference. **Residual risk:** the full decode (`nativeImage`) runs in the main process on bytes the window sent, so a flaw in the image decoder could be reached from a compromised window. The PNG structure and the size limits are checked first, which narrows this but does not remove it (DEV-210 security review, finding F2).
 
+**Character packages (IPC-27 and IPC-28, DEV-213).** A package is a folder that may come from anyone, so import treats all of it as untrusted:
+
+- **What is read:** `character.json` and the images it lists. A link, any other file or folder (the files Finder and Explorer leave are ignored), an unknown field, a newer version, a path outside `images/`, or a wrong checksum or size refuses the package with a reason.
+- **Limits [A]:** 1 MiB for the description; 1,000 images; 256 MiB per image and 512 MiB in all; 1,073,741,824 pixels in all (256 images of 2048 × 2048), counted before each decode, because a small file can hold a huge image.
+- **What import writes:** new IDs, names and paths chosen by main, and the origin `import`. A refused import removes what it wrote.
+- **Export:** never overwrites, and writes no path from this computer, voice or take into the description.
+- **Folder choice:** the two folder purposes are single-use and serve no other channel.
+
+**Residual risks** (DEV-213 security review, 2026-12-23): within the pixel limit a hostile package can still make the app decode a few very large images before it is refused, for example four of 16384 × 16384, and the time this takes was not measured (F1); a WebP image is checked by its header only, so a damaged one can be imported (F5); the other images are decoded in the main process, as for any import, so a flaw in the decoder could be reached from a hostile package (F6). Export copies each image byte for byte, so hidden photo details (such as location) and the image file name travel with the package; the Export dialog says so (F3).
+
 ## 6. Child processes
 
 | ID | Requirement | Detail |
@@ -394,3 +404,4 @@ The Stage H review of Phase 7 found no blocker and nine findings for Phase 8, PF
 | 2026-12-19 | M9 stage 2a: §14 note for the macOS build (fuses read back, smoke test, the entitlements finding for SR-48) |
 | 2026-12-19 | SR-49: the relink offer for the other files in the same folder (DEV-066, KI-32): one OS dialog for the folder, then an in-app confirmation of exact-hash matches, owner's reading of "through an OS dialog" (question 1) |
 | 2026-12-23 | §5: note on images the app makes (IPC-26, DEV-210) |
+| 2026-12-23 | §5: note on character packages (IPC-27, IPC-28) and its residual risks (DEV-213) |

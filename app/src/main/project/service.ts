@@ -5,20 +5,31 @@ import { createReadStream } from 'node:fs';
 import { cp, lstat, mkdir, open as openFile, readFile, readdir, realpath, rename, rm, stat, utimes } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
+  CHARACTER_PACKAGE_FILE,
+  CHARACTER_PACKAGE_FORMAT,
+  CHARACTER_PACKAGE_LIMITS,
+  CHARACTER_PACKAGE_VERSION,
   CUT_OUT_ENGINE,
   MADE_IMAGE_LIMITS,
   PROJECT_FOLDER_SUFFIX,
   PROJECT_MAX_BYTES,
   appError,
+  characterImageIds,
+  characterPackageFolderName,
   fail,
   newProjectDocument,
   ok,
+  parseCharacterPackage,
   parseProjectText,
   projectNameProblem,
   serializeProject,
   validateProject,
+  withNewIds,
   type AppError,
   type Asset,
+  type CharacterPackage,
+  type CharacterRecord,
+  type ImportedCharacter,
   type OpenedProject,
   type ProjectDocument,
   type ProjectSettings,
@@ -29,6 +40,7 @@ import {
 import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic';
 import { RecentStore, viewOf } from '../storage/recent';
 import { LinkGrants, isNetworkOrDevicePath } from './linkGrants';
+import { PackageRefusal, imageChecker, openCharacterPackage } from './characterPackage';
 import { pngIsWhole, probeImage, IMAGE_LIMITS } from '../assets/probe';
 import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
 import { probeWav } from '../assets/wav';
@@ -144,6 +156,8 @@ export class ProjectService {
   private readonly offers = new Map<string, RelinkOffer>();
   /** Projects with a made image being written (IPC-26). */
   private readonly savingImage = new Set<string>();
+  /** Projects with a character package being read or written (IPC-27, IPC-28). */
+  private readonly packaging = new Set<string>();
 
   constructor(private readonly d: ServiceDeps) {
     this.recent = new RecentStore(d.appDataDir, d.appVersion, (m) => d.log.warn('recent', m));
@@ -1157,6 +1171,131 @@ export class ProjectService {
     };
     trustAsset(entry, asset);
     return ok({ asset });
+  }
+
+  // ---------- character packages (IPC-27, IPC-28; DEV-213) ----------
+
+  /** One package at a time per project, with a refusal turned into its message. */
+  private async withPackage<T>(windowId: number, projectId: string, work: (entry: OpenEntry) => Promise<T>): Promise<Result<T>> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) return fail('E_NOT_FOUND');
+    if (this.packaging.has(projectId)) return fail('E_RATE');
+    this.packaging.add(projectId);
+    try {
+      return ok(await work(entry));
+    } catch (e) {
+      if (!(e instanceof PackageRefusal)) return ioFail(e);
+      this.d.log.warn('characters', 'package refused', { code: e.code, reason: e.message });
+      return fail(e.code, { message: e.message, ...(e.problems.length > 0 ? { details: { problems: e.problems } } : {}) });
+    } finally {
+      this.packaging.delete(projectId);
+    }
+  }
+
+  /**
+   * Writes a character and its images as a new folder in `parent`. The folder must not exist: nothing is ever
+   * overwritten. The description is written last, so a folder left by a crash is not taken for a character.
+   */
+  exportCharacter(windowId: number, projectId: string, parent: string, character: CharacterRecord, note?: string, seen?: Record<string, string>): Promise<Result<{ folderName: string; images: number }>> {
+    return this.withPackage(windowId, projectId, async (entry) => {
+      const { id: _own, ...content } = character;
+      const ids = characterImageIds(content);
+      if (ids.length > CHARACTER_PACKAGE_LIMITS.maxImages) throw new PackageRefusal('E_INVALID', `The character has more than ${CHARACTER_PACKAGE_LIMITS.maxImages} images.`);
+      const found: { id: string; name: string; file: string }[] = [];
+      for (const assetId of ids) {
+        const a = entry.assets.get(assetId);
+        // Replace and Relink change main's record at once; an Undo of them reaches main only with the next save.
+        if (a && seen && seen[assetId] !== a.sha256) throw new PackageRefusal('E_CONFLICT', 'An image of this character differs from the one on screen. Save the project, then export again.');
+        const file = a?.kind === 'image' ? await this.assetFile(entry, a) : null;
+        if (a && file) found.push({ id: assetId, name: a.name, file });
+      }
+      if (found.length < ids.length) throw new PackageRefusal('E_NOT_FOUND', 'Some images of this character are missing. Relink them, then export again.');
+      const folderName = characterPackageFolderName(character.name);
+      const dir = join(parent, folderName);
+      try {
+        await mkdir(dir); // fails with EEXIST if anything has that name
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === 'EEXIST') throw new PackageRefusal('E_CONFLICT', 'A character with that name is already saved in this folder.');
+        throw e;
+      }
+      try {
+        await mkdir(join(dir, 'images'));
+        const check = imageChecker(this.d.decodes);
+        const images: CharacterPackage['images'] = {};
+        let total = 0;
+        for (const [i, f] of found.entries()) {
+          total += (await stat(f.file)).size;
+          if (total > CHARACTER_PACKAGE_LIMITS.maxImageBytes) throw new PackageRefusal('E_INVALID', 'The character’s images are larger than 512 MB in all.');
+          const bytes = await readFile(f.file);
+          const { ext } = check(bytes);
+          const file = `images/${String(i + 1).padStart(3, '0')}.${ext}`;
+          await writeFileAtomic(join(dir, file), bytes);
+          images[f.id] = { file, name: f.name, sizeBytes: bytes.byteLength, sha256: sha256(bytes) };
+        }
+        const pkg: CharacterPackage = { format: CHARACTER_PACKAGE_FORMAT, version: CHARACTER_PACKAGE_VERSION, appVersion: this.d.appVersion, character: content, images, ...(note ? { note } : {}) };
+        const text = `${JSON.stringify(pkg, null, 2)}\n`;
+        // The same check as import, so the app never writes a package it would refuse.
+        const parsed = parseCharacterPackage(text);
+        if (!parsed.ok) throw new PackageRefusal('E_INVALID', parsed.message, parsed.problems);
+        await writeFileAtomic(join(dir, CHARACTER_PACKAGE_FILE), text);
+      } catch (e) {
+        await rm(dir, { recursive: true, force: true }).catch(() => undefined); // the folder made above, nothing else
+        throw e;
+      }
+      this.d.log.info('characters', 'exported', { images: found.length });
+      return { folderName, images: found.length };
+    });
+  }
+
+  /**
+   * Reads a package folder the user chose, copies its checked images into the project and returns the character with
+   * new IDs. A refusal, or the project closing meanwhile, removes every file written here. The window adds the
+   * character to the document, as one undo step.
+   */
+  importCharacter(windowId: number, projectId: string, dir: string): Promise<Result<ImportedCharacter>> {
+    return this.withPackage(windowId, projectId, async (entry) => {
+      const pkg = await openCharacterPackage(dir, this.d.decodes);
+      const written: string[] = [];
+      const assets: Asset[] = [];
+      const newIds = new Map<string, string>();
+      const stillOpen = () => {
+        if (this.open.get(projectId) !== entry) throw new PackageRefusal('E_NOT_FOUND', 'The project was closed.');
+      };
+      try {
+        const folder = await this.mediaFolder(entry, 'images', true);
+        if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
+        for (const old of Object.keys(pkg.content.images)) {
+          const { bytes, info, name, sha256: hash } = await pkg.image(old);
+          stillOpen();
+          const assetId = id('a');
+          const file = `${assetId}.${info.ext}`;
+          written.push(join(folder, file));
+          await writeFileAtomic(join(folder, file), bytes);
+          newIds.set(old, assetId);
+          assets.push({
+            id: assetId,
+            kind: 'image',
+            name,
+            storage: 'copied',
+            path: `assets/images/${file}`,
+            sizeBytes: bytes.byteLength,
+            sha256: hash,
+            mime: info.mime,
+            image: { width: info.width, height: info.height, hasAlpha: info.hasAlpha },
+            origin: { kind: 'import' }, // never what a package says: the cut-out tool may drop images it made
+            importedAt: this.iso(),
+          });
+        }
+        stillOpen();
+      } catch (e) {
+        for (const f of written) await rm(f, { force: true }).catch(() => undefined);
+        throw e;
+      }
+      for (const a of assets) trustAsset(entry, a);
+      this.d.log.info('characters', 'imported', { images: assets.length });
+      const { note } = pkg.content;
+      return { character: withNewIds(pkg.content.character, newIds, id), assets, ...(note ? { note } : {}) };
+    });
   }
 
   // ---------- generated voice audio (DEV-141) ----------

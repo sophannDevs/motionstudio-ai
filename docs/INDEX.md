@@ -67,7 +67,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
-| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-055, all PROPOSED | 2–5, ongoing | For owner review |
+| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-056, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
 | [01-product/PRD.md](01-product/PRD.md) | Personas, requirement-to-tier mapping, FR and NFR items, requirement conflicts (RA) | 5 · Documentation | Draft |
 | [01-product/FEATURES.md](01-product/FEATURES.md) | 87 features with tiers, screen features and acceptance criteria | 5 · Documentation | Draft |
@@ -276,3 +276,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-23 | Phase 14: P14_M0_PLAN, P14_SLICE1_PLAN and P14_CUT_OUT_UI_PROPOSAL added (approved by the owner) |
 | 2026-12-23 | P13_SLICE1_REPORT: slice 1 closed by the owner |
 | 2026-12-23 | DEV-210: decision log now DEC-001 to DEC-055 |
+| 2026-12-23 | DEV-213: decision log now DEC-001 to DEC-056 |

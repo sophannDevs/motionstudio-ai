@@ -151,6 +151,25 @@ Readiness is derived, never saved (PROJECT_SCHEMA §8). The design's checklist (
 
 One command creates a `character` layer above the selected layer, a clip covering the scene at the playhead (not a fixed scene, INTERACTION_SPEC §12), and places the anchor at the stage centre. It appears on the canvas and the timeline (CHAR-07 criterion 1).
 
+### 8.1 Character package (CHAR-13, DEV-213)
+
+One character saved as a folder, to use in another project.
+
+```
+Name.mscharacter/
+  character.json    format "motionstudio.character", version 1
+  images/           001.png, 002.jpg, …
+```
+
+- **Contains:** name, description, speaker colour, parts, joints, limits, expression, mouth and pose sets, their images, and an optional note on source and rights. It holds no voice, take, animation or path.
+- **Image entries** carry the file name, size and SHA-256. The character refers to images by the IDs in this list.
+- **Export** is offered on the character's Overview (voice-only characters have none). It asks for a location and creates the folder there; an existing one is never overwritten.
+- **Import** is at the top of the character list. Every item gets a new ID and a taken name gets a number, so importing twice gives two independent characters. It is one undo step.
+- **The note** is shown after import. The project format has no place for it, so the project does not keep it.
+- **Refusals and limits:** [SECURITY.md](../06-quality/SECURITY.md) §5.
+
+Code: `app/src/shared/schema/characterPackage.ts` (format and checks), `app/src/main/project/characterPackage.ts` (folder reader).
+
 ## 9. Open questions
 
 | ID | Question | Options | Decided by |
@@ -180,5 +199,6 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-23 | §3: moving a pivot, parts cut from one drawing, and selection by visible pixels (DEV-210) |
 | 2026-12-23 | §3: how the Cut out tab works (DEV-211) |
+| 2026-12-23 | §8.1: the character package, its contents and the two screen actions (DEV-213) |
 | 2026-12-23 | §3.1 and §4: gestures and the mouth set from the drawing (DEV-212); DEV-211 marked accepted |
 | 2026-12-23 | DEV-212 marked accepted |

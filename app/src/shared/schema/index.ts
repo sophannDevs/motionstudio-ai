@@ -7,6 +7,7 @@ export * from './version';
 export * from './project';
 export * from './projectRules';
 export * from './projectIpc';
+export * from './characterPackage';
 export * from './tasks';
 export * from './exportIpc';
 export * from './settings';

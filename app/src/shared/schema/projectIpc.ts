@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { AssetSchema, IdSchema, ProjectDocumentSchema, ProjectSettingsSchema } from './project';
 
 // ---- Grants (§6) ----
-export const GRANT_PURPOSES = ['project', 'import', 'relink', 'exportOutput', 'settingsFolder'] as const; // the M1, M4 and DEV-063 subset of §6
+export const GRANT_PURPOSES = ['project', 'import', 'relink', 'exportOutput', 'settingsFolder', 'characterExport', 'characterImport'] as const; // the M1, M4, DEV-063 and DEV-213 subset of §6
 export const GrantSchema = z.strictObject({
   token: z.string().regex(/^[A-Za-z0-9_-]{22}$/), // 128 bits, base64url
   kind: z.enum(['openFile', 'saveFile', 'folder']),
@@ -17,7 +17,7 @@ export const OpenFilesRequestSchema = z.strictObject({
   purpose: z.enum(['import', 'relink']),
   filters: z.enum(['images', 'media']), // media: images and audio (M4); json arrives with its feature
 });
-export const ChooseFolderRequestSchema = z.strictObject({ purpose: z.enum(['project', 'settingsFolder']) });
+export const ChooseFolderRequestSchema = z.strictObject({ purpose: z.enum(['project', 'settingsFolder', 'characterExport', 'characterImport']) });
 
 // ---- Project names (PROJ-01 AC2) ----
 export const PROJECT_FOLDER_SUFFIX = '.msproj';

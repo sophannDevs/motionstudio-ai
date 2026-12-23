@@ -5,6 +5,7 @@ export * from './audio';
 export * from './assetUses';
 export * from './characters';
 export * from './cutout';
+export * from './characterPackage';
 export * from './text';
 export * from './presets';
 export * from './keyTools';

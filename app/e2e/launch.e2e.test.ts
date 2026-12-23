@@ -45,10 +45,11 @@ describe('desktop launch', () => {
       };
     });
     expect(r).toMatchObject({ require: 'undefined', process: 'undefined', Buffer: 'undefined', ipcRenderer: 'undefined', electron: 'undefined', frozen: true });
-    expect(r.keys).toEqual(['app', 'assets', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'storage', 'tasks', 'voice']);
+    expect(r.keys).toEqual(['app', 'assets', 'characters', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'storage', 'tasks', 'voice']);
     expect(r.fns).toEqual({
       app: ['info', 'onBeforeQuit', 'quit'],
       assets: ['import', 'importSample', 'relink', 'relinkFound', 'replace', 'saveImage'], // DEV-210: IPC-26
+      characters: ['exportPackage', 'importPackage'], // DEV-213: IPC-27 and IPC-28
       dialogs: ['chooseFolder', 'openFiles', 'openProject', 'saveFile'],
       export: ['history', 'preflight', 'start', 'window'], // DEV-111: IPC-42
       log: ['write'],

@@ -77,6 +77,10 @@ export interface MsApi {
     readonly importSample: Call<typeof CH.assetsImportSample>;
     readonly saveImage: Call<typeof CH.assetsSaveImage>;
   };
+  readonly characters: {
+    readonly exportPackage: Call<typeof CH.charactersExportPackage>;
+    readonly importPackage: Call<typeof CH.charactersImportPackage>;
+  };
   readonly tasks: {
     readonly list: Call<typeof CH.tasksList>;
     readonly cancel: Call<typeof CH.tasksCancel>;

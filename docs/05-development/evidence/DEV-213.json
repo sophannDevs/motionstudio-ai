@@ -1,0 +1,184 @@
+{
+  "task": "DEV-213",
+  "requirements": [
+    "REQ-01",
+    "REQ-07"
+  ],
+  "date": "2026-12-23",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "af974d9",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 250 files, 2528 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 117 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.web.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.e2e.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "233 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "1622 of 1622 tests passed, 96 files"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/)",
+      "exit_code": 0,
+      "summary": "175 passed, 1 skipped; 29 files passed, 1 skipped"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": [],
+      "review": {
+        "by": "security-reviewer",
+        "summary": "Code-reading review, no blocking finding, overall risk low to medium. F1 to F4 and a possible Replace-then-Undo finding fixed afterwards and not reviewed again by security-reviewer (system-architect read the limit, grant and checksum changes). F5 and F6 are residual risks in SECURITY section 5."
+      }
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the record's verification commands",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        5
+      ],
+      "findings": [
+        "Run on commit af974d9 plus the uncommitted DEV-213 changes, after DEV-212 was committed."
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "the record's acceptance criteria against characterPackage unit, component and end-to-end tests",
+      "commands": [
+        13,
+        15
+      ],
+      "findings": [
+        "The mapping of criteria and hostile cases to tests is in the record.",
+        "Criterion 3 has one exception, accepted by the owner on 2026-12-23: a WebP damaged after its header is imported (security finding F5).",
+        "A real drawing is left to DEV-214."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, reading only; interpretation, not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "No blocker; follows router, grant, command and layer rules; post-security-review changes judged correct. Three should-fix items (a wrong pixel number in two documents, the IPC-52 row, the TASKS row) fixed afterwards and not reviewed again. Notes: export compares records, not file bytes; the icon-only Import button differs from the approved proposal and needs the owner to accept it."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "A WebP damaged after its header is imported.",
+    "A hostile package can still have a few very large images decoded before it is refused; the time was not measured.",
+    "Windows not tested.",
+    "The project keeps no copy of the note on source and rights."
+  ]
+}

@@ -15,7 +15,7 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 | 1 | Install and first run | Installation on Windows 11, first-run setup, hardware check, where data and models are stored | Must | Not available |
 | 2 | Create and manage projects | New project (format, fps, aspect), open, save, autosave, recover, recent projects | Must | Not available |
 | 3 | Import assets | Images and audio, copy or link, the asset library, missing media and relinking | Must | Not available |
-| 4 | Characters | Static and cut-out characters: parts, pivots, expressions, mouth shapes. Background removal if the AI slice ships | Must; background removal Should | Not available |
+| 4 | Characters | Static and cut-out characters: parts, pivots, expressions, mouth shapes. Background removal if the AI slice ships. Saving a character as a folder and adding it to another project | Must; background removal Should | Not available |
 | 5 | Animate | Layers, transforms, keyframes, easing, motion presets, the camera | Must | Not available |
 | 6 | The timeline | Tracks, clips, trim, split, snap, ordering, in/out range, playback | Must | Not available |
 | 7 | Dialogue and voice | Dialogue lines, local voice generation, takes, basic lip sync | Should (gated by the proof of concept) | Not available |
@@ -33,3 +33,4 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 | Date | Change |
 |---|---|
 | 2026-12-11 | Created in Phase 5 as an outline |
+| 2026-12-23 | Row 4: character packages added to the planned content (DEV-213) |

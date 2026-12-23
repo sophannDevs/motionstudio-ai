@@ -29,12 +29,12 @@ export class GrantStore {
     return !!e && e.windowId === windowId && e.kind === grant.kind && e.purpose === grant.purpose && purposes.includes(e.purpose);
   }
 
-  /** Returns the path and consumes single-use grants (openFile, saveFile). */
+  /** Returns the path and consumes single-use grants (openFile, saveFile, and the character folders). */
   take(grant: Grant, windowId: number, purposes: readonly Grant['purpose'][]): string | null {
     if (!this.valid(grant, windowId, purposes)) return null;
     const e = this.table.get(grant.token);
     if (!e) return null;
-    if (e.kind !== 'folder') this.table.delete(grant.token);
+    if (e.kind !== 'folder' || e.purpose === 'characterExport' || e.purpose === 'characterImport') this.table.delete(grant.token);
     return e.path;
   }
 

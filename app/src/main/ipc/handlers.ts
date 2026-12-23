@@ -151,7 +151,7 @@ export function createHandlers(d: HandlerDeps) {
       const dir =
         purpose === 'project'
           ? await d.dialogs.chooseFolder(s.windowId, 'Choose where to save the project', await startIn('projectsFolder'))
-          : await d.dialogs.chooseFolder(s.windowId, 'Choose a folder');
+          : await d.dialogs.chooseFolder(s.windowId, purpose === 'characterExport' ? 'Choose where to save the character' : purpose === 'characterImport' ? 'Choose a character folder' : 'Choose a folder');
       return ok(dir ? grants.issue(s.windowId, dir, 'folder', purpose) : null);
     },
     [CH.dialogsOpenFiles]: async (input, s) => {
@@ -274,6 +274,18 @@ export function createHandlers(d: HandlerDeps) {
       return p ? service.replace(s.windowId, req.projectId, req.assetId, p) : fail('E_GRANT');
     },
 
+    // Character packages (IPC-27 and IPC-28, DEV-213). The window names a chosen folder by its grant, never a path.
+    [CH.charactersExportPackage]: async (input, s) => {
+      const req = input as In<typeof CH.charactersExportPackage>;
+      const dir = take(req.folder, s, ['characterExport']);
+      return dir ? service.exportCharacter(s.windowId, req.projectId, dir, req.character, req.note, req.images) : fail('E_GRANT');
+    },
+    [CH.charactersImportPackage]: async (input, s) => {
+      const req = input as In<typeof CH.charactersImportPackage>;
+      const dir = take(req.folder, s, ['characterImport']);
+      return dir ? service.importCharacter(s.windowId, req.projectId, dir) : fail('E_GRANT');
+    },
+
     // Export (§7.5).
     [CH.dialogsSaveFile]: async (input, s) => {
       const req = input as In<typeof CH.dialogsSaveFile>;
@@ -371,6 +383,10 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
         return own(input, s);
       case CH.assetsReplace:
         return own(input, s) && g((input as In<typeof CH.assetsReplace>).file, s, ['relink', 'import']);
+      case CH.charactersExportPackage:
+        return own(input, s) && g((input as In<typeof CH.charactersExportPackage>).folder, s, ['characterExport']);
+      case CH.charactersImportPackage:
+        return own(input, s) && g((input as In<typeof CH.charactersImportPackage>).folder, s, ['characterImport']);
       case CH.exportStart:
         return own(input, s) && g((input as In<typeof CH.exportStart>).output, s, ['exportOutput']);
       case CH.settingsSetFolder: {

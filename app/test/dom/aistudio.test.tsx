@@ -5,6 +5,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { routes } from '../../src/renderer/router';
 import { resetGuards } from '../../src/renderer/nav/guard';
+import { audioEngine } from '../../src/renderer/audio/engine';
+import type { SoundPeaks } from '../../src/shared/audio';
 import { undo } from '../../src/renderer/state/projectActions';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useVoiceUi } from '../../src/renderer/state/voiceActions';
@@ -42,8 +44,13 @@ const take = (id: string): Asset => ({
   importedAt: NOW,
 });
 
+/** A 2 s recording with sound from 0.5 s to 0.8 s. There is no audio decoder here, so the engine's read is replaced. */
+const SOUND: SoundPeaks = { peaks: Float32Array.from({ length: 800 }, (_, i) => (i >= 200 && i < 320 ? (i % 2 ? 0.5 : -0.5) : 0)), seconds: 2 };
+const readAll = async (_session: string, ids: readonly string[]) => new Map(ids.map((id) => [id, SOUND]));
+
 beforeEach(() => {
   resetGuards();
+  vi.spyOn(audioEngine, 'readSounds').mockImplementation(readAll);
   api = fakeApi();
   vi.mocked(api.voice.status).mockResolvedValue(ok({ engine: 'voxcpm2', state: 'ready', device: 'cpu' }) as never);
   let n = 0;
@@ -384,6 +391,62 @@ describe('AI Studio (DEV-202, STORY-05)', () => {
     fireEvent.click(button('Review'));
     await waitFor(() => expect(screen.getByRole('contentinfo').textContent).toContain('is missing. Relink it in the Asset Library.'));
     expect(disabled('Apply to project')).toBe(true);
+  });
+
+  it('reads the recordings before the review, and applies mouths from the ones it showed (LIP-03)', async () => {
+    let give = (): void => undefined;
+    vi.mocked(audioEngine.readSounds).mockImplementation((s, ids) => new Promise((done) => (give = () => void readAll(s, ids).then(done))));
+    open();
+    await toVoices();
+    fireEvent.click(button('Review'));
+    expect(screen.getByRole('contentinfo').textContent).toContain('Preparing the review…');
+    expect(disabled('Apply to project')).toBe(true);
+    await waitFor(() => expect(audioEngine.readSounds).toHaveBeenCalledTimes(1));
+    const alex = Object.values(doc().entities.characters).find((c) => c.name === 'Alex')!;
+    const asked = vi.mocked(audioEngine.readSounds).mock.calls[0]!;
+    expect(asked[0]).toBe('abcdefghijklmnop');
+    expect(asked[1]).toEqual(Object.values(doc().entities.takes).map((t) => t.audioAssetId));
+    act(() => give());
+    await waitFor(() => expect(disabled('Apply to project')).toBe(false));
+    expect(screen.getByText('Mouths follow the sound of each line. Not lip sync.')).toBeTruthy();
+
+    fireEvent.click(button('Apply to project'));
+    expect(audioEngine.readSounds).toHaveBeenCalledTimes(1);
+    const layer = Object.values(doc().entities.layers).find((l) => l.characterId === alex.id)!;
+    const [, track] = Object.entries(layer.anim).find(([p]) => p.startsWith('swap.'))!;
+    // Shut from the clip's start, open 0.5 s into it, and shut 0.2 s later.
+    const start = Math.min(...Object.values(doc().entities.audioClips).map((c) => c.start));
+    expect(track.keys.slice(0, 3).map((k) => +((k.t - start) / TIMEBASE).toFixed(6))).toEqual([0, 0.5, 0.7]);
+  });
+
+  it('names a recording it cannot read, and goes on with mouths off (LIP-03)', async () => {
+    // The whole read fails here; one unreadable recording among others is covered in production.test.tsx.
+    vi.mocked(audioEngine.readSounds).mockRejectedValue(new Error('no audio device'));
+    open();
+    await toVoices();
+    fireEvent.click(button('Review'));
+    const footer = () => screen.getByRole('contentinfo').textContent;
+    await waitFor(() => expect(footer()).toMatch(/The sound “.+” could not be read\. Turn off Mouth movement, or go back and generate line 1 again\./));
+    expect(disabled('Apply to project')).toBe(true);
+    const mouths = () => screen.getByRole('checkbox', { name: 'Mouth movement' });
+    fireEvent.click(mouths());
+    await waitFor(() => expect(disabled('Apply to project')).toBe(false));
+    // Turning it on again reads the recording again.
+    vi.mocked(audioEngine.readSounds).mockImplementation(readAll);
+    fireEvent.click(mouths());
+    await waitFor(() => expect(screen.getByText('Alex, Mia · 2 captions · mouths')).toBeTruthy());
+    expect(disabled('Apply to project')).toBe(false);
+  });
+
+  it('names the script’s languages in the output', async () => {
+    open();
+    await addCast();
+    const language = () => screen.getByText('Language').nextElementSibling!.textContent;
+    expect(language()).toBe('Khmer');
+    type('Alex: Good morning!');
+    expect(language()).toBe('English');
+    type('Alex: Good morning!\nMia: សួស្តី Alex!');
+    expect(language()).toBe('Khmer and English');
   });
 
   it('uses controls the keyboard reaches and moves focus to the new step', async () => {

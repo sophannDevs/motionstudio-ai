@@ -2,11 +2,12 @@
 // camera cuts, captions and mouth movement over the voice clips on the timeline. No model. The recipe uses the
 // editor's own commands, so the result is ordinary layers, clips and keys that can be edited by hand.
 import type { Draft } from 'immer';
+import { mouthChanges, type SoundPeaks } from '../audio';
 import { characterReadiness } from '../character';
 import { PROP_LIMITS, sceneStarts, type TextContent } from '../evaluator';
 import type { DialogueLine, ProjectDocument } from '../schema';
 import { fontForScript } from '../text';
-import { frameToTick, projectDuration, tickToFrame } from '../time';
+import { frameFrom, frameToTick, projectDuration, tickToFrame } from '../time';
 import { addCharacterLayer } from './characters';
 import { addImageLayer, groupLayers, renameLayer, setProps } from './layers';
 import { applyPreset, presetById, presetSize } from './presets';
@@ -32,7 +33,7 @@ export const STAGE_RULES = {
   captionSize: 0.05,
   /** Characters a caption row, in a wide or square frame and in a tall one. */
   rowChars: { wide: 40, tall: 24 },
-  /** Frames a mouth stays open or shut. */
+  /** Frames a mouth stays open or shut in the Talk gesture, which has no sound to follow. */
   mouthFrames: 4,
 } as const;
 
@@ -49,6 +50,8 @@ export interface StageChoices {
 export interface StageScript extends StageChoices {
   /** Each speaking character's content size (characterContentSize). */
   sizes: Readonly<Record<string, Size>>;
+  /** The waveform of each line's recording, by asset; needed for the lines of mouthLines when mouths are on. */
+  sounds: ReadonlyMap<string, SoundPeaks>;
   measure: (text: TextContent) => Size;
   newId: () => string;
 }
@@ -105,8 +108,18 @@ export function mouthSets(c: Character): { setId: string; restId: string; openId
   });
 }
 
-/** Talking over the frames [first, last): open and shut by turns, and shut at `last` (STAGE_RULES.mouthFrames each). */
-export function talkKeys(first: number, last: number, openId: string, restId: string, keys = new Map<number, string>()): Map<number, string> {
+/** The recordings that move a mouth: each line with a take, spoken by a shown character with a usable mouth set. */
+export function mouthLines(doc: ProjectDocument): { line: DialogueLine; assetId: string }[] {
+  const moves = new Set(speakingCharacters(doc).filter((c) => c.kind !== 'voiceOnly' && mouthSets(c).length > 0).map((c) => c.id));
+  return linesByIndex(doc).flatMap((line) => {
+    const take = line.approvedTakeId !== undefined ? doc.entities.takes[line.approvedTakeId] : undefined;
+    return take && line.speakerId !== undefined && moves.has(line.speakerId) ? [{ line, assetId: take.audioAssetId }] : [];
+  });
+}
+
+/** The Talk gesture over the frames [first, last): open and shut by turns, and shut at `last` (STAGE_RULES.mouthFrames each). */
+export function talkKeys(first: number, last: number, openId: string, restId: string): Map<number, string> {
+  const keys = new Map<number, string>();
   for (let f = first, n = 0; f < last; f += STAGE_RULES.mouthFrames, n++) keys.set(f, n % 2 === 0 ? openId : restId);
   return keys.set(last, restId);
 }
@@ -221,26 +234,22 @@ function characterSpace(H: number, captionHeight: number, closest: number): { fe
 
 // ---------- the recipe ----------
 
-/** The first frame that starts at or after the tick. */
-function frameFrom(tick: number, fps: number): number {
-  const f = tickToFrame(tick, fps);
-  return frameToTick(f, fps) < tick ? f + 1 : f;
-}
-
 /**
- * Stages the script. The voice clips must already be on the timeline (the voice sync, with scene fitting), and
- * stagingProblem must be null; otherwise nothing changes.
+ * Stages the script. The voice clips must already be on the timeline (the voice sync, with scene fitting),
+ * stagingProblem must be null, and with mouths on every recording of mouthLines must be in `sounds`; otherwise
+ * nothing changes.
  */
 export function stageScript(input: StageScript): Recipe {
   return (d) => {
     const doc = d as ProjectDocument;
     if (stagingProblem(doc, input.backgroundAssetId) !== null) return;
+    if (input.mouths && mouthLines(doc).some((m) => !input.sounds.has(m.assetId))) return;
     const { width: W, height: H, fps } = d.settings;
     const scenes = sceneStarts(doc);
     const zoomOf = new Map(scenes.map((s, i) => [s.id, input.cameraCuts && i % 2 === 1 ? STAGE_RULES.closeZoom : 1]));
     const lines = linesByIndex(doc);
-    const clipOf = new Map(Object.values(doc.entities.audioClips).map((c) => [c.source.assetId, { start: c.start, end: c.start + c.duration }]));
-    const spoken = new Map<string, { start: number; end: number }>();
+    const clipOf = new Map(Object.values(doc.entities.audioClips).map((c) => [c.source.assetId, { start: c.start, end: c.start + c.duration, clip: c }]));
+    const spoken = new Map<string, NonNullable<ReturnType<typeof clipOf.get>>>();
     for (const l of lines) {
       const clip = clipOf.get(doc.entities.takes[l.approvedTakeId!]!.audioAssetId);
       if (!clip) return;
@@ -290,11 +299,8 @@ export function stageScript(input: StageScript): Recipe {
       for (const set of mouthSets(c)) {
         const keys = new Map<number, string>();
         for (const l of own) {
-          const { start, end } = spoken.get(l.id)!;
-          const first = frameFrom(start, fps);
-          const last = tickToFrame(end - 1, fps);
-          if (last <= first) continue;
-          talkKeys(first, last, set.openId, set.restId, keys);
+          const { clip } = spoken.get(l.id)!;
+          for (const m of mouthChanges(input.sounds.get(clip.source.assetId)!, clip, fps)) keys.set(m.frame, m.open ? set.openId : set.restId);
         }
         if (keys.size === 0) continue;
         d.entities.layers[layerId]!.anim[`swap.${set.setId}`] = {

@@ -73,6 +73,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-054](#dec-054--script-to-animation-code-computes-the-plan-is-not-saved) | Script to animation: code computes; the plan is not saved | PROPOSED | Not yet reviewed (approach approved with the Phase 13 slice 1 plan, owner, 2026-12-22) | DEV-201 (STORY-04) |
 | [DEC-055](#dec-055--cut-out-parts-are-images-of-the-drawings-size) | Cut-out parts are images of the drawing's size | PROPOSED | `system-architect` in DEV-210 (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-210 (CHAR-10, CHAR-11) |
 | [DEC-056](#dec-056--a-character-is-shared-as-a-folder-and-import-trusts-nothing-in-it) | A character is shared as a folder, and import trusts nothing in it | PROPOSED | `security-reviewer`, by reading (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-213 (CHAR-13) |
+| [DEC-057](#dec-057--mouths-follow-loudness-by-a-fixed-rule-and-ordinary-keys) | Mouths follow loudness, by a fixed rule and ordinary keys | PROPOSED | `system-architect`, by reading (approach approved with the Phase 15 slice 1 plan, owner, 2026-12-24) | DEV-221, DEV-222 (LIP-03) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2039,6 +2040,34 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-057 · Mouths follow loudness, by a fixed rule and ordinary keys
+
+**Status:** PROPOSED · **Date:** 2026-12-24 · **Related:** [P15_SLICE1_PLAN.md](../05-development/tasks/P15_SLICE1_PLAN.md); [CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §4.1; DEC-054; LIP-03; DEV-221, DEV-222.
+
+**Context.** AI Studio moved mouths in a fixed pattern for as long as a clip lasted, also in its silences. Lip sync (LIP-01) needs a tool that has not passed its gate.
+
+**Proposal.**
+1. A pure rule in `shared/audio` turns the waveform data the app already makes into open and shut mouth frames. No model, no dependency.
+2. The result is saved as ordinary hold keys. The project does not record that a rule made them, so the keys do not follow a clip that is moved, trimmed or generated again.
+3. Loudness is compared with the 95th percentile of the clip's own frames, so one click does not hide the speech. This needs 20 sounding frames (about 0.67 s at 30 fps); in a shorter line a click can be the reference, and hides only what is below 8% of it.
+4. The recordings are read before the review's dry run, and Apply uses the same ones. A recording that cannot be read stops the build; there is no silent return to the fixed pattern.
+5. The app never calls it lip sync.
+
+**Alternatives considered.**
+- Work the mouth out from the sound while drawing: it would follow a moved clip, but the evaluator would need sound data, and the keys could not be edited.
+- Several mouth shapes by loudness: more movement, but it would suggest an accuracy that is not there.
+- Rhubarb Lip Sync (LIP-01): real shapes, but a new tool, and its accuracy on Khmer is not known here.
+
+**Consequences.**
+- No schema, evaluator, renderer, IPC or dependency change.
+- AI Studio's review waits until the recordings are decoded.
+- Noise or music inside a recording keeps the mouth moving.
+- The values are assumptions, tuned on ten local recordings by measurement only.
+
+**Validation required before acceptance.** DEV-221 and DEV-222 meet LIP-03; DEV-223 checks recordings that tuning did not use, and the owner accepts one Khmer and one English video.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2098,3 +2127,4 @@ The status stays PROPOSED.
 | 2026-12-23 | Phase 14 slice 1: DEC-055 added (cut-out parts are images of the drawing's size), PROPOSED |
 | 2026-12-23 | Phase 14 slice 1: DEC-056 added (a character is shared as a folder; import trusts nothing in it), PROPOSED; the index row of DEC-055, left out before, added |
 | 2026-12-24 | DEV-214 closed without the owner's run: note on DEC-056 (one validation item stays open); status unchanged |
+| 2026-12-24 | Phase 15 slice 1: DEC-057 added (mouths follow loudness, by a fixed rule and ordinary keys), PROPOSED |

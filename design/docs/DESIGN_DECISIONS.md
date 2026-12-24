@@ -97,7 +97,7 @@ The owner approved the UI proposal [P15_MOUTH_UI_PROPOSAL.md](../../docs/05-deve
 
 | ID | Decision | What changes in the design | Answers |
 |---|---|---|---|
-| DD-34 | **Mouths follow the sound (Phase 15).** The editor's audio panel gets a Mouth section for one selected clip: a character choice and "Move mouth with this sound". AI Studio's mouth movement follows each line's sound, says it is not lip sync, and stops with the file's name when a sound cannot be read. An English line no longer shows the Khmer advice on Voiceover. The Talk gesture is unchanged. The prototype and its screenshots are unchanged | The editor's audio panel (SCR-08), AI Studio (SCR-05) and Voiceover (SCR-07) | LIP-03, VOICE-09 |
+| DD-34 | **Mouths follow the sound (Phase 15).** The editor's audio panel gets a Mouth section for one selected clip: a character choice and "Move mouth with this sound". AI Studio's mouth movement follows each line's sound, says it is not lip sync, and stops with the file's name when a sound cannot be read. An English line no longer shows the Khmer advice on Voiceover. The Talk gesture is unchanged. One addition to the proposal (owner, DEV-221 approval, 2026-12-24): AI Studio's Output panel names the script's languages (Khmer, English, or both) instead of always Khmer. The prototype and its screenshots are unchanged | The editor's audio panel (SCR-08), AI Studio (SCR-05) and Voiceover (SCR-07) | LIP-03, VOICE-09 |
 
 ---
 
@@ -124,3 +124,4 @@ The owner approved the UI proposal [P15_MOUTH_UI_PROPOSAL.md](../../docs/05-deve
 | 2026-12-23 | DD-33: two DEV-211 differences from the proposal added (owner, DEV-211 approval) |
 | 2026-12-23 | DD-33: one DEV-213 difference from the proposal added (owner, DEV-213 approval) |
 | 2026-12-24 | DD-34 added: mouths follow the sound (owner, Phase 15 UI proposal approval) |
+| 2026-12-24 | DD-34: one DEV-221 addition to the proposal added (the Output panel's language; owner, DEV-221 approval) |

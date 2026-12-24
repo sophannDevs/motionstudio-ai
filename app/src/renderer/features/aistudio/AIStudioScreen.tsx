@@ -17,7 +17,7 @@ import { BUILD_LABEL, buildAnimation, buildProblem } from '../../state/productio
 import { newId, voiceCommands } from '../../state/voiceCommands';
 import { refreshVoiceStatus, subscribeVoiceProgress, useVoiceUi } from '../../state/voiceActions';
 import { STEP_TITLES, flowState, savedScript, scriptText, unsavedText, type StepNumber } from './flow';
-import { ContentStep, MappingStep, ReviewStep, VoicesStep, useBuildPlan } from './steps';
+import { ContentStep, MappingStep, ReviewStep, VoicesStep, useBuildPlan, type Sounds } from './steps';
 
 const STEP_NOTES = ['Script', 'Characters and background', 'Generate and listen', 'Check, then apply'] as const;
 const DEFAULT_OPTIONS = { captions: true, captionColor: 'white', cameraCuts: true, mouths: true } as const;
@@ -114,10 +114,11 @@ function Studio() {
     open(3);
   };
 
-  const apply = () => {
+  /** `sounds` are the recordings the review's dry run used, so the result is the one shown. */
+  const apply = (sounds: Sounds) => {
     const store = useProjectStore.getState();
     if (!store.doc || buildProblem(store.doc, choices) !== null) return;
-    if (!store.apply(BUILD_LABEL, buildAnimation(choices, { missing, newId: () => newId('x') }))) return;
+    if (!store.apply(BUILD_LABEL, buildAnimation(choices, { missing, sounds, newId: () => newId('x') }))) return;
     setAppliedId(useProjectStore.getState().lastApplied);
   };
 
@@ -279,13 +280,14 @@ function ReviewBody({
   heading: React.RefObject<HTMLHeadingElement | null>;
   onChoices: (c: Partial<StageChoices>) => void;
   onBack: () => void;
-  onApply: () => void;
+  onApply: (sounds: Sounds) => void;
 }) {
   const go = useGo();
-  const plan = useBuildPlan(doc, choices, missing);
+  const built = useBuildPlan(doc, choices, missing);
+  const plan = built?.plan ?? null;
   const reason = applied ? 'The animation is built. Undo it to apply again.' : !plan ? 'Preparing the review…' : plan.ok ? null : plan.reason;
   return (
-    <Frame step={4} heading={heading} onBack={onBack} primary={{ label: 'Apply to project', reason, run: onApply }}>
+    <Frame step={4} heading={heading} onBack={onBack} primary={{ label: 'Apply to project', reason, run: () => built && onApply(built.sounds) }}>
       {applied ? (
         <div role="status" className="flex flex-wrap items-center gap-12 rounded-lg border border-line-strong bg-panel p-12">
           <p className="flex items-center gap-8 text-body">

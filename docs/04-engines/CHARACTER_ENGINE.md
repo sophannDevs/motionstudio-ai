@@ -89,6 +89,19 @@ A swap set is a list of images for one slot: `expression`, `mouth`, `pose` or `c
 
 **A mouth set from the drawing (DEV-212, accepted).** On the Expressions tab, a part cut as the mouth becomes the `rest` shape, and an open shape (a simple built-in one, or a chosen image) is placed where it was and saved as an image of the same size (IPC-26). The open variant has `mouthShape` `AI`, so script staging and the Talk gesture use it as they are. It is one undo step. While the part shows the set, the Cut out tab does not change its pixels.
 
+### 4.1 Mouths that follow loudness (LIP-03, DEV-221)
+
+This is **not lip sync**: it knows when a voice sounds, not which sound it makes, and it does not satisfy LIP-01. The rule is `mouthChanges` in `app/src/shared/audio/mouth.ts`; the reasons are in DEC-057.
+
+- **Input:** a recording's waveform data and the part of it a clip plays. Clip gain, fades, mute and solo are ignored.
+- **Loudness of a frame:** the largest sample in the waveform slices that lie wholly inside the frame. A slice that crosses into another frame counts for neither, so sound never shows early or late by more than a frame.
+- **Sound** is louder than 1% of full scale and than 8% of the clip's loud reference (the 95th percentile of its frames above 1%).
+- **While sound lasts,** the mouth opens for 0.2 s at most, or until a dip: a frame below 60% of the loudest frame within 0.1 s before it and of the loudest within 0.1 s after it. It then stays shut for the shortest shape (2 frames, or about 0.067 s if longer), and opens again only if that much sound remains.
+- **In silence,** and on the clip's last frame, it is shut. Clicks and gaps under the shortest shape are not shown as silence or sound of their own.
+- **Result:** ordinary hold keys on `swap.<mouthSetId>`, which can be edited by hand.
+- **Used by** script staging in AI Studio. The recordings are read before the review, and Apply uses the same ones. With Mouth movement on, a recording that cannot be read stops the build and is named. The Talk gesture has no sound and keeps its fixed pattern.
+- **Limits:** noise or music inside a recording keeps the mouth moving; the values are assumptions **[A]**, tuned by measuring ten local recordings, not by judging how they look.
+
 ## 5. Lip sync (LIP-01, LIP-02; Should)
 
 ### 5.1 Generating cues
@@ -202,3 +215,4 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-23 | §8.1: the character package, its contents and the two screen actions (DEV-213) |
 | 2026-12-23 | §3.1 and §4: gestures and the mouth set from the drawing (DEV-212); DEV-211 marked accepted |
 | 2026-12-23 | DEV-212 marked accepted |
+| 2026-12-24 | §4.1 added: mouths that follow loudness (LIP-03, DEV-221) |

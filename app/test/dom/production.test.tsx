@@ -4,12 +4,13 @@
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
 import { addMouthSet, addSwapSet, captionRows, createCharacter, deleteCharacter, removeSwapSet, speakingCharacters, stageScript, type StageChoices } from '../../src/shared/commands';
+import type { SoundPeaks } from '../../src/shared/audio';
 import { measureText } from '../../src/renderer/stage/textMetrics';
 import { corners, evaluate, multiply, type EvalContext, type TextContent } from '../../src/shared/evaluator';
 import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, secondsToTicks, validateProject, type Asset, type ProjectDocument, type Take } from '../../src/shared/schema';
 import { parseDialogueScript } from '../../src/shared/text/script';
 import { frameToTick, projectDuration, tickToFrame } from '../../src/shared/time';
-import { buildAnimation, buildProblem, planAnimation, type BuildContext } from '../../src/renderer/state/production';
+import { buildAnimation, buildProblem, planAnimation, soundsNeeded, type BuildContext } from '../../src/renderer/state/production';
 import { createProjectStore } from '../../src/renderer/state/projectStore';
 import { castScript, matchSpeakers, orderedLines, voiceCommands } from '../../src/renderer/state/voiceCommands';
 
@@ -17,9 +18,19 @@ const NOW = '2026-12-22T09:00:00.000Z';
 const SCRIPT = '[ថ្នាក់រៀន]\nAlex: សួស្តី Mia!\nMia: សួស្តី Alex!\n[ក្រៅ]\nAlex: តោះទៅលេងនៅសួនច្បារជាមួយគ្នាក្រោយម៉ោងរៀន ព្រោះថ្ងៃនេះអាកាសធាតុល្អណាស់។\n[ផ្ទះ]\nMia: បាទ។';
 const CHOICES: StageChoices = { backgroundAssetId: 'bg', captions: true, captionColor: 'white', cameraCuts: true, mouths: true };
 
-const context = (prefix = 'n'): BuildContext => {
+/** The recording of every take made here: sound at SOUND, silence elsewhere, at 200 (min, max) pairs a second. */
+const recordings = new Map<string, SoundPeaks>();
+const SOUND = [[0.2, 0.4], [0.8, 1]] as const;
+function record(assetId: string, seconds: number): void {
+  const pairs = Math.ceil(seconds * 200);
+  const peaks = new Float32Array(pairs * 2);
+  for (let i = 0; i < pairs; i++) if (SOUND.some(([from, to]) => (i / pairs) * seconds >= from && (i / pairs) * seconds < to)) peaks.set([-0.5, 0.5], i * 2);
+  recordings.set(assetId, { peaks, seconds });
+}
+
+const context = (prefix = 'n', sounds: BuildContext['sounds'] = recordings): BuildContext => {
   let n = 0;
-  return { missing: new Set(), newId: () => `${prefix}-${++n}` };
+  return { missing: new Set(), sounds, newId: () => `${prefix}-${++n}` };
 };
 const evalContext: EvalContext = { purpose: 'export', textMetrics: measureText, missing: new Set() };
 
@@ -72,6 +83,7 @@ function project({ width = 1920, height = 1080, fps = 30, pauseMs = 250, script 
   orderedLines(doc).forEach((line, i) => {
     const voice = doc.entities.voices[line.voiceId!]!;
     const audio = asset(`a-${++seq}`, 'audio', { seconds: 1.2345 + i * 0.111 });
+    record(audio.id, 1.2345 + i * 0.111);
     const take: Take = { id: `tk-${seq}`, lineId: line.id, n: 1, audioAssetId: audio.id, duration: audio.audio!.duration, voiceId: voice.id, engine: 'voxcpm2', modelVersion: '2.0.3', params: voice.params, textSnapshot: line.text, createdAt: NOW };
     doc = produce(doc, voiceCommands.addTake(take, audio));
   });
@@ -214,23 +226,29 @@ describe('building the animation', () => {
     const ids = context().newId;
     const doc = produce(project(), (d) => {
       voiceCommands.syncVoiceover({ fitScenes: true, trackId: 'vo', ids })(d);
-      stageScript({ ...CHOICES, sizes: {}, measure: wide, newId: ids })(d);
+      stageScript({ ...CHOICES, sizes: {}, sounds: recordings, measure: wide, newId: ids })(d);
     });
     expect(captionLayers(doc)).toHaveLength(4);
     for (const l of captionLayers(doc)) expect(wide(l.text!).width).toBeLessThanOrEqual(1920 * 0.9);
   });
 
-  it('moves a mouth only during that character’s lines, ending at rest', () => {
+  it('moves a mouth only while its character’s voice sounds, ending at rest (LIP-03)', () => {
     for (const setup of [{}, { pauseMs: 0, script: 'Alex: មួយ\nAlex: ពីរ\nMia: បី' }, { fps: 24 }]) {
       const doc = build(project(setup));
       const keys = character(doc, 'alex').anim['swap.mouths']!.keys;
+      const frame = TIMEBASE / doc.settings.fps;
       const own = spoken(doc).filter((s) => s.line.speakerId === 'alex');
-      for (const k of keys) expect(own.some((s) => s.start <= k.t && k.t < s.end)).toBe(true);
+      for (const k of keys) {
+        expect(k.ease).toBe('hold');
+        expect(own.some((s) => s.start <= k.t && k.t < s.end)).toBe(true);
+      }
       for (const s of own) {
         const during = keys.filter((k) => s.start <= k.t && k.t < s.end);
-        expect(during[0]!.value).toBe('v-ai');
-        expect(during.at(-1)!.value).toBe('v-rest');
-        expect(tickToFrame(during[1]!.t, doc.settings.fps) - tickToFrame(during[0]!.t, doc.settings.fps)).toBe(4);
+        expect([during[0]!.value, during.at(-1)!.value]).toEqual(['v-rest', 'v-rest']);
+        // One opening for each sound, at its start.
+        const opens = during.filter((k) => k.value === 'v-ai').map((k) => k.t);
+        expect(opens).toHaveLength(SOUND.length);
+        SOUND.forEach(([from], i) => expect(Math.abs(opens[i]! - (s.start + from * TIMEBASE))).toBeLessThanOrEqual(frame));
       }
       expect(character(doc, 'miaC').anim['swap.mouths']).toBeUndefined();
     }
@@ -248,9 +266,29 @@ describe('building the animation', () => {
     expect(own.length).toBeGreaterThan(0);
     for (const s of own) {
       const during = keys.filter((k) => s.start <= k.t && k.t < s.end);
-      expect(during.map((k) => k.value).slice(0, 2)).toEqual(['m-open', 'm-rest']);
-      expect(during.at(-1)!.value).toBe('m-rest');
+      expect(during.map((k) => k.value)).toEqual(['m-rest', 'm-open', 'm-rest', 'm-open', 'm-rest']);
     }
+  });
+
+  it('refuses, and names the file and the line, when a recording a mouth follows cannot be read (LIP-03)', () => {
+    const doc = project();
+    const lines = orderedLines(doc);
+    const without = (line: number) => {
+      const id = doc.entities.takes[lines[line]!.approvedTakeId!]!.audioAssetId;
+      return { id, ctx: context('n', new Map([...recordings].filter(([k]) => k !== id))) };
+    };
+    const third = without(2);
+    expect(planAnimation(doc, CHOICES, third.ctx)).toEqual({
+      ok: false,
+      reason: `The sound “${third.id}” could not be read. Turn off Mouth movement, or go back and generate line 3 again.`,
+    });
+    expect(produce(doc, buildAnimation(CHOICES, third.ctx))).toBe(doc);
+    // Nothing is refused with mouths off, or for Mia, who has no mouth set; neither recording is asked for.
+    expect(planAnimation(doc, { ...CHOICES, mouths: false }, third.ctx)).toMatchObject({ ok: true });
+    expect(soundsNeeded(doc, { mouths: false })).toEqual([]);
+    const second = without(1);
+    expect(soundsNeeded(doc, CHOICES)).not.toContain(second.id);
+    expect(planAnimation(doc, CHOICES, second.ctx)).toMatchObject({ ok: true });
   });
 
   it('keeps every time on a whole frame', () => {

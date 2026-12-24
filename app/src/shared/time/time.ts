@@ -10,6 +10,12 @@ export const frameToTick = (frame: number, fps: number): number => Math.round((f
 /** The frame that contains the tick. */
 export const tickToFrame = (tick: number, fps: number): number => Math.floor((tick * fps) / TIMEBASE + 1e-9);
 
+/** The first frame that starts at or after the tick. */
+export function frameFrom(tick: number, fps: number): number {
+  const f = tickToFrame(tick, fps);
+  return frameToTick(f, fps) < tick ? f + 1 : f;
+}
+
 /** The nearest frame start. */
 export const snapTick = (tick: number, fps: number): number => frameToTick(Math.round((tick * fps) / TIMEBASE), fps);
 

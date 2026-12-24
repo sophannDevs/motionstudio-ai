@@ -9,11 +9,12 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEV_TOOLS_WHERE, devTools, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
-import { decodeAudio, decodeFrame, onsetsOf, probe } from './support/media';
+import { decodeAudio, decodeFrame, decodeFrameN, onsetsOf, pixelAt, probe } from './support/media';
 import { loadPack, packFile } from './support/pack';
 import { createProject, stubSave, until } from './support/ui';
 import { TIMEBASE, parseProjectText, type ProjectDocument } from '../src/shared/schema';
-import { projectDuration } from '../src/shared/time';
+import { apply, evaluate, multiply } from '../src/shared/evaluator';
+import { frameToTick, projectDuration } from '../src/shared/time';
 
 const { ffmpeg: FFMPEG, ffprobe: FFPROBE } = await devTools();
 const runs = Boolean(FFMPEG && FFPROBE);
@@ -214,6 +215,84 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
       copyFileSync(mp4, path.join(OUT, 'fixture-audio.mp4'));
       for (const i of [1, 2]) execFileSync(FFMPEG!, ['-v', 'error', '-y', '-ss', String(starts[i]! + 2), '-i', mp4, '-frames:v', '1', path.join(OUT, `line-${i + 1}.png`)]);
     }
+  });
+
+  it('moves each mouth with the bursts of its own lines (LIP-03 criteria 1, 2 and 4)', () => {
+    const d = readProject();
+    const clipOf = new Map(Object.values(d.entities.audioClips).map((c) => [c.source.assetId, c]));
+    for (const layer of Object.values(d.entities.layers).filter((l) => l.kind === 'character')) {
+      const set = Object.values(d.entities.characters[layer.characterId!]!.rig!.swapSets).find((s) => s.slot === 'mouth')!;
+      const openId = set.variants.find((v) => v.mouthShape === 'AI')!.id;
+      const keys = layer.anim[`swap.${set.id}`]!.keys;
+      expect(keys.every((k) => k.ease === 'hold')).toBe(true);
+      const openings = keys.flatMap((k, i) => (k.value === openId ? [{ from: k.t / TIMEBASE, to: keys[i + 1]!.t / TIMEBASE }] : []));
+      const bursts = linesOf(d).filter((l) => l.speakerId === layer.characterId).flatMap((l) => {
+        const tone = toneFor(d, l.speakerId);
+        const start = clipOf.get(d.entities.takes[l.approvedTakeId!]!.audioAssetId)!.start / TIMEBASE;
+        return tone.onsets.map((o) => ({ from: start + o, to: start + o + tone.burstSeconds }));
+      });
+      const frame = 1 / FPS + 1e-6;
+      for (const b of bursts) {
+        const during = openings.filter((o) => o.from >= b.from - frame && o.from < b.to);
+        expect(during.length, `no opening for the sound at ${b.from} s`).toBeGreaterThan(0);
+        expect(Math.abs(during[0]!.from - b.from)).toBeLessThanOrEqual(frame);
+        expect(during.at(-1)!.to).toBeLessThanOrEqual(b.to + frame);
+      }
+      // Every opening belongs to a burst, and none is longer than 0.2 s.
+      for (const o of openings) {
+        expect(bursts.some((b) => o.from >= b.from - frame && o.from < b.to), `an opening in silence at ${o.from} s`).toBe(true);
+        expect(o.to - o.from).toBeLessThanOrEqual(0.2 + 1e-6);
+      }
+    }
+  });
+
+  it('shows the same mouth in Preview and in the MP4 (LIP-03 criterion 6)', { timeout: 120_000 }, async () => {
+    const { page } = L!;
+    const d = readProject();
+    const [W, H] = [1920, 1080];
+    // In the mouth's image, this point is the tongue when the mouth is open and clear, so skin, when it is shut.
+    const INSIDE = [30, 28] as const;
+    const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const tongue = hex('#D9534F');
+    await page.getByRole('banner').getByRole('link', { name: 'Preview' }).click();
+    const canvas = page.getByTestId('preview-canvas');
+    await canvas.waitFor();
+    await until(() => canvas.evaluate((c: HTMLCanvasElement) => c.width === 1920), 10_000, 'a full-size preview');
+    const bar = page.getByTestId('scrub-bar');
+    await bar.focus();
+    await page.keyboard.press('Home');
+    let at = 0;
+    const seen: string[] = [];
+    for (const line of linesOf(d).slice(0, 3)) {
+      const tone = toneFor(d, line.speakerId);
+      const audio = d.entities.takes[line.approvedTakeId!]!.audioAssetId;
+      const start = Object.values(d.entities.audioClips).find((c) => c.source.assetId === audio)!.start / TIMEBASE;
+      const who = d.entities.characters[line.speakerId!]!;
+      const layer = Object.values(d.entities.layers).find((l) => l.characterId === who.id)!;
+      const skin = hex(pack.characters.find((c) => c.name === who.name)!.colours['skin']!);
+      const [, second, third] = tone.onsets;
+      // In the second burst, and in the middle of the silence after it.
+      for (const [seconds, want] of [[second! + 0.1, 'open'], [(second! + tone.burstSeconds + third!) / 2, 'shut']] as const) {
+        const f = Math.round((start + seconds) * FPS);
+        for (; at < f; at++) await page.keyboard.press('ArrowRight');
+        await until(async () => (await bar.getAttribute('aria-valuenow')) === String(frameToTick(f, FPS)), 10_000, `the preview at frame ${f}`);
+        await page.waitForTimeout(300);
+        const list = evaluate(d, frameToTick(f, FPS), { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+        const mouthPart = Object.values(who.rig!.parts).find((p) => p.name === 'Mouth')!;
+        const item = list.items.find((i) => i.layerId === layer.id && i.partId === mouthPart.id)!;
+        const p = apply(multiply(list.view, item.world), ...INSIDE);
+        const png = path.join(root, `mouth-${f}.png`);
+        await canvas.screenshot({ path: png });
+        const preview = execFileSync(FFMPEG!, ['-v', 'error', '-i', png, '-vf', `scale=${W}:${H}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: W * H * 3 + 1024 });
+        for (const [name, frame] of [['preview', preview], ['mp4', decodeFrameN(FFMPEG!, mp4, f)]] as const) {
+          const px = pixelAt(frame, W, Math.round(p.x), Math.round(p.y));
+          const off = (c: number[]) => Math.max(...c.map((v, i) => Math.abs(v - px[i]!)));
+          expect(off(want === 'open' ? tongue : skin), `${name}, frame ${f}, ${who.name} should be ${want}: ${px}`).toBeLessThanOrEqual(40);
+        }
+        seen.push(`${who.name} ${want}`);
+      }
+    }
+    expect(seen).toEqual(['Alex open', 'Alex shut', 'Mia open', 'Mia shut', 'Alex open', 'Alex shut']);
   });
 
   it('made no request outside the app', () => {

@@ -11,7 +11,8 @@ import { loadFonts } from '../../stage/fonts';
 import { useGo } from '../../nav/history';
 import { Button, Icon, Select, StatusIndicator } from '../../ui';
 import { useProjectStore } from '../../state/projectStore';
-import { planAnimation, type BuildPlan } from '../../state/production';
+import { audioEngine } from '../../audio/engine';
+import { planAnimation, soundsNeeded, type BuildContext, type BuildPlan } from '../../state/production';
 import { VOICE_PRESETS, lineStatus, newId, orderedLines, voiceCommands } from '../../state/voiceCommands';
 import { generate, stopGeneration, useVoiceUi } from '../../state/voiceActions';
 import { useFontsVersion } from '../editor/useFontsVersion';
@@ -23,6 +24,8 @@ const PANEL = 'flex flex-col gap-10 rounded-lg border border-line-subtle bg-pane
 const AREA = 'w-full resize-y rounded-md border border-line bg-raised px-10 py-8 font-mono text-body leading-relaxed text-fg outline-none focus:border-accent';
 const secs = (ticks: number) => `${(ticks / TIMEBASE).toFixed(1)} s`;
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+export type Sounds = BuildContext['sounds'];
 
 /** What to do after generating here; Apply places the voice itself. */
 const REVIEW_HINT = 'Listen to every line, then choose Review.';
@@ -72,6 +75,8 @@ export function ContentStep({ doc, text, onText, parsed, locked }: { doc: Projec
   };
   const script = parsed.ok ? parsed.script : null;
   const lines = script?.scenes.reduce((n, s) => n + s.lines.length, 0) ?? 0;
+  const heard = new Set(script?.scenes.flatMap((s) => s.lines.map((l) => lineLanguage(l.text))));
+  const languages = [heard.has('km') || heard.size === 0 ? 'Khmer' : null, heard.has('en') ? 'English' : null].filter(Boolean).join(' and ');
   const { width, height, fps } = doc.settings;
   const divisor = (a: number, b: number): number => (b === 0 ? a : divisor(b, a % b));
   const d = divisor(width, height);
@@ -142,7 +147,7 @@ export function ContentStep({ doc, text, onText, parsed, locked }: { doc: Projec
           <Panel title="Output">
             <dl className="grid grid-cols-[auto_1fr] gap-x-16 gap-y-8 text-label">
               <dt className="text-fg-3">Language</dt>
-              <dd>Khmer</dd>
+              <dd>{languages}</dd>
               <dt className="text-fg-3">Format</dt>
               <dd>
                 {width / d}:{height / d} · {width}×{height} · {fps} fps
@@ -466,8 +471,38 @@ export function VoicesStep({ doc, locked }: { doc: ProjectDocument; locked: stri
   );
 }
 
-/** The dry run behind the review. It waits for the caption fonts, so captions are measured in them. */
-export function useBuildPlan(doc: ProjectDocument, choices: StageChoices, missing: ReadonlySet<string>): BuildPlan | null {
+const NO_SOUNDS: Sounds = new Map();
+
+/** The recordings the mouths follow, or null while they are read. Turning mouths off and on reads a failed one again. */
+function useSounds(doc: ProjectDocument, choices: StageChoices): Sounds | null {
+  const session = useProjectStore((s) => s.session) ?? '';
+  const rate = doc.settings.sampleRate;
+  const key = JSON.stringify([session, rate, soundsNeeded(doc, choices)]);
+  const [read, setRead] = useState<{ key: string; sounds: Sounds } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setRead(null);
+    const [, , ids] = JSON.parse(key) as [string, number, string[]];
+    if (ids.length === 0) return;
+    // A read that fails as a whole counts as nothing read, so the review names a file instead of waiting for ever.
+    void audioEngine
+      .readSounds(session, ids, rate)
+      .catch(() => NO_SOUNDS)
+      .then((sounds) => live && setRead({ key, sounds }));
+    return () => {
+      live = false;
+    };
+  }, [key, session, rate]);
+  if (soundsNeeded(doc, choices).length === 0) return NO_SOUNDS;
+  return read?.key === key ? read.sounds : null;
+}
+
+/**
+ * The dry run behind the review, with the recordings it used, for Apply to use too. It waits for the recordings and
+ * for the caption fonts, so captions are measured in them.
+ */
+export function useBuildPlan(doc: ProjectDocument, choices: StageChoices, missing: ReadonlySet<string>): { plan: BuildPlan; sounds: Sounds } | null {
+  const sounds = useSounds(doc, choices);
   const fontsVersion = useFontsVersion();
   const texts = orderedLines(doc).map((l) => l.text);
   const key = JSON.stringify(texts);
@@ -481,9 +516,9 @@ export function useBuildPlan(doc: ProjectDocument, choices: StageChoices, missin
     };
   }, [key]);
   return useMemo(
-    () => (loaded === key ? planAnimation(doc, choices, { missing, newId: () => newId('x') }) : null),
+    () => (loaded === key && sounds ? { plan: planAnimation(doc, choices, { missing, sounds, newId: () => newId('x') }), sounds } : null),
     // `fontsVersion` changes when a face finishes loading, which changes measured sizes.
-    [loaded, key, doc, choices, missing, fontsVersion],
+    [loaded, key, doc, choices, missing, sounds, fontsVersion],
   );
 }
 
@@ -495,7 +530,7 @@ export function ReviewStep({
   locked,
 }: {
   doc: ProjectDocument;
-  /** null while fonts load, or after Apply. */
+  /** null while recordings and fonts load, or after Apply. */
   plan: BuildPlan | null;
   choices: StageChoices;
   onChoices: (c: Partial<StageChoices>) => void;
@@ -558,6 +593,7 @@ export function ReviewStep({
           {check('Mouth movement', choices.mouths, (mouths) => onChoices({ mouths }), noMouth)}
         </div>
         {[oneScene, noMouth].map((reason) => (reason ? <p key={reason} className="text-label text-fg-3">{reason}</p> : null))}
+        {noMouth ? null : <p className="text-label text-fg-3">Mouths follow the sound of each line. Not lip sync.</p>}
         <p className="text-label text-fg-3">Not included: expressions, gestures, walking, real lip sync.</p>
       </Panel>
     </div>

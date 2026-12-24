@@ -1,7 +1,8 @@
 // "Build animation from script" (STORY-04, DEV-201): the voice sync with scene fitting, then the staging rules,
 // in one recipe, so it is one undo step. The review's dry run uses the same recipe on a copy.
 import { current, produce, type Draft } from 'immer';
-import { stageScript, stagingProblem, stagingSummary, stagingWarnings, speakingCharacters, type SceneSummary, type StageChoices } from '../../shared/commands';
+import type { SoundPeaks } from '../../shared/audio';
+import { mouthLines, stageScript, stagingProblem, stagingSummary, stagingWarnings, speakingCharacters, type SceneSummary, type StageChoices } from '../../shared/commands';
 import { characterContentSize } from '../../shared/evaluator';
 import { TIMEBASE, validateProject, type ProjectDocument } from '../../shared/schema';
 import { editorContext, measureText } from '../features/editor/stageContext';
@@ -13,7 +14,20 @@ export const BUILD_LABEL = 'Build animation from script';
 export interface BuildContext {
   /** Assets whose file is missing. */
   missing: ReadonlySet<string>;
+  /** The recordings the mouths follow, read before the dry run (soundsNeeded); one that could not be read is left out. */
+  sounds: ReadonlyMap<string, SoundPeaks>;
   newId: () => string;
+}
+
+/** The recordings to read before building: none when Mouth movement is off. */
+export const soundsNeeded = (doc: ProjectDocument, choices: Pick<StageChoices, 'mouths'>): string[] => (choices.mouths ? mouthLines(doc).map((m) => m.assetId) : []);
+
+/** Why the mouths cannot follow the sound, with the two ways on, or null. There is no silent return to a fixed pattern. */
+function unreadSound(doc: ProjectDocument, choices: StageChoices, sounds: BuildContext['sounds']): string | null {
+  const gone = choices.mouths ? mouthLines(doc).find((m) => !sounds.has(m.assetId)) : undefined;
+  if (!gone) return null;
+  const line = orderedLines(doc).findIndex((l) => l.id === gone.line.id) + 1;
+  return `The sound “${doc.entities.assets[gone.assetId]?.name ?? gone.assetId}” could not be read. Turn off Mouth movement, or go back and generate line ${line} again.`;
 }
 
 /** Why the animation cannot be built, or null. */
@@ -44,12 +58,12 @@ export const buildAnimation =
   (choices: StageChoices, context: BuildContext) =>
   (d: Draft<ProjectDocument>): void => {
     const before = current(d) as ProjectDocument;
-    if (buildProblem(before, choices) !== null) return;
+    if (buildProblem(before, choices) !== null || unreadSound(before, choices, context.sounds) !== null) return;
     const sizes = Object.fromEntries(
       speakingCharacters(before).map((c) => [c.id, characterContentSize(before, c.id, editorContext(context.missing))]),
     );
     voiceCommands.syncVoiceover({ fitScenes: true, trackId: context.newId(), ids: context.newId })(d);
-    stageScript({ ...choices, sizes, measure: measureText, newId: context.newId })(d);
+    stageScript({ ...choices, sizes, sounds: context.sounds, measure: measureText, newId: context.newId })(d);
   };
 
 export type BuildPlan = { ok: false; reason: string } | { ok: true; scenes: SceneSummary[]; warnings: string[] };
@@ -60,6 +74,8 @@ export function planAnimation(doc: ProjectDocument, choices: StageChoices, conte
   if (reason !== null) return { ok: false, reason };
   const gone = missingFile(doc, context.missing);
   if (gone !== null) return { ok: false, reason: `The file “${gone}” is missing. Relink it in the Asset Library.` };
+  const unread = unreadSound(doc, choices, context.sounds);
+  if (unread !== null) return { ok: false, reason: unread };
   const staged = produce(doc, buildAnimation(choices, context));
   const checked = validateProject(staged);
   if (!checked.ok) return { ok: false, reason: `The animation would not make a valid project: ${checked.problems[0]?.message ?? 'unknown problem'}.` };

@@ -2,7 +2,7 @@
 // with Web Audio at the project's sample rate. `buildMixGraph` is the only place that creates audio nodes for the
 // project; live playback and the offline export mix both use it. During playback the output clock leads and the
 // picture follows (DEC-022): the transport reads `clock.now()`, which is the time of the sound being heard.
-import { mixPlan, peaks, type PlannedClip } from '../../shared/audio';
+import { mixPlan, peaks, type PlannedClip, type SoundPeaks } from '../../shared/audio';
 import type { ProjectDocument } from '../../shared/schema';
 import { TIMEBASE } from '../../shared/schema';
 import type { Clock } from '../playback/transport';
@@ -285,6 +285,23 @@ export class AudioEngine {
     const p = peaks(channels, Math.max(1, Math.min(MAX_PEAKS, Math.ceil(b.duration * PEAKS_PER_SECOND))));
     this.peakCache.set(assetId, p);
     return p;
+  }
+
+  /**
+   * Reads recordings of a project session, for the mouths that follow them (LIP-03). It opens the session itself,
+   * so it works on a screen that plays nothing. A recording that cannot be read is left out.
+   */
+  async readSounds(session: string, assetIds: readonly string[], sampleRate: number): Promise<ReadonlyMap<string, SoundPeaks>> {
+    this.useSession(session);
+    const out = new Map<string, SoundPeaks>();
+    await Promise.all(
+      [...new Set(assetIds)].map(async (id) => {
+        const b = await this.load(id, sampleRate);
+        const p = b && session === this.session ? this.peaksOf(id) : undefined;
+        if (b && p) out.set(id, { peaks: p, seconds: b.duration });
+      }),
+    );
+    return out;
   }
 }
 

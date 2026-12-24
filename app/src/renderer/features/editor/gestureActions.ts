@@ -1,6 +1,7 @@
 // Adding Wave, Point or Talk at the playhead (CHAR-12; DEV-212). Which way an arm is drawn comes from the centre of
 // what can be seen of it, so that is read first; the keys themselves are made by the shared recipe.
-import { GESTURE_LABEL, applyGesture, gesturePlan, gestureProblem, type Gesture } from '../../../shared/commands';
+import { GESTURE_LABEL, applyClipMouth, applyGesture, clipHasSound, clipMouthProblem, gesturePlan, gestureProblem, type ClipMouth, type Gesture } from '../../../shared/commands';
+import { audioEngine } from '../../audio/engine';
 import { visiblePixelsOf } from '../../stage/visiblePixels';
 import { commandToast } from '../../state/projectActions';
 import { useProjectStore } from '../../state/projectStore';
@@ -8,6 +9,30 @@ import { toast } from '../../state/toastStore';
 import { newId } from './editorActions';
 
 const project = () => useProjectStore.getState();
+
+/** Moves a character's mouth with an audio clip's sound, as one undo step; says what stopped it (LIP-03; DEV-222). */
+export async function addClipMouth(m: ClipMouth): Promise<boolean> {
+  const { doc: before, session, projectId } = project();
+  const assetId = before?.entities.audioClips[m.clipId]?.source.assetId;
+  if (!before || !session || assetId === undefined) return false;
+  const stop = (detail: string) => {
+    toast({ tone: 'warning', title: 'Mouth movement not added', detail });
+    return false;
+  };
+  const sound = await audioEngine.readSounds(session, [assetId], before.settings.sampleRate).then((s) => s.get(assetId), () => undefined);
+  // The project can change while the sound is read: everything below looks at it as it is now.
+  const { doc } = project();
+  if (!doc || project().projectId !== projectId || project().session !== session) return stop('The project changed while the sound was read. Try again.');
+  if (!sound) return stop('The sound could not be read.');
+  const problem = clipMouthProblem(doc, m);
+  if (problem) return stop(problem);
+  if (doc.entities.audioClips[m.clipId]!.source.assetId !== assetId) return stop('The clip changed while the sound was read. Try again.');
+  if (!clipHasSound(doc, m.clipId, sound)) return stop('No sound found in this clip.');
+  const { name } = doc.entities.layers[m.layerId]!;
+  if (!project().apply(`Mouth movement on “${name}”`, applyClipMouth(m, sound, () => newId('key')))) return false;
+  commandToast({ tone: 'success', title: `Mouth movement added to ${name}` });
+  return true;
+}
 
 /** The centre of what can be seen of each part, in its image's pixels; a part that cannot be read is left out. */
 async function centres(g: Gesture): Promise<NonNullable<Gesture['centres']>> {

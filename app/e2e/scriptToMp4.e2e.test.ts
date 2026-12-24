@@ -246,9 +246,21 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
     }
   });
 
-  it('shows the same mouth in Preview and in the MP4 (LIP-03 criterion 6)', { timeout: 120_000 }, async () => {
+  interface MouthPoint { seconds: number; speakerId: string; want: 'open' | 'shut' }
+  /** Inside the second burst of a line, and in the middle of the silence after it. */
+  const pointsOf = (d: ProjectDocument, line: ReturnType<typeof linesOf>[number], speakerId = line.speakerId!): MouthPoint[] => {
+    const tone = toneFor(d, line.speakerId);
+    const audio = d.entities.takes[line.approvedTakeId!]!.audioAssetId;
+    const start = Object.values(d.entities.audioClips).find((c) => c.source.assetId === audio)!.start / TIMEBASE;
+    const [, second, third] = tone.onsets;
+    return [
+      { seconds: start + second! + 0.1, speakerId, want: 'open' },
+      { seconds: start + (second! + tone.burstSeconds + third!) / 2, speakerId, want: 'shut' },
+    ];
+  };
+  /** Opens Preview, and at each point (in time order) checks the mouth there and in the video's own frame. */
+  async function compareMouths(d: ProjectDocument, video: string, points: MouthPoint[]) {
     const { page } = L!;
-    const d = readProject();
     const [W, H] = [1920, 1080];
     // In the mouth's image, this point is the tongue when the mouth is open and clear, so skin, when it is shut.
     const INSIDE = [30, 28] as const;
@@ -262,37 +274,88 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
     await bar.focus();
     await page.keyboard.press('Home');
     let at = 0;
-    const seen: string[] = [];
-    for (const line of linesOf(d).slice(0, 3)) {
-      const tone = toneFor(d, line.speakerId);
-      const audio = d.entities.takes[line.approvedTakeId!]!.audioAssetId;
-      const start = Object.values(d.entities.audioClips).find((c) => c.source.assetId === audio)!.start / TIMEBASE;
-      const who = d.entities.characters[line.speakerId!]!;
+    for (const { seconds, speakerId, want } of points) {
+      const who = d.entities.characters[speakerId]!;
       const layer = Object.values(d.entities.layers).find((l) => l.characterId === who.id)!;
       const skin = hex(pack.characters.find((c) => c.name === who.name)!.colours['skin']!);
-      const [, second, third] = tone.onsets;
-      // In the second burst, and in the middle of the silence after it.
-      for (const [seconds, want] of [[second! + 0.1, 'open'], [(second! + tone.burstSeconds + third!) / 2, 'shut']] as const) {
-        const f = Math.round((start + seconds) * FPS);
-        for (; at < f; at++) await page.keyboard.press('ArrowRight');
-        await until(async () => (await bar.getAttribute('aria-valuenow')) === String(frameToTick(f, FPS)), 10_000, `the preview at frame ${f}`);
-        await page.waitForTimeout(300);
-        const list = evaluate(d, frameToTick(f, FPS), { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
-        const mouthPart = Object.values(who.rig!.parts).find((p) => p.name === 'Mouth')!;
-        const item = list.items.find((i) => i.layerId === layer.id && i.partId === mouthPart.id)!;
-        const p = apply(multiply(list.view, item.world), ...INSIDE);
-        const png = path.join(root, `mouth-${f}.png`);
-        await canvas.screenshot({ path: png });
-        const preview = execFileSync(FFMPEG!, ['-v', 'error', '-i', png, '-vf', `scale=${W}:${H}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: W * H * 3 + 1024 });
-        for (const [name, frame] of [['preview', preview], ['mp4', decodeFrameN(FFMPEG!, mp4, f)]] as const) {
-          const px = pixelAt(frame, W, Math.round(p.x), Math.round(p.y));
-          const off = (c: number[]) => Math.max(...c.map((v, i) => Math.abs(v - px[i]!)));
-          expect(off(want === 'open' ? tongue : skin), `${name}, frame ${f}, ${who.name} should be ${want}: ${px}`).toBeLessThanOrEqual(40);
-        }
-        seen.push(`${who.name} ${want}`);
+      const f = Math.round(seconds * FPS);
+      for (; at < f; at++) await page.keyboard.press('ArrowRight');
+      await until(async () => (await bar.getAttribute('aria-valuenow')) === String(frameToTick(f, FPS)), 10_000, `the preview at frame ${f}`);
+      await page.waitForTimeout(300);
+      const list = evaluate(d, frameToTick(f, FPS), { purpose: 'export', textMetrics: () => ({ width: 0, height: 0 }), missing: new Set() });
+      const mouthPart = Object.values(who.rig!.parts).find((p) => p.name === 'Mouth')!;
+      const item = list.items.find((i) => i.layerId === layer.id && i.partId === mouthPart.id)!;
+      const p = apply(multiply(list.view, item.world), ...INSIDE);
+      const png = path.join(root, `mouth-${f}.png`);
+      await canvas.screenshot({ path: png });
+      const preview = execFileSync(FFMPEG!, ['-v', 'error', '-i', png, '-vf', `scale=${W}:${H}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: W * H * 3 + 1024 });
+      for (const [name, frame] of [['preview', preview], ['mp4', decodeFrameN(FFMPEG!, video, f)]] as const) {
+        const px = pixelAt(frame, W, Math.round(p.x), Math.round(p.y));
+        const off = (c: number[]) => Math.max(...c.map((v, i) => Math.abs(v - px[i]!)));
+        expect(off(want === 'open' ? tongue : skin), `${name}, frame ${f}, ${who.name} should be ${want}: ${px}`).toBeLessThanOrEqual(40);
       }
     }
-    expect(seen).toEqual(['Alex open', 'Alex shut', 'Mia open', 'Mia shut', 'Alex open', 'Alex shut']);
+  }
+
+  it('shows the same mouth in Preview and in the MP4 (LIP-03 criterion 6)', { timeout: 120_000 }, async () => {
+    const d = readProject();
+    const points = linesOf(d).slice(0, 3).flatMap((l) => pointsOf(d, l));
+    expect(points.map((p) => `${d.entities.characters[p.speakerId]!.name} ${p.want}`)).toEqual(['Alex open', 'Alex shut', 'Mia open', 'Mia shut', 'Alex open', 'Alex shut']);
+    await compareMouths(d, mp4, points);
+  });
+
+  it('moves another character’s mouth with a chosen clip, from the editor to a second MP4 (DEV-222)', { timeout: 300_000 }, async () => {
+    const before = readProject();
+    const [first] = linesOf(before);
+    const mia = Object.values(before.entities.characters).find((c) => c.name === 'Mia')!;
+    const mouthKeys = (d: ProjectDocument, name: string) => {
+      const layer = Object.values(d.entities.layers).find((l) => l.characterId !== undefined && d.entities.characters[l.characterId]!.name === name)!;
+      return Object.entries(layer.anim).find(([p]) => p.startsWith('swap.'))![1].keys;
+    };
+    let { page } = L!;
+    await page.goto('app://bundle/index.html#/editor');
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    await page.getByRole('button', { name: /^Audio clip “Line 1 take 1\.wav”/ }).click();
+    const mouth = page.getByRole('region', { name: 'Mouth' });
+    const choice = mouth.getByRole('combobox', { name: 'Character' });
+    expect(await choice.locator('option:checked').innerText()).toBe('Alex');
+    await mouth.getByText(/mouth keys in this time will be replaced\./).waitFor();
+    await choice.selectOption({ label: 'Mia' });
+    await mouth.getByText(/will be replaced/).waitFor({ state: 'detached' });
+    await mouth.getByRole('button', { name: 'Move mouth with this sound' }).click();
+    await page.getByText('Mouth movement added to Mia').waitFor();
+    if (OUT) {
+      mkdirSync(OUT, { recursive: true });
+      await page.screenshot({ path: path.join(OUT, 'mouth-section.png') });
+    }
+    await save();
+
+    // Mia's new keys are Alex's for the same clip, and nothing else changed.
+    const d = readProject();
+    const clip = Object.values(d.entities.audioClips).find((c) => c.source.assetId === d.entities.takes[first!.approvedTakeId!]!.audioAssetId)!;
+    const inside = (k: { t: number }) => k.t >= clip.start && k.t < clip.start + clip.duration;
+    // Each character has its own images, so the shapes are compared by name.
+    const shape = new Map(Object.values(d.entities.characters).flatMap((c) => Object.values(c.rig?.swapSets ?? {}).flatMap((s) => s.variants.map((v) => [v.id, v.mouthShape] as const))));
+    const plain = (keys: { t: number; value: unknown }[]) => keys.map((k) => [k.t, shape.get(String(k.value))]);
+    expect(plain(mouthKeys(d, 'Mia').filter(inside))).toEqual(plain(mouthKeys(d, 'Alex').filter(inside)));
+    expect(mouthKeys(d, 'Mia').filter((k) => !inside(k))).toEqual(mouthKeys(before, 'Mia'));
+    expect(mouthKeys(d, 'Alex')).toEqual(mouthKeys(before, 'Alex'));
+
+    // Reopened, exported again, and compared with Preview.
+    await L!.app.close();
+    L = undefined;
+    page = await start();
+    await page.getByRole('button', { name: `Open ${NAME}` }).click();
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    const second = path.join(root, 'out', 'Second.mp4');
+    await stubSave(L!.app, second);
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export video' });
+    await dialog.getByLabel('Range').selectOption('project');
+    await dialog.getByText('Ready to export.').waitFor();
+    await dialog.getByRole('button', { name: 'Export now' }).click();
+    await until(() => existsSync(second), 240_000, 'the second MP4');
+    await compareMouths(d, second, pointsOf(d, linesOf(d)[0]!, mia.id));
   });
 
   it('made no request outside the app', () => {

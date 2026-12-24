@@ -226,7 +226,7 @@ Phase 15 follows the Phase 15 brief (the "Prompt 15" file at the repository root
 |---|---|---|---|---|---|---|---|
 | DEV-220 | English dialogue lines handled as English | 15 | P15_SLICE1_PLAN; VOICE-09 | DEV-214 | The record's criteria are met with evidence and no schema change; the owner approves | S | Done 2026-12-24, approved by the owner |
 | DEV-221 | The mouth rule, used by AI Studio | 15 | P15_SLICE1_PLAN; LIP-03 | DEV-214, DEV-220 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-24, approved by the owner |
-| DEV-222 | Move a mouth with a chosen voice clip in the editor | 15 | P15_SLICE1_PLAN; LIP-03 | DEV-221 | The record's criteria are met with evidence and no schema change; the owner approves | M | Not started |
+| DEV-222 | Move a mouth with a chosen voice clip in the editor | 15 | P15_SLICE1_PLAN; LIP-03 | DEV-221 | The record's criteria are met with evidence and no schema change; the owner approves | M | Done 2026-12-24, approved by the owner |
 | DEV-223 | Proof: tones, real speech, then the owner's two videos | 15 | P15_SLICE1_PLAN; LIP-03, VOICE-09 | DEV-220, DEV-222 | The record's criteria are met with evidence and no schema change; the owner approves | S | Not started |
 
 ---
@@ -409,3 +409,5 @@ Phase 15 follows the Phase 15 brief (the "Prompt 15" file at the repository root
 | 2026-12-24 | DEV-220 approved by the owner; COMPLETED |
 | 2026-12-24 | DEV-221 built and reviewed; awaiting completion approval |
 | 2026-12-24 | DEV-221 approved by the owner; COMPLETED |
+| 2026-12-24 | DEV-222 built and reviewed; awaiting completion approval |
+| 2026-12-24 | DEV-222 approved by the owner; COMPLETED |

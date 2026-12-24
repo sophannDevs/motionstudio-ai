@@ -18,7 +18,7 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 | 4 | Characters | Static and cut-out characters: parts, pivots, expressions, mouth shapes. Background removal if the AI slice ships. Saving a character as a folder and adding it to another project | Must; background removal Should | Not available |
 | 5 | Animate | Layers, transforms, keyframes, easing, motion presets, the camera | Must | Not available |
 | 6 | The timeline | Tracks, clips, trim, split, snap, ordering, in/out range, playback | Must | Not available |
-| 7 | Dialogue and voice | Dialogue lines, local voice generation, takes, basic lip sync | Should (gated by the proof of concept) | Not available |
+| 7 | Dialogue and voice | Dialogue lines, local voice generation, takes, basic lip sync. Mouths that follow how loud a sound is, which is not lip sync | Should (gated by the proof of concept) | Not available |
 | 8 | AI Director | Prompting, reviewing a plan, applying it, undoing it | Should (gated by the proof of concept) | Not available |
 | 9 | Preview | Playback, preview resolution, range loop | Must | Not available |
 | 10 | Export | Presets, formats available in the shipped encoder build, range, the export queue | Must (MP4) | Not available |
@@ -34,3 +34,4 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 |---|---|
 | 2026-12-11 | Created in Phase 5 as an outline |
 | 2026-12-23 | Row 4: character packages added to the planned content (DEV-213) |
+| 2026-12-24 | Row 7: mouths that follow the sound added to the planned content (DEV-222) |

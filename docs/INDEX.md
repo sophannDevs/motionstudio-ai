@@ -66,7 +66,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/tasks/P14_SLICE1_PLAN.md](05-development/tasks/P14_SLICE1_PLAN.md) | **Phase 14, slice 1 (DEV-210 to DEV-214).** One drawing to a waving, talking character, cut by hand: tasks, criteria and approvals | 14 · Characters | Approved by the owner, 2026-12-23 |
 | [05-development/tasks/P14_CUT_OUT_UI_PROPOSAL.md](05-development/tasks/P14_CUT_OUT_UI_PROPOSAL.md) | **Phase 14, slice 1.** The Cut out tab, gestures and character packages, and their differences from the approved design | 14 · Characters | Approved by the owner, 2026-12-23 |
 | [05-development/tasks/P15_M0_PLAN.md](05-development/tasks/P15_M0_PLAN.md) | **Phase 15, Milestone 15.0.** The voice and lip sync audit and architecture proposal: what exists, Khmer and English limits, the first slice, tools, experiments and risks | 15 · Voice | §13 approved by the owner 2026-12-24 |
-| [05-development/tasks/P15_SLICE1_PLAN.md](05-development/tasks/P15_SLICE1_PLAN.md) | **Phase 15, slice 1 (15.A).** Plan: mouths follow the sound, and English lines handled as English (DEV-220 to DEV-223, LIP-03, VOICE-09) | 15 · Voice | Approved by the owner, 2026-12-24; DEV-220 and DEV-221 completed |
+| [05-development/tasks/P15_SLICE1_PLAN.md](05-development/tasks/P15_SLICE1_PLAN.md) | **Phase 15, slice 1 (15.A).** Plan: mouths follow the sound, and English lines handled as English (DEV-220 to DEV-223, LIP-03, VOICE-09) | 15 · Voice | Approved by the owner, 2026-12-24; DEV-220 to DEV-222 completed |
 | [05-development/tasks/P15_MOUTH_UI_PROPOSAL.md](05-development/tasks/P15_MOUTH_UI_PROPOSAL.md) | **Phase 15, slice 1.** Screen proposal: a Mouth section for a voice clip, and the AI Studio messages (DD-34) | 15 · Voice | Approved by the owner, 2026-12-24 |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
@@ -288,3 +288,5 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-24 | Phase 14 slice 1 closed by the owner without the owner's run; Phase 15: DEV-220 started |
 | 2026-12-24 | Phase 15: DEV-220 completed; DEV-221 built, awaiting approval; decision log now DEC-001 to DEC-057 |
 | 2026-12-24 | Phase 15: DEV-221 approved by the owner; completed |
+| 2026-12-24 | Phase 15: DEV-222 built, awaiting approval |
+| 2026-12-24 | Phase 15: DEV-222 approved by the owner; completed |

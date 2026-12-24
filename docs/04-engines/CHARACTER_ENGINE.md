@@ -100,6 +100,7 @@ This is **not lip sync**: it knows when a voice sounds, not which sound it makes
 - **In silence,** and on the clip's last frame, it is shut. Clicks and gaps under the shortest shape are not shown as silence or sound of their own.
 - **Result:** ordinary hold keys on `swap.<mouthSetId>`, which can be edited by hand.
 - **Used by** script staging in AI Studio. The recordings are read before the review, and Apply uses the same ones. With Mouth movement on, a recording that cannot be read stops the build and is named. The Talk gesture has no sound and keeps its fixed pattern.
+- **On one clip in the editor (DEV-222):** the audio panel's Mouth section writes the keys on a chosen character layer, as one undo step. It offers the speaker first when the clip is a script line's voice. It replaces the layer's mouth keys from the clip's start up to, but not including, its end, and keeps the others. The keys do not follow the clip when it is moved, trimmed or generated again; the panel says to run it again. That does not remove old keys outside the clip's new time; they are deleted by hand.
 - **Limits:** noise or music inside a recording keeps the mouth moving; the values are assumptions **[A]**, tuned by measuring ten local recordings, not by judging how they look.
 
 ## 5. Lip sync (LIP-01, LIP-02; Should)
@@ -216,3 +217,4 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-23 | §3.1 and §4: gestures and the mouth set from the drawing (DEV-212); DEV-211 marked accepted |
 | 2026-12-23 | DEV-212 marked accepted |
 | 2026-12-24 | §4.1 added: mouths that follow loudness (LIP-03, DEV-221) |
+| 2026-12-24 | §4.1: the same rule on one clip in the editor (DEV-222) |

@@ -7,6 +7,7 @@ import { timecode } from '../../../shared/time';
 import { Icon } from '../../ui';
 import { cx } from '../../ui/cx';
 import { GAIN_DB, KIND_LABEL, setClipGain, setTrackGain, toggleTrack } from './audioActions';
+import { MouthSection } from './MouthSection';
 
 export function AudioInspector({ doc, clipIds, trackId }: { doc: ProjectDocument; clipIds: string[]; trackId: string | null }) {
   const clips = clipIds.map((id) => doc.entities.audioClips[id]!).filter((c) => c);
@@ -34,6 +35,7 @@ export function AudioInspector({ doc, clipIds, trackId }: { doc: ProjectDocument
           onCommit={(v) => setClipGain(clips.map((c) => c.id), v)}
         />
       ) : null}
+      {clips.length === 1 ? <MouthSection key={clips[0]!.id} doc={doc} clipId={clips[0]!.id} /> : null}
       {track ? (
         <section className="flex flex-col gap-8 border-t border-line-subtle pt-12">
           <h3 className="text-label font-semibold text-fg-2">

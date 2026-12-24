@@ -8,6 +8,7 @@
 // body, 180 is straight up. Which way the arm is drawn comes from the joint and a point on the arm (the centre of what
 // can be seen of it), so an arm drawn already raised or bent is turned only as far as it still needs.
 import type { Draft } from 'immer';
+import { mouthChanges, type SoundPeaks } from '../audio';
 import { TIMEBASE, type Asset, type Layer, type ProjectDocument } from '../schema';
 import { apply, interpolate, rigMatrices, type Character, type Ease, type Keyframe, type Matrix2x3 } from '../evaluator';
 import { frameToTick, snapTick, tickToFrame } from '../time';
@@ -240,6 +241,15 @@ export function gesturePlan(doc: ProjectDocument, g: Gesture): GesturePlan {
   return plan;
 }
 
+/** Writes the tracks' keys on a layer. Their old keys inside the range, both ends included, go; the others stay. */
+function replaceKeys(layer: Draft<Layer>, tracks: GesturePlan['tracks'], range: GesturePlan['range'], newId: () => string): void {
+  for (const [path, keys] of tracks) {
+    const kept = (layer.anim[path]?.keys ?? []).filter((k) => k.t < range.start || k.t > range.end);
+    const added = keys.map((k) => ({ id: newId(), ...k }) as Keyframe);
+    layer.anim[path] = { keys: [...kept, ...added].sort((a, b) => a.t - b.t) };
+  }
+}
+
 /** Writes the gesture as keys, as one recipe. Does nothing if there is a problem: the caller checks first. */
 export const applyGesture =
   (g: Gesture, newId: () => string): Recipe =>
@@ -247,12 +257,77 @@ export const applyGesture =
     const doc = d as ProjectDocument;
     if (gestureProblem(doc, g) !== null) return;
     const plan = gesturePlan(doc, g);
-    const anim = (d.entities.layers[g.layerId] as Draft<Layer>).anim;
-    for (const [path, keys] of plan.tracks) {
-      const kept = (anim[path]?.keys ?? []).filter((k) => k.t < plan.range.start || k.t > plan.range.end);
-      const added = keys.map((k) => ({ id: newId(), ...k }) as Keyframe);
-      anim[path] = { keys: [...kept, ...added].sort((a, b) => a.t - b.t) };
-    }
+    replaceKeys(d.entities.layers[g.layerId] as Draft<Layer>, plan.tracks, plan.range, newId);
+  };
+
+// ---------- a mouth that follows an audio clip (LIP-03, DEV-222) ----------
+
+export interface ClipMouth {
+  clipId: string;
+  /** The character layer whose mouth moves. */
+  layerId: string;
+}
+
+const mouthSetsOf = (doc: ProjectDocument, layer: Layer | undefined) => {
+  const c = layer?.characterId !== undefined ? doc.entities.characters[layer.characterId] : undefined;
+  return c ? mouthSets(c) : [];
+};
+
+/** The character layers with a mouth that can open and shut. */
+export const mouthLayers = (doc: ProjectDocument): Layer[] => Object.values(doc.entities.layers).filter((l) => mouthSetsOf(doc, l).length > 0);
+
+/** The layer to offer first for a clip: the speaker's when the clip is a script line's voice, or the first one. */
+export function suggestMouthLayer(doc: ProjectDocument, clipId: string): string | undefined {
+  const layers = mouthLayers(doc);
+  const assetId = doc.entities.audioClips[clipId]?.source.assetId;
+  const take = Object.values(doc.entities.takes).find((t) => t.audioAssetId === assetId);
+  const speaker = take ? doc.entities.lines[take.lineId]?.speakerId : undefined;
+  return (layers.find((l) => speaker !== undefined && l.characterId === speaker) ?? layers[0])?.id;
+}
+
+/** Why the mouth cannot follow the clip, or null. */
+export function clipMouthProblem(doc: ProjectDocument, m: ClipMouth): string | null {
+  if (!doc.entities.audioClips[m.clipId]) return 'The clip no longer exists.';
+  if (mouthSetsOf(doc, doc.entities.layers[m.layerId]).length === 0) return 'Needs a character on the timeline with a rest and an open mouth shape.';
+  return isLocked(doc, m.layerId) ? 'Locked. Unlock the layer to edit its keys.' : null;
+}
+
+/** The clip's own time: its end belongs to what comes after it. */
+const clipRange = (doc: ProjectDocument, clipId: string) => {
+  const c = doc.entities.audioClips[clipId]!;
+  return { start: c.start, end: c.start + c.duration - 1 };
+};
+
+/** How many mouth keys are in the clip's time now, which adding would replace. */
+export function clipMouthKeys(doc: ProjectDocument, m: ClipMouth): number {
+  if (!doc.entities.audioClips[m.clipId]) return 0;
+  const { start, end } = clipRange(doc, m.clipId);
+  const layer = doc.entities.layers[m.layerId];
+  return mouthSetsOf(doc, layer).reduce((n, s) => n + (layer!.anim[swapPath(s.setId)]?.keys ?? []).filter((k) => k.t >= start && k.t <= end).length, 0);
+}
+
+/** Whether the mouth would open at all in the clip. */
+export const clipHasSound = (doc: ProjectDocument, clipId: string, sound: SoundPeaks): boolean => {
+  const clip = doc.entities.audioClips[clipId];
+  return clip !== undefined && mouthChanges(sound, clip, doc.settings.fps).some((c) => c.open);
+};
+
+/**
+ * Moves the layer's mouth with the clip's sound, as hold keys. Only mouth keys in the clip's time are replaced. The
+ * keys do not follow the clip afterwards. Does nothing if there is a problem or no sound: the caller checks first.
+ */
+export const applyClipMouth =
+  (m: ClipMouth, sound: SoundPeaks, newId: () => string): Recipe =>
+  (d) => {
+    const doc = d as ProjectDocument;
+    if (clipMouthProblem(doc, m) !== null || !clipHasSound(doc, m.clipId, sound)) return;
+    const { fps } = doc.settings;
+    const layer = d.entities.layers[m.layerId] as Draft<Layer>;
+    const changes = mouthChanges(sound, doc.entities.audioClips[m.clipId]!, fps);
+    const tracks: GesturePlan['tracks'] = new Map(
+      mouthSetsOf(doc, layer as Layer).map((s) => [swapPath(s.setId), changes.map((c) => ({ t: frameToTick(c.frame, fps), value: c.open ? s.openId : s.restId, ease: 'hold' as const }))]),
+    );
+    replaceKeys(layer, tracks, clipRange(doc, m.clipId), newId);
   };
 
 // ---------- the mouth set (CHAR-12) ----------

@@ -5,6 +5,7 @@ import { characterReadiness, readinessLabel } from '../../../shared/character';
 import { mouthSets, sampleCastProblem, speakingCharacters, type StageChoices } from '../../../shared/commands';
 import { TIMEBASE, type DialogueLine, type ProjectDocument, type VoiceProfile } from '../../../shared/schema';
 import { fontForScript } from '../../../shared/text';
+import { lineLanguage } from '../../../shared/text/khmer';
 import { SCRIPT_LIMITS, type ScriptResult } from '../../../shared/text/script';
 import { loadFonts } from '../../stage/fonts';
 import { useGo } from '../../nav/history';
@@ -104,7 +105,7 @@ export function ContentStep({ doc, text, onText, parsed, locked }: { doc: Projec
               Write dialogue as “Name: line” and scenes in [brackets].
             </p>
             <textarea
-              lang="km"
+              lang={lineLanguage(text)}
               aria-label="Script text"
               aria-describedby="ai-script-help"
               placeholder={'[Scene: ថ្នាក់រៀន]\nAlex: សួស្តី!\nMia: សួស្តី Alex!'}
@@ -251,7 +252,7 @@ export function MappingStep({
                     onChange={(x) => onSpeakerOfLine(i, x)}
                     {...(locked ? { disabledReason: locked } : {})}
                   />
-                  <span lang="km" className="min-w-0 truncate text-body" title={l.text}>
+                  <span lang={lineLanguage(l.text)} className="min-w-0 truncate text-body" title={l.text}>
                     {l.text}
                   </span>
                 </li>
@@ -409,7 +410,7 @@ export function VoicesStep({ doc, locked }: { doc: ProjectDocument; locked: stri
                 <div className="flex items-center gap-10">
                   <span className="w-24 text-label text-fg-3">{i + 1}</span>
                   <span className="w-96 truncate text-label text-fg-2">{name}</span>
-                  <span lang="km" className="min-w-0 flex-1 text-body">
+                  <span lang={lineLanguage(l.text, l.lang)} className="min-w-0 flex-1 text-body">
                     {l.text}
                   </span>
                   {status(l)}

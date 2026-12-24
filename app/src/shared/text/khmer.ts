@@ -3,6 +3,9 @@
 // so the engine receives the original Khmer script. Cuts fall only on sentence marks, spaces or
 // word boundaries (ICU's Khmer dictionary through Intl.Segmenter), and never inside a grapheme
 // cluster, so a coeng (U+17D2) subscript or a dependent vowel is never separated from its base.
+// English lines are told apart by their letters (VOICE-09): they get no Khmer advice, and a full stop ends a sentence.
+import type { DialogueLine } from '../schema';
+import { scriptsIn } from '.';
 
 /** Khmer block U+1780–U+17FF and Khmer Symbols U+19E0–U+19FF. */
 export const KHMER_RE = /[ក-៿᧠-᧿]/;
@@ -13,20 +16,47 @@ export const DEFAULT_MAX_CHARS = 120;
 
 export const hasKhmer = (s: string): boolean => KHMER_RE.test(s);
 
+/**
+ * A line's language, from its letters (VOICE-09): any Khmer letter means Khmer; else Latin letters without Korean
+ * ones mean English. Text that tells nothing (digits, marks, Korean) keeps `otherwise`.
+ */
+export function lineLanguage(text: string, otherwise: DialogueLine['lang'] = 'km'): DialogueLine['lang'] {
+  if (hasKhmer(text)) return 'km';
+  return /\p{Script=Latin}/u.test(text) && scriptsIn(text).length === 0 ? 'en' : otherwise;
+}
+
+/**
+ * English words whose full stop does not end a sentence, and single letters (e.g., p.m., J. Smith) but not the end
+ * of "can't.". One that does end a sentence is not cut there; the text is then cut at the next mark.
+ */
+const ABBREVIATION = /(?:^|[^\p{L}\p{N}])(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|etc|approx|dept)\.$|(?:^|[^\p{L}\p{N}'’])\p{L}\.$/iu;
+
+/** Whether the full stop at the end of `before` ends an English sentence, given the text after it. */
+function fullStopEnds(before: string, after: string): boolean {
+  if (!/^[”"'’»)\]]*\s/.test(after) || ABBREVIATION.test(before)) return false;
+  // "No. 5" is a number; "No. I won't." is a sentence.
+  return !(/(?:^|[^\p{L}\p{N}])no\.$/iu.test(before) && /^\s+\d/.test(after));
+}
+
 function segments(text: string, granularity: 'grapheme' | 'word'): string[] {
   return [...new Intl.Segmenter('km', { granularity }).segment(text)].map((s) => s.segment);
 }
 
-/** Splits text after each sentence mark (and a following closing quote or bracket), keeping every character. */
+/**
+ * Splits text after each sentence mark (and a following closing quote or bracket), keeping every character.
+ * In an English text a full stop before a space is a sentence mark too, except in a common abbreviation.
+ */
 export function splitSentences(text: string): string[] {
   const out: string[] = [];
   let cur = '';
+  const english = lineLanguage(text) === 'en';
   const g = segments(text, 'grapheme');
   for (let i = 0; i < g.length; i++) {
     const ch = g[i]!;
     cur += ch;
-    if (ch === '\n' || (SENTENCE_END.test(ch) && !SENTENCE_END.test(g[i + 1] ?? ''))) {
-      while (i + 1 < g.length && /^[”"'»)\]」』]$/.test(g[i + 1]!)) cur += g[++i]!;
+    const stop = english && ch === '.' && fullStopEnds(cur, g.slice(i + 1, i + 12).join(''));
+    if (ch === '\n' || stop || (SENTENCE_END.test(ch) && !SENTENCE_END.test(g[i + 1] ?? ''))) {
+      while (i + 1 < g.length && (/^[”"'»)\]」』]$/.test(g[i + 1]!) || (stop && g[i + 1] === '’'))) cur += g[++i]!;
       out.push(cur);
       cur = '';
     }
@@ -137,9 +167,10 @@ export interface TextWarning {
   message: string;
 }
 
-/** Advice only; the text is never changed automatically. */
-export function khmerWarnings(text: string): TextWarning[] {
+/** Advice only; the text is never changed automatically. An English line gets none (VOICE-09); `lang` is its saved language. */
+export function khmerWarnings(text: string, lang?: DialogueLine['lang']): TextWarning[] {
   const w: TextWarning[] = [];
+  if (lineLanguage(text, lang) === 'en') return w;
   if (!hasKhmer(text)) w.push({ kind: 'noKhmer', message: 'This line has no Khmer script.' });
   if (/[0-9]/.test(text)) w.push({ kind: 'latinDigits', message: 'Numbers may be read unclearly. Consider writing them in Khmer words.' });
   if (hasKhmer(text) && /[A-Za-z]{2,}/.test(text)) w.push({ kind: 'latinWords', message: 'Latin words in a Khmer line may be pronounced in another accent.' });

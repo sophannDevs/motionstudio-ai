@@ -63,6 +63,36 @@ const voiceOf = (doc: ProjectDocument, characterId: string) => doc.entities.voic
 const sceneTitles = (doc: ProjectDocument) => doc.order.scenes.map((id) => doc.entities.scenes[id]!.title);
 const audioAssets = (doc: ProjectDocument) => Object.values(doc.entities.assets).filter((a) => a.kind === 'audio').length;
 
+describe('the language of a line (VOICE-09, DEV-220)', () => {
+  const langs = (doc: ProjectDocument) => orderedLines(doc).map((l) => l.lang);
+
+  it('is saved from the text when a script is applied or imported', () => {
+    const doc = applied(project(), 'Alex: Hello Mia!\nMia: សួស្តី Alex!\nAlex: 2026');
+    expect(langs(doc)).toEqual(['en', 'km', 'km']);
+    const imported = produce(doc, voiceCommands.importScript([{ text: 'Good morning.' }, { text: 'អរគុណ។' }], { voiceId: orderedLines(doc)[0]!.voiceId!, replace: true, createScenes: false, sceneSeconds: 5, ids }));
+    expect(langs(valid(imported))).toEqual(['en', 'km']);
+  });
+
+  it('follows an edit, and stays when the new text does not tell', () => {
+    let doc = applied(project(), 'Alex: សួស្តី');
+    const id = orderedLines(doc)[0]!.id;
+    const edit = (text: string) => (doc = valid(produce(doc, voiceCommands.setLineText(id, text)))).entities.lines[id]!.lang;
+    expect([edit('Hello'), edit('2026'), edit('អរគុណ')]).toEqual(['en', 'en', 'km']);
+  });
+
+  it('keeps the takes of an English line saved as Khmer by an older version', () => {
+    const script = 'Alex: Hello Mia!';
+    const old = produce(withTakes(applied(project(), script)), (d) => {
+      for (const l of Object.values(d.entities.lines)) l.lang = 'km';
+    });
+    expect(orderedLines(old).map((l) => lineStatus(old, l))).toEqual(['ready']);
+    const again = applied(old, script);
+    expect(langs(again)).toEqual(['en']);
+    expect(orderedLines(again).map((l) => lineStatus(again, l))).toEqual(['ready']);
+    expect(again.entities.takes).toEqual(old.entities.takes);
+  });
+});
+
 describe('speakers and characters', () => {
   it('matches a speaker to the character of that name, ignoring case', () => {
     expect(matchSpeakers(project(), ['ALEX', 'mia', 'Sok'])).toEqual({ ALEX: 'c-Alex', mia: 'c-Mia' });

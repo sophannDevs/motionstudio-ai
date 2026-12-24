@@ -2,7 +2,7 @@
 // change is one undoable step (TIME-05 part). Pure functions over the document; no IPC here.
 import type { Draft } from 'immer';
 import { TIMEBASE, secondsToTicks, type Asset, type DialogueLine, type ProjectDocument, type Take, type VoiceParams, type VoiceProfile } from '../../shared/schema';
-import type { ScriptLine } from '../../shared/text/khmer';
+import { lineLanguage, type ScriptLine } from '../../shared/text/khmer';
 import { SCRIPT_LIMITS, speakerKey, type DialogueScript } from '../../shared/text/script';
 
 export const newId = (prefix: string): string => {
@@ -175,7 +175,7 @@ export const voiceCommands = {
       for (const l of scene.lines) {
         const id = reusable.get(key(l.characterId, l.text))?.shift() ?? ids();
         kept.add(id);
-        e.lines[id] = { ...e.lines[id], id, sceneId: scene.id, speakerId: l.characterId, voiceId: voiceOf.get(l.characterId)!, text: l.text, lang: 'km', plannedStart: 0, index: index++ };
+        e.lines[id] = { ...e.lines[id], id, sceneId: scene.id, speakerId: l.characterId, voiceId: voiceOf.get(l.characterId)!, text: l.text, lang: lineLanguage(l.text), plannedStart: 0, index: index++ };
       }
     for (const l of before) if (!kept.has(l.id)) voiceCommands.removeLine(l.id)(d);
     for (const k of Object.keys(e.audioClips)) delete e.audioClips[k];
@@ -209,12 +209,14 @@ export const voiceCommands = {
       }
       const sceneId = d.order.scenes[Math.min(n, d.order.scenes.length) - 1]!;
       const id = opts.ids();
-      d.entities.lines[id] = { id, sceneId, voiceId: opts.voiceId, text: l.text, lang: 'km', plannedStart: 0, index: index++ };
+      d.entities.lines[id] = { id, sceneId, voiceId: opts.voiceId, text: l.text, lang: lineLanguage(l.text), plannedStart: 0, index: index++ };
     });
   },
   setLineText: (lineId: string, text: string) => (d: Draft<ProjectDocument>) => {
     const l = d.entities.lines[lineId];
-    if (l) l.text = text;
+    if (!l) return;
+    l.text = text;
+    l.lang = lineLanguage(text, l.lang);
   },
   setLineScene: (lineId: string, sceneId: string) => (d: Draft<ProjectDocument>) => {
     const l = d.entities.lines[lineId];

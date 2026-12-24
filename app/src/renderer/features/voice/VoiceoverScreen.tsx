@@ -8,7 +8,7 @@ import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { useProjectStore } from '../../state/projectStore';
-import { khmerWarnings } from '../../../shared/text/khmer';
+import { khmerWarnings, lineLanguage } from '../../../shared/text/khmer';
 import { TIMEBASE, type DialogueLine, type ProjectDocument, type Take, type VoiceParams } from '../../../shared/schema';
 import { VOICE_PRESETS, lineStatus, mainVoice, narrationSeconds, orderedLines, takesOf, voiceCommands } from '../../state/voiceCommands';
 import {
@@ -49,7 +49,7 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
   const voice = line.voiceId ? doc.entities.voices[line.voiceId] : mainVoice(doc);
   const severalVoices = Object.keys(doc.entities.voices).length > 1;
   const speaker = line.speakerId ? doc.entities.characters[line.speakerId]?.name : undefined;
-  const warnings = khmerWarnings(line.text);
+  const warnings = khmerWarnings(line.text, line.lang);
   const progress = ui.current === line.id ? ui.progress : null;
   const commit = () => {
     const t = text.normalize('NFC');
@@ -102,7 +102,7 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
         </Button>
       </div>
       <textarea
-        lang="km"
+        lang={lineLanguage(text, line.lang)}
         aria-label={`Text of line ${line.index + 1}`}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -277,7 +277,7 @@ export function VoiceoverScreen() {
           <section aria-label="Import script" className="flex flex-col gap-8 rounded-lg border border-line-subtle bg-panel p-12">
             <h2 className="text-body font-semibold">Script</h2>
             <textarea
-              lang="km"
+              lang={lineLanguage(script)}
               aria-label="Script text"
               placeholder={'SCRIPT LINE 1: សួស្តីអ្នកទាំងអស់គ្នា!\nSCRIPT LINE 2: …\n\nor one line per row'}
               value={script}

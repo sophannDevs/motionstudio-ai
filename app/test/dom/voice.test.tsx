@@ -77,6 +77,28 @@ describe('Voiceover screen (DEV-141)', () => {
     expect(Object.values(doc().entities.audioTracks).map((t) => t.kind)).toEqual(['voiceover']);
   });
 
+  it('marks an English line as English and gives it no Khmer advice (VOICE-09)', async () => {
+    render(<MemoryRouter><VoiceoverScreen /></MemoryRouter>);
+    await screen.findByText(/VoxCPM2 · ready · cpu/);
+    const box = (name: string) => screen.getByRole('textbox', { name }) as HTMLTextAreaElement;
+    fireEvent.change(box('Script text'), { target: { value: 'Hello in 2026.' } });
+    expect(box('Script text').lang).toBe('en');
+    fireEvent.click(screen.getByRole('button', { name: 'Import lines' }));
+    expect(box('Text of line 1').lang).toBe('en');
+    expect(screen.queryByText(/no Khmer script|Khmer words/)).toBeNull();
+    // Still an English line when only a number is left.
+    fireEvent.change(box('Text of line 1'), { target: { value: '2026' } });
+    fireEvent.blur(box('Text of line 1'));
+    expect(box('Text of line 1').lang).toBe('en');
+    expect(screen.queryByText(/no Khmer script|Khmer words/)).toBeNull();
+
+    fireEvent.change(box('Text of line 1'), { target: { value: `${LINE1} 2026` } });
+    fireEvent.blur(box('Text of line 1'));
+    expect(box('Text of line 1').lang).toBe('km');
+    expect(Object.values(useProjectStore.getState().doc!.entities.lines)[0]!.lang).toBe('km');
+    expect(screen.getByText(/Khmer words/)).toBeTruthy();
+  });
+
   it('uses each line’s own voice for its settings and reference (DEV-200)', async () => {
     const params = { style: 'A low voice', cfgValue: 2, inferenceTimesteps: 10, seed: 11, pauseMs: 250 };
     const voice = (id: string, name: string, style: string, seed: number) => ({ id, name, engine: 'voxcpm2' as const, modelId: 'openbmb/VoxCPM2', modelVersion: '2.0.3', languages: ['km' as const], params: { ...params, style, seed } });

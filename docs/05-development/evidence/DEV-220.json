@@ -1,0 +1,155 @@
+{
+  "task": "DEV-220",
+  "requirements": [
+    "REQ-09"
+  ],
+  "date": "2026-12-24",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "2a33c41",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 258 files, 2574 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 121 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.shared.json, and node, web and e2e (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 233 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 97 passed (97); Tests 1635 passed (1635)"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), all 31 files in four runs: three side by side, then the timing-sensitive files alone",
+      "exit_code": 0,
+      "summary": "30 files passed, 1 skipped; 179 tests passed, 1 skipped (28 + 49 + 46 + 56 passed), summed by hand from the four runs"
+    }
+  ],
+  "limitations": [
+    "Before the final run, two tests of unchanged code failed: characterPackages.test.tsx (1 of 3 runs alone, 1 full run) and one pose comparison in phase12.e2e.test.ts (once, with four desktop groups at once; passed three times afterwards).",
+    "The real voice engine and English speech were not checked; the engine's desktop test is the skipped one.",
+    "The AI Studio Output panel still says Khmer for an English script.",
+    "Windows not tested."
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the record's verification commands, on 2a33c41 plus the uncommitted DEV-220 changes",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        5
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "the record's acceptance criteria against unit and component tests, and the desktop suite",
+      "commands": [
+        10,
+        12
+      ],
+      "findings": [
+        "The mapping of criteria to tests is in the record."
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, reading only; interpretation, not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "No blocker: no import cycle, no schema, IPC, engine or dependency change, Khmer splitting unchanged. One should-fix (an English line edited to only a number showed Khmer advice) fixed and tested afterwards, not reviewed again. Notes: abbreviations not on the list split; a closing single curly quote after ! or ? stays with the next piece, as before this task."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation"
+}

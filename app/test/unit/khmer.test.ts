@@ -1,6 +1,6 @@
 // DEV-141: Khmer text handling for voice generation. The text is never changed, only cut at safe places.
 import { describe, expect, it } from 'vitest';
-import { chunkForTts, khmerWarnings, parseScript, splitSentences } from '../../src/shared/text/khmer';
+import { chunkForTts, khmerWarnings, lineLanguage, parseScript, splitSentences } from '../../src/shared/text/khmer';
 
 // Sample narration written for these tests (plain Khmer prose, no third-party text).
 const S1 = 'សួស្តីអ្នកទាំងអស់គ្នា!';
@@ -73,9 +73,51 @@ describe('parseScript', () => {
 });
 
 describe('khmerWarnings', () => {
-  it('advises on Latin digits and non-Khmer lines but changes nothing', () => {
+  it('advises on Latin digits, Latin words and lines with no Khmer', () => {
     expect(khmerWarnings(S1)).toEqual([]);
-    expect(khmerWarnings('ឆ្នាំ 2026').map((w) => w.kind)).toContain('latinDigits');
-    expect(khmerWarnings('Hello').map((w) => w.kind)).toContain('noKhmer');
+    expect(khmerWarnings('ឆ្នាំ 2026').map((w) => w.kind)).toEqual(['latinDigits']);
+    expect(khmerWarnings('សួស្តី Alex').map((w) => w.kind)).toEqual(['latinWords']);
+    expect(khmerWarnings('2026').map((w) => w.kind)).toEqual(['noKhmer', 'latinDigits']);
+    expect(khmerWarnings('안녕하세요').map((w) => w.kind)).toEqual(['noKhmer']);
+  });
+  it('gives an English line none of the advice, numbers included (VOICE-09)', () => {
+    expect(khmerWarnings('Hello')).toEqual([]);
+    expect(khmerWarnings('We opened in 2026, at 9:30.')).toEqual([]);
+  });
+});
+
+describe('English lines (VOICE-09, DEV-220)', () => {
+  it('takes the language from the letters: Khmer first, then Latin without Korean', () => {
+    expect(lineLanguage('Hello there!')).toBe('en');
+    expect(lineLanguage('Café 24')).toBe('en');
+    expect(lineLanguage(S1)).toBe('km');
+    expect(lineLanguage('Hello Alex, សួស្តី')).toBe('km');
+  });
+  it('keeps the given language when the letters do not tell', () => {
+    for (const text of ['', '2026', '...?!', '안녕하세요', 'Hello 안녕']) {
+      expect(lineLanguage(text)).toBe('km');
+      expect(lineLanguage(text, 'ko')).toBe('ko');
+    }
+  });
+
+  it('ends a sentence at a full stop before a space, with its closing quote', () => {
+    expect(splitSentences('We went home. It was late. Nobody spoke.')).toEqual(['We went home.', 'It was late.', 'Nobody spoke.']);
+    expect(splitSentences('She said “Go.” Then she left. (He stayed.) I can’t. You can.')).toEqual(['She said “Go.”', 'Then she left.', '(He stayed.)', 'I can’t.', 'You can.']);
+    expect(splitSentences("I can't. You can.")).toEqual(["I can't.", 'You can.']);
+    expect(splitSentences('Wait... what? Yes! Go.')).toEqual(['Wait...', 'what?', 'Yes!', 'Go.']);
+  });
+  it('does not end one at a decimal, a file name, an abbreviation or an initial', () => {
+    for (const s of ['It is 3.5 metres long.', 'Open notes.txt now.', 'Mr. Smith met Dr. Jones.', 'Bring fruit, e.g. apples, at 5 p.m. today.', 'J. Smith wrote it.', 'See No. 5 below.']) expect(splitSentences(s)).toEqual([s]);
+    expect(splitSentences('No. I will not.')).toEqual(['No.', 'I will not.']);
+  });
+  it('splits long English at sentence ends and loses nothing', () => {
+    const a = 'The old temple stands beside a wide and quiet river, where the children play.';
+    const b = 'Every morning the monks cross the bridge and greet the farmers on their way.';
+    const c = 'Dr. Sok has studied its 3.5 metre walls for many years.';
+    expect(chunkForTts(`${a} ${b} ${c}`)).toEqual([a, b, c]);
+    expect(chunkForTts('Hello there. How are you?')).toEqual(['Hello there. How are you?']);
+  });
+  it('splits Khmer text as before, a full stop included', () => {
+    expect(splitSentences('លោក Smith. មកដល់ហើយ។ អរគុណ។')).toEqual(['លោក Smith. មកដល់ហើយ។', 'អរគុណ។']);
   });
 });

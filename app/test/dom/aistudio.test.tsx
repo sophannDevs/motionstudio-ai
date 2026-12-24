@@ -155,6 +155,22 @@ describe('AI Studio (DEV-202, STORY-05)', () => {
     expect(screen.getByText(warning)).toBeTruthy();
   });
 
+  it('marks each line with its own language, and saves it (VOICE-09)', async () => {
+    open();
+    await addCast();
+    type('Alex: Hello!');
+    expect(scriptBox().lang).toBe('en');
+    type('Alex: Good morning!\nMia: សួស្តី Alex!');
+    expect(scriptBox().lang).toBe('km');
+    const langs = () => ['Good morning!', 'សួស្តី Alex!'].map((t) => screen.getByText(t).lang);
+    fireEvent.click(button('Match characters'));
+    expect(langs()).toEqual(['en', 'km']);
+    fireEvent.click(button('Continue to voices'));
+    await screen.findByRole('button', { name: 'Generate 2 lines' });
+    expect(langs()).toEqual(['en', 'km']);
+    expect(Object.values(doc().entities.lines).map((l) => l.lang)).toEqual(['en', 'km']);
+  });
+
   it('shows why each step cannot go on, and changes nothing', async () => {
     open();
     await addCast();

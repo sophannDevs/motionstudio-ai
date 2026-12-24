@@ -1,0 +1,150 @@
+{
+  "task": "DEV-214",
+  "requirements": [
+    "REQ-01",
+    "REQ-07"
+  ],
+  "date": "2026-12-24",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "2a33c41",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 258 files, 2574 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 121 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.shared.json, then node, web and e2e (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 233 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 97 passed (97); Tests 1623 passed (1623)"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/), all 31 files in four runs: three side by side, then the timing-sensitive files alone",
+      "exit_code": 0,
+      "summary": "30 files passed, 1 skipped; 179 tests passed, 1 skipped (40 + 59 + 42 + 38 passed), summed by hand from the four runs"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the record's verification commands, on the committed code at 2a33c41 (only documents were changed)",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        5
+      ]
+    },
+    "G4": {
+      "status": "NOT_APPLICABLE",
+      "reason": "WAIVED BY THE OWNER, NOT PASSED (2026-12-24: 'close DEV-214 with your run recorded as not done'). The harness has no waiver status, so NOT_APPLICABLE carries the waiver, as in DEV-160; this deviates from QUALITY_GATES 1. The criterion 'The owner accepts the look of their own character' is NOT MET. CHAR-12 criterion 6 passed in the automated run (command 12)."
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, reading only; interpretation, not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "No blocker. The tests import only src/shared and add no test hook to the app; CHAR-12 criterion 6 is supported by the assertions. Three should-fix items, all in documents (say which parts were proven, a note on DEC-056, record the owner's run as not done), fixed afterwards and not reviewed again. Open note: nothing asserts that the proof's second save wrote the file."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "The owner's run with their own drawing was not done; the time, look and memory use of a real drawing are unknown.",
+    "The acceptance criterion 'The owner accepts the look of their own character' is NOT MET.",
+    "Windows not tested.",
+    "check-imports.mjs scans app/src only, not the tests."
+  ]
+}

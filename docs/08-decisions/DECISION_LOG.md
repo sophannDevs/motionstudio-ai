@@ -2035,6 +2035,8 @@ The status stays PROPOSED.
 
 **Validation required before acceptance.** DEV-213 meets CHAR-13, and the owner approves. DEV-214 moves the owner's own character.
 
+**Note (2026-12-24).** The owner closed DEV-214 without their own run, so the owner's own character has not been moved. The automated run moved the sample Alex. This validation item stays open; status unchanged.
+
 ---
 
 ## Change history
@@ -2095,3 +2097,4 @@ The status stays PROPOSED.
 | 2026-12-22 | Phase 13 slice 1: DEC-054 added (script to animation: code computes; the plan is not saved), PROPOSED |
 | 2026-12-23 | Phase 14 slice 1: DEC-055 added (cut-out parts are images of the drawing's size), PROPOSED |
 | 2026-12-23 | Phase 14 slice 1: DEC-056 added (a character is shared as a folder; import trusts nothing in it), PROPOSED; the index row of DEC-055, left out before, added |
+| 2026-12-24 | DEV-214 closed without the owner's run: note on DEC-056 (one validation item stays open); status unchanged |

@@ -99,6 +99,11 @@
       "cmd": "After the voice level rule: unit, dom, type checks, import rule from app/; e2e aistudio, promptStudio, editorScreens and scriptToMp4 on a separate build and copy of the code",
       "exit_code": 0,
       "summary": "2,163 unit and dom tests passed; type checks and import rule clean (274 files); 15 e2e tests passed, after an earlier run failed because that copy was built without its build settings"
+    },
+    {
+      "cmd": "After the sync uses the voice level rule: unit, dom, type checks, import rule from app/; e2e aistudio, promptStudio, editorScreens, scriptToMp4 and audio on a separate build; and \"Sync to scenes\" pressed twice in the app on two copies of \"The King's Gift\"",
+      "exit_code": 0,
+      "summary": "2,169 unit and dom tests passed; type checks and import rule clean (274 files); 20 e2e tests passed; both copies ended with the same levels, and no question about edited voices was asked"
     }
   ],
   "gates": {
@@ -142,7 +147,8 @@
         13,
         14,
         15,
-        16
+        16,
+        17
       ],
       "findings": []
     },

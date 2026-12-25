@@ -2190,6 +2190,8 @@ The status stays PROPOSED.
 
 **Validation required before acceptance.** A test on the owner's Mac that a group with keys looks the same in Preview and MP4, before the builder; the criteria of STORY-06 to STORY-08 met; a `security-reviewer` review of the plan text in DEV-280 and of the made picture in DEV-281; the owner's judgement in DEV-283; the owner approves.
 
+**Note (2026-12-25; status stays PROPOSED).** The owner asked for a revision of the plan with effects: light, movement, growing, a flash, a shake, and pictures that a place always has. The principle does not change: a closed list of words, without times or keys. The words would join version 1, because no version was built. Two findings: the builder writes its own keys, because the app's motion presets replace keys at both ends of their range; and picture loops need a limit, because the largest plan would exceed the 10 MB limit of a project. The revision waits for the owner's approval ([BUILD_FROM_PLAN_PLAN.md](../05-development/tasks/BUILD_FROM_PLAN_PLAN.md), parts marked "new").
+
 ---
 
 ## Change history
@@ -2257,3 +2259,4 @@ The status stays PROPOSED.
 | 2026-12-25 | DEV-230: DEC-058 note: the open question answered by the owner (one answer may fill several texts); status unchanged |
 | 2026-12-25 | Phase 16A step 1: DEC-059 (the preload script may pass on the path of a dropped file) and DEC-060 (a library character is a character package) added, PROPOSED |
 | 2026-12-25 | DEC-061 added (a story plan is a closed list of shots and actions, and code builds it), PROPOSED; note on DEC-033, its original text unchanged |
+| 2026-12-25 | DEC-061: dated note (effects proposed for the plan, own keys, a limit on loops); status unchanged |

@@ -2,7 +2,8 @@
 
 Written for the project owner, who approves this proposal before any code. It adds plans to the four steps that AI Studio has today. It changes nothing under `design/`, and no application code has been changed.
 
-- **Status:** APPROVED by the owner, 2026-12-25, with the plan; recorded as DD-38. No code has started · **Date:** 2026-12-25 · **Plan:** [BUILD_FROM_PLAN_PLAN.md](BUILD_FROM_PLAN_PLAN.md) (DEV-282).
+- **Status:** APPROVED by the owner, 2026-12-25, with the plan; recorded as DD-38. No code has started.
+- **Revision 2, magic effects: FOR OWNER APPROVAL.** Its parts are marked **(new)** · **Date:** 2026-12-25 · **Plan:** [BUILD_FROM_PLAN_PLAN.md](BUILD_FROM_PLAN_PLAN.md) (DEV-282).
 - **Source of truth:** SCR-05, and the four steps that you approved with DD-32 ([P13_DEV202_UI_PROPOSAL.md](P13_DEV202_UI_PROPOSAL.md)). Same steps, controls, colours and wording style.
 
 ## 1. Shape
@@ -44,10 +45,13 @@ People
   Narrator                     Voice only, not shown
 Places                         Sounds
   classroom  [classroom ▾]       calm-music (music)  [calm-music ▾]
+     always: lamp-light, dust                                      new
   river      [Choose…   ▾]       chime               [chime      ▾]
 Shown pictures
   puff       [puff-1 to puff-4 ▾]  a loop of 4
   label-mia  [label-mia        ▾]
+  lamp-light [lamp-light       ▾]  always in classroom                    new
+  dust       [dust-1 to dust-4 ▾]  always in classroom, a loop of 4       new
 Missing in this project
   A storybook to hold · The project has no such picture.
                                                    [Back] [Continue to voices]
@@ -58,6 +62,7 @@ Missing in this project
 - "Missing in this project" comes from the plan. It never blocks.
 - "Sounds" and "Shown pictures" are left out when the plan has none.
 - A person whose size is `voice` uses the character with that name if there is one. If not, the app makes a voice-only one when you continue to the voices. Today no screen can make a narrator.
+- **(new)** The pictures that a place always has are named under the place. You choose their files under "Shown pictures", once for each name. That list is also there when the plan has only such pictures.
 - Close-up and back drawings, such as "Gale close", are matched like any other person, and the list says "Drawing of Gale".
 
 ## 4. Step 3 · Voices
@@ -72,6 +77,10 @@ What Apply will do · 7 shots · 31.5 s
      Mia stands on the right. Alex walks to the centre right, then waves.
   2  Good news      classroom · close on Alex     2.9 s
      Alex: “Hi Mia! I found your storybook!”
+  3  The crystal    hall · wide                   3.4 s             new
+     Always here: torch-light, dust.
+     A light, “glow”, gets brighter in the centre. “crystal” pops up; it floats
+     and sways. White flash. The picture shakes.
   …
 Nothing changes until you press Apply.
 ⚠ Alex walks to the left in shot 4. The app cannot mirror pictures; check that it does not look backwards.
@@ -79,11 +88,17 @@ Nothing changes until you press Apply.
 ⚠ Alex has a separate mouth. It stays in its place when he changes to “alex-lie”.
 ⚠ “label-mia” is outside the picture in shot 5, because the shot is framed closer.
 ⚠ Mia does not blink from shot 3 on, because her face changed. Blinking works over the normal face only.
+⚠ “glow” and “torch-light” shine over what is behind them. Their dark parts become       new
+  invisible. To change one, set Look to Normal in Properties after Apply.
+⚠ The flash in shot 8 comes during the fade and is hardly seen. Put a pause before it.  new
+⚠ “lightning” flickers over the whole picture. Fast light can harm people with           new
+  epilepsy.
 
 Options
   [x] Captions (White | Dark)   [x] Mouth movement
   [x] Blink by themselves   [x] Breathe   [x] Move the head while speaking
 Edit the framing on the layer “Scene”. Do not ungroup it: the framing would be lost.
+(new, only with a shake:) Do not ungroup “Shake” either: the shake would be lost.
                                                      [Back] [Apply to project]
 ```
 
@@ -114,9 +129,16 @@ If the question about edited voices or cut sounds would appear too, both are sho
 | Too long | "The plan is longer than 200 KB." |
 | A person cannot do something | In step 2, after the characters are chosen: "Shot 1, action 2: Mia cannot walk. Use slideTo, or add walk pictures." |
 | A place or sound has no match | Step 2 is blocked: "Choose a picture for “river”." |
+| Effects that do not go together **(new)** | In step 1: "Shot 4, action 8: “crystal” cannot sway and turn together. Choose one." |
+| Too many movements, or one twice **(new)** | "Shot 4, action 8: “crystal” has three movements. Use one or two different ones." |
+| An effect on a picture that is shown too briefly **(new)** | "Shot 6, action 15: “puff” is shown once, so it cannot fade away. Remove “leave”, or use “short” or “shot”." |
+| Two flashes or two shakes at the same time **(new)** | "Shot 6, action 9: a flash is already there at this moment. Use “after”." |
+| An entry under `places` is wrong **(new)** | In step 1: "Places, entry 2: no shot uses “hal”." or "… “hall” is listed twice." or "… “hall” needs 1 to 6 pictures." |
+| Loops over the limit **(new)** | Step 4 is blocked: "The picture loops run for 24 minutes in all. The limit is 20. Most of it: torch, dust. Show fewer loops, or for a shorter time." |
+| Too big **(new)** | Step 4 is blocked: "This animation would be too big (12 MB, the limit is 8). Most of it: torch, dust. Show fewer loops, or split the story." |
 | A file is missing | As today, with the file's name |
 | The timeline has content | As today: "This project already has content on the timeline. Use an empty timeline, or remove it first." |
-| The black picture for a fade cannot be saved | Nothing is built: "The picture for the fades could not be saved." with the reason |
+| The black picture for a fade cannot be saved | Nothing is built: "The picture for the fades could not be saved." with the reason. **(new)** For a flash: "The picture for the flashes could not be saved." |
 | Leaving AI Studio | No question for a plan: its text, your choices and the options stay until the project closes, also after Save As |
 | Closing the project or quitting | Asks when plan text was typed or changed here and not built: "The plan is not saved in the project. Closing discards it." |
 | Apply is working | The button is off until the black picture is saved and the animation is built. If the project changed meanwhile, nothing is built and the review is prepared again |
@@ -129,10 +151,34 @@ If the question about edited voices or cut sounds would appear too, both are sho
 | Script, Prompt and Topic modes | Script and plan, in one text box | Prompt and Topic need a model (Steps 3 and 4) |
 | Objects panel | A "Missing in this project" list | Objects in hands are a later step |
 | Storyboard of pictures | A list of shots in words | No thumbnails yet; Preview shows the result |
+| No blend control in Properties | Look: Normal or Shine **(new)** | You must be able to change what the builder made |
+| "Glow" is a layer effect with a strength, in the Effects tab (FX-01, later) | The new look is called **Shine (new)** | It is something else: it mixes a picture with what is behind it. FX-01 stays free for later |
 
 ## 9. Proposed design decision (recorded as DD-38 on approval)
 
 > **Plans in AI Studio.** The text box of step 1 also takes a story plan. The four steps stay. Step 2 adds places, sounds, shown pictures, what each person can do, voice-only narrators and what is missing; step 4 lists the shots in plain words and offers blinking, breathing and head movement. The Voiceover screen asks before Sync changes voices or scene lengths under a finished animation. The pill "Rule-based · no AI model" stays.
+
+**(new)** Added to DD-38 if you approve revision 2:
+
+> **Effects.** Step 2 names the pictures that a place always has. Step 4 describes effects in plain words and names every glowing picture. Properties has a **Look** choice, Normal or Shine, for picture layers.
+
+## 10. Editor: the look of a picture (new)
+
+In **Properties**, under "Rotation and opacity", for a picture layer of the kind Object:
+
+```text
+Look
+  [ Normal  ▾]
+  Shine: the picture shines over what is behind it. Its dark parts become invisible.
+```
+
+- A list like the one for "Ease": Normal, Shine. It works with the keyboard in the same way, and the hint is read out with it.
+- It belongs to the whole layer. It has no key button, because it cannot change over time.
+- One change is one undo step. On a locked layer the list is off, as the other fields are.
+- It is not shown for people, text, places, groups and the camera.
+- If a project from elsewhere has another mixing, the list also has "Other", and keeps it until you choose.
+
+The approved design has no such control ([SCREEN_INVENTORY.md](../../../design/docs/SCREEN_INVENTORY.md), Inspector). The original brief of the product asks for a blend mode.
 
 ---
 
@@ -144,3 +190,5 @@ If the question about edited voices or cut sounds would appear too, both are sho
 | 2026-12-25 | Poses, shown pictures and voice-only narrators added for the pose style. Still awaiting approval |
 | 2026-12-25 | Two warnings, the narrator rule and "Drawing of" added after a review |
 | 2026-12-25 | Approved by the owner with the plan; recorded as DD-38 |
+| 2026-12-25 | Revision 2 (effects) added, marked (new): a place's own pictures, effects in the review, the Look choice (§10), new states. Awaiting approval |
+| 2026-12-25 | Revision 2 after a screen review: "Glow" renamed to "Shine", Look is a list, more messages, two more hints. Still awaiting approval |

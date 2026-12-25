@@ -3,7 +3,7 @@
 Written for the project owner and for AI sessions that work on Phase 16B. One page per test project; this page holds the rules they share.
 
 - **Status:** in use since 2026-12-25 (Phase 16B plan approved, [P16B_PLAN.md](../tasks/P16B_PLAN.md) §8 and §13) · **Task:** [DEV-250](../tasks/DEV-250.md)
-- **Pages:** [project-01.md](project-01.md) · [reference-video.md](reference-video.md) · stories, prompts and shot lists in [P16B_PRODUCTION_PACK.md](../tasks/P16B_PRODUCTION_PACK.md)
+- **Pages:** [project-01.md](project-01.md) · [reference-video.md](reference-video.md) with [paper-puppet-pack.md](paper-puppet-pack.md) · [fantasy-video-assessment.md](fantasy-video-assessment.md) with [throne-room-pack.md](throne-room-pack.md) · stories, prompts and shot lists in [P16B_PRODUCTION_PACK.md](../tasks/P16B_PRODUCTION_PACK.md)
 
 ## 1. What goes where
 
@@ -71,3 +71,5 @@ The 15 points: character consistency, facial expressions, movement, rigging, mou
 | Date | Change |
 |---|---|
 | 2026-12-25 | First version (DEV-250) |
+| 2026-12-25 | Pages: link to paper-puppet-pack |
+| 2026-12-25 | Pages: links to fantasy-video-assessment and throne-room-pack |

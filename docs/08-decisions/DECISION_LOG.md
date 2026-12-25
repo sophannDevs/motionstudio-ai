@@ -77,6 +77,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-058](#dec-058--a-template-is-a-small-project-in-a-folder-the-user-chooses) | A template is a small project, in a folder the user chooses | PROPOSED | Not yet reviewed (approach approved with the Phase 16 slice 1 plan, owner, 2026-12-25) | DEV-230 to DEV-234 (PROJ-06 to PROJ-08) |
 | [DEC-059](#dec-059--the-preload-script-may-pass-on-the-path-of-a-dropped-file) | The preload script may pass on the path of a dropped file | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-240 (ASSET-05) |
 | [DEC-060](#dec-060--a-library-character-is-a-character-package) | A library character is a character package | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-243 (CHAR-14) |
+| [DEC-061](#dec-061--a-story-plan-is-a-closed-list-of-shots-and-actions-and-code-builds-it) | A story plan is a closed list of shots and actions, and code builds it | PROPOSED | `system-architect`, by reading, two rounds (approach approved with the plan, owner, 2026-12-25) | DEV-280 to DEV-283 (STORY-06 to STORY-08) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -1352,6 +1353,8 @@ The status stays PROPOSED.
 1. The command registry passes its unit tests with DEV-043 (MS-01) and the TIME-05 undo criteria in MS-02.
 2. The owner approves.
 
+**Note (2026-12-25; status stays PROPOSED).** The command registry of the second point was not built; edits are ordinary commands in `app/src/shared/commands/`. For plans, the third point is replaced by [DEC-061](#dec-061--a-story-plan-is-a-closed-list-of-shots-and-actions-and-code-builds-it), PROPOSED: a plan names shots and actions, and code builds them. The AI Director stays Deferred.
+
 ## DEC-034 · Project schema version 1 closes PF-11 and PF-12
 
 **Status:** PROPOSED · **Date:** 2026-12-12 · **Related:** PF-01, PF-11, PF-12, DEC-014, DEC-017, CHAR-02, CHAR-03; [PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §15; `experiments/contracts/`
@@ -2162,6 +2165,33 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-061 · A story plan is a closed list of shots and actions, and code builds it
+
+**Status:** PROPOSED · **Date:** 2026-12-25 · **Related:** [BUILD_FROM_PLAN_PLAN.md](../05-development/tasks/BUILD_FROM_PLAN_PLAN.md); DEC-033; DEC-054; TE-04; STORY-06 to STORY-08; DEV-280 to DEV-283.
+
+**Context.** The owner wants a whole animation from a text. In TE-04 a model wrote editing steps with times, and 37 of 72 plans were valid. DEC-033 expected a later AI Director to return `{ id, input }` steps for a command registry, but that registry was never built. In a trial outside the app on 2026-12-25, plans without times were valid 9 times out of 9 ([prompt-to-animation-assessment.md](../05-development/production/prompt-to-animation-assessment.md)).
+
+**Proposal.**
+1. A plan is strict JSON text with a version number. It says which shots there are, who is in them, what they do and what they say, from a closed list of actions. It holds no times, sizes in pixels or keys.
+2. The app checks every plan the same way, whoever wrote it. A plan that breaks a rule is refused with the shot and action number, and nothing changes.
+3. The app's own code works out times and positions, and builds ordinary layers and keys through the existing commands, in one undo step.
+4. The plan itself is not saved in the project (DEC-054). Only a mark on its scenes is.
+
+**Alternatives considered.**
+- The `{ id, input }` steps of DEC-033: every edit possible, but a model must then get times and positions right, which failed in TE-04.
+- A longer script format: easier to type, but shots, poses and pictures do not fit into lines of dialogue.
+- Saving the plan in the project: changing one shot later becomes easier, but it needs a format change. Left to Step 5 of the assessment.
+
+**Consequences.**
+- No AI model, dependency, project schema, evaluator or export change.
+- What a plan can do is limited to its list of actions. A new action needs a new version of the check and the builder.
+- A plan is text from outside, so its size, fields and names are checked before use.
+- After hand edits, building again means Undo first.
+
+**Validation required before acceptance.** A test on the owner's Mac that a group with keys looks the same in Preview and MP4, before the builder; the criteria of STORY-06 to STORY-08 met; a `security-reviewer` review of the plan text in DEV-280 and of the made picture in DEV-281; the owner's judgement in DEV-283; the owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2226,3 +2256,4 @@ The status stays PROPOSED.
 | 2026-12-25 | DEV-230: note on DEC-058 (architecture review, version rule, one open question); status unchanged |
 | 2026-12-25 | DEV-230: DEC-058 note: the open question answered by the owner (one answer may fill several texts); status unchanged |
 | 2026-12-25 | Phase 16A step 1: DEC-059 (the preload script may pass on the path of a dropped file) and DEC-060 (a library character is a character package) added, PROPOSED |
+| 2026-12-25 | DEC-061 added (a story plan is a closed list of shots and actions, and code builds it), PROPOSED; note on DEC-033, its original text unchanged |

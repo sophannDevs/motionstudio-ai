@@ -3,6 +3,7 @@
 Written for the project owner, who decides whether this phase starts and with what scope. Analysis and proposal only: no application code, schema, dependency or decision entry was changed.
 
 - **Status:** PARKED by the owner, 2026-12-25: Phase 16 is now the templates brief ([P16_SLICE1_PLAN.md](P16_SLICE1_PLAN.md)). This plan is kept for later, but comes before scripts use templates, because both change the same staging code. Its proposals are not approved · **Date:** 2026-12-24 · **Source checked:** `main` at `6fe0fe8`, working tree clean before this file.
+- **Update, 2026-12-25:** the shot list (P16-02 and P16-03) is replaced by [BUILD_FROM_PLAN_PLAN.md](BUILD_FROM_PLAN_PLAN.md), approved by the owner. The rest of this plan stays parked.
 - **Brief:** "Analyze and Recreate the Complete Video Production Style" (owner, 2026-12-24). It asks for nine deliverables before any code; they are §2 to §10.
 - **Reference:** [The ENTIRE Story of Marvel Rivals Explained! (Animated)](https://www.youtube.com/watch?v=KfksrWOHrHs), KinoMakesSense, accessed 2026-12-24.
 - **IDs:** `P16-xx` are proposal labels. No feature, task or decision ID was created.
@@ -256,3 +257,4 @@ On your yes, the next step is a detailed plan and screen proposal for 16.A. No c
 |---|---|
 | 2026-12-24 | Created: reference analysis, app assessment, gaps, architecture and roadmap |
 | 2026-12-25 | Parked by the owner; Phase 16 is the templates brief (P16_SLICE1_PLAN) |
+| 2026-12-25 | P16-02 and P16-03 replaced by the approved plan to build from a plan; the rest stays parked |

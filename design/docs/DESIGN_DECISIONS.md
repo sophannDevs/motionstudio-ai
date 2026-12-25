@@ -123,6 +123,14 @@ The owner approved the UI proposal [P16C_ACTING_MOVES_UI_PROPOSAL.md](../../docs
 |---|---|---|---|
 | DD-37 | **Acting moves (Phase 16C).** The editor's Gestures section, added with DD-33, gets Blink, Breathe and Walk beside Wave, Point and Talk. Point gets an arm height, and lowers the arm again by default; "Stay up" remains. Blink shows each picture's file name, the slider columns get wider, and the line under the button names what is replaced. Walk uses pictures; its choices for legs are described in the proposal but wait for the owner's decision on DEV-267. The differences are listed in the proposal §10; the prototype and its screenshots are unchanged | The editor's right panel (SCR-08) | CHAR-15, CHAR-16 |
 
+## Decisions of 2026-12-25 (build from a plan)
+
+The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/05-development/tasks/BUILD_FROM_PLAN_UI_PROPOSAL.md) on 2026-12-25, together with its plan.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-38 | **Plans in AI Studio.** The text box of step 1 also takes a story plan. The four steps stay. Step 2 adds places, sounds, shown pictures, what each person can do, voice-only narrators and what is missing; step 4 lists the shots in plain words and offers blinking, breathing and head movement. The Voiceover screen asks before Sync changes voices or scene lengths under a finished animation. The pill "Rule-based · no AI model" stays. The differences are listed in the proposal §8; the prototype and its screenshots are unchanged | AI Studio (SCR-05), Voiceover (SCR-07) | STORY-06 to STORY-08 |
+
 ---
 
 ## Change history
@@ -152,3 +160,4 @@ The owner approved the UI proposal [P16C_ACTING_MOVES_UI_PROPOSAL.md](../../docs
 | 2026-12-25 | DD-35 added: templates and the caption style (owner, Phase 16 UI proposal approval) |
 | 2026-12-25 | DD-36 added: bringing in pictures, and a character library (owner, Phase 16A UI proposal approval) |
 | 2026-12-25 | DD-37 added: acting moves in the Gestures section (owner, Phase 16C UI proposal approval) |
+| 2026-12-25 | DD-38 added: plans in AI Studio (owner, approval of the plan to build from a plan) |

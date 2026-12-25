@@ -282,6 +282,17 @@ Phase 16D follows the owner's brief of 2026-12-25; see [P16D_PLAN.md](tasks/P16D
 |---|---|---|---|---|---|---|---|
 | DEV-270 | Smooth playback in the Editor, and an export that stops when the graphics restart | 16D | P16D_PLAN §12 and §15; KI-56, KI-57 | — | The record's criteria are met with evidence and no project schema change; the owner approves | S | In progress since 2026-12-25; built and reviewed; the tests must still be run on the owner's Mac |
 
+## 18. Build from a plan (prompt to animation, step 1)
+
+The app builds an animation from a checked text plan, with no AI model; see [BUILD_FROM_PLAN_PLAN.md](tasks/BUILD_FROM_PLAN_PLAN.md). It starts after Project 02. Whether it goes before or after the other work of Phases 16C and 16D is decided when DEV-253 has written those lists. Each task is approved on its own.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-280 | A story plan: its format, its check, and the list of what the project offers | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-06 | DEV-252, DEV-262 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; plan approved by the owner; waits for DEV-252 and DEV-262 |
+| DEV-281 | The builder: an animation from a checked plan | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-07 | DEV-280 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; plan approved by the owner; waits for DEV-280 |
+| DEV-282 | Plans in AI Studio, and a question before Sync | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-08 | DEV-281 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; plan approved by the owner; waits for DEV-281 |
+| DEV-283 | Proof: a one-minute story in the pose style, on the owner's Mac | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-07 | DEV-251, DEV-252, DEV-282 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; plan approved by the owner; waits for DEV-282 |
+
 ---
 
 ## Change history
@@ -479,3 +490,4 @@ Phase 16D follows the owner's brief of 2026-12-25; see [P16D_PLAN.md](tasks/P16D
 | 2026-12-25 | §14: DEV-241 built and reviewed: the sort window, Edit… and the filters |
 | 2026-12-25 | §14: DEV-242 started by the owner before DEV-240 is approved; built and reviewed |
 | 2026-12-25 | §17 added: Phase 16D, with DEV-270 only, approved by the owner and built; VERIFYING, gate G3 waits for the runs on the owner's Mac |
+| 2026-12-25 | §18 added: DEV-280 to DEV-283, build an animation from a plan, approved by the owner; not started |

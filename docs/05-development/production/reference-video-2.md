@@ -8,6 +8,8 @@ Written for the project owner, who decides what is built. Investigation only: no
 - **App version:** studied at `bafc05a` plus the DEV-231 work, which another session committed (`655fb73`, `9bba9b2`) while this was written. Code lines are cited at `9bba9b2`. The tests ran shortly before that commit.
 - **Labels:** R1 to R12 are used only on this page. They are not registered IDs.
 
+**Update, 2026-12-25:** the owner chose the other reference's style, whole-body poses, as the main style ([reference-video.md](reference-video.md)). This page is kept for later work with joints.
+
 ## 1. The answers
 
 | Your question | Answer |
@@ -376,6 +378,8 @@ Licences were read on the linked pages on 2026-12-25. For the three online servi
 
 **Not recommended now:** a new animation engine, bending of parts, a joint-dragging tool, depth movement, an AI Director, AI-made video.
 
+**Update, 2026-12-25:** the owner's goal is now a finished video from a prompt, without animation by hand. For that goal a planner is needed after all, so this list and row 14 of §6 are replaced by [prompt-to-animation-assessment.md](prompt-to-animation-assessment.md) §3 and §14. The rest of this page stands.
+
 ## 13. Difficulty and effort
 
 | Part | Difficulty | Why |
@@ -414,3 +418,5 @@ Licences were read on the linked pages on 2026-12-25. For the three online servi
 | Date | Change |
 |---|---|
 | 2026-12-25 | First version: video analysis, capability assessment, gaps and roadmap, for owner review |
+| 2026-12-25 | §12: note that the goal now includes prompts; points to prompt-to-animation-assessment |
+| 2026-12-25 | Note: the owner chose whole-body poses as the main style |

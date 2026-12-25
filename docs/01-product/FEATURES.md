@@ -415,6 +415,24 @@ Added on 2026-12-25, with the owner's approval of the acting moves plan ([P16C_A
 
 For both: ordinary keys, one undo step, and the same settings give the same keys apart from IDs. The project passes today's format check unchanged. Preview and MP4 show the same picture at sampled frames. The owner judges the movement natural on a real character, recorded apart from the test results.
 
+## 18. Build from a plan (after the MVP)
+
+Added on 2026-12-25, with the owner's approval of the plan ([BUILD_FROM_PLAN_PLAN.md](../05-development/tasks/BUILD_FROM_PLAN_PLAN.md)). They are **not counted** in §9; their tier is "Should (after Project 02)". Values marked [A] in the plan are assumptions. No AI model is involved: a plan is text that you paste, and AI-01 to AI-03 stay Deferred.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| STORY-06 | A story plan, checked against the project | A closed list of shots and actions as text, a check that names the shot and action, and a list of what the project offers | Should (after Project 02) | STORY-03, CHAR-15, CHAR-16 | REQ-01 | SCR-05 | DEV-280 |
+| STORY-07 | Build an animation from a plan | Shots, poses, shown pictures, movement, voices, captions, framing and sound as ordinary layers and keys, in one undo step | Should (after Project 02) | STORY-04, STORY-06 | REQ-01 | SCR-05 | DEV-281, DEV-283 |
+| STORY-08 | Plans in AI Studio | The four steps also take a plan and list its shots in plain words | Should (after Project 02) | STORY-05, STORY-07 | REQ-01 | SCR-05, SCR-07 | DEV-282 |
+
+| ID | Acceptance criteria |
+|---|---|
+| STORY-06 | 1. A plan with an unknown field or action, or that breaks a rule above, is refused with the shot and action number, and nothing changes. 2. The project list names every action, person, picture, place and sound that a plan may use. For each person, it names only the actions that person can do. 3. Text over the size limit is refused before it is read as a plan. Text that is not a plan is refused with a reason |
+| STORY-07 | 1. The same plan and recordings give the same layers and keys, apart from IDs. 2. The result passes the project check with no format change. One undo removes all of it. 3. Every frame shows exactly one place, and it covers the whole canvas in every zoom and pan. Captions do not move on the canvas meanwhile. 4. Every caption starts within one frame of its voice. Mouths follow the sound with the rules a script uses today. 5. A project that would not pass the check is never built; the reason names the shot. 6. Preview and MP4 show the same picture at sampled frames, also in the middle of a zoom and of a fade. 7. A 40-shot plan is built within 2 s on your Mac. 8. On your Mac, a one-minute story with two people, two places, a close-up, a zoom, a fade, music and captions becomes an MP4 with no key made by hand. Your judgement of it is recorded apart from the test results. 9. Every `pose` is visible from its exact frame, in Preview too. A person's feet stay on one line in every pose whose picture has the same size, in every framing. 10. A numbered series plays in order without a gap, and ends with its shot at the latest |
+| STORY-08 | 1. A script still works as today, with the same result. 2. Nothing is built before Apply to project. When a step is blocked, the reason is shown. 3. Everything in the plan's `missing` list is shown before you build. 4. Sync on the Voiceover screen asks first when it would move a voice or change a shot's length under an animation. 5. Leaving AI Studio and returning, or Save As, keeps the plan text, the choices and the options. After closing and reopening a project whose lines came from a plan, AI Studio asks for the plan and does not treat the lines as a script. 6. Every control works with the keyboard |
+
+"A rule above" in STORY-06 means the plan's section "What the check refuses".
+
 ## Change history
 
 | Date | Change |
@@ -440,3 +458,4 @@ For both: ordinary keys, one undo step, and the same settings give the same keys
 | 2026-12-25 | §15: PROJ-07, PROJ-08 and ANIM-13 added as Phase 16 additions, and criteria for PROJ-06 (owner approval of the Phase 16 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-25 | §16: ASSET-05 to ASSET-07 and CHAR-14 added as Phase 16A additions (owner approval of the Phase 16A step 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-25 | §17: CHAR-15 and CHAR-16 added as Phase 16C additions (owner approval of the acting moves plan); the MVP counts in §9 are unchanged |
+| 2026-12-25 | §18: STORY-06 to STORY-08 added (owner approval of the plan to build an animation from a plan); the MVP counts in §9 are unchanged |

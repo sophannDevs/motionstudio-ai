@@ -244,7 +244,7 @@ Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, 
 
 ## 14. Phase 16A: storytelling studio
 
-Phase 16A follows the owner's brief of 2026-12-25 on importing AI-made pictures and storytelling. Only step 1 (bring in pictures, sort them, clear plain backgrounds, and a character library; no AI model) is planned; see [P16A_SLICE1_PLAN.md](tasks/P16A_SLICE1_PLAN.md). No code starts before the owner's trial (step 0 in the plan), DEV-223 and DEV-230 are closed. IDs from DEV-240 onward are reserved for Phase 16A.
+Phase 16A follows the owner's brief of 2026-12-25 on importing AI-made pictures and storytelling. Only step 1 (bring in pictures, sort them, clear plain backgrounds, and a character library; no AI model) is planned; see [P16A_SLICE1_PLAN.md](tasks/P16A_SLICE1_PLAN.md). No code starts before the owner's trial (step 0 in the plan), DEV-223 and DEV-230 are closed. IDs DEV-240 to DEV-249 are reserved for Phase 16A.
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
@@ -253,6 +253,17 @@ Phase 16A follows the owner's brief of 2026-12-25 on importing AI-made pictures 
 | DEV-242 | Clear plain backgrounds from many pictures | 16A | P16A_SLICE1_PLAN; ASSET-07 | DEV-240 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
 | DEV-243 | Character library | 16A | P16A_SLICE1_PLAN; CHAR-14 | DEV-223, DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; waits for step 0, DEV-223 and DEV-230 |
 | DEV-244 | Proof: one automated run, then the owner's own run | 16A | P16A_SLICE1_PLAN; ASSET-05 to ASSET-07, CHAR-14 | DEV-240 to DEV-243 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
+
+## 15. Phase 16B: making real videos
+
+Phase 16B follows the owner's brief of 2026-12-25 on real-world video production. It tests the app by making videos and adds no features; see [P16B_PLAN.md](tasks/P16B_PLAN.md). Project 01 is also step 0 of Phase 16A (§14). Longer projects have no task yet. IDs DEV-250 to DEV-259 are reserved for Phase 16B.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-250 | Production pack, guide and records for the first real videos | 16B | P16B_PLAN, Gate B | — | The record's criteria are met with evidence; the owner approves | S | In progress since 2026-12-25; waits for the owner's corrections to the Khmer |
+| DEV-251 | Project 01, a 30-second video with one character | 16B | P16B_PLAN, Gates C and D; P16A step 0 | DEV-250 | The record's criteria are met with evidence; the owner approves | M | Not started; made by the owner on the Mac |
+| DEV-252 | Project 02, a 1-minute conversation between two characters | 16B | P16B_PLAN, Gate E | DEV-251 | The record's criteria are met with evidence; the owner approves | M | Not started |
+| DEV-253 | Quality scores, gap report, 16C and 16D lists, and the readiness report | 16B | P16B_PLAN, Gates G and H | DEV-251, DEV-252 | The record's criteria are met with evidence; the owner approves | M | Not started |
 
 ---
 
@@ -441,3 +452,4 @@ Phase 16A follows the owner's brief of 2026-12-25 on importing AI-made pictures 
 | 2026-12-25 | DEV-230 started; the owner lifted the wait for DEV-223, for this task only |
 | 2026-12-25 | DEV-230 built and reviewed; VERIFYING, gate G3 waits for the unit tests on the owner's Mac |
 | 2026-12-25 | §14 added: Phase 16A step 1, DEV-240 to DEV-244, plan approved by the owner; not started; IDs from DEV-240 reserved for Phase 16A. §13: DEV-232 to DEV-235 paused by the owner until DEV-244 is Done; DEV-231 started by the owner |
+| 2026-12-25 | §15 added: Phase 16B, DEV-250 to DEV-253, plan approved by the owner; DEV-250 started. §14: the ID range of Phase 16A ends at DEV-249 |

@@ -11,6 +11,7 @@ import {
   CHARACTER_PACKAGE_VERSION,
   CLEARED_ENGINE,
   CUT_OUT_ENGINE,
+  PLAIN_ENGINE,
   MADE_IMAGE_LIMITS,
   PROJECT_FOLDER_SUFFIX,
   PROJECT_MAX_BYTES,
@@ -111,6 +112,8 @@ function trustAsset(entry: OpenEntry, a: Asset): void {
 }
 
 const LOCK = '.msproj-lock';
+/** The window names the tool; the engine name in the project is main's. */
+const ENGINE_OF: Record<ImageMaker, string> = { cutOut: CUT_OUT_ENGINE, clearBackground: CLEARED_ENGINE, plain: PLAIN_ENGINE };
 const id = (prefix: string) => `${prefix}-${randomBytes(8).toString('hex')}`;
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 /**
@@ -1234,7 +1237,7 @@ export class ProjectService {
       sha256: sha256(bytes),
       mime,
       image: { width, height, hasAlpha },
-      origin: { kind: 'generated', engine: madeBy === 'clearBackground' ? CLEARED_ENGINE : CUT_OUT_ENGINE },
+      origin: { kind: 'generated', engine: ENGINE_OF[madeBy] },
       importedAt: this.iso(),
     };
     trustAsset(entry, asset);

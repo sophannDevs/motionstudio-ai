@@ -158,6 +158,23 @@ describe('editor (SCR-08, DD-15)', () => {
     expect(Object.values(doc().entities.layers).some((l) => l.kind === 'object')).toBe(true);
   });
 
+  it('changes how a picture lies over what is behind it, in one step, and not while it is locked (DEV-286)', async () => {
+    await addDesk();
+    const desk = () => Object.values(doc().entities.layers).find((l) => l.kind === 'object')!;
+    const look = () => screen.getByRole('combobox', { name: 'Look' }) as HTMLSelectElement;
+    expect(look().value).toBe('normal');
+    const n = useProjectStore.getState().past.length;
+    fireEvent.change(look(), { target: { value: 'screen' } });
+    expect(desk().blendMode).toBe('screen');
+    expect(useProjectStore.getState().past).toHaveLength(n + 1);
+    act(() => void useProjectStore.getState().undo());
+    expect(look().value).toBe('normal');
+    act(() => void useProjectStore.getState().apply('Another look', (d) => void (d.entities.layers[desk().id]!.blendMode = 'multiply')));
+    expect(look().selectedOptions[0]!.textContent).toBe('Other');
+    fireEvent.click(screen.getByRole('button', { name: 'Lock desk' }));
+    expect(look().disabled).toBe(true);
+  });
+
   it('shows a reason when the canvas cannot start', async () => {
     setStageFactory(async () => {
       throw new Error('no WebGL');

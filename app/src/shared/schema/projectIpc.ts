@@ -156,6 +156,8 @@ export const AssetReplaceResponseSchema = z.strictObject({ asset: AssetSchema })
 export const CUT_OUT_ENGINE = 'cut-out';
 /** The same for a picture whose plain background was cleared (DEV-242). The cut-out tool deletes only its own images. */
 export const CLEARED_ENGINE = 'clear-background';
+/** The same for a plain black or white picture, for fades, flashes and the box behind captions (DEV-281). It is never offered as a picture. */
+export const PLAIN_ENGINE = 'plain-picture';
 /** Limits for one image the app made (IPC-26) [A]. */
 export const MADE_IMAGE_LIMITS = { maxBytes: 16 * 1024 * 1024, maxSide: 2048 } as const;
 /** The PNG travels as base64 text, because messages are measured as JSON; the text itself is checked in main. */
@@ -166,7 +168,7 @@ export const SaveImageRequestSchema = z.strictObject({
   label: z.string().max(120),
   png: z.string().min(1).max(MADE_IMAGE_MAX_TEXT),
   /** Which tool made it. Left out: the cut-out tool. Main writes the engine name; the window cannot choose another. */
-  madeBy: z.enum(['cutOut', 'clearBackground']).optional(),
+  madeBy: z.enum(['cutOut', 'clearBackground', 'plain']).optional(),
 });
 export type ImageMaker = NonNullable<z.infer<typeof SaveImageRequestSchema>['madeBy']>;
 export const SaveImageResponseSchema = AssetReplaceResponseSchema;

@@ -17,6 +17,7 @@ export * from './poses';
 export * from './keyValues';
 export * from './ripple';
 export * from './production';
+export * from './buildPlan';
 export * from './sampleCast';
 export * from './gestures';
 export * from './sortPictures';

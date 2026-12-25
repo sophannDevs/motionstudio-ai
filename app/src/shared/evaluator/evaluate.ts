@@ -124,13 +124,18 @@ export function propAt(layer: Layer, prop: LayerProp, tick: number): number {
 const FALLBACK = { width: 200, height: 200 };
 const boundsCache = new WeakMap<object, { assets: object; missing: ReadonlySet<string>; box: { x: number; y: number; width: number; height: number } }>();
 
+/** What a character shows without any key: its image, or its rig's parts at rest. */
+export function characterContent(doc: ProjectDocument, characterId: string, ctx: EvalContext): LayerContent | null {
+  const layer: Layer = { id: '_', name: '', kind: 'character', visible: true, locked: false, characterId, base: {}, anim: {}, blendMode: 'normal' };
+  return contentOf(doc, layer, ctx, 0);
+}
+
 /**
  * A character's content size as the evaluator draws it: its image, or its rig's parts box at rest
  * (CHARACTER_ENGINE §3.2). "Add to scene" fits this box to the stage (CHAR-07).
  */
 export function characterContentSize(doc: ProjectDocument, characterId: string, ctx: EvalContext): { width: number; height: number } {
-  const layer: Layer = { id: '_', name: '', kind: 'character', visible: true, locked: false, characterId, base: {}, anim: {}, blendMode: 'normal' };
-  const c = contentOf(doc, layer, ctx, 0);
+  const c = characterContent(doc, characterId, ctx);
   if (!c) return FALLBACK;
   return c.kind === 'text' ? c.box : { width: c.width, height: c.height };
 }

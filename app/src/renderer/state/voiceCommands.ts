@@ -103,13 +103,13 @@ export function castScript(doc: ProjectDocument, script: DialogueScript, cast: R
  * placed at a time of its own would fall out of step: any layer but the camera, and any audio but generated voice
  * audio. Camera keys are allowed and stay at their times.
  */
-export function scriptProblem(doc: ProjectDocument, input: CastScript): string | null {
+export function scriptProblem(doc: ProjectDocument, input: CastScript, silentScenes = false): string | null {
   if (Object.values(doc.entities.layers).some((l) => l.kind !== 'camera'))
     return 'This project already has content on the timeline. Use an empty timeline, or remove it first.';
   // By origin, not by take: "Import lines" with replace leaves clips whose takes are gone.
   if (Object.values(doc.entities.audioClips).some((c) => doc.entities.assets[c.source.assetId]?.origin.kind !== 'generated'))
     return 'This project has music or other audio on the timeline. Remove it first.';
-  if (input.scenes.length === 0 || input.scenes.some((s) => s.lines.length === 0)) return 'Every scene needs at least one line.';
+  if (input.scenes.length === 0 || (!silentScenes && input.scenes.some((s) => s.lines.length === 0))) return 'Every scene needs at least one line.';
   if (input.scenes.some((s) => s.lines.some((l) => !doc.entities.characters[l.characterId]))) return 'A speaker’s character is no longer in the project.';
   const fits = (value: string, max: number) => value.length > 0 && value.length <= max;
   if (input.scenes.some((s) => !fits(s.title, SCRIPT_LIMITS.titleChars) || s.lines.some((l) => !fits(l.text, SCRIPT_LIMITS.lineChars)))) return 'A scene title or a line is empty or too long.';
@@ -214,6 +214,17 @@ export function cutBySync(doc: ProjectDocument, fitScenes: boolean): { names: st
   return { names: lateSounds(doc, end).map((s) => soundName(doc, s.clip)), end: inSeconds(end) };
 }
 
+/** What a sync would shift under a finished animation: voices that get another time, and scenes that get another length. */
+export function shiftedBySync(doc: ProjectDocument, fitScenes: boolean): { voices: number; scenes: number } {
+  if (!Object.values(doc.entities.layers).some((l) => l.kind !== 'camera')) return { voices: 0, scenes: 0 };
+  const { placed, scenes } = voicePlan(doc, fitScenes);
+  const now = voiceClips(doc).voices;
+  return {
+    voices: placed.filter((p) => now.some((c) => c.source.assetId === p.assetId) && !now.some((c) => c.source.assetId === p.assetId && c.start === p.start)).length,
+    scenes: [...scenes].filter(([id, d]) => doc.entities.scenes[id]!.duration !== d).length,
+  };
+}
+
 export const voiceCommands = {
   ensureVoice: (voice: VoiceProfile) => (d: Draft<ProjectDocument>) => {
     if (Object.keys(d.entities.voices).length === 0) d.entities.voices[voice.id] = voice as Draft<VoiceProfile>;
@@ -236,9 +247,9 @@ export const voiceCommands = {
    * voice (STORY-03). A line whose speaker and text did not change keeps its takes; other lines go, with their
    * takes and audio. Take clips leave the timeline; the voice sync places them again. Refused by scriptProblem.
    */
-  applyScript: (input: CastScript, ids: () => string) => (d: Draft<ProjectDocument>) => {
+  applyScript: (input: CastScript, ids: () => string, silentScenes = false) => (d: Draft<ProjectDocument>) => {
     const doc = d as ProjectDocument;
-    if (scriptProblem(doc, input) !== null) return;
+    if (scriptProblem(doc, input, silentScenes) !== null) return;
     const e = d.entities;
     const before = orderedLines(doc);
 

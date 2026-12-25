@@ -1,5 +1,5 @@
-// AI Studio, reduced and rule-based (STORY-05, DEV-202; SCR-05; DD-32): a finished Khmer script becomes an editable
-// animation in four steps. No AI model is used. Saved lines and audio live in the project, so returning resumes
+// AI Studio, reduced and rule-based (STORY-05, DEV-202; SCR-05; DD-32): an animation prompt (DEV-286, DD-39; see
+// PromptStudio.tsx), or a finished script, becomes an editable animation. This file has the four steps of the script. No AI model is used. Saved lines and audio live in the project, so returning resumes
 // from them; only script text typed here and not saved yet is lost by leaving, and leaving asks first.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StageChoices } from '../../../shared/commands';
@@ -16,6 +16,8 @@ import { undoCommand } from '../../state/projectActions';
 import { BUILD_LABEL, buildAnimation, buildProblem } from '../../state/production';
 import { newId, voiceCommands } from '../../state/voiceCommands';
 import { refreshVoiceStatus, subscribeVoiceProgress, useVoiceUi } from '../../state/voiceActions';
+import { usePromptStudio } from '../../state/promptStudio';
+import { PromptStudio } from './PromptStudio';
 import { STEP_TITLES, flowState, savedScript, scriptText, unsavedText, type StepNumber } from './flow';
 import { ContentStep, MappingStep, ReviewStep, VoicesStep, useBuildPlan, type Sounds } from './steps';
 
@@ -32,7 +34,7 @@ export function AIStudioScreen() {
         <WorkflowBar step={4} />
         <div className="flex flex-1 items-center justify-center p-24">
           <EmptyState icon="aiStudio" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
-            Open a project to turn a Khmer script into an animation.
+            Open a project to turn an animation prompt or a script into an animation.
           </EmptyState>
         </div>
       </>
@@ -42,12 +44,57 @@ export function AIStudioScreen() {
   return <Studio />;
 }
 
+const MODES = [
+  { value: 'prompt', label: 'Animation prompt' },
+  { value: 'script', label: 'Script' },
+] as const;
+
+/** The two ways to work. The app does not guess from the text: a prompt with a colon would look like a speaker. */
 function Studio() {
+  const chosen = usePromptStudio((s) => s.mode);
+  const busy = usePromptStudio((s) => s.job !== null);
+  const [first] = useState(() => (savedScript(useProjectStore.getState().doc!) ? 'script' : 'prompt'));
+  const mode = chosen ?? first;
+  const go = useGo();
+  return (
+    <>
+      <AppHeader
+        title="AI Studio"
+        leading={
+          <>
+            <ProjectChip />
+            <span className="whitespace-nowrap text-label text-fg-3">{mode === 'prompt' ? 'Prompt to animation' : 'Script to animation'}</span>
+          </>
+        }
+        actions={
+          <>
+            <span className="whitespace-nowrap rounded-full border border-line-strong px-10 py-2 text-label text-teal">Rule-based · no AI model</span>
+            <Button variant="secondary" onClick={() => go({ to: 'editor' })}>
+              Editor
+            </Button>
+          </>
+        }
+      />
+      <WorkflowBar step={4} />
+      <fieldset className="flex shrink-0 items-center gap-18 border-b border-line-subtle bg-panel px-18 py-8">
+        <legend className="sr-only">Start from</legend>
+        <span aria-hidden="true" className="text-label text-fg-3">Start from</span>
+        {MODES.map((m) => (
+          <label key={m.value} className="flex items-center gap-6 text-body">
+            <input type="radio" name="ai-studio-mode" checked={mode === m.value} disabled={busy} onChange={() => usePromptStudio.setState({ mode: m.value })} /> {m.label}
+          </label>
+        ))}
+      </fieldset>
+      {mode === 'prompt' ? <PromptStudio /> : <ScriptStudio />}
+    </>
+  );
+}
+
+function ScriptStudio() {
   const doc = useProjectStore((s) => s.doc)!;
   const availability = useProjectStore((s) => s.availability);
   const past = useProjectStore((s) => s.past);
   const running = useVoiceUi((s) => s.running);
-  const go = useGo();
 
   const [text, setText] = useState(() => {
     const saved = savedScript(doc);
@@ -124,24 +171,6 @@ function Studio() {
 
   return (
     <>
-      <AppHeader
-        title="AI Studio"
-        leading={
-          <>
-            <ProjectChip />
-            <span className="whitespace-nowrap text-label text-fg-3">Script to animation</span>
-          </>
-        }
-        actions={
-          <>
-            <span className="whitespace-nowrap rounded-full border border-line-strong px-10 py-2 text-label text-teal">Rule-based · no AI model</span>
-            <Button variant="secondary" onClick={() => go({ to: 'editor' })}>
-              Editor
-            </Button>
-          </>
-        }
-      />
-      <WorkflowBar step={4} />
       <nav aria-label="AI Studio steps" className="shrink-0 border-b border-line-subtle bg-panel px-18 py-8">
         <ol className="flex gap-10">
           {STEP_TITLES.map((title, i) => {

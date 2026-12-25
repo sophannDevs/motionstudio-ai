@@ -122,6 +122,7 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
     const page = await start();
     await createProject(page, NAME);
     await page.goto('app://bundle/index.html#/ai-studio');
+    await page.getByRole('radio', { name: 'Script' }).check();
     await page.getByRole('button', { name: 'Add sample cast' }).click();
     await page.getByText('Added the sample cast').waitFor();
     await page.getByRole('textbox', { name: 'Script text' }).fill(SCRIPT);

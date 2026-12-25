@@ -36,6 +36,11 @@ describe('AI Studio (DEV-202)', () => {
     const allowed = tokenColours();
     const failures: string[] = [];
     const audit = async (where: string) => failures.push(...problems(where, await auditPage(page), allowed));
+    await audit('ai-studio prompt');
+    await page.getByRole('textbox', { name: 'Animation prompt' }).fill('The king waves. A drum appears.');
+    await page.getByRole('region', { name: 'What the app understood' }).waitFor();
+    await audit('ai-studio prompt with a list');
+    await page.getByRole('radio', { name: 'Script' }).check();
     await page.getByRole('button', { name: 'Add sample cast' }).click();
     await page.getByText('Added the sample cast').waitFor();
     await page.getByRole('textbox', { name: 'Script text' }).fill('[Scene: ថ្នាក់រៀន]\nAlex: សួស្តី Mia!\nMia: សួស្តី Alex!');

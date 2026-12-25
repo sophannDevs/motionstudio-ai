@@ -7,7 +7,7 @@ import { parseScript } from '../../shared/text/khmer';
 import { ask, type ConfirmRequest } from './confirmStore';
 import { useProjectStore } from './projectStore';
 import { toast } from './toastStore';
-import { DEFAULT_PRESET, VOICE_PRESETS, cutBySync, editedVoices, lineStatus, mainVoice, newId, orderedLines, ownRecordings, referenceFor, syncProblem, takesOf, voiceCommands } from './voiceCommands';
+import { DEFAULT_PRESET, VOICE_PRESETS, cutBySync, editedVoices, lineStatus, mainVoice, newId, orderedLines, ownRecordings, referenceFor, shiftedBySync, syncProblem, takesOf, voiceCommands } from './voiceCommands';
 
 interface VoiceUi {
   status: VoiceStatus | null;
@@ -238,11 +238,14 @@ export async function removeLine(lineId: string): Promise<void> {
 function syncQuestion(doc: ProjectDocument, fitScenes: boolean): ConfirmRequest | null {
   const edited = editedVoices(doc);
   const { names, end } = cutBySync(doc, fitScenes);
-  if (edited === 0 && names.length === 0) return null;
+  const shift = shiftedBySync(doc, fitScenes);
+  const shifts = shift.voices + shift.scenes > 0;
+  if (edited === 0 && names.length === 0 && !shifts) return null;
   const shown = names.slice(0, 3).map((n) => `“${n}”`).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
   return {
-    title: `${[edited > 0 && `Reset ${plural(edited, 'edited voice')}`, names.length > 0 && `${edited > 0 ? 'cut' : 'Cut'} ${plural(names.length, 'sound')} to the new length`].filter(Boolean).join(' and ')}?`,
+    title: edited === 0 && names.length === 0 ? 'Sync under a finished animation?' : `${[edited > 0 && `Reset ${plural(edited, 'edited voice')}`, names.length > 0 && `${edited > 0 ? 'cut' : 'Cut'} ${plural(names.length, 'sound')} to the new length`].filter(Boolean).join(' and ')}?`,
     body: [
+      shifts && `Syncing ${[shift.voices > 0 && `moves ${plural(shift.voices, 'voice')}`, shift.scenes > 0 && `changes the length of ${plural(shift.scenes, 'scene')}`].filter(Boolean).join(' and ')}. The mouths, captions and movements stay where they are, so they no longer fit.`,
       edited > 0 && `You trimmed ${edited === 1 ? 'a voice' : `${edited} voices`} on the timeline, or changed the volume or fades. Syncing replaces the voices on the timeline with the current ones, at full length and normal volume.`,
       names.length > 0 && `The project becomes ${end} long, so the end of ${shown} is cut off.`,
       'You can undo this.',

@@ -3,6 +3,7 @@
 import { characterReadiness } from '../../../shared/character';
 import type { ProjectDocument } from '../../../shared/schema';
 import { parseDialogueScript, type DialogueScript, type ScriptResult } from '../../../shared/text/script';
+import { madeFromPlan } from '../../state/promptStudio';
 import { castScript, lineStatus, matchSpeakers, orderedLines, scriptProblem, type CastScript } from '../../state/voiceCommands';
 
 export const STEP_TITLES = ['Content', 'Asset mapping', 'Voices', 'Review and apply'] as const;
@@ -25,7 +26,8 @@ const sameText = (text: string) => text.replace(/\s+/g, ' ').trim();
 /** The project's saved lines as a script, when every line names a character and every scene has a line. */
 export function savedScript(doc: ProjectDocument): DialogueScript | null {
   const lines = orderedLines(doc);
-  if (lines.length === 0) return null;
+  // The lines of an animation made from a prompt belong to the prompt.
+  if (lines.length === 0 || madeFromPlan(doc)) return null;
   const scenes: DialogueScript['scenes'] = [];
   for (const sceneId of doc.order.scenes) {
     const own = lines.filter((l) => l.sceneId === sceneId);

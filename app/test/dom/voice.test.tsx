@@ -326,6 +326,28 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
     expect(doc()).toEqual(before);
   });
 
+  it('asks before a sync shifts voices under a finished animation, and only then (DEV-286)', async () => {
+    await openWithVoices();
+    click('Sync to scenes');
+    act(() => useProjectStore.getState().apply('Add a picture', (d) => {
+      d.entities.layers.pic = { id: 'pic', name: 'Pic', kind: 'object', visible: true, locked: false, base: {}, anim: {}, blendMode: 'normal' };
+      d.order.visualRoot.push('pic');
+    }));
+    // Everything is where a sync puts it: nothing to ask.
+    click('Sync to scenes');
+    expect(question()).toBeNull();
+    act(() => useProjectStore.getState().apply('Move the voices', (d) => {
+      for (const c of Object.values(d.entities.audioClips)) c.start += TIMEBASE / 2;
+      d.entities.scenes.s1!.duration += TIMEBASE;
+    }));
+    const before = doc();
+    click('Sync to scenes');
+    expect(question()?.title).toBe('Sync under a finished animation?');
+    expect(question()?.body).toContain('Syncing moves 2 voices and changes the length of 1 scene. The mouths, captions and movements stay where they are');
+    await answer('cancel');
+    expect(doc()).toBe(before);
+  });
+
   it('keeps typed voice settings as typed, one undo step each (KI-49)', async () => {
     await openWithVoices();
     const params = () => doc().entities.voices.v1!.params;

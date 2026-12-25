@@ -81,6 +81,9 @@ const type = (value: string) => fireEvent.change(scriptBox(), { target: { value 
 function open(path = '/ai-studio') {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(<RouterProvider router={router} />);
+  // A project without a script starts at the prompt (DEV-286); these tests are about the script.
+  const script = screen.queryByRole('radio', { name: 'Script' });
+  if (script) fireEvent.click(script);
   return router;
 }
 async function addCast() {

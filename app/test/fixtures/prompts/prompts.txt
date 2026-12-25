@@ -1,0 +1,177 @@
+# Prompts and what the reader must make of them (DEV-284). Cast | prompt | requests, separated by " ; ".
+# x = reported as not understood. Practice material: the rules were changed after these were measured.
+# The answers were written before each set was run, so a few are stricter than needed.
+# test36
+A | A boy walks into the kitchen. He looks hungry and opens the fridge. | Alex:enter ; x ; Alex:open>fridge
+A | Mia sits on the bench and reads a book. Leaves fall around her. | Mia:sit ; Mia:read ; air:leaves
+A | Alex runs from the left to the right while the camera follows him. | Alex:run@right<left ; cam:follow
+A | Zoom in on Mia's face. She starts to cry. | cam:zoomIn ; Mia:sad
+A | It is raining. Alex walks slowly past the house, stops, and looks up at the sky. | air:rain ; Alex:walk!slow ; Alex:stop ; Alex:look-up
+A | Mia waves at Alex, and he waves back. | Mia:wave>Alex ; Alex:wave
+A | Alex and Mia dance together. Fireworks explode in the sky. | Alex:dance ; Mia:dance ; x
+A | The dog runs across the garden and jumps over the fence. | dog:run ; dog:jump
+A | Alex is angry. He shouts "Give it back!" and points at Mia. | Alex:angry ; Alex:says ; Alex:point>Mia
+A | The sun rises slowly. Birds fly across the sky. Pan right. | x ; x ; cam:panRight
+A | Close-up of Alex. He blinks and smiles. | frame:close ; Alex:blink ; Alex:happy
+A | Mia enters from the right carrying a lantern. The lantern glows softly. | Mia:enter<right ; Mia:hold>lantern ; lantern:brighten!slow
+A | A strong wind blows. The trees sway and Mia holds her hat. | air:wind ; tree:sway ; Mia:hold
+A | Alex knocks on the door. Mia opens it and greets him. | x ; Mia:open>door ; Mia:say>Alex
+A | The car drives from left to right. The camera stays still. | x ; cam:none
+A | Snow falls gently. Alex and Mia walk hand in hand to the house. | air:snow!slow ; Alex:walk>house ; Mia:walk>house
+A | Mia falls asleep under the tree. Zoom out slowly and fade to black. | Mia:lie ; cam:zoomOut!slow ; black
+A | Alex picks up the ball and throws it to Mia. She catches it. | Alex:hold>ball ; x ; x
+A | Suddenly there is a flash of lightning and the dog hides behind Alex. | air:lightning ; dog:block>Alex
+A | Alex tiptoes to the door, opens it slowly and peeks inside. | Alex:walk>door ; Alex:open>door!slow ; x
+A | Narrator: "Once upon a time, a girl lived by the sea." Wide shot of the street. Mia looks out at the waves. | Narrator:says ; frame:wide ; Mia:look
+A | Alex sits down. Mia comes closer and hugs him. | Alex:sit ; Mia:walk ; Mia:hug>Alex
+A | The lantern flickers, then goes out. Mia is scared. | lantern:flicker ; x ; Mia:scared
+A | Mia turns around, sees the dog, and laughs. | Mia:turn ; x ; Mia:happy
+P | Crowd in front; a star burst pops up | crowd:show ; star-burst:show
+P | Tam slides in from the left and stops | Tam:enter<left ; Tam:stop
+P | Tam holds out the letter; a star burst | Tam:hold>letter ; star-burst:show
+P | Gale throws. Tam dashes away, bolt falls where he stood | x ; Tam:run ; bolt:fall
+P | Tam is up again with the letter; question mark over Gale | x ; letter:show ; question-mark:show^Gale
+P | Gale close-up. Surprised; then tears | frame:close ; Gale:surprised ; Gale:sad
+P | Storm fades to sun | x
+P | Both sit beside a cake; fade to black | Tam:sit ; Gale:sit ; black
+B | Lina works behind the bench. Oren walks in with the dark lantern | x ; Oren:enter ; lantern:show
+B | Oren lifts the lantern, holds it, blinks | Oren:hold>lantern ; Oren:hold>lantern ; Oren:blink
+B | Lina looks down, then up; blinks | Lina:look-down ; Lina:look-up ; Lina:blink
+B | Both walk towards the water. Three lights in the fog. Fade to black | Lina:walk ; Oren:walk ; air:fog ; black
+# test32
+A | Alex opens the door and steps outside. | Alex:open>door ; x
+A | Mia walks from the right to the left, carrying the ball. | Mia:walk@left<right ; Mia:hold>ball
+A | The camera slowly pans right across the garden. | cam:panRight!slow
+A | Mia looks sad. Alex gives her the ball. She smiles. | Mia:sad ; Alex:hold>Mia ; Mia:happy
+A | The dog barks and runs in circles around Alex. | x ; dog:run
+A | Medium shot of Alex and Mia talking. | frame:medium ; Alex:say ; Mia:say
+A | "Where are we?" asks Mia. Alex shrugs. | Mia:says ; Alex:shrug
+A | Fog rolls in. The trees sway gently in the wind. | air:fog ; tree:sway!slow
+A | Mia stands on the left and Alex stands on the right. | Mia:stand@left ; Alex:stand@right
+A | Alex enters from the left, waves, and sits down next to Mia. | Alex:enter<left ; Alex:wave ; Alex:sit
+A | The ball bounces twice and rolls away. | x ; ball:turn
+A | Thunder! The camera shakes. Mia is terrified and runs away. | air:lightning ; cam:shake ; Mia:scared ; Mia:leave
+A | Alex thinks for a moment, then nods. | Alex:thinking ; Alex:nod
+A | At night, the lantern lights up the street. | lantern:brighten
+A | Cut to the kitchen. Mia is cooking soup. Steam rises from the pot. | cut ; x ; air:smoke
+A | Mia jumps with joy while Alex claps. | Mia:jump ; Alex:clap
+A | Slowly zoom out to show the whole garden. | cam:zoomOut!slow
+A | Alex does not see the dog. The dog sneaks up behind him. | x ; dog:walk>Alex
+A | Dust particles float in the light. The house stands in the background. | air:dust ; house:show
+A | Mia whispers "Follow me." They leave together to the right. | Mia:says ; Alex:leave@right ; Mia:leave@right
+A | Alex trips and falls. He gets up quickly. | Alex:fall ; Alex:fall ; Alex:stand-up!fast
+A | The lantern floats above Mia and spins slowly. | lantern:float^Mia ; lantern:turn!slow
+A | A quick white flash, then a close-up of Mia's surprised face. | flash ; frame:close ; Mia:surprised
+A | Alex drinks water and looks at the lantern. | Alex:eat ; Alex:look>lantern
+P | Tam runs to Gale and hands the letter to Gale. Gale reads the letter and cries. | Tam:run>Gale ; Tam:hold>letter ; Gale:read>letter ; Gale:sad
+P | Gale raises his arms and a bolt falls from the sky. | Gale:cast ; bolt:fall
+P | The crowd cheers. Confetti falls. | x ; x
+P | Tam points to the left. Gale turns around and walks away. | Tam:point@left ; Gale:turn ; Gale:leave
+B | Oren kneels beside Lina and holds her hand. | Oren:kneel ; Oren:hold
+B | Lina lights the lantern. Its flame flickers. | x ; x
+B | Rain pours down. Lina and Oren run to the pier. | air:rain ; Lina:run ; Oren:run
+B | Lina waits. Oren arrives and says "I am sorry." Lina forgives him and hugs him. | Lina:stand ; Oren:enter ; Oren:says ; x ; Lina:hug>Oren
+# test34
+A | Alex walks to the house and knocks. Mia opens the door and waves. | Alex:walk>house ; x ; Mia:open>door ; Mia:wave
+A | Mia runs after the dog. | Mia:run>dog
+A | The camera follows Mia as she walks to the right. | cam:follow ; Mia:walk@right
+A | Alex is tired. He yawns and lies down. | Alex:tired ; x ; Alex:lie
+A | Close-up of the dog. It blinks. | frame:close ; dog:blink
+A | Mia and Alex laugh. | Mia:happy ; Alex:happy
+A | Alex walks away slowly. Mia watches him sadly. | Alex:leave!slow ; Mia:look>Alex
+A | Zoom in slowly on the lantern. | cam:zoomIn!slow
+A | The ball falls from the tree. Alex laughs. | ball:fall ; Alex:happy
+A | A storm is coming. Lightning flashes and Mia hides. | air:wind ; air:lightning ; Mia:block
+A | Alex says "Let's go!" and runs to the left. | Alex:says ; Alex:run@left
+A | Mia sings a song while Alex plays the drum. | x ; x
+A | Alex appears in the middle. | Alex:appear@centre
+A | The girl points at the lantern and gasps. | Mia:point>lantern ; Mia:surprised
+A | The trees shake. The camera shakes too. | tree:sway ; cam:shake
+A | Mia looks around nervously, then hurries to the door. | Mia:look-around ; Mia:run>door
+A | Fade in. Wide shot of the garden. Snow is falling. | black ; frame:wide ; air:snow
+A | Alex swims across the river. | x
+A | Mia picks up the ball. She throws the ball away. | Mia:hold>ball ; x
+A | The boy looks up and smiles at Mia. | Alex:look-up ; Alex:happy>Mia
+A | Pan left, then zoom out. | cam:panLeft ; cam:zoomOut
+A | Nobody moves. Then the lantern flickers. | x ; lantern:flicker
+A | Mia sits near the tree. The dog sleeps. | Mia:sit ; dog:lie
+A | Alex turns to Mia and whispers "Be quiet." | Alex:turn>Mia ; Alex:says
+P | Gale enters from the right and laughs. | Gale:enter<right ; Gale:happy
+P | Tam is afraid. He hides behind the crowd. | Tam:scared ; Tam:block
+P | The cake appears. Tam and Gale clap. | cake:show ; Tam:clap ; Gale:clap
+P | Tam gives Gale the letter. Gale shakes his head. | Tam:hold>Gale ; Gale:shake
+P | A star burst pops up above Tam. White flash. | star-burst:show^Tam ; flash
+P | Gale jumps, falls down and stands up again. | Gale:jump ; Gale:fall ; Gale:stand-up
+B | Oren raises the lantern. The lantern glows. Lina is amazed. | Oren:cast>lantern ; lantern:brighten ; Lina:surprised
+B | Cut to the pier. Fog covers the water. Oren and Lina stand still. | cut ; air:fog ; Oren:stand ; Lina:stand
+B | Lina walks in from the left while Oren works. | Lina:enter<left ; x
+B | Oren smiles, blinks and nods slowly. | Oren:happy ; Oren:blink ; Oren:nod!slow
+# test33d
+A | Late in the evening, Mia opens the door. A cold wind blows in. | Mia:open>door ; air:wind
+A | Alex chases the dog around the tree. | Alex:run>dog
+A | Mia and Alex sit under the tree. They laugh. | Mia:sit ; Alex:sit ; Mia:happy ; Alex:happy
+A | The dog digs a hole and finds the ball. | x ; x
+A | Camera pushes in on Alex. He is shocked. | cam:zoomIn ; Alex:surprised
+A | Alex paints the house. Mia comes in from the right. | Alex:write>house ; Mia:enter<right
+A | Mia slips on the ice and falls. | x ; Mia:fall
+A | Before Mia leaves, she waves to Alex. | Mia:leave ; Mia:wave>Alex
+A | After the rain stops, Alex walks to the tree. | x ; Alex:walk>tree
+A | The house appears, then the tree appears. | house:show ; tree:show
+A | Mia dances and spins around happily. | Mia:dance ; Mia:spin
+A | "Look!" shouts Alex. He points up. | Alex:says ; Alex:point
+A | Alex carries the lantern to the house. | Alex:hold>lantern
+A | The dog is happy and jumps. | dog:happy ; dog:jump
+A | Mia closes the door behind her. | Mia:close>door
+A | Smoke comes out of the house. | air:smoke
+A | Alex blinks twice. | Alex:blink
+A | Mia moves closer to Alex and whispers something. | Mia:walk>Alex ; Mia:say
+A | Alex stands in the centre. The lantern pulses beside him. | Alex:stand@centre ; lantern:pulse
+A | They look at each other and smile. | Alex:look ; Mia:look ; Alex:happy ; Mia:happy
+A | Alex tries to open the door, but it is locked. | Alex:open>door ; x
+P | Tam runs away. Gale gets angry and follows him. | Tam:leave ; Gale:angry ; x
+P | A bolt hits Tam. Tam falls down. | x ; Tam:fall
+P | Gale cries. Tam hugs Gale. The storm ends. | Gale:sad ; Tam:hug>Gale ; x
+P | Zoom in on the letter. | cam:zoomIn
+P | Tam eats the cake. | Tam:eat>cake
+P | Gale looks at the crowd and bows. | Gale:look>crowd ; Gale:kneel
+P | Gale vanishes. Tam is alone. | Gale:leave ; x
+B | Lina gives the lantern to Oren. He nods. | Lina:hold>lantern ; Oren:nod
+B | Oren walks to the left and stops. | Oren:walk@left ; Oren:stop
+B | Slow pan to the left over the pier. | cam:panLeft!slow
+B | Lina shivers. Snowflakes fall slowly. | Lina:shake ; air:snow!slow
+B | Oren enters, looks around, and sits on the bench. | Oren:enter ; Oren:look-around ; Oren:sit
+# test35e
+A | Mia stands by the tree. The dog runs to Mia. | Mia:stand ; dog:run>Mia
+A | Alex shouts "Stop!" and the dog stops. | Alex:says ; dog:stop
+A | A gentle breeze blows and the lantern sways. | air:wind!slow ; lantern:sway
+A | Mia grabs the ball and runs off. | Mia:hold>ball ; Mia:leave
+A | Alex sneezes. | x
+A | Wide shot of the street with fog. | frame:wide ; air:fog
+A | Mia walks towards Alex and hugs Alex. | Mia:walk>Alex ; Mia:hug>Alex
+A | Alex sits and thinks. | Alex:sit ; Alex:thinking
+A | The camera zooms out quickly. | cam:zoomOut!fast
+A | Mia cries because the lantern is broken. | Mia:sad ; x
+A | Alex enters. Mia is surprised. | Alex:enter ; Mia:surprised
+A | The dog sleeps under the tree while snow falls. | dog:lie ; air:snow
+A | Alex climbs the tree. | Alex:walk>tree
+A | Mia turns away and leaves slowly. | Mia:turn ; Mia:leave!slow
+A | Alex and the dog walk to the left. | Alex:walk@left ; dog:walk@left
+A | Mia lights a candle. | x
+A | Alex reads the book and laughs. | Alex:read ; Alex:happy
+A | "Good night," says Mia. The lantern fades out. | Mia:says ; lantern:hide
+A | Medium shot. Alex waves with his right hand. | frame:medium ; Alex:wave
+A | Mia kicks the ball and Alex catches it. | Mia:fight>ball ; x
+A | The house shakes. Alex and Mia run away. | house:sway ; Alex:leave ; Mia:leave
+A | Stars twinkle in the sky. Zoom in on Mia. | air:stars ; cam:zoomIn
+P | Gale is sad. Tam comes in from the left with the cake. | Gale:sad ; Tam:enter<left ; cake:show
+P | Tam writes a letter. | Tam:write>letter
+P | Close-up of Gale. He is furious. | frame:close ; Gale:angry
+P | The bolt appears above Gale and flickers. | bolt:show^Gale ; bolt:flicker
+P | Gale chases Tam to the right. | Gale:run>Tam@right
+P | Tam and Gale dance around the cake. | Tam:dance ; Gale:dance
+P | Tam falls asleep. Fade to black. | Tam:lie ; black
+P | Gale does not smile. | x
+B | Oren looks at Lina and smiles. | Oren:look>Lina ; Oren:happy
+B | Heavy rain. Lina holds the lantern. | air:rain ; Lina:hold>lantern
+B | Oren stops, looks back and waves to Lina. | Oren:stop ; Oren:look-back ; Oren:wave>Lina
+B | Lina nods and they walk to the right. | Lina:nod ; Lina:walk@right ; Oren:walk@right

@@ -113,6 +113,12 @@ export const renameLayer = (id: string, name: string): Recipe => (d) => {
   if (l && n) l.name = n;
 };
 
+/** How a picture lies over what is behind it. */
+export const setBlendMode = (id: string, blendMode: Layer['blendMode']): Recipe => (d) => {
+  const l = d.entities.layers[id];
+  if (l && !isLocked(d as ProjectDocument, id)) l.blendMode = blendMode;
+};
+
 export const setVisible = (ids: readonly string[], visible: boolean): Recipe => (d) => {
   for (const id of ids) {
     const l = d.entities.layers[id];

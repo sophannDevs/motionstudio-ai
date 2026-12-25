@@ -208,7 +208,7 @@ export function captionRows(text: string, max: number): string[] {
 }
 
 /** The caption's text, sized so that the measured box fits the frame. */
-function captionText(line: string, color: string, frame: Size, measure: StageScript['measure']): TextContent {
+export function captionText(line: string, color: string, frame: Size, measure: StageScript['measure']): TextContent {
   const perRow = frame.width >= frame.height ? STAGE_RULES.rowChars.wide : STAGE_RULES.rowChars.tall;
   const value = captionRows(line, perRow).join('\n');
   const maxWidth = frame.width * STAGE_RULES.captionWidth;

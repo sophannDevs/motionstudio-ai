@@ -3,7 +3,7 @@
 // Out-of-range input is corrected with an inline message, never silently (INTERACTION_SPEC §4).
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Layer, ProjectDocument } from '../../../shared/schema';
-import { CAMERA_MAX_ROLL, EASE_SHAPES, PROP_LIMITS, SCALE_LIMITS, bakePlan, isLocked, keysOf, shapeById, shapeEase, shapeOf, type BakeKind, type KeyRef } from '../../../shared/commands';
+import { CAMERA_MAX_ROLL, EASE_SHAPES, PROP_LIMITS, SCALE_LIMITS, bakePlan, isLocked, keysOf, shapeById, shapeEase, setBlendMode, shapeOf, type BakeKind, type KeyRef } from '../../../shared/commands';
 import { NAMED_BEZIERS, isAnimated, propAt, type Ease, type LayerProp } from '../../../shared/evaluator';
 import { Button, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
@@ -187,10 +187,40 @@ function LayerInspector({ doc, layer }: { doc: ProjectDocument; layer: Layer }) 
           </div>
         </fieldset>
       ))}
+      {layer.kind === 'object' ? <LookSection layer={layer} readOnly={locked} /> : null}
       {layer.kind === 'character' ? <CharacterInspector doc={doc} layer={layer} tick={tick} readOnly={locked} /> : null}
       {camera ? null : <PresetSection layer={layer} readOnly={locked} />}
       <AnimationSection doc={doc} layer={layer} tick={tick} readOnly={locked} />
     </div>
+  );
+}
+
+/** Normal, or shining over what is behind it (DEV-286; BUILD_FROM_PLAN_UI_PROPOSAL §10). It cannot change over time. */
+function LookSection({ layer, readOnly }: { layer: Layer; readOnly: boolean }) {
+  const id = useId();
+  const other = layer.blendMode !== 'normal' && layer.blendMode !== 'screen';
+  return (
+    <fieldset className="flex flex-col gap-6">
+      <legend className="mb-6 text-[11px] font-semibold uppercase tracking-wide text-fg-3">Look</legend>
+      <select
+        aria-label="Look"
+        aria-describedby={id}
+        disabled={readOnly}
+        value={other ? 'other' : layer.blendMode}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === 'normal' || v === 'screen') useProjectStore.getState().apply(`Set look of “${layer.name}”`, setBlendMode(layer.id, v));
+        }}
+        className="h-28 rounded-md border border-line bg-app px-8 text-body text-fg focus:border-accent"
+      >
+        <option value="normal">Normal</option>
+        <option value="screen">Shine</option>
+        {other ? <option value="other">Other</option> : null}
+      </select>
+      <p id={id} className="text-label text-fg-3">
+        Shine: the picture shines over what is behind it. Its dark parts become invisible.
+      </p>
+    </fieldset>
   );
 }
 

@@ -6,6 +6,7 @@
 // step, the app's log, the exported MP4 with its ffprobe report and the network capture are kept there. Without it
 // the scenario behaves as before and keeps nothing.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEV_TOOLS_WHERE, devTools, killApp, launch, removeDir, stubDialogs, tempDir, type Launched } from './helpers';
@@ -287,10 +288,15 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     const { page } = L!;
     const importable = importableFiles(pack);
     await page.getByRole('button', { name: 'Import', exact: true }).click();
-    await page.getByText(`Imported ${importable.length} of ${importable.length + 1}`).waitFor();
+    // The pack holds the same picture under two names (a left and a right arm). An exact copy is skipped and named
+    // (ASSET-05 AC4); the characters need every file, so the copies come in with "Import anyway".
+    const different = new Set(importable.map((f) => createHash('sha256').update(readFileSync(f)).digest('hex'))).size;
+    expect(different).toBeLessThan(importable.length);
+    await page.getByText(`Imported ${different} of ${importable.length + 1}`).waitFor();
     await page.getByText(new RegExp(`${pack.unsupported.file}: `)).waitFor();
     // The list of refused files stays until it is closed (DEV-240).
-    await page.getByRole('dialog', { name: /^Imported/ }).getByRole('button', { name: 'Close' }).last().click();
+    await page.getByRole('dialog', { name: /^Imported/ }).getByRole('button', { name: 'Import copies anyway' }).click();
+    await page.getByText(new RegExp(`^Imported ${importable.length - different} `)).first().waitFor();
 
     // Thumbnails or durations: images draw, audio rows show a length.
     await page.getByRole('button', { name: 'BGs' }).click();

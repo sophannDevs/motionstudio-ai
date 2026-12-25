@@ -1,0 +1,278 @@
+// DEV-281 (STORY-07): a plan becomes an ordinary animation. Same input, same result (1); valid and one step (2);
+// one full place in every frame while captions stay still (3); captions with their voice (4); refusals (5); a long
+// plan in time (7); poses on their frame and feet on one line (9); series without a gap (10); effects (11, 13);
+// a place's own pictures (12).
+import { produce } from 'immer';
+import { describe, expect, it } from 'vitest';
+import { buildPlan, layOutPlan, PLAN_CHOICES, PLAN_LOOK, type Box, type PlanInput } from '../../src/shared/commands';
+import { evaluate, type DisplayItem, type EvalContext } from '../../src/shared/evaluator';
+import { checkPlan, problemText, type Beat, type Plan } from '../../src/shared/plan';
+import { NEW_PROJECT_DEFAULTS, newProjectDocument, TIMEBASE, validateProject, type Asset, type ProjectDocument } from '../../src/shared/schema';
+
+const NOW = '2026-12-25T09:00:00.000Z';
+const FRAME = TIMEBASE / 30;
+const context: EvalContext = { purpose: 'export', missing: new Set(), textMetrics: (t) => ({ width: t.value.length * t.fontSize * 0.5, height: t.fontSize * 1.2 }) };
+const image = (id: string, width = 1000, height = 1000, hasAlpha = true, origin: Asset['origin'] = { kind: 'import' }): Asset => ({
+  id, kind: 'image', name: `${id}.png`, storage: 'copied', path: `assets/images/${id}.png`, sizeBytes: 1, sha256: '0'.repeat(64), mime: 'image/png', image: { width, height, hasAlpha }, origin, importedAt: NOW,
+});
+const sound = (id: string, seconds: number, origin: Asset['origin'] = { kind: 'import' }): Asset => ({
+  id, kind: 'audio', name: `${id}.wav`, storage: 'copied', path: `assets/audio/${id}.wav`, sizeBytes: 1, sha256: '0'.repeat(64), mime: 'audio/wav', audio: { duration: Math.round(seconds * TIMEBASE), sampleRate: 48000, channels: 1 }, origin, importedAt: NOW,
+});
+const black = image('black-1', 240, 135, false, { kind: 'generated', engine: 'plain-picture' });
+const white = image('white-1', 240, 135, false, { kind: 'generated', engine: 'plain-picture' });
+
+/** Alex and Mia, each one picture with poses; two places; things. */
+function project(plan: Plan, take = 1.23): ProjectDocument {
+  const doc = structuredClone(newProjectDocument({ ids: { project: 'p-1', scene: 's-0', camera: 'cam' }, name: 'T', settings: { ...NEW_PROJECT_DEFAULTS.settings }, now: NOW, appVersion: '0.1.0' }));
+  const e = doc.entities;
+  for (const a of [image('hall', 1344, 756, false), image('street', 900, 900, false), image('crystal'), image('glow'), image('lamp'), ...[1, 2, 3].map((n) => image(`puff-${n}`)), sound('thud', 0.8), sound('song', 7)]) e.assets[a.id] = a;
+  for (const who of ['alex', 'mia']) {
+    const variants = ['stand', 'walk-1', 'walk-2', 'jump'].map((v) => {
+      const a = image(`${who}-${v}`);
+      e.assets[a.id] = a;
+      return { id: `v-${who}-${v}`, name: v, assetId: a.id };
+    });
+    e.characters[who] = {
+      id: who, name: who === 'alex' ? 'Alex' : 'Mia', kind: 'cutout', speakerColor: '#9DB8FF',
+      rig: {
+        parts: { [`body-${who}`]: { id: `body-${who}`, name: 'Body', swapSetId: `set-${who}`, pivot: { x: 500, y: 500 }, rest: { x: 500, y: 500, rotation: 0, scaleX: 1, scaleY: 1 } } },
+        drawOrder: [`body-${who}`], swapSets: { [`set-${who}`]: { id: `set-${who}`, slot: 'pose', name: 'Poses', defaultVariantId: `v-${who}-stand`, variants } },
+      },
+    };
+  }
+  e.characters['teller'] = { id: 'teller', name: 'Teller', kind: 'voiceOnly', speakerColor: '#A8A8AC' };
+  e.voices['voice'] = { id: 'voice', name: 'V', engine: 'voxcpm2', modelId: 'm', modelVersion: '1', languages: ['en'], params: { style: '', cfgValue: 2, inferenceTimesteps: 10, seed: 1, pauseMs: 250 } };
+  delete e.scenes['s-0'];
+  let index = 0;
+  doc.order.scenes = plan.shots.map((s, i) => {
+    e.scenes[`s-${i}`] = { id: `s-${i}`, title: s.title, duration: TIMEBASE };
+    for (const b of s.beats) {
+      if (b.do !== 'say') continue;
+      const [id, a] = [`line-${index}`, sound(`take-${index}`, take, { kind: 'generated', engine: 'voxcpm2' })];
+      e.assets[a.id] = a;
+      e.takes[`t-${index}`] = { id: `t-${index}`, lineId: id, n: 1, audioAssetId: a.id, duration: a.audio!.duration, voiceId: 'voice', engine: 'voxcpm2', modelVersion: '1', params: e.voices['voice']!.params, textSnapshot: b.line, createdAt: NOW };
+      e.lines[id] = { id, sceneId: `s-${i}`, speakerId: b.who.toLowerCase(), voiceId: 'voice', text: b.line, lang: 'en', plannedStart: 0, index: index++, approvedTakeId: `t-${index - 1}` };
+    }
+    return `s-${i}`;
+  });
+  return doc;
+}
+/** The drawings are 400 × 800 pixels in the middle of a 1000 × 1000 picture. */
+const visible = new Map<string, Box>(['alex', 'mia'].flatMap((w) => ['stand', 'walk-1', 'walk-2', 'jump'].map((v) => [`${w}-${v}`, { x: 0.3, y: 0.1, width: 0.4, height: 0.8 }] as const)));
+
+type Loose = Partial<Beat> & { do: Beat['do'] };
+const shot = (beats: Loose[], more: Partial<Plan['shots'][number]> = {}) => ({ title: 'A', place: 'hall', framing: 'wide', focus: 'all', move: 'none', transition: 'cut', ...more, beats: beats.map((b, i) => ({ start: i === 0 ? 'after' : 'with', ...b })) });
+const planOf = (shots: ReturnType<typeof shot>[], more: Partial<Plan> = {}): Plan => {
+  const r = checkPlan({ planVersion: 1, title: 'T', people: [{ name: 'Alex', size: 'full' }, { name: 'Mia', size: 'child' }, { name: 'Teller', size: 'voice' }], shots, ...more });
+  if (!r.ok) throw new Error(r.problems.map(problemText).join('\n'));
+  return r.plan;
+};
+const stand = (who: string, at: string, start: 'after' | 'with' = 'with') => ({ do: 'stand', who, at, start }) as Loose;
+const show = (picture: string, more: object = {}) => ({ do: 'show', picture, at: 'centre', level: 'middle', size: 'small', depth: 'front', enter: 'cut', lasts: 'shot', ...more }) as Loose;
+
+const inputOf = (plan: Plan, more: Partial<PlanInput> = {}): PlanInput => ({ ...PLAN_CHOICES, plan, said: {}, visible, sounds: new Map(), made: { black, white }, measure: context.textMetrics, context, ...more });
+function build(plan: Plan, more: Partial<PlanInput> = {}) {
+  const doc = project(plan);
+  const r = layOutPlan(doc, inputOf(plan, more));
+  if (!r.ok) throw new Error(r.reason);
+  let n = 0;
+  const built = produce(doc, buildPlan(r.layout, () => `x${++n}`));
+  const v = validateProject(built);
+  if (!v.ok) throw new Error(JSON.stringify(v.problems.slice(0, 3)));
+  const name = (i: DisplayItem) => built.entities.layers[i.layerId]!.name;
+  const at = (frame: number) => evaluate(built, frame * FRAME, context).items;
+  return { doc: built, layout: r.layout, at, named: (frame: number, what: string) => at(frame).filter((i) => name(i) === what), total: r.layout.shots.at(-1)!.end };
+}
+const edges = (i: DisplayItem) => {
+  const c = i.content;
+  const [w, h] = c.kind === 'text' ? [0, 0] : [c.width, c.height];
+  return { left: i.world[4], top: i.world[5], right: i.world[4] + i.world[0] * w, bottom: i.world[5] + i.world[3] * h };
+};
+
+const EVERYTHING = planOf(
+  [
+    shot([stand('Alex', 'right'), { do: 'walkTo', who: 'Mia', to: 'centreLeft', speed: 'normal' }, { do: 'say', who: 'Teller', line: 'Once upon a time.', start: 'after' }], { move: 'zoomIn', transition: 'fade' }),
+    shot([{ do: 'pose', who: 'Mia', name: 'mia-jump' }, { do: 'say', who: 'Mia', line: 'Look at this!' }, show('crystal', { enter: 'pop', moves: ['float', 'sway'], start: 'after' }), show('glow', { size: 'full', look: 'shine', enter: 'brighten' })], { framing: 'medium', focus: 'Mia', move: 'panLeft' }),
+    shot([{ do: 'shake' }, { do: 'flash' }, { do: 'sound', name: 'thud' }, show('puff', { at: 'right', level: 'floor', lasts: 'once' }), { do: 'pause', length: 'long', start: 'after' }], { framing: 'close', focus: 'Alex', move: 'zoomOut' }),
+    shot([stand('Alex', 'left'), { do: 'slideTo', who: 'Alex', to: 'offRight', speed: 'fast', start: 'after' }], { place: 'street', transition: 'fade', move: 'panRight' }),
+  ],
+  { music: 'song', places: [{ name: 'hall', always: [{ picture: 'lamp', at: 'left', level: 'floor', size: 'medium', depth: 'behind', moves: ['flicker'] }] }] },
+);
+
+describe('building from a plan', () => {
+  it('gives the same project for the same plan, and a valid one (criteria 1 and 2)', () => {
+    expect(build(EVERYTHING).doc).toEqual(build(EVERYTHING).doc);
+  });
+
+  it('shows exactly one place that fills the canvas in every frame, and captions that do not move (3)', () => {
+    const b = build(EVERYTHING);
+    const captions = new Map<string, string>();
+    for (let f = 0; f < b.total; f++) {
+      const grounds = b.at(f).filter((i) => b.doc.entities.layers[i.layerId]!.kind === 'background');
+      expect(grounds).toHaveLength(1);
+      const e = edges(grounds[0]!);
+      expect(e.left <= 0 && e.top <= 0 && e.right >= 1920 && e.bottom >= 1080, `frame ${f}`).toBe(true);
+      for (const i of b.at(f)) {
+        expect(i.content.kind).not.toBe('placeholder');
+        if (i.content.kind !== 'text') continue;
+        const where = JSON.stringify(i.world);
+        expect(captions.get(i.layerId) ?? where).toBe(where);
+        captions.set(i.layerId, where);
+      }
+    }
+    expect(captions.size).toBe(2);
+  });
+
+  it('starts each caption with its voice (4)', () => {
+    const { doc } = build(EVERYTHING);
+    const voices = Object.values(doc.entities.audioClips).filter((c) => c.source.assetId.startsWith('take-')).map((c) => c.start).sort((a, b) => a - b);
+    const words = Object.values(doc.entities.clips).filter((c) => doc.entities.layers[c.layerId]!.kind === 'text').map((c) => c.start).sort((a, b) => a - b);
+    expect(words).toEqual(voices);
+    expect(Object.values(doc.entities.lines).map((l) => l.plannedStart).sort((a, b) => a - b)).toEqual(voices);
+  });
+
+  it('shows only the words of a line that has no voice, and says so', () => {
+    const plan = planOf([shot([{ do: 'say', who: 'Teller', line: 'No voice here.' }])]);
+    const doc = project(plan);
+    delete doc.entities.lines['line-0']!.approvedTakeId;
+    const r = layOutPlan(doc, inputOf(plan));
+    expect(r.ok && r.layout.warnings).toEqual(['One line has no voice: only the words are shown.']);
+    expect(r.ok && r.layout.audio).toEqual([]);
+  });
+
+  it('refuses with the shot, or the reason (5)', () => {
+    const plan = planOf([shot([stand('Alex', 'left')]), shot([show('dragon')])]);
+    expect(layOutPlan(project(plan), inputOf(plan))).toEqual({ ok: false, reason: 'Shot 2, action 1: The project has no picture “dragon”.' });
+    expect(layOutPlan(project(EVERYTHING), inputOf(EVERYTHING, { made: {} }))).toEqual({ ok: false, reason: 'The plain picture for fades, flashes and captions could not be saved.' });
+    expect(layOutPlan(project(planOf([shot([])])), inputOf(EVERYTHING))).toMatchObject({ ok: false, reason: expect.stringContaining('not the lines of this plan') });
+  });
+
+  it('puts every pose on its exact frame and keeps the feet on one line (9)', () => {
+    const plan = planOf([shot([stand('Alex', 'left'), { do: 'pose', who: 'Alex', name: 'alex-jump', start: 'after' }, { do: 'pause', length: 'short', start: 'after' }, { do: 'pose', who: 'Alex', name: 'alex-walk-1', start: 'after' }]), shot([{ do: 'pause', length: 'short' }])]);
+    const b = build(plan);
+    const shown = (f: number) => { const c = b.named(f, 'Alex')[0]!.content; return c.kind === 'image' ? c.assetId : ''; };
+    // The first pose takes the place of the normal picture; a pose lasts 0.4 s and the pause 0.6 s; a new shot starts normal again.
+    expect([shown(0), shown(29), shown(30), shown(b.layout.shots[1]!.start - 1), shown(b.layout.shots[1]!.start)]).toEqual(['alex-jump', 'alex-jump', 'alex-walk-1', 'alex-walk-1', 'alex-stand']);
+    for (let f = 0; f < b.total; f++) {
+      const e = edges(b.named(f, 'Alex')[0]!);
+      // The feet are at 90 % of the picture.
+      expect(e.top + (e.bottom - e.top) * 0.9).toBeCloseTo(PLAN_LOOK.floor * 1080, 3);
+    }
+  });
+
+  it('sizes people by what can be seen of them, not by the picture', () => {
+    const b = build(planOf([shot([stand('Alex', 'left'), stand('Mia', 'right')])]), { breathe: false });
+    const tall = (who: string) => { const e = edges(b.named(3, who)[0]!); return (e.bottom - e.top) * 0.8; };
+    expect(tall('Alex')).toBeCloseTo(PLAN_LOOK.person.full * 1080, 0);
+    expect(tall('Mia')).toBeCloseTo(PLAN_LOOK.person.child * 1080, 0);
+  });
+
+  it('walks with the walk pictures from outside to the place, and then stands', () => {
+    const b = build(planOf([shot([{ do: 'walkTo', who: 'Alex', to: 'centreLeft', speed: 'normal' }, { do: 'pause', length: 'long', start: 'after' }])]));
+    const arrive = b.layout.shots[0]!.beats[0]!.to;
+    expect(edges(b.named(0, 'Alex')[0]!).right).toBeLessThan(1000 * 0.3 * 0.98 + 1);
+    const pictures = new Set(Array.from({ length: arrive }, (_, f) => { const c = b.named(f, 'Alex')[0]!.content; return c.kind === 'image' ? c.assetId : ''; }));
+    expect(pictures).toEqual(new Set(['alex-walk-1', 'alex-walk-2']));
+    expect(b.named(arrive, 'Alex')[0]!.content).toMatchObject({ assetId: 'alex-stand' });
+    const e = edges(b.named(b.total - 1, 'Alex')[0]!);
+    expect((e.left + e.right) / 2).toBeCloseTo(0.38 * 1920, 3);
+  });
+
+  it('plays a series without a gap and to the end of the shot at the latest (10)', () => {
+    const b = build(planOf([shot([show('puff')]), shot([show('puff', { lasts: 'once' })])]));
+    const series = Array.from({ length: b.total }, (_, f) => b.named(f, 'puff').map((i) => (i.content.kind === 'image' ? i.content.assetId : '')).join('+'));
+    const first = b.layout.shots[0]!.end;
+    series.slice(0, first).forEach((s, f) => expect(s).toBe(`puff-${(Math.floor(f / 3) % 3) + 1}`));
+    expect(series.slice(first, first + 10)).toEqual([...Array(3).fill('puff-1'), ...Array(3).fill('puff-2'), ...Array(3).fill('puff-3'), '']);
+  });
+
+  it('puts everything back after a shake, and keeps two showings of one picture apart (11)', () => {
+    const plan = planOf([shot([{ do: 'shake' }, { do: 'pause', length: 'long' }]), shot([show('crystal', { enter: 'grow', moves: ['turn', 'pulse'], leave: 'fade' })]), shot([show('crystal')])]);
+    const b = build(plan);
+    const ground = (f: number) => b.named(f, 'hall')[0]!.world[4];
+    const [one, , three] = b.layout.shots;
+    expect(new Set(Array.from({ length: 15 }, (_, f) => ground(f))).size).toBeGreaterThan(5);
+    expect(ground(20)).toBeCloseTo(ground(0), 6);
+    expect(ground(one!.end)).toBeCloseTo(960 - (1344 * 1.0005 * (1920 / 1344)) / 2, 3);
+    const crystal = b.named(three!.start, 'crystal')[0]!;
+    expect(crystal.opacity).toBe(1);
+    expect(crystal.world[1]).toBeCloseTo(0, 9);
+    expect(crystal.world[0]).toBeCloseTo((0.18 * 1080) / 1000, 6);
+    // A picture that moves stays long enough to be seen.
+    expect(three!.start - one!.end).toBeGreaterThanOrEqual(90);
+  });
+
+  it('shows a place’s own pictures in all of its shots and in no other (12)', () => {
+    const b = build(EVERYTHING);
+    const last = b.layout.shots[3]!.start;
+    for (let f = 0; f < b.total; f += 7) expect(b.named(f, 'lamp')).toHaveLength(f < last ? 1 : 0);
+  });
+
+  it('refuses more loops than the limit (13), and builds 40 shots in time (7)', () => {
+    const long = planOf(Array.from({ length: 40 }, () => shot([stand('Alex', 'left'), stand('Mia', 'right'), show('puff'), { do: 'say', who: 'Alex', line: 'A line.', start: 'after' }, { do: 'pose', who: 'Mia', name: 'mia-jump', start: 'after' }], { move: 'zoomIn' })));
+    const at = performance.now();
+    build(long);
+    expect(performance.now() - at).toBeLessThan(2000);
+    const doc = project(long, 31);
+    expect(layOutPlan(doc, inputOf(long))).toMatchObject({ ok: false, reason: expect.stringContaining('The limit is 20') });
+  });
+
+  it('repeats the music to the end, quieter than speech, and cuts a late sound', () => {
+    const b = build(EVERYTHING);
+    const end = b.total * FRAME;
+    const songs = Object.values(b.doc.entities.audioClips).filter((c) => c.source.assetId === 'song').sort((x, y) => x.start - y.start);
+    expect(songs.length).toBeGreaterThan(1);
+    expect(songs.at(-1)!.start + songs.at(-1)!.duration).toBe(end);
+    expect(songs.every((c) => c.gainDb < -10)).toBe(true);
+  });
+
+  it('never cuts a picture off at the side, unless it is wider than the canvas', () => {
+    const wide = new Map([...visible, ['crystal', { x: 0, y: 0.25, width: 1, height: 0.5 }]]);
+    for (const at of ['left', 'centreLeft', 'centre', 'centreRight', 'right'])
+      for (const size of ['small', 'medium', 'large']) {
+        const e = edges(build(planOf([shot([show('crystal', { at, size, level: 'top' })])]), { visible: wide }).named(0, 'crystal')[0]!);
+        expect(e.left, `${at} ${size}`).toBeGreaterThanOrEqual(0);
+        expect(e.right, `${at} ${size}`).toBeLessThanOrEqual(1920);
+      }
+  });
+
+  it('puts a thing on the floor beside somebody, not half behind them, and behind them when the plan says so', () => {
+    const behind = (at: string) => {
+      const b = build(planOf([shot([stand('Alex', 'right'), show('crystal', { at, size: 'medium', level: 'floor', depth: 'behind' })])]));
+      return { thing: edges(b.named(0, 'crystal')[0]!), person: edges(b.named(0, 'Alex')[0]!) };
+    };
+    const near = behind('centreRight');
+    // The person's picture has empty sides: 0.3 to 0.7 of its width can be seen.
+    const seen = near.person.left + (near.person.right - near.person.left) * 0.3;
+    expect(near.thing.right).toBeLessThanOrEqual(seen);
+    expect(near.thing.right).toBeGreaterThan(seen - 0.1 * 1920);
+    const same = behind('right');
+    expect((same.thing.left + same.thing.right) / 2).toBeCloseTo((same.person.left + same.person.right) / 2, 0);
+    const far = behind('left');
+    expect((far.thing.left + far.thing.right) / 2).toBeCloseTo(0.2 * 1920, 0);
+    // A wider picture in the same place, such as the open door after the closed one, does not jump.
+    const b = build(planOf([shot([stand('Alex', 'right'), ...['crystal', 'lamp'].map((p, i) => show(p, { at: 'centreRight', size: 'medium', level: 'floor', depth: 'behind', start: i === 0 ? 'with' : 'after' }))])]), { visible: new Map([...visible, ['lamp', { x: 0, y: 0.05, width: 1, height: 0.95 }]]) });
+    const middle = (name: string) => { const e = edges(b.named(b.total - 1, name)[0]!); return (e.left + e.right) / 2; };
+    expect(middle('lamp')).toBeCloseTo(middle('crystal'), 3);
+  });
+
+  it('writes a name above a person, for the rest of the shot', () => {
+    const b = build(planOf([shot([stand('Alex', 'left'), { do: 'label', text: 'Alex', on: 'Alex', enter: 'pop', start: 'after' }, { do: 'pause', length: 'long', start: 'after' }]), shot([stand('Alex', 'left')])]));
+    const words = (f: number) => b.at(f).filter((i) => i.content.kind === 'text');
+    expect(words(b.layout.shots[0]!.end - 1)).toHaveLength(1);
+    expect(words(b.layout.shots[1]!.start)).toHaveLength(0);
+    const label = words(20)[0]!;
+    const head = edges(b.named(20, 'Alex')[0]!);
+    expect(label.world[5] + (label.content.kind === 'text' ? label.content.box.height : 0)).toBeLessThan(head.top + (head.bottom - head.top) * 0.1);
+  });
+
+  it('replaces what was on the timeline and leaves the files and characters', () => {
+    const b = build(EVERYTHING);
+    let n = 0;
+    const again = produce(b.doc, buildPlan(b.layout, () => `y${++n}`));
+    expect(Object.keys(again.entities.layers)).toHaveLength(Object.keys(b.doc.entities.layers).length);
+    expect(again.entities.characters).toEqual(b.doc.entities.characters);
+    expect(Object.keys(again.entities.assets)).toEqual(Object.keys(b.doc.entities.assets));
+    expect(validateProject(again).ok).toBe(true);
+  });
+});

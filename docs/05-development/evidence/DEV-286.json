@@ -84,6 +84,11 @@
       "cmd": "After the placing rules: unit, dom, type checks, import rule from app/; e2e promptStudio, aistudio, scriptToMp4 and editorScreens on a separate build and copy of the code",
       "exit_code": 0,
       "summary": "118 files, 2,152 unit and dom tests passed; type checks and import rule clean; 15 e2e tests passed (aistudio repeated once: the copy first lacked the colour tokens file)"
+    },
+    {
+      "cmd": "After the look rules: unit, dom, type checks, import rule from app/; e2e promptStudio, aistudio, scriptToMp4 and editorScreens on a separate build and copy of the code",
+      "exit_code": 0,
+      "summary": "118 files, 2,157 unit and dom tests passed; type checks and import rule clean; 15 e2e tests passed"
     }
   ],
   "gates": {
@@ -124,7 +129,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "findings": []
     },

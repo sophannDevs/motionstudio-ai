@@ -69,6 +69,11 @@
       "cmd": "node scripts/check-imports.mjs (from app/)",
       "exit_code": 0,
       "summary": "269 files checked, 0 problems"
+    },
+    {
+      "cmd": "After the look rules: unit, dom, type checks, import rule from app/; e2e promptStudio, aistudio, scriptToMp4 and editorScreens on a separate build and copy of the code",
+      "exit_code": 0,
+      "summary": "118 files, 2,157 unit and dom tests passed; type checks and import rule clean; 15 e2e tests passed"
     }
   ],
   "gates": {
@@ -106,7 +111,8 @@
       "commands": [
         8,
         9,
-        10
+        10,
+        11
       ],
       "findings": []
     },

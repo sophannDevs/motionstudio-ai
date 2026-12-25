@@ -25,21 +25,31 @@ import { audioEngine } from '../../audio/engine';
 import { PreviewButton } from '../../audio/PreviewButton';
 import { useAudioEngine, Waveform } from '../../audio/Waveform';
 import { TIMEBASE, type Asset } from '../../../shared/schema';
-import { MOTION_PRESETS } from '../../../shared/commands';
+import { MOTION_PRESETS, pictureRoles, type PictureRole } from '../../../shared/commands';
 import { chordFromKey } from '../../../shared/shortcuts';
 import { IS_MAC } from '../../shortcuts/platform';
 import { ClearBackgroundsDialog } from './ClearBackgroundsDialog';
 import { MotionLibrary } from './MotionLibrary';
+import { SortDialog } from './SortDialog';
 import { TemplateLibrary } from './TemplateLibrary';
 import { moveInList } from './moveInList';
 import { SelectionBar, TickBox, notPictures, useTicks } from './ticks';
 
 const SEARCH: Record<LibraryTab, string> = { assets: 'Search Asset Library', motion: 'Search Motion Library', templates: 'Search Templates' };
 type Category = 'image' | 'audio';
-const CATEGORY: Record<Category, { label: string; formats: string; icon: 'assets' | 'audio' }> = {
-  image: { label: 'Images', formats: 'PNG, JPEG or WebP', icon: 'assets' },
-  audio: { label: 'Audio', formats: 'WAV, MP3, Ogg Vorbis or FLAC', icon: 'audio' },
+const CATEGORY: Record<Category, { label: string; all: string; formats: string; icon: 'assets' | 'audio' }> = {
+  image: { label: 'Images', all: 'All images', formats: 'PNG, JPEG or WebP', icon: 'assets' },
+  audio: { label: 'Audio', all: 'All audio', formats: 'WAV, MP3, Ogg Vorbis or FLAC', icon: 'audio' },
 };
+/** Pictures by how the project uses them (ASSET-06, DEV-241): the app does not guess what a picture shows. */
+type Filter = 'all' | PictureRole | 'unused';
+const FILTER: Record<Exclude<Filter, 'all'>, { label: string; none: string }> = {
+  background: { label: 'Backgrounds', none: 'No image is used as a background yet.' },
+  character: { label: 'Characters', none: 'No image is part of a character yet.' },
+  object: { label: 'Objects', none: 'No image is used as an object yet.' },
+  unused: { label: 'Not used', none: 'Every image is used.' },
+};
+const FILTERS = ['all', 'background', 'character', 'object', 'unused'] as const;
 
 const LATER: { label: string; reason: string }[] = [
   { label: 'Video', reason: 'Not part of the MVP.' },
@@ -239,6 +249,7 @@ export function LibraryScreen() {
   const busy = useImportStore((s) => s.progress !== null) || picking;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>('image');
+  const [filter, setFilter] = useState<Filter>('all');
   const go = useGo();
   const [params, setParams] = useSearchParams();
   const tab: LibraryTab = LIBRARY_TABS.find((t) => t === params.get('tab')) ?? 'assets';
@@ -249,7 +260,8 @@ export function LibraryScreen() {
   const templates = useTemplatesStore((s) => (s.list?.folder === 'ok' ? s.list.items.length : null));
   const all = useMemo(() => Object.values(doc?.entities.assets ?? {}).sort((a, b) => b.importedAt.localeCompare(a.importedAt) || a.name.localeCompare(b.name)), [doc]);
   const assets = useMemo(() => all.filter((a) => a.kind === category), [all, category]);
-  const counts: Record<Category, number> = { image: all.filter((a) => a.kind === 'image').length, audio: all.filter((a) => a.kind === 'audio').length };
+  const roles = useMemo(() => (doc ? pictureRoles(doc) : new Map<string, ReadonlySet<PictureRole>>()), [doc]);
+  const inFilter = (a: Asset, f: Filter) => (f === 'all' ? true : f === 'unused' ? !roles.has(a.id) : (roles.get(a.id)?.has(f) ?? false));
   useEffect(() => {
     if (session) audioEngine.useSession(session);
   }, [session]);
@@ -259,20 +271,25 @@ export function LibraryScreen() {
     const a = linked ? doc?.entities.assets[linked] : undefined;
     if (!a || (a.kind !== 'image' && a.kind !== 'audio')) return;
     setCategory(a.kind);
+    setFilter('all');
     setSelected(a.id);
   }, [linked, doc]);
   useEffect(() => () => audioEngine.stopPreview(), []);
   const cat = CATEGORY[category];
   const noun = category === 'image' ? 'images' : 'audio files';
+  const heading = filter === 'all' ? cat.label : FILTER[filter].label;
 
   const q = query.trim().toLowerCase();
-  const shown = q ? assets.filter((a) => a.name.toLowerCase().includes(q)) : assets;
+  const listed = assets.filter((a) => inFilter(a, filter));
+  const shown = q ? listed.filter((a) => a.name.toLowerCase().includes(q)) : listed;
   const current = shown.find((a) => a.id === selected) ?? null;
   const missingCount = assets.filter((a) => availability[a.id] === 'missing').length;
 
   // Ticks (DEV-241). The grid is one Tab stop: the card reached last, then the open one, then the first.
   const ticks = useTicks(shown);
   const [reached, setReached] = useState<string | null>(null);
+  /** The pictures the Sort into a character window works on, while it is open (DEV-241). */
+  const [sorting, setSorting] = useState<string[] | null>(null);
   /** The pictures the Clear plain backgrounds window works on, while it is open (DEV-242). */
   const [clearing, setClearing] = useState<string[] | null>(null);
   const tabStop = (shown.find((a) => a.id === reached) ?? current ?? shown[0])?.id;
@@ -300,7 +317,10 @@ export function LibraryScreen() {
     setPicking(false);
     // The new pictures are ready to be worked on together; one the project already had is not new.
     const fresh = got.filter((a) => a.kind === 'image' && !before.has(a.id));
-    if (fresh.length > 0) ticks.only(fresh);
+    if (fresh.length === 0) return;
+    // A new picture is not used yet, so only these two lists show it.
+    setFilter((f) => (f === 'unused' ? f : 'all'));
+    ticks.only(fresh);
   };
 
   return (
@@ -383,20 +403,35 @@ export function LibraryScreen() {
         ) : (
           <div className="flex min-h-0 flex-1">
             <nav aria-label="Asset categories" className="flex w-212 shrink-0 flex-col gap-2 border-r border-line-subtle bg-panel p-10">
-              {(Object.keys(CATEGORY) as Category[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-current={category === c ? 'page' : undefined}
-                  onClick={() => {
-                    setCategory(c);
-                    setSelected(null);
-                  }}
-                  className={cx('flex h-32 items-center justify-between rounded-lg px-10 text-left text-body', category === c ? 'bg-raised font-semibold text-fg' : 'text-fg-2 hover:bg-raised')}
-                >
-                  {CATEGORY[c].label} <span className="text-label text-fg-2">{counts[c]}</span>
-                </button>
-              ))}
+              {/* One Tab stop; the arrow keys choose, as in the template categories. */}
+              <div onKeyDown={(e) => moveInList(e)} className="flex flex-col gap-2">
+                {(Object.keys(CATEGORY) as Category[]).map((c) => (
+                  <div key={c} role="group" aria-label={CATEGORY[c].label} className="flex flex-col gap-2">
+                    <span aria-hidden="true" className="px-10 pt-6 text-label font-semibold text-fg-3">
+                      {CATEGORY[c].label}
+                    </span>
+                    {(c === 'image' ? FILTERS : (['all'] as const)).map((f) => {
+                      const on = category === c && filter === f;
+                      return (
+                        <button
+                          key={f}
+                          type="button"
+                          aria-current={on ? 'page' : undefined}
+                          tabIndex={on ? 0 : -1}
+                          onClick={() => {
+                            setCategory(c);
+                            setFilter(f);
+                            setSelected(null);
+                          }}
+                          className={cx('flex h-32 items-center justify-between rounded-lg px-10 text-left text-body', on ? 'bg-raised font-semibold text-fg' : 'text-fg-2 hover:bg-raised')}
+                        >
+                          {f === 'all' ? CATEGORY[c].all : FILTER[f].label} <span className="text-label text-fg-2">{all.filter((a) => a.kind === c && inFilter(a, f)).length}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
               {LATER.map((c) => (
                 <span key={c.label} className="flex flex-col rounded-lg px-10 py-6 text-body text-fg-3" aria-disabled="true">
                   {c.label}
@@ -431,15 +466,20 @@ export function LibraryScreen() {
               {/* As high without the bar, so that the first tick does not move the cards; in sight while something is ticked. */}
               <div ref={bar} className={cx('flex min-h-28 flex-wrap items-center justify-between gap-x-12 gap-y-6 bg-app', ticks.ticked.length > 0 && 'sticky top-0 z-10')}>
                 <h2 className="text-h2 font-semibold">
-                  {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
+                  {heading} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
                 </h2>
                 <SelectionBar count={ticks.ticked.length} onClear={clearTicks}>
+                  <Button size="sm" disabledReason={notPictures(ticks.ticked, availability)} onClick={() => setSorting(ticks.ticked.map((a) => a.id))}>
+                    Sort into a character…
+                  </Button>
                   <Button size="sm" disabledReason={notPictures(ticks.ticked, availability)} onClick={() => setClearing(ticks.ticked.map((a) => a.id))}>
                     Clear backgrounds…
                   </Button>
                 </SelectionBar>
               </div>
-              {assets.length > 0 && shown.length === 0 ? (
+              {assets.length > 0 && listed.length === 0 && filter !== 'all' ? (
+                <EmptyState icon={cat.icon} title={FILTER[filter].none} />
+              ) : assets.length > 0 && shown.length === 0 ? (
                 <EmptyState icon="search" title={`No ${noun} match`}>
                   No {category === 'image' ? 'image' : 'audio'} name contains “{query}”.
                 </EmptyState>
@@ -450,7 +490,7 @@ export function LibraryScreen() {
                   {category === 'audio' ? ' Audio import needs FFmpeg on this computer.' : ''}
                 </EmptyState>
               ) : (
-                <ul onKeyDown={(e) => moveInList(e, false)} className="grid select-none grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={cat.label} data-assets="">
+                <ul onKeyDown={(e) => moveInList(e, false)} className="grid select-none grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={heading} data-assets="">
                   {shown.map((a) => {
                     const missing = availability[a.id] === 'missing';
                     return (
@@ -514,7 +554,31 @@ export function LibraryScreen() {
           </div>
         )}
       </div>
-      {clearing ? <ClearBackgroundsDialog ids={clearing} onDone={ticks.only} onClose={() => setClearing(null)} /> : null}
+      {sorting ? (
+        <SortDialog
+          ids={sorting}
+          onClose={(left) => {
+            setSorting(null);
+            // The pictures left on Skip stay ticked, for a round with another character.
+            if (left && left.length > 0) ticks.only(left);
+            else if (left) clearTicks();
+            // Under "Not used" the sorted pictures have left the list, and the button that opened the window went with them.
+            if (document.activeElement === document.body)
+              (document.querySelector<HTMLElement>('ul[data-assets] button[tabindex="0"]') ?? document.querySelector<HTMLElement>('nav[aria-label="Asset categories"] button[aria-current]'))?.focus();
+          }}
+        />
+      ) : null}
+      {clearing ? (
+        <ClearBackgroundsDialog
+          ids={clearing}
+          onDone={(made) => {
+            // A filter could hide the cleared pictures, and a hidden picture does not count as ticked.
+            setFilter('all');
+            ticks.only(made);
+          }}
+          onClose={() => setClearing(null)}
+        />
+      ) : null}
     </>
   );
 }

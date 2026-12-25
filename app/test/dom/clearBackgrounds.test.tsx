@@ -166,6 +166,19 @@ describe('clearing', () => {
     expect(assetUses(store().doc!, 'made0')).toEqual([]);
   });
 
+  it('the cleared pictures are shown and ticked, also when a filter would hide them', async () => {
+    await open({ walk: plain() }, {}, ['walk']);
+    fireEvent(dialog(), new Event('cancel', { cancelable: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Clear plain/ })).toBeNull());
+    fireEvent.click(within(screen.getByRole('group', { name: 'Images' })).getByRole('button', { name: /^Characters/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear backgrounds…' }));
+    await waitFor(() => expect(inside().queryAllByText('Checking…')).toHaveLength(0));
+    fireEvent.click(inside().getByRole('checkbox', { name: 'Use the cleared pictures where the originals are used' }));
+    fireEvent.click(go());
+    expect((await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Select walk (clear).png' })).checked).toBe(true);
+    expect(screen.getByText('1 selected')).toBeTruthy();
+  });
+
   it('a picture over 2048 px is made smaller, says so, and does not replace the original', async () => {
     await open({ big: plain(WHITE, 2080) }, {}, ['big']);
     expect(inside().getByText(/Larger than 2048 px, so the cleared picture is made smaller/)).toBeTruthy();

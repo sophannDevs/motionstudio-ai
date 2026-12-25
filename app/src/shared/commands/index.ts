@@ -19,3 +19,4 @@ export * from './ripple';
 export * from './production';
 export * from './sampleCast';
 export * from './gestures';
+export * from './sortPictures';

@@ -3,7 +3,7 @@
 // widths are not proven here.
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
-import { addMouthSet, addSwapSet, captionRows, createCharacter, deleteCharacter, removeSwapSet, speakingCharacters, stageScript, type StageChoices } from '../../src/shared/commands';
+import { addMouthSet, addSwapSet, captionRows, createCharacter, deleteCharacter, planSort, removePart, removeSwapSet, speakingCharacters, stageScript, type StageChoices } from '../../src/shared/commands';
 import type { SoundPeaks } from '../../src/shared/audio';
 import { measureText } from '../../src/renderer/stage/textMetrics';
 import { corners, evaluate, multiply, type EvalContext, type TextContent } from '../../src/shared/evaluator';
@@ -279,6 +279,22 @@ describe('building the animation', () => {
       const during = keys.filter((k) => s.start <= k.t && k.t < s.end);
       expect(during.map((k) => k.value)).toEqual(['m-rest', 'm-open', 'm-rest', 'm-open', 'm-rest']);
     }
+  });
+
+  it('moves a mouth whose pictures were sorted in the Library, with nothing changed for it (ASSET-06 criterion 6, DEV-241)', () => {
+    const bare = produce(project(), (d) => {
+      removeSwapSet('alex', 'mouths')(d);
+      removePart('alex', 'mouth')(d);
+    });
+    const row = (id: string, label: string) => ({ id: `r-${label}`, asset: bare.entities.assets[id]!, use: 'mouth' as const, label, inUse: 'replace' as const });
+    const plan = planSort(bare, {
+      to: { characterId: 'alex' },
+      rows: [row('mouth-ai', 'AI'), row('mouth-rest', 'Rest')],
+      ids: { character: 'x1', body: 'x2', own: 'x3', sets: { expression: 'x4', mouth: 'sorted', pose: 'x5' }, parts: { expression: 'x6', mouth: 'x7' } },
+    });
+    expect(plan.problem).toBeNull();
+    const shapes = (doc: ProjectDocument, set: string, rest: string) => character(doc, 'alex').anim[`swap.${set}`]!.keys.map((k) => [k.t, k.value === rest ? 'rest' : 'open']);
+    expect(shapes(build(produce(bare, plan.recipe)), 'sorted', 'r-Rest')).toEqual(shapes(build(project()), 'mouths', 'v-rest'));
   });
 
   it('refuses, and names the file and the line, when a recording a mouth follows cannot be read (LIP-03)', () => {

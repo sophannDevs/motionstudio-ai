@@ -77,7 +77,7 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 - **In the save window:** texts with the same words share one row (the owner, 2026-12-25). The first 50 texts are shown, then "Show all". Missing sounds are listed but cannot be ticked. A scene where nothing is left to show cannot be saved. Where a voice is heard and a mouth moves, the window says that the mouth will move in silence (the owner, 2026-12-25).
 
 **Bringing in files, as built (2026-12-25, DEV-240).** It follows the owner-approved proposal ([P16A_IMPORT_UI_PROPOSAL.md](../05-development/tasks/P16A_IMPORT_UI_PROPOSAL.md) §1), here and in the editor (SCR-08). Beyond it:
-- **Not there yet:** dropping files (it waits for a trial in the real app), and the filters, tick boxes and two buttons (DEV-241, DEV-242). The row does not mention dropping.
+- **Not there yet:** dropping files (it waits for a trial in the real app). The row does not mention dropping. The filters, tick boxes and two buttons came later (DEV-241, DEV-242); see the notes below.
 - **The count and Stop** are under the import row, above every panel of the editor's rail, and in the picture picker of Character Studio. One file is imported without a count. Up to ten files go one by one, more in groups of ten; Stop takes effect after the file or group being read.
 - **While importing,** only other imports wait. Closing the app then asks first. If the project is closed, nothing from the import is added, and a message says so.
 - **The list of refused files** is a dialog. It also names the copies and what was left out of a folder, and offers "Import copies anyway" and, after Stop, "Undo the import".
@@ -85,13 +85,25 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 - **For screen readers,** the count is spoken at the start and at each quarter. When a focused Stop button goes away, the focus returns to the import button.
 
 **Tick boxes, as built (2026-12-25, DEV-241, part 1).** They follow the same proposal (§1, §6). Beyond it:
-- **Not there yet:** the two buttons beside "N selected" (DEV-241, DEV-242) and the filters (DEV-241).
+- **The two buttons and the filters** came after the tick boxes; see the notes below.
 - **A tick is not the open item.** A click or Enter opens an item under Details, as before. The tick box, Space, or Ctrl-click (Cmd-click on a Mac) ticks it. Shift-click ticks a range.
 - **Ctrl+A or Cmd+A** ticks every item shown, and Esc takes every tick off, while the focus is in the middle of the screen. In the search field both keep their usual meaning.
 - **Items hidden by the search or by the other category** keep their tick but are not counted, so nothing is done to a picture that is not in sight.
 - **After an import,** the new pictures are ticked, and nothing else. Copies the project already had, and sounds, are not.
 - **The cards are one Tab stop.** The arrow keys, Home and End move between them without opening them.
 - **The "Missing" badge** moved to the right, to make room for the box.
+
+**Sort into a character, and the filters, as built (2026-12-25, DEV-241, part 2).** The button "Sort into a character…" beside "N selected" opens the window. Both follow the same proposal (§1, §2). Beyond it:
+- **Filters:** "All images" and "All audio" take the place of "Images" and "Audio". Backgrounds, Characters, Objects and "Not used" are worked out from the project, so a picture can be in more than one. The categories are one Tab stop.
+- **The rows** are sorted by file name. A picture named after another character starts on Skip and says "Named after Bo". A picture the character already has under that label says "Already there".
+- **Which character is chosen at the start:** the one most file names begin with, else a new one named after the files, else none.
+- **A new character** is made from the part called Body or Torso, else a standing pose, else the first pose, else the first part. Its other parts hang from that one.
+- **A body part in use** can be replaced only by a picture of the same size, because another size would move it away from its joint. The window says so.
+- **The two lists "New faces hang from" and "Poses take over"** show only when they are needed and there is more than one part to choose.
+- **States added:** three or more pictures with one label; two pictures that would replace the same one; a character whose parts all show a set of images already; a character with no parts; the limit of 64 parts or 64 sets; and a note when AI Studio could not move the mouth, because Rest or an open shape is missing.
+- **A new pose set** keeps the part's own picture, named after its file. If a new pose has that name, the old picture gets a number.
+- **Afterwards** the pictures left on Skip stay ticked, for a round with another character. When some pictures were replaced, the message says how many. If the list no longer holds the sorted pictures ("Not used"), the focus goes to the next card, or to the filter.
+- **The message has two buttons,** Undo and "Open Alex". Messages had one before (SYS-04).
 
 **Clear plain backgrounds, as built (2026-12-25, DEV-242).** The button "Clear backgrounds…" beside "N selected" opens it. It follows the same proposal (§4, §6). Beyond it:
 - **A tick on each row** leaves a picture out, by a click or with Space. Such a row says "Skipped".
@@ -118,6 +130,11 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 | States to add | Model not installed; no characters yet; unreadable or oversized image; mask save failure; job cancelled; unsaved mask edits when leaving (leave guard); undo for re-parenting (SA:145) |
 | Validation to add | "Add to scene" is gated on readiness (IS:297); unique names; image limits |
 | Features | CHAR-01 to CHAR-07, VOICE-05, LIP-01, F-CHR-01 to F-CHR-11 |
+
+**Edit… on the Expressions tab, as built (2026-12-25, DEV-241).** It corrects the label, name and image of a picture in a set, in one undo step ([P16A_IMPORT_UI_PROPOSAL.md](../05-development/tasks/P16A_IMPORT_UI_PROPOSAL.md) §3). Beyond the proposal:
+- **The name follows the label** until the user types a name. A picture that had no label takes the name of its first one.
+- **A name that another picture of the set has** is refused, like a label.
+- **An image of another size** is allowed, with the note that the character may jump.
 
 ### SCR-05 AI Studio (Deferred)
 
@@ -293,4 +310,5 @@ Neither is part of the product.
 | 2026-12-25 | DEV-231: SCR-03 note, the Templates tab and "Save as a template" as built |
 | 2026-12-25 | DEV-240: SCR-03 note, bringing in files as built, without drag and drop |
 | 2026-12-25 | DEV-241: SCR-03 note, tick boxes as built, without the two buttons and the filters |
+| 2026-12-25 | DEV-241: SCR-03 note, sorting pictures into a character and the filters as built; SCR-04 note, Edit… |
 | 2026-12-25 | DEV-242: SCR-03 note, clearing plain backgrounds as built |

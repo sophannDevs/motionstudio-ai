@@ -1,0 +1,165 @@
+{
+  "task": "DEV-241",
+  "requirements": [
+    "REQ-01",
+    "REQ-07"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "5afaca3",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 297 files, 2884 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 142 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit, and node, web and e2e, each on its own (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in the four projects"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 262 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the new layout styles of the sort window are in the CSS"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --shard=1/2 (from app/)",
+      "exit_code": 1,
+      "summary": "672 passed, 1 failed, 1 skipped (savedImage: symbolic link, not permitted on this PC)"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --shard=2/2 (from app/)",
+      "exit_code": 1,
+      "summary": "648 passed, 7 failed, 8 skipped (characterPackage 4 and service 2: symbolic links, not permitted on this PC; exportEncode 1: H.264 encoder)"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom --shard=1/2 and --shard=2/2 (from app/)",
+      "exit_code": 0,
+      "summary": "377 and 329 passed (706), 45 files, after the review fixes"
+    },
+    {
+      "cmd": "after the note about AI Studio was added: vitest run --project dom sortPictures, production and libraryTicks (from app/)",
+      "exit_code": 0,
+      "summary": "46 passed"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "FAIL",
+      "method": "the record's verification commands, on 5afaca3 plus the uncommitted DEV-241 changes",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "findings": [
+        "The unit tests exit 1 on this PC because of the same 8 tests as in DEV-230.json. No test added or changed by DEV-241 fails. The unit tests must be run on the owner's Mac before this gate can pass.",
+        "The desktop tests, sortPictures among them, were not run: desktop windows are not opened on this PC."
+      ]
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "the desktop test of the sort, the filters, Replace and Edit in the built app waits for the owner's Mac. Every criterion has passing unit or screen tests; the mapping and its limits are in the record."
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "two reviews by agents; interpretation, not observed evidence",
+      "review": {
+        "by": "ui-ux-reviewer, qa-engineer",
+        "summary": "UI review, by reading: one must-fix (the Add button could start below a 720 px high window; estimated) and four should-fix items. QA review, by reading and with a script of its own for three findings: one must-fix (two rows for one picture under two labels lost one of them) and four should-fix items. All were fixed afterwards; the fixes were not reviewed again. The note about AI Studio was added after the reviews. No new decision was needed."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "Run on Windows only. The 8 unit test failures are the ones recorded in DEV-230.json.",
+    "The runs were made while uncommitted changes of other sessions (DEV-242, DEV-270) were in the same folder, so the counts include their tests.",
+    "In an earlier run, while the PC was busy, one timeline test (20 edits, 20 undos) went over its limit of 5 s. The same happened on 5afaca3 without these changes, and it passed on both when the PC was less busy (1.2 s and 2.8 s).",
+    "The sort window, Edit and the filters were not seen in the running app, nor compared with a screenshot. The height of the sort window was calculated, not measured."
+  ]
+}

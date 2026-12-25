@@ -189,7 +189,7 @@ describe('Library audio (ASSET-02)', () => {
       </MemoryRouter>,
     );
     const nav = screen.getByRole('navigation', { name: 'Asset categories' });
-    fireEvent.click(within(nav).getByRole('button', { name: /Audio/ }));
+    fireEvent.click(within(nav).getByRole('button', { name: /^All audio/ }));
     const list = screen.getByRole('list', { name: 'Audio' });
     fireEvent.click(within(list).getByRole('button', { name: /beat.wav/ }));
     const details = screen.getByRole('complementary', { name: 'Asset details' });

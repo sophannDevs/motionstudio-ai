@@ -10,6 +10,7 @@ import type { Character } from '../../../shared/evaluator';
 import { SLOT_LABEL, addSwapSetFrom, addVariantsFrom, removeSwapSetAction, removeVariantAction } from './characterActions';
 import { AssetImage, ImagePicker, RigCanvas } from './parts';
 import { NeedsCutout } from './BodyPartsTab';
+import { EditPicture } from './EditPicture';
 import { MakeMouth } from './MakeMouth';
 
 type Rig = NonNullable<Character['rig']>;
@@ -35,10 +36,13 @@ export function ExpressionsTab({ c }: { c: Character }) {
   const [preview, setPreview] = useState<{ setId: string; variantId: string } | null>(null);
   const [targets, setTargets] = useState<Partial<Record<SwapSlot, string>>>({});
   const [making, setMaking] = useState(false);
+  const [editing, setEditing] = useState<{ setId: string; variantId: string } | null>(null);
   const rig = c.rig;
   if (c.kind !== 'cutout' || !rig) return <NeedsCutout c={c} />;
   const sets = Object.values(rig.swapSets);
   const shown = preview && rig.swapSets[preview.setId]?.variants.some((v) => v.id === preview.variantId) ? preview : null;
+  const editedSet = editing ? rig.swapSets[editing.setId] : undefined;
+  const edited = editedSet?.variants.find((v) => v.id === editing!.variantId);
   const shownName = shown ? rig.swapSets[shown.setId]!.variants.find((v) => v.id === shown.variantId)!.name : null;
   return (
     <div className="flex gap-16">
@@ -117,6 +121,9 @@ export function ExpressionsTab({ c }: { c: Character }) {
                                 Default
                               </Button>
                             ) : null}
+                            <Button size="sm" aria-label={`Edit ${v.name}`} onClick={() => setEditing({ setId: set.id, variantId: v.id })}>
+                              Edit…
+                            </Button>
                             <Button size="sm" icon="trash" aria-label={`Remove ${v.name}`} onClick={() => removeVariantAction(c.id, set.id, v.id)}>
                               Remove
                             </Button>
@@ -137,6 +144,7 @@ export function ExpressionsTab({ c }: { c: Character }) {
         <p className="text-label text-fg-3">Click an image to preview it on the character. In a scene, set expression, mouth and pose at the playhead from the editor’s inspector; each change is a hold key, so it swaps at exactly that frame.</p>
       </aside>
       <MakeMouth c={{ ...c, rig }} open={making} onClose={() => setMaking(false)} />
+      {editedSet && edited ? <EditPicture key={edited.id} c={c} set={editedSet} picture={edited} onClose={() => setEditing(null)} /> : null}
       <ImagePicker
         open={picking !== null}
         title={picking?.kind === 'more' ? `Add images to ${rig.swapSets[picking.setId]?.name ?? 'set'}` : `New ${picking?.kind === 'new' ? SLOT_LABEL[picking.slot].toLowerCase() : ''} set`}

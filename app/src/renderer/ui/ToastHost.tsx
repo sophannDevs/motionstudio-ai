@@ -1,7 +1,8 @@
 // The app's one toast host (SYS-04; REQ-06 AC1, AC3; DEV-058). Mounted once, in the root layout, so every
 // screen shows toasts the same way. It is the only reader of the toast list (a test checks this).
 // - Placement and parts follow the prototype (Main:~665-671): bottom-centre, a status edge, an icon, the
-//   kind label for warnings and errors ("Warning:", "Error:"; Main:~1227), one action and Dismiss.
+//   kind label for warnings and errors ("Warning:", "Error:"; Main:~1227), one action and Dismiss. A toast with
+//   Undo may have an action too: "Added 5 pictures to Alex" has Undo and Open Alex (P16A_IMPORT_UI_PROPOSAL §2).
 // - Two live regions are always mounted, so screen readers hear the first toast too: errors go to
 //   role="alert" (assertive), the others to role="status" (polite) (REQ-06 AC3; INTERACTION_SPEC §13).
 // - The countdown starts when the toast is shown and pauses while the pointer or keyboard focus is on it.
@@ -32,7 +33,7 @@ function ToastCard({ t }: { t: Toast }) {
     return () => clearTimeout(h);
   }, [t.id, ms, held, dismiss]);
   const tone = TONE[t.tone];
-  const action = t.undo !== undefined ? { label: 'Undo', run: () => undoCommand(t.undo as number) } : t.action;
+  const actions = [...(t.undo !== undefined ? [{ label: 'Undo', run: () => undoCommand(t.undo as number) }] : []), ...(t.action ? [t.action] : [])];
   return (
     <div
       data-toast={t.id}
@@ -53,8 +54,9 @@ function ToastCard({ t }: { t: Toast }) {
         </p>
         {t.detail ? <p className="whitespace-pre-line break-words text-label text-fg-2">{t.detail}</p> : null}
       </div>
-      {action ? (
+      {actions.map((action) => (
         <Button
+          key={action.label}
           size="sm"
           variant="ghost"
           className="font-bold text-accent-text"
@@ -63,9 +65,10 @@ function ToastCard({ t }: { t: Toast }) {
             action.run();
           }}
         >
-          {action.label}
+          {/* "Open " and a long name must leave room for the message. */}
+          <span className="max-w-200 truncate">{action.label}</span>
         </Button>
-      ) : null}
+      ))}
       <IconButton icon="close" label="Dismiss" onClick={() => dismiss(t.id)} />
     </div>
   );

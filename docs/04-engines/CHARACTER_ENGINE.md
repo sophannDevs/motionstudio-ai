@@ -89,6 +89,12 @@ A swap set is a list of images for one slot: `expression`, `mouth`, `pose` or `c
 
 **A mouth set from the drawing (DEV-212, accepted).** On the Expressions tab, a part cut as the mouth becomes the `rest` shape, and an open shape (a simple built-in one, or a chosen image) is placed where it was and saved as an image of the same size (IPC-26). The open variant has `mouthShape` `AI`, so script staging and the Talk gesture use it as they are. It is one undo step. While the part shows the set, the Cut out tab does not change its pixels.
 
+**Sets from separate pictures (ASSET-06, DEV-241, not yet approved).** "Sort into a character" in the Library makes or fills a character from many pictures in one undo step. The rules are in `app/src/shared/commands/sortPictures.ts`, which uses the existing character commands; the project format does not change.
+- **A new expression or mouth set** gets a part of its own ("Face", "Mouth") that hangs from the head, or from the part the user chooses. A new face goes behind a mouth the character has. `neutral` and `rest` are the set's default when they are among the pictures.
+- **A new pose set** takes over a part, the body unless the user chooses another. The part's own picture stays the default.
+- **Replacing a picture of a set** changes its image and keeps its ID, so the keys of `swap.<swapSetId>` keep working. The same is true for "Edit…" on the Expressions tab.
+- **Names are only suggested** from file names, by a short English word list **[A]** (`app/src/shared/text/pictureNames.ts`).
+
 ### 4.1 Mouths that follow loudness (LIP-03, DEV-221)
 
 This is **not lip sync**: it knows when a voice sounds, not which sound it makes, and it does not satisfy LIP-01. The rule is `mouthChanges` in `app/src/shared/audio/mouth.ts`; the reasons are in DEC-057.
@@ -219,3 +225,4 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-24 | §4.1 added: mouths that follow loudness (LIP-03, DEV-221) |
 | 2026-12-24 | §4.1: the same rule on one clip in the editor (DEV-222) |
 | 2026-12-25 | §8.1: where the shared reading and checking code is now (DEV-230) |
+| 2026-12-25 | §4: sets made from separate pictures (DEV-241) |

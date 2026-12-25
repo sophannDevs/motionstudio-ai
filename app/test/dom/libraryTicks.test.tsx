@@ -149,11 +149,11 @@ describe('ticks in the Asset Library', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'mia' } });
     expect(count()).toBe('1 selected');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: /^Audio/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^All audio/ }));
     expect(count()).toBe('');
     fireEvent.click(box('voice'));
     expect(count()).toBe('1 selected');
-    fireEvent.click(screen.getByRole('button', { name: /^Images/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^All images/ }));
     expect(ticked()).toEqual(['alex', 'mia']);
   });
 

@@ -209,4 +209,5 @@ The Motion Library, the timeline, AI Studio, the Cut out tab, Export and Import 
 | 2026-12-25 | Created: the Phase 16A step 1 screen proposal, awaiting the owner's approval |
 | 2026-12-25 | Approved by the owner with all recommendations |
 | 2026-12-25 | §1 built without dropping, filters, tick boxes and the two buttons (DEV-240); as built in [SCREEN_SPECIFICATIONS.md](../../02-design/SCREEN_SPECIFICATIONS.md) SCR-03 |
+| 2026-12-25 | §2, §3, and the filters, tick boxes and buttons of §1 built (DEV-241); as built in SCREEN_SPECIFICATIONS SCR-03 and SCR-04 |
 | 2026-12-25 | §4 built (DEV-242); as built in [SCREEN_SPECIFICATIONS.md](../../02-design/SCREEN_SPECIFICATIONS.md) SCR-03 |

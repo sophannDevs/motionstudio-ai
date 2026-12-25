@@ -249,7 +249,7 @@ Phase 16A follows the owner's brief of 2026-12-25 on importing AI-made pictures 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-240 | Bring files in: drop, folders, copies, progress | 16A | P16A_SLICE1_PLAN; ASSET-05 | DEV-223, DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | M | In progress: folder, copies and progress built and reviewed; drag and drop waits for its trial in the real app; tests wait for the owner's Mac |
-| DEV-241 | Sort pictures into a character, and correct labels | 16A | P16A_SLICE1_PLAN; ASSET-06 | DEV-240 | The record's criteria are met with evidence and no project schema change; the owner approves | L | In progress, started by the owner before DEV-240 is approved: tick boxes built; the sort dialog, Edit and the filters are still to build |
+| DEV-241 | Sort pictures into a character, and correct labels | 16A | P16A_SLICE1_PLAN; ASSET-06 | DEV-240 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Verifying, started by the owner before DEV-240 is approved: built and reviewed; tests wait for the owner's Mac |
 | DEV-242 | Clear plain backgrounds from many pictures | 16A | P16A_SLICE1_PLAN; ASSET-07 | DEV-240 | The record's criteria are met with evidence and no project schema change; the owner approves | M | In progress, started by the owner before DEV-240 is approved: built and reviewed; tests wait for the owner's Mac |
 | DEV-243 | Character library | 16A | P16A_SLICE1_PLAN; CHAR-14 | DEV-223, DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; waits for step 0, DEV-223 and DEV-230 |
 | DEV-244 | Proof: one automated run, then the owner's own run | 16A | P16A_SLICE1_PLAN; ASSET-05 to ASSET-07, CHAR-14 | DEV-240 to DEV-243 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
@@ -476,5 +476,6 @@ Phase 16D follows the owner's brief of 2026-12-25; see [P16D_PLAN.md](tasks/P16D
 | 2026-12-25 | §16 added: Phase 16C, with DEV-262 only, plan approved by the owner; not started. IDs DEV-260 to DEV-269 reserved for Phase 16C |
 | 2026-12-25 | §14: DEV-240 started before step 0, DEV-223 and DEV-230 are closed; all but drag and drop built and reviewed |
 | 2026-12-25 | §14: DEV-241 started by the owner before DEV-240 is approved; its tick boxes built |
+| 2026-12-25 | §14: DEV-241 built and reviewed: the sort window, Edit… and the filters |
 | 2026-12-25 | §14: DEV-242 started by the owner before DEV-240 is approved; built and reviewed |
 | 2026-12-25 | §17 added: Phase 16D, with DEV-270 only, approved by the owner and built; VERIFYING, gate G3 waits for the runs on the owner's Mac |

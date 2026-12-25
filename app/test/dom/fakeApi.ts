@@ -18,7 +18,7 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
     app: { info: vi.fn(async () => (over.info ?? ok(INFO)) as never), quit: none(), onBeforeQuit: vi.fn(() => () => undefined) },
     shell: { openExternal: vi.fn(async () => ok(null)), showInFolder: none() },
     log: { write: vi.fn((m) => over.write?.(m)) },
-    dialogs: { openProject: none(), openFiles: vi.fn(async () => ok([]) as never), chooseFolder: none(), saveFile: none() },
+    dialogs: { openProject: none(), openFiles: vi.fn(async () => ok([]) as never), chooseFolder: none(), importFolder: none(), saveFile: none() },
     export: {
       preflight: vi.fn(async () => ok({ problems: [], frames: 300, estimate: { bytes: 12_000_000, durationMs: 4000 } }) as never),
       start: vi.fn(async () => ok({ taskId: 'task1' }) as never),

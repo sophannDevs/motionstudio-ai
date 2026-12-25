@@ -41,6 +41,11 @@ An import is a task (IPC-20), so large batches never block the editor. For each 
 - **Duplicates:** a file whose hash matches an existing asset is offered as "use the existing asset" or "import a copy" **[A]**.
 - **Names:** the stored file name is the asset ID, which avoids clashes and Windows reserved names; the original name is kept as `Asset.name` (PROJECT_SCHEMA §10).
 
+**DEV-240 note (2026-12-25), as built.** The window sends the files in groups and shows a count; the import is not a task in the task list.
+- **A folder** gives the pictures and sounds directly inside it. Links and inner folders are not followed. At most 500 files at a time **[A]**.
+- **Duplicates** are found by SHA-256 before the content is checked, and are skipped. The user can then import them anyway. A file is not a duplicate when the first one is missing, changed or a placeholder.
+- **Limits as built** (`app/src/main/assets/`): 256 MB for an image, 1 GB for audio, 16,384 px on a side. The limit of 100 megapixels in step 5 is not built, and images are decoded in the main process, not in a worker ([KNOWN_ISSUES.md](../08-decisions/KNOWN_ISSUES.md) KI-55).
+
 ## 4. Copy or link
 
 | | Copy (default, DD-06) | Link (opt-in) |
@@ -103,7 +108,7 @@ Product principle 7 ([PRODUCT_VISION.md](../01-product/PRODUCT_VISION.md) §6) a
 |---|---|---|
 | AAC/M4A in the MVP | Should (proposed) if TE-10 passes | TE-10, owner |
 | Size and dimension caps | As proposed in §3 | TE-10 |
-| Duplicate imports | Offer reuse (proposed), or always copy | Owner |
+| Duplicate imports | Offer reuse (proposed), or always copy. **Settled 2026-12-25** with the Phase 16A step 1 plan: skipped and named, with "Import anyway" (DEV-240) | Owner |
 | Purge timing | IPC_SPEC Q-02 | Owner |
 
 ## Phase 8 note (2026-12-12)
@@ -119,3 +124,4 @@ Copied asset paths are confined to `assets/` at parse time (SR-40) and checked o
 | 2026-12-11 | Placeholder created in Phase 5 (owner-approved) |
 | 2026-12-11 | Written in Phase 5, Stage F: supported formats, the import pipeline, copy and link, non-destructive editing (§5), delete and replace, availability and relinking, the cache, tests, open questions |
 | 2026-12-12 | Phase 8 note added |
+| 2026-12-25 | §3: note on importing folders, duplicates and the limits as built (DEV-240) |

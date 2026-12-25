@@ -1,6 +1,6 @@
-// SCR-03 Library, Assets tab (M1: images; M4: audio, ASSET-02). Design: 03-library.png. Import by browsing
-// (copy by default, DD-06; link as an option), thumbnails through ms-media:, waveforms and preview playback for
-// audio, a per-file failure summary, missing badges with Relink (PROJ-05), and rename, replace and delete with
+// SCR-03 Library, Assets tab (M1: images; M4: audio, ASSET-02). Design: 03-library.png. Import by browsing, or a whole
+// folder (ASSET-05, DEV-240; copy by default, DD-06; link as an option), with a count and Stop; thumbnails through
+// ms-media:, waveforms and preview playback for audio, a list of refused files, missing badges with Relink (PROJ-05), and rename, replace and delete with
 // Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). The Templates tab (DEV-231) is the only
 // one that works with no project open. Video, fonts and effects come later; their categories say so.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,7 +12,9 @@ import { cx } from '../../ui/cx';
 import { AppHeader } from '../../shell/AppHeader';
 import { ProjectChip } from '../../shell/ProjectChip';
 import { assetUses, commands, useProjectStore } from '../../state/projectStore';
-import { importImages, relinkAsset, replaceAsset, commandToast } from '../../state/projectActions';
+import { relinkAsset, replaceAsset, commandToast } from '../../state/projectActions';
+import { importFolder, importImages, useImportStore } from '../../state/importFiles';
+import { IMPORT_START, ImportProgress } from '../../shell/ImportStatus';
 import { toast } from '../../state/toastStore';
 import { registerSelectionScope } from '../../state/selectionScopes';
 import { useTemplatesStore } from '../../state/templates';
@@ -227,7 +229,9 @@ export function LibraryScreen() {
     [],
   );
   const [link, setLink] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
+  // Also true while an import that started on another screen runs.
+  const busy = useImportStore((s) => s.progress !== null) || picking;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>('image');
   const go = useGo();
@@ -261,10 +265,10 @@ export function LibraryScreen() {
   const current = shown.find((a) => a.id === selected) ?? null;
   const missingCount = assets.filter((a) => availability[a.id] === 'missing').length;
 
-  const doImport = async () => {
-    setBusy(true);
-    await importImages(link ? 'link' : 'copy');
-    setBusy(false);
+  const doImport = async (from: typeof importImages) => {
+    setPicking(true);
+    await from(link ? 'link' : 'copy');
+    setPicking(false);
   };
 
   return (
@@ -369,19 +373,23 @@ export function LibraryScreen() {
               ))}
             </nav>
             <div className="flex min-w-0 flex-1 flex-col gap-12 overflow-y-auto p-18">
-              <div className="flex items-center gap-12 rounded-lg border border-dashed border-line px-16 py-12">
-                <Icon name="upload" className="text-accent-text" />
-                <p className="flex-1 text-body text-fg-2">
-                  <span className="font-semibold text-fg">Import images or audio</span> · PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis or FLAC · several files at once
+              <div className="flex flex-wrap items-center gap-12 rounded-lg border border-dashed border-line px-16 py-12">
+                <Icon name="upload" className="shrink-0 text-accent-text" />
+                <p className="min-w-260 flex-1 text-body text-fg-2">
+                  <span className="font-semibold text-fg">Import images or audio</span> · PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis or FLAC · several files, or a folder without the folders inside it
                 </p>
-                <label className="flex items-center gap-6 text-label text-fg-2">
+                <label className="flex shrink-0 items-center gap-6 text-label text-fg-2">
                   <input type="checkbox" checked={link} onChange={(e) => setLink(e.target.checked)} />
                   Link instead of copying
                 </label>
-                <Button icon="upload" variant="primary" busy={busy} onClick={() => void doImport()}>
+                <Button icon="upload" variant="primary" busy={busy} onClick={() => void doImport(importImages)} {...IMPORT_START}>
                   Browse…
                 </Button>
+                <Button busy={busy} onClick={() => void doImport(importFolder)}>
+                  Folder…
+                </Button>
               </div>
+              <ImportProgress />
               {missingCount > 0 ? (
                 <p role="status" className="flex items-center gap-6 text-body text-warning-text">
                   <Icon name="warning" /> {missingCount} missing file{missingCount === 1 ? '' : 's'}. Select one and choose Relink.

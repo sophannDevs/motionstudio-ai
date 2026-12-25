@@ -289,6 +289,8 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await page.getByText(`Imported ${importable.length} of ${importable.length + 1}`).waitFor();
     await page.getByText(new RegExp(`${pack.unsupported.file}: `)).waitFor();
+    // The list of refused files stays until it is closed (DEV-240).
+    await page.getByRole('dialog', { name: /^Imported/ }).getByRole('button', { name: 'Close' }).last().click();
 
     // Thumbnails or durations: images draw, audio rows show a length.
     await page.getByRole('button', { name: 'BGs' }).click();

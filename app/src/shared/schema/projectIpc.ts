@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { AssetSchema, IdSchema, ProjectDocumentSchema, ProjectSettingsSchema } from './project';
 
 // ---- Grants (§6) ----
-export const GRANT_PURPOSES = ['project', 'import', 'relink', 'exportOutput', 'settingsFolder', 'characterExport', 'characterImport'] as const; // the M1, M4, DEV-063 and DEV-213 subset of §6
+export const GRANT_PURPOSES = ['project', 'import', 'importCopy', 'relink', 'exportOutput', 'settingsFolder', 'characterExport', 'characterImport'] as const; // the M1, M4, DEV-063 and DEV-213 subset of §6
 export const GrantSchema = z.strictObject({
   token: z.string().regex(/^[A-Za-z0-9_-]{22}$/), // 128 bits, base64url
   kind: z.enum(['openFile', 'saveFile', 'folder']),
@@ -17,6 +17,19 @@ export const OpenFilesRequestSchema = z.strictObject({
   purpose: z.enum(['import', 'relink']),
   filters: z.enum(['images', 'media']), // media: images and audio (M4); json arrives with its feature
 });
+/** The most files one import takes (ASSET-05, DEV-240) [A]. Above it nothing is imported, and the message gives the number. */
+export const IMPORT_MAX_FILES = 500;
+/** IPC-54: the pictures and sounds directly inside a folder the user chose, and how many other entries it holds. */
+export const ImportFolderResponseSchema = z.strictObject({
+  files: z.array(GrantSchema).max(IMPORT_MAX_FILES),
+  /** Files of other types. */
+  others: z.number().int().min(0),
+  /** Links, which are never followed. */
+  links: z.number().int().min(0),
+  /** Folders inside the folder, which are never opened. */
+  folders: z.number().int().min(0),
+});
+export type ImportFolder = z.infer<typeof ImportFolderResponseSchema>;
 export const ChooseFolderRequestSchema = z.strictObject({ purpose: z.enum(['project', 'settingsFolder', 'characterExport', 'characterImport']) });
 
 // ---- Project names (PROJ-01 AC2) ----
@@ -94,14 +107,26 @@ export const ProjectRenameRequestSchema = z.strictObject({ recentId: IdSchema, n
 
 // ---- Assets (§7.3) ----
 export const ImportFailureSchema = z.strictObject({ name: z.string().max(255), reason: z.string().max(300) });
+const ChecksumSchema = z.string().regex(/^[0-9a-f]{64}$/);
+/** The checksums one import message may carry; about 670 KB, below the 1 MB limit of a message [A]. */
+export const IMPORT_MAX_CHECKSUMS = 10_000;
+/** A file that was skipped because the project already has it, with a new grant to import it anyway. */
+export const ImportCopySchema = z.strictObject({ name: z.string().max(255), sha256: ChecksumSchema, file: GrantSchema });
+export type ImportCopy = z.infer<typeof ImportCopySchema>;
 export const AssetsImportRequestSchema = z.strictObject({
   projectId: IdSchema,
   files: z.array(GrantSchema).min(1).max(200),
   mode: z.enum(['copy', 'link']),
+  /**
+   * ASSET-05: the checksums of the assets the window shows and can use. A file with one of these is skipped and
+   * returned in `copies`, if main finds the first one's file. Left out, every file is imported.
+   */
+  skipCopiesOf: z.array(ChecksumSchema).max(IMPORT_MAX_CHECKSUMS).optional(),
 });
 export const AssetsImportResponseSchema = z.strictObject({
   assets: z.array(AssetSchema).max(200),
   failures: z.array(ImportFailureSchema).max(200),
+  copies: z.array(ImportCopySchema).max(200),
 });
 export const AssetFileRequestSchema = z.strictObject({ projectId: IdSchema, assetId: IdSchema, file: GrantSchema });
 /**

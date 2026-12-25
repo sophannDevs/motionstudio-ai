@@ -11,7 +11,8 @@ import { addAudioToTimeline, KIND_LABEL } from './audioActions';
 import { Button, Icon, type IconName } from '../../ui';
 import { cx } from '../../ui/cx';
 import { useProjectStore } from '../../state/projectStore';
-import { importImages } from '../../state/projectActions';
+import { importImages, useImportStore } from '../../state/importFiles';
+import { IMPORT_START, ImportProgress } from '../../shell/ImportStatus';
 import { useEditorStore, type RailTab } from './editorStore';
 import { addAssetToScene } from './editorActions';
 
@@ -134,15 +135,21 @@ function TextPanel() {
 
 export function AssetPanel({ doc, session }: { doc: ProjectDocument; session: string }) {
   const rail = useEditorStore((s) => s.rail);
-  if (rail === 'characters') return <CharacterPanel doc={doc} session={session} />;
-  if (rail === 'text') return <TextPanel />;
-  return <ImagePanel doc={doc} session={session} rail={rail} />;
+  return (
+    <>
+      {/* Above every panel, so that the count and Stop stay while another one is chosen. */}
+      <ImportProgress stacked className="shrink-0 border-b border-line-subtle px-12 py-8" />
+      {rail === 'characters' ? <CharacterPanel doc={doc} session={session} /> : rail === 'text' ? <TextPanel /> : <ImagePanel doc={doc} session={session} rail={rail} />}
+    </>
+  );
 }
 
 function ImagePanel({ doc, session, rail }: { doc: ProjectDocument; session: string; rail: RailTab }) {
   const availability = useProjectStore((s) => s.availability);
   const [query, setQuery] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
+  // Also true while an import that started on another screen runs.
+  const busy = useImportStore((s) => s.progress !== null) || picking;
   const kind: 'background' | 'object' = rail === 'backgrounds' ? 'background' : 'object';
   const want = rail === 'audio' ? 'audio' : 'image';
   const assets = useMemo(
@@ -166,10 +173,11 @@ function ImagePanel({ doc, session, rail }: { doc: ProjectDocument; session: str
           icon="upload"
           busy={busy}
           onClick={async () => {
-            setBusy(true);
+            setPicking(true);
             await importImages('copy');
-            setBusy(false);
+            setPicking(false);
           }}
+          {...IMPORT_START}
         >
           Import
         </Button>

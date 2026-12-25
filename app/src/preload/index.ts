@@ -31,6 +31,7 @@ const api: MsApi = {
     openProject: none(CH.dialogsOpenProject),
     openFiles: call(CH.dialogsOpenFiles),
     chooseFolder: call(CH.dialogsChooseFolder),
+    importFolder: none(CH.dialogsImportFolder),
     saveFile: call(CH.dialogsSaveFile),
   }),
   export: Object.freeze({

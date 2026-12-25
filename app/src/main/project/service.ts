@@ -41,6 +41,7 @@ import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic
 import { RecentStore, viewOf } from '../storage/recent';
 import { LinkGrants, isNetworkOrDevicePath } from './linkGrants';
 import { PackageRefusal, imageChecker, openCharacterPackage } from './characterPackage';
+import { readPlain } from './packageFolder';
 import { madePng, probeImage, IMAGE_LIMITS } from '../assets/probe';
 import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
 import { probeWav } from '../assets/wav';
@@ -156,6 +157,8 @@ export class ProjectService {
   private readonly offers = new Map<string, RelinkOffer>();
   /** Projects with a made image being written (IPC-26). */
   private readonly savingImage = new Set<string>();
+  /** Projects with files being imported (IPC-20, IPC-25). */
+  private readonly importsRunning = new Set<string>();
   /** Projects with a character package being read or written (IPC-27, IPC-28). */
   private readonly packaging = new Set<string>();
 
@@ -862,23 +865,30 @@ export class ProjectService {
 
   // ---------- assets (ASSET-01, ASSET-03, PROJ-05) ----------
 
-  /** Reads an image or audio file and checks it; the header decides which (ASSET_ENGINE §2). */
+  /** Reads an image or audio file and checks it. */
   private async readMedia(path: string): Promise<{ ok: true; media: Media } | { ok: false; reason: string }> {
-    let size: number;
+    const read = await this.readChosen(path);
+    return read.ok ? this.checkMedia(path, read.bytes) : read;
+  }
+
+  /** The bytes of a file the user chose. A link is refused, also one put there after the file was chosen. */
+  private async readChosen(path: string): Promise<{ ok: true; bytes: Uint8Array } | { ok: false; reason: string }> {
     try {
       const st = await lstat(path);
       if (!st.isFile()) return { ok: false, reason: 'Not a file.' };
-      size = st.size;
+      if (st.size > AUDIO_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 1 GB.' };
     } catch {
       return { ok: false, reason: 'The file could not be found.' };
     }
-    if (size > AUDIO_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 1 GB.' };
-    let bytes: Uint8Array;
     try {
-      bytes = await readFile(path);
-    } catch (e) {
-      return { ok: false, reason: ioMessage(e) };
+      return { ok: true, bytes: await readPlain(path, AUDIO_LIMITS.maxBytes, '') };
+    } catch {
+      return { ok: false, reason: 'The file could not be read.' };
     }
+  }
+
+  /** Checks a file's bytes; the header decides whether it is an image or audio (ASSET_ENGINE §2). */
+  private async checkMedia(path: string, bytes: Uint8Array): Promise<{ ok: true; media: Media } | { ok: false; reason: string }> {
     const audio = audioHeader(bytes);
     if (audio) {
       if (!this.d.probeAudio) return { ok: false, reason: 'Audio import needs FFmpeg, which was not found on this computer.' };
@@ -887,7 +897,7 @@ export class ProjectService {
       const { info } = probe;
       return { ok: true, media: { kind: 'audio', bytes, mime: info.mime, ext: info.ext, sub: 'audio', audio: { duration: info.duration, sampleRate: info.sampleRate, channels: info.channels } } };
     }
-    if (size > IMAGE_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 256 MB.' };
+    if (bytes.byteLength > IMAGE_LIMITS.maxBytes) return { ok: false, reason: 'The file is larger than 256 MB.' };
     const info = probeImage(bytes);
     if (!info.ok) return { ok: false, reason: `${info.reason} Supported files: PNG, JPEG, WebP, WAV, MP3, Ogg Vorbis and FLAC.` };
     if (this.d.decodes(bytes, info.info.mime) === false) return { ok: false, reason: 'The image data is damaged.' };
@@ -895,22 +905,82 @@ export class ProjectService {
     return { ok: true, media: { kind: 'image', bytes, mime: im.mime, ext: im.ext, sub: 'images', image: { width: im.width, height: im.height, hasAlpha: im.hasAlpha } } };
   }
 
-  async importFiles(windowId: number, projectId: string, paths: string[], mode: 'copy' | 'link'): Promise<Result<{ assets: Asset[]; failures: { name: string; reason: string }[] }>> {
+  /**
+   * Which of these checksums (the ones the window shows) belong to an asset whose file is there with that content. A
+   * file with one of them is a copy; one whose first file is gone is imported instead (ASSET-05 AC4, DEV-240). The
+   * asset's file is read, because a project from someone else could give a wrong checksum and so keep a picture out.
+   */
+  private usable(entry: OpenEntry, checksums: readonly string[]): (hash: string) => Promise<boolean> {
+    const shown = new Set(checksums);
+    const byHash = new Map<string, Asset[]>();
+    for (const a of entry.assets.values()) if (shown.has(a.sha256)) byHash.set(a.sha256, [...(byHash.get(a.sha256) ?? []), a]);
+    return async (hash) => {
+      for (const a of byHash.get(hash) ?? []) {
+        const file = await this.assetFile(entry, a);
+        if (file && (await this.sameFile(file, file, a))) return true;
+      }
+      return false;
+    };
+  }
+
+  /** Whether files are being imported into this project; a second import waits, so that files do not pile up in memory. */
+  importing(projectId: string): boolean {
+    return this.importsRunning.has(projectId);
+  }
+
+  /**
+   * Imports files; with `skipCopiesOf`, a file the project already has, or that came earlier in this call, is returned
+   * in `copies` instead. The paths stay in main: the handler turns those of the copies into new grants.
+   */
+  async importFiles(
+    windowId: number,
+    projectId: string,
+    paths: string[],
+    mode: 'copy' | 'link',
+    skipCopiesOf?: readonly string[],
+  ): Promise<Result<{ assets: Asset[]; failures: { name: string; reason: string }[]; copies: { name: string; sha256: string; path: string }[] }>> {
     const entry = this.open.get(projectId);
     if (!entry || entry.windowId !== windowId) return fail('E_NOT_FOUND');
+    if (this.importsRunning.has(projectId)) return fail('E_RATE');
+    this.importsRunning.add(projectId);
+    try {
+      return await this.importInto(entry, paths, mode, skipCopiesOf);
+    } finally {
+      this.importsRunning.delete(projectId);
+    }
+  }
+
+  private async importInto(entry: OpenEntry, paths: string[], mode: 'copy' | 'link', skipCopiesOf?: readonly string[]): ReturnType<ProjectService['importFiles']> {
+    // Once the project is closed its unused files have been removed: nothing more is written into it or granted to it.
+    const closed = () => this.open.get(entry.projectId) !== entry;
     const assets: Asset[] = [];
     const failures: { name: string; reason: string }[] = [];
+    const copies: { name: string; sha256: string; path: string }[] = [];
+    const known = skipCopiesOf ? this.usable(entry, skipCopiesOf) : null;
     for (const p of paths) {
+      if (closed()) return fail('E_NOT_FOUND');
       const name = basename(p).slice(0, 255) || 'image';
       if (mode === 'link' && isNetworkOrDevicePath(p)) {
         failures.push({ name, reason: 'Network and device paths cannot be linked. Copy the file instead.' });
         continue;
       }
-      const read = await this.readMedia(p);
+      const file = await this.readChosen(p);
+      if (!file.ok) {
+        failures.push({ name, reason: file.reason });
+        continue;
+      }
+      const hash = sha256(file.bytes);
+      // Before the content is checked, because decoding a picture is what takes the memory.
+      if (known && (assets.some((a) => a.sha256 === hash) || (await known(hash)))) {
+        copies.push({ name, sha256: hash, path: p });
+        continue;
+      }
+      const read = await this.checkMedia(p, file.bytes);
       if (!read.ok) {
         failures.push({ name, reason: read.reason });
         continue;
       }
+      if (closed()) return fail('E_NOT_FOUND');
       const m = read.media;
       const assetId = id('a');
       const rel = `assets/${m.sub}/${assetId}.${m.ext}`;
@@ -918,7 +988,12 @@ export class ProjectService {
         try {
           const folder = await this.mediaFolder(entry, m.sub, true);
           if (!folder) throw Object.assign(new Error('assets folder is not a real folder'), { code: 'EACCES' });
-          await writeFileAtomic(join(folder, `${assetId}.${m.ext}`), m.bytes);
+          const to = join(folder, `${assetId}.${m.ext}`);
+          await writeFileAtomic(to, m.bytes);
+          if (closed()) {
+            await rm(to, { force: true }).catch(() => undefined);
+            return fail('E_NOT_FOUND');
+          }
         } catch (e) {
           failures.push({ name, reason: ioMessage(e) });
           continue;
@@ -931,7 +1006,7 @@ export class ProjectService {
         storage: mode === 'copy' ? 'copied' : 'linked',
         path: mode === 'copy' ? rel : resolve(p),
         sizeBytes: m.bytes.byteLength,
-        sha256: sha256(m.bytes),
+        sha256: hash,
         mime: m.mime,
         ...describe(m),
         origin: { kind: 'import' },
@@ -941,8 +1016,8 @@ export class ProjectService {
       if (asset.storage === 'linked') await this.grant(entry, asset);
       assets.push(asset);
     }
-    this.d.log.info('assets', 'import finished', { imported: assets.length, failed: failures.length });
-    return ok({ assets, failures });
+    this.d.log.info('assets', 'import finished', { imported: assets.length, failed: failures.length, copies: copies.length });
+    return ok({ assets, failures, copies });
   }
 
   async relink(windowId: number, projectId: string, assetId: string, path: string): Promise<Result<{ asset: Asset; match: 'same' | 'sizeDiffers' | 'hashDiffers'; alsoFound: { assetId: string; name: string; file: string }[]; folder: string | null; offerId: string | null }>> {

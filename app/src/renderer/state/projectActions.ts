@@ -53,10 +53,17 @@ async function closeCurrent(): Promise<boolean> {
     if (choice === 'save' && !(await saveProject())) return false;
     if (choice === 'discard') await call((a) => a.project.recovery.discard({ projectId }));
   }
+  closing = store().session;
   await call((a) => a.project.close({ projectId }));
   store().unload();
+  closing = null;
   return true;
 }
+
+/** The session being closed: main lets the project go before the window does. */
+let closing: string | null = null;
+/** Whether work that began in this opening of a project may still change it. */
+export const stillOpen = (session: string | null): boolean => store().session === session && closing !== session;
 
 export async function createProject(input: { folder: Grant; name: string; description?: string; settings: ProjectSettings }): Promise<Result<OpenedProject>> {
   if (!(await closeCurrent())) return { ok: false, error: appError('E_DENIED', { message: 'The open project was kept.' }) };
@@ -216,15 +223,7 @@ export function redoProject(): void {
   if (label) toast({ tone: 'info', title: `Redid “${label}”` });
 }
 
-// ---------- assets (ASSET-01, ASSET-03, PROJ-05) ----------
-
-/** "2 images", "1 audio file", "3 files". */
-function count(assets: readonly Asset[]): string {
-  const n = assets.length;
-  const kinds = new Set(assets.map((a) => a.kind));
-  const noun = kinds.size === 1 && kinds.has('image') ? 'image' : kinds.size === 1 && kinds.has('audio') ? 'audio file' : 'file';
-  return `${n} ${noun}${n === 1 ? '' : 's'}`;
-}
+// ---------- assets (ASSET-03, PROJ-05; importing is in importFiles.ts) ----------
 
 /**
  * Saves a picture the app made (IPC-26). The asset it returns joins the project only when a command adds it.
@@ -235,34 +234,6 @@ export async function saveMadeImage(label: string, png: string): Promise<Result<
   if (!projectId) return { ok: false, error: appError('E_NOT_FOUND') };
   const r = await call((a) => a.assets.saveImage({ projectId, label: label.slice(0, 120), png }));
   return r.ok ? { ok: true, value: r.value.asset } : r;
-}
-
-/** Imports images and, since M4, audio (ASSET-02). */
-/** Imports files the user picks; returns the assets added (Character Studio uses the new images). */
-export async function importImages(mode: 'copy' | 'link'): Promise<Asset[]> {
-  const { projectId } = store();
-  if (!projectId) return [];
-  const g = await call((a) => a.dialogs.openFiles({ purpose: 'import', filters: 'media' }));
-  if (!g.ok || g.value.length === 0) return [];
-  const files = g.value;
-  const r = await call((a) => a.assets.import({ projectId, files, mode }));
-  if (!r.ok) {
-    toast({ tone: 'error', title: 'Import failed', detail: r.error.message });
-    return [];
-  }
-  const { assets, failures } = r.value;
-  if (assets.length > 0) {
-    store().apply(assets.length === 1 ? `Import ${assets[0]!.name}` : `Import ${count(assets)}`, commands.addAssets(assets));
-    store().setAvailability(Object.fromEntries(assets.map((a) => [a.id, 'ok' as const])));
-  }
-  if (failures.length === 0) toast({ tone: 'success', title: `Imported ${count(assets)}` });
-  else
-    toast({
-      tone: assets.length > 0 ? 'warning' : 'error',
-      title: `Imported ${assets.length} of ${assets.length + failures.length}`,
-      detail: failures.map((f) => `${f.name}: ${f.reason}`).join('\n'),
-    });
-  return assets;
 }
 
 async function pickOne(purpose: 'relink' | 'import'): Promise<Grant | null> {

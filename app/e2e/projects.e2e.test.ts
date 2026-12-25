@@ -98,6 +98,8 @@ describe('projects and assets in the desktop app', () => {
     await page.getByText('cat.png', { exact: true }).first().waitFor();
     await page.getByText('Imported 1 of 2').waitFor();
     await page.getByText(/broken\.png: /).waitFor();
+    // The list of refused files stays until it is closed (DEV-240).
+    await page.getByRole('dialog', { name: 'Imported 1 of 2' }).getByRole('button', { name: 'Close' }).last().click();
     // The thumbnail is served by ms-media: and decodes.
     const width = await page.locator('ul[aria-label="Images"] img').first().evaluate(async (img: HTMLImageElement) => {
       await img.decode().catch(() => undefined);

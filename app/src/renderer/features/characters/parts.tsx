@@ -11,7 +11,8 @@ import { partImage, rigBounds, rigMatrices, type Character, type Matrix2x3 } fro
 import { apply, corners, invert, multiply, translate } from '../../../shared/evaluator';
 import { FULL_BOX, isVisibleAt, useVisiblePixels } from '../../stage/visiblePixels';
 import { useProjectStore } from '../../state/projectStore';
-import { importImages } from '../../state/projectActions';
+import { importImages, useImportStore } from '../../state/importFiles';
+import { IMPORT_START, ImportProgress } from '../../shell/ImportStatus';
 import { projectImages } from './characterActions';
 
 export const mediaUrl = (session: string, assetId: string) => `ms-media://${encodeURIComponent(session)}/asset/${encodeURIComponent(assetId)}`;
@@ -103,18 +104,27 @@ export function ImagePicker({ open, title, multiple, confirm, onClose, onPick, e
   const availability = useProjectStore((s) => s.availability);
   const images = useMemo(() => (doc ? projectImages(doc) : []), [doc]);
   const [chosen, setChosen] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
+  // Also true while an import that started on another screen runs.
+  const busy = useImportStore((s) => s.progress !== null) || picking;
+  // The app's messages lie behind this dialog, so the result of an import made here is also shown in it.
+  const [imported, setImported] = useState(false);
+  const result = useImportStore((s) => s.result);
   useEffect(() => {
-    if (open) setChosen([]);
+    if (!open) return;
+    setChosen([]);
+    setImported(false);
   }, [open]);
   // The leave guard (REQ-05 AC2, Q-04): a chosen image is not used yet, so leaving asks first.
   useLeaveGuard(open && chosen.length > 0, { title: `Leave ${title}?`, body: 'The chosen images have not been used yet. If you leave, the choice is lost.' });
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : multiple ? [...c, id] : [id]));
   const doImport = async () => {
-    setBusy(true);
-    const added = (await importImages('copy')).filter((a) => a.kind === 'image');
-    setBusy(false);
-    if (added.length > 0) setChosen((c) => (multiple ? [...c, ...added.map((a) => a.id)] : [added[0]!.id]));
+    setPicking(true);
+    // A picked file the project already has gives the picture that is here, so it can still be chosen.
+    const picked = (await importImages('copy')).filter((a) => a.kind === 'image' && !a.placeholder);
+    setPicking(false);
+    setImported(true);
+    if (picked.length > 0) setChosen((c) => (multiple ? [...new Set([...c, ...picked.map((a) => a.id)])] : [picked[0]!.id]));
   };
   const pick = () => {
     const byId = new Map(images.map((a) => [a.id, a]));
@@ -129,7 +139,7 @@ export function ImagePicker({ open, title, multiple, confirm, onClose, onPick, e
       onRequestClose={onClose}
       footer={
         <>
-          <Button icon="upload" busy={busy} onClick={() => void doImport()}>
+          <Button icon="upload" busy={busy} onClick={() => void doImport()} {...IMPORT_START}>
             Import images…
           </Button>
           <div className="flex-1" />
@@ -144,6 +154,10 @@ export function ImagePicker({ open, title, multiple, confirm, onClose, onPick, e
       }
     >
       {extra}
+      <ImportProgress className="pb-12" />
+      <p role="status" className="whitespace-pre-line break-words text-label text-fg-2 not-empty:pb-12">
+        {imported && !busy ? result : null}
+      </p>
       {images.length === 0 ? (
         <EmptyState icon="assets" title="No images in this project yet">
           Import PNG, JPEG or WebP images. Transparent PNGs work best for characters.

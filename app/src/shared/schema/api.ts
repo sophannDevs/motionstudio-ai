@@ -28,6 +28,7 @@ export interface MsApi {
     readonly openProject: Call<typeof CH.dialogsOpenProject>;
     readonly openFiles: Call<typeof CH.dialogsOpenFiles>;
     readonly chooseFolder: Call<typeof CH.dialogsChooseFolder>;
+    readonly importFolder: Call<typeof CH.dialogsImportFolder>;
     readonly saveFile: Call<typeof CH.dialogsSaveFile>;
   };
   readonly export: {

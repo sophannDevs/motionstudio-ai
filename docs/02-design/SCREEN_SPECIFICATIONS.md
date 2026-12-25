@@ -76,6 +76,14 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 - **Arrow keys** move between the categories and between the cards, and choose the one they reach. Each list is one Tab stop.
 - **In the save window:** texts with the same words share one row (the owner, 2026-12-25). The first 50 texts are shown, then "Show all". Missing sounds are listed but cannot be ticked. A scene where nothing is left to show cannot be saved. Where a voice is heard and a mouth moves, the window says that the mouth will move in silence (the owner, 2026-12-25).
 
+**Bringing in files, as built (2026-12-25, DEV-240).** It follows the owner-approved proposal ([P16A_IMPORT_UI_PROPOSAL.md](../05-development/tasks/P16A_IMPORT_UI_PROPOSAL.md) §1), here and in the editor (SCR-08). Beyond it:
+- **Not there yet:** dropping files (it waits for a trial in the real app), and the filters, tick boxes and two buttons (DEV-241, DEV-242). The row does not mention dropping.
+- **The count and Stop** are under the import row, above every panel of the editor's rail, and in the picture picker of Character Studio. One file is imported without a count. Up to ten files go one by one, more in groups of ten; Stop takes effect after the file or group being read.
+- **While importing,** only other imports wait. Closing the app then asks first. If the project is closed, nothing from the import is added, and a message says so.
+- **The list of refused files** is a dialog. It also names the copies and what was left out of a folder, and offers "Import copies anyway" and, after Stop, "Undo the import".
+- **The editor has no Folder button.** The approved proposal shows it in the Library only.
+- **For screen readers,** the count is spoken at the start and at each quarter. When a focused Stop button goes away, the focus returns to the import button.
+
 ### SCR-04 Characters (Must, reduced)
 
 | Item | Specification |
@@ -263,3 +271,4 @@ Neither is part of the product.
 | 2026-12-18 | MG-2, DEV-064: SCR-13 header note (47 px) |
 | 2026-12-25 | DEV-230: SCR-13 note, the library folder row |
 | 2026-12-25 | DEV-231: SCR-03 note, the Templates tab and "Save as a template" as built |
+| 2026-12-25 | DEV-240: SCR-03 note, bringing in files as built, without drag and drop |

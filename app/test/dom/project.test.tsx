@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { HISTORY_LIMIT, assetUses, commands, createProjectStore, useProjectStore } from '../../src/renderer/state/projectStore';
-import { autosaveTick, closeProject, commandToast, importImages, saveProject, undoCommand } from '../../src/renderer/state/projectActions';
+import { autosaveTick, closeProject, commandToast, saveProject, undoCommand } from '../../src/renderer/state/projectActions';
+import { importImages, useImportStore } from '../../src/renderer/state/importFiles';
 import { ProjectChip } from '../../src/renderer/shell/ProjectChip';
 import { useToastStore } from '../../src/renderer/state/toastStore';
 import { useConfirmStore } from '../../src/renderer/state/confirmStore';
@@ -377,7 +378,9 @@ describe('Asset Library (DEV-070 subset)', () => {
   it('imports images, reports per-file failures, and undo removes them', async () => {
     useProjectStore.getState().load(opened());
     vi.mocked(api.dialogs.openFiles).mockResolvedValue(ok([FILE, { ...FILE, displayName: 'bad.gif' }]) as never);
-    vi.mocked(api.assets.import).mockResolvedValue(ok({ assets: [asset('cat')], failures: [{ name: 'bad.gif', reason: 'This file type is not supported.' }] }) as never);
+    // A few files go to main one by one (DEV-240).
+    vi.mocked(api.assets.import).mockImplementation((async ({ files }: { files: { displayName: string }[] }) =>
+      ok(files[0]!.displayName === 'bad.gif' ? { assets: [], failures: [{ name: 'bad.gif', reason: 'This file type is not supported.' }], copies: [] } : { assets: [asset('cat')], failures: [], copies: [] })) as never);
     show();
     expect(screen.getByText('No images yet')).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Link instead of copying' }));
@@ -385,7 +388,8 @@ describe('Asset Library (DEV-070 subset)', () => {
     expect(vi.mocked(api.assets.import).mock.calls[0]![0]).toMatchObject({ projectId: 'p1', mode: 'link' });
     expect(screen.getByText('cat.png')).toBeTruthy();
     expect(screen.getByText('Transparent')).toBeTruthy();
-    expect(toasts().at(-1)).toMatchObject({ tone: 'warning', title: 'Imported 1 of 2', detail: 'bad.gif: This file type is not supported.' });
+    // Refused files are in a list that stays until it is closed (DEV-240), no longer in a message.
+    expect(useImportStore.getState().report).toMatchObject({ title: 'Imported 1 of 2', refused: [{ name: 'bad.gif', reason: 'This file type is not supported.' }] });
     act(() => void useProjectStore.getState().undo());
     expect(screen.queryByText('cat.png')).toBeNull();
   });

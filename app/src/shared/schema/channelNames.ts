@@ -8,6 +8,7 @@ export const CH = {
   dialogsOpenProject: 'dialogs:openProject', // IPC-50
   dialogsOpenFiles: 'dialogs:openFiles', // IPC-51
   dialogsChooseFolder: 'dialogs:chooseFolder', // IPC-52
+  dialogsImportFolder: 'dialogs:importFolder', // IPC-54 (DEV-240)
   projectCreate: 'project:create', // IPC-10
   projectOpen: 'project:open', // IPC-11
   projectSave: 'project:save', // IPC-12

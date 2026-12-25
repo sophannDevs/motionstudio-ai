@@ -20,6 +20,7 @@ import { JsonListStore } from './storage/history';
 import { hasExportEncoders, videoEncoderFor } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
+import { AUDIO_ENDINGS, IMAGE_ENDINGS } from './project/importFolder';
 import { TemplateLibrary } from './project/templateLibrary';
 import { SettingsStore } from './storage/settings';
 import { VoiceService } from './voice/service';
@@ -332,8 +333,8 @@ async function start() {
       },
       openImages: async (windowId, multiple, filters = 'images') => {
         const w = winOf(windowId);
-        const images = { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] };
-        const audio = { name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'flac'] };
+        const images = { name: 'Images', extensions: IMAGE_ENDINGS };
+        const audio = { name: 'Audio', extensions: AUDIO_ENDINGS };
         const opts = {
           title: multiple ? (filters === 'media' ? 'Import images and audio' : 'Import images') : 'Choose a file',
           filters: filters === 'media' ? [{ name: 'Images and audio', extensions: [...images.extensions, ...audio.extensions] }, images, audio] : [images],

@@ -2,6 +2,7 @@
 import {
   CH,
   EV,
+  IMPORT_MAX_FILES,
   IPC_CONTRACT_VERSION,
   PlatformSchema,
   SAMPLE_FILES,
@@ -20,6 +21,7 @@ import {
 import { resolveLink } from '../links';
 import type { GrantStore } from '../grants';
 import type { ProjectService } from '../project/service';
+import { listImportFolder, type FolderFiles } from '../project/importFolder';
 import type { TemplateLibrary } from '../project/templateLibrary';
 import type { VoiceService } from '../voice/service';
 import type { Handler, SendHandler, SenderInfo } from './router';
@@ -109,6 +111,15 @@ export function createHandlers(d: HandlerDeps) {
     const p = d.settings.folderPath(key);
     return p === undefined ? null : reusedCheck(p);
   };
+  /** ASSET-05 AC3: more files than one import takes are refused with their number, never cut. */
+  const tooMany = (n: number) => fail('E_INVALID', { message: `That is ${n} files. Import at most ${IMPORT_MAX_FILES} at a time.` });
+  /**
+   * The files skipped as copies go to the window as new single-use grants ("Import anyway"), never as paths. Their own
+   * purpose, `importCopy`, is always imported and never skipped again, so one choice of the user gives a file at most
+   * one more grant.
+   */
+  const importResult = (s: SenderInfo, r: Awaited<ReturnType<ProjectService['importFiles']>>) =>
+    r.ok ? ok({ ...r.value, copies: r.value.copies.map((c) => ({ name: c.name, sha256: c.sha256, file: grants.issue(s.windowId, c.path, 'openFile', 'importCopy') })) }) : r;
 
   const invoke: Record<string, Handler> = {
     [CH.appInfo]: () => {
@@ -159,7 +170,22 @@ export function createHandlers(d: HandlerDeps) {
     [CH.dialogsOpenFiles]: async (input, s) => {
       const req = input as In<typeof CH.dialogsOpenFiles>;
       const files = await d.dialogs.openImages(s.windowId, req.purpose === 'import', req.filters);
-      return ok(files.slice(0, 200).map((f) => grants.issue(s.windowId, f, 'openFile', req.purpose)));
+      if (files.length > IMPORT_MAX_FILES) return tooMany(files.length);
+      return ok(files.map((f) => grants.issue(s.windowId, f, 'openFile', req.purpose)));
+    },
+    // IPC-54 (DEV-240): main lists the folder; the window gets one single-use grant per file, and only counts of the rest.
+    [CH.dialogsImportFolder]: async (_input, s) => {
+      const dir = await d.dialogs.chooseFolder(s.windowId, 'Choose a folder to import');
+      if (!dir) return ok(null);
+      let found: FolderFiles;
+      try {
+        found = await listImportFolder(dir, IMPORT_MAX_FILES);
+      } catch {
+        return fail('E_IO', { message: 'That folder could not be read.' });
+      }
+      const { files, total, ...rest } = found;
+      if (total > IMPORT_MAX_FILES) return tooMany(total);
+      return ok({ ...rest, files: files.map((f) => grants.issue(s.windowId, f, 'openFile', 'import')) });
     },
 
     // Projects (§7.2).
@@ -185,11 +211,13 @@ export function createHandlers(d: HandlerDeps) {
       if (!parent) return fail('E_GRANT');
       return service.saveAs(s.windowId, req.projectId, parent, req.name, req.document);
     },
-    [CH.projectClose]: (input, s) => {
+    [CH.projectClose]: async (input, s) => {
       const { projectId } = input as In<typeof CH.projectClose>;
       // A running export reads the project's media through its session, so the project stays open until it ends.
       if (d.tasks.activeCount(projectId) > 0) return fail('E_CONFLICT', { message: 'An export of this project is running. Cancel it in Tasks, or wait for it to finish, then close the project.' });
-      return service.close(s.windowId, projectId);
+      const r = await service.close(s.windowId, projectId);
+      if (r.ok) grants.dropImports(s.windowId);
+      return r;
     },
     [CH.recoverySnapshot]: (input, s) => {
       const req = input as In<typeof CH.recoverySnapshot>;
@@ -240,13 +268,16 @@ export function createHandlers(d: HandlerDeps) {
     // Assets (§7.3).
     [CH.assetsImport]: async (input, s) => {
       const req = input as In<typeof CH.assetsImport>;
+      // Before the grants are used up, so the window can send the same files again.
+      if (service.importing(req.projectId)) return fail('E_RATE');
       const paths: string[] = [];
       for (const g of req.files) {
-        const p = take(g, s, ['import']);
+        const p = take(g, s, ['import', 'importCopy']);
         if (!p) return fail('E_GRANT');
         paths.push(p);
       }
-      return service.importFiles(s.windowId, req.projectId, paths, req.mode);
+      const skip = req.files.some((g) => g.purpose === 'importCopy') ? undefined : req.skipCopiesOf;
+      return importResult(s, await service.importFiles(s.windowId, req.projectId, paths, req.mode, skip));
     },
     // IPC-25 (DEV-202): the sample cast. The renderer names only the project; the files are a fixed list in the
     // app's own folder, copied in like any import.
@@ -254,7 +285,7 @@ export function createHandlers(d: HandlerDeps) {
       const req = input as In<typeof CH.assetsImportSample>;
       const dir = d.sampleDir;
       if (!dir) return fail('E_NOT_FOUND');
-      return service.importFiles(s.windowId, req.projectId, SAMPLE_FILES.map((f) => join(dir, f)), 'copy');
+      return importResult(s, await service.importFiles(s.windowId, req.projectId, SAMPLE_FILES.map((f) => join(dir, f)), 'copy'));
     },
     // IPC-26 (DEV-210): a picture the window made. It sends pixels and a label; main checks and names the file.
     [CH.assetsSaveImage]: async (input, s) => {
@@ -381,7 +412,7 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
       case CH.projectSaveAs:
         return own(input, s) && g((input as In<typeof CH.projectSaveAs>).folder, s, ['project']);
       case CH.assetsImport:
-        return own(input, s) && (input as In<typeof CH.assetsImport>).files.every((f) => g(f, s, ['import']));
+        return own(input, s) && (input as In<typeof CH.assetsImport>).files.every((f) => g(f, s, ['import', 'importCopy']));
       case CH.assetsRelink:
         return own(input, s) && g((input as In<typeof CH.assetsRelink>).file, s, ['relink']);
       case CH.assetsRelinkFound:

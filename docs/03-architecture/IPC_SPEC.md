@@ -89,13 +89,13 @@ interface Grant {
   token: string;                  // random, 128 bits, base64url
   kind: 'openFile' | 'saveFile' | 'folder';
   displayName: string;            // the file or folder name only, for the interface
-  purpose: 'project' | 'import' | 'relink' | 'exportOutput' | 'shortcutsImport' | 'shortcutsExport' | 'settingsFolder' | 'diagnostics' | 'characterExport' | 'characterImport';
+  purpose: 'project' | 'import' | 'importCopy' | 'relink' | 'exportOutput' | 'shortcutsImport' | 'shortcutsExport' | 'settingsFolder' | 'diagnostics' | 'characterExport' | 'characterImport';
 }
 ```
 
-- **How a grant is made:** only by main, after the user picks a file or folder in a native dialog (`dialogs:*`, IPC-50 to IPC-53), or for a path main already trusts (a recent project, the default export folder from settings).
+- **How a grant is made:** only by main, after the user picks a file or folder in a native dialog (`dialogs:*`, IPC-50 to IPC-54), or for a path main already trusts (a recent project, the default export folder from settings). Since DEV-240 there are two more cases, both from the user's own choice: one grant for each picture and sound directly inside a folder chosen with IPC-54, and one new grant for each file that IPC-20 skipped as a copy (`importCopy`, §7.11).
 - **Scope:** a grant is bound to the window that asked for it and to its purpose. An `import` grant cannot be used to save a project. Main keeps the real path in a table; the token is the only key.
-- **Lifetime:** `openFile` and `saveFile` grants are single-use. `folder` grants last until the project closes or the window goes, except the `characterExport` and `characterImport` purposes, which are single-use (DEV-213). All grants die with the window.
+- **Lifetime:** `openFile` and `saveFile` grants are single-use. `folder` grants last until the project closes or the window goes, except the `characterExport` and `characterImport` purposes, which are single-use (DEV-213). Unused `import` and `importCopy` grants are dropped when a project closes (DEV-240). All grants die with the window.
 - **Project-relative paths:** once a project is open, its files are named by asset ID or by a path relative to the project folder. Main resolves them inside the folder and refuses anything that escapes it (`..`, absolute paths, drive letters, alternate data streams such as `name:stream`). Whether junctions and symbolic links inside the folder can point outside it, and how to refuse them, is NV and part of TE-08.
 - **What the renderer may see:** file and folder names (for display), and the path of a linked asset, which is shown in the Assets inspector so the user can relink it ([PROJECT_SCHEMA.md](PROJECT_SCHEMA.md) §12). Linked paths are read-only data; the renderer cannot open them.
 
@@ -211,7 +211,7 @@ The task list reaches the renderer through the `tasks:snapshot` event (IPC-81); 
 | IPC-52 | `dialogs:chooseFolder` | `{ purpose: 'project' \| 'exportOutput' \| 'settingsFolder' \| 'characterExport' \| 'characterImport' }` | `Grant \| null` | D0 | E | Must |
 | IPC-53 | `dialogs:saveFile` | `{ purpose: 'exportOutput' \| 'shortcutsExport' \| 'diagnostics', suggestedName }` | `Grant \| null` | D0 | E | Must |
 
-The dialogs themselves only produce grants; the channel that uses a grant carries the danger level.
+The dialogs themselves only produce grants; the channel that uses a grant carries the danger level. IPC-54 `dialogs:importFolder` (DEV-240) is in §7.11.
 
 ### 7.7 Logging and diagnostics
 
@@ -307,23 +307,30 @@ Approved with the Phase 16 slice 1 plan on 2026-12-25. IPC-62 to IPC-64 are **bu
 - **`templates:delete`** takes `{ ref }`. The system asks first, with the names read from the disk. The template leaves the list at once and goes to the system Trash after ten seconds, or on quit.
 - **`templates:undoDelete`** is one more channel under IPC-64, D1. It takes `{ ref }` and stops a delete that is still waiting.
 
-### 7.11 Bringing in pictures, and the character library (planned, Phase 16A)
+### 7.11 Bringing in pictures, and the character library (Phase 16A)
 
-Approved with the Phase 16A step 1 plan on 2026-12-25 and **not built**. Each task settles its channel names and payloads and adds an as-built note.
+Approved with the Phase 16A step 1 plan on 2026-12-25. **Built: IPC-54 and the change to IPC-20** (DEV-240 note below). The rest is planned. Each task settles its channel names and payloads and adds an as-built note.
 
 | ID | Channel | Request | Response | Level | Window | Tier | Feature |
 |---|---|---|---|---|---|---|---|
 | IPC-29 | Dropped files (name set in DEV-240) | The paths of files the user dropped, from the preload script only | One single-use grant for each file main accepts | Set in DEV-240 | E | Should (Phase 16A) | ASSET-05 (DEV-240) |
-| IPC-54 | Choose a folder of pictures (name set in DEV-240) | — | Single-use grants for the files directly inside, and a count of the others | Set in DEV-240 | E | Should (Phase 16A) | ASSET-05 (DEV-240) |
+| IPC-54 | `dialogs:importFolder` (built) | — | `{ files: Grant[], others, links, folders } \| null` | D0 | E | Should (Phase 16A) | ASSET-05 (DEV-240) |
 | IPC-67 | List library characters (name set in DEV-243) | — | Each character's details, or why it cannot be used | D0 | E | Should (Phase 16A) | CHAR-14 (DEV-243) |
 | IPC-68 | Save a character to the library (name set in DEV-243) | The open project's ID, the character, its images' checksums and the note | The new library character's details | D2 | E | Should (Phase 16A) | CHAR-14 (DEV-243) |
 | IPC-69 | Delete a library character (name set in DEV-243) | Library character ID | — | D3 | E | Should (Phase 16A) | CHAR-14 (DEV-243) |
 
 - **IPC-29 needs the change to SR-16 proposed in DEC-059.** Until DEV-240 builds it and its security review is done, SR-16 and §6 apply as written. The page passes file objects, never text, and never receives a path.
-- IPC-20 `assets:import` also gets the checksums of the assets the window still shows, to find copies (DEV-240).
 - IPC-26 `assets:saveImage` also says whether an image was cut or cleared (DEV-242).
 - IPC-28 `characters:importPackage` also accepts a library character's ID in place of a folder grant (DEV-243).
 - The media scheme (§11) also serves a library character's card picture, by ID and never by path (DEV-243).
+
+**DEV-240 note (2026-12-25), as built.** IPC-29 is not built: it waits for a trial in the real app.
+- **`dialogs:importFolder`** shows the system's folder dialog and lists what is directly inside. The window gets one single-use `import` grant for each file whose name ends like a supported picture or sound, in name order, and three counts: files of other types, links and folders. Links are not followed and inner folders are not opened. Files the system makes by itself are not counted. The ending only chooses what is offered; the content still decides at import.
+- **At most 500 files [A],** here and in IPC-51 `dialogs:openFiles`. Above that the answer is `E_INVALID` with the number, and no grant is made. IPC-51 cut the list at 200 without saying so before.
+- **`assets:import`** also takes `skipCopiesOf?`: the SHA-256 checksums of the assets the window shows and can open, at most 10,000. It answers `{ assets, failures, copies }`. A file is a copy when its checksum is in that list and main can read a file with that content for one of the project's own records, or when the same content came earlier in the call. Main reads that file again rather than trust the checksum in the project. Without the list every file is imported.
+- **A copy comes back as `{ name, sha256, file }`,** where `file` is a new single-use grant with the purpose `importCopy`. Only IPC-20 takes it, always imports it, and never returns it as a copy again.
+- **One import at a time per project.** A second call gets `E_RATE` before its grants are used, so the window can send it again.
+- **A closed project gets nothing more:** main answers `E_NOT_FOUND`, removes the file it was writing, and records no link.
 
 ## 8. Main → renderer
 
@@ -481,3 +488,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-25 | §7.8: IPC-75 and IPC-77 carry the library folder (DEV-230) |
 | 2026-12-25 | §7.10 and §11: IPC-62 to IPC-64 as built, `templates:undoDelete`, and the address of a template's picture (DEV-231) |
 | 2026-12-25 | §7.11 added: IPC-29, IPC-54 and IPC-67 to IPC-69 for bringing in pictures and the character library, planned and not built (owner approval of the Phase 16A step 1 plan) |
+| 2026-12-25 | §6, §7.6 and §7.11: IPC-54 `dialogs:importFolder` and the changes to IPC-20 and IPC-51 as built; the purpose `importCopy` (DEV-240) |

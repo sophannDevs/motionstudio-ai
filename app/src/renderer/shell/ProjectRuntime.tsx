@@ -9,8 +9,10 @@ import { ask, useConfirmStore } from '../state/confirmStore';
 import { useProjectStore } from '../state/projectStore';
 import { useUiStore } from '../state/uiStore';
 import { watchTasks } from '../state/taskStore';
+import { useImportStore } from '../state/importFiles';
 import { useShortcuts } from '../shortcuts';
 import { CommandPalette } from './CommandPalette';
+import { ImportReportHost } from './ImportStatus';
 import { autosaveTick, discardRecovery, redo, restoreRecovery, saveProject, undo } from '../state/projectActions';
 
 function ConfirmHost() {
@@ -76,7 +78,6 @@ export function ProjectRuntime() {
   // Quit guard (IPC-86): main asks before closing a window with an open project.
   useEffect(() => {
     const off = window.msApi?.app.onBeforeQuit(async (e) => {
-      const s = useProjectStore.getState().save.kind;
       let proceed = true;
       if ((e.tasks ?? 0) > 0) {
         const n = e.tasks ?? 0;
@@ -93,11 +94,28 @@ export function ProjectRuntime() {
           return;
         }
       }
+      // An import joins the project only when it ends (DEV-240), so closing now would lose it without a word.
+      if (useImportStore.getState().progress) {
+        const choice = await ask({
+          title: 'An import is still running',
+          body: 'If you close now, nothing from it is added to the project. Your own files are not touched.',
+          buttons: [
+            { label: 'Keep working', value: 'cancel', variant: 'ghost' },
+            { label: 'Close anyway', value: 'close', variant: 'primary' },
+          ],
+        });
+        if (choice !== 'close') {
+          await window.msApi?.app.quit({ proceed: false });
+          return;
+        }
+      }
       // Work a screen has not put in the project yet; saving would not keep it.
       if (!(await confirmLeave())) {
         await window.msApi?.app.quit({ proceed: false });
         return;
       }
+      // Read here, after the questions: an import may have finished while one was open.
+      const s = useProjectStore.getState().save.kind;
       if (s === 'unsaved' || s === 'failed' || s === 'saving') {
         const choice = await ask({
           title: 'Save changes before closing?',
@@ -133,6 +151,7 @@ export function ProjectRuntime() {
     <>
       <ConfirmHost />
       <RecoveryPrompt />
+      <ImportReportHost />
       <CommandPalette />
     </>
   );

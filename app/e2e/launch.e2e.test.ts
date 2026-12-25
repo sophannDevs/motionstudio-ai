@@ -50,7 +50,7 @@ describe('desktop launch', () => {
       app: ['info', 'onBeforeQuit', 'quit'],
       assets: ['import', 'importSample', 'relink', 'relinkFound', 'replace', 'saveImage'], // DEV-210: IPC-26
       characters: ['exportPackage', 'importPackage'], // DEV-213: IPC-27 and IPC-28
-      dialogs: ['chooseFolder', 'openFiles', 'openProject', 'saveFile'],
+      dialogs: ['chooseFolder', 'importFolder', 'openFiles', 'openProject', 'saveFile'], // DEV-240: IPC-54
       export: ['history', 'preflight', 'start', 'window'], // DEV-111: IPC-42
       log: ['write'],
       project: ['close', 'create', 'delete', 'duplicate', 'open', 'recovery', 'rename', 'save', 'saveAs', 'undoDelete'],

@@ -1,0 +1,158 @@
+{
+  "task": "DEV-240",
+  "requirements": [
+    "REQ-10"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "a8ca190",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 291 files, 2795 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 137 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit, and node, web and e2e (from app/), each on its own",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 251 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the app was not opened"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --shard=1/2 --maxWorkers=2 (from app/)",
+      "exit_code": 1,
+      "summary": "Test Files 1 failed, 32 passed (33); Tests 1 failed, 629 passed, 1 skipped (631). The output was filtered, so the exit code is the one failed tests give, not a captured one"
+    },
+    {
+      "cmd": "the same with --shard=2/2, side by side with the first",
+      "exit_code": 1,
+      "summary": "Test Files 3 failed, 30 passed (33); Tests 7 failed, 631 passed, 8 skipped (646). Exit code as above. The 8 failures of both parts are the ones in DEV-230.json and DEV-231.json: 7 need symbolic links, 1 the Windows H.264 encoder"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom --maxWorkers=2 (from app/), side by side with the unit tests",
+      "exit_code": 0,
+      "summary": "Test Files 41 passed (41); Tests 659 passed (659)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "FAIL",
+      "method": "the record's verification commands, on a8ca190 plus the uncommitted DEV-240 changes",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "findings": [
+        "The unit tests exit 1 on this PC because of the same 8 tests that failed before DEV-240. No test added or changed by DEV-240 fails; its test with a link to a file is skipped here. The unit tests must be run on the owner's Mac before this gate can pass.",
+        "The desktop tests changed for this task (launch, projects, scenario) were not run: desktop windows are not opened on this PC."
+      ]
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "criterion ASSET-05 1 is met only for a folder: drag and drop is not built and waits for its trial in the real app. The other criteria have passing unit or screen tests; the mapping and its limits are in the record."
+    },
+    "G2": {
+      "status": "NOT_RUN",
+      "reason": "not finished: the part that is built had two reviews, but drag and drop will change SR-16 and needs a second security review",
+      "review": {
+        "by": "security-reviewer and ui-ux-reviewer, reading only; interpretation, not observed evidence",
+        "summary": "Nothing blocking in either. Security: nine items, seven fixed and two fixed in part (a link in the place of a file is refused, a whole folder swapped for a link is not; imports run one at a time, but very large pictures are still opened in main, KI-55). Screens: seven items fixed, some notes left to the owner. The fixes have tests but were not reviewed again."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "Run on Windows only. The 8 unit test failures are the ones recorded in DEV-230.json.",
+    "Drag and drop is not built.",
+    "The import row, the count, the list of refused files and the system's folder window were not seen in the running app, nor compared with a screenshot.",
+    "The memory figure in KI-55 is calculated, not measured."
+  ]
+}

@@ -5,7 +5,7 @@
 // Two steps: `schedule` (plan/schedule.ts) says when everything happens, in whole frames; `layOutPlan` here says where,
 // as layers and keys. `buildPlan` writes that into the project as one recipe, so it is one undo step.
 import type { Draft } from 'immer';
-import { mouthChanges, type SoundPeaks } from '../audio';
+import { mouthChanges, voiceLevels, type SoundPeaks } from '../audio';
 import { apply, characterContent, clampProp, type Ease, type EvalContext, type TextContent } from '../evaluator';
 import {
   checkAgainst, entrySide, findNamed, isLight, isOff, planKey, positionX, problemText, PLAN_TIMES, projectOffer, schedule, shownFrames,
@@ -217,7 +217,7 @@ export function personShape(doc: ProjectDocument, c: Character, visible: PlanInp
 
 export interface PlanLayout {
   root: Made[];
-  audio: { kind: AudioTrackKind; name: string; clips: Omit<AudioClip, 'id' | 'audioTrackId'>[] }[];
+  audio: { kind: AudioTrackKind; name: string; gainDb?: number; clips: Omit<AudioClip, 'id' | 'audioTrackId'>[] }[];
   shots: TimedShot[];
   /** Start tick of each line, in the order of the plan. */
   lineStarts: number[];
@@ -896,9 +896,10 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
   // ---- sound ----
   const end = frameToTick(total, fps);
   const audio: PlanLayout['audio'] = [];
-  const voiceClips = voices.flatMap((v, n) => (v ? [{ start: lineStarts[n]!, duration: v.duration, source: { kind: 'asset' as const, assetId: v.assetId }, trimIn: 0, gainDb: 0, fadeIn: 0, fadeOut: 0 }] : []));
+  const levels = voiceLevels(voices.map((v) => (v ? input.sounds.get(v.assetId) : undefined)));
+  const voiceClips = voices.flatMap((v, n) => (v ? [{ start: lineStarts[n]!, duration: v.duration, source: { kind: 'asset' as const, assetId: v.assetId }, trimIn: 0, gainDb: levels.clips[n]!, fadeIn: 0, fadeOut: 0 }] : []));
   for (const c of voiceClips) assets.add(c.source.assetId);
-  if (voiceClips.length > 0) audio.push({ kind: 'voiceover', name: AUDIO_TRACK_NAMES.voiceover, clips: voiceClips });
+  if (voiceClips.length > 0) audio.push({ kind: 'voiceover', name: AUDIO_TRACK_NAMES.voiceover, gainDb: levels.track, clips: voiceClips });
   const rows: PlanLayout['audio'] = [];
   for (const s of effects) {
     const hit = findNamed(offer.sounds, s.name);
@@ -1003,7 +1004,7 @@ export const buildPlan = (layout: PlanLayout, newId: () => string): Recipe => (d
 
   for (const t of layout.audio) {
     const id = newId();
-    e.audioTracks[id] = { id, name: t.name, kind: t.kind, muted: false, solo: false, locked: false, gainDb: 0, pan: 0 } satisfies AudioTrack;
+    e.audioTracks[id] = { id, name: t.name, kind: t.kind, muted: false, solo: false, locked: false, gainDb: t.gainDb ?? 0, pan: 0 } satisfies AudioTrack;
     d.order.audioTracks.push(id);
     for (const c of t.clips) {
       const clipId = newId();

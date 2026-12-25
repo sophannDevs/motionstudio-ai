@@ -258,7 +258,8 @@ export async function generateAnimation(): Promise<boolean> {
     if (moved()) return stop(CHANGED);
 
     const assemble = async (doc: ProjectDocument): Promise<{ recipe: (d: Draft<ProjectDocument>) => void; warnings: string[] } | string> => {
-      const takes = choices.mouths ? orderedLines(doc).flatMap((l) => (l.approvedTakeId ? [doc.entities.takes[l.approvedTakeId]!.audioAssetId] : [])) : [];
+      // Read with still mouths too: the voices are brought to one level.
+      const takes = orderedLines(doc).flatMap((l) => (l.approvedTakeId ? [doc.entities.takes[l.approvedTakeId]!.audioAssetId] : []));
       const sounds = takes.length > 0 ? await audioEngine.readSounds(session, takes, doc.settings.sampleRate).catch(() => new Map()) : new Map();
       const missing = missingNow();
       const r = layOutPlan(doc, { ...choices, plan, said, visible, sounds, made, measure: measureText, context: editorContext(missing) });

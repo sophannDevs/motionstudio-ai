@@ -227,6 +227,18 @@ describe('building from a plan', () => {
     expect(songs.every((c) => c.gainDb < -10)).toBe(true);
   });
 
+  it('brings the voices to one level, also when one is far too quiet, with still mouths too', () => {
+    const plan = planOf([shot([stand('Alex', 'left'), { do: 'say', who: 'Alex', line: 'Loud.', start: 'after' }, { do: 'say', who: 'Alex', line: 'Quiet.', start: 'after' }])]);
+    const amps = [0.3, 0.03];
+    const sounds = new Map(amps.map((a, i) => [`take-${i}`, { peaks: new Float32Array(Array.from({ length: 400 }, (_, k) => (k % 2 ? a : -a))), seconds: 1 }]));
+    const { doc } = build(plan, { sounds, mouths: false });
+    const track = Object.values(doc.entities.audioTracks).find((t) => t.kind === 'voiceover')!;
+    const level = (i: number) => 20 * Math.log10(amps[i]!) + track.gainDb + Object.values(doc.entities.audioClips).find((c) => c.source.assetId === `take-${i}`)!.gainDb;
+    expect(track.gainDb).toBeGreaterThan(0);
+    expect(Math.abs(level(0) - level(1))).toBeLessThan(0.3);
+    expect(validateProject(doc).ok).toBe(true);
+  });
+
   it('never cuts a picture off at the side, unless it is wider than the canvas', () => {
     const wide = new Map([...visible, ['crystal', { x: 0, y: 0.25, width: 1, height: 0.5 }]]);
     for (const at of ['left', 'centreLeft', 'centre', 'centreRight', 'right'])

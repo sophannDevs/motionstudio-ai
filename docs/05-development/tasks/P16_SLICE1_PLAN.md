@@ -2,7 +2,7 @@
 
 Written for the project owner, who approves the plan before any code. Plan only: no application code, test, config, schema or design file was changed.
 
-- **Status:** APPROVED by the owner, 2026-12-25 ("yes, approve the slice plan and screen proposal, all yes"), with the recommended answer to each question under Needs approval; no task has started, and commits are asked for separately · **Date:** 2026-12-25 · **Planned from:** `main` at `d104a7d`, working tree clean.
+- **Status:** APPROVED by the owner, 2026-12-25 ("yes, approve the slice plan and screen proposal, all yes"), with the recommended answer to each question under Needs approval; DEV-230 is built and not yet approved; DEV-231 is in progress; DEV-232 to DEV-235 are paused by the owner until Phase 16A step 1 is done ([P16A_SLICE1_PLAN.md](P16A_SLICE1_PLAN.md)); commits are asked for separately · **Date:** 2026-12-25 · **Planned from:** `main` at `d104a7d`, working tree clean.
 - **Brief:** "PROMPT 16 — Templates, Animation Libraries and Reusable Content Workflows" (owner, 2026-12-25), then "yes, approve all seven, write the slice plan and screen proposal" (owner, 2026-12-25). The seven answers are in the next section.
 - **Screen proposal:** [P16_TEMPLATES_UI_PROPOSAL.md](P16_TEMPLATES_UI_PROPOSAL.md).
 - **IDs:** DEV-230 to DEV-235, PROJ-07, PROJ-08, ANIM-13, IPC-62 to IPC-66, DEC-058 and DD-35 were unused when proposed (a search of the documents and code). PROJ-06 "Start from a template" already existed and is reused. Task records, FEATURES §15, TASKS §13, IPC_SPEC §7.10, DEC-058 (PROPOSED) and DD-35 were added on approval.
@@ -219,3 +219,4 @@ Commits are asked for separately.
 |---|---|
 | 2026-12-25 | Created: the Phase 16 slice 1 plan, awaiting the owner's approval |
 | 2026-12-25 | Approved by the owner; records DEV-230 to DEV-235, FEATURES §15, TASKS §13, IPC_SPEC §7.10, DEC-058 and DD-35 added |
+| 2026-12-25 | Status: DEV-230 built, not yet approved; DEV-231 started by the owner; DEV-232 to DEV-235 paused by the owner until Phase 16A step 1 is done |

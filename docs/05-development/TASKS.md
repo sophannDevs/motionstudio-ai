@@ -231,16 +231,28 @@ Phase 15 follows the Phase 15 brief (the "Prompt 15" file at the repository root
 
 ## 13. Phase 16: templates
 
-Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, use and share templates, and one caption style; no AI model) is planned; see [P16_SLICE1_PLAN.md](tasks/P16_SLICE1_PLAN.md). No task was to start before DEV-223 is closed; on 2026-12-25 the owner lifted that for DEV-230 only. IDs from DEV-230 onward are reserved for Phase 16.
+Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, use and share templates, and one caption style; no AI model) is planned; see [P16_SLICE1_PLAN.md](tasks/P16_SLICE1_PLAN.md). No task was to start before DEV-223 is closed; on 2026-12-25 the owner lifted that for DEV-230 only. The same day the owner paused DEV-231 to DEV-235 until Phase 16A step 1 (§14) is done, then started DEV-231 anyway; DEV-232 to DEV-235 stay paused. IDs DEV-230 to DEV-239 are reserved for Phase 16.
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-230 | Template format, checks and library folder | 16 | P16_SLICE1_PLAN; PROJ-06, PROJ-07, PROJ-08 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | M | In progress since 2026-12-25; the owner lifted the wait for DEV-223. Built and reviewed; the unit tests must still be run on the owner's Mac |
-| DEV-231 | Save as a template, and the Templates tab | 16 | P16_SLICE1_PLAN; PROJ-07, PROJ-08 | DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started |
-| DEV-232 | New project from a template | 16 | P16_SLICE1_PLAN; PROJ-06 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
-| DEV-233 | Caption style for text | 16 | P16_SLICE1_PLAN; ANIM-13 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; waits for DEV-223 |
-| DEV-234 | Export and import a template folder | 16 | P16_SLICE1_PLAN; PROJ-08 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
-| DEV-235 | Proof: the brief's 21 steps, then the owner's own run | 16 | P16_SLICE1_PLAN; PROJ-06, PROJ-07, PROJ-08, ANIM-13 | DEV-231 to DEV-234 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
+| DEV-231 | Save as a template, and the Templates tab | 16 | P16_SLICE1_PLAN; PROJ-07, PROJ-08 | DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | In progress since 2026-12-25; started by the owner before DEV-230 is closed |
+| DEV-232 | New project from a template | 16 | P16_SLICE1_PLAN; PROJ-06 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; paused by the owner until DEV-244 is Done |
+| DEV-233 | Caption style for text | 16 | P16_SLICE1_PLAN; ANIM-13 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; waits for DEV-223; paused by the owner until DEV-244 is Done |
+| DEV-234 | Export and import a template folder | 16 | P16_SLICE1_PLAN; PROJ-08 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; paused by the owner until DEV-244 is Done |
+| DEV-235 | Proof: the brief's 21 steps, then the owner's own run | 16 | P16_SLICE1_PLAN; PROJ-06, PROJ-07, PROJ-08, ANIM-13 | DEV-231 to DEV-234 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; paused by the owner until DEV-244 is Done |
+
+## 14. Phase 16A: storytelling studio
+
+Phase 16A follows the owner's brief of 2026-12-25 on importing AI-made pictures and storytelling. Only step 1 (bring in pictures, sort them, clear plain backgrounds, and a character library; no AI model) is planned; see [P16A_SLICE1_PLAN.md](tasks/P16A_SLICE1_PLAN.md). No code starts before the owner's trial (step 0 in the plan), DEV-223 and DEV-230 are closed. IDs from DEV-240 onward are reserved for Phase 16A.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-240 | Bring files in: drop, folders, copies, progress | 16A | P16A_SLICE1_PLAN; ASSET-05 | DEV-223, DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; waits for step 0, DEV-223 and DEV-230 |
+| DEV-241 | Sort pictures into a character, and correct labels | 16A | P16A_SLICE1_PLAN; ASSET-06 | DEV-240 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started |
+| DEV-242 | Clear plain backgrounds from many pictures | 16A | P16A_SLICE1_PLAN; ASSET-07 | DEV-240 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
+| DEV-243 | Character library | 16A | P16A_SLICE1_PLAN; CHAR-14 | DEV-223, DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; waits for step 0, DEV-223 and DEV-230 |
+| DEV-244 | Proof: one automated run, then the owner's own run | 16A | P16A_SLICE1_PLAN; ASSET-05 to ASSET-07, CHAR-14 | DEV-240 to DEV-243 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
 
 ---
 
@@ -428,3 +440,4 @@ Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, 
 | 2026-12-25 | §13 added: Phase 16 slice 1, DEV-230 to DEV-235, plan approved by the owner; not started, waits for DEV-223; IDs from DEV-230 reserved for Phase 16 |
 | 2026-12-25 | DEV-230 started; the owner lifted the wait for DEV-223, for this task only |
 | 2026-12-25 | DEV-230 built and reviewed; VERIFYING, gate G3 waits for the unit tests on the owner's Mac |
+| 2026-12-25 | §14 added: Phase 16A step 1, DEV-240 to DEV-244, plan approved by the owner; not started; IDs from DEV-240 reserved for Phase 16A. §13: DEV-232 to DEV-235 paused by the owner until DEV-244 is Done; DEV-231 started by the owner |

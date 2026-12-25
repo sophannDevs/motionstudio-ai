@@ -300,6 +300,24 @@ Approved with the Phase 16 slice 1 plan on 2026-12-25 and **not built**. Each ta
 - IPC-52 gains two single-use folder purposes, for export and import. IPC-77 has the library folder since DEV-230 (§7.8).
 - The media scheme (§11) also serves a template's card picture, by template ID and never by path.
 
+### 7.11 Bringing in pictures, and the character library (planned, Phase 16A)
+
+Approved with the Phase 16A step 1 plan on 2026-12-25 and **not built**. Each task settles its channel names and payloads and adds an as-built note.
+
+| ID | Channel | Request | Response | Level | Window | Tier | Feature |
+|---|---|---|---|---|---|---|---|
+| IPC-29 | Dropped files (name set in DEV-240) | The paths of files the user dropped, from the preload script only | One single-use grant for each file main accepts | Set in DEV-240 | E | Should (Phase 16A) | ASSET-05 (DEV-240) |
+| IPC-54 | Choose a folder of pictures (name set in DEV-240) | — | Single-use grants for the files directly inside, and a count of the others | Set in DEV-240 | E | Should (Phase 16A) | ASSET-05 (DEV-240) |
+| IPC-67 | List library characters (name set in DEV-243) | — | Each character's details, or why it cannot be used | D0 | E | Should (Phase 16A) | CHAR-14 (DEV-243) |
+| IPC-68 | Save a character to the library (name set in DEV-243) | The open project's ID, the character, its images' checksums and the note | The new library character's details | D2 | E | Should (Phase 16A) | CHAR-14 (DEV-243) |
+| IPC-69 | Delete a library character (name set in DEV-243) | Library character ID | — | D3 | E | Should (Phase 16A) | CHAR-14 (DEV-243) |
+
+- **IPC-29 needs the change to SR-16 proposed in DEC-059.** Until DEV-240 builds it and its security review is done, SR-16 and §6 apply as written. The page passes file objects, never text, and never receives a path.
+- IPC-20 `assets:import` also gets the checksums of the assets the window still shows, to find copies (DEV-240).
+- IPC-26 `assets:saveImage` also says whether an image was cut or cleared (DEV-242).
+- IPC-28 `characters:importPackage` also accepts a library character's ID in place of a folder grant (DEV-243).
+- The media scheme (§11) also serves a library character's card picture, by ID and never by path (DEV-243).
+
 ## 8. Main → renderer
 
 ### 8.1 Events
@@ -452,3 +470,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-23 | §6, §7.3 and §10: IPC-27 `characters:exportPackage`, IPC-28 `characters:importPackage`, their two single-use folder purposes and limits (DEV-213) |
 | 2026-12-25 | §7.10 added: IPC-62 to IPC-66 for templates, planned and not built (owner approval of the Phase 16 slice 1 plan) |
 | 2026-12-25 | §7.8: IPC-75 and IPC-77 carry the library folder (DEV-230) |
+| 2026-12-25 | §7.11 added: IPC-29, IPC-54 and IPC-67 to IPC-69 for bringing in pictures and the character library, planned and not built (owner approval of the Phase 16A step 1 plan) |

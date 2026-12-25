@@ -75,6 +75,8 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-056](#dec-056--a-character-is-shared-as-a-folder-and-import-trusts-nothing-in-it) | A character is shared as a folder, and import trusts nothing in it | PROPOSED | `security-reviewer`, by reading (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-213 (CHAR-13) |
 | [DEC-057](#dec-057--mouths-follow-loudness-by-a-fixed-rule-and-ordinary-keys) | Mouths follow loudness, by a fixed rule and ordinary keys | PROPOSED | `system-architect`, by reading (approach approved with the Phase 15 slice 1 plan, owner, 2026-12-24) | DEV-221, DEV-222 (LIP-03) |
 | [DEC-058](#dec-058--a-template-is-a-small-project-in-a-folder-the-user-chooses) | A template is a small project, in a folder the user chooses | PROPOSED | Not yet reviewed (approach approved with the Phase 16 slice 1 plan, owner, 2026-12-25) | DEV-230 to DEV-234 (PROJ-06 to PROJ-08) |
+| [DEC-059](#dec-059--the-preload-script-may-pass-on-the-path-of-a-dropped-file) | The preload script may pass on the path of a dropped file | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-240 (ASSET-05) |
+| [DEC-060](#dec-060--a-library-character-is-a-character-package) | A library character is a character package | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-243 (CHAR-14) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2108,6 +2110,58 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-059 · The preload script may pass on the path of a dropped file
+
+**Status:** PROPOSED · **Date:** 2026-12-25 · **Related:** [P16A_SLICE1_PLAN.md](../05-development/tasks/P16A_SLICE1_PLAN.md); [SECURITY.md](../06-quality/SECURITY.md) SR-16; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §6 and §7.11; ASSET-05; DEV-240.
+
+**Context.** The owner wants to drop files and folders on the app. A dropped file does not come from a system dialog, so main has no grant for it. SR-16 says the renderer never sends raw file paths, which is why M1 left drag and drop out.
+
+**Proposal.**
+1. The page passes the dropped file objects to one preload function. The preload script asks Electron for each path (`webUtils.getPathForFile`) and sends the paths to main.
+2. Main checks each path like a file chosen in a dialog, and returns the same single-use grants. For a dropped folder it lists the files directly inside. The page gets grants and file names, never a path.
+3. The preload function accepts file objects only, never text. A file made by script has no path and is refused.
+4. SR-16 then reads: the page never sees or sends a path; the preload script may pass on the path of a file the user dropped. **SR-16 stays as written until DEV-240 is built and reviewed.**
+
+**Alternatives considered.**
+- No drag and drop, only the file and folder dialogs: SR-16 unchanged, but slower for the owner's many pictures. This is the fallback.
+- Giving the page the path: simpler, but it breaks the rule that protects every other file call.
+- Sending the file's bytes through the page: no path, but large copies in memory, and nothing to link to for "Link, do not copy".
+
+**Consequences.**
+- One new way for a file to reach main without a system dialog. The preload script becomes part of the file-access checks and needs its own tests.
+- A page that was taken over could pass on only files the user dropped. This has to be shown by the security review.
+
+**Validation required before acceptance.** A trial with a real file and a real folder in the app's Electron 45.7.0 (the documentation read on 2026-12-25 may be for another version); tests that text, made-up files and links are refused; a `security-reviewer` review in DEV-240; the owner approves.
+
+---
+
+## DEC-060 · A library character is a character package
+
+**Status:** PROPOSED · **Date:** 2026-12-25 · **Related:** [P16A_SLICE1_PLAN.md](../05-development/tasks/P16A_SLICE1_PLAN.md); DEC-056; DEC-058; [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §2; CHAR-14; DEV-243.
+
+**Context.** The owner wants to make a character once and use it in many projects. Characters can already be shared as a checked folder (DEC-056), and a library folder the user chooses exists since DEV-230 (DEC-058).
+
+**Proposal.**
+1. A library character is the same package as "Export character", kept in the library folder as `characters/<id>/v1/`, with a card picture beside it.
+2. Adding it to a project copies it with new IDs, through the same code as "Import character". The project keeps no link to the library.
+3. Every check of DEC-056 runs each time a library character is used, because anyone may change the folder.
+4. A saved character never changes. Saving again makes a second one with a number in its name. Newer versions of one character come later.
+
+**Alternatives considered.**
+- Projects that refer to a shared character, as the approved design's "Global library" suggests: one change would reach every project, but a missing or changed library would break them.
+- A second format for the library: could hold more, such as a voice reference, but needs a second checker.
+- Characters in app data: no folder to choose, but app data holds no project content.
+
+**Consequences.**
+- No project schema, evaluator, renderer, export or dependency change.
+- Pictures are copied for each project, which uses more disk space.
+- A correction to a character does not reach projects that already use it.
+- Characters and templates share one library folder and its settings row.
+
+**Validation required before acceptance.** A `security-reviewer` review in DEV-243; CHAR-14's criteria met, including each hostile case of CHAR-13; the owner's own run in DEV-244; the owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2171,3 +2225,4 @@ The status stays PROPOSED.
 | 2026-12-25 | Phase 16 slice 1: DEC-058 added (a template is a small project, in a folder the user chooses), PROPOSED |
 | 2026-12-25 | DEV-230: note on DEC-058 (architecture review, version rule, one open question); status unchanged |
 | 2026-12-25 | DEV-230: DEC-058 note: the open question answered by the owner (one answer may fill several texts); status unchanged |
+| 2026-12-25 | Phase 16A step 1: DEC-059 (the preload script may pass on the path of a dropped file) and DEC-060 (a library character is a character package) added, PROPOSED |

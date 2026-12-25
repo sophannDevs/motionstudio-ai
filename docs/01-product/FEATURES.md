@@ -381,6 +381,24 @@ PROJ-06 is built by DEV-230 and DEV-232.
 | PROJ-08 | 1. The gallery works with no project open, and its counts come from data. 2. A template exported and imported into an empty library makes a project with the same picture. 3. Each refused case listed under DEV-234 gives a reason and leaves no file. 4. Export never overwrites. 5. A damaged template is shown as damaged and does not hide the others. 6. Delete can be undone, then goes to the Trash |
 | ANIM-13 | 1. Words, line breaks and timing are unchanged. 2. It is one undo step. 3. At the caption's start, the text is inside the picture at every tested camera zoom. 4. Skipped layers are counted, with the reason. 5. Preview and MP4 show the same at sampled points |
 
+## 16. Phase 16A additions (after the MVP)
+
+Added on 2026-12-25, with the owner's approval of the Phase 16A step 1 plan ([P16A_SLICE1_PLAN.md](../05-development/tasks/P16A_SLICE1_PLAN.md)). They are **not counted** in §9; their tier is "Should (Phase 16A)". Values marked [A] in the plan are assumptions. No AI model is involved.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| ASSET-05 | Bring in files and folders | Drop files or a folder, or choose a folder; copies are found and every refused file is reported | Should (Phase 16A) | ASSET-01 | REQ-10 | SCR-03, SCR-08 | DEV-240 |
+| ASSET-06 | Sort pictures into a character | Choose what each picture is (expression, mouth shape, pose or body part), correct it later, and filter pictures by use | Should (Phase 16A) | ASSET-05, CHAR-03, CHAR-04 | REQ-01, REQ-07 | SCR-03, SCR-04 | DEV-241 |
+| ASSET-07 | Clear plain backgrounds from many pictures | A fixed colour rule, not AI, with a before and after view; originals are kept | Should (Phase 16A) | ASSET-05 | REQ-01 | SCR-03 | DEV-242 |
+| CHAR-14 | Character library | Save a character once and add it to any project as a copy | Should (Phase 16A) | CHAR-13; DEV-230's library folder | REQ-01, REQ-10 | SCR-04, SCR-13 | DEV-243 |
+
+| ID | Acceptance criteria |
+|---|---|
+| ASSET-05 | 1. Dropped files and a chosen folder import the same way as the file dialog. 2. The page never receives a path. 3. Every file not imported is named or counted, with the reason; none is lost silently, at 200 files or any other number. 4. An exact copy is not stored twice unless you ask. 5. Links, and folders inside the folder, are not followed. 6. Stop keeps what is in, and one undo removes the whole import. 7. The source files are byte-identical afterwards |
+| ASSET-06 | 1. The label you choose is the one saved, whatever the order of the pictures. 2. Nothing is applied from a suggestion alone. 3. Replacing a picture keeps the timeline's keys. 4. It is one undo step. 5. The filter counts match the project. 6. AI Studio uses a mouth set made this way without changes |
+| ASSET-07 | 1. The original file is byte-identical afterwards. 2. On test pictures with a known shape, no pixel of the shape is cleared and no edge-joined background is left, at the default settings. 3. Pictures it cannot clear are refused with a reason. 4. One undo restores every use of the originals. 5. The cut-out tool never deletes a cleared picture. 6. Preview and MP4 show the cleared picture the same at sampled points |
+| CHAR-14 | 1. A character added from the library shows the same picture at rest as the one saved. 2. Editing it in a project leaves every library file byte-identical. 3. A project opens and exports with the library folder moved away. 4. Every hostile case refused for CHAR-13 is refused here too, and leaves no file. 5. Nothing in the library is overwritten. 6. Delete can be undone, then goes to the Trash |
+
 ## Change history
 
 | Date | Change |
@@ -404,3 +422,4 @@ PROJ-06 is built by DEV-230 and DEV-232.
 | 2026-12-23 | §13: CHAR-10 to CHAR-13 added as Phase 14 additions (owner approval of the Phase 14 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-24 | §14: LIP-03 and VOICE-09 added as Phase 15 additions (owner approval of the Phase 15 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-25 | §15: PROJ-07, PROJ-08 and ANIM-13 added as Phase 16 additions, and criteria for PROJ-06 (owner approval of the Phase 16 slice 1 plan); the MVP counts in §9 are unchanged |
+| 2026-12-25 | §16: ASSET-05 to ASSET-07 and CHAR-14 added as Phase 16A additions (owner approval of the Phase 16A step 1 plan); the MVP counts in §9 are unchanged |

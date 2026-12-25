@@ -107,6 +107,14 @@ The owner approved the UI proposal [P16_TEMPLATES_UI_PROPOSAL.md](../../docs/05-
 |---|---|---|---|
 | DD-35 | **Templates you save, use and share (Phase 16).** The Library's Templates tab works with no project open and starts empty: no ready-made templates, favourites or "My templates" for now, and a still picture instead of a playing preview. New: a Save as a template dialog that names what is copied and asks which texts to fill in, Import and Export, a Library folder in Settings › Storage, and a Caption style section in the editor. In New project, "Create from template" hides the size fields, and the template chosen in the Library stays chosen. The differences from the prototype are listed in the proposal §8; the prototype and its screenshots are unchanged | Library (SCR-03), Home and New project (SCR-01), the project menu and the editor's right panel (SCR-08), Settings › Storage (SCR-13) | PROJ-06 to PROJ-08, ANIM-13 |
 
+## Decisions of 2026-12-25 (Phase 16A, step 1)
+
+The owner approved the UI proposal [P16A_IMPORT_UI_PROPOSAL.md](../../docs/05-development/tasks/P16A_IMPORT_UI_PROPOSAL.md) on 2026-12-25 with the recommended answer to each question.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-36 | **Bringing in pictures, and a character library (Phase 16A).** The Library gets the approved drop area without SVG, video and fonts, a Folder button, tick boxes, and filters by how a picture is used instead of by file type; recently used, favourites, tags and folders stay out. New: a Sort into a character dialog, Edit for an expression's label, and a Clear plain backgrounds dialog for many pictures, which uses a fixed colour rule and never says "AI". "Library: Global library" on a character's Overview becomes Save to library and From library, which make copies. The differences from the prototype are listed in the proposal §7; the prototype and its screenshots are unchanged | Library (SCR-03), Character Studio (SCR-04), the editor's asset panel (SCR-08), Settings › Storage (SCR-13) | ASSET-05 to ASSET-07, CHAR-14 |
+
 ---
 
 ## Change history
@@ -134,3 +142,4 @@ The owner approved the UI proposal [P16_TEMPLATES_UI_PROPOSAL.md](../../docs/05-
 | 2026-12-24 | DD-34 added: mouths follow the sound (owner, Phase 15 UI proposal approval) |
 | 2026-12-24 | DD-34: one DEV-221 addition to the proposal added (the Output panel's language; owner, DEV-221 approval) |
 | 2026-12-25 | DD-35 added: templates and the caption style (owner, Phase 16 UI proposal approval) |
+| 2026-12-25 | DD-36 added: bringing in pictures, and a character library (owner, Phase 16A UI proposal approval) |

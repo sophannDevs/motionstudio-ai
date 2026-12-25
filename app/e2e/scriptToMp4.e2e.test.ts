@@ -358,6 +358,23 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
     await compareMouths(d, second, pointsOf(d, linesOf(d)[0]!, mia.id));
   });
 
+  it('keeps every mouth key when the reopened project is changed and saved again (DEV-223)', async () => {
+    const before = readProject();
+    expect(Object.values(before.entities.audioTracks).filter((t) => t.kind === 'voiceover').map((t) => t.muted)).toEqual([false]);
+    const { page } = L!; // opened from the file by the test before this one
+    await page.goto('app://bundle/index.html#/editor');
+    await page.getByRole('heading', { level: 1, name: 'Editor' }).waitFor();
+    // A real change, found in the file afterwards: without one, nothing shows that the file was written again.
+    await page.getByRole('button', { name: 'Mute “Voiceover”' }).click();
+    await page.locator('[data-save-state="saved"]').waitFor({ state: 'detached' });
+    await save();
+    const after = readProject();
+    expect(Object.values(after.entities.audioTracks).filter((t) => t.kind === 'voiceover').map((t) => t.muted)).toEqual([true]);
+    expect(Object.values(after.entities.layers).filter((l) => Object.keys(l.anim).some((p) => p.startsWith('swap.')))).toHaveLength(2);
+    expect(after.entities.layers).toEqual(before.entities.layers);
+    expect(after.entities.characters).toEqual(before.entities.characters);
+  });
+
   it('made no request outside the app', () => {
     expect(requests.filter((u) => !/^(app|ms-media|devtools|data|blob):/.test(u))).toEqual([]);
   });

@@ -76,6 +76,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/tasks/P16A_IMPORT_UI_PROPOSAL.md](05-development/tasks/P16A_IMPORT_UI_PROPOSAL.md) | **Phase 16A, step 1.** Screen proposal: the Library's drop area and filters, the Sort and Clear dialogs, the character library, and their differences from the approved design (DD-36) | 16A · Storytelling | Approved by the owner, 2026-12-25 |
 | [05-development/tasks/P16B_PLAN.md](05-development/tasks/P16B_PLAN.md) | **Phase 16B, Gate A.** Audit and plan for making real videos with the app: what works, what is missing, test projects, gates and decisions (DEV-250 to DEV-253) | 16B · Production | Approved by the owner, 2026-12-25; DEV-250 in progress |
 | [05-development/tasks/P16B_PRODUCTION_PACK.md](05-development/tasks/P16B_PRODUCTION_PACK.md) | **Phase 16B, Gate B draft.** Stories, picture list, prompts for any AI image tool, and shot lists for Projects 01 and 02 | 16B · Production | Approved by the owner, 2026-12-25, except the Khmer, which needs the owner's correction |
+| [05-development/tasks/P16C_PLAN.md](05-development/tasks/P16C_PLAN.md) | **Phase 16C, Gate A.** Audit and plan for better animation and easier editing: missing evidence, six confirmed defects, limits by area, and a provisional task list (DEV-260 to DEV-266) | 16C · Quality | Approved by the owner, 2026-12-25; waits for Projects 01 and 02, except DEV-254 |
 | [05-development/production/README.md](05-development/production/README.md) | **Phase 16B.** How test videos are recorded, checked and scored | 16B · Production | In use |
 | [05-development/production/project-01.md](05-development/production/project-01.md) | **Phase 16B, Project 01.** Step-by-step guide for the owner's first real video on the Mac, and its empty record | 16B · Production | Not started |
 | [05-development/production/reference-video.md](05-development/production/reference-video.md) | **Phase 16B.** The reference video's recorded passages, and what is missing | 16B · Production | Partial |
@@ -309,3 +310,5 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-25 | Phase 16A: the step 1 plan and screen proposal approved by the owner; decision log now DEC-001 to DEC-060; Phase 16's DEV-231 started and DEV-232 to DEV-235 paused |
 | 2026-12-25 | Phase 16B: P16B_PLAN and P16B_PRODUCTION_PACK added, awaiting approval |
 | 2026-12-25 | Phase 16B: the plan approved by the owner; the `production/` folder added (README, project-01, reference-video); DEV-250 started |
+| 2026-12-25 | Phase 16C: P16C_PLAN added, awaiting approval |
+| 2026-12-25 | Phase 16C: the plan approved by the owner; KI-47 to KI-52 and DEV-254 registered |

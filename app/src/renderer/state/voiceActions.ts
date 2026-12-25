@@ -2,12 +2,14 @@
 // background (main runs the engine; the UI stays responsive), regenerate, choose takes, and sync the
 // Voiceover track. Generation of a line whose approved take still matches its text and settings is skipped.
 import { create } from 'zustand';
+import type { SoundPeaks } from '../../shared/audio';
 import { appError, secondsToTicks, type MsApi, type ProjectDocument, type Result, type Take, type VoiceStatus } from '../../shared/schema';
 import { parseScript } from '../../shared/text/khmer';
+import { audioEngine } from '../audio/engine';
 import { ask, type ConfirmRequest } from './confirmStore';
 import { useProjectStore } from './projectStore';
 import { toast } from './toastStore';
-import { DEFAULT_PRESET, VOICE_PRESETS, cutBySync, editedVoices, lineStatus, mainVoice, newId, orderedLines, ownRecordings, referenceFor, shiftedBySync, syncProblem, takesOf, voiceCommands } from './voiceCommands';
+import { DEFAULT_PRESET, VOICE_PRESETS, cutBySync, editedVoices, lineStatus, mainVoice, newId, orderedLines, ownRecordings, referenceFor, shiftedBySync, syncProblem, syncRecordings, takesOf, voiceCommands } from './voiceCommands';
 
 interface VoiceUi {
   status: VoiceStatus | null;
@@ -235,8 +237,8 @@ export async function removeLine(lineId: string): Promise<void> {
 }
 
 /** What a sync would take away, as a question, or null when nothing. */
-function syncQuestion(doc: ProjectDocument, fitScenes: boolean): ConfirmRequest | null {
-  const edited = editedVoices(doc);
+function syncQuestion(doc: ProjectDocument, fitScenes: boolean, sounds: ReadonlyMap<string, SoundPeaks>): ConfirmRequest | null {
+  const edited = editedVoices(doc, sounds);
   const { names, end } = cutBySync(doc, fitScenes);
   const shift = shiftedBySync(doc, fitScenes);
   const shifts = shift.voices + shift.scenes > 0;
@@ -271,15 +273,19 @@ export async function syncVoiceover(fitScenes: boolean): Promise<void> {
       toast({ tone: 'warning', title: 'Nothing was synced', detail: problem });
       return;
     }
-    const question = syncQuestion(doc, fitScenes);
+    const sounds = await audioEngine.readSounds(session!, syncRecordings(doc), doc.settings.sampleRate).catch(() => new Map<string, SoundPeaks>());
+    if (store().doc !== doc) continue;
+    const question = syncQuestion(doc, fitScenes, sounds);
     if (question && question.body !== agreed) {
       if ((await ask(question)) !== 'yes') return;
       agreed = question.body;
       continue;
     }
     const kept = ownRecordings(doc);
-    store().apply(fitScenes ? 'Sync voiceover and fit scenes' : 'Sync voiceover', voiceCommands.syncVoiceover({ fitScenes, trackId: newId('tr'), ids: () => newId('ac') }));
-    toast({ tone: 'success', title: `Placed ${plural(ready, 'take')} on the Voiceover track`, ...(kept > 0 ? { detail: `${plural(kept, 'recording')} of your own stayed in place.` } : {}) });
+    store().apply(fitScenes ? 'Sync voiceover and fit scenes' : 'Sync voiceover', voiceCommands.syncVoiceover({ fitScenes, trackId: newId('tr'), ids: () => newId('ac'), sounds }));
+    const unheard = orderedLines(doc).filter((l) => l.approvedTakeId && !sounds.has(doc.entities.takes[l.approvedTakeId]!.audioAssetId)).length;
+    const detail = [kept > 0 && `${plural(kept, 'recording')} of your own stayed in place.`, unheard > 0 && `${plural(unheard, 'voice')} could not be read, so the volume was not matched.`].filter(Boolean).join(' ');
+    toast({ tone: 'success', title: `Placed ${plural(ready, 'take')} on the Voiceover track`, ...(detail ? { detail } : {}) });
     return;
   }
 }

@@ -189,3 +189,51 @@ describe('A sync never leaves a project that cannot be saved (DEV-254, KI-54)', 
     expect(cut).toBeGreaterThan(40);
   });
 });
+
+describe('A sync keeps the voices equally loud (DEV-281)', () => {
+  const amps: Record<string, number> = { gen1: 0.3, gen2: 0.03, gen3: 0.1 };
+  const sounds = new Map(Object.entries(amps).map(([id, a]) => [id, { peaks: new Float32Array(Array.from({ length: 400 }, (_, i) => (i % 2 ? a : -a))), seconds: 2 }]));
+  const level = (doc: ProjectDocument) => valid(produce(doc, voiceCommands.syncVoiceover({ fitScenes: false, trackId: 'vo', ids, sounds })));
+  /** How loud each voice is heard, in dB. */
+  const heard = (doc: ProjectDocument) => Object.entries(amps).map(([id, a]) => 20 * Math.log10(a) + clipOf(doc, id)!.gainDb + doc.entities.audioTracks.vo!.gainDb);
+  const same = (doc: ProjectDocument, at: number) => heard(doc).forEach((x) => expect(Math.abs(x - at)).toBeLessThan(0.3));
+  const setTrack = (doc: ProjectDocument, gainDb: number) => produce(doc, (d) => void (d.entities.audioTracks.vo!.gainDb = gainDb));
+
+  it('gives one level, the same when synced again, and does not call it an edit', () => {
+    const doc = level(project());
+    same(doc, -10);
+    expect(doc.entities.audioTracks.vo!.gainDb).toBeGreaterThan(0);
+    expect(editedVoices(doc, sounds)).toBe(0);
+    same(level(doc), -10);
+    // A voice set back to 0 dB by hand is an edit here, not the normal volume.
+    expect(editedVoices(produce(doc, (d) => void (clipOf(d as ProjectDocument, 'gen1')!.gainDb = 0)), sounds)).toBe(1);
+  });
+
+  it('levels a project from before the rule without a question, and lowers a raised track that nothing needs', () => {
+    const old = valid(sync(project()));
+    expect(editedVoices(old, sounds)).toBe(0);
+    same(level(old), -10);
+    // Without the sounds nothing stays raised, so nothing gets too loud.
+    const plain = valid(sync(level(old)));
+    expect(plain.entities.audioTracks.vo!.gainDb).toBe(0);
+    expect(['gen1', 'gen2', 'gen3'].map((a) => clipOf(plain, a)!.gainDb)).toEqual([0, 0, 0]);
+  });
+
+  it('asks before it undoes a track you raised, and keeps one you turned down', () => {
+    const doc = valid(sync(project()));
+    expect(editedVoices(setTrack(doc, 3), sounds)).toBe(3);
+    const low = level(setTrack(doc, -6));
+    expect(low.entities.audioTracks.vo!.gainDb).toBe(-6);
+    expect(heard(low)[0]!).toBeCloseTo(-16, 0);
+    expect(editedVoices(low, sounds)).toBe(0);
+  });
+
+  it('never changes how loud your own recording is', () => {
+    for (const track of [0, 9, -6]) {
+      const doc = setTrack(valid(record(project(), 'mine', 8, 1, { gainDb: -3 })), track);
+      const out = level(doc);
+      expect(out.entities.audioTracks.vo!.gainDb).toBe(track);
+      expect(clipOf(out, 'mine')).toEqual(clipOf(doc, 'mine'));
+    }
+  });
+});

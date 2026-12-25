@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { audioEngine } from '../../src/renderer/audio/engine';
 import { useConfirmStore } from '../../src/renderer/state/confirmStore';
 import { useProjectStore } from '../../src/renderer/state/projectStore';
 import { useToastStore } from '../../src/renderer/state/toastStore';
@@ -30,8 +31,17 @@ const audioAsset = (id: string): Asset => ({
   importedAt: NOW,
 });
 
+/** Speech at one loudness; 0.316 is the level the app aims at, so it needs no change. */
+const speech = (amp: number) => ({ peaks: new Float32Array(Array.from({ length: 400 }, (_, i) => (i % 2 ? amp : -amp))), seconds: 2 });
+/** A sync first reads the recordings, so it is done a moment after the click. */
+const syncNow = () => act(async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Sync to scenes' }));
+  await new Promise((r) => setTimeout(r, 0));
+});
+
 beforeEach(() => {
   api = fakeApi();
+  vi.spyOn(audioEngine, 'readSounds').mockImplementation(async (_s, ids) => new Map(ids.map((id) => [id, speech(0.316)])));
   vi.mocked(api.voice.status).mockResolvedValue(ok({ engine: 'voxcpm2', state: 'ready', device: 'cpu' }) as never);
   let n = 0;
   vi.mocked(api.voice.generate).mockImplementation(async () => ok({ asset: audioAsset(`a-gen${++n}`), chunks: [{ chars: 20, seconds: 2 }], device: 'cpu', modelVersion: 'openbmb/VoxCPM2@test' }) as never);
@@ -75,7 +85,7 @@ describe('Voiceover screen (DEV-141)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Generate changed \(1\)/ }));
     await waitFor(() => expect(Object.keys(doc().entities.takes)).toHaveLength(3));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sync to scenes' }));
+    await syncNow();
     const clips = Object.values(doc().entities.audioClips);
     expect(clips).toHaveLength(2);
     expect(Object.values(doc().entities.audioTracks).map((t) => t.kind)).toEqual(['voiceover']);
@@ -253,12 +263,12 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
   it('keeps your own recording when syncing, and says so', async () => {
     await openWithVoices();
     fireEvent.click(screen.getByRole('checkbox', { name: /Fit scene lengths/ })); // the scene stays 10 s long
-    click('Sync to scenes');
+    await syncNow();
     addRecording(4.6); // after both voices, which end at 4.55 s
     const mine = doc().entities.audioClips.mine;
     expect(screen.getByText(/Your own recording on the Voiceover track stays where it is/)).toBeTruthy();
     const n = steps();
-    click('Sync to scenes');
+    await syncNow();
     expect(question()).toBeNull();
     expect(doc().entities.audioClips.mine).toEqual(mine);
     expect(Object.keys(doc().entities.audioClips)).toHaveLength(3);
@@ -269,7 +279,7 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
 
   it('says which recording is in the way, and does not sync', async () => {
     await openWithVoices();
-    click('Sync to scenes');
+    await syncNow();
     act(() => useProjectStore.getState().apply('Make room', (d) => {
       for (const id of Object.keys(d.entities.audioClips)) delete d.entities.audioClips[id];
     }));
@@ -277,13 +287,13 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
     const before = doc();
     expect(screen.getByRole('alert').textContent).toMatch(/“mine\.wav” is where the voice of line 1 goes/);
     expect(screen.getByRole('button', { name: 'Sync to scenes' }).getAttribute('aria-disabled')).toBe('true');
-    click('Sync to scenes');
+    await syncNow();
     expect(doc()).toBe(before);
   });
 
   it('asks before a sync resets an edited voice (VOICE-04 criterion 2)', async () => {
     await openWithVoices();
-    click('Sync to scenes');
+    await syncNow();
     expect(question()).toBeNull();
     act(() => useProjectStore.getState().apply('Edit a voice', (d) => {
       const c = Object.values(d.entities.audioClips)[0]!;
@@ -291,15 +301,41 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
       c.gainDb = -6;
     }));
     const before = doc();
-    click('Sync to scenes');
+    await syncNow();
     expect(question()?.title).toBe('Reset 1 edited voice?');
     await answer('cancel');
     expect(doc()).toBe(before);
     const n = steps();
-    click('Sync to scenes');
+    await syncNow();
     await answer('yes');
     expect(Object.values(doc().entities.audioClips).map((c) => [c.duration, c.gainDb])).toEqual([[2 * TIMEBASE, 0], [2 * TIMEBASE, 0]]);
     expect(steps()).toBe(n + 1);
+  });
+
+  it('brings the voices to one level, asks nothing when synced again, and asks when you changed one (DEV-281)', async () => {
+    await openWithVoices();
+    vi.mocked(audioEngine.readSounds).mockImplementation(async (_s, ids) => new Map(ids.map((id, i) => [id, speech(i === 0 ? 0.03 : 0.3)])));
+    await syncNow();
+    const levels = () => Object.values(doc().entities.audioClips).map((c) => c.gainDb);
+    const first = levels();
+    expect(first[0]! - first[1]!).toBeCloseTo(20, 0);
+    expect(Object.values(doc().entities.audioTracks)[0]!.gainDb).toBeGreaterThan(0);
+    await syncNow();
+    expect(question()).toBeNull();
+    expect(levels()).toEqual(first);
+    act(() => useProjectStore.getState().apply('Edit a voice', (d) => void (Object.values(d.entities.audioClips)[1]!.gainDb = -3)));
+    await syncNow();
+    expect(question()?.title).toBe('Reset 1 edited voice?');
+    await answer('yes');
+    expect(levels()).toEqual(first);
+  });
+
+  it('places voices that cannot be read at their own volume, and says so', async () => {
+    await openWithVoices();
+    vi.mocked(audioEngine.readSounds).mockRejectedValue(new Error('no audio device'));
+    await syncNow();
+    expect(Object.values(doc().entities.audioClips).map((c) => c.gainDb)).toEqual([0, 0]);
+    expect(useToastStore.getState().current).toMatchObject({ detail: '2 voices could not be read, so the volume was not matched.' });
   });
 
   it('asks before a sync cuts music at the new end, so the project can still be saved (KI-54)', async () => {
@@ -311,13 +347,13 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
       d.entities.audioClips.song = { id: 'song', audioTrackId: 'm', start: 0, duration: 10 * TIMEBASE, source: { kind: 'asset', assetId: 'song' }, trimIn: 0, gainDb: 0, fadeIn: 0, fadeOut: 0 };
     }));
     const before = doc();
-    click('Sync to scenes');
+    await syncNow();
     expect(question()?.title).toBe('Cut 1 sound to the new length?');
     expect(question()?.body).toContain('so the end of “song.wav” is cut off');
     await answer('cancel');
     expect(doc()).toBe(before);
     const n = steps();
-    click('Sync to scenes');
+    await syncNow();
     await answer('yes');
     expect(doc().entities.audioClips.song!.duration).toBe(doc().entities.scenes.s1!.duration);
     expect(validateProject(doc())).toMatchObject({ ok: true });
@@ -328,20 +364,20 @@ describe('Voices and recordings are not lost without asking (DEV-254)', () => {
 
   it('asks before a sync shifts voices under a finished animation, and only then (DEV-286)', async () => {
     await openWithVoices();
-    click('Sync to scenes');
+    await syncNow();
     act(() => useProjectStore.getState().apply('Add a picture', (d) => {
       d.entities.layers.pic = { id: 'pic', name: 'Pic', kind: 'object', visible: true, locked: false, base: {}, anim: {}, blendMode: 'normal' };
       d.order.visualRoot.push('pic');
     }));
     // Everything is where a sync puts it: nothing to ask.
-    click('Sync to scenes');
+    await syncNow();
     expect(question()).toBeNull();
     act(() => useProjectStore.getState().apply('Move the voices', (d) => {
       for (const c of Object.values(d.entities.audioClips)) c.start += TIMEBASE / 2;
       d.entities.scenes.s1!.duration += TIMEBASE;
     }));
     const before = doc();
-    click('Sync to scenes');
+    await syncNow();
     expect(question()?.title).toBe('Sync under a finished animation?');
     expect(question()?.body).toContain('Syncing moves 2 voices and changes the length of 1 scene. The mouths, captions and movements stay where they are');
     await answer('cancel');

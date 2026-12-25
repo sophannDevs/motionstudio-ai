@@ -1,10 +1,15 @@
 // Voiceover commands (DEV-141): Khmer script lines, takes and the Voiceover track as Immer recipes, so every
 // change is one undoable step (TIME-05 part). Pure functions over the document; no IPC here.
 import type { Draft } from 'immer';
+import { clipLevel, voiceGain, voiceLevels, type SoundPeaks } from '../../shared/audio';
 import { setAudioSpans } from '../../shared/commands';
 import { TIMEBASE, secondsToTicks, type Asset, type DialogueLine, type ProjectDocument, type Take, type VoiceParams, type VoiceProfile } from '../../shared/schema';
 import { lineLanguage, type ScriptLine } from '../../shared/text/khmer';
 import { SCRIPT_LIMITS, speakerKey, type DialogueScript } from '../../shared/text/script';
+
+/** The waveforms of recordings by asset; one that could not be read is missing. */
+type Sounds = ReadonlyMap<string, SoundPeaks>;
+const NO_SOUNDS: Sounds = new Map();
 
 export const newId = (prefix: string): string => {
   const b = new Uint8Array(8);
@@ -134,9 +139,22 @@ function voiceClips(doc: ProjectDocument): { recordings: AudioClip[]; voices: Au
 /** How many of the user's own recordings are on the Voiceover track; a sync leaves them where they are. */
 export const ownRecordings = (doc: ProjectDocument): number => voiceClips(doc).recordings.length;
 
-/** Voices on the Voiceover track that were trimmed, or whose volume or fades were changed: a sync resets them (VOICE-04 criterion 2). */
-export const editedVoices = (doc: ProjectDocument): number =>
-  voiceClips(doc).voices.filter((c) => c.trimIn !== 0 || c.gainDb !== 0 || c.fadeIn !== 0 || c.fadeOut !== 0 || c.duration !== doc.entities.assets[c.source.assetId]?.audio?.duration).length;
+/** Every recording a sync has to hear: the voices it places, and the ones on the track now. */
+export const syncRecordings = (doc: ProjectDocument): string[] => [
+  ...new Set([...orderedLines(doc).flatMap((l) => (l.approvedTakeId ? [doc.entities.takes[l.approvedTakeId]!.audioAssetId] : [])), ...voiceClips(doc).voices.map((c) => c.source.assetId)]),
+];
+
+/**
+ * Voices on the Voiceover track that were trimmed, or whose volume or fades were changed: a sync resets them
+ * (VOICE-04 criterion 2). The level the app gives a voice is not a change, and neither is 0 dB from before that rule.
+ */
+export const editedVoices = (doc: ProjectDocument, sounds: Sounds = NO_SOUNDS): number => {
+  const { voices } = voiceClips(doc);
+  const track = voiceTrack(doc)?.gainDb ?? 0;
+  const given = (c: AudioClip) => Math.abs(c.gainDb - clipLevel(voiceGain(sounds.get(c.source.assetId)), track)) < 0.05;
+  const zeroIsNormal = track <= 0 && !voices.some((c) => c.gainDb !== 0 && given(c));
+  return voices.filter((c) => c.trimIn !== 0 || !(given(c) || (zeroIsNormal && c.gainDb === 0)) || c.fadeIn !== 0 || c.fadeOut !== 0 || c.duration !== doc.entities.assets[c.source.assetId]?.audio?.duration).length;
+};
 
 /** Where a sync puts each line's chosen take, and how long it makes the scenes. Changes nothing. */
 function voicePlan(doc: ProjectDocument, fitScenes: boolean): { placed: { lineId: string; assetId: string; start: number; duration: number }[]; scenes: Map<string, number> } {
@@ -361,10 +379,11 @@ export const voiceCommands = {
    * Builds the Voiceover track from the approved takes, in script order inside each scene (REQ-01 AC2 shape).
    * With `fitScenes`, each scene with narration is made long enough for its lines plus lead and tail silence,
    * so the voiceover and the scenes stay in step in preview and export. Earlier voice clips are replaced; the
-   * user's own recordings on the track stay at their times. Music and effects that would end after the project are
+   * user's own recordings on the track stay at their times. The voices are brought to one level (`sounds`); the track's
+   * volume changes only when it holds no recording of the user and was not turned down. Music and effects that would end after the project are
    * cut there (cutBySync names them). Refused by syncProblem.
    */
-  syncVoiceover: (opts: { fitScenes: boolean; trackId: string; ids: () => string }) => (d: Draft<ProjectDocument>) => {
+  syncVoiceover: (opts: { fitScenes: boolean; trackId: string; ids: () => string; sounds?: Sounds }) => (d: Draft<ProjectDocument>) => {
     const doc = d as ProjectDocument;
     if (syncProblem(doc, opts.fitScenes) !== null) return;
     const e = d.entities;
@@ -379,9 +398,13 @@ export const voiceCommands = {
       d.order.audioTracks.unshift(trackId);
     }
     for (const id of old) delete e.audioClips[id];
-    for (const p of placed) {
+    const track = e.audioTracks[trackId]!;
+    const keep = track.gainDb < 0 || ownRecordings(doc) > 0;
+    const levels = voiceLevels(placed.map((p) => (opts.sounds ?? NO_SOUNDS).get(p.assetId)), keep ? track.gainDb : undefined);
+    track.gainDb = levels.track;
+    for (const [n, p] of placed.entries()) {
       const id = opts.ids();
-      e.audioClips[id] = { id, audioTrackId: trackId, start: p.start, duration: p.duration, source: { kind: 'asset', assetId: p.assetId }, trimIn: 0, gainDb: 0, fadeIn: 0, fadeOut: 0 };
+      e.audioClips[id] = { id, audioTrackId: trackId, start: p.start, duration: p.duration, source: { kind: 'asset', assetId: p.assetId }, trimIn: 0, gainDb: levels.clips[n]!, fadeIn: 0, fadeOut: 0 };
       e.lines[p.lineId]!.plannedStart = p.start;
     }
     for (const [id, duration] of scenes) e.scenes[id]!.duration = duration;

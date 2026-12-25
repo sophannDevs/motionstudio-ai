@@ -37,9 +37,15 @@ export function voiceGain(sound: SoundPeaks | undefined): number {
   return tenth(Math.min(wanted, room, 2 * VOICE_LEVEL.most));
 }
 
-/** One clip can add only so much, so the track adds what the quietest recording still needs, and the others give it back. */
-export function voiceLevels(sounds: readonly (SoundPeaks | undefined)[]): { track: number; clips: number[] } {
+/** What a clip adds on a track of this volume. A raised track is given back by its clips; a lowered one stays lower. */
+export const clipLevel = (gain: number, track: number): number => Math.min(VOICE_LEVEL.most, Math.round((gain - Math.max(0, track)) * 10) / 10);
+
+/**
+ * One clip can add only so much, so the track adds what the quietest recording still needs, and the others give it back.
+ * With `fixed` the track keeps that volume, and a recording that needs more than a clip can add stays quieter.
+ */
+export function voiceLevels(sounds: readonly (SoundPeaks | undefined)[], fixed?: number): { track: number; clips: number[] } {
   const gains = sounds.map(voiceGain);
-  const track = Math.round(Math.max(0, ...gains.map((g) => g - VOICE_LEVEL.most)) * 10) / 10;
-  return { track, clips: gains.map((g) => Math.round((g - track) * 10) / 10) };
+  const track = fixed ?? Math.round(Math.max(0, ...gains.map((g) => g - VOICE_LEVEL.most)) * 10) / 10;
+  return { track, clips: gains.map((g) => clipLevel(g, track)) };
 }

@@ -1,0 +1,159 @@
+{
+  "task": "DEV-286",
+  "requirements": [
+    "REQ-01"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Darwin 27.0.0",
+    "python": "3.15.2",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "7ea43b2",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 308 files, 2992 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 145 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit, and --project dom (from app/)",
+      "exit_code": 0,
+      "summary": "118 files, 2,150 tests passed"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.<shared|node|web|e2e>.json --noEmit (from app/)",
+      "exit_code": 0,
+      "summary": "no errors"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "273 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e e2e/promptStudio e2e/aistudio e2e/scriptToMp4 e2e/editorScreens (from app/, final build)",
+      "exit_code": 0,
+      "summary": "15 tests passed; Preview and MP4: largest colour difference 4 of 255 in 13,547 points, edges at most 2 px apart"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project e2e (from app/, before the last small fixes)",
+      "exit_code": 0,
+      "summary": "197 passed, 1 skipped"
+    },
+    {
+      "cmd": "After the placing rules: unit, dom, type checks, import rule from app/; e2e promptStudio, aistudio, scriptToMp4 and editorScreens on a separate build and copy of the code",
+      "exit_code": 0,
+      "summary": "118 files, 2,152 unit and dom tests passed; type checks and import rule clean; 15 e2e tests passed (aistudio repeated once: the copy first lacked the colour tokens file)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "PASS",
+      "method": "the record's verification commands, on 7ea43b2 plus the uncommitted changes",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "findings": []
+    },
+    "G4": {
+      "status": "PASS",
+      "method": "each criterion against its test; the table in the record",
+      "commands": [
+        8,
+        11
+      ],
+      "findings": []
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "import rule, and a review by an agent that only read; interpretation, not observed evidence",
+      "review": {
+        "by": "security-reviewer",
+        "summary": "Nothing blocking. One medium and two low findings in the reader and the screen, fixed afterwards with tests; the fixes were not reviewed again. No separate architecture review was made."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "New voices from the prompt screen were tested with a stand-in, not with the real voice tool.",
+    "The owner has not tried the screen yet.",
+    "Not tried with a screen reader."
+  ]
+}

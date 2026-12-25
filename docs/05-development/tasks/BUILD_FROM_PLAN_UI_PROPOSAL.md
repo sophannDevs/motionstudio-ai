@@ -3,7 +3,7 @@
 Written for the project owner, who approves this proposal before any code. It adds plans to the four steps that AI Studio has today. It changes nothing under `design/`, and no application code has been changed.
 
 - **Status:** APPROVED by the owner, 2026-12-25, with the plan; recorded as DD-38. No code has started.
-- **Revision 2, magic effects: FOR OWNER APPROVAL.** Its parts are marked **(new)** · **Date:** 2026-12-25 · **Plan:** [BUILD_FROM_PLAN_PLAN.md](BUILD_FROM_PLAN_PLAN.md) (DEV-282).
+- **Replaced in part, 2026-12-25:** the box for a pasted plan becomes a prompt box (DD-39, DEV-286; [PROMPT_TO_ANIMATION_PLAN.md](PROMPT_TO_ANIMATION_PLAN.md) §5). Revision 2 (effects), marked **(new)**, is approved · **Date:** 2026-12-25 · **Plan:** [BUILD_FROM_PLAN_PLAN.md](BUILD_FROM_PLAN_PLAN.md) (DEV-282).
 - **Source of truth:** SCR-05, and the four steps that you approved with DD-32 ([P13_DEV202_UI_PROPOSAL.md](P13_DEV202_UI_PROPOSAL.md)). Same steps, controls, colours and wording style.
 
 ## 1. Shape
@@ -192,3 +192,5 @@ The approved design has no such control ([SCREEN_INVENTORY.md](../../../design/d
 | 2026-12-25 | Approved by the owner with the plan; recorded as DD-38 |
 | 2026-12-25 | Revision 2 (effects) added, marked (new): a place's own pictures, effects in the review, the Look choice (§10), new states. Awaiting approval |
 | 2026-12-25 | Revision 2 after a screen review: "Glow" renamed to "Shine", Look is a list, more messages, two more hints. Still awaiting approval |
+| 2026-12-25 | Revision 2 approved; the box for a pasted plan is replaced by a prompt box (DD-39) |
+| 2026-12-25 | The Look choice (§10) and the question before Sync built in DEV-286 |

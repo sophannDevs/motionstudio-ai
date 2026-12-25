@@ -3,7 +3,7 @@
 Written for the project owner, who approves the plan before any code. Plan only: no application code, test, config, schema or design file was changed.
 
 - **Status:** APPROVED by the owner, 2026-12-25 ("Approve the plan"), with the recommended answer to each question in "Your decisions". No code has started: DEV-280 waits for Project 02 and DEV-262.
-- **Revision 2, magic effects: FOR OWNER APPROVAL.** The owner asked for it on 2026-12-25 ("Yes, revise it"). Its parts are marked **(new)**. Until it is approved, only the parts without this mark count · **Date:** 2026-12-25 · **Planned from:** `main` at `5afaca3`, with another session's uncommitted 16A and 16D work in the tree.
+- **Revision 2, magic effects: APPROVED** by the owner, 2026-12-25, with [PROMPT_TO_ANIMATION_PLAN.md](PROMPT_TO_ANIMATION_PLAN.md). Its parts are marked **(new)**. The same approval lifts the wait for Project 02 and DEV-262, and puts a typed prompt in the place of a pasted plan: DEV-286 replaces DEV-282, and DEV-287 replaces DEV-283 · **Date:** 2026-12-25 · **Planned from:** `main` at `5afaca3`, with another session's uncommitted 16A and 16D work in the tree.
 - **Brief:** "Write the plan" (owner, 2026-12-25), for Step 1 of [prompt-to-animation-assessment.md](../production/prompt-to-animation-assessment.md) §14.
 - **Screen proposal:** [BUILD_FROM_PLAN_UI_PROPOSAL.md](BUILD_FROM_PLAN_UI_PROPOSAL.md).
 - **IDs:** DEV-280 to DEV-283, STORY-06 to STORY-08, DEC-061 and DD-38 are proposals. None was in use on this date (searched in the documents and the code). DEV-270 to DEV-279 are left to the proposed Phase 16D plan ([P16D_PLAN.md](P16D_PLAN.md)). They were added to the registers on approval.
@@ -399,3 +399,5 @@ Commits are asked for separately.
 | 2026-12-25 | Approved by the owner, with the recommended answers; DEV-280 to DEV-283, STORY-06 to STORY-08, DEC-061 and DD-38 registered. Nothing started |
 | 2026-12-25 | Revision 2 (effects, a place's own pictures, Look, a limit on loops) added on the owner's request, marked (new), awaiting approval. The approved parts keep their text |
 | 2026-12-25 | Revision 2 after two reviews (architecture, screens): numbers for the shake, five values for each appearance, the flash behind the fade, room below the 10 MB limit, a narrower claim about flashes, `glow` renamed to `shine`. Two findings were repeated in a test. Still awaiting approval |
+| 2026-12-25 | Revision 2 approved, the waits lifted, and DEV-282 and DEV-283 replaced (PROMPT_TO_ANIMATION_PLAN, owner) |
+| 2026-12-25 | DEV-281 built; what was added is in [DEV-281.md](DEV-281.md) |

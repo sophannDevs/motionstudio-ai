@@ -78,6 +78,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-059](#dec-059--the-preload-script-may-pass-on-the-path-of-a-dropped-file) | The preload script may pass on the path of a dropped file | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-240 (ASSET-05) |
 | [DEC-060](#dec-060--a-library-character-is-a-character-package) | A library character is a character package | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-243 (CHAR-14) |
 | [DEC-061](#dec-061--a-story-plan-is-a-closed-list-of-shots-and-actions-and-code-builds-it) | A story plan is a closed list of shots and actions, and code builds it | PROPOSED | `system-architect`, by reading, two rounds (approach approved with the plan, owner, 2026-12-25) | DEV-280 to DEV-283 (STORY-06 to STORY-08) |
+| [DEC-062](#dec-062--prompts-are-read-by-fixed-rules-without-a-language-model) | Prompts are read by fixed rules, without a language model | PROPOSED | Not yet reviewed (approach approved with the plan, owner, 2026-12-25) | DEV-284 (STORY-09) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2194,6 +2195,32 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-062 · Prompts are read by fixed rules, without a language model
+
+**Status:** PROPOSED · **Date:** 2026-12-25 · **Related:** [PROMPT_TO_ANIMATION_PLAN.md](../05-development/tasks/PROMPT_TO_ANIMATION_PLAN.md); DEC-033; DEC-054; DEC-061; STORY-09 to STORY-11; DEV-284 to DEV-287.
+
+**Context.** The owner wants to type an animation prompt and get an animation, without Claude, another outside AI or a language model. In TE-04 a local model failed its gate. A throwaway reader with fixed rules got 15 of 35 requests right on prompts not used to write it, missed 12 and got 8 wrong.
+
+**Proposal.**
+1. The app reads the prompt with its own word lists and rules. The result is the closed list of steps of DEC-061.
+2. Every part of the prompt is reported as understood, changed or not possible. The user can correct each step.
+3. One table holds the words of each step, so a word is added without a change in the reader's code.
+4. The reader must pass STORY-09 criterion 1 before the screen is built on it.
+
+**Alternatives considered.**
+- A language model on the user's computer: more freedom of words, but a large download, and none has passed the gate yet.
+- A cloud model: ruled out by the owner.
+- Menus instead of text: exact, but not what the owner asked for. It is the fallback if the test fails.
+
+**Consequences.**
+- No model, download, network use or dependency. The same prompt gives the same steps.
+- The reader knows only the words in its lists, in English.
+- The app does not see what is painted in a picture; it relies on names, sizes, transparency and labels.
+
+**Validation required before acceptance.** STORY-09 met, with prompts of the owner in the test; the owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2260,3 +2287,4 @@ The status stays PROPOSED.
 | 2026-12-25 | Phase 16A step 1: DEC-059 (the preload script may pass on the path of a dropped file) and DEC-060 (a library character is a character package) added, PROPOSED |
 | 2026-12-25 | DEC-061 added (a story plan is a closed list of shots and actions, and code builds it), PROPOSED; note on DEC-033, its original text unchanged |
 | 2026-12-25 | DEC-061: dated note (effects proposed for the plan, own keys, a limit on loops); status unchanged |
+| 2026-12-25 | DEC-062 added (prompts are read by fixed rules, without a language model), PROPOSED |

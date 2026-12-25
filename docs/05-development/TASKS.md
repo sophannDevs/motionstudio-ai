@@ -284,14 +284,18 @@ Phase 16D follows the owner's brief of 2026-12-25; see [P16D_PLAN.md](tasks/P16D
 
 ## 18. Build from a plan (prompt to animation, step 1)
 
-The app builds an animation from a checked text plan, with no AI model; see [BUILD_FROM_PLAN_PLAN.md](tasks/BUILD_FROM_PLAN_PLAN.md). It starts after Project 02. Whether it goes before or after the other work of Phases 16C and 16D is decided when DEV-253 has written those lists. Each task is approved on its own.
+The app builds an animation from a checked text plan, with no AI model; see [BUILD_FROM_PLAN_PLAN.md](tasks/BUILD_FROM_PLAN_PLAN.md). On 2026-12-25 the owner lifted the wait for Project 02 and approved [PROMPT_TO_ANIMATION_PLAN.md](tasks/PROMPT_TO_ANIMATION_PLAN.md): the app reads a typed prompt with fixed rules, and DEV-284 to DEV-287 were added. Before that, it was to start after Project 02. Whether it goes before or after the other work of Phases 16C and 16D is decided when DEV-253 has written those lists. Each task is approved on its own.
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-280 | A story plan: its format, its check, and the list of what the project offers | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-06 | DEV-252, DEV-262 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; plan approved by the owner; its revision 2 (effects) waits for approval; waits for DEV-252 and DEV-262 |
-| DEV-281 | The builder: an animation from a checked plan | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-07 | DEV-280 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; plan approved by the owner; its revision 2 (effects) waits for approval; waits for DEV-280 |
-| DEV-282 | Plans in AI Studio, and a question before Sync | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-08 | DEV-281 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; plan approved by the owner; its revision 2 (effects) waits for approval; waits for DEV-281 |
-| DEV-283 | Proof: a one-minute story in the pose style, on the owner's Mac | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-07 | DEV-251, DEV-252, DEV-282 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; plan approved by the owner; its revision 2 (effects) waits for approval; waits for DEV-282 |
+| DEV-280 | A story plan: its format, its check, and the list of what the project offers | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-06 | DEV-252 and DEV-262, both waived | The record's criteria are met with evidence and no project schema change; the owner approves | M | Built and reviewed, ready for the owner's approval; revision 2 approved and the waits lifted by the owner |
+| DEV-281 | The builder: an animation from a checked plan | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-07 | DEV-280 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Built 2026-12-25; VERIFYING; not approved |
+| DEV-282 | Plans in AI Studio, and a question before Sync | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-08 | DEV-281 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Cancelled 2026-12-25: replaced by DEV-286 |
+| DEV-283 | Proof: a one-minute story in the pose style, on the owner's Mac | After Project 02 | BUILD_FROM_PLAN_PLAN; STORY-07 | DEV-251, DEV-252, DEV-282 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Cancelled 2026-12-25: replaced by DEV-287 |
+| DEV-284 | The prompt reader and the picture list | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-09 | DEV-280 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Built 2026-12-25; VERIFYING, waits for prompts from the owner |
+| DEV-285 | Weather, a camera that follows, and using objects | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-10 | DEV-281 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; plan approved by the owner |
+| DEV-286 | The Animation prompt screen, and a question before Sync | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-11 | DEV-281, DEV-284 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Built 2026-12-25; VERIFYING; not approved |
+| DEV-287 | Proof: the door example and two other stories, on the owner's Mac | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-11 | DEV-262, DEV-285, DEV-286 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; plan approved by the owner |
 
 ---
 
@@ -492,3 +496,6 @@ The app builds an animation from a checked text plan, with no AI model; see [BUI
 | 2026-12-25 | §17 added: Phase 16D, with DEV-270 only, approved by the owner and built; VERIFYING, gate G3 waits for the runs on the owner's Mac |
 | 2026-12-25 | §18 added: DEV-280 to DEV-283, build an animation from a plan, approved by the owner; not started |
 | 2026-12-25 | §18: DEV-280 to DEV-283: revision 2 of the plan (effects) waits for the owner's approval |
+| 2026-12-25 | §18: DEV-284 to DEV-287 added (prompt to animation without a language model, owner approval); DEV-282 and DEV-283 replaced; revision 2 approved; DEV-280 and DEV-284 started |
+| 2026-12-25 | §18: DEV-280 built and reviewed, ready for approval; DEV-284 built, VERIFYING. The waiting tests of DEV-223 to DEV-270 run on the owner's Mac; results in their records |
+| 2026-12-25 | §18: DEV-281 and DEV-286 built (the owner lifted the wait for the reader's test), VERIFYING |

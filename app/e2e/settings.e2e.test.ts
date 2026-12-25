@@ -72,7 +72,7 @@ describe('settings in the desktop app', () => {
     await splitRow(page).getByText('Control plus B').waitFor();
     await page.locator('[data-save="saved"]').waitFor();
     await until(() => existsSync(settingsJson), 5000);
-    expect(readSettings()).toMatchObject({ format: 'motionstudio.settings', schemaVersion: 2, shortcuts: { 'timeline.split': ['Mod+KeyB'] } });
+    expect(readSettings()).toMatchObject({ format: 'motionstudio.settings', schemaVersion: 3, shortcuts: { 'timeline.split': ['Mod+KeyB'] } });
 
     // Back in the editor, a change and Ctrl+S write project.json, which holds no shortcut.
     await page.getByRole('button', { name: 'Open editor' }).click();

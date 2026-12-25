@@ -1,0 +1,125 @@
+{
+  "format": "motionstudio.template",
+  "version": 1,
+  "appVersion": "0.1.0",
+  "id": "tpl-5f0c6a52-6f7e-4a51-9a3e-0f6f0f6d2b11",
+  "templateVersion": 1,
+  "kind": "scene",
+  "name": "Fact with Dara",
+  "description": "One fact, told by Dara",
+  "category": "educational",
+  "createdAt": "2026-12-25T00:00:00.000Z",
+  "note": "Drawn by me",
+  "content": {
+    "format": "motionstudio.project",
+    "schemaVersion": 1,
+    "timebase": 705600000,
+    "appVersion": "0.1.0",
+    "project": { "id": "template", "name": "Template", "createdAt": "2026-12-25T00:00:00.000Z", "modifiedAt": "2026-12-25T00:00:00.000Z" },
+    "settings": { "width": 1080, "height": 1920, "fps": 30, "sampleRate": 48000, "background": "#111318", "languages": { "source": "km", "content": ["km", "en"] } },
+    "entities": {
+      "scenes": { "scene-1": { "id": "scene-1", "title": "Scene 1", "duration": 7056000000 } },
+      "assets": {
+        "img-sky": {
+          "id": "img-sky", "kind": "image", "name": "sky.png", "storage": "copied", "path": "assets/images/img-sky.png",
+          "sizeBytes": 1200, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "mime": "image/png",
+          "image": { "width": 1080, "height": 1920, "hasAlpha": false }, "origin": { "kind": "import" }, "importedAt": "2026-12-25T00:00:00.000Z"
+        },
+        "img-body": {
+          "id": "img-body", "kind": "image", "name": "body.webp", "storage": "copied", "path": "assets/images/img-body.webp",
+          "sizeBytes": 800, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "mime": "image/webp",
+          "image": { "width": 400, "height": 900, "hasAlpha": true }, "origin": { "kind": "import" }, "importedAt": "2026-12-25T00:00:00.000Z"
+        },
+        "img-shut": {
+          "id": "img-shut", "kind": "image", "name": "shut.png", "storage": "copied", "path": "assets/images/img-shut.png",
+          "sizeBytes": 90, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "mime": "image/png",
+          "image": { "width": 80, "height": 40, "hasAlpha": true }, "origin": { "kind": "import" }, "importedAt": "2026-12-25T00:00:00.000Z"
+        },
+        "img-open": {
+          "id": "img-open", "kind": "image", "name": "open.jpg", "storage": "copied", "path": "assets/images/img-open.jpg",
+          "sizeBytes": 95, "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "mime": "image/jpeg",
+          "image": { "width": 80, "height": 40, "hasAlpha": false }, "origin": { "kind": "import" }, "importedAt": "2026-12-25T00:00:00.000Z"
+        },
+        "snd-music": {
+          "id": "snd-music", "kind": "audio", "name": "music.mp3", "storage": "copied", "path": "assets/audio/snd-music.mp3",
+          "sizeBytes": 160000, "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "mime": "audio/mpeg",
+          "audio": { "duration": 7056000000, "sampleRate": 44100, "channels": 2 }, "origin": { "kind": "import" }, "importedAt": "2026-12-25T00:00:00.000Z"
+        }
+      },
+      "characters": {
+        "char-1": {
+          "id": "char-1", "name": "Dara", "kind": "cutout", "description": "Tall", "speakerColor": "#36CFC0", "imageAssetId": "img-body",
+          "rig": {
+            "parts": {
+              "body": { "id": "body", "name": "Body", "assetId": "img-body", "pivot": { "x": 200, "y": 450 }, "rest": { "x": 0, "y": 0, "rotation": 0, "scaleX": 1, "scaleY": 1 } },
+              "mouth": {
+                "id": "mouth", "name": "Mouth", "parentId": "body", "swapSetId": "mouths", "pivot": { "x": 40, "y": 20 },
+                "rest": { "x": 200, "y": 160, "rotation": 0, "scaleX": 1, "scaleY": 1 }, "rotationLimits": { "min": -10, "max": 10 }
+              }
+            },
+            "drawOrder": ["body", "mouth"],
+            "swapSets": {
+              "mouths": {
+                "id": "mouths", "slot": "mouth", "name": "Mouths", "defaultVariantId": "shut",
+                "variants": [
+                  { "id": "shut", "name": "Shut", "assetId": "img-shut", "mouthShape": "rest" },
+                  { "id": "open", "name": "Open", "assetId": "img-open", "mouthShape": "AI", "offset": { "x": 0, "y": 4 } }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "layers": {
+        "camera": {
+          "id": "camera", "name": "Camera", "kind": "camera", "visible": true, "locked": false,
+          "base": { "x": 540, "y": 960, "zoom": 1, "rotation": 0 },
+          "anim": {
+            "zoom": {
+              "keys": [
+                { "id": "key-1", "t": 0, "value": 1, "ease": "inOut" },
+                { "id": "key-2", "t": 1411200000, "value": 1.2, "ease": { "bezier": [0.2, 0, 0.2, 1] } },
+                { "id": "key-3", "t": 2822400000, "value": 1, "ease": "linear" }
+              ]
+            }
+          },
+          "blendMode": "normal"
+        },
+        "titles": { "id": "titles", "name": "Titles", "kind": "group", "children": ["title", "title-end"], "visible": true, "locked": false, "base": { "opacity": 1 }, "anim": {}, "blendMode": "normal" },
+        "title": {
+          "id": "title", "name": "Welcome", "kind": "text", "visible": true, "locked": false,
+          "text": { "value": "Welcome", "fontFamily": "Inter", "fontSize": 96, "color": "#FFFFFF", "align": "center" },
+          "base": { "x": 540, "y": 300 }, "anim": {}, "blendMode": "normal"
+        },
+        "title-end": {
+          "id": "title-end", "name": "Title at the end", "kind": "text", "visible": true, "locked": false,
+          "text": { "value": "Welcome", "fontFamily": "Noto Sans Khmer", "fontSize": 48, "color": "#FFCC00", "align": "left" },
+          "base": { "x": 540, "y": 1600 }, "anim": {}, "blendMode": "normal"
+        },
+        "dara": {
+          "id": "dara", "name": "Dara", "kind": "character", "characterId": "char-1", "visible": true, "locked": true, "base": { "x": 540, "y": 1200 },
+          "anim": { "swap.mouths": { "keys": [{ "id": "key-4", "t": 0, "value": "open", "ease": "hold" }] }, "part.mouth.rotation": { "keys": [{ "id": "key-5", "t": 0, "value": 3, "ease": "hold" }] } },
+          "blendMode": "normal"
+        },
+        "sky": { "id": "sky", "name": "Sky", "kind": "background", "assetId": "img-sky", "visible": true, "locked": false, "base": { "x": 540, "y": 960 }, "anim": {}, "blendMode": "multiply" }
+      },
+      "clips": {
+        "clip-1": { "id": "clip-1", "layerId": "title", "start": 0, "duration": 7056000000 },
+        "clip-2": { "id": "clip-2", "layerId": "dara", "start": 0, "duration": 7056000000, "name": "Dara talks" },
+        "clip-3": { "id": "clip-3", "layerId": "sky", "start": 0, "duration": 7056000000 },
+        "clip-4": { "id": "clip-4", "layerId": "title-end", "start": 4939200000, "duration": 2116800000 }
+      },
+      "audioTracks": { "music": { "id": "music", "name": "Music", "kind": "music", "muted": false, "solo": false, "locked": false, "gainDb": -6, "pan": 0 } },
+      "audioClips": {
+        "music-1": {
+          "id": "music-1", "audioTrackId": "music", "start": 0, "duration": 7056000000, "source": { "kind": "asset", "assetId": "snd-music" },
+          "trimIn": 0, "gainDb": 0, "fadeIn": 705600000, "fadeOut": 705600000
+        }
+      },
+      "exportPresets": {}, "voices": {}, "lines": {}, "takes": {}, "lexicon": {}, "cues": {}, "notes": {}, "presets": {}, "aiRecords": {}
+    },
+    "order": { "scenes": ["scene-1"], "visualRoot": ["camera", "titles", "dara", "sky"], "audioTracks": ["music"] }
+  },
+  "slots": [{ "id": "slot-title", "layerIds": ["title", "title-end"], "label": "Title" }],
+  "media": { "img-sky": "media/001.png", "img-body": "media/002.webp", "img-shut": "media/003.png", "img-open": "media/004.jpg", "snd-music": "media/005.mp3" }
+}

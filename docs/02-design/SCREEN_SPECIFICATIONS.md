@@ -219,6 +219,7 @@ Features: STORY-02, F-STB-01 to F-STB-07.
   - **Differences from the design:**
     - a folder shows its name, not its full path in a text field, because paths stay in main (IPC_SPEC §6);
     - the AI models folder, the cache folder, "Delete cache older than" and the per-kind usage bar are hidden (DQ-06), as nothing uses them yet (`Settings.dc.html:67-71`, `:254-255`).
+  - **Library folder (2026-12-25, DEV-230; owner-approved screen proposal, P16_TEMPLATES_UI_PROPOSAL §5):** a third row, under the other two, with the same states and buttons: "Where your templates are kept. Changing it does not move templates." It is not in the design. Nothing uses the folder until DEV-231.
 - **Help & docs:** one row that opens Keyboard shortcuts. Article search, the help articles (Could) and Report a problem are hidden (`:124`).
 - **About:** the version, Electron, Chromium and platform from `app:info`, and the licence links that ship (Inter and Noto Sans under OFL, Electron under MIT). Check for updates (SYS-11) and the AI model licences are hidden; no models ship (`:140-145`, `:185`).
 
@@ -253,3 +254,4 @@ Neither is part of the product.
 | 2026-12-15 | M8, DEV-059: SCR-13 note (the reduced screen as built, and its differences from the design) |
 | 2026-12-16 | MG-1, DEV-063: SCR-13 note (Storage, Help & docs and About as built; the rows hidden under DQ-06) |
 | 2026-12-18 | MG-2, DEV-064: SCR-13 header note (47 px) |
+| 2026-12-25 | DEV-230: SCR-13 note, the library folder row |

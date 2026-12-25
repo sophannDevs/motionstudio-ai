@@ -4,9 +4,9 @@
 // a damaged file is set aside, and nothing is written if that fails; a newer file is never written; the shortcuts
 // are checked against the registry, as from IPC; errors and logs carry the store's name and a code, never a path
 // or a value. Unlike recent.ts, which treats a newer file as damaged (`recent.ts:20`, `:57`).
-// Schema version 2 (DEV-063) adds the projects and exports folders. A version 1 file is migrated in memory before it
-// is validated and written as version 2 only at the next change (DATABASE_SCHEMA §6, §7). Folder paths stay in main:
-// the snapshot carries each folder's name (IPC_SPEC §6; DEV-063 Q1).
+// Schema version 2 (DEV-063) adds the projects and exports folders, version 3 (DEV-230) the library folder. An older
+// file is migrated in memory before it is validated and written in the current version only at the next change
+// (DATABASE_SCHEMA §6, §7). Folder paths stay in main: the snapshot carries each folder's name (IPC_SPEC §6; DEV-063 Q1).
 import { constants } from 'node:fs';
 import { lstat, open, readdir, rename, rm } from 'node:fs/promises';
 import { basename, isAbsolute, join } from 'node:path';
@@ -26,7 +26,7 @@ import {
   SETTINGS_FORMAT,
   SETTINGS_SCHEMA_VERSION,
   fail,
-  migrateSettingsV1toV2,
+  migrateSettings,
   ok,
   type AppSettings,
   type FolderKey,
@@ -79,7 +79,7 @@ const FileSchema = z.strictObject({
   format: z.literal(SETTINGS_FORMAT),
   schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
   savedBy: z.string().max(40),
-  storage: z.strictObject({ projectsFolder: FolderPathSchema.optional(), exportsFolder: FolderPathSchema.optional() }),
+  storage: z.strictObject({ projectsFolder: FolderPathSchema.optional(), exportsFolder: FolderPathSchema.optional(), libraryFolder: FolderPathSchema.optional() }),
   shortcuts: z.unknown(),
 });
 
@@ -223,9 +223,10 @@ export class SettingsStore {
   /** The renderer's view: each folder's name only (IPC_SPEC §6). */
   private view(): AppSettings {
     const name = (p: string | undefined) => (p === undefined ? null : { displayName: (basename(p) || p).slice(0, 255) });
+    const { projectsFolder, exportsFolder, libraryFolder } = this.settings.folders;
     return {
       shortcuts: this.settings.shortcuts,
-      storage: { projectsFolder: name(this.settings.folders.projectsFolder), exportsFolder: name(this.settings.folders.exportsFolder) },
+      storage: { projectsFolder: name(projectsFolder), exportsFolder: name(exportsFolder), libraryFolder: name(libraryFolder) },
     };
   }
 
@@ -379,7 +380,7 @@ export class SettingsStore {
     }
     if (newerVersion(json)) return { kind: 'newer' };
     if (hasForbiddenKey(json)) return { kind: 'damaged', why: 'forbidden key' };
-    const file = FileSchema.safeParse(migrateSettingsV1toV2(json));
+    const file = FileSchema.safeParse(migrateSettings(json));
     if (!file.success) return { kind: 'damaged', why: 'schema' };
     const shortcuts = checkShortcuts(file.data.shortcuts);
     if (!shortcuts.ok) return { kind: 'damaged', why: 'shortcuts' };

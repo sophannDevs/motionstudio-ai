@@ -230,8 +230,8 @@ export function createHandlers(d: HandlerDeps) {
     },
     // IPC-75 (D1 as built: rate-limited, since the folder check writes a probe file; security review F1): the app cache folder, no models in the MVP, the app data disk's free space, and each set folder's check.
     [CH.storageUsage]: async () => {
-      const [cache, free, projectsFolder, exportsFolder] = await Promise.all([cacheBytes(d.appDataDir), freeBytes(d.appDataDir), checkSet('projectsFolder'), checkSet('exportsFolder')]);
-      return ok({ cacheBytes: cache, modelsBytes: 0, freeBytes: free, folders: { projectsFolder, exportsFolder } });
+      const [cache, free, projectsFolder, exportsFolder, libraryFolder] = await Promise.all([cacheBytes(d.appDataDir), freeBytes(d.appDataDir), checkSet('projectsFolder'), checkSet('exportsFolder'), checkSet('libraryFolder')]);
+      return ok({ cacheBytes: cache, modelsBytes: 0, freeBytes: free, folders: { projectsFolder, exportsFolder, libraryFolder } });
     },
     [CH.storageClearCache]: async () => ok(await clearCache(d.appDataDir)),
 

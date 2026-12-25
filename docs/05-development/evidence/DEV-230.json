@@ -1,0 +1,158 @@
+{
+  "task": "DEV-230",
+  "requirements": [
+    "REQ-10"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "79468b0",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 270 files, 2633 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 127 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit, and node, web and e2e (from app/), four runs side by side",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 240 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the app was not opened"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit, without characterPackage, savedImage, service and exportEncode (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 58 passed (58); Tests 1034 passed, 4 skipped (1038)"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit, only characterPackage, savedImage, service and exportEncode (from app/)",
+      "exit_code": 1,
+      "summary": "Test Files 4 failed (4); Tests 8 failed, 127 passed, 4 skipped (139). 7 failures: EPERM making a symbolic link (characterPackage 4, service 2, savedImage 1). 1 failure: h264_mf MF_E_INVALIDMEDIATYPE (exportEncode)"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom, in three parts side by side (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 39 passed; Tests 586 passed (225 + 153 + 208), summed by hand"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "FAIL",
+      "method": "the record's verification commands, on 79468b0 plus the uncommitted DEV-230 changes",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "findings": [
+        "The unit tests exit 1 on this PC. The same 8 tests failed before the task was started (1068 passed, 8 failed, 7 skipped). No test added or changed by DEV-230 fails. The unit tests must be run on the owner's Mac before this gate can pass."
+      ]
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "the criterion that the existing character package tests pass cannot be shown on this PC: 4 of them make symbolic links. The other criteria have passing tests; the mapping is in the record."
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, reading only; interpretation, not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "Ready with changes, no blocker, seven should-fix items (content size, category names, version rule, ID as a folder name, values counted before parsing, an empty picture test, a used file that is not listed). All seven were fixed afterwards with tests; the fixes were not reviewed again, nor was the later change that lets one answer fill several texts. The format stays PROPOSED (DEC-058)."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "Run on Windows only. The unit tests exit 1 because of 8 tests that also failed before this task; 7 need symbolic links, 1 is the Windows H.264 encoder and its cause was not checked.",
+    "The template test for a file, a description or a card picture that is a link is skipped on this PC. A linked media folder is tested with a junction.",
+    "The desktop settings test was changed (settings version 3) and not run; desktop windows are not opened on this PC.",
+    "The Library folder row was not compared with a screenshot of the running app.",
+    "Old and new character package code were compared on 742 descriptions and 72 folder readings with a throwaway script, not kept in the repository: 0 differences."
+  ]
+}

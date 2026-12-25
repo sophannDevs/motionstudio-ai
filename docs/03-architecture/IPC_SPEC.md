@@ -255,6 +255,7 @@ The payload limit is `SETTINGS_IPC_MAX_BYTES`, 16 KB (`app/src/shared/schema/set
 - **`storage:usage` is D1, not D0** (security review F1). Checking a folder creates and removes a probe file, so the call has a side effect and is rate-limited. IPC-75 and the dialogs reuse a folder's check for 5 s **[A]**; IPC-77 always checks afresh.
 - **`storage:clearCache` (D1)** removes the contents of `app-cache` only. Links inside it are removed, not followed, and a cache folder that is itself a link is left alone. The folder's identity is checked again before each removal (`app/src/main/storage/folders.ts`, `clearCache`). Junctions are tested only where the tests run; Windows has not run them yet.
 - **The New project, Save As and export dialogs** start in the projects or exports folder while that folder passes its check (DEV-063 Q5).
+- **The library folder (2026-12-25, DEV-230).** IPC-77 also accepts the key `libraryFolder`, and the snapshot and IPC-75 carry a third folder under the same rules. No dialog starts there. No channel or grant purpose was added, and `IPC_CONTRACT_VERSION` stays 1: main and the window are always built together.
 
 ### 7.9 Hardware, models and AI (Should, except hardware)
 
@@ -296,7 +297,7 @@ Approved with the Phase 16 slice 1 plan on 2026-12-25 and **not built**. Each ta
 | IPC-66 | `templates:import` | Folder grant | The new template's details | D2 | E | Should (Phase 16) | PROJ-08 (DEV-234) |
 
 - IPC-10 `project:create` gains the template's ID, version and filled-in words (DEV-232). This replaces the `templateId?` planned in §7.2.
-- IPC-52 gains two single-use folder purposes, for export and import. IPC-77 gains the library folder.
+- IPC-52 gains two single-use folder purposes, for export and import. IPC-77 has the library folder since DEV-230 (§7.8).
 - The media scheme (§11) also serves a template's card picture, by template ID and never by path.
 
 ## 8. Main → renderer
@@ -450,3 +451,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-23 | §7.3 and §10: IPC-26 `assets:saveImage` and its limits added for images the app makes (DEV-210) |
 | 2026-12-23 | §6, §7.3 and §10: IPC-27 `characters:exportPackage`, IPC-28 `characters:importPackage`, their two single-use folder purposes and limits (DEV-213) |
 | 2026-12-25 | §7.10 added: IPC-62 to IPC-66 for templates, planned and not built (owner approval of the Phase 16 slice 1 plan) |
+| 2026-12-25 | §7.8: IPC-75 and IPC-77 carry the library folder (DEV-230) |

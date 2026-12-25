@@ -176,6 +176,8 @@ The accent name, workspace ID and the 120 s autosave are illustrative. **The opt
 
 **Schema version 2 as built (2026-12-16, DEV-063).** The file adds `storage`, holding `projectsFolder` and `exportsFolder` only. Each is optional; an unset folder means the dialog starts where the system chooses. A path must be absolute, without NUL and at most 4096 characters **[A]**; anything else counts as damaged (`app/src/main/storage/settings.ts:72`). `cacheFolder`, `modelsFolder` and `cacheMaxAgeDays` are not in the schema. The app cache is the fixed folder `app-cache` in app data. It is not named `cache`, because Chromium keeps a `Cache` folder there and macOS ignores case. The folders are not chosen at first run, since SYS-09 is not built.
 
+**Schema version 3 as built (2026-12-25, DEV-230).** `storage` may also hold `libraryFolder`, the folder where the user's templates are kept (DEC-058). It is optional, under the same path rules and folder check as the other two. App data holds only this path; the templates themselves are never in app data. Changing or clearing it moves and deletes nothing.
+
 ### 5.2 Recent projects (`recent.json`)
 
 Owner: the app index (ARC-31).
@@ -342,7 +344,8 @@ Set-aside files are kept for 7 days and then deleted **[A]**.
 ## 7. Versioning and migration
 
 - Each store has its own integer `schemaVersion`, separate from the project's and from the IPC contract.
-- **The first migration (2026-12-16, DEV-063):** settings 1 → 2, `migrateSettingsV1toV2` (`app/src/shared/schema/settings.ts:54`). It adds an empty `storage` and runs before validation, for `settings.json` and for its `.bak` (`app/src/main/storage/settings.ts:382`). A migrated file is written as version 2 only at the next change, and version 3 or later still counts as newer. Fixture tests: `app/test/unit/settingsFolders.test.ts`.
+- **The first migration (2026-12-16, DEV-063):** settings 1 → 2, `migrateSettingsV1toV2` (`app/src/shared/schema/settings.ts:54`). It adds an empty `storage` and runs before validation, for `settings.json` and for its `.bak` (`app/src/main/storage/settings.ts:382`). A migrated file was written as version 2 only at the next change, and version 3 or later counted as newer, until the second migration. Fixture tests: `app/test/unit/settingsFolders.test.ts`.
+- **The second migration (2026-12-25, DEV-230):** settings 2 → 3, `migrateSettingsV2toV3`. Only the number changes, so the folders and shortcuts are kept and no library folder is set. `migrateSettings` runs both steps in order, so a version 1 file still loads. The file is written as version 3 only at the next change, and the version 2 file is then the `.bak`. An older app that finds a version 3 file treats it as newer (§6): it uses defaults for the session and does not write the file. Fixture tests: the same file.
 - Migrations are pure functions N → N+1 in `src/shared`, run before validation, as for projects (PS §11). Each has a fixture test.
 - App data is never downgraded. A downgraded app treats newer files as in §6.
 
@@ -383,3 +386,4 @@ The candidate for that later index is SQLite. `better-sqlite3` and Node's built-
 | 2026-12-15 | M8, DEV-059: §5.1 and §6 notes on the settings file as built |
 | 2026-12-16 | MG-1, DEV-063: §5.1 note on schema version 2 (the folders, the app cache folder); §7 note on the first migration |
 | 2026-12-18 | MG-2, DEV-111: §5.3 and §5.5 as-built note (one list store, write rules, interrupted tasks, set-aside rules) |
+| 2026-12-25 | DEV-230: §5.1 note on schema version 3 (the library folder); §7 note on the second migration |

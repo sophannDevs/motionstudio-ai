@@ -36,13 +36,16 @@ const COENG = '\u17D2';
 
 /**
  * A layer name from the text: its first line, shortened to 40 characters [A]. It is cut between grapheme clusters,
- * and never after a Khmer coeng, which joins the next consonant below the one before it.
+ * and never after a Khmer coeng, which joins the next consonant below the one before it. It is shorter when needed to
+ * fit the 120 UTF-16 units a name may have: one emoji can take 11 of them (DEV-230 review).
  */
 export function textLayerName(value: string): string {
   const line = value.split(/\r\n|\r|\n/).find((l) => l.trim().length > 0)?.trim() ?? 'Text';
   const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(line)].map((g) => g.segment);
-  if (graphemes.length <= 40) return line;
-  let cut = graphemes.slice(0, 39).join('');
+  if (graphemes.length <= 40 && line.length <= 120) return line;
+  const kept = graphemes.slice(0, 39);
+  while (kept.join('').length > 119) kept.pop();
+  let cut = kept.join('');
   while (cut.endsWith(COENG)) cut = cut.slice(0, -1);
   return `${cut}…`;
 }

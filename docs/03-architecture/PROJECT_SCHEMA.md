@@ -1142,6 +1142,49 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 
 **Seed fixture.** The design fixture has voices and dialogue lines (`design/docs/MOCK_DATA_SPEC.md:140`). The seed loader (ARC-33) converts it to the **MVP subset**: those collections are left empty and the lines are dropped, so DEV-041's "validate the seed fixture" means the converted seed. A development-only flag to keep them is not proposed.
 
+## 16. Template folder (PROJ-06 to PROJ-08, DEV-230)
+
+A template is a small project document with a description, in a folder of its own ([DEC-058](../08-decisions/DECISION_LOG.md), PROPOSED). The document is this schema, unchanged: the same rules (§9), evaluator and renderer serve it. A project made from a template keeps no link to it.
+
+```text
+Name.mstemplate/        a shared copy; in the library folder: templates/<id>/v1/ (DEV-231)
+  template.json         format "motionstudio.template", version 1
+  thumb.png             the card picture; may be missing
+  media/                001.png, 002.wav, …
+```
+
+| In `template.json` | Holds |
+|---|---|
+| `format`, `version`, `appVersion` | The template format's own version, separate from `schemaVersion` |
+| `id`, `templateVersion`, `createdAt` | The ID also names the library folder, so it is lower case and no Windows device name. A saved version never changes; a change is a new version |
+| `kind` | `project`, or `scene` with exactly one scene |
+| `name`, `description?`, `category`, `note?` | The category is one of ten short names, such as `educational`; the labels on screen are the design's, and can change without touching a file. The note is source and rights, in the user's words |
+| `content` | A valid project document that is also small enough to save as a project (§9) |
+| `slots` | The answers to ask for, at most 100: an ID, a label, and the text layers the answer fills (`layerIds`), such as a title shown in two scenes. Those layers all have the same words, which are the starting text. A layer is in one answer only |
+| `media` | Each asset's file in `media/`. Its size, checksum, type and pixel size are in the content's asset, and only there |
+
+**Refused, in every use:**
+- voices, script lines, takes, a voiceover track, or a sound the app generated;
+- a hidden layer;
+- the source project's ID, name, description or dates, a scene description, a play range or an export preset. The content has the fixed ID `template`, the name `Template`, and `createdAt` as every date;
+- an answer for a layer that is not a text, for a layer another answer has, or for texts with different words;
+- a linked file, a placeholder, an asset or character that nothing uses, a listed file that nothing uses, a used file that is not there, or two assets that a disk would put in one file.
+
+An image the app made has the origin `generated`; the save turns it into `import` (DEV-231).
+
+**One checker for every use.** `parseTemplate` checks the text of `template.json`, and `openTemplate` the folder. Saving, listing, importing and starting a project all go through them, each time, because anyone or any sync tool may change files in the folder. Only an image's or a sound's own content waits until that file is read. A sound's length is not checked here, because that takes ffprobe; the tasks that copy the sound do it (DEV-232, DEV-234).
+
+**Filling in.** `projectFromTemplate` is a pure function: the same template, words, ID and time give the same project. It copies everything, gives the project its own ID and name, and sets the dates. An answer goes into every layer it names. Each layer keeps its own look; its font changes only when it has no letters for the words. An empty text, one over 5,000 characters, or one the template does not ask for is refused.
+
+**Limits [A]:** 10 MiB for `template.json`; 1,000 files, 256 MiB each and 512 MiB in all; 1,073,741,824 pixels in all; 5,000 of any one thing, such as layers; 350,000 values in the file; a card picture of at most 4 MiB and 1,024 px a side. The values are counted before the file is parsed. Without that limit a hostile 10 MB file kept the checker busy for more than 25 seconds; with it, the worst of ten hostile files took 1.1 seconds (measured on the Windows development PC, 2026-12-25). A project at its own size limit, full of keys, has up to 297,000 values.
+
+**Versions.**
+- **Any change to the template format raises `version`,** even an added optional field or a new category. Any change to the content raises `schemaVersion` (§11). An app that finds a higher number says "made by a newer version"; without the rule it would say "damaged".
+- **When `schemaVersion` 2 comes,** its migration also runs on a template's content.
+- **Each released version keeps a frozen example that must always open.** Version 1 is `app/test/fixtures/template-v1.json`; it is never edited after its first commit.
+
+Code: `app/src/shared/schema/template.ts` (format and checks), `app/src/shared/commands/template.ts` (filling in), `app/src/main/project/templateFolder.ts` (folder reader). `package.ts` and `packageFolder.ts`, beside them, hold what templates share with character packages ([CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §8.1).
+
 ---
 
 ## Change history
@@ -1162,3 +1205,5 @@ The proof of concept found two gaps (PF-11, PF-12 in [POC_LIMITATIONS.md](../05-
 | 2026-12-12 | DEV-141 note: voices, lines and takes filled for the Khmer voiceover deviation (DEC-039) |
 | 2026-12-19 | DEV-066: §12 Relink offer as built (KI-32) |
 | 2026-12-22 | DEV-196: §15 corrected: filling a collection that version 1 keeps empty raises `schemaVersion` (§11); DEV-141 recorded as the one change made without a bump |
+| 2026-12-25 | §16 added: the template folder, its checks and limits (DEV-230). The project schema is unchanged |
+| 2026-12-25 | §16: one answer may fill several texts that have the same words (owner, DEV-230) |

@@ -2,7 +2,7 @@
 // `images` folder. It carries one character and its images, never a voice, an animation or a path. The file may come
 // from anywhere, so everything in it is checked here or in main (main/project/characterPackage.ts) before it is used.
 import { z } from 'zod';
-import { utf8Bytes } from './app';
+import { issueLines, packageFolderName, readPackageText, refusePackage as refuse, type PackageRefused } from './package';
 import { AssetSchema, CharacterSchema, IdSchema, NEW_PROJECT_DEFAULTS, newProjectDocument, type Asset, type CharacterRecord } from './project';
 import { GrantSchema } from './projectIpc';
 import { validateProject } from './projectRules';
@@ -49,8 +49,7 @@ export function characterImageIds(c: PackagedCharacter): string[] {
   return [...new Set(ids.filter((id) => id !== undefined))];
 }
 
-export type PackageOutcome = { ok: true; package: CharacterPackage } | { ok: false; code: 'E_NEWER_VERSION' | 'E_CORRUPT'; message: string; problems: string[] };
-const refuse = (message: string, problems: string[] = []): PackageOutcome => ({ ok: false, code: 'E_CORRUPT', message, problems: problems.slice(0, 5).map((p) => p.slice(0, 200)) });
+export type PackageOutcome = { ok: true; package: CharacterPackage } | PackageRefused;
 
 /** The project's own rules for characters and rigs, asked of a project that holds only this one. */
 function characterProblems(c: PackagedCharacter, images: readonly string[]): string[] {
@@ -65,29 +64,16 @@ function characterProblems(c: PackagedCharacter, images: readonly string[]): str
 
 /** Reads the text of a `character.json`: size, JSON, forbidden keys, format, version, shape, then the character's rules. */
 export function parseCharacterPackage(text: string): PackageOutcome {
-  if (utf8Bytes(text) > CHARACTER_PACKAGE_LIMITS.maxJsonBytes) return refuse('The character’s description file is larger than 1 MB.');
-  let forbidden = false;
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text, (key: string, value: unknown) => {
-      if (key === '__proto__' || key === 'constructor' || key === 'prototype') forbidden = true;
-      return value;
-    });
-  } catch {
-    return refuse('The character’s description file is damaged.');
-  }
-  const head = (typeof raw === 'object' && raw !== null ? raw : {}) as { format?: unknown; version?: unknown };
-  if (head.format !== CHARACTER_PACKAGE_FORMAT) return refuse('This folder is not a MotionStudio character.');
-  if (forbidden) return refuse('The character’s description file has a field that is not allowed.');
-  if (typeof head.version === 'number' && head.version > CHARACTER_PACKAGE_VERSION)
-    return { ok: false, code: 'E_NEWER_VERSION', message: 'This character was made by a newer version of MotionStudio AI.', problems: [] };
+  const head = readPackageText(text, { kind: 'character', format: CHARACTER_PACKAGE_FORMAT, version: CHARACTER_PACKAGE_VERSION, maxBytes: CHARACTER_PACKAGE_LIMITS.maxJsonBytes });
+  if (!head.ok) return head;
+  const { raw } = head;
   const images = (raw as { images?: unknown }).images;
   if (typeof images === 'object' && images !== null && Object.keys(images).length > CHARACTER_PACKAGE_LIMITS.maxImages)
     return refuse(`The character has more than ${CHARACTER_PACKAGE_LIMITS.maxImages} images.`);
   const parsed = CharacterPackageSchema.safeParse(raw);
   if (!parsed.success) {
     const { issues } = parsed.error;
-    const problems = issues.map((i) => `${i.path.map(String).join('.') || '(file)'}: ${i.message}`);
+    const problems = issueLines(issues);
     if (issues.some((i) => i.code === 'unrecognized_keys')) return refuse('The character’s description file has a field this app does not know.', problems);
     if (issues.some((i) => i.path[0] === 'images' && i.path[2] === 'sizeBytes' && i.code === 'too_big')) return refuse('An image of the character is larger than 256 MB.', problems);
     if (issues.some((i) => i.path[0] === 'images' && i.path[2] === 'file')) return refuse('The character names an image file outside its images folder.', problems);
@@ -141,20 +127,8 @@ export function withNewIds(c: PackagedCharacter, images: ReadonlyMap<string, str
   return next;
 }
 
-/** A folder name for a character's package. Unlike a project's, a character's name may hold any character. */
-export function characterPackageFolderName(name: string): string {
-  const edges = (s: string) => s.replace(/^[\s.]+|[\s.]+$/g, '');
-  const clean = edges(name.normalize('NFC').replace(/[<>:"/\\|?*\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069]/gu, '-'));
-  // File names are limited to 255 bytes on some disks, and one Khmer letter takes three.
-  let short = '';
-  for (const ch of clean) {
-    if (utf8Bytes(short + ch) > 200) break;
-    short += ch;
-  }
-  short = edges(short) || 'Character';
-  if (/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i.test(short)) short = `Character ${short}`;
-  return `${short}${CHARACTER_PACKAGE_SUFFIX}`;
-}
+/** A folder name for a character's package. */
+export const characterPackageFolderName = (name: string): string => packageFolderName(name, CHARACTER_PACKAGE_SUFFIX, 'Character');
 
 // ---- IPC-27 and IPC-28 ----
 export const CharacterExportRequestSchema = z.strictObject({

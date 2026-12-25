@@ -2097,6 +2097,15 @@ The status stays PROPOSED.
 
 **Validation required before acceptance.** An architecture review in DEV-230 and a security review in DEV-234; DEV-230 to DEV-234 meet PROJ-06 to PROJ-08; the owner's own run in DEV-235; the owner approves. The format and the file ending are not final before the architecture review.
 
+**Note (2026-12-25, DEV-230, architecture review done; status stays PROPOSED).** The `system-architect` agent read the code and found no blocker and seven things to fix before anyone saves a template; all seven are fixed. What the format now also says ([PROJECT_SCHEMA.md](../03-architecture/PROJECT_SCHEMA.md) §16):
+- **Version rule:** any change to the template format, including an optional field or a new category, raises `version`; any change to the content raises the project's `schemaVersion`. Each released version keeps a frozen example that must open. The alternative, ignoring unknown fields, would let older apps open more files but could silently drop content.
+- **Categories** are stored as short names, not as the English labels.
+- **The ID** is lower case and no Windows device name, because it names a folder.
+- **A file's size and checksum** are only in the content's asset, not repeated in the list of files as the plan had it.
+- **The ending `.mstemplate`:** one web search on 2026-12-25 found no other product that uses it, which does not prove that none does. The reader does not check the ending, so changing it later is cheap.
+
+**Decided by the owner (2026-12-25):** one answer may fill several text layers, such as a title repeated in two scenes. The layers of one answer must have the same words, so that the form shows one starting text that is true for all of them; the checker refuses others. That rule is a choice made while building, not the owner's. No template had been saved, so the format stays at version 1.
+
 ---
 
 ## Change history
@@ -2160,3 +2169,5 @@ The status stays PROPOSED.
 | 2026-12-24 | DEV-214 closed without the owner's run: note on DEC-056 (one validation item stays open); status unchanged |
 | 2026-12-24 | Phase 15 slice 1: DEC-057 added (mouths follow loudness, by a fixed rule and ordinary keys), PROPOSED |
 | 2026-12-25 | Phase 16 slice 1: DEC-058 added (a template is a small project, in a folder the user chooses), PROPOSED |
+| 2026-12-25 | DEV-230: note on DEC-058 (architecture review, version rule, one open question); status unchanged |
+| 2026-12-25 | DEV-230: DEC-058 note: the open question answered by the owner (one answer may fill several texts); status unchanged |

@@ -231,11 +231,11 @@ Phase 15 follows the Phase 15 brief (the "Prompt 15" file at the repository root
 
 ## 13. Phase 16: templates
 
-Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, use and share templates, and one caption style; no AI model) is planned; see [P16_SLICE1_PLAN.md](tasks/P16_SLICE1_PLAN.md). No task starts before DEV-223 is closed. IDs from DEV-230 onward are reserved for Phase 16.
+Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, use and share templates, and one caption style; no AI model) is planned; see [P16_SLICE1_PLAN.md](tasks/P16_SLICE1_PLAN.md). No task was to start before DEV-223 is closed; on 2026-12-25 the owner lifted that for DEV-230 only. IDs from DEV-230 onward are reserved for Phase 16.
 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
-| DEV-230 | Template format, checks and library folder | 16 | P16_SLICE1_PLAN; PROJ-06, PROJ-07, PROJ-08 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; waits for DEV-223 |
+| DEV-230 | Template format, checks and library folder | 16 | P16_SLICE1_PLAN; PROJ-06, PROJ-07, PROJ-08 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | M | In progress since 2026-12-25; the owner lifted the wait for DEV-223. Built and reviewed; the unit tests must still be run on the owner's Mac |
 | DEV-231 | Save as a template, and the Templates tab | 16 | P16_SLICE1_PLAN; PROJ-07, PROJ-08 | DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started |
 | DEV-232 | New project from a template | 16 | P16_SLICE1_PLAN; PROJ-06 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started |
 | DEV-233 | Caption style for text | 16 | P16_SLICE1_PLAN; ANIM-13 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; waits for DEV-223 |
@@ -426,3 +426,5 @@ Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, 
 | 2026-12-24 | DEV-222 approved by the owner; COMPLETED |
 | 2026-12-25 | DEV-223 started; tests written, the runs on the owner's Mac not done |
 | 2026-12-25 | §13 added: Phase 16 slice 1, DEV-230 to DEV-235, plan approved by the owner; not started, waits for DEV-223; IDs from DEV-230 reserved for Phase 16 |
+| 2026-12-25 | DEV-230 started; the owner lifted the wait for DEV-223, for this task only |
+| 2026-12-25 | DEV-230 built and reviewed; VERIFYING, gate G3 waits for the unit tests on the owner's Mac |

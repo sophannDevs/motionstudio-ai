@@ -1,4 +1,4 @@
-// Settings › Storage (SCR-13; SYS-05 AC2; DEV-063). The projects and exports folders, each checked in main for
+// Settings › Storage (SCR-13; SYS-05 AC2; DEV-063). The projects, exports and library folders, each checked in main for
 // existence, writability and free space, and the app cache with Clear cache (IPC-75), after the design
 // (Settings.dc.html:67-71, :254). Paths never reach this screen: a folder shows its name and state (IPC_SPEC §6).
 // Hidden, as they have no feature yet (DQ-06): the AI models folder (MS-08), the cache folder and "Delete cache older
@@ -48,9 +48,11 @@ const REFUSED: Record<FolderCheck['state'], string> = {
   notWritable: 'That folder was not saved: MotionStudio AI cannot write to it.',
 };
 
-const FOLDERS: readonly { key: FolderKey; label: string; hint: string }[] = [
-  { key: 'projectsFolder', label: 'Projects folder', hint: 'Where the New project and Save As dialogs start.' },
-  { key: 'exportsFolder', label: 'Exports folder', hint: 'Where the export dialog starts.' },
+const DIALOG_NOT_SET = 'Not set: the dialog starts where your system chooses.';
+const FOLDERS: readonly { key: FolderKey; label: string; hint: string; notSet: string }[] = [
+  { key: 'projectsFolder', label: 'Projects folder', hint: 'Where the New project and Save As dialogs start.', notSet: DIALOG_NOT_SET },
+  { key: 'exportsFolder', label: 'Exports folder', hint: 'Where the export dialog starts.', notSet: DIALOG_NOT_SET },
+  { key: 'libraryFolder', label: 'Library folder', hint: 'Where your templates are kept. Changing it does not move templates.', notSet: 'Not set.' },
 ];
 
 function FolderRow({
@@ -103,7 +105,7 @@ function FolderRow({
               {view.displayName}
             </span>
           ) : (
-            <span className="text-fg-3">Not set: the dialog starts where your system chooses.</span>
+            <span className="text-fg-3">{def.notSet}</span>
           )}
         </span>
         <span aria-live="polite" className="text-label">
@@ -153,7 +155,7 @@ export function StorageSection({ snapshot }: { snapshot: SettingsSnapshot }) {
     } else setUsageError(r.error.message);
   }, []);
   // Checked again whenever Storage opens or a folder setting changes (SYS-05 AC2).
-  const folderKey = `${snapshot.settings.storage.projectsFolder?.displayName ?? ''}|${snapshot.settings.storage.exportsFolder?.displayName ?? ''}`;
+  const folderKey = FOLDERS.map((f) => snapshot.settings.storage[f.key]?.displayName ?? '').join('|');
   useEffect(() => {
     void refresh();
   }, [refresh, folderKey]);

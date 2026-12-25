@@ -4,25 +4,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { routes } from '../../src/renderer/router';
-import { fail, ok, type FolderCheck, type Grant, type SettingsSnapshot, type StorageUsage } from '../../src/shared/schema';
+import { fail, ok, type FolderCheck, type FolderKey, type Grant, type SettingsSnapshot, type StorageUsage } from '../../src/shared/schema';
 import { useSettingsStore, watchSettings } from '../../src/renderer/state/settingsStore';
 import { useUiStore } from '../../src/renderer/state/uiStore';
 import { fakeApi } from './fakeApi';
 
 const GiB = 1024 ** 3;
 const GRANT: Grant = { token: 'A'.repeat(22), kind: 'folder', purpose: 'settingsFolder', displayName: 'Exports' };
+const NO_FOLDERS = { projectsFolder: null, exportsFolder: null, libraryFolder: null };
 let current: SettingsSnapshot;
 let usage: StorageUsage;
 let stop: () => void = () => undefined;
 
 function install(opts: { folders?: Partial<SettingsSnapshot['settings']['storage']>; usage?: Partial<StorageUsage>; setFolderCheck?: FolderCheck; saved?: boolean } = {}) {
-  current = { settings: { shortcuts: {}, storage: { projectsFolder: null, exportsFolder: null, ...opts.folders } }, save: 'saved', notice: null, seq: 0 };
-  usage = { cacheBytes: 0, modelsBytes: 0, freeBytes: 200 * GiB, folders: { projectsFolder: null, exportsFolder: null }, ...opts.usage };
+  current = { settings: { shortcuts: {}, storage: { ...NO_FOLDERS, ...opts.folders } }, save: 'saved', notice: null, seq: 0 };
+  usage = { cacheBytes: 0, modelsBytes: 0, freeBytes: 200 * GiB, folders: NO_FOLDERS, ...opts.usage };
   const api = fakeApi();
   const settings = {
     ...api.settings,
     get: vi.fn(async () => ok(current)),
-    setFolder: vi.fn(async (req: { key: 'projectsFolder' | 'exportsFolder'; folder: Grant | null }) => {
+    setFolder: vi.fn(async (req: { key: FolderKey; folder: Grant | null }) => {
       const check = req.folder ? (opts.setFolderCheck ?? { state: 'ok' as const, freeBytes: 5 * GiB }) : null;
       const saved = opts.saved ?? true;
       if (saved) {
@@ -66,7 +67,18 @@ afterEach(() => {
 });
 
 describe('Settings › Storage (SYS-05 AC2)', () => {
-  it('shows both folders as not set, the cache as empty with Clear cache disabled, and the free space', async () => {
+  it('has a row for the library folder, which says what it is for and that changing it moves nothing (DEV-230)', async () => {
+    const api = install();
+    await open('/settings/storage');
+    expect(folderRow('libraryFolder').textContent).toContain('Where your templates are kept. Changing it does not move templates.');
+    expect(folderRow('libraryFolder').textContent).toContain('Not set.');
+    await click(within(folderRow('libraryFolder')).getByRole('button', { name: 'Choose library folder' }));
+    expect(api.settings.setFolder).toHaveBeenCalledWith({ key: 'libraryFolder', folder: GRANT });
+    await waitFor(() => expect(folderRow('libraryFolder').querySelector('[data-folder-state]')?.textContent).toBe('Ready · 5.0 GB free'));
+    expect(within(folderRow('libraryFolder')).getByRole('button', { name: 'Clear library folder' })).toBeTruthy();
+  });
+
+  it('shows both dialog folders as not set, the cache as empty with Clear cache disabled, and the free space', async () => {
     const api = install();
     const router = await open('/settings/storage');
     expect(router.state.location.pathname).toBe('/settings/storage');
@@ -109,7 +121,7 @@ describe('Settings › Storage (SYS-05 AC2)', () => {
   it('shows each set folder’s state from the check: missing, not writable, low space', async () => {
     install({
       folders: { projectsFolder: { displayName: 'Projects' }, exportsFolder: { displayName: 'Exports' } },
-      usage: { folders: { projectsFolder: { state: 'missing', freeBytes: null }, exportsFolder: { state: 'lowSpace', freeBytes: 512 * 1024 ** 2 } } },
+      usage: { folders: { ...NO_FOLDERS, projectsFolder: { state: 'missing', freeBytes: null }, exportsFolder: { state: 'lowSpace', freeBytes: 512 * 1024 ** 2 } } },
     });
     await open('/settings/storage');
     await waitFor(() => expect(folderRow('projectsFolder').querySelector('[data-folder-state]')?.textContent).toBe('Folder not found. Choose it again, or choose another.'));
@@ -119,7 +131,7 @@ describe('Settings › Storage (SYS-05 AC2)', () => {
   });
 
   it('clears a folder', async () => {
-    const api = install({ folders: { projectsFolder: { displayName: 'Projects' } }, usage: { folders: { projectsFolder: { state: 'ok', freeBytes: 3 * GiB }, exportsFolder: null } } });
+    const api = install({ folders: { projectsFolder: { displayName: 'Projects' } }, usage: { folders: { ...NO_FOLDERS, projectsFolder: { state: 'ok', freeBytes: 3 * GiB } } } });
     await open('/settings/storage');
     await click(within(folderRow('projectsFolder')).getByRole('button', { name: 'Clear projects folder' }));
     expect(api.settings.setFolder).toHaveBeenCalledWith({ key: 'projectsFolder', folder: null });

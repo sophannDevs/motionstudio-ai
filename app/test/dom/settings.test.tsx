@@ -15,7 +15,7 @@ const SPLIT = 'Split clip at playhead';
 const KEYFRAME = 'Add keyframe';
 const REC_TAIL = '. Press keys, Esc cancels, Tab leaves.';
 
-const NO_FOLDERS = { projectsFolder: null, exportsFolder: null };
+const NO_FOLDERS = { projectsFolder: null, exportsFolder: null, libraryFolder: null };
 let current: SettingsSnapshot;
 let push: ((s: SettingsSnapshot) => void) | null = null;
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };

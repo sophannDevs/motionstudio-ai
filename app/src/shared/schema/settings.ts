@@ -1,13 +1,13 @@
-// App settings (DATABASE_SCHEMA §5.1; DEC-023): the shortcuts section (M8) and, from schema version 2, the projects
-// and exports folders (DEV-063, SYS-05 AC2). Folder paths stay in main: the renderer sees each folder's name only,
-// and its state through IPC-75 and IPC-77 (IPC_SPEC §6).
+// App settings (DATABASE_SCHEMA §5.1; DEC-023): the shortcuts section (M8), the projects and exports folders from
+// schema version 2 (DEV-063, SYS-05 AC2), and the library folder from version 3 (DEV-230). Folder paths stay in main:
+// the renderer sees each folder's name only, and its state through IPC-75 and IPC-77 (IPC_SPEC §6).
 // This layer checks the shape only. Main checks the action IDs, the binding format, reserved bindings and conflicts
 // against the shortcut registry (`shared/shortcuts`, a higher layer) before anything is kept or written.
 import { z } from 'zod';
 import { GrantSchema } from './projectIpc';
 
 export const SETTINGS_FORMAT = 'motionstudio.settings';
-export const SETTINGS_SCHEMA_VERSION = 2;
+export const SETTINGS_SCHEMA_VERSION = 3;
 /** settings.json is size-checked before it is read (SECURITY.md §3, M8 note: "about 256 KB") [A]. */
 export const SETTINGS_FILE_MAX_BYTES = 256 * 1024;
 /** IPC-71's payload limit (IPC_SPEC §7.8: about 16 KB). */
@@ -27,8 +27,11 @@ export type ShortcutOverridesShape = z.infer<typeof ShortcutOverridesShape>;
 export const SETTINGS_SECTIONS = ['shortcuts', 'storage'] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/** The folders Settings › Storage sets (owner, 2026-12-16, DEV-063 Q5): where the folder and export dialogs start. */
-export const FOLDER_KEYS = ['projectsFolder', 'exportsFolder'] as const;
+/**
+ * The folders Settings › Storage sets: where the folder and export dialogs start (owner, 2026-12-16, DEV-063 Q5), and
+ * where the user's templates are kept (DEV-230).
+ */
+export const FOLDER_KEYS = ['projectsFolder', 'exportsFolder', 'libraryFolder'] as const;
 export const FolderKeySchema = z.enum(FOLDER_KEYS);
 export type FolderKey = z.infer<typeof FolderKeySchema>;
 
@@ -38,12 +41,12 @@ export type FolderView = z.infer<typeof FolderViewSchema>;
 
 export const AppSettingsSchema = z.strictObject({
   shortcuts: ShortcutOverridesShape,
-  storage: z.strictObject({ projectsFolder: FolderViewSchema.nullable(), exportsFolder: FolderViewSchema.nullable() }),
+  storage: z.strictObject({ projectsFolder: FolderViewSchema.nullable(), exportsFolder: FolderViewSchema.nullable(), libraryFolder: FolderViewSchema.nullable() }),
 });
 export type AppSettings = z.infer<typeof AppSettingsSchema>;
 export const DEFAULT_SETTINGS: AppSettings = Object.freeze({
   shortcuts: Object.freeze({}),
-  storage: Object.freeze({ projectsFolder: null, exportsFolder: null }),
+  storage: Object.freeze({ projectsFolder: null, exportsFolder: null, libraryFolder: null }),
 }) as AppSettings;
 
 /**
@@ -57,6 +60,21 @@ export function migrateSettingsV1toV2(json: unknown): unknown {
   if (o.format !== SETTINGS_FORMAT || o.schemaVersion !== 1 || Object.hasOwn(o, 'storage')) return json;
   return { ...o, schemaVersion: 2, storage: {} };
 }
+
+/**
+ * Schema version 2 → 3 (DEV-230), pure as above. Version 3 may hold a library folder, which a version 2 file cannot
+ * have, so only the number changes: the folders and shortcuts are kept, and no library folder is set.
+ */
+export function migrateSettingsV2toV3(json: unknown): unknown {
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) return json;
+  const o = json as Record<string, unknown>;
+  if (o.format !== SETTINGS_FORMAT || o.schemaVersion !== 2) return json;
+  if (typeof o.storage === 'object' && o.storage !== null && Object.hasOwn(o.storage, 'libraryFolder')) return json;
+  return { ...o, schemaVersion: 3 };
+}
+
+/** Every step in order, to the current version. */
+export const migrateSettings = (json: unknown): unknown => migrateSettingsV2toV3(migrateSettingsV1toV2(json));
 
 /**
  * A folder's check (SYS-05 AC2): `missing`, `notAFolder` and `notWritable` are refused; `lowSpace` (less than
@@ -122,7 +140,7 @@ export const StorageUsageSchema = z.strictObject({
   cacheBytes: z.number().int().min(0),
   modelsBytes: z.number().int().min(0),
   freeBytes: z.number().int().min(0).nullable(),
-  folders: z.strictObject({ projectsFolder: FolderCheckSchema.nullable(), exportsFolder: FolderCheckSchema.nullable() }),
+  folders: z.strictObject({ projectsFolder: FolderCheckSchema.nullable(), exportsFolder: FolderCheckSchema.nullable(), libraryFolder: FolderCheckSchema.nullable() }),
 });
 export type StorageUsage = z.infer<typeof StorageUsageSchema>;
 /** IPC-75 `storage:clearCache`: what was removed. */

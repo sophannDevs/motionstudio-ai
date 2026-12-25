@@ -39,9 +39,9 @@ export function fakeApi(over: { info?: unknown; write?: (m: unknown) => void } =
     },
     recent: { list: vi.fn(async () => ok([]) as never), remove: none() },
     settings: {
-      get: vi.fn(async () => ok({ settings: { shortcuts: {}, storage: { projectsFolder: null, exportsFolder: null } }, save: 'saved', notice: null, seq: 0 }) as never),
-      set: vi.fn(async (req: { patch: { shortcuts?: Record<string, string[]> | undefined } }) => ok({ settings: { shortcuts: req.patch.shortcuts ?? {}, storage: { projectsFolder: null, exportsFolder: null } }, save: 'saving', notice: null, seq: 1 }) as never),
-      reset: vi.fn(async () => ok({ settings: { shortcuts: {}, storage: { projectsFolder: null, exportsFolder: null } }, save: 'saving', notice: null, seq: 1 }) as never),
+      get: vi.fn(async () => ok({ settings: { shortcuts: {}, storage: { projectsFolder: null, exportsFolder: null, libraryFolder: null } }, save: 'saved', notice: null, seq: 0 }) as never),
+      set: vi.fn(async (req: { patch: { shortcuts?: Record<string, string[]> | undefined } }) => ok({ settings: { shortcuts: req.patch.shortcuts ?? {}, storage: { projectsFolder: null, exportsFolder: null, libraryFolder: null } }, save: 'saving', notice: null, seq: 1 }) as never),
+      reset: vi.fn(async () => ok({ settings: { shortcuts: {}, storage: { projectsFolder: null, exportsFolder: null, libraryFolder: null } }, save: 'saving', notice: null, seq: 1 }) as never),
       setFolder: none(),
       onChanged: vi.fn(() => () => undefined),
     },

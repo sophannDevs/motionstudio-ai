@@ -182,7 +182,7 @@ Name.mscharacter/
 - **The note** is shown after import. The project format has no place for it, so the project does not keep it.
 - **Refusals and limits:** [SECURITY.md](../06-quality/SECURITY.md) §5.
 
-Code: `app/src/shared/schema/characterPackage.ts` (format and checks), `app/src/main/project/characterPackage.ts` (folder reader).
+Code: `app/src/shared/schema/characterPackage.ts` (format and checks), `app/src/main/project/characterPackage.ts` (folder reader). Since DEV-230, what a character shares with a template is in `package.ts` and `packageFolder.ts` beside them; the format, checks and messages did not change.
 
 ## 9. Open questions
 
@@ -218,3 +218,4 @@ Q-01 answered for keys: `part.<partId>.<x|y|rotation|scaleX|scaleY>` is in PROJE
 | 2026-12-23 | DEV-212 marked accepted |
 | 2026-12-24 | §4.1 added: mouths that follow loudness (LIP-03, DEV-221) |
 | 2026-12-24 | §4.1: the same rule on one clip in the editor (DEV-222) |
+| 2026-12-25 | §8.1: where the shared reading and checking code is now (DEV-230) |

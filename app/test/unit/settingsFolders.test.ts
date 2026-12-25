@@ -1,12 +1,12 @@
-// DEV-063 (SYS-05 AC2; IPC_SPEC IPC-52, IPC-75, IPC-77; DATABASE_SCHEMA §5.1, §6, §7): settings schema version 2,
-// the v1 → v2 migration, the folder check (existence, writability, free space), the app cache, and the channels,
-// against real temporary folders.
+// DEV-063 (SYS-05 AC2; IPC_SPEC IPC-52, IPC-75, IPC-77; DATABASE_SCHEMA §5.1, §6, §7) and DEV-230: the settings
+// versions 2 and 3 with their migrations, the folder check (existence, writability, free space), the app cache, and
+// the channels, against real temporary folders.
 import { VoiceService } from '../../src/main/voice/service';
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CH, LOW_SPACE_BYTES, migrateSettingsV1toV2, type FolderCheck, type Grant } from '../../src/shared/schema';
+import { CH, LOW_SPACE_BYTES, migrateSettings, migrateSettingsV1toV2, migrateSettingsV2toV3, type FolderCheck, type Grant } from '../../src/shared/schema';
 import { SettingsStore } from '../../src/main/storage/settings';
 import { APP_CACHE_DIR, cacheBytes, checkFolder, clearCache } from '../../src/main/storage/folders';
 import { createRouter, type SenderInfo } from '../../src/main/ipc/router';
@@ -41,7 +41,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
-describe('settings schema version 2 and the v1 → v2 migration (DATABASE_SCHEMA §6, §7)', () => {
+describe('settings schema versions and their migrations (DATABASE_SCHEMA §6, §7)', () => {
   it('migrates a version 1 object purely: storage added empty, the input unchanged, anything else returned as is', () => {
     const input = JSON.parse(v1({ 'timeline.split': ['Mod+KeyB'] }));
     const copy = structuredClone(input);
@@ -65,12 +65,53 @@ describe('settings schema version 2 and the v1 → v2 migration (DATABASE_SCHEMA
     await until(() => s.snapshot().save === 'saved');
     expect(JSON.parse(await readFile(file(), 'utf8'))).toEqual({
       format: 'motionstudio.settings',
-      schemaVersion: 2,
+      schemaVersion: 3,
       savedBy: '0.2.0',
       storage: { projectsFolder: dir },
       shortcuts: { 'timeline.split': ['Mod+KeyB'] },
     });
     expect(await readFile(`${file()}.bak`, 'utf8')).toBe(text); // the version 1 file is the backup
+  });
+
+  it('migrates a version 2 object purely: only the number changes, and anything else is returned as is (DEV-230)', () => {
+    const input = JSON.parse(v2({ projectsFolder: '/p', exportsFolder: '/e' }, { 'timeline.split': ['Mod+KeyB'] }));
+    const copy = structuredClone(input);
+    expect(migrateSettingsV2toV3(input)).toEqual({ ...copy, schemaVersion: 3 });
+    expect(input).toEqual(copy);
+    // Version 2 had no library folder, so a file that says otherwise is left for validation to refuse.
+    for (const other of [JSON.parse(v1()), JSON.parse(v2({ libraryFolder: '/l' })), { ...copy, schemaVersion: 3 }, { format: 'other', schemaVersion: 2 }, null, [2], 'x']) expect(migrateSettingsV2toV3(other)).toBe(other);
+    expect(migrateSettings(JSON.parse(v1({ 'timeline.split': ['Mod+KeyB'] })))).toMatchObject({ schemaVersion: 3, storage: {}, shortcuts: { 'timeline.split': ['Mod+KeyB'] } });
+  });
+
+  it('reads a version 2 file with its folders and shortcuts, and writes version 3 only at the next change (DEV-230)', async () => {
+    const [projects, exportsDir, library] = [join(dir, 'P'), join(dir, 'E'), join(dir, 'My templates')];
+    const text = v2({ projectsFolder: projects, exportsFolder: exportsDir }, { 'timeline.split': ['Mod+KeyB'] });
+    await writeFile(file(), text);
+    const s = make();
+    await s.load();
+    expect(s.snapshot()).toMatchObject({
+      settings: { shortcuts: { 'timeline.split': ['Mod+KeyB'] }, storage: { projectsFolder: { displayName: 'P' }, exportsFolder: { displayName: 'E' }, libraryFolder: null } },
+      notice: null,
+      save: 'saved',
+    });
+    await s.flush();
+    expect(await readFile(file(), 'utf8')).toBe(text);
+
+    s.setFolder('libraryFolder', library);
+    await until(() => s.snapshot().save === 'saved');
+    expect(JSON.parse(await readFile(file(), 'utf8'))).toEqual({
+      format: 'motionstudio.settings',
+      schemaVersion: 3,
+      savedBy: '0.2.0',
+      storage: { projectsFolder: projects, exportsFolder: exportsDir, libraryFolder: library },
+      shortcuts: { 'timeline.split': ['Mod+KeyB'] },
+    });
+    expect(await readFile(`${file()}.bak`, 'utf8')).toBe(text);
+    const again = make();
+    await again.load();
+    expect(again.folderPath('libraryFolder')).toBe(library);
+    expect(again.snapshot().settings.storage.libraryFolder).toEqual({ displayName: 'My templates' });
+    expect(JSON.stringify(again.snapshot())).not.toContain(JSON.stringify(dir).slice(1, -1));
   });
 
   it('restores a version 1 backup when settings.json is damaged, migrated', async () => {
@@ -80,7 +121,7 @@ describe('settings schema version 2 and the v1 → v2 migration (DATABASE_SCHEMA
     await s.load();
     expect(s.snapshot()).toMatchObject({ settings: { shortcuts: { 'timeline.split': ['Mod+KeyB'] } }, notice: 'restored' });
     await until(() => s.snapshot().save === 'saved');
-    expect(JSON.parse(await readFile(file(), 'utf8'))).toMatchObject({ schemaVersion: 2, storage: {} });
+    expect(JSON.parse(await readFile(file(), 'utf8'))).toMatchObject({ schemaVersion: 3, storage: {} });
   });
 
   it('keeps folders in main: the snapshot carries each folder name, never its path (IPC_SPEC §6)', async () => {
@@ -88,7 +129,7 @@ describe('settings schema version 2 and the v1 → v2 migration (DATABASE_SCHEMA
     await writeFile(file(), v2({ projectsFolder: projects }));
     const s = make();
     await s.load();
-    expect(s.snapshot().settings.storage).toEqual({ projectsFolder: { displayName: 'My Projects' }, exportsFolder: null });
+    expect(s.snapshot().settings.storage).toEqual({ projectsFolder: { displayName: 'My Projects' }, exportsFolder: null, libraryFolder: null });
     expect(JSON.stringify(s.snapshot())).not.toContain(dir);
     expect(s.folderPath('projectsFolder')).toBe(projects);
     expect(s.folderPath('exportsFolder')).toBeUndefined();
@@ -99,7 +140,9 @@ describe('settings schema version 2 and the v1 → v2 migration (DATABASE_SCHEMA
       v2({ projectsFolder: 'relative/path' }),
       v2({ projectsFolder: `${dir}\u0000x` }),
       v2({ modelsFolder: dir }),
+      v2({ libraryFolder: dir }),
       v2({ projectsFolder: 'x'.repeat(5000) }),
+      JSON.stringify({ format: 'motionstudio.settings', schemaVersion: 3, savedBy: '0.2.0', storage: { libraryFolder: 'relative/path' }, shortcuts: {} }),
       JSON.stringify({ format: 'motionstudio.settings', schemaVersion: 2, savedBy: '0.2.0', shortcuts: {} }),
     ]) {
       await rm(dir, { recursive: true, force: true });
@@ -117,9 +160,9 @@ describe('settings schema version 2 and the v1 → v2 migration (DATABASE_SCHEMA
     const s = make();
     await s.load();
     s.setFolder('exportsFolder', null);
-    expect(s.snapshot().settings.storage).toEqual({ projectsFolder: { displayName: expect.any(String) }, exportsFolder: null });
+    expect(s.snapshot().settings.storage).toEqual({ projectsFolder: { displayName: expect.any(String) }, exportsFolder: null, libraryFolder: null });
     expect(s.reset('storage').ok).toBe(true);
-    expect(s.snapshot().settings.storage).toEqual({ projectsFolder: null, exportsFolder: null });
+    expect(s.snapshot().settings.storage).toEqual({ projectsFolder: null, exportsFolder: null, libraryFolder: null });
     await until(() => s.snapshot().save === 'saved');
     expect(JSON.parse(await readFile(file(), 'utf8')).storage).toEqual({});
   });
@@ -366,7 +409,7 @@ describe('the folder and storage channels (IPC-52, IPC-75, IPC-77)', () => {
     const u = await router.invoke(CH.storageUsage, EDITOR, undefined);
     expect(u).toMatchObject({
       ok: true,
-      value: { cacheBytes: 2048, modelsBytes: 0, folders: { projectsFolder: { state: expect.stringMatching(/^(ok|lowSpace)$/) }, exportsFolder: { state: 'missing', freeBytes: null } } },
+      value: { cacheBytes: 2048, modelsBytes: 0, folders: { projectsFolder: { state: expect.stringMatching(/^(ok|lowSpace)$/) }, exportsFolder: { state: 'missing', freeBytes: null }, libraryFolder: null } },
     });
     expect(u.ok && typeof (u.value as { freeBytes: unknown }).freeBytes).toBe('number');
     expect(JSON.stringify(u)).not.toContain(dir);

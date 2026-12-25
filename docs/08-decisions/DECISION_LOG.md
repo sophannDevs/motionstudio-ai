@@ -74,6 +74,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-055](#dec-055--cut-out-parts-are-images-of-the-drawings-size) | Cut-out parts are images of the drawing's size | PROPOSED | `system-architect` in DEV-210 (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-210 (CHAR-10, CHAR-11) |
 | [DEC-056](#dec-056--a-character-is-shared-as-a-folder-and-import-trusts-nothing-in-it) | A character is shared as a folder, and import trusts nothing in it | PROPOSED | `security-reviewer`, by reading (approach approved with the Phase 14 slice 1 plan, owner, 2026-12-23) | DEV-213 (CHAR-13) |
 | [DEC-057](#dec-057--mouths-follow-loudness-by-a-fixed-rule-and-ordinary-keys) | Mouths follow loudness, by a fixed rule and ordinary keys | PROPOSED | `system-architect`, by reading (approach approved with the Phase 15 slice 1 plan, owner, 2026-12-24) | DEV-221, DEV-222 (LIP-03) |
+| [DEC-058](#dec-058--a-template-is-a-small-project-in-a-folder-the-user-chooses) | A template is a small project, in a folder the user chooses | PROPOSED | Not yet reviewed (approach approved with the Phase 16 slice 1 plan, owner, 2026-12-25) | DEV-230 to DEV-234 (PROJ-06 to PROJ-08) |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2068,6 +2069,36 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-058 · A template is a small project, in a folder the user chooses
+
+**Status:** PROPOSED · **Date:** 2026-12-25 · **Related:** [P16_SLICE1_PLAN.md](../05-development/tasks/P16_SLICE1_PLAN.md); [DATABASE_SCHEMA.md](../03-architecture/DATABASE_SCHEMA.md) §2; [IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §7.10; DEC-056; PROJ-06 to PROJ-08; DEV-230 to DEV-234.
+
+**Context.** The owner wants to save finished work and use it again, on this computer or another. Projects must not break when a template changes, and a template can come from another person.
+
+**Proposal.**
+1. A template holds a valid project document, a short description, the list of texts to fill in, and its media with checksums. The project checker, evaluator, renderer and export are used unchanged.
+2. Starting a project copies everything. The project keeps no link to the template.
+3. Templates live in a library folder the user chooses in Settings › Storage, one folder per template and version. App data holds only the folder's path.
+4. A shared template is one version folder, named `Name.mstemplate`. It is checked like a character package (DEC-056), and again every time it is used.
+5. Voices, script lines, takes, generated recordings, hidden layers and paths never go into a template, and an imported one that holds them is refused.
+6. A saved version never changes. The first slice saves version 1 only.
+
+**Alternatives considered.**
+- A separate template format with its own scenes and layers: smaller files, but a second checker, evaluator and renderer path to keep the same.
+- Projects that refer to templates: changes would spread to every project, but a missing or changed template would break them.
+- Templates in app data: no folder to choose, but app data may be lost, and holds no project content.
+- A zip archive: refused for the reasons in DEC-056.
+
+**Consequences.**
+- No project schema, evaluator, renderer, export or dependency change. The settings file goes to version 3.
+- A template carries the project format version, so it needs the same migrations as projects when that version changes.
+- Media is copied for each template and each project, which uses more disk space.
+- The user chooses a folder before the first save.
+
+**Validation required before acceptance.** An architecture review in DEV-230 and a security review in DEV-234; DEV-230 to DEV-234 meet PROJ-06 to PROJ-08; the owner's own run in DEV-235; the owner approves. The format and the file ending are not final before the architecture review.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2128,3 +2159,4 @@ The status stays PROPOSED.
 | 2026-12-23 | Phase 14 slice 1: DEC-056 added (a character is shared as a folder; import trusts nothing in it), PROPOSED; the index row of DEC-055, left out before, added |
 | 2026-12-24 | DEV-214 closed without the owner's run: note on DEC-056 (one validation item stays open); status unchanged |
 | 2026-12-24 | Phase 15 slice 1: DEC-057 added (mouths follow loudness, by a fixed rule and ordinary keys), PROPOSED |
+| 2026-12-25 | Phase 16 slice 1: DEC-058 added (a template is a small project, in a folder the user chooses), PROPOSED |

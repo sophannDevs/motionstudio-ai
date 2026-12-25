@@ -362,6 +362,25 @@ Added on 2026-12-24, with the owner's approval of the Phase 15 slice 1 plan ([P1
 | LIP-03 | 1. On made tones, the mouth first opens within 1 frame of the sound's start and is shut no later than 1 frame after its end. 2. Every silence of 0.2 s or more shows a shut mouth, and no open stretch is longer than the set time. 3. The same sound and project give the same keys apart from IDs. 4. Keys are ordinary hold keys, written in one undo step. 5. Running it again changes only mouth keys inside the clip's time. 6. Preview and MP4 show the same mouth at sampled points. 7. The app never calls it lip sync |
 | VOICE-09 | 1. A new or edited line in Latin letters without Khmer is saved as English, and a Khmer line as Khmer. 2. An English line shows no Khmer warning. 3. Long English text is split at sentence ends. 4. Khmer text is split exactly as before. 5. Existing takes stay ready |
 
+## 15. Phase 16 additions (after the MVP)
+
+Added on 2026-12-25, with the owner's approval of the Phase 16 slice 1 plan ([P16_SLICE1_PLAN.md](../05-development/tasks/P16_SLICE1_PLAN.md)). PROJ-07, PROJ-08 and ANIM-13 are **not counted** in §9; their tier is "Should (Phase 16)". PROJ-06 keeps its row in §2 and its tier (Could, MS-12). The owner agreed to build it before every Must feature meets its criteria; only its criteria are new here. No AI model is involved.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| PROJ-07 | Save a scene or project as a template | Pictures, characters, text and movement are copied; voices never are | Should (Phase 16) | PROJ-03 | REQ-10 | SCR-03, SCR-08 | DEV-230, DEV-231 |
+| PROJ-08 | Template library, export and import | A library folder the user chooses, a gallery, and sharing as a folder | Should (Phase 16) | PROJ-07 | REQ-10 | SCR-03, SCR-13 | DEV-230, DEV-231, DEV-234 |
+| ANIM-13 | Caption style for text | One look for chosen text, without changing words or timing | Should (Phase 16) | ANIM-05 | REQ-07 | SCR-08 | DEV-233 |
+
+PROJ-06 is built by DEV-230 and DEV-232.
+
+| ID | Acceptance criteria |
+|---|---|
+| PROJ-06 | 1. With the words unchanged, the new project shows the same picture as the template's source at sampled frames. 2. It opens, saves, reopens and exports with the library folder moved away. 3. It has its own project ID, and the template's size and rates. 4. Khmer words typed into a Latin text are drawn with the Khmer font. 5. The template's files are byte-identical afterwards. 6. A failed creation leaves no folder |
+| PROJ-07 | 1. The source project's files and undo history are unchanged. 2. A scene saved as a template shows the same picture as that scene at every sampled frame, including movement that crosses its edges. 3. The template holds no voice, line, take, generated recording or path. 4. Every file copied is named before saving. 5. A failed save leaves nothing in the library |
+| PROJ-08 | 1. The gallery works with no project open, and its counts come from data. 2. A template exported and imported into an empty library makes a project with the same picture. 3. Each refused case listed under DEV-234 gives a reason and leaves no file. 4. Export never overwrites. 5. A damaged template is shown as damaged and does not hide the others. 6. Delete can be undone, then goes to the Trash |
+| ANIM-13 | 1. Words, line breaks and timing are unchanged. 2. It is one undo step. 3. At the caption's start, the text is inside the picture at every tested camera zoom. 4. Skipped layers are counted, with the reason. 5. Preview and MP4 show the same at sampled points |
+
 ## Change history
 
 | Date | Change |
@@ -384,3 +403,4 @@ Added on 2026-12-24, with the owner's approval of the Phase 15 slice 1 plan ([P1
 | 2026-12-22 | §12: the owner approved DEV-200 as complete, including the stricter STORY-03 criterion 5 |
 | 2026-12-23 | §13: CHAR-10 to CHAR-13 added as Phase 14 additions (owner approval of the Phase 14 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-24 | §14: LIP-03 and VOICE-09 added as Phase 15 additions (owner approval of the Phase 15 slice 1 plan); the MVP counts in §9 are unchanged |
+| 2026-12-25 | §15: PROJ-07, PROJ-08 and ANIM-13 added as Phase 16 additions, and criteria for PROJ-06 (owner approval of the Phase 16 slice 1 plan); the MVP counts in §9 are unchanged |

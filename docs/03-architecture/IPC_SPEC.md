@@ -283,6 +283,22 @@ The payload limit is `SETTINGS_IPC_MAX_BYTES`, 16 KB (`app/src/shared/schema/set
 - IPC-80 and IPC-85 are not sent: the renderer derives the save state, and availability is computed at open and after relink.
 - IPC-86 `app:beforeQuit`: main waits for the answer as long as the page responds, and closes without saving only when the page stops answering.
 
+### 7.10 Templates (planned, Phase 16)
+
+Approved with the Phase 16 slice 1 plan on 2026-12-25 and **not built**. Each task settles its payloads and adds an as-built note.
+
+| ID | Channel | Request | Response | Level | Window | Tier | Feature |
+|---|---|---|---|---|---|---|---|
+| IPC-62 | `templates:list` | — | Each template's details, or why it cannot be used | D0 | E | Should (Phase 16) | PROJ-08 (DEV-231) |
+| IPC-63 | `templates:save` | The open project's ID, the template content and its card picture | The new template's details | D2 | E | Should (Phase 16) | PROJ-07 (DEV-231) |
+| IPC-64 | `templates:delete` | Template ID | — | D3 | E | Should (Phase 16) | PROJ-08 (DEV-231) |
+| IPC-65 | `templates:export` | Template ID, folder grant | The folder's name | D2 | E | Should (Phase 16) | PROJ-08 (DEV-234) |
+| IPC-66 | `templates:import` | Folder grant | The new template's details | D2 | E | Should (Phase 16) | PROJ-08 (DEV-234) |
+
+- IPC-10 `project:create` gains the template's ID, version and filled-in words (DEV-232). This replaces the `templateId?` planned in §7.2.
+- IPC-52 gains two single-use folder purposes, for export and import. IPC-77 gains the library folder.
+- The media scheme (§11) also serves a template's card picture, by template ID and never by path.
+
 ## 8. Main → renderer
 
 ### 8.1 Events
@@ -433,3 +449,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-22 | §7.3: IPC-25 `assets:importSample` added for the sample cast (DEV-202) |
 | 2026-12-23 | §7.3 and §10: IPC-26 `assets:saveImage` and its limits added for images the app makes (DEV-210) |
 | 2026-12-23 | §6, §7.3 and §10: IPC-27 `characters:exportPackage`, IPC-28 `characters:importPackage`, their two single-use folder purposes and limits (DEV-213) |
+| 2026-12-25 | §7.10 added: IPC-62 to IPC-66 for templates, planned and not built (owner approval of the Phase 16 slice 1 plan) |

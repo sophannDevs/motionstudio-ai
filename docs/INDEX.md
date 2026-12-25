@@ -69,11 +69,13 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/tasks/P15_M0_PLAN.md](05-development/tasks/P15_M0_PLAN.md) | **Phase 15, Milestone 15.0.** The voice and lip sync audit and architecture proposal: what exists, Khmer and English limits, the first slice, tools, experiments and risks | 15 · Voice | §13 approved by the owner 2026-12-24 |
 | [05-development/tasks/P15_SLICE1_PLAN.md](05-development/tasks/P15_SLICE1_PLAN.md) | **Phase 15, slice 1 (15.A).** Plan: mouths follow the sound, and English lines handled as English (DEV-220 to DEV-223, LIP-03, VOICE-09) | 15 · Voice | Approved by the owner, 2026-12-24; DEV-220 to DEV-222 completed |
 | [05-development/tasks/P15_MOUTH_UI_PROPOSAL.md](05-development/tasks/P15_MOUTH_UI_PROPOSAL.md) | **Phase 15, slice 1.** Screen proposal: a Mouth section for a voice clip, and the AI Studio messages (DD-34) | 15 · Voice | Approved by the owner, 2026-12-24 |
-| [05-development/tasks/P16_M0_PLAN.md](05-development/tasks/P16_M0_PLAN.md) | **Phase 16 (proposed), Milestone 16.0.** Analysis of a reference video (movement, camera, sound), what the app can already do, gaps, architecture and roadmap | 16 · Video style | Draft, awaiting the owner |
+| [05-development/tasks/P16_M0_PLAN.md](05-development/tasks/P16_M0_PLAN.md) | **Shots plan, kept for later (first proposed as Phase 16).** Analysis of a reference video (movement, camera, sound), what the app can already do, gaps, architecture and roadmap | 16 · Video style | Parked by the owner, 2026-12-25 |
+| [05-development/tasks/P16_SLICE1_PLAN.md](05-development/tasks/P16_SLICE1_PLAN.md) | **Phase 16, slice 1.** Plan: templates you can save, use and share, and one caption style; no AI model (DEV-230 to DEV-235) | 16 · Templates | Approved by the owner, 2026-12-25; no task started |
+| [05-development/tasks/P16_TEMPLATES_UI_PROPOSAL.md](05-development/tasks/P16_TEMPLATES_UI_PROPOSAL.md) | **Phase 16, slice 1.** Screen proposal: the Templates tab, Save as a template, New project from a template, caption style, and their differences from the approved design (DD-35) | 16 · Templates | Approved by the owner, 2026-12-25 |
 | [ARCHITECTURE_READINESS_REPORT.md](ARCHITECTURE_READINESS_REPORT.md) | **Start here for Phase 9.** Phase 8 architecture readiness and approval package | 8 · Architecture | For owner review |
 | [POC_READINESS_REPORT.md](POC_READINESS_REPORT.md) | Phase 7 proof-of-concept readiness: READY WITH CONDITIONS | 7 · PoC | For owner review |
 | [06-quality/AI_DEVELOPMENT_SECURITY.md](06-quality/AI_DEVELOPMENT_SECURITY.md) | Agent permissions, permission rules, credentials, approvals, security findings | 4 · AI environment | For owner review |
-| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-057, all PROPOSED | 2–5, ongoing | For owner review |
+| [08-decisions/DECISION_LOG.md](08-decisions/DECISION_LOG.md) | Engineering decisions DEC-001 to DEC-058, all PROPOSED | 2–5, ongoing | For owner review |
 | [01-product/PRODUCT_VISION.md](01-product/PRODUCT_VISION.md) | **Start here for the product.** Purpose, users, principles, boundaries, success metrics | 5 · Documentation | Draft |
 | [01-product/PRD.md](01-product/PRD.md) | Personas, requirement-to-tier mapping, FR and NFR items, requirement conflicts (RA) | 5 · Documentation | Draft |
 | [01-product/FEATURES.md](01-product/FEATURES.md) | 87 features with tiers, screen features and acceptance criteria | 5 · Documentation | Draft |
@@ -294,3 +296,5 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-24 | Phase 15: DEV-222 approved by the owner; completed |
 | 2026-12-24 | Phase 16 (proposed): P16_M0_PLAN added (Milestone 16.0 analysis and proposal, draft) |
 | 2026-12-25 | Phase 15: P15_SLICE1_REPORT added (slice 1 report, draft); DEV-223 started |
+| 2026-12-25 | Phase 16: P16_SLICE1_PLAN and P16_TEMPLATES_UI_PROPOSAL added, awaiting approval; P16_M0_PLAN parked by the owner |
+| 2026-12-25 | Phase 16: the slice 1 plan and screen proposal approved by the owner; decision log now DEC-001 to DEC-058 |

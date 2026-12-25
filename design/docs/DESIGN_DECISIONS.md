@@ -99,6 +99,14 @@ The owner approved the UI proposal [P15_MOUTH_UI_PROPOSAL.md](../../docs/05-deve
 |---|---|---|---|
 | DD-34 | **Mouths follow the sound (Phase 15).** The editor's audio panel gets a Mouth section for one selected clip: a character choice and "Move mouth with this sound". AI Studio's mouth movement follows each line's sound, says it is not lip sync, and stops with the file's name when a sound cannot be read. An English line no longer shows the Khmer advice on Voiceover. The Talk gesture is unchanged. One addition to the proposal (owner, DEV-221 approval, 2026-12-24): AI Studio's Output panel names the script's languages (Khmer, English, or both) instead of always Khmer. The prototype and its screenshots are unchanged | The editor's audio panel (SCR-08), AI Studio (SCR-05) and Voiceover (SCR-07) | LIP-03, VOICE-09 |
 
+## Decisions of 2026-12-25 (Phase 16, slice 1)
+
+The owner approved the UI proposal [P16_TEMPLATES_UI_PROPOSAL.md](../../docs/05-development/tasks/P16_TEMPLATES_UI_PROPOSAL.md) on 2026-12-25 with the recommended answer to each question.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-35 | **Templates you save, use and share (Phase 16).** The Library's Templates tab works with no project open and starts empty: no ready-made templates, favourites or "My templates" for now, and a still picture instead of a playing preview. New: a Save as a template dialog that names what is copied and asks which texts to fill in, Import and Export, a Library folder in Settings › Storage, and a Caption style section in the editor. In New project, "Create from template" hides the size fields, and the template chosen in the Library stays chosen. The differences from the prototype are listed in the proposal §8; the prototype and its screenshots are unchanged | Library (SCR-03), Home and New project (SCR-01), the project menu and the editor's right panel (SCR-08), Settings › Storage (SCR-13) | PROJ-06 to PROJ-08, ANIM-13 |
+
 ---
 
 ## Change history
@@ -125,3 +133,4 @@ The owner approved the UI proposal [P15_MOUTH_UI_PROPOSAL.md](../../docs/05-deve
 | 2026-12-23 | DD-33: one DEV-213 difference from the proposal added (owner, DEV-213 approval) |
 | 2026-12-24 | DD-34 added: mouths follow the sound (owner, Phase 15 UI proposal approval) |
 | 2026-12-24 | DD-34: one DEV-221 addition to the proposal added (the Output panel's language; owner, DEV-221 approval) |
+| 2026-12-25 | DD-35 added: templates and the caption style (owner, Phase 16 UI proposal approval) |

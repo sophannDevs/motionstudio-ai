@@ -94,6 +94,11 @@
       "cmd": "After the rule for things above a small person: unit, dom, type checks, import rule from app/; e2e promptStudio, aistudio, scriptToMp4 and editorScreens on a separate build and copy of the code",
       "exit_code": 0,
       "summary": "1,437 unit and 721 dom tests passed; type checks and import rule clean; 15 e2e tests passed"
+    },
+    {
+      "cmd": "After the voice level rule: unit, dom, type checks, import rule from app/; e2e aistudio, promptStudio, editorScreens and scriptToMp4 on a separate build and copy of the code",
+      "exit_code": 0,
+      "summary": "2,163 unit and dom tests passed; type checks and import rule clean (274 files); 15 e2e tests passed, after an earlier run failed because that copy was built without its build settings"
     }
   ],
   "gates": {
@@ -136,7 +141,8 @@
         12,
         13,
         14,
-        15
+        15,
+        16
       ],
       "findings": []
     },

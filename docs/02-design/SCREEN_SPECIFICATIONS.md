@@ -93,6 +93,17 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 - **The cards are one Tab stop.** The arrow keys, Home and End move between them without opening them.
 - **The "Missing" badge** moved to the right, to make room for the box.
 
+**Clear plain backgrounds, as built (2026-12-25, DEV-242).** The button "Clear backgrounds…" beside "N selected" opens it. It follows the same proposal (§4, §6). Beyond it:
+- **A tick on each row** leaves a picture out, by a click or with Space. Such a row says "Skipped".
+- **States added:** "One colour", "From Cut out", "Missing", "Cannot be opened", "Checking…", and after a run "Cleared" and "Failed". A picture the Cut out tab made is left out, because the character could not be cut any more.
+- **Trim edge starts at 1 px,** as the proposal's drawing shows. It takes only pixels that are still mixed with the background.
+- **A click on a leftover spot** works on the Cleared side of the handle only, and the hint says so. Ctrl+Z or Cmd+Z takes the last spot back.
+- **The handle, the zoom and the preview background** stay when another picture is chosen. With "All pictures", only the slider that was moved changes for every picture.
+- **Green** is a fixed colour outside the design tokens, like the white and the black beside it.
+- **Afterwards** the Library shows all images, with the cleared ones ticked and nothing else.
+- **After a failure or Stop** the window stays open, so that the settings and spots of the other pictures are not lost. It says what was cleared and what was not, and gives the focus to "Try again" or "Clear N backgrounds". What was cleared before that is in the project already, so going on is a second undo step.
+- **For screen readers,** the progress is spoken at the start and at each quarter, and the number of pictures that will be cleared when it changes.
+
 ### SCR-04 Characters (Must, reduced)
 
 | Item | Specification |
@@ -282,3 +293,4 @@ Neither is part of the product.
 | 2026-12-25 | DEV-231: SCR-03 note, the Templates tab and "Save as a template" as built |
 | 2026-12-25 | DEV-240: SCR-03 note, bringing in files as built, without drag and drop |
 | 2026-12-25 | DEV-241: SCR-03 note, tick boxes as built, without the two buttons and the filters |
+| 2026-12-25 | DEV-242: SCR-03 note, clearing plain backgrounds as built |

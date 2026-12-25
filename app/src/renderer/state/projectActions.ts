@@ -1,6 +1,6 @@
 // Project workflows in the renderer: create, open, save, Save As, close, autosave, recovery, assets.
 // Every call goes through window.msApi and handles both Result branches (IPC_SPEC §9).
-import { appError, type AppError, type Asset, type Grant, type MsApi, type OpenedProject, type ProjectSettings, type Result } from '../../shared/schema';
+import { appError, type AppError, type Asset, type Grant, type ImageMaker, type MsApi, type OpenedProject, type ProjectSettings, type Result } from '../../shared/schema';
 import { commands, useProjectStore } from './projectStore';
 import { toast, type ToastInput } from './toastStore';
 import { ask } from './confirmStore';
@@ -229,10 +229,10 @@ export function redoProject(): void {
  * Saves a picture the app made (IPC-26). The asset it returns joins the project only when a command adds it.
  * Main saves one at a time, so callers wait for each.
  */
-export async function saveMadeImage(label: string, png: string): Promise<Result<Asset>> {
+export async function saveMadeImage(label: string, png: string, madeBy?: ImageMaker): Promise<Result<Asset>> {
   const { projectId } = store();
   if (!projectId) return { ok: false, error: appError('E_NOT_FOUND') };
-  const r = await call((a) => a.assets.saveImage({ projectId, label: label.slice(0, 120), png }));
+  const r = await call((a) => a.assets.saveImage({ projectId, label: label.slice(0, 120), png, ...(madeBy ? { madeBy } : {}) }));
   return r.ok ? { ok: true, value: r.value.asset } : r;
 }
 

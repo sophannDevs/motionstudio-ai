@@ -156,7 +156,7 @@ interface OpenedProject {
 | IPC-23 | `assets:peaks` | `{ projectId, assetId, resolution }` | `{ peaks: number[] }` (cached in `cache/`) | D0 | E | Must | ASSET-02 |
 | IPC-24 | `assets:purgeUnused` | `{ projectId, assetIds: ID[] }` | `{ removed: ID[] }` | D2 | E | Should | ASSET-03 |
 | IPC-25 | `assets:importSample` | `{ projectId }` | `{ assets, failures }` (the shape of IPC-20 as built) | D2 | E | Should (Phase 13) | STORY-05 |
-| IPC-26 | `assets:saveImage` | `{ projectId, label, png }` (`png`: base64 text) | `{ asset }` | D2 | E | Should (Phase 14) | CHAR-10 |
+| IPC-26 | `assets:saveImage` | `{ projectId, label, png, madeBy? }` (`png`: base64 text; `madeBy`: §7.11, DEV-242 note) | `{ asset }` | D2 | E | Should (Phase 14) | CHAR-10 |
 | IPC-27 | `characters:exportPackage` | `{ projectId, folder: Grant, character, images: Record<ID, sha256>, note? }` | `{ folderName, images }` (a count) | D2 | E | Should (Phase 14) | CHAR-13 |
 | IPC-28 | `characters:importPackage` | `{ projectId, folder: Grant }` | `{ character, assets, note? }` | D2 | E | Should (Phase 14) | CHAR-13 |
 
@@ -332,6 +332,8 @@ Approved with the Phase 16A step 1 plan on 2026-12-25. **Built: IPC-54 and the c
 - **One import at a time per project.** A second call gets `E_RATE` before its grants are used, so the window can send it again.
 - **A closed project gets nothing more:** main answers `E_NOT_FOUND`, removes the file it was writing, and records no link.
 
+**DEV-242 note (2026-12-25), as built.** IPC-26 `assets:saveImage` also takes `madeBy?`: `cutOut` or `clearBackground`. Left out, it means `cutOut`, as before. Main writes the origin from it, `generated` with the engine `cut-out` or `clear-background`; any other value is refused, so the window cannot choose an engine name. The cut-out tool deletes only images with its own engine name. The limits and checks of §7.3 are unchanged.
+
 ## 8. Main → renderer
 
 ### 8.1 Events
@@ -489,3 +491,4 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-25 | §7.10 and §11: IPC-62 to IPC-64 as built, `templates:undoDelete`, and the address of a template's picture (DEV-231) |
 | 2026-12-25 | §7.11 added: IPC-29, IPC-54 and IPC-67 to IPC-69 for bringing in pictures and the character library, planned and not built (owner approval of the Phase 16A step 1 plan) |
 | 2026-12-25 | §6, §7.6 and §7.11: IPC-54 `dialogs:importFolder` and the changes to IPC-20 and IPC-51 as built; the purpose `importCopy` (DEV-240) |
+| 2026-12-25 | §7.3 and §7.11: IPC-26 takes `madeBy`, as built (DEV-242) |

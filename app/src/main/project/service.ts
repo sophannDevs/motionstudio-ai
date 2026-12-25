@@ -9,6 +9,7 @@ import {
   CHARACTER_PACKAGE_FORMAT,
   CHARACTER_PACKAGE_LIMITS,
   CHARACTER_PACKAGE_VERSION,
+  CLEARED_ENGINE,
   CUT_OUT_ENGINE,
   MADE_IMAGE_LIMITS,
   PROJECT_FOLDER_SUFFIX,
@@ -29,6 +30,7 @@ import {
   type Asset,
   type CharacterPackage,
   type CharacterRecord,
+  type ImageMaker,
   type ImportedCharacter,
   type OpenedProject,
   type ProjectDocument,
@@ -1193,7 +1195,7 @@ export class ProjectService {
    * first, so a refused image leaves no file. It is not added to the voice ledger, so it can never be a voice
    * reference.
    */
-  async saveMadeImage(windowId: number, projectId: string, label: string, png: string): Promise<Result<{ asset: Asset }>> {
+  async saveMadeImage(windowId: number, projectId: string, label: string, png: string, madeBy: ImageMaker = 'cutOut'): Promise<Result<{ asset: Asset }>> {
     const entry = this.open.get(projectId);
     if (!entry || entry.windowId !== windowId) return fail('E_NOT_FOUND');
     // One at a time per project, so waiting images cannot pile up in memory. Checked before the costly decode;
@@ -1232,7 +1234,7 @@ export class ProjectService {
       sha256: sha256(bytes),
       mime,
       image: { width, height, hasAlpha },
-      origin: { kind: 'generated', engine: CUT_OUT_ENGINE },
+      origin: { kind: 'generated', engine: madeBy === 'clearBackground' ? CLEARED_ENGINE : CUT_OUT_ENGINE },
       importedAt: this.iso(),
     };
     trustAsset(entry, asset);

@@ -1,0 +1,182 @@
+{
+  "task": "DEV-242",
+  "requirements": [
+    "REQ-01"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "5afaca3",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 297 files, 2884 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 142 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit, and node, web and e2e (from app/), each on its own",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 257 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the app was not opened"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit --shard=1/2 --maxWorkers=2 (from app/)",
+      "exit_code": 1,
+      "summary": "Test Files 2 failed, 31 passed, 1 skipped (34); Tests 2 failed, 659 passed, 7 skipped (668). One failure needs a symbolic link; the other, in network.test.ts, came from the folder set-up of the separate copy (see the rerun)"
+    },
+    {
+      "cmd": "the same with --shard=2/2, side by side with the first",
+      "exit_code": 1,
+      "summary": "Test Files 2 failed, 31 passed (33); Tests 7 failed, 627 passed, 12 skipped (646). Six need symbolic links; one, in characterPackage.test.ts, ran past its 5 seconds while other work ran (see the rerun)"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom --shard=1/2 --maxWorkers=2 (from app/)",
+      "exit_code": 1,
+      "summary": "Test Files 1 failed, 21 passed (22); Tests 1 failed, 363 passed (364). The failure, in timeline.test.tsx, ran past its 5 seconds while other work ran (see the rerun)"
+    },
+    {
+      "cmd": "the same with --shard=2/2, side by side with the first",
+      "exit_code": 0,
+      "summary": "Test Files 21 passed (21); Tests 322 passed (322)"
+    },
+    {
+      "cmd": "rerun with one worker: --project unit test/unit/network.test.ts test/unit/characterPackage.test.ts test/unit/exportEncode.test.ts, with the packages and the development FFmpeg in place",
+      "exit_code": 1,
+      "summary": "Tests 5 failed, 73 passed (78): four need symbolic links, one is the Windows H.264 encoder. The other two failures of the full run are gone"
+    },
+    {
+      "cmd": "rerun with one worker: --project dom test/dom/timeline.test.tsx",
+      "exit_code": 0,
+      "summary": "Tests 52 passed (52)"
+    },
+    {
+      "cmd": "rerun with one worker: --project dom test/dom/clearBackgrounds.test.tsx, after its waiting time was raised",
+      "exit_code": 0,
+      "summary": "Tests 18 passed (18)"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "FAIL",
+      "method": "the record's verification commands, on a separate copy of 5afaca3 with only the DEV-242 files and lines, because other sessions were changing the working tree",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "findings": [
+        "The unit tests exit 1 on this PC because of the same 8 tests that failed before DEV-242: 7 need symbolic links, 1 the Windows H.264 encoder. No test added or changed by DEV-242 fails, except the link test in savedImage.test.ts that failed before. All unit tests must be run on the owner’s Mac before this gate can pass.",
+        "The desktop tests, clearBackground.e2e.test.ts among them, were not run: desktop windows are not opened on this PC."
+      ]
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "ASSET-07 criterion 6 (Preview and MP4 the same) has only a desktop test, which waits for the owner’s Mac, and nobody has seen the window in the running app. The other criteria have passing unit or screen tests; the mapping and its limits are in the record."
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review each by two agents, reading only; interpretation, not observed evidence",
+      "review": {
+        "by": "system-architect and ui-ux-reviewer",
+        "summary": "Nothing blocking in either. Architecture: no breach of the limits or of a trust boundary found; four should-fix items (Trim edge took pixels of hard-edged figures, the message limit of main, Stop losing the settings of the other pictures, Ctrl+Z with another keyboard layout), all fixed; three notes, two of them kept as known limits in the record, the third about files of other tasks. Screens: seven should-fix items and seven of eight optional ones fixed; the border-only mark of the chosen preview background is left as in the Cut out tab. The fixes have tests but were not reviewed again."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "Run on Windows only. The 8 unit test failures are the ones recorded in DEV-230.json.",
+    "One component test, for the filters of the Library, needs DEV-241 part 2 and is not in the separate copy; it passed in the shared working tree (19 of 19).",
+    "The window was not seen in the running app, nor compared with a screenshot.",
+    "The 0.2 to 0.4 s for the rule are 12 timings on one drawn picture of 2048 × 2048 px while other work ran."
+  ]
+}

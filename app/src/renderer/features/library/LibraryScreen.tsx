@@ -28,10 +28,11 @@ import { TIMEBASE, type Asset } from '../../../shared/schema';
 import { MOTION_PRESETS } from '../../../shared/commands';
 import { chordFromKey } from '../../../shared/shortcuts';
 import { IS_MAC } from '../../shortcuts/platform';
+import { ClearBackgroundsDialog } from './ClearBackgroundsDialog';
 import { MotionLibrary } from './MotionLibrary';
 import { TemplateLibrary } from './TemplateLibrary';
 import { moveInList } from './moveInList';
-import { SelectionBar, TickBox, useTicks } from './ticks';
+import { SelectionBar, TickBox, notPictures, useTicks } from './ticks';
 
 const SEARCH: Record<LibraryTab, string> = { assets: 'Search Asset Library', motion: 'Search Motion Library', templates: 'Search Templates' };
 type Category = 'image' | 'audio';
@@ -272,6 +273,8 @@ export function LibraryScreen() {
   // Ticks (DEV-241). The grid is one Tab stop: the card reached last, then the open one, then the first.
   const ticks = useTicks(shown);
   const [reached, setReached] = useState<string | null>(null);
+  /** The pictures the Clear plain backgrounds window works on, while it is open (DEV-242). */
+  const [clearing, setClearing] = useState<string[] | null>(null);
   const tabStop = (shown.find((a) => a.id === reached) ?? current ?? shown[0])?.id;
   const bar = useRef<HTMLDivElement>(null);
   const clearTicks = () => {
@@ -430,7 +433,11 @@ export function LibraryScreen() {
                 <h2 className="text-h2 font-semibold">
                   {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
                 </h2>
-                <SelectionBar count={ticks.ticked.length} onClear={clearTicks} />
+                <SelectionBar count={ticks.ticked.length} onClear={clearTicks}>
+                  <Button size="sm" disabledReason={notPictures(ticks.ticked, availability)} onClick={() => setClearing(ticks.ticked.map((a) => a.id))}>
+                    Clear backgrounds…
+                  </Button>
+                </SelectionBar>
               </div>
               {assets.length > 0 && shown.length === 0 ? (
                 <EmptyState icon="search" title={`No ${noun} match`}>
@@ -507,6 +514,7 @@ export function LibraryScreen() {
           </div>
         )}
       </div>
+      {clearing ? <ClearBackgroundsDialog ids={clearing} onDone={ticks.only} onClose={() => setClearing(null)} /> : null}
     </>
   );
 }

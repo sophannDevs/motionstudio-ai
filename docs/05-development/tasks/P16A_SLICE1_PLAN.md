@@ -250,3 +250,4 @@ Commits are asked for separately. Code starts only after step 0, DEV-230 and DEV
 | 2026-12-25 | DEV-230 committed (`0d72851`), not yet approved; records DEV-240 to DEV-244, FEATURES §16, TASKS §14, IPC_SPEC §7.11, DEC-059, DEC-060 and DD-36 added; the pause of DEV-232 to DEV-235 recorded in their files; DEV-231 started by the owner, so step 1 code also waits until it is committed |
 | 2026-12-25 | "Not in this step": blinking moved to DEV-262 (owner, acting moves plan approval) |
 | 2026-12-25 | DEV-240 started before step 0, DEV-223 and DEV-230 are closed: the owner put off the checks that need the real app. Everything but drag and drop is built; what differs is in [DEV-240.md](DEV-240.md) |
+| 2026-12-25 | DEV-242 started by the owner before DEV-240 is approved, and built; what differs is in [DEV-242.md](DEV-242.md) |

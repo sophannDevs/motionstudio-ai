@@ -290,7 +290,7 @@ export function createHandlers(d: HandlerDeps) {
     // IPC-26 (DEV-210): a picture the window made. It sends pixels and a label; main checks and names the file.
     [CH.assetsSaveImage]: async (input, s) => {
       const req = input as In<typeof CH.assetsSaveImage>;
-      return service.saveMadeImage(s.windowId, req.projectId, req.label, req.png);
+      return service.saveMadeImage(s.windowId, req.projectId, req.label, req.png, req.madeBy);
     },
     [CH.assetsRelink]: async (input, s) => {
       const req = input as In<typeof CH.assetsRelink>;

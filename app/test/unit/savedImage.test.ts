@@ -9,7 +9,7 @@ import { makeAuthorizeD2 } from '../../src/main/ipc/handlers';
 import { createRouter } from '../../src/main/ipc/router';
 import { GrantStore } from '../../src/main/grants';
 import { ProjectService } from '../../src/main/project/service';
-import { AssetSchema, CH, CHANNELS, IPC_LIMITS, MADE_IMAGE_LIMITS, MADE_IMAGE_MAX_TEXT, NEW_PROJECT_DEFAULTS, type Result } from '../../src/shared/schema';
+import { AssetSchema, CH, CHANNELS, CLEARED_ENGINE, CUT_OUT_ENGINE, IPC_LIMITS, MADE_IMAGE_LIMITS, MADE_IMAGE_MAX_TEXT, NEW_PROJECT_DEFAULTS, type Result } from '../../src/shared/schema';
 import { jpegHeader, png } from '../support/images';
 
 const temp: string[] = [];
@@ -29,8 +29,8 @@ async function setup(decodes: () => boolean | null = () => null) {
   const router = createRouter<number>({
     resolveSender: (windowId) => ({ windowId, role: 'editor' }),
     invokeHandlers: { [CH.assetsSaveImage]: (input, s) => {
-      const r = input as { projectId: string; label: string; png: string };
-      return service.saveMadeImage(s.windowId, r.projectId, r.label, r.png);
+      const r = input as { projectId: string; label: string; png: string; madeBy?: 'clearBackground' };
+      return service.saveMadeImage(s.windowId, r.projectId, r.label, r.png, r.madeBy);
     } },
     sendHandlers: {},
     confirmD3: async () => false,
@@ -64,6 +64,13 @@ describe('assets:saveImage (IPC-26)', () => {
     expect(a).toMatchObject({ kind: 'image', name: 'Left arm.png', storage: 'copied', path: `assets/images/${a.id}.png`, mime: 'image/png', sizeBytes: bytes.length, image: { width: 20, height: 10, hasAlpha: true }, origin: { kind: 'generated', engine: 'cut-out' } });
     expect((await readFile(join(t.root, 'Made.msproj', a.path))).equals(bytes)).toBe(true);
     expect(await t.service.mediaPath(t.session, a.id)).toMatchObject({ mime: 'image/png' }); // the window can show it at once
+  });
+
+  it('records that a background was cleared, so that the cut-out tool never deletes the picture (ASSET-07 AC5)', async () => {
+    const t = await setup();
+    expect(await t.send({ madeBy: 'clearBackground' })).toMatchObject({ ok: true, value: { asset: { origin: { kind: 'generated', engine: CLEARED_ENGINE } } } });
+    expect(await t.send({ madeBy: 'cutOut' })).toMatchObject({ ok: true, value: { asset: { origin: { kind: 'generated', engine: CUT_OUT_ENGINE } } } });
+    expect(CLEARED_ENGINE).not.toBe(CUT_OUT_ENGINE);
   });
 
   it('can never become a voice reference', async () => {
@@ -104,6 +111,7 @@ describe('assets:saveImage (IPC-26)', () => {
     ['an empty image', { png: '' }, /./],
     ['a path', { path: '../../x.png' }, /./],
     ['an origin', { origin: { kind: 'import' } }, /./],
+    ['a tool it does not know', { madeBy: 'voxcpm2' }, /./],
   ])('refuses %s and leaves no file', async (_what, over, why) => {
     const t = await setup();
     const r = await t.send(over);

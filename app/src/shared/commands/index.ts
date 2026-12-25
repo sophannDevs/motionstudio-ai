@@ -5,6 +5,7 @@ export * from './audio';
 export * from './assetUses';
 export * from './characters';
 export * from './cutout';
+export * from './clearedImages';
 export * from './characterPackage';
 export * from './template';
 export * from './templateContent';

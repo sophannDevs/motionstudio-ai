@@ -14,7 +14,7 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 |---|---|---|---|---|
 | 1 | Install and first run | Installation on Windows 11, first-run setup, hardware check, where data and models are stored | Must | Not available |
 | 2 | Create and manage projects | New project (format, fps, aspect), open, save, autosave, recover, recent projects | Must | Not available |
-| 3 | Import assets | Images and audio, copy or link, the asset library, missing media and relinking | Must | Not available |
+| 3 | Import assets | Images and audio, copy or link, the asset library, missing media and relinking. Clearing a plain background from many pictures: what can be cleared, Tolerance, Trim edge and leftover spots (Should, Phase 16A) | Must | Not available |
 | 4 | Characters | Static and cut-out characters: parts, pivots, expressions, mouth shapes. Background removal if the AI slice ships. Saving a character as a folder and adding it to another project | Must; background removal Should | Not available |
 | 5 | Animate | Layers, transforms, keyframes, easing, motion presets, the camera | Must | Not available |
 | 6 | The timeline | Tracks, clips, trim, split, snap, ordering, in/out range, playback | Must | Not available |
@@ -38,3 +38,4 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 | 2026-12-24 | Row 7: mouths that follow the sound added to the planned content (DEV-222) |
 | 2026-12-25 | Row 14 added: templates (DEV-231) |
 | 2026-12-25 | Row 7: syncing voices to the scenes added to the planned content (DEV-254) |
+| 2026-12-25 | Row 3: clearing plain backgrounds added to the planned content (DEV-242) |

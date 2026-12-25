@@ -67,6 +67,13 @@ Product principle 7 ([PRODUCT_VISION.md](../01-product/PRODUCT_VISION.md) §6) a
 4. **Audio edits** (trim, split, gain, fades) live in `AudioClip` fields; the source file is untouched ([AUDIO_ENGINE.md](AUDIO_ENGINE.md)).
 5. **Exceptions:** none in the MVP. A destructive edit would need its own decision.
 
+**DEV-242 note (2026-12-25), as built: clearing a plain background** (ASSET-07). A fixed colour rule in `app/src/shared/character/clearBackground.ts`, with no AI model. The result is a new PNG asset; the original file and its record do not change.
+1. **The background's colour** is the middle value of red, green and blue along the picture's edge. At least 90% of the edge must match it within Tolerance (24 of 255 at the start) **[A]**, or the picture is refused.
+2. **What goes:** everything of that colour joined to the edge from the side, from above or from below. A leftover spot goes only when the user clicks it; it is measured from the colour at the click.
+3. **Trim edge** (0 to 3 px, 1 at the start) then takes only pixels whose colour lies between the background and the pixel behind them, and which the figure does not have further in or beside them on the outline. What it takes wrongly: a light line on a darker figure, as thin as the trim and of a colour found nowhere next to it. Trim edge 0 keeps it.
+4. **Refused with a reason:** already clear, not one plain colour, an even painted checkerboard of two greys (named as such), one colour only, a missing or damaged file, and pictures made by the Cut out tab, whose size and origin the cut-out needs.
+5. **Taking the original's place** (`app/src/shared/commands/clearedImages.ts`): in layers, clips, characters, parts and variants, as one undo step, and only when the size equals the recorded one. So a picture over 2048 px, or a photo with a rotation tag ([KNOWN_ISSUES.md](../08-decisions/KNOWN_ISSUES.md) KI-42), leaves the original where it is used.
+
 ## 6. Delete, purge and replace
 
 - **Delete** removes the asset and every use of it in one command; Undo restores both exactly (ASSET-03 criterion 3; PROJECT_SCHEMA §3.2).
@@ -125,3 +132,4 @@ Copied asset paths are confined to `assets/` at parse time (SR-40) and checked o
 | 2026-12-11 | Written in Phase 5, Stage F: supported formats, the import pipeline, copy and link, non-destructive editing (§5), delete and replace, availability and relinking, the cache, tests, open questions |
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-25 | §3: note on importing folders, duplicates and the limits as built (DEV-240) |
+| 2026-12-25 | §5: note on clearing a plain background as built (DEV-242) |

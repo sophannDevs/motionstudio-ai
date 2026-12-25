@@ -1,7 +1,7 @@
 // SCR-03 Library, Templates tab (PROJ-08, DEV-231; P16_TEMPLATES_UI_PROPOSAL §1; library-templates.png). It needs no
 // open project. Everything on a card comes from the template itself, read again each time the tab opens. Starting a
 // project from a template is DEV-232; importing and exporting one is DEV-234.
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   MAX_LISTED_TEMPLATES,
   TEMPLATE_CATEGORIES,
@@ -21,6 +21,7 @@ import { formatSeconds } from '../editor/AssetPanel';
 import { formatBytes } from '../settings/StorageSection';
 import { ChooseLibraryFolder } from './ChooseLibraryFolder';
 import { SaveTemplateDialog, plural } from './SaveTemplateDialog';
+import { moveInList } from './moveInList';
 
 type Filter = 'all' | TemplateCategory;
 const label = (f: Filter) => (f === 'all' ? 'All templates' : TEMPLATE_CATEGORY_LABELS[f]);
@@ -34,21 +35,6 @@ const shape = ({ width, height }: TemplateDetails) => {
   return s ? `${s[0]}:${s[1]}` : `${width}×${height}`;
 };
 const length = (t: TemplateDetails) => formatSeconds(t.duration / TIMEBASE);
-
-/** The arrow keys, Home and End move between the buttons of a list, and choose the one they reach, as in the tabs. */
-function moveInList(e: KeyboardEvent<HTMLElement>): void {
-  if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
-  const all = [...e.currentTarget.querySelectorAll('button')];
-  const at = all.indexOf(e.target as HTMLButtonElement);
-  const top = (b: HTMLElement) => b.getBoundingClientRect().top;
-  // Buttons that start at the same height are one row.
-  const row = all.filter((b) => top(b) === top(all[0]!)).length;
-  const next = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + row, ArrowUp: at - row, Home: 0, End: all.length - 1 }[e.key];
-  if (at < 0 || next === undefined) return;
-  e.preventDefault();
-  all[next]?.focus();
-  all[next]?.click();
-}
 
 const UNUSABLE = {
   damaged: { mark: 'Damaged', text: null },
@@ -252,7 +238,7 @@ export function TemplateLibrary({ query, onClearSearch, linked }: { query: strin
         </EmptyState>
       );
     return (
-      <ul aria-label={label(filter)} onKeyDown={moveInList} className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-12">
+      <ul aria-label={label(filter)} onKeyDown={(e) => moveInList(e)} className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-12">
         {shown.map((t) => (
           <li key={t.ref}>
             <Card template={t} selected={t === current} tabStop={t === (current ?? shown[0])} onSelect={() => setSelected(t.ref)} />
@@ -264,7 +250,7 @@ export function TemplateLibrary({ query, onClearSearch, linked }: { query: strin
 
   return (
     <div className="flex min-h-0 flex-1">
-      <nav aria-label="Template categories" onKeyDown={moveInList} className="flex w-212 shrink-0 flex-col gap-2 overflow-y-auto border-r border-line-subtle bg-panel p-10">
+      <nav aria-label="Template categories" onKeyDown={(e) => moveInList(e)} className="flex w-212 shrink-0 flex-col gap-2 overflow-y-auto border-r border-line-subtle bg-panel p-10">
         {(['all', ...TEMPLATE_CATEGORIES] as const).map((f) => (
           <button
             key={f}

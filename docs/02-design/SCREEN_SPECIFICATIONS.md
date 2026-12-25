@@ -84,6 +84,15 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 - **The editor has no Folder button.** The approved proposal shows it in the Library only.
 - **For screen readers,** the count is spoken at the start and at each quarter. When a focused Stop button goes away, the focus returns to the import button.
 
+**Tick boxes, as built (2026-12-25, DEV-241, part 1).** They follow the same proposal (§1, §6). Beyond it:
+- **Not there yet:** the two buttons beside "N selected" (DEV-241, DEV-242) and the filters (DEV-241).
+- **A tick is not the open item.** A click or Enter opens an item under Details, as before. The tick box, Space, or Ctrl-click (Cmd-click on a Mac) ticks it. Shift-click ticks a range.
+- **Ctrl+A or Cmd+A** ticks every item shown, and Esc takes every tick off, while the focus is in the middle of the screen. In the search field both keep their usual meaning.
+- **Items hidden by the search or by the other category** keep their tick but are not counted, so nothing is done to a picture that is not in sight.
+- **After an import,** the new pictures are ticked, and nothing else. Copies the project already had, and sounds, are not.
+- **The cards are one Tab stop.** The arrow keys, Home and End move between them without opening them.
+- **The "Missing" badge** moved to the right, to make room for the box.
+
 ### SCR-04 Characters (Must, reduced)
 
 | Item | Specification |
@@ -272,3 +281,4 @@ Neither is part of the product.
 | 2026-12-25 | DEV-230: SCR-13 note, the library folder row |
 | 2026-12-25 | DEV-231: SCR-03 note, the Templates tab and "Save as a template" as built |
 | 2026-12-25 | DEV-240: SCR-03 note, bringing in files as built, without drag and drop |
+| 2026-12-25 | DEV-241: SCR-03 note, tick boxes as built, without the two buttons and the filters |

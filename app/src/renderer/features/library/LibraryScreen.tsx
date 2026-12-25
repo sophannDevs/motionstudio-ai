@@ -1,9 +1,9 @@
 // SCR-03 Library, Assets tab (M1: images; M4: audio, ASSET-02). Design: 03-library.png. Import by browsing, or a whole
 // folder (ASSET-05, DEV-240; copy by default, DD-06; link as an option), with a count and Stop; thumbnails through
 // ms-media:, waveforms and preview playback for audio, a list of refused files, missing badges with Relink (PROJ-05), and rename, replace and delete with
-// Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). The Templates tab (DEV-231) is the only
+// Undo (ASSET-03). Ticks choose several items (DEV-241). The Motion tab lists the motion presets (ANIM-04, DEV-082). The Templates tab (DEV-231) is the only
 // one that works with no project open. Video, fonts and effects come later; their categories say so.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { WorkflowBar } from '../../shell/WorkflowBar';
 import { LIBRARY_TABS, useGo, type LibraryTab } from '../../nav';
 import { useSearchParams } from 'react-router';
@@ -26,8 +26,12 @@ import { PreviewButton } from '../../audio/PreviewButton';
 import { useAudioEngine, Waveform } from '../../audio/Waveform';
 import { TIMEBASE, type Asset } from '../../../shared/schema';
 import { MOTION_PRESETS } from '../../../shared/commands';
+import { chordFromKey } from '../../../shared/shortcuts';
+import { IS_MAC } from '../../shortcuts/platform';
 import { MotionLibrary } from './MotionLibrary';
 import { TemplateLibrary } from './TemplateLibrary';
+import { moveInList } from './moveInList';
+import { SelectionBar, TickBox, useTicks } from './ticks';
 
 const SEARCH: Record<LibraryTab, string> = { assets: 'Search Asset Library', motion: 'Search Motion Library', templates: 'Search Templates' };
 type Category = 'image' | 'audio';
@@ -265,10 +269,35 @@ export function LibraryScreen() {
   const current = shown.find((a) => a.id === selected) ?? null;
   const missingCount = assets.filter((a) => availability[a.id] === 'missing').length;
 
+  // Ticks (DEV-241). The grid is one Tab stop: the card reached last, then the open one, then the first.
+  const ticks = useTicks(shown);
+  const [reached, setReached] = useState<string | null>(null);
+  const tabStop = (shown.find((a) => a.id === reached) ?? current ?? shown[0])?.id;
+  const bar = useRef<HTMLDivElement>(null);
+  const clearTicks = () => {
+    const leaving = bar.current?.contains(document.activeElement);
+    ticks.clear();
+    if (leaving) document.querySelector<HTMLElement>('ul[data-assets] button[tabindex="0"]')?.focus();
+  };
+  const onKeys = (e: KeyboardEvent<HTMLElement>) => {
+    const chord = chordFromKey(e.nativeEvent, IS_MAC);
+    if (chord?.code === 'KeyA' && chord.mod && !chord.alt && !chord.shift) {
+      e.preventDefault();
+      ticks.all();
+    } else if (e.key === 'Escape' && ticks.ticked.length > 0) {
+      e.preventDefault();
+      clearTicks();
+    }
+  };
+
   const doImport = async (from: typeof importImages) => {
     setPicking(true);
-    await from(link ? 'link' : 'copy');
+    const before = new Set(all.map((a) => a.id));
+    const got = await from(link ? 'link' : 'copy');
     setPicking(false);
+    // The new pictures are ready to be worked on together; one the project already had is not new.
+    const fresh = got.filter((a) => a.kind === 'image' && !before.has(a.id));
+    if (fresh.length > 0) ticks.only(fresh);
   };
 
   return (
@@ -372,7 +401,8 @@ export function LibraryScreen() {
                 </span>
               ))}
             </nav>
-            <div className="flex min-w-0 flex-1 flex-col gap-12 overflow-y-auto p-18">
+            {/* Focusable by a click on its empty space, so that the keys work there too. */}
+            <div tabIndex={-1} onKeyDown={onKeys} className="flex min-w-0 flex-1 flex-col gap-12 overflow-y-auto p-18 outline-none">
               <div className="flex flex-wrap items-center gap-12 rounded-lg border border-dashed border-line px-16 py-12">
                 <Icon name="upload" className="shrink-0 text-accent-text" />
                 <p className="min-w-260 flex-1 text-body text-fg-2">
@@ -395,9 +425,13 @@ export function LibraryScreen() {
                   <Icon name="warning" /> {missingCount} missing file{missingCount === 1 ? '' : 's'}. Select one and choose Relink.
                 </p>
               ) : null}
-              <h2 className="text-h2 font-semibold">
-                {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
-              </h2>
+              {/* As high without the bar, so that the first tick does not move the cards; in sight while something is ticked. */}
+              <div ref={bar} className={cx('flex min-h-28 flex-wrap items-center justify-between gap-x-12 gap-y-6 bg-app', ticks.ticked.length > 0 && 'sticky top-0 z-10')}>
+                <h2 className="text-h2 font-semibold">
+                  {cat.label} <span className="text-label font-normal text-fg-3">· {shown.length} items</span>
+                </h2>
+                <SelectionBar count={ticks.ticked.length} onClear={clearTicks} />
+              </div>
               {assets.length > 0 && shown.length === 0 ? (
                 <EmptyState icon="search" title={`No ${noun} match`}>
                   No {category === 'image' ? 'image' : 'audio'} name contains “{query}”.
@@ -409,15 +443,29 @@ export function LibraryScreen() {
                   {category === 'audio' ? ' Audio import needs FFmpeg on this computer.' : ''}
                 </EmptyState>
               ) : (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={cat.label} data-assets="">
+                <ul onKeyDown={(e) => moveInList(e, false)} className="grid select-none grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-12" aria-label={cat.label} data-assets="">
                   {shown.map((a) => {
                     const missing = availability[a.id] === 'missing';
                     return (
-                      <li key={a.id}>
+                      <li key={a.id} className="group relative">
                         <button
                           type="button"
                           aria-pressed={selected === a.id}
-                          onClick={() => setSelected(a.id)}
+                          aria-keyshortcuts="Space"
+                          tabIndex={a.id === tabStop ? 0 : -1}
+                          onFocus={() => setReached(a.id)}
+                          onKeyDown={(e) => {
+                            // Enter opens the card, as a click does; Space ticks it.
+                            if (e.key !== ' ' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+                            e.preventDefault();
+                            ticks.toggle(a.id);
+                          }}
+                          onClick={(e) => {
+                            if (e.shiftKey) return ticks.range(a.id);
+                            if (IS_MAC ? e.metaKey : e.ctrlKey) return ticks.toggle(a.id);
+                            ticks.opened(a.id);
+                            setSelected(a.id);
+                          }}
                           className={cx(
                             'flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left',
                             selected === a.id ? 'border-accent' : 'border-line-subtle hover:border-line-strong',
@@ -427,7 +475,8 @@ export function LibraryScreen() {
                             <Thumb asset={a} session={session} missing={missing} />
                             <span className="absolute bottom-6 right-6 rounded-sm bg-app px-4 text-label font-semibold text-fg">{ext(a)}</span>
                             {a.image?.hasAlpha ? <span className="absolute bottom-6 left-6 rounded-sm bg-app px-4 text-label text-teal">Transparent</span> : null}
-                            {missing ? <span className="absolute left-6 top-6 rounded-sm bg-app px-4 text-label text-warning-text">Missing</span> : null}
+                            {/* Beside the tick box. */}
+                            {missing ? <span className="absolute left-34 top-6 rounded-sm bg-app px-4 text-label text-warning-text">Missing</span> : null}
                             {a.storage === 'linked' ? (
                               <span className="absolute right-6 top-6 rounded-sm bg-app px-4 text-label text-fg-2">
                                 <Icon name="link" size={11} label="Linked" />
@@ -441,6 +490,7 @@ export function LibraryScreen() {
                             </span>
                           </span>
                         </button>
+                        <TickBox name={a.name} ticked={ticks.has(a.id)} show={ticks.ticked.length > 0} onToggle={() => ticks.toggle(a.id)} onRange={() => ticks.range(a.id)} />
                       </li>
                     );
                   })}

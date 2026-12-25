@@ -35,6 +35,8 @@ export type Ask =
   | { do: 'place'; place: string }
   | { do: 'black'; how: 'in' | 'out' }
   | { do: 'flash' }
+  /** Somebody is small in the whole story. */
+  | { do: 'small'; who: string }
   | { do: 'pause' };
 
 export interface Request {
@@ -44,6 +46,8 @@ export interface Request {
   speed?: 'slow' | 'fast';
   mood?: string;
   at?: ShowPosition;
+  /** "At 95% across and 49% down". */
+  spot?: { x: number; y?: number };
   from?: 'left' | 'right';
   /** Above this person. */
   above?: string;
@@ -74,6 +78,10 @@ export interface Reading {
   /** "The king" is Varro: every other name that was tied to a person, for the user to see. */
   /** Words for a person, and whom they mean; `null`: nobody the app knows, so the user is asked. */
   names: { said: string; person: string | null; sure: boolean }[];
+  /** People the prompt calls small, little or a child. */
+  small: string[];
+  /** "King Varro", as the prompt writes it, by the person's name. */
+  titled: Record<string, string>;
 }
 
 // ---- words and their forms ------------------------------------------------------------------------------------------
@@ -328,9 +336,20 @@ function verbAt(t: Token[], i: number): { form: VerbForm; hits: number[] } | nul
 }
 
 const SIDE = new Set(['left', 'right']);
+/** "at 95% across and 49% down" is one word while the prompt is read. */
+const SPOT = /^spot(\d{1,3})(?:x(\d{1,3}))?$/;
+const SPOT_SAID = /\b(\d{1,3}) ?% across(?:(?: and|,|, and)? (\d{1,3}) ?% down)?/gi;
+const asSaid = (text: string) => text.replace(/\bspot(\d{1,3})(?:x(\d{1,3}))?\b/g, (_, x: string, y?: string) => `${x}% across${y === undefined ? '' : ` and ${y}% down`}`);
 /** "at the right", "to the left side", "centre-left", "from the left". */
-function positionIn(t: Token[]): { at?: ShowPosition; from?: 'left' | 'right'; used: number[] } {
+function positionIn(t: Token[]): { at?: ShowPosition; spot?: { x: number; y?: number }; from?: 'left' | 'right'; used: number[] } {
   const w = (i: number) => t[i]?.w ?? '';
+  const exact = t.findIndex((x) => SPOT.test(x.w));
+  if (exact >= 0) {
+    const [, x, y] = SPOT.exec(w(exact))!;
+    const part = Math.min(1, Number(x) / 100);
+    const at = part < 0.29 ? 'left' : part < 0.44 ? 'centreLeft' : part <= 0.56 ? 'centre' : part <= 0.71 ? 'centreRight' : 'right';
+    return { at, spot: { x: part, ...(y === undefined ? {} : { y: Math.min(1, Number(y) / 100) }) }, used: [exact] };
+  }
   const mid = (x: string) => /^(centre|center|middle)$/.test(x);
   // "From the left to the right."
   const sides = t.map((_, i) => i).filter((i) => SIDE.has(w(i)));
@@ -568,7 +587,7 @@ function readClause(clause: Clause, s: State): { requests: Request[]; unread: Un
 
   const pos = positionIn(t);
   if (made.length === 0) use(...pos.used);
-  const where = { ...(pos.at !== undefined ? { at: pos.at } : {}), ...(pos.from !== undefined ? { from: pos.from } : {}) };
+  const where = { ...(pos.spot !== undefined ? { spot: pos.spot } : {}), ...(pos.at !== undefined ? { at: pos.at } : {}), ...(pos.from !== undefined ? { from: pos.from } : {}) };
   const ab = t.findIndex((x) => x.w === 'above' || x.w === 'over');
   const over = ab >= 0 ? m.find((x): x is Extract<Mention, { person: string }> => 'person' in x && x.at > ab) : undefined;
   const by = t.findIndex((x) => ['behind', 'beside', 'around', 'near'].includes(x.w));
@@ -896,6 +915,7 @@ export function readPrompt(prompt: string, names: ReaderNames): Reading {
     .replace(/\r\n?/g, '\n')
     // The sign that stands for a quotation below is not the user's; runs of spaces would make the patterns slow.
     .replace(/§/g, ' ')
+    .replace(SPOT_SAID, (_, x: string, y?: string) => `spot${x}${y === undefined ? '' : `x${y}`}`)
     .replace(/[^\S\n]+/g, ' ')
     .replace(/[“"„]([^”"“]{1,400})[”"]/g, (_, q: string) => {
       quotes.push(q.trim());
@@ -909,7 +929,8 @@ export function readPrompt(prompt: string, names: ReaderNames): Reading {
       const g = Object.hasOwn(PERSON_NOUNS, w) ? PERSON_NOUNS[w] : undefined;
       if (g === 'he' || g === 'she') s.gender.set(p.name, g);
     }
-  titles(text, s);
+  const titled = titles(text, s);
+  const small = smallPeople(text, s);
   const scenes: ReadScene[] = [];
   for (const block of text.split(/\n\s*\n/)) {
     let scene: ReadScene | null = null;
@@ -934,14 +955,20 @@ export function readPrompt(prompt: string, names: ReaderNames): Reading {
     if (scenes.length === 0) scenes.push(over);
     over.items.push({ kind: 'unread', unread: { text: `${prompt.slice(PROMPT_LIMIT, PROMPT_LIMIT + 60)}…`, why: `A prompt has at most ${PROMPT_LIMIT.toLocaleString('en')} characters. The rest is left out.` } });
   }
+  for (const x of scenes.flatMap((c) => c.items)) {
+    if (x.kind === 'request') Object.assign(x.request, { text: asSaid(x.request.text), unread: x.request.unread.map(asSaid) });
+    else x.unread.text = asSaid(x.unread.text);
+  }
   return {
+    small, titled,
     scenes: scenes.filter((x) => x.items.length > 0 || x.title !== undefined || x.place !== undefined),
     names: [...[...s.roles].map(([said, r]) => ({ said, person: r.person, sure: r.sure })), ...[...s.strangers].filter((w) => !s.roles.has(w)).map((said) => ({ said, person: null, sure: false }))],
   };
 }
 
 /** "King Varro" and "Varro the king" say who the king is, anywhere in the prompt. Not with a comma: "Beside the king, Neri bows." */
-function titles(text: string, s: State) {
+function titles(text: string, s: State): Record<string, string> {
+  const written: Record<string, string> = Object.create(null) as Record<string, string>;
   const all = text.toLowerCase();
   const said = new Map<string, Set<string>>();
   for (const p of s.names.people)
@@ -950,7 +977,11 @@ function titles(text: string, s: State) {
       if (n === '') continue;
       for (const m of all.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:([a-z]+) +${n}|${n} +the +([a-z]+))(?![\\p{L}\\p{N}])`, 'gu'))) {
         const word = m[1] ?? m[2]!;
-        if (Object.hasOwn(PERSON_NOUNS, word)) said.set(word, (said.get(word) ?? new Set()).add(p.name));
+        if (!Object.hasOwn(PERSON_NOUNS, word)) continue;
+        said.set(word, (said.get(word) ?? new Set()).add(p.name));
+        // A title with a capital letter is a part of the name: "King Varro", not "the girl Mia".
+        const as = text.slice(m.index, m.index + m[0].length);
+        if (m[1] !== undefined && all.length === text.length && /^\p{Lu}/u.test(as) && !(p.name in written)) written[p.name] = as;
       }
     }
   // Two kings with a name each: "the king" alone stays a question.
@@ -962,7 +993,22 @@ function titles(text: string, s: State) {
     const g = PERSON_NOUNS[word];
     if ((g === 'he' || g === 'she') && !s.gender.has(person!)) s.gender.set(person!, g);
   }
+  return written;
 }
+
+const SMALL = 'small|little|tiny|young';
+const CHILD = /^(boy|girl|child|kid|daughter|son)$/;
+/** "Little Neri", "Neri is small", "the girl Mia": smaller than the others in the whole story. */
+function smallPeople(text: string, s: State): string[] {
+  const all = text.toLowerCase();
+  return s.names.people.filter((p) => [p.name, ...(p.also ?? [])].some((name) => {
+    const n = wordsOf(name).join('[\\s-]+');
+    if (n === '') return false;
+    if (wordsOf(name).some((w) => CHILD.test(w))) return true;
+    return new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:${SMALL}) +(?:[a-z]+ +)?${n}|${n} is (?:a |very )*(?:${SMALL}))(?![\\p{L}\\p{N}])`, 'u').test(all);
+  }) || [...s.roles].some(([w, r]) => r.person === p.name && CHILD.test(w))).map((p) => p.name);
+}
+
 
 function readRow(row: string, scene: ReadScene, s: State) {
   if (scene.place === undefined && !/\b(cut|fade|dissolve|switch)\w* to\b/i.test(row)) {
@@ -987,6 +1033,12 @@ function readRow(row: string, scene: ReadScene, s: State) {
       if (w === 'suddenly') sentence = `suddenly ${sentence}`;
       if (w === 'meanwhile') first = 'with';
       if (['while', 'as', 'when'].includes(w)) second = 'with';
+    }
+    const small = new RegExp(`^(.{1,120}?) is (?:a |very )*(?:${SMALL})(?: (?:boy|girl|child|kid))?$`, 'i').exec(sentence);
+    const who = small && s.names.people.find((p) => [p.name, ...(p.also ?? [])].some((n) => planKey(n) === planKey(small[1]!)));
+    if (who) {
+      scene.items.push({ kind: 'request', request: { ask: { do: 'small', who: who.name }, start: 'with', text: sentence, unread: [] } });
+      continue;
     }
     if (sentence.split(' ').length > SENTENCE_WORDS) {
       scene.items.push({ kind: 'unread', unread: { text: `${sentence.slice(0, 60)}…`, why: `A sentence has at most ${SENTENCE_WORDS} words. Use shorter sentences.` } });

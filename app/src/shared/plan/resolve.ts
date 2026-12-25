@@ -95,11 +95,25 @@ const no = (does: string, why: string): Made => ({ beats: [], result: 'notPossib
 type Show = Extract<Beat, { do: 'show' }>;
 /** Names of pictures that are light: they shine over what is behind them. */
 const LIGHT_NAMES = /\b(glows?|rays?|lights?|aura|beams?|sunlight|sunrays?|shine)\b/;
+const COLOURS = new Set(['red', 'blue', 'green', 'yellow', 'gold', 'golden', 'orange', 'purple', 'violet', 'pink', 'white', 'silver']);
 /** A picture of light, such as a glow or an aura. */
 export const isLight = (name: string) => LIGHT_NAMES.test(words(name).join(' '));
 
+/** Things that burn or light a place: they are there in every wide shot of it, and throw light if there is a picture of it. */
+const BURNS = /\b(torch|candle|lamp|lantern|campfire|bonfire|fireplace|fire|flame|brazier)e?s?\b/;
+const burns = (name: string) => BURNS.test(words(name).join(' ')) && !isLight(name);
+/** Words that make another picture of the same place: "hall-dawn" and "hall-blur" are the hall. */
+const SAME_PLACE = /^(dawn|dusk|day|night|morning|evening|noon|sunrise|sunset|blur|blurred|blurry|light|dark|bright|rain|rainy|snow|snowy|winter|summer|spring|autumn)$/;
+function samePlace(a: string | undefined, b: string | undefined): boolean {
+  if (a === undefined || b === undefined) return false;
+  const [short, long] = [words(a), words(b)].sort((x, y) => x.length - y.length) as [string[], string[]];
+  return short.length > 0 && short.every((w, i) => long[i] === w) && long.slice(short.length).every((w) => SAME_PLACE.test(w));
+}
+
 interface Building {
   shot: PlanShot;
+  /** "The camera stays still". */
+  still?: true;
   /** The place of the story. A close shot can have a place of its own for a moment. */
   home: string | undefined;
   /** This shot shows the separate close-up drawing of one person. The others wait where they were. */
@@ -132,6 +146,10 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
   /** Where the story goes on after a close shot with its own place. */
   let home: string | undefined;
   let before: Building | null = null;
+  const small = new Set(reading.small);
+  /** What burns in a place, to show it in the next shots there. */
+  const burning = new Map<string, Show[]>();
+  const blurOf = (name: string | undefined) => places.find((p) => samePlace(p.name, name) && /\bblur/.test(words(p.name).join(' ')))?.name;
 
   reading.scenes.forEach((whole, sceneIndex) => {
     const scene = { ...whole, items: whole.items.filter((x) => !leftOut(x)) };
@@ -143,11 +161,12 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     const head = scene.items[0]?.kind === 'request' ? scene.items[0].request : undefined;
     const opening = head?.ask.do === 'cut' ? head.ask : undefined;
     if (opening?.place !== undefined) place = opening.place;
-    let now: Building = begin(scene.title, opening?.how ?? (sceneIndex === 0 ? 'cut' : 'fade'), false);
+    let now: Building = begin(scene.title, opening?.how ?? (sceneIndex === 0 || samePlace(before?.home, place) ? 'cut' : 'fade'), false);
 
     function begin(title: string | undefined, transition: 'cut' | 'fade', goesOn: boolean): Building {
       // Whoever was there stays there, until the story goes to another place.
-      const keep = before !== null && before.home === place;
+      const keep = before !== null && samePlace(before.home, place);
+      const exact = keep && before!.home === place;
       const b: Building = {
         shot: { title: title ?? `Shot ${shots.length + 1}`, place: place ?? '', framing: 'wide', focus: 'all', move: 'none', transition, beats: [] },
         home: place, asked: false, lines: [], people: keep ? new Map(before!.people) : new Map(), things: new Map(), posed: new Map(), shown: [],
@@ -157,16 +176,21 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
         b.lines.push({ result: 'understood', text: '', does });
       };
       // After a close-up drawing everybody comes back to where they were.
-      if (keep && (before!.close || before!.shot.place !== before!.home)) for (const [who, at] of b.people) if (!isOff(at)) again({ do: 'stand', who, at, start: 'with' }, `${who} is there.`);
-      if (keep && goesOn) {
+      if (keep && (before!.close || before!.shot.place !== place)) for (const [who, at] of b.people) if (!isOff(at)) again({ do: 'stand', who, at, start: 'with' }, `${who} is there.`);
+      if (exact && goesOn) {
         for (const x of before!.shown) {
           again({ ...x, enter: 'cut' }, `“${x.picture}” is still there.`);
           b.shown.push(b.shot.beats[b.shot.beats.length - 1] as Show);
         }
         b.things = new Map(before!.things);
       }
-      // A shot starts with the normal pictures, so whoever lies on the floor is laid there again.
-      if (keep) for (const [who, name] of before!.posed) {
+      for (const x of burning.get(place ?? '') ?? []) {
+        if (b.shown.some((y) => y.picture === x.picture && y.at === x.at)) continue;
+        again({ ...x, enter: 'cut' }, `“${x.picture}” is still there.`);
+        b.shown.push(b.shot.beats[b.shot.beats.length - 1] as Show);
+      }
+      // A shot starts with the normal pictures, so whoever lies on the floor is laid there again. By the next morning they have stood up.
+      if (exact) for (const [who, name] of before!.posed) {
         if (isOff(b.people.get(who) ?? 'offLeft') || !b.people.has(who)) continue;
         b.shot.beats.push({ do: 'pose', who, name, start: b.shot.beats.length === 0 ? 'after' : 'with' });
         b.lines.push({ result: 'understood', text: '', does: `${who} keeps the pose.` });
@@ -176,6 +200,8 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     }
     const close = () => {
       if (!now.asked && now.shot.beats.length === 0 && now.shot.move === 'none' && now.shot.framing === 'wide' && now.people.size === 0) return;
+      // A little movement in every shot, unless the prompt says something else or the picture shakes.
+      if (now.shot.move === 'none' && !now.still && !now.shot.beats.some((b) => b.do === 'shake')) now.shot.move = 'gentleZoomIn';
       shots.push(now.shot);
       beatLines.push(now.lines);
       before = now;
@@ -259,8 +285,8 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
       const inClose = now.close;
       const leaves = inClose !== undefined && (
         (r.ask.do === 'person' && (planKey(r.ask.who) !== planKey(inClose.who) || !['feel', 'pose'].includes(r.ask.step.kind) || (r.ask.step.kind === 'pose' && !closePose(inClose, r.ask.step.pose))))
-        || (r.ask.do === 'thing' && planKey(r.above ?? r.near ?? '') !== planKey(inClose.who)));
-      const other = leaves || now.shot.framing === 'close' && now.shot.focus !== 'all' && ((r.ask.do === 'person' && planKey(r.ask.who) !== planKey(now.shot.focus)) || (r.ask.do === 'thing' && planKey(r.above ?? r.near ?? '') !== planKey(now.shot.focus)));
+        || (r.ask.do === 'thing' && !isLight(r.ask.thing) && planKey(r.above ?? r.near ?? '') !== planKey(inClose.who)));
+      const other = leaves || now.shot.framing === 'close' && now.shot.focus !== 'all' && ((r.ask.do === 'person' && planKey(r.ask.who) !== planKey(now.shot.focus)) || (r.ask.do === 'thing' && !isLight(r.ask.thing) && planKey(r.above ?? r.near ?? '') !== planKey(now.shot.focus)));
       if (cuts || (framing && (acted || now.close || now.shot.framing !== 'wide' || now.shot.move !== 'none')) || (camera && now.shot.move !== 'none') || other) {
         const old = now;
         close();
@@ -283,7 +309,7 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
       report.push(line);
       if (made.result !== 'notPossible') {
         line.shot = shots.length + 1;
-        if (r.ask.do !== 'framing' && r.ask.do !== 'camera') now.asked = true;
+        if (r.ask.do !== 'framing' && r.ask.do !== 'camera' && r.ask.do !== 'small') now.asked = true;
       }
       made.beats.forEach((b, i) => {
         if (now.shot.beats.length >= PLAN_LIMITS.beats) {
@@ -295,6 +321,7 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
         now.shot.beats.push(b);
         now.lines.push(line);
         if (b.do === 'show' && b.lasts === 'shot') now.shown.push(b);
+        if (b.do === 'show' && b.lasts === 'shot' && !now.close && now.home !== undefined && now.shot.place === now.home && made.beats.some((x) => x.do === 'show' && burns(x.picture))) burning.set(now.home, [...(burning.get(now.home) ?? []), b]);
       });
     }
     close();
@@ -345,12 +372,13 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
         const p = offer.people.find((x) => planKey(x.name) === planKey(a.who));
         if (!p) return no('Nothing.', `The project has no character “${a.who}”.`);
         const enter = a.pops ? 'pop' as const : 'fade' as const;
-        const text = p.name.slice(0, PLAN_LIMITS.labelChars);
+        const text = (reading.titled[p.name] ?? p.name).slice(0, PLAN_LIMITS.labelChars);
         const onScreen = b.close?.who === p.name || !isOff(b.people.get(p.name) ?? 'offLeft');
         const at: ShowPosition | undefined = r.at ?? (b.close ? (b.close.at === 'centreRight' ? 'left' : 'right') : onScreen ? undefined : 'centre');
         return { beats: [{ do: 'label', text, ...(at === undefined ? { on: p.name } : { at }), enter, start: r.start }], result: 'understood', does: `The name “${text}” ${a.pops ? 'pops up' : 'appears'}${at === undefined ? ` above ${p.name}` : ''}.` };
       }
       case 'light': return light(a, r, b);
+      case 'small': return { beats: [], result: 'understood', does: `${a.who} is smaller than the others in the whole story.` };
       case 'flash': return { beats: [{ do: 'flash', start: r.start }], result: 'understood', does: 'A white flash.' };
       case 'pause': return { beats: [{ do: 'pause', length: 'long', start: 'after' }], result: 'understood', does: 'A pause.' };
       case 'weather': {
@@ -365,7 +393,9 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
   }
 
   /** The large drawing of one person, alone in the picture. Everybody else comes back in the next shot. */
-  function closeUp(p: PersonOffer, drawing: PersonOffer, own: string | undefined, b: Building): Made {
+  function closeUp(p: PersonOffer, drawing: PersonOffer, asked: string | undefined, b: Building): Made {
+    // A blurred picture of the same place puts the person in front.
+    const own = asked ?? blurOf(b.home);
     if (own !== undefined) {
       if (own !== b.home) home = b.home;
       b.shot.place = own;
@@ -395,10 +425,10 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     if (!hit) return no('Nothing.', 'The project has no picture of light. Add one named “glow”.');
     const over = a.of === undefined ? undefined : b.shown.concat(b.shot.beats.filter((x): x is Show => x.do === 'show')).find((x) => planKey(x.picture) === planKey(a.of!) || hasWords(x.picture, a.of!));
     if (a.of !== undefined && !over) return no('Nothing.', `“${a.of}” is not in the picture.`);
-    const where = over ? { ...(over.on === undefined ? { at: over.at ?? ('centre' as const) } : { on: over.on }), level: over.level, size: 'large' as const } : { at: r.at ?? ('centre' as const), level: 'middle' as const, size: 'full' as const };
+    const where = over ? { ...(over.on === undefined ? { at: over.at ?? ('centre' as const) } : { on: over.on }), ...(over.spot === undefined ? {} : { spot: over.spot }), level: over.level, size: 'large' as const } : { at: r.at ?? ('centre' as const), level: 'middle' as const, size: 'full' as const };
     return {
-      beats: [{ do: 'show', picture: hit.name, ...where, depth: 'front', enter: over ? 'grow' : 'brighten', lasts: 'shot', look: 'shine', start: r.start }],
-      result: 'understood', does: `“${hit.name}” shines ${over ? `over “${over.picture}”` : 'over the picture'} and becomes stronger.`,
+      beats: [{ do: 'show', picture: hit.name, ...where, depth: 'behind', enter: over ? 'grow' : 'brighten', lasts: 'shot', look: 'shine', start: r.start }],
+      result: 'understood', does: `“${hit.name}” shines ${over ? `behind “${over.picture}”` : 'behind everybody'} and becomes stronger.`,
     };
   }
 
@@ -406,7 +436,10 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     if (a.move === 'shake') return { beats: [{ do: 'shake', start: r.start }], result: 'understood', does: 'The picture shakes for a moment.' };
     if (a.move === 'follow') return no('Nothing.', LATER);
     if (a.move === 'tilt') return no('Nothing.', 'The camera of a plan can zoom and pan, not tilt or turn.');
-    if (a.move === 'none') return { beats: [], result: 'understood', does: 'The camera does not move.' };
+    if (a.move === 'none') {
+      b.still = true;
+      return { beats: [], result: 'understood', does: 'The camera does not move.' };
+    }
     const slow = r.speed === 'slow' && (a.move === 'zoomIn' || a.move === 'zoomOut');
     b.shot.move = slow ? (a.move === 'zoomIn' ? 'gentleZoomIn' : 'gentleZoomOut') : a.move;
     const on = a.on === undefined ? undefined : [...b.people.keys()].find((p) => planKey(p) === planKey(a.on!));
@@ -458,9 +491,10 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     const at = r.at ?? (beside ? nearAt : between ?? b.things.get(name) ?? 'centre');
     b.things.set(name, at);
     const beat: Beat = {
-      do: 'show', picture: p.name, ...(on === undefined ? { at } : { on }),
-      level: on !== undefined || step === 'float' || big || lit ? 'middle' : 'floor', size: big || (lit && beside && b.close) ? 'full' : r.size ?? (lit ? 'large' : 'medium'), depth: big ? 'front' : 'behind',
-      ...(lit ? { look: 'shine' as const } : {}),
+      do: 'show', picture: p.name, ...(on === undefined ? { at } : { on }), ...(on !== undefined || beside ? {} : r.spot !== undefined ? { spot: r.spot } : r.at === undefined && middle !== undefined ? { spot: { x: Math.round(middle * 1000) / 1000 } } : {}),
+      level: on !== undefined || step === 'float' || big || lit ? 'middle' : 'floor', size: big || (lit && b.close) ? 'full' : r.size ?? (lit ? 'large' : 'medium'), depth: big && !lit ? 'front' : 'behind',
+      // An aura is a colour behind somebody; as light it would only make the place pale.
+      ...(lit && !/\baura\b/.test(words(p.name).join(' ')) ? { look: 'shine' as const } : {}),
       enter: step === 'grow' || (step === 'open' && state === undefined) ? 'grow' : step === 'brighten' ? 'brighten' : step === 'fall' ? 'drop' : state ? 'cut' : 'fade',
       lasts: 'shot', ...(move ? { moves: [move] } : {}), start: r.start,
     };
@@ -471,6 +505,15 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     // Not behind somebody, if there is another place.
     const sides = (['left', 'right', 'centreRight', 'centreLeft'] as const).toSorted((x, y) => Number([...b.people.values()].includes(x)) - Number([...b.people.values()].includes(y)));
     const beats: Beat[] = many ? [{ ...beat, at: sides[0] }, { ...beat, at: sides[1], start: 'with' }] : [beat];
+    // A flame lights the wall behind it, and "a blue portal" throws blue light, if the project has such pictures.
+    const lights = lit || beat.size === 'full' ? [] : offer.pictures.filter((x) => x.role === 'thing' && !x.problem && isLight(x.name) && !/\baura\b/.test(words(x.name).join(' ')));
+    const glow = burns(p.name)
+      ? lights.find((x) => ['glow', 'light'].includes(planKey(x.name)))
+      : lights.find((x) => words(x.name).some((w) => COLOURS.has(w) && words(r.text).includes(w)));
+    if (glow) for (const x of [...beats] as Show[]) beats.push({
+      do: 'show', picture: glow.name, ...(x.on === undefined ? { at: x.at! } : { on: x.on }), ...(x.spot === undefined ? {} : { spot: x.spot }), level: x.level, size: 'large', depth: 'behind', look: 'shine',
+      enter: x.enter === 'grow' ? 'grow' : x.enter === 'cut' ? 'cut' : 'fade', lasts: 'shot', moves: [burns(p.name) ? 'flicker' : 'pulse'], start: 'with',
+    });
     return { beats, result, does: `“${p.name}” appears${many ? ' in two places' : on === undefined ? (beside ? ` behind ${r.near}` : '') : ` above ${on}`}${move ? `; movement: ${move}` : ''}.`, ...(note === undefined ? {} : { why: note }) };
   }
 
@@ -543,8 +586,15 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
       return no('Nothing.', `${p.name} has no picture for this. Add a pose named “${words(p.name).join('-')}-${wanted[0]}”.`);
     };
 
+    /** Whoever fell and now sits or lies has just hit the floor: a puff, if there is a series of it. */
+    const landed = (was: string | undefined, m: Made): Made => {
+      const now = m.beats.find((x) => x.do === 'pose');
+      const puff = offer.pictures.find((x) => x.role === 'thing' && !x.problem && x.assetIds.length > 1 && /\b(puff|poof|dust|smoke)\b/.test(words(x.name).join(' ')));
+      if (!now || !puff || was === undefined || at === 'offLeft' || at === 'offRight' || !/\bfall/.test(words(was).join(' ')) || !/\b(sit|lie|lying|down|ground|floor)\b/.test(words(now.name).join(' '))) return m;
+      return { ...m, beats: [...m.beats, { do: 'show', picture: puff.name, at, level: 'floor', size: 'medium', depth: 'front', enter: 'cut', lasts: 'once', start: 'with' }] };
+    };
     if (step.kind === 'feel') return feel(p, step.mood, r, b);
-    if (step.kind === 'pose') return isOff(at) ? no('Nothing.', `${p.name} is not in the picture yet.`) : pose(step.pose);
+    if (step.kind === 'pose') return isOff(at) ? no('Nothing.', `${p.name} is not in the picture yet.`) : landed(b.posed.get(p.name), pose(step.pose));
     if (step.kind === 'move') {
       if (step.how === 'leave') {
         const to: Position = r.at === 'left' || (r.at === undefined && (at === 'left' || at === 'centreLeft')) ? 'offLeft' : 'offRight';
@@ -613,7 +663,7 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
       const of = drawingOf(b.who);
       if (of !== undefined) seen.add(of);
     }
-    return [...used].filter(([n]) => seen.has(n)).map(([name, size]) => drawingOf(name) !== undefined ? { name, size: 'bust' as const, drawingOf: drawingOf(name)! } : ({ name, size: list.some((s) => s.beats.some((b) => 'who' in b && b.who === name && b.do !== 'say')) ? 'full' : size }));
+    return [...used].filter(([n]) => seen.has(n)).map(([name, size]) => drawingOf(name) !== undefined ? { name, size: 'bust' as const, drawingOf: drawingOf(name)! } : ({ name, size: list.some((s) => s.beats.some((b) => 'who' in b && b.who === name && b.do !== 'say')) ? (small.has(name) ? 'child' : 'full') : size }));
   };
   const usable = shots.filter((s) => s.beats.length > 0 || s.place !== '');
   if (usable.length === 0 || place === undefined) {

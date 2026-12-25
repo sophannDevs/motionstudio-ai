@@ -99,9 +99,10 @@ const saveLines = (plan: Plan, narrator: string | null) => (d: Draft<ProjectDocu
   if (first) first.description = PLAN_MARK;
 };
 
+type Plain = 'black' | 'white' | 'shade-black' | 'shade-white';
 const isPlain = (a: Asset, name: string) => a.kind === 'image' && a.origin.kind === 'generated' && a.origin.engine === PLAIN_ENGINE && a.name.toLowerCase().startsWith(name);
-/** A plain picture in one colour: the project's own if it has one, or a new file. */
-async function plainPicture(doc: ProjectDocument, color: 'black' | 'white'): Promise<Asset | string> {
+/** A plain picture in one colour, or a soft shade of it that begins clear at the top: the project's own if it has one, or a new file. */
+async function plainPicture(doc: ProjectDocument, color: Plain): Promise<Asset | string> {
   const gone = missingNow();
   const has = Object.values(doc.entities.assets).find((a) => isPlain(a, color) && !gone.has(a.id));
   if (has) return has;
@@ -117,7 +118,14 @@ export const plainImages = {
     c.height = height;
     const g = c.getContext('2d');
     if (!g) throw new Error('A plain picture could not be made.');
-    g.fillStyle = color;
+    const shade = /^shade-(black|white)$/.exec(color)?.[1];
+    if (shade === undefined) g.fillStyle = color;
+    else {
+      const rgb = shade === 'black' ? '0,0,0' : '255,255,255';
+      const soft = g.createLinearGradient(0, 0, 0, height);
+      for (const [at, alpha] of [[0, 0], [0.25, 0.28], [0.5, 0.68], [0.7, 0.84], [1, 0.9]] as const) soft.addColorStop(at, `rgba(${rgb},${alpha})`);
+      g.fillStyle = soft;
+    }
     g.fillRect(0, 0, width, height);
     const url = c.toDataURL('image/png');
     return url.slice(url.indexOf(',') + 1);
@@ -239,6 +247,11 @@ export async function generateAnimation(): Promise<boolean> {
       const got = await plainPicture(before, color);
       if (typeof got === 'string') return stop(`The plain picture for fades and captions could not be saved. ${got}`);
       made[color] = got;
+    }
+    if (need.shade) {
+      const got = await plainPicture(before, choices.captionColor === 'white' ? 'shade-black' : 'shade-white');
+      if (typeof got === 'string') return stop(`The soft shade behind the captions could not be saved. ${got}`);
+      made.shade = got;
     }
     const visible = await visibleBoxes(cleared, session, plan, said);
     await Promise.all(plan.shots.flatMap((s) => s.beats.flatMap((b) => (b.do === 'say' ? [b.line] : b.do === 'label' ? [b.text] : []))).map((value) => loadFonts({ fontFamily: fontForScript(value) ?? 'Inter', fontSize: 48, value })));

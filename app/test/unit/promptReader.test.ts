@@ -122,7 +122,9 @@ describe("the user's own pictures and sounds (DEV-286)", () => {
   it('leaves everybody else out of a close-up in the same place', () => {
     const { plan } = at('Oro and Mia stand in the yard. Close-up: Oro is surprised. Mia waves.');
     expect(checkPlan(plan)).toMatchObject({ ok: true });
-    expect(plan!.shots[1]!.beats).toMatchObject([{ who: 'Oro Close' }, { do: 'stand', who: 'Mia', at: 'offLeft' }, { do: 'pose' }]);
+    // The blurred picture of the yard is behind them, so nobody else has to be sent away.
+    expect(plan!.shots[1]!.place).toBe('yard-blur');
+    expect(plan!.shots[1]!.beats).toMatchObject([{ who: 'Oro Close' }, { do: 'pose' }]);
     expect(plan!.shots[2]!.beats.filter((b) => b.do === 'stand')).toHaveLength(2);
   });
   it('writes names, plays sounds and makes light', () => {
@@ -138,7 +140,30 @@ describe("the user's own pictures and sounds (DEV-286)", () => {
   it('finds a place by the time of day, and keeps things after a cut', () => {
     expect(at('Mia waves in the yard.\n\nFade to the same yard at sunrise.').plan!.shots.map((s) => [s.place, s.transition])).toEqual([['yard', 'cut'], ['yard-dawn', 'fade']]);
     const { plan } = at('Oro stands at the right. Lamps flicker. Medium shot of Oro.');
-    expect(plan!.shots.map((s) => s.beats.flatMap((b) => (b.do === 'show' ? [`${b.picture} ${b.at} ${b.enter}`] : [])))).toEqual([['lamp left fade', 'lamp centreRight fade'], ['lamp left cut', 'lamp centreRight cut']]);
+    expect(plan!.shots.map((s) => s.beats.flatMap((b) => (b.do === 'show' ? [`${b.picture} ${b.at} ${b.enter}`] : [])))).toEqual([['lamp left fade', 'lamp centreRight fade', 'glow left fade', 'glow centreRight fade'], ['lamp left cut', 'lamp centreRight cut', 'glow left cut', 'glow centreRight cut']]);
+  });
+  it('keeps people, and what burns, in the next shots of the same place', () => {
+    const { plan } = at('Oro stands at the right. A small lamp burns at 95% across and 49% down.\n\nMia walks in from the left.\n\nFade to the same yard at sunrise. Oro waves.');
+    expect(plan!.shots.map((s) => [s.place, s.transition, s.move])).toEqual([['yard', 'cut', 'gentleZoomIn'], ['yard', 'cut', 'gentleZoomIn'], ['yard-dawn', 'fade', 'gentleZoomIn']]);
+    for (const s of plan!.shots.slice(0, 2)) expect(s.beats.find((b) => b.do === 'show')).toMatchObject({ picture: 'lamp', at: 'right', spot: { x: 0.95, y: 0.49 }, size: 'small' });
+    // The night's flame is not lit in the morning, but everybody is still there.
+    expect(plan!.shots[2]!.beats.filter((b) => b.do === 'show')).toEqual([]);
+    expect(plan!.shots[2]!.beats.flatMap((b) => (b.do === 'stand' ? [b.who] : [])).sort()).toEqual(['Mia', 'Oro']);
+    expect(checkPlan(plan)).toMatchObject({ ok: true });
+  });
+  it('moves the camera a little, unless it must stay still or the picture shakes', () => {
+    const moves = (p: string) => at(p).plan!.shots.map((s) => s.move);
+    expect(moves('Mia waves.')).toEqual(['gentleZoomIn']);
+    expect(moves('Mia waves. The camera stays still.')).toEqual(['none']);
+    expect(moves('Mia waves. The camera shakes.')).toEqual(['none']);
+  });
+  it('knows who is small, and a title that belongs to a name', () => {
+    const size = (p: string) => at(p).plan!.people.find((x) => x.name === 'Mia')!.size;
+    expect(size('Mia waves.')).toBe('full');
+    for (const p of ['Little Mia waves.', 'Mia is small. Mia waves.', 'The girl Mia waves.']) expect(size(p), p).toBe('child');
+    const { plan, report } = at('King Oro stands at the right. Mia is small. His name appears.');
+    expect(report.filter((l) => l.result === 'notPossible')).toEqual([]);
+    expect(plan!.shots[0]!.beats.find((b) => b.do === 'label')).toMatchObject({ text: 'King Oro' });
   });
   it('says so when there is no such sound or light', () => {
     expect(at('We hear the sound of a drum.').report[0]!.why).toBe('The project has no sound with this name. Import one in the Library.');

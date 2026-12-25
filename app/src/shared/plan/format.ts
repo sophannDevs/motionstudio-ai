@@ -44,6 +44,8 @@ const Depth = z.enum(['front', 'behind']);
 const picture = {
   picture: Name,
   at: z.enum(SHOW_POSITIONS).optional(),
+  /** The exact place, as parts of the picture's width and height: the foot of a thing, the middle of a light. It goes before `at` and `level`. */
+  spot: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1).optional() }).optional(),
   level: z.enum(LEVELS),
   size: z.enum(SHOW_SIZES),
   depth: Depth,

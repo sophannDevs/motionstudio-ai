@@ -37,9 +37,10 @@ export const SHAKE_GROUP = 'Shake';
 
 /** Sizes and strengths [A]. Fractions are of the canvas unless it says otherwise. */
 export const PLAN_LOOK = {
-  /** The line people and things stand on. */
+  /** The line people and things stand on. Captions raise it (floorOf), but never above the second one. */
   floor: 0.88,
-  person: { full: 0.72, child: 0.54, bust: 0.98 },
+  highestFloor: 0.76,
+  person: { full: 0.66, child: 0.47, bust: 0.98 },
   /** A large drawing from head to waist: its lower edge is this far down, outside the picture. */
   bustFloor: 1.08,
   /** At most this wide, so that a lying or spread drawing does not fill the picture. */
@@ -54,7 +55,7 @@ export const PLAN_LOOK = {
   /** How much closer each framing is. */
   framing: { wide: 1, medium: 1.35, close: 2.1 },
   zoom: 1.12,
-  gentleZoom: 1.05,
+  gentleZoom: 1.07,
   pan: 1.15,
   /** Of a person's height, from the feet: the face, unless the character has a part for it, and the middle. */
   face: 0.8,
@@ -78,11 +79,16 @@ export const PLAN_LOOK = {
   step: 0.02,
   stepSeconds: 0.27,
   squash: 0.06,
-  /** The box behind a caption: its strength, and its margins as fractions of the text size. */
-  captionBox: 0.5,
+  /** A light on the floor shines from this far above it, about the middle of a flame. */
+  lightAbove: 0.12,
+  /** A thing above a head goes at most this far over it, and is at least this high and at most this wide. */
+  aboveHead: { over: 0.03, least: 0.12, width: 0.45 },
+  /** Characters a caption row; the words stand in the lower part of the soft shade, which begins this many text sizes above them. */
+  rowChars: { wide: 60, tall: 24 },
+  shadeAbove: 1.6,
+  captionFade: 0.13,
   /** A name in the picture: the height of its letters. */
-  label: 0.06,
-  captionMargin: { x: 0.7, y: 0.25 },
+  label: 0.08,
   musicDb: -16,
   /** Quieter than speech, louder than music. */
   effectDb: -10,
@@ -109,19 +115,15 @@ export interface PlanInput extends PlanChoices {
   visible: ReadonlyMap<string, Box>;
   sounds: ReadonlyMap<string, SoundPeaks>;
   /** Plain pictures the app made, for fades and flashes. */
-  made: { black?: Asset; white?: Asset };
+  made: { black?: Asset; white?: Asset; shade?: Asset };
   measure: (text: TextContent) => { width: number; height: number };
   context: EvalContext;
 }
 
-/** The plain pictures a plan needs: for fades, for flashes, and for the box behind the captions. */
-export function plainPictures(plan: Plan, choices: Pick<PlanChoices, 'captions' | 'captionColor'>): { black: boolean; white: boolean } {
+/** The plain pictures a plan needs: for fades, for flashes, and for the soft shade behind the captions. */
+export function plainPictures(plan: Plan, choices: Pick<PlanChoices, 'captions'>): { black: boolean; white: boolean; shade: boolean } {
   const does = (what: Beat['do']) => plan.shots.some((s) => s.beats.some((b) => b.do === what));
-  const boxes = choices.captions && does('say');
-  return {
-    black: plan.shots.some((s) => s.transition === 'fade') || (boxes && choices.captionColor === 'white'),
-    white: does('flash') || (boxes && choices.captionColor === 'dark'),
-  };
+  return { black: plan.shots.some((s) => s.transition === 'fade'), white: does('flash'), shade: choices.captions && does('say') };
 }
 
 // ---------- keys ----------
@@ -230,6 +232,30 @@ export type PlanBuild = { ok: false; reason: string } | { ok: true; layout: Plan
 /** The project's lines in the order of the script. */
 const linesInOrder = (doc: ProjectDocument): DialogueLine[] => Object.values(doc.entities.lines).sort((a, b) => a.index - b.index);
 
+/** Where the caption's words begin, from the top. */
+const captionTop = (text: TextContent, H: number, measure: PlanInput['measure']) => H * STAGE_RULES.captionBottom - measure(text).height;
+
+/**
+ * The line people and things stand on, in pixels: above the captions of the wide shots, also at the end of a zoom.
+ * It is the same in every shot, so that nobody jumps. Nearer shots do not show the feet.
+ */
+function floorOf(plan: Plan, input: PlanInput, settings: ProjectDocument['settings']): number {
+  const H = settings.height;
+  let floor = PLAN_LOOK.floor * H;
+  if (!input.captions) return floor;
+  const middle = PLAN_LOOK.lookAt.y * H;
+  for (const shot of plan.shots) {
+    if (shot.framing !== 'wide') continue;
+    const zoom = shot.move === 'zoomIn' || shot.move === 'zoomOut' ? PLAN_LOOK.zoom : shot.move === 'gentleZoomIn' || shot.move === 'gentleZoomOut' ? PLAN_LOOK.gentleZoom : shot.move === 'none' ? 1 : PLAN_LOOK.pan;
+    for (const b of shot.beats) {
+      if (b.do !== 'say') continue;
+      const top = captionTop(captionText(b.line, CAPTION_COLORS[input.captionColor], settings, input.measure, PLAN_LOOK.rowChars), H, input.measure) - STAGE_RULES.clearance * H;
+      floor = Math.min(floor, middle + (top - middle) / zoom);
+    }
+  }
+  return Math.max(PLAN_LOOK.highestFloor * H, floor);
+}
+
 /** A line without a recording is shown about this long. */
 const readingSeconds = (text: string) => Math.max(1.2, 0.6 + [...text].length / 14);
 
@@ -256,6 +282,8 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     return hit.ok ? hit.value : null;
   };
   const sizeOf = (assetId: string) => doc.entities.assets[assetId]!.image!;
+
+  const floor = floorOf(plan, input, doc.settings);
 
   // ---- people ----
   interface Actor {
@@ -286,7 +314,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const k = clampProp('scaleX', Math.round(Math.min((PLAN_LOOK.person[person.size] * H) / seenH, (widest * W) / seenW) * 10000) / 10000);
     actors.set(planKey(person.name), {
       person, offer: hit.value, character, shape, k, width: seenW * k, height: seenH * k,
-      floor: (person.size === 'bust' ? PLAN_LOOK.bustFloor : PLAN_LOOK.floor) * H,
+      floor: person.size === 'bust' ? PLAN_LOOK.bustFloor * H : floor,
       tracks: new Map(), clips: [], pops: [],
     });
   }
@@ -351,7 +379,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const least = half + PLAN_LOOK.edge * W;
     return least > W / 2 ? W / 2 : Math.min(W - least, Math.max(least, x));
   };
-  const appear = (b: Pick<Show, 'picture' | 'level' | 'size' | 'depth' | 'look' | 'moves'> & Partial<Pick<Show, 'enter' | 'leave'>>, from: number, to: number, at: ShowPosition | { x: number; head: number }, own: boolean, people: readonly Standing[] = [], spots = new Map<ShowPosition, number>()) => {
+  const appear = (b: Pick<Show, 'picture' | 'level' | 'size' | 'depth' | 'look' | 'moves' | 'spot'> & Partial<Pick<Show, 'enter' | 'leave'>>, from: number, to: number, at: ShowPosition | { x: number; head: number }, own: boolean, people: readonly Standing[] = [], spots = new Map<ShowPosition, number>()) => {
     const p = pictureOf(b.picture, 'thing')!;
     const image = sizeOf(p.assetIds[0]!);
     // One shared box for a series, or it would jump from picture to picture.
@@ -362,25 +390,33 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const box: Box = full ? { x: 0, y: 0, width: 1, height: 1 } : { x: x0, y: y0, width: Math.max(...boxes.map((v) => v.x + v.width)) - x0, height: Math.max(...boxes.map((v) => v.y + v.height)) - y0 };
     const seenW = Math.max(1, box.width * image.width);
     const seenH = Math.max(1, box.height * image.height);
-    const k = clampProp('scaleX', b.size === 'full' ? Math.max(W / image.width, H / image.height) : Math.min((PLAN_LOOK.show[b.size] * H) / seenH, (PLAN_LOOK.showWidth * W) / seenW));
-    const height = seenH * k;
     const above = typeof at === 'object';
-    const stands = !full && (above || b.level === 'floor');
+    /** A light has its middle where the thing is that shines. */
+    const lit = isLight(b.picture);
+    const light = !full && lit;
+    const room = above && !light ? Math.max(PLAN_LOOK.aboveHead.least * H, at.head + PLAN_LOOK.aboveHead.over * H - PLAN_LOOK.edge * H) : Infinity;
+    const k = clampProp('scaleX', b.size === 'full' ? Math.max(W / image.width, H / image.height) : Math.min((PLAN_LOOK.show[b.size] * H) / seenH, room / seenH, ((above && !light ? PLAN_LOOK.aboveHead.width : PLAN_LOOK.showWidth) * W) / seenW));
+    const height = seenH * k;
+    const spot = above || full ? undefined : b.spot;
+    const stands = !full && !light && (above || b.level === 'floor' || spot?.y !== undefined);
     const half = (seenW * k) / 2;
-    const wanted = above ? at.x : full || at === 'centre' ? W / 2 : positionX(at, half / W) * W;
+    const wanted = above ? at.x : spot ? spot.x * W : (full && !lit) || at === 'centre' ? W / 2 : positionX(at, half / W) * W;
     let aside = wanted;
-    if (!above && !full && b.level === 'floor' && b.depth === 'behind') {
+    if (!above && !full && !spot && !light && b.level === 'floor' && b.depth === 'behind') {
       // The open door stays where the closed one was, also when it is wider.
       aside = spots.get(at) ?? besidePeople(wanted, half, at, people);
       spots.set(at, aside);
     }
-    const x = full ? wanted : inPicture(aside, half);
+    // Light may go over the edge, and an exact place is the user's.
+    const x = full || spot || light ? aside : inPicture(aside, half);
     const y = full
       ? H / 2
       : above
-        ? Math.max(at.head - PLAN_LOOK.edge * H, height + PLAN_LOOK.edge * H)
+        ? light ? Math.max(0, at.head - PLAN_LOOK.lightAbove * H) : Math.max(at.head + PLAN_LOOK.aboveHead.over * H, height + PLAN_LOOK.edge * H)
+        : spot?.y !== undefined
+          ? spot.y * H - (light ? PLAN_LOOK.lightAbove * H : 0)
         : b.level === 'floor'
-          ? PLAN_LOOK.floor * H
+          ? floor - (light ? PLAN_LOOK.lightAbove * H : 0)
           : b.level === 'middle'
             ? PLAN_LOOK.middle * H
             : Math.max(PLAN_LOOK.top * H, height / 2 + PLAN_LOOK.edge * H);
@@ -745,7 +781,8 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     return { depth: one.depth, own: one.own, layer: { name: one.name, kind: 'object', base: one.base, tracks, clips, extra: { assetId: one.assetIds[0]!, ...(one.shine ? { blendMode: 'screen' as const } : {}) } } };
   });
   if (loop > PLAN_LOOK.loopSeconds) return no(`The picture loops run for ${Math.ceil(loop / 60)} minutes in all. The limit is ${PLAN_LOOK.loopSeconds / 60}. Show fewer loops, or for a shorter time.`);
-  const pick = (depth: string, own: boolean) => shown.filter((s) => s.depth === depth && s.own === own).map((s) => s.layer);
+  // Light behind people is also behind the things there, or a flame and a crystal would lose their colours in it.
+  const pick = (depth: string, own: boolean) => shown.filter((s) => s.depth === depth && s.own === own).toSorted((a, b) => (depth === 'behind' ? Number(isLight(a.layer.name)) - Number(isLight(b.layer.name)) : 0)).map((s) => s.layer);
 
   const cast = [...actors.entries()].filter(([, a]) => a.clips.length > 0).map(([tag, a]): Made & { bust: boolean } => {
     for (const s of Object.values(a.character.rig?.swapSets ?? {})) for (const v of s.variants) assets.add(v.assetId);
@@ -787,29 +824,29 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     return { name, kind: 'object', base: { x: W / 2, y: H / 2, scaleX: clampProp('scaleX', (W / asset.image!.width) * 1.01), scaleY: clampProp('scaleY', (H / asset.image!.height) * 1.01) }, tracks: new Map(), clips: [], extra: { assetId: asset.id } };
   };
   const need = plainPictures(plan, input);
-  const { black, white } = input.made;
-  if ((need.black && !black?.image) || (need.white && !white?.image)) return no('The plain picture for fades, flashes and captions could not be saved.');
+  const { black, white, shade } = input.made;
+  if ((need.black && !black?.image) || (need.white && !white?.image) || (need.shade && !shade?.image)) return no('The plain picture for fades, flashes and captions could not be saved.');
 
   if (input.captions && lines.length > 0) {
-    // White outlines and bright places would swallow the words, so a box of the other colour lies behind them.
-    const under = input.captionColor === 'white' ? black! : white!;
-    const box = plain(under, 'Caption box');
-    box.base = { ...box.base, anchorY: 1, opacity: PLAN_LOOK.captionBox };
+    // White outlines and bright places would swallow the words, so a soft shade of the other colour lies behind them.
+    const soft = plain(shade!, 'Caption shade');
+    soft.base = { ...soft.base, y: H, anchorY: 1 };
+    const gone = f(PLAN_LOOK.captionFade);
     const texts = lines.map((l, n): Made => {
       const from = tickToFrame(lineStarts[n]!, fps);
-      const text = captionText(l.text, CAPTION_COLORS[input.captionColor], doc.settings, input.measure);
-      const size = input.measure(text);
-      const margin = { x: PLAN_LOOK.captionMargin.x * text.fontSize, y: PLAN_LOOK.captionMargin.y * text.fontSize };
-      track(box.tracks, 'scaleX').set(from, clampProp('scaleX', (size.width + 2 * margin.x) / under.image!.width));
-      track(box.tracks, 'scaleY').set(from, clampProp('scaleY', (size.height + 2 * margin.y) / under.image!.height));
-      track(box.tracks, 'y').set(from, H * STAGE_RULES.captionBottom + margin.y);
-      box.clips.push({ from, to: from + lineFrames(n) });
-      return {
-        name: l.text.length > 40 ? `${[...l.text].slice(0, 39).join('')}…` : l.text, kind: 'text', tracks: new Map(), clips: [{ from, to: from + lineFrames(n) }],
+      const to = from + lineFrames(n);
+      const text = captionText(l.text, CAPTION_COLORS[input.captionColor], doc.settings, input.measure, PLAN_LOOK.rowChars);
+      track(soft.tracks, 'scaleY').set(from, clampProp('scaleY', (H - captionTop(text, H, input.measure) + PLAN_LOOK.shadeAbove * text.fontSize) / shade!.image!.height));
+      soft.clips.push({ from, to });
+      const own: Made = {
+        name: l.text.length > 40 ? `${[...l.text].slice(0, 39).join('')}…` : l.text, kind: 'text', tracks: new Map(), clips: [{ from, to }],
         base: { x: W / 2, y: H * STAGE_RULES.captionBottom, anchorY: 1 }, extra: { text },
       };
+      if (to - from > 2 * gone + 1) for (const x of [soft, own]) track(x.tracks, 'opacity').go(from, 0, from + gone, 1).go(to - 1 - gone, 1, to - 1, 0);
+      else track(soft.tracks, 'opacity').set(from, 1);
+      return own;
     });
-    root.push({ name: CAPTIONS_GROUP, kind: 'group', base: { x: 0, y: 0 }, tracks: new Map(), clips: [], children: [...texts, box] });
+    root.push({ name: CAPTIONS_GROUP, kind: 'group', base: { x: 0, y: 0 }, tracks: new Map(), clips: [], children: [...texts, soft] });
   }
   if (plan.shots.some((s) => s.transition === 'fade')) {
     const fade = plain(black!, 'Fade');

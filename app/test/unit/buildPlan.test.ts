@@ -4,7 +4,7 @@
 // a place's own pictures (12).
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
-import { buildPlan, layOutPlan, PLAN_CHOICES, PLAN_LOOK, type Box, type PlanInput } from '../../src/shared/commands';
+import { buildPlan, layOutPlan, PLAN_CHOICES, PLAN_LOOK, STAGE_RULES, type Box, type PlanInput } from '../../src/shared/commands';
 import { evaluate, type DisplayItem, type EvalContext } from '../../src/shared/evaluator';
 import { checkPlan, problemText, type Beat, type Plan } from '../../src/shared/plan';
 import { NEW_PROJECT_DEFAULTS, newProjectDocument, TIMEBASE, validateProject, type Asset, type ProjectDocument } from '../../src/shared/schema';
@@ -20,6 +20,7 @@ const sound = (id: string, seconds: number, origin: Asset['origin'] = { kind: 'i
 });
 const black = image('black-1', 240, 135, false, { kind: 'generated', engine: 'plain-picture' });
 const white = image('white-1', 240, 135, false, { kind: 'generated', engine: 'plain-picture' });
+const shade = image('shade-black-1', 240, 135, true, { kind: 'generated', engine: 'plain-picture' });
 
 /** Alex and Mia, each one picture with poses; two places; things. */
 function project(plan: Plan, take = 1.23): ProjectDocument {
@@ -70,7 +71,7 @@ const planOf = (shots: ReturnType<typeof shot>[], more: Partial<Plan> = {}): Pla
 const stand = (who: string, at: string, start: 'after' | 'with' = 'with') => ({ do: 'stand', who, at, start }) as Loose;
 const show = (picture: string, more: object = {}) => ({ do: 'show', picture, at: 'centre', level: 'middle', size: 'small', depth: 'front', enter: 'cut', lasts: 'shot', ...more }) as Loose;
 
-const inputOf = (plan: Plan, more: Partial<PlanInput> = {}): PlanInput => ({ ...PLAN_CHOICES, plan, said: {}, visible, sounds: new Map(), made: { black, white }, measure: context.textMetrics, context, ...more });
+const inputOf = (plan: Plan, more: Partial<PlanInput> = {}): PlanInput => ({ ...PLAN_CHOICES, plan, said: {}, visible, sounds: new Map(), made: { black, white, shade }, measure: context.textMetrics, context, ...more });
 function build(plan: Plan, more: Partial<PlanInput> = {}) {
   const doc = project(plan);
   const r = layOutPlan(doc, inputOf(plan, more));
@@ -254,6 +255,44 @@ describe('building from a plan', () => {
     const b = build(planOf([shot([stand('Alex', 'right'), ...['crystal', 'lamp'].map((p, i) => show(p, { at: 'centreRight', size: 'medium', level: 'floor', depth: 'behind', start: i === 0 ? 'with' : 'after' }))])]), { visible: new Map([...visible, ['lamp', { x: 0, y: 0.05, width: 1, height: 0.95 }]]) });
     const middle = (name: string) => { const e = edges(b.named(b.total - 1, name)[0]!); return (e.left + e.right) / 2; };
     expect(middle('lamp')).toBeCloseTo(middle('crystal'), 3);
+  });
+
+  it('keeps people and things on the floor above the captions, also when the camera moves nearer, and never jumps', () => {
+    const long = 'For a hundred years no morning came to the old stone hall, and nobody there remembered the light of the sun.';
+    // The measure of the other tests knows one row only.
+    const measure: PlanInput['measure'] = (t) => ({ width: 900, height: t.value.split('\n').length * t.fontSize * 1.2 });
+    const say = (line: string) => ({ do: 'say', who: 'Alex', line, start: 'after' }) as Loose;
+    const lamp = show('lamp', { at: 'left', size: 'medium', level: 'floor', depth: 'behind' });
+    const story = (move: string) => planOf([shot([stand('Alex', 'right'), lamp, say(long)], { move } as never), shot([lamp, { do: 'pause', length: 'short' }])]);
+    for (const move of ['none', 'gentleZoomIn', 'zoomIn', 'zoomOut']) {
+      const b = build(story(move), { measure });
+      const rows = Array.from({ length: b.total }, (_, f) => b.at(f)).flat().flatMap((i) => (i.content.kind === 'text' ? [i.content.text] : []));
+      expect(rows[0]!.value.split('\n')).toHaveLength(2);
+      const top = STAGE_RULES.captionBottom * 1080 - measure(rows[0]!).height;
+      expect(top).toBeLessThan(0.88 * 1080);
+      expect(Math.min(...Array.from({ length: b.total }, (_, f) => b.named(f, 'Caption shade')).flat().map((i) => edges(i).top))).toBeLessThan(top);
+      for (let f = 0; f < b.layout.shots[0]!.end; f += 5) {
+        const person = edges(b.named(f, 'Alex')[0]!);
+        expect(person.top + (person.bottom - person.top) * 0.9, `${move} ${f}`).toBeLessThanOrEqual(top);
+        expect(edges(b.named(f, 'lamp')[0]!).bottom, `${move} ${f}`).toBeLessThanOrEqual(top);
+      }
+    }
+    const b = build(story('none'), { measure });
+    const feet = (f: number) => edges(b.named(f, 'lamp')[0]!).bottom;
+    expect(feet(b.layout.shots[1]!.start)).toBeCloseTo(feet(0), 3);
+    // Without captions they stand where they always do.
+    expect(edges(build(story('none'), { captions: false }).named(0, 'lamp')[0]!).bottom).toBeCloseTo(PLAN_LOOK.floor * 1080, 3);
+  });
+
+  it('puts a thing at the exact place of the plan, and one above a head wholly over it', () => {
+    const b = build(planOf([shot([stand('Alex', 'right'), show('lamp', { at: 'right', spot: { x: 0.95, y: 0.49 }, size: 'small', level: 'floor', depth: 'behind' }), ({ do: 'show', picture: 'crystal', on: 'Alex', size: 'large', level: 'middle', depth: 'behind', enter: 'cut', lasts: 'shot' } as Loose)])]));
+    const flame = edges(b.named(0, 'lamp')[0]!);
+    expect((flame.left + flame.right) / 2).toBeCloseTo(0.95 * 1920, 0);
+    expect(flame.bottom).toBeCloseTo(0.49 * 1080, 0);
+    const over = edges(b.named(0, 'crystal')[0]!);
+    const head = edges(b.named(0, 'Alex')[0]!);
+    expect(over.top).toBeGreaterThanOrEqual(0);
+    expect(over.bottom).toBeLessThan(head.top + (head.bottom - head.top) * 0.2);
   });
 
   it('writes a name above a person, for the rest of the shot', () => {

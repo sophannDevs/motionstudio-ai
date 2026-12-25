@@ -208,12 +208,12 @@ export function captionRows(text: string, max: number): string[] {
 }
 
 /** The caption's text, sized so that the measured box fits the frame. */
-export function captionText(line: string, color: string, frame: Size, measure: StageScript['measure']): TextContent {
-  const perRow = frame.width >= frame.height ? STAGE_RULES.rowChars.wide : STAGE_RULES.rowChars.tall;
+export function captionText(line: string, color: string, frame: Size, measure: StageScript['measure'], rowChars: { wide: number; tall: number } = STAGE_RULES.rowChars): TextContent {
+  const perRow = frame.width >= frame.height ? rowChars.wide : rowChars.tall;
   const value = captionRows(line, perRow).join('\n');
   const maxWidth = frame.width * STAGE_RULES.captionWidth;
   const maxHeight = frame.height * STAGE_RULES.captionMaxHeight;
-  const size = Math.round(Math.min(frame.height * STAGE_RULES.captionSize, maxWidth / (perRow * 0.65)));
+  const size = Math.round(Math.min(frame.height * STAGE_RULES.captionSize, maxWidth / ((frame.width >= frame.height ? STAGE_RULES.rowChars.wide : STAGE_RULES.rowChars.tall) * 0.65)));
   const text: TextContent = { value, fontFamily: fontForScript(value) ?? 'Inter', fontSize: Math.max(TEXT_LIMITS.minSize, size), color, align: 'center' };
   const box = measure(text);
   const k = Math.min(1, maxWidth / box.width, maxHeight / box.height);

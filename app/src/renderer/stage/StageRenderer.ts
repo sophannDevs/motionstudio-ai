@@ -33,8 +33,11 @@ export interface StageRenderer {
    * so no frame shows text in a fallback font (DEV-082; see fonts.ts).
    */
   preloadText?(texts: readonly TextContent[]): Promise<TextContent[]>;
-  /** The frame just drawn as RGBA rows, bottom row first (WebGL order). Call right after render(). */
-  readPixels?(): { width: number; height: number; pixels: Uint8Array };
+  /**
+   * The frame just drawn as RGBA rows, bottom row first (WebGL order). Call right after render(). Null when the GPU
+   * context is lost, because the rows would be blank.
+   */
+  readPixels?(): { width: number; height: number; pixels: Uint8Array } | null;
   /** Forgets cached textures, for example after Relink or Replace changed an asset's file. */
   invalidate(assetIds?: readonly string[]): void;
   dispose(): void;

@@ -1,7 +1,7 @@
 // The hidden export window (EXPORT_ENGINE §3; DEV-049). It renders the frozen job main gives it: first every
 // texture and font, then the offline audio mix, which it sends as a WAV, then each frame of the range through
-// the same evaluator and stage renderer as the editor, read back as RGBA and sent over the frame port with at
-// most IN_FLIGHT frames waiting for main's acknowledgement (back-pressure, DEC-035).
+// the same evaluator and stage renderer as the editor, read back as RGBA and sent over the frame port
+// (exportFrames.ts).
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/noto-sans-khmer/400.css';
@@ -12,11 +12,9 @@ import { evaluate } from '../shared/evaluator';
 import { TIMEBASE, type ExportJob, type FramePortMessage, type FramePortReply } from '../shared/schema';
 import { renderOfflineMix } from './audio/engine';
 import { readAssetBytes } from './audio/mediaBytes';
+import { sendFrames, watchGraphics } from './exportFrames';
 import { createPixiStage } from './stage/pixiStage';
 import { measureText } from './stage/textMetrics';
-
-/** Frames sent and not yet acknowledged [A]; TE-11 sets the final value. */
-const IN_FLIGHT = 3;
 
 const api = window.msApi!;
 const jobId = new URLSearchParams(window.location.search).get('job') ?? '';
@@ -65,8 +63,10 @@ async function run(): Promise<void> {
   document.body.append(canvas);
   const stage = createPixiStage((id) => `ms-media://${job.session}/asset/${encodeURIComponent(id)}`);
   await stage.init(canvas, { width, height, quality: 1 });
+  const checkGraphics = watchGraphics(stage);
   // Every texture and font before the first frame (EXPORT_ENGINE §3 step 2).
   const failed = await stage.preload!(imageAssets(job));
+  checkGraphics();
   if (failed.length > 0) throw new Error(`${failed.length} image file${failed.length === 1 ? '' : 's'} could not be loaded.`);
   // document.fonts.ready does not load a face nothing has used yet, so each text layer's faces load explicitly.
   const texts = Object.values(job.document.entities.layers).flatMap((l) => (l.kind === 'text' && l.text ? [l.text] : []));
@@ -80,23 +80,14 @@ async function run(): Promise<void> {
   if ((await next()).type !== 'audioOk') throw new Error('The encoder did not accept the audio.');
 
   const ctx = { purpose: 'export' as const, textMetrics: measureText, missing: new Set<string>() };
-  let waiting = 0;
-  for (let n = 0; n < job.frames; n++) {
-    const tick = job.start + Math.round((n * TIMEBASE) / job.fps);
-    stage.render(evaluate(job.document, tick, ctx));
-    const px = stage.readPixels!();
-    send({ type: 'frame', n, width: px.width, height: px.height, pixels: px.pixels.buffer as ArrayBuffer });
-    waiting += 1;
-    while (waiting >= IN_FLIGHT) {
-      await next();
-      waiting -= 1;
-    }
-  }
-  while (waiting > 0) {
-    await next();
-    waiting -= 1;
-  }
-  send({ type: 'done' });
+  await sendFrames({
+    frames: job.frames,
+    draw: (n) => stage.render(evaluate(job.document, job.start + Math.round((n * TIMEBASE) / job.fps), ctx)),
+    read: () => stage.readPixels!(),
+    checkGraphics,
+    send,
+    acknowledged: next,
+  });
 }
 
 run().catch((e: unknown) => {

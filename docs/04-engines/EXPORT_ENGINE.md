@@ -54,6 +54,7 @@ Blockers disable both submit buttons and are listed by name (IS:473). The **esti
 3. For each frame n in the range, it evaluates tick `start + n × 705,600,000 / fps`, renders at quality 1, reads the RGBA pixels and sends them over the frame port ([IPC_SPEC.md](../03-architecture/IPC_SPEC.md) §8.2), with back-pressure.
 4. It also renders the offline audio mix for the range ([AUDIO_ENGINE.md](AUDIO_ENGINE.md) §5).
 
+- **Graphics restart** (as built, DEV-270): when the window loses its WebGL context, the export fails and can be retried. Frames read after that would be blank, or show placeholders while the pictures load again.
 - **Same evaluator, same renderer** as the preview: a preview frame and the exported frame match apart from codec tolerance (REQ-07 AC2; ANIM-07; AA-13, TE-14).
 - **Throughput** is the main risk: a 60 s 1080p export at 30 fps moves about 14.9 GB of RGBA (ARCHITECTURE §8.3). TE-11 measures it, and compares encoding inside the window with WebCodecs.
 - **Progress** is frames sent ÷ frames in the range, reported through the task (the stage names "Rendering", "Encoding", "Finishing").
@@ -137,3 +138,4 @@ Export hardening from Phase 7 is DEC-035: copied frames over the port (PF-14), b
 | 2026-12-13 | M4 plan approval: §9 aspect and queue questions decided (DD-19) |
 | 2026-12-15 | M8 (DEV-082): §2 font warning for text layers |
 | 2026-12-16 | §8: the codec tolerance for parity, PROPOSED (DEV-161, ANIM-07 AC1) |
+| 2026-12-25 | §3: an export fails when the graphics restart (DEV-270, KI-57) |

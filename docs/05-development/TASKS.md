@@ -274,6 +274,14 @@ Phase 16C follows the owner's brief of 2026-12-25; see [P16C_PLAN.md](tasks/P16C
 |---|---|---|---|---|---|---|---|
 | DEV-262 | Acting moves: blink, breathe, point and lower, walk with pictures | 16C | P16C_ACTING_MOVES_PLAN; CHAR-15, CHAR-16 | DEV-244, DEV-251, DEV-254 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; plan approved by the owner; waits for DEV-251, DEV-244 and DEV-254 |
 
+## 17. Phase 16D: speed, stability and Windows
+
+Phase 16D follows the owner's brief of 2026-12-25; see [P16D_PLAN.md](tasks/P16D_PLAN.md). It waits for Project 02 and Phase 16C, except DEV-270, which the owner approved to start now. IDs DEV-270 to DEV-279 are reserved for Phase 16D; the others are provisional and appear only in the plan.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-270 | Smooth playback in the Editor, and an export that stops when the graphics restart | 16D | P16D_PLAN §12 and §15; KI-56, KI-57 | — | The record's criteria are met with evidence and no project schema change; the owner approves | S | In progress since 2026-12-25; built and reviewed; the tests must still be run on the owner's Mac |
+
 ---
 
 ## Change history
@@ -469,3 +477,4 @@ Phase 16C follows the owner's brief of 2026-12-25; see [P16C_PLAN.md](tasks/P16C
 | 2026-12-25 | §14: DEV-240 started before step 0, DEV-223 and DEV-230 are closed; all but drag and drop built and reviewed |
 | 2026-12-25 | §14: DEV-241 started by the owner before DEV-240 is approved; its tick boxes built |
 | 2026-12-25 | §14: DEV-242 started by the owner before DEV-240 is approved; built and reviewed |
+| 2026-12-25 | §17 added: Phase 16D, with DEV-270 only, approved by the owner and built; VERIFYING, gate G3 waits for the runs on the owner's Mac |

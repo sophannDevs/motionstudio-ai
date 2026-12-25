@@ -227,6 +227,37 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     expect(readdirSync(goneDir)).toEqual(['Retried film.mp4']);
   });
 
+  it('a graphics restart during an export fails with a message and leaves no file, and Retry finishes it (DEV-270, KI-57)', async () => {
+    const { page } = L!;
+    const film = path.join(outDir, 'Restarted film.mp4');
+    const before = readdirSync(outDir).sort();
+    await stubSave(film);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export video' });
+    await dialog.getByLabel('Range').selectOption('project');
+    await dialog.getByLabel('File name').fill('Restarted film');
+    await dialog.getByText('Ready to export.').waitFor();
+    await dialog.getByRole('button', { name: 'Export now' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    const running = page.locator('[data-status="running"]');
+    if (!(await running.isVisible())) await page.getByRole('button', { name: /^Tasks/ }).click();
+    await until(async () => Number(await running.getByRole('progressbar').getAttribute('aria-valuenow')) >= 5, 60_000);
+    // The browser's own way to test a restart: the context is lost, as when the graphics driver stops.
+    const exporting = page.context().pages().find((p) => p.url().includes('export.html'))!;
+    await exporting.evaluate(() => document.querySelector('canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+    const failed = page.locator('[data-status="failed"]').filter({ hasText: 'graphics restarted' });
+    await failed.waitFor({ timeout: 20_000 });
+    await until(() => readdirSync(outDir).length === before.length);
+    expect(readdirSync(outDir).sort()).toEqual(before);
+    await failed.getByRole('button', { name: 'Retry' }).click();
+    await until(() => existsSync(film), 60_000);
+    // Its toast, for the same reason as in the test before.
+    await page.getByRole('region', { name: 'Notifications' }).getByText('Export finished').waitFor();
+    expect(readdirSync(outDir).sort()).toEqual([...before, 'Restarted film.mp4'].sort());
+    // It renders the whole project twice, so it may need longer than the default minute on a slow computer.
+  }, 180_000);
+
   it('edits the custom range in Export: out-of-range values are corrected with a message, and Alt+X clears it (REQ-02, TIME-04)', async () => {
     const { page } = L!;
     await page.getByRole('button', { name: 'Export', exact: true }).click();

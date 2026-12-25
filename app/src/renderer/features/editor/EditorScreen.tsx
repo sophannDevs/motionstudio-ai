@@ -1,6 +1,6 @@
 // The editor (SCR-08), reduced by DD-15 and DD-16: header, rail and asset panel, project layers, canvas with
 // the Camera and Stage views, transport, timeline, Properties inspector and status bar.
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { memo, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { WorkflowBar } from '../../shell/WorkflowBar';
 import { href, useGo } from '../../nav';
 import { ExportDialog } from '../export/ExportDialog';
@@ -59,6 +59,14 @@ const onLayers = (e: { target: EventTarget | null }) => {
   const t = targetOf(e);
   return !!t && (t.dataset['canvas'] === 'true' || t.getAttribute('role') === 'treeitem' || !!t.closest('[data-testid="timeline"]'));
 };
+
+// Playback moves the playhead on every frame, and this screen follows it. These panels depend only on the project, and
+// each part of them that shows the playhead subscribes to it itself, so a played frame leaves the rest alone (KI-56).
+const SteadyRail = memo(Rail);
+const SteadyAssetPanel = memo(AssetPanel);
+const SteadyLayersPanel = memo(LayersPanel);
+const SteadyTimeline = memo(Timeline);
+const SteadyInspector = memo(Inspector);
 
 export function EditorScreen() {
   const doc = useProjectStore((s) => s.doc);
@@ -190,10 +198,10 @@ export function EditorScreen() {
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1">
-            <Rail />
+            <SteadyRail />
             <div className="flex w-280 shrink-0 flex-col border-r border-line-subtle bg-panel">
-              <AssetPanel doc={doc} session={session} />
-              <LayersPanel doc={doc} />
+              <SteadyAssetPanel doc={doc} session={session} />
+              <SteadyLayersPanel doc={doc} />
             </div>
             <main aria-label="Canvas" className="flex min-w-0 flex-1 flex-col">
               <div className="flex h-40 shrink-0 items-center gap-12 border-b border-line-subtle px-16">
@@ -229,9 +237,9 @@ export function EditorScreen() {
               <Transport doc={doc} />
             </main>
           </div>
-          <Timeline doc={doc} />
+          <SteadyTimeline doc={doc} />
         </div>
-        <Inspector doc={doc} />
+        <SteadyInspector doc={doc} />
       </div>
       <p className="sr-only" aria-live="polite">
         {message}

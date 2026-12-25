@@ -79,6 +79,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/tasks/P16C_PLAN.md](05-development/tasks/P16C_PLAN.md) | **Phase 16C, Gate A.** Audit and plan for better animation and easier editing: missing evidence, six confirmed defects, limits by area, and a provisional task list (DEV-260 to DEV-266) | 16C · Quality | Approved by the owner, 2026-12-25; waits for Projects 01 and 02, except DEV-254 and DEV-262 |
 | [05-development/tasks/P16C_ACTING_MOVES_PLAN.md](05-development/tasks/P16C_ACTING_MOVES_PLAN.md) | **Phase 16C, acting moves.** Plan for blink, breathe, lowering the arm and walking: the provisional DEV-262, and DEV-267 (walk with legs) to decide later | 16C · Quality | Approved by the owner, 2026-12-25; DEV-262 waits for Project 01 and 16A step 1; DEV-267 not approved |
 | [05-development/tasks/P16C_ACTING_MOVES_UI_PROPOSAL.md](05-development/tasks/P16C_ACTING_MOVES_UI_PROPOSAL.md) | **Phase 16C, acting moves.** Screen proposal: the moves in the editor's Gestures section (DD-37) | 16C · Quality | Approved by the owner, 2026-12-25 |
+| [05-development/tasks/P16D_PLAN.md](05-development/tasks/P16D_PLAN.md) | **Phase 16D, Gate A.** Audit and plan for speed, stability, long videos and Windows: measurements, six defects, targets, and a provisional task list (DEV-270 to DEV-279) | 16D · Performance | Approved by the owner, 2026-12-25; only DEV-270 started; the rest waits for Project 02 and Phase 16C |
 | [05-development/production/README.md](05-development/production/README.md) | **Phase 16B.** How test videos are recorded, checked and scored | 16B · Production | In use |
 | [05-development/production/project-01.md](05-development/production/project-01.md) | **Phase 16B, Project 01.** Step-by-step guide for the owner's first real video on the Mac, and its empty record | 16B · Production | Not started |
 | [05-development/production/reference-video.md](05-development/production/reference-video.md) | **Phase 16B.** The reference video's recorded passages, and what is missing | 16B · Production | Partial |
@@ -320,3 +321,5 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-25 | Storybook reference: reference-video-2 and storybook-pack added to `production/`, for owner review |
 | 2026-12-25 | Phase 16C: P16C_ACTING_MOVES_PLAN and P16C_ACTING_MOVES_UI_PROPOSAL added, awaiting approval |
 | 2026-12-25 | Phase 16C: the acting moves plan and screen proposal approved by the owner; DEV-262, CHAR-15, CHAR-16 and DD-37 registered |
+| 2026-12-25 | Phase 16D: P16D_PLAN added, awaiting approval |
+| 2026-12-25 | Phase 16D: the plan approved by the owner; KI-56 to KI-61 and DEV-270 registered |

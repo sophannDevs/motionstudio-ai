@@ -1,0 +1,182 @@
+{
+  "task": "DEV-270",
+  "requirements": [
+    "REQ-07",
+    "REQ-11"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "5afaca3",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 297 files, 2880 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 142 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit (from app/)",
+      "exit_code": 1,
+      "summary": "Test Files 4 failed, 65 passed (69); Tests 8 failed, 1308 passed, 9 skipped (1325). The same 8 as in DEV-230.json: 7 need symbolic links, 1 is the Windows H.264 encoder"
+    },
+    {
+      "cmd": "the same command again, while the quality gates ran (from app/)",
+      "exit_code": 1,
+      "summary": "Tests 20 failed, 1308 passed, 9 skipped (1337): the 8 above, and 12 that ran out of their 5 s limit. The seven files concerned were then run alone: 8 failed, 171 passed, 4 skipped, the same 8"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom --shard=1/3, 2/3 and 3/3 (from app/)",
+      "exit_code": 1,
+      "summary": "Tests 275 and 194 passed; in 3/3, 235 passed and 1 failed: clearBackgrounds.test.tsx, 'names the state of every picture and counts only the ones it can clear', a new test of another session (DEV-242)"
+    },
+    {
+      "cmd": "clearBackgrounds, characters, easeGraph, text and playbackRedraw.test.tsx alone, earlier the same day (from app/)",
+      "exit_code": 0,
+      "summary": "Tests 73 passed (73)"
+    },
+    {
+      "cmd": "playbackRedraw.test.tsx on the code before DEV-270, in a separate copy",
+      "exit_code": 1,
+      "summary": "3 failed, 3 passed, as expected: the redraw test and the first two waveform tests"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit, and node, web and e2e (from app/)",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 262 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the app was not opened"
+    },
+    {
+      "cmd": "the measurement of the record, with MS_BENCH_BEFORE=1 (from app/)",
+      "exit_code": 0,
+      "summary": "p95 for 0.5, 1, 3, 5 and 10 minutes: 19.7, 22.9, 49.4, 71.2, 179.8 ms"
+    },
+    {
+      "cmd": "the measurement of the record, without it (from app/)",
+      "exit_code": 0,
+      "summary": "p95 for 0.5, 1, 3, 5 and 10 minutes: 7.8, 5.0, 4.2, 5.9, 6.6 ms"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "FAIL",
+      "method": "the record's verification commands, in the working tree, which also held uncommitted work of other sessions (DEV-242, DEV-243)",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "findings": [
+        "The unit tests exit 1 on this PC because of the same 8 tests that failed before DEV-270. No test added by DEV-270 fails, and no existing test was changed. All tests must be run on the owner's Mac before this gate can pass.",
+        "The desktop tests, with the new one for a graphics restart, were not run: desktop windows are not opened on this PC."
+      ]
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "nobody has seen the change in the running app, and the target is set for the owner's Mac. The mapping of criteria to tests is in the record."
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review round by one agent, which read the change and ran the two new test files; interpretation, not observed evidence",
+      "review": {
+        "by": "qa-engineer",
+        "summary": "No fault found in the change, no panel that would show an old value, and the frame loop is the same as before. Three weak points in the tests: the redraw test counted only two panels and only renders caused by the screen, one test name promised too much, and the desktop test had too little time. All three were corrected and not reviewed again. One theoretical limit is in the record: a loss reported after the last acknowledgement."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "Run on Windows only. Nothing was tried in the running app, and no graphics restart was caused in a real browser.",
+    "The measurement runs in a simulated browser without layout, painting, sound or a graphics card.",
+    "The browser's size observer is a stand-in in the component tests."
+  ]
+}

@@ -216,6 +216,7 @@ export function createPixiStage(imageUrl: ImageUrl): StageRenderer {
       const pixels = new Uint8Array(width * height * 4);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      if (gl.isContextLost()) return null;
       return { width, height, pixels };
     },
 

@@ -7,6 +7,7 @@ export * from './characters';
 export * from './cutout';
 export * from './characterPackage';
 export * from './template';
+export * from './templateContent';
 export * from './text';
 export * from './presets';
 export * from './keyTools';

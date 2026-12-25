@@ -48,6 +48,7 @@ function setup(over: Partial<Parameters<typeof createRouter<Frame>>[0]> = {}) {
     appDataDir: join(tmpdir(), 'ms-router-test-unused'),
     voice: new VoiceService(service, null, 'not installed in tests', log),
     sendTo: () => undefined,
+    templates: {} as never,
     quit: () => undefined,
   });
   const confirmD3 = vi.fn(async () => true);

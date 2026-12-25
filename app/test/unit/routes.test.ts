@@ -14,6 +14,8 @@ const ROUTES: [Route, string][] = [
   [{ to: 'library' }, '/library'],
   [{ to: 'library', tab: 'motion' }, '/library?tab=motion'],
   [{ to: 'library', asset: 'a-desk' }, '/library?asset=a-desk'],
+  [{ to: 'library', tab: 'templates' }, '/library?tab=templates'],
+  [{ to: 'library', tab: 'templates', template: 'tpl-0123456789abcdef' }, '/library?tab=templates&template=tpl-0123456789abcdef'],
   [{ to: 'characters' }, '/characters'],
   [{ to: 'characters', id: 'robo' }, '/characters/robo'],
   ...CHARACTER_TAB_IDS.map((tab): [Route, string] => [{ to: 'characters', id: 'robo', tab }, `/characters/robo/${tab}`]),
@@ -47,6 +49,9 @@ describe('typed routes (REQ-05 AC1)', () => {
     '/characters/a%2Fb/overview',
     '/library?tab=voice',
     '/library?asset=../x',
+    '/library?tab=templates&template=../x',
+    '/library?tab=templates&template=constructor',
+    '/templates/x',
     '/settings/Shortcuts',
     '/settings/a/b',
     'file:///C:/Users/x/project.msproj',
@@ -58,6 +63,10 @@ describe('typed routes (REQ-05 AC1)', () => {
     '/library?asset=toString',
   ])('rejects %j', (path) => {
     expect(parseRoute(path)).toBeNull();
+  });
+  it('leads /templates to the Templates tab of the Library', () => {
+    expect(parseRoute('/templates')).toEqual({ to: 'library', tab: 'templates' });
+    expect(parseRoute('/library?tab=assets')).toEqual({ to: 'library' });
   });
   it('ignores unknown query keys', () => {
     expect(parseRoute('/editor?t=24')).toEqual({ to: 'editor' });

@@ -79,6 +79,7 @@ const api: MsApi = {
     saveImage: call(CH.assetsSaveImage),
   }),
   characters: Object.freeze({ exportPackage: call(CH.charactersExportPackage), importPackage: call(CH.charactersImportPackage) }),
+  templates: Object.freeze({ list: none(CH.templatesList), save: call(CH.templatesSave), delete: call(CH.templatesDelete), undoDelete: call(CH.templatesUndoDelete) }),
   tasks: Object.freeze({
     list: call(CH.tasksList),
     cancel: call(CH.tasksCancel),

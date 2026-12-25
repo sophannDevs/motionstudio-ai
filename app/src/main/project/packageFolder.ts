@@ -9,6 +9,8 @@ import { probeImage, type ImageInfo } from '../assets/probe';
 
 /** Why a package was refused, in words for the user. */
 export class PackageRefusal extends Error {
+  /** The package's own name, when its description could be read and something else was wrong. */
+  about?: string;
   constructor(
     readonly code: ErrorCode,
     message: string,
@@ -41,7 +43,7 @@ export function imagesChecker(decodes: Decodes, kind: PackageKind, maxPixels: nu
 const isClutter = (name: string) => name === '.DS_Store' || name.startsWith('._') || name === 'Thumbs.db' || name === 'desktop.ini';
 
 /** The bytes of a normal file of at most `max` bytes; never follows a link. */
-async function readPlain(path: string, max: number, tooLarge: string): Promise<Buffer> {
+export async function readPlain(path: string, max: number, tooLarge: string): Promise<Buffer> {
   // Checked before opening, because opening a pipe or a device can wait or act.
   const seen = await lstat(path);
   if (seen.isSymbolicLink()) throw corrupt(LINK);

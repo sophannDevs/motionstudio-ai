@@ -281,6 +281,7 @@ describe('the folder and storage channels (IPC-52, IPC-75, IPC-77)', () => {
       appDataDir: dir,
       voice: new VoiceService(service, null, 'not installed in tests', log),
       sendTo: () => undefined,
+      templates: {} as never,
       ...extra,
       quit: () => undefined,
     });

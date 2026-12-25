@@ -109,6 +109,9 @@ export function usedAssetIds(doc: ProjectDocument): Set<string> {
 /** Where an asset lies in a project made from the template. */
 export const templateAssetPath = (a: Pick<Asset, 'id' | 'kind' | 'mime'>): string => `assets/${a.kind === 'image' ? 'images' : 'audio'}/${a.id}.${EXTENSIONS[a.mime] ?? ''}`;
 
+/** The file of the n-th asset in the template folder, counted from 1. */
+export const templateMediaFile = (a: Pick<Asset, 'mime'>, n: number): string => `media/${String(n).padStart(3, '0')}.${EXTENSIONS[a.mime] ?? ''}`;
+
 /** What must never be in a template (DEC-058): anything of a voice, hidden layers, and details of the source project. */
 function leftoverProblem({ content: doc, createdAt }: Template): string | null {
   const e = doc.entities;
@@ -161,7 +164,8 @@ function slotProblem({ content: doc, slots }: Template): string | null {
 }
 
 const PROBLEM = 'The template’s description file has a problem.';
-const TOO_LARGE = 'The template is too large for this app.';
+/** `readPackageText` says the same of a file with too many values. */
+export const TEMPLATE_TOO_LARGE = 'The template is too large for this app.';
 const sizeOf = (v: unknown): number => (Array.isArray(v) ? v.length : typeof v === 'object' && v !== null ? Object.keys(v).length : 0);
 const fieldsOf = (v: unknown): unknown[] => (typeof v === 'object' && v !== null ? Object.values(v) : []);
 
@@ -170,7 +174,7 @@ function tooMany(raw: { media?: unknown; slots?: unknown; content?: unknown }): 
   if (sizeOf(raw.media) > TEMPLATE_LIMITS.maxFiles) return `The template has more than ${TEMPLATE_LIMITS.maxFiles} files.`;
   if (sizeOf(raw.slots) > TEMPLATE_LIMITS.maxTexts) return `The template asks for more than ${TEMPLATE_LIMITS.maxTexts} texts.`;
   const content = (typeof raw.content === 'object' && raw.content !== null ? raw.content : {}) as { entities?: unknown; order?: unknown };
-  if ([...fieldsOf(content.entities), ...fieldsOf(content.order)].some((v) => sizeOf(v) > TEMPLATE_LIMITS.maxItems)) return TOO_LARGE;
+  if ([...fieldsOf(content.entities), ...fieldsOf(content.order)].some((v) => sizeOf(v) > TEMPLATE_LIMITS.maxItems)) return TEMPLATE_TOO_LARGE;
   return null;
 }
 
@@ -210,7 +214,7 @@ export function parseTemplate(text: string): TemplateOutcome {
   if (problems.length > 0) return refuse('The template’s content does not fit together.', problems.map((p) => `${p.path}: ${p.message}`));
   if (template.kind === 'scene' && template.content.order.scenes.length !== 1) return refuse('A template of one scene must hold exactly one.');
   // A project is measured in its written form, which is larger than this file: what passes here must also save.
-  if (utf8Bytes(serializeProject(template.content)) > PROJECT_MAX_BYTES) return refuse(TOO_LARGE);
+  if (utf8Bytes(serializeProject(template.content)) > PROJECT_MAX_BYTES) return refuse(TEMPLATE_TOO_LARGE);
   const problem = mediaProblem(template) ?? slotProblem(template);
   return problem ? refuse(problem) : { ok: true, template };
 }

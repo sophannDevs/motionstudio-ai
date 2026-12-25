@@ -25,6 +25,7 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 | 11 | AI models | Installing, removing and checking compatibility; Local only mode | Should | Not available |
 | 12 | Keyboard shortcuts | The shortcut registry and how to customize it | Must | Not available |
 | 13 | Troubleshooting | Link to [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Must | Planned behaviour only |
+| 14 | Templates | Choosing the library folder, saving a scene or a project as a template, what is copied and what is not, finding and deleting templates. Starting a project from one, and sharing them, are planned | Should (Phase 16) | Not available |
 
 ---
 
@@ -35,3 +36,4 @@ The planned outline of the end-user guide. **No version of MotionStudio AI can b
 | 2026-12-11 | Created in Phase 5 as an outline |
 | 2026-12-23 | Row 4: character packages added to the planned content (DEV-213) |
 | 2026-12-24 | Row 7: mouths that follow the sound added to the planned content (DEV-222) |
+| 2026-12-25 | Row 14 added: templates (DEV-231) |

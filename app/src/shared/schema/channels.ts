@@ -32,6 +32,7 @@ import {
   SnapshotResponseSchema,
 } from './projectIpc';
 import { CHARACTER_EXPORT_MAX_BYTES, CharacterExportRequestSchema, CharacterExportResponseSchema, CharacterImportRequestSchema, CharacterImportResponseSchema } from './characterPackage';
+import { TEMPLATE_SAVE_MAX_BYTES, TemplateListSchema, TemplateRefRequestSchema, TemplateSaveRequestSchema, TemplateSaveResponseSchema } from './templateIpc';
 import { VoiceCancelRequestSchema, VoiceGenerateRequestSchema, VoiceGenerateResponseSchema, VoiceStatusSchema } from './voiceIpc';
 import { CH, type ChannelName } from './channelNames';
 import { TaskClearHistoryResponseSchema, TaskIdRequestSchema, TaskListRequestSchema, TaskListSchema } from './tasks';
@@ -152,6 +153,10 @@ export const CHANNELS = {
   [CH.assetsSaveImage]: inv('IPC-26', 'D2', SaveImageRequestSchema, SaveImageResponseSchema, MADE_IMAGE_MAX_TEXT + 4096),
   [CH.charactersExportPackage]: inv('IPC-27', 'D2', CharacterExportRequestSchema, CharacterExportResponseSchema, CHARACTER_EXPORT_MAX_BYTES),
   [CH.charactersImportPackage]: inv('IPC-28', 'D2', CharacterImportRequestSchema, CharacterImportResponseSchema),
+  [CH.templatesList]: inv('IPC-62', 'D0', z.undefined(), TemplateListSchema),
+  [CH.templatesSave]: inv('IPC-63', 'D2', TemplateSaveRequestSchema, TemplateSaveResponseSchema, TEMPLATE_SAVE_MAX_BYTES),
+  [CH.templatesDelete]: inv('IPC-64', 'D3', TemplateRefRequestSchema, z.null()),
+  [CH.templatesUndoDelete]: inv('IPC-64', 'D1', TemplateRefRequestSchema, z.null()),
   [CH.tasksList]: inv('IPC-30', 'D0', TaskListRequestSchema, TaskListSchema),
   [CH.tasksCancel]: inv('IPC-31', 'D1', TaskIdRequestSchema, z.null()),
   // D1, not D2 (IPC_SPEC): Retry reuses the job and the grants it was started with; the handler checks that the

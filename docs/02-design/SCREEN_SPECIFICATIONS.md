@@ -58,16 +58,23 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 
 | Item | Specification |
 |---|---|
-| Route | `/library/:tab` |
+| Route | `/library/:tab`; as built `/library?tab=…`, and `/templates` opens the Templates tab |
 | Purpose | Assets, motion presets, effects and templates, with an inspector (SI:159) |
 | Entry points | Workflow bar step 2; Home; the editor's "Motion library" and palette; Characters; Preview's "Replace in Asset Library" (SI:197). Links now open the named tab (today all land on Assets, SI:213) |
 | Regions | Tab strip, 212 px categories, grid with drop zone and bulk bar, 330 px inspector, menu (SI:164-166). CMP-09, 32, 27, 21, 28 |
-| In the MVP | Assets tab with images and audio (the design also files SVG, video and fonts, SI:170, which are Could). Motion tab with the MVP preset subset (PQ-08). Effects & Transitions and Templates are Could |
+| In the MVP | Assets tab with images and audio (the design also files SVG, video and fonts, SI:170, which are Could). Motion tab with the MVP preset subset (PQ-08). Effects & Transitions and Templates are Could. **Templates was built in Phase 16 (DEV-231),** see the note below |
 | Reads → writes | Project assets, copied by default into `assets/` (RQ:240), with metadata. Preset settings (speed, cycle, loops, direction; SI:174) go to the editor when a preset is applied |
 | States specified | Cause-specific empty states (SI:187); toasts for unsupported import, wrong-family replace and empty rename (SI:188); undo toasts (SI:189) |
 | States to add | Import, copy and thumbnail progress through the task service; a partial-failure summary; corrupt, duplicate and missing files |
 | Validation to add | Windows filename characters; size and dimension limits; the MVP format list |
-| Features | ASSET-01 to ASSET-04, ANIM-04, FX-01, FX-02, PROJ-06, F-LIB-01 to F-LIB-08 |
+| Features | ASSET-01 to ASSET-04, ANIM-04, FX-01, FX-02, PROJ-06 to PROJ-08, F-LIB-01 to F-LIB-08 |
+
+**Templates tab and "Save as a template", as built (2026-12-25, DEV-231).** They follow the owner-approved proposal ([P16_TEMPLATES_UI_PROPOSAL.md](../05-development/tasks/P16_TEMPLATES_UI_PROPOSAL.md) §1, §2, §7), which lists the differences from the design (§8). Beyond it:
+- **Not there yet:** "Start a project from this template" (DEV-232), "Import…" and "Export…" (DEV-234). The buttons are left out, not shown as disabled, and the empty library's text does not offer an import.
+- **The tabs always show,** also with no project open. Then the Asset and Motion tabs hold "No project is open".
+- **States added:** a category with nothing in it, a list that could not be read, and a library with more than 500 templates, of which 500 are shown.
+- **Arrow keys** move between the categories and between the cards, and choose the one they reach. Each list is one Tab stop.
+- **In the save window:** texts with the same words share one row (the owner, 2026-12-25). The first 50 texts are shown, then "Show all". Missing sounds are listed but cannot be ticked. A scene where nothing is left to show cannot be saved.
 
 ### SCR-04 Characters (Must, reduced)
 
@@ -219,7 +226,7 @@ Features: STORY-02, F-STB-01 to F-STB-07.
   - **Differences from the design:**
     - a folder shows its name, not its full path in a text field, because paths stay in main (IPC_SPEC §6);
     - the AI models folder, the cache folder, "Delete cache older than" and the per-kind usage bar are hidden (DQ-06), as nothing uses them yet (`Settings.dc.html:67-71`, `:254-255`).
-  - **Library folder (2026-12-25, DEV-230; owner-approved screen proposal, P16_TEMPLATES_UI_PROPOSAL §5):** a third row, under the other two, with the same states and buttons: "Where your templates are kept. Changing it does not move templates." It is not in the design. Nothing uses the folder until DEV-231.
+  - **Library folder (2026-12-25, DEV-230; owner-approved screen proposal, P16_TEMPLATES_UI_PROPOSAL §5):** a third row, under the other two, with the same states and buttons: "Where your templates are kept. Changing it does not move templates." It is not in the design. The Templates tab uses it since DEV-231.
 - **Help & docs:** one row that opens Keyboard shortcuts. Article search, the help articles (Could) and Report a problem are hidden (`:124`).
 - **About:** the version, Electron, Chromium and platform from `app:info`, and the licence links that ship (Inter and Noto Sans under OFL, Electron under MIT). Check for updates (SYS-11) and the AI model licences are hidden; no models ship (`:140-145`, `:185`).
 
@@ -255,3 +262,4 @@ Neither is part of the product.
 | 2026-12-16 | MG-1, DEV-063: SCR-13 note (Storage, Help & docs and About as built; the rows hidden under DQ-06) |
 | 2026-12-18 | MG-2, DEV-064: SCR-13 header note (47 px) |
 | 2026-12-25 | DEV-230: SCR-13 note, the library folder row |
+| 2026-12-25 | DEV-231: SCR-03 note, the Templates tab and "Save as a template" as built |

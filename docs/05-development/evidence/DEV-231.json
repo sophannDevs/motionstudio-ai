@@ -1,0 +1,171 @@
+{
+  "task": "DEV-231",
+  "requirements": [
+    "REQ-10"
+  ],
+  "date": "2026-12-25",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "runner": "scripts/harness/run_gates.py"
+  },
+  "git": {
+    "commit": "022b374",
+    "branch": "main",
+    "working_tree": "dirty"
+  },
+  "commands": [
+    {
+      "cmd": "validate_task.py <record>",
+      "exit_code": 0,
+      "summary": "record valid"
+    },
+    {
+      "cmd": "git ls-files | sensitive-name filter",
+      "exit_code": 0,
+      "summary": "none tracked"
+    },
+    {
+      "cmd": "git status --porcelain -- design/prototype (untracked or modified)",
+      "exit_code": 0,
+      "summary": "0 changed or untracked paths"
+    },
+    {
+      "cmd": "git diff --quiet design-v2-baseline -- design/prototype",
+      "exit_code": 0,
+      "summary": ""
+    },
+    {
+      "cmd": "verify_package.py --no-write",
+      "exit_code": 0,
+      "summary": "Not covered by these checks: hands-on review in the official Claude Design canvas (pending, product owner), screen-reader testing, and performance."
+    },
+    {
+      "cmd": "check_docs.py",
+      "exit_code": 0,
+      "summary": "check_docs: 286 files, 2749 relative links, 0 problems"
+    },
+    {
+      "cmd": "check_ids.py",
+      "exit_code": 0,
+      "summary": "ok   no duplicate IDs in 6 registries"
+    },
+    {
+      "cmd": "check_index.py",
+      "exit_code": 0,
+      "summary": "ok   INDEX.md lists 133 documents, all exist and none is unlisted"
+    },
+    {
+      "cmd": "node node_modules/typescript/bin/tsc -p tsconfig.shared.json --noEmit, and node, web and e2e (from app/), two and two side by side",
+      "exit_code": 0,
+      "summary": "no errors in any of the four"
+    },
+    {
+      "cmd": "node scripts/check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "import-rule: 248 files checked, 0 problems"
+    },
+    {
+      "cmd": "node node_modules/electron-vite/bin/electron-vite.js build (from app/)",
+      "exit_code": 0,
+      "summary": "built; the app was not opened"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit, without characterPackage, savedImage, service and exportEncode (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 60 passed (60); Tests 1103 passed, 4 skipped (1107)"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project unit, only characterPackage, savedImage, service and exportEncode (from app/)",
+      "exit_code": 1,
+      "summary": "Test Files 4 failed (4); Tests 8 failed, 127 passed, 4 skipped (139). The same 8 tests as in DEV-230.json: 7 need symbolic links, 1 the Windows H.264 encoder"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom --shard=1/3 (from app/), first run, beside parts 2 and 3 and another session's tests",
+      "exit_code": 1,
+      "summary": "Tests 1 failed, 234 passed (235). timeline.test.tsx, '20 undos restore the same project.json': timed out at 5000 ms"
+    },
+    {
+      "cmd": "the same part again, after the others had ended (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 14 passed (14); Tests 235 passed (235). The timed-out test took 1883 ms when its file ran alone"
+    },
+    {
+      "cmd": "node node_modules/vitest/vitest.mjs run --project dom --shard=2/3 and --shard=3/3 (from app/)",
+      "exit_code": 0,
+      "summary": "Test Files 13 passed and 13 passed; Tests 177 passed and 208 passed"
+    }
+  ],
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "method": "scripts/harness/validate_task.py",
+      "commands": [
+        0
+      ],
+      "findings": []
+    },
+    "G5": {
+      "status": "PASS",
+      "method": "tracked-file name filter; prototype diff vs baseline tag; verify_package.py",
+      "commands": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "findings": []
+    },
+    "G6": {
+      "status": "PASS",
+      "method": "tools/docs/check_docs.py; check_ids.py; check_index.py",
+      "commands": [
+        5,
+        6,
+        7
+      ]
+    },
+    "G3": {
+      "status": "FAIL",
+      "method": "the record's verification commands, on 022b374 plus the uncommitted DEV-231 changes",
+      "commands": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "findings": [
+        "The unit tests exit 1 on this PC because of the same 8 tests that failed before DEV-230 and DEV-231. No test added or changed by DEV-231 fails. The unit tests must be run on the owner's Mac before this gate can pass.",
+        "The desktop tests in the record's verification commands (templates, launch, design) were not run: desktop windows are not opened on this PC."
+      ]
+    },
+    "G4": {
+      "status": "NOT_RUN",
+      "reason": "the desktop tests that show the drawn card picture, the save and the delete in the built app wait for the owner's Mac. Every criterion has passing unit or screen tests; the mapping and its limits are in the record."
+    },
+    "G2": {
+      "status": "PASS",
+      "method": "one review by an agent, reading only; interpretation, not observed evidence",
+      "review": {
+        "by": "system-architect",
+        "summary": "No blocker, seven should-fix items (old file name after a rename, a desktop picture check that would fail, a list shared across library folders, the tab not following the save window, a cancelled quit, an imported voice offered as an effect, file names in the log) and three notes. The seven and two notes were fixed afterwards; the fixes were not reviewed again. No new decision needed; DEC-058 stays PROPOSED."
+      }
+    },
+    "G7": {
+      "status": "NOT_RUN",
+      "reason": "computed by check_completion.py"
+    }
+  },
+  "observed_note": "exit codes and summaries above are captured from the commands; gate findings and reviews are interpretation",
+  "limitations": [
+    "Run on Windows only, with development FFmpeg. The 8 unit test failures are the ones recorded in DEV-230.json.",
+    "Criterion PROJ-07 2 is shown on what the evaluator hands to the renderer, on every frame, not on drawn pixels.",
+    "The card picture drawn by the app, the tab and the save window were not seen in the running app, nor compared with a screenshot.",
+    "The system Trash is a stand-in in the tests. The change to quitting (app/src/main/index.ts) has no automated test.",
+    "Listing times in the record were measured once each on this PC with a throwaway test, not kept in the repository."
+  ]
+}

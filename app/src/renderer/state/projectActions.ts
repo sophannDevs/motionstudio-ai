@@ -10,7 +10,7 @@ import { useUndoTarget } from './undoTarget';
 function api(): MsApi | undefined {
   return typeof window !== 'undefined' ? window.msApi : undefined;
 }
-async function call<T>(f: (a: MsApi) => Promise<Result<T>>): Promise<Result<T>> {
+export async function call<T>(f: (a: MsApi) => Promise<Result<T>>): Promise<Result<T>> {
   const a = api();
   if (!a) return { ok: false, error: appError('E_UNAVAILABLE', { message: 'The desktop bridge is not available.' }) };
   try {

@@ -8,6 +8,7 @@ import { useProjectStore, type SaveState } from '../state/projectStore';
 import { useUndoTarget } from '../state/undoTarget';
 import { closeProject, errorText, redo, saveProject, saveProjectAs, undo } from '../state/projectActions';
 import { projectNameProblem } from '../../shared/schema';
+import { SaveTemplateDialog } from '../features/library/SaveTemplateDialog';
 import { useKeyLabel } from '../shortcuts';
 
 export function saveLabel(s: SaveState): string {
@@ -87,6 +88,7 @@ export function ProjectChip() {
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
   const [saveAs, setSaveAs] = useState(false);
+  const [template, setTemplate] = useState(false);
   const go = useGo();
   if (!name) return null;
   const tone = save.kind === 'failed' ? 'text-error-text' : save.kind === 'saved' ? 'text-fg-3' : 'text-warning-text';
@@ -114,6 +116,7 @@ export function ProjectChip() {
             items={[
               { label: 'Save', hint: keyHint('project.save'), run: () => void saveProject() },
               { label: 'Save As…', run: () => setSaveAs(true) },
+              { label: 'Save as template…', run: () => setTemplate(true) },
               { label: 'Close project', run: () => void go.after(closeProject, { to: 'home' }) },
             ]}
           />
@@ -123,6 +126,7 @@ export function ProjectChip() {
       <IconButton icon="undo" label={undoLabel ? `Undo ${undoLabel}` : 'Undo'} onClick={() => canUndo && undo()} aria-disabled={!canUndo || undefined} />
       <IconButton icon="redo" label={redoLabel ? `Redo ${redoLabel}` : 'Redo'} onClick={() => canRedo && redo()} aria-disabled={!canRedo || undefined} />
       {saveAs ? <SaveAsDialog open={saveAs} onClose={() => setSaveAs(false)} /> : null}
+      {template ? <SaveTemplateDialog onClose={() => setTemplate(false)} /> : null}
     </div>
   );
 }

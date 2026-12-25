@@ -78,7 +78,7 @@ Opens from the Library button, and from **Save as template…** in the project m
 | Item | Behaviour |
 |---|---|
 | Save | Starts on the scene at the playhead. Whole project takes every scene |
-| Texts | **Fill in** asks for new words each time and shows a label field; **Keep** leaves the words as they are; **Leave out** drops the layer. Caption layers start as Leave out, others as Fill in |
+| Texts | **Fill in** asks for new words each time and shows a label field; **Keep** leaves the words as they are; **Leave out** drops the layer. Caption layers start as Leave out, others as Fill in. Texts with the same words share one row, which says how many places they are in, and one answer fills them all (the owner, 2026-12-25, DEV-231). A caption and another text never share a row |
 | Copied | Every image is named. Music and effects are listed, and are off until you tick them |
 | Not copied | Counts what is left out. There is no option to include voices |
 | After saving | "Saved to your templates" with **Show**. The project does not change, so there is nothing to undo |
@@ -193,3 +193,4 @@ The Asset and Motion tabs, the Timeline, AI Studio and its captions, Character S
 |---|---|
 | 2026-12-25 | Created: the Phase 16 slice 1 screen proposal, awaiting the owner's approval |
 | 2026-12-25 | Approved by the owner; recorded as DD-35 |
+| 2026-12-25 | §2: texts with the same words share one row, chosen by the owner while DEV-231 was built |

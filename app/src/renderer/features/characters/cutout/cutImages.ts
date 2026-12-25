@@ -29,6 +29,19 @@ const bytesOf = (p: Pixels) => new Uint8ClampedArray(p.data.buffer as ArrayBuffe
 /** The pixels as a canvas takes them. They are shared, not copied. */
 export const imageData = (p: Pixels): ImageData => new ImageData(bytesOf(p), p.width, p.height);
 
+/** What is on the canvas as a PNG, in base64 text. */
+export async function pngText(from: HTMLCanvasElement): Promise<string> {
+  const blob = await new Promise<Blob | null>((ok) => from.toBlob(ok, 'image/png'));
+  if (!blob) throw new Error('The image could not be made.');
+  const url = await new Promise<string>((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result as string);
+    r.onerror = () => no(new Error('The image could not be read.'));
+    r.readAsDataURL(blob);
+  });
+  return url.slice(url.indexOf(',') + 1);
+}
+
 export const cutImages = {
   async open(url: string): Promise<OpenedImage> {
     const img = new Image();
@@ -69,14 +82,6 @@ export const cutImages = {
   async encode(p: Pixels): Promise<string> {
     const g = canvas(p.width, p.height);
     g.putImageData(imageData(p), 0, 0);
-    const blob = await new Promise<Blob | null>((ok) => g.canvas.toBlob(ok, 'image/png'));
-    if (!blob) throw new Error('The image could not be made.');
-    const url = await new Promise<string>((ok, no) => {
-      const r = new FileReader();
-      r.onload = () => ok(r.result as string);
-      r.onerror = () => no(new Error('The image could not be read.'));
-      r.readAsDataURL(blob);
-    });
-    return url.slice(url.indexOf(',') + 1);
+    return pngText(g.canvas);
   },
 };

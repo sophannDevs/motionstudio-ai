@@ -125,7 +125,7 @@ describe('design system in the running app', () => {
         await L.page.getByRole('button', { name: 'Home', exact: true }).click();
         continue;
       }
-      if (['My Projects', 'AI Studio', 'Asset Library', 'Character Library', 'Voice Library', 'Export Manager', 'AI Model Manager'].includes(label)) continue; // built in M1, M6, DEV-111 and DEV-202
+      if (['My Projects', 'AI Studio', 'Templates', 'Asset Library', 'Character Library', 'Voice Library', 'Export Manager', 'AI Model Manager'].includes(label)) continue; // built in M1, M6, DEV-111, DEV-202 and DEV-231
       const text = await L.page.locator('main').innerText();
       expect(/not available yet|not part of the MVP/i.test(text)).toBe(true);
     }

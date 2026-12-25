@@ -43,6 +43,27 @@ export function pngIsWhole(b: Uint8Array): boolean {
   return false;
 }
 
+/** A PNG the window made and sent as base64 text (IPC-26, IPC-63). The checks run cheapest first; decoding is the last. */
+export function madePng(
+  text: string,
+  limits: { maxBytes: number; maxSide: number },
+  decodes: (bytes: Uint8Array, mime: string) => boolean | null,
+): { ok: true; bytes: Buffer; info: ImageInfo } | { ok: false; reason: string } {
+  const damaged = { ok: false, reason: 'The image data is damaged.' } as const;
+  const bytes = Buffer.from(text, 'base64');
+  // Buffer skips characters that are not base64, so the text must come back the same.
+  if (bytes.toString('base64') !== text) return damaged;
+  if (bytes.byteLength > limits.maxBytes) return { ok: false, reason: `The image is larger than ${limits.maxBytes / 1024 / 1024} MB.` };
+  const probe = probeImage(bytes);
+  if (!probe.ok) return probe;
+  const { mime, width, height } = probe.info;
+  if (mime !== 'image/png') return { ok: false, reason: 'Only PNG images can be saved here.' };
+  if (Math.max(width, height) > limits.maxSide) return { ok: false, reason: `The image is larger than ${limits.maxSide} px on a side.` };
+  // A cut-off file, or one with something added after its end, is refused.
+  if (!pngIsWhole(bytes) || decodes(bytes, mime) === false) return damaged;
+  return { ok: true, bytes, info: probe.info };
+}
+
 function probeJpeg(b: Uint8Array): ProbeResult {
   let o = 2;
   while (o + 4 <= b.length) {

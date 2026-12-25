@@ -13,7 +13,7 @@ import { NotAvailableScreen } from './features/unavailable/NotAvailableScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { ExportManager } from './features/export/ExportManager';
 import { TaskCenter } from './features/models/TaskCenter';
-import { parseRoute } from './nav';
+import { href, parseRoute } from './nav';
 import { NotFound, RouteError } from './ErrorBoundary';
 import { SCREENS } from './shell/screens';
 import { RootLayout } from './nav/RootLayout';
@@ -34,6 +34,7 @@ const screens: RouteObject[] = [
       { path: 'home', element: <HomeScreen /> },
       { path: 'projects', element: <HomeScreen listOnly /> },
       { path: 'library', element: <LibraryScreen /> },
+      { path: 'templates', element: <Navigate to={href({ to: 'library', tab: 'templates' })} replace /> },
       // SCR-04 (DD-20): /characters opens the first character, /characters/:id its Overview.
       { path: 'characters', element: <CharacterStudio /> },
       { path: 'characters/:id', element: <CharacterStudio /> },

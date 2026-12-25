@@ -45,7 +45,8 @@ describe('palette entries', () => {
     const labels = paletteEntries(shortcuts).map((e) => e.label.toLowerCase());
     // The AI Model Manager entry opens the Task center, built since DEV-111 (SCR-12, MR-03); it is no AI action.
     // The Voice Library entry opens the Khmer voiceover screen (DEV-141, DEC-039).
-    expect(labels.filter((l) => l !== 'ai model manager' && l !== 'voice library' && /ai |director|voice|template|model/.test(l))).toEqual([]);
+    // Templates is a tab of the Library, built since DEV-231.
+    expect(labels.filter((l) => !['ai model manager', 'voice library', 'templates'].includes(l) && /ai |director|voice|template|model/.test(l))).toEqual([]);
     expect(labels).toContain('ai model manager');
   });
 

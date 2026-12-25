@@ -10,6 +10,7 @@ export * from './projectIpc';
 export * from './package';
 export * from './characterPackage';
 export * from './template';
+export * from './templateIpc';
 export * from './tasks';
 export * from './exportIpc';
 export * from './settings';

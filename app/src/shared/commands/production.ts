@@ -18,6 +18,9 @@ type Recipe = (d: Doc) => void;
 type Character = ProjectDocument['entities']['characters'][string];
 type Size = { width: number; height: number };
 
+/** The group that holds a script's captions. Saving a template looks for this name (DEV-231). */
+export const CAPTIONS_GROUP = 'Captions';
+
 /** The fixed rules [A]. Fractions are of the frame. */
 export const STAGE_RULES = {
   /** Every second scene is this much closer. */
@@ -323,7 +326,7 @@ export function stageScript(input: StageScript): Recipe {
       setProps({ [layerId]: { x: W / 2, y: H / 2 + (H * STAGE_RULES.captionBottom - H / 2) / z, scaleX: 1 / z, scaleY: 1 / z, anchorY: 1 } })(d);
       made.unshift(layerId);
     }
-    groupLayers(made, input.newId(), 'Captions')(d);
+    groupLayers(made, input.newId(), CAPTIONS_GROUP)(d);
   };
 }
 

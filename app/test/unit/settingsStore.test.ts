@@ -386,6 +386,7 @@ describe('the settings channels (IPC-70 to IPC-72, IPC_SPEC §7.8)', () => {
       appDataDir: dir,
       voice: new VoiceService(service, null, 'not installed in tests', log),
       sendTo: () => undefined,
+      templates: {} as never,
       quit: () => undefined,
     });
     const router = createRouter<Frame>({

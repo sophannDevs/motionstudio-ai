@@ -236,7 +236,7 @@ Phase 16 follows the owner's templates brief of 2026-12-25. Only slice 1 (save, 
 | ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
 |---|---|---|---|---|---|---|---|
 | DEV-230 | Template format, checks and library folder | 16 | P16_SLICE1_PLAN; PROJ-06, PROJ-07, PROJ-08 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | M | In progress since 2026-12-25; the owner lifted the wait for DEV-223. Built and reviewed; the unit tests must still be run on the owner's Mac |
-| DEV-231 | Save as a template, and the Templates tab | 16 | P16_SLICE1_PLAN; PROJ-07, PROJ-08 | DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | In progress since 2026-12-25; started by the owner before DEV-230 is closed |
+| DEV-231 | Save as a template, and the Templates tab | 16 | P16_SLICE1_PLAN; PROJ-07, PROJ-08 | DEV-230 | The record's criteria are met with evidence and no project schema change; the owner approves | L | In progress since 2026-12-25; started by the owner before DEV-230 is closed. Built and reviewed; the unit and desktop tests must still be run on the owner's Mac |
 | DEV-232 | New project from a template | 16 | P16_SLICE1_PLAN; PROJ-06 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; paused by the owner until DEV-244 is Done |
 | DEV-233 | Caption style for text | 16 | P16_SLICE1_PLAN; ANIM-13 | DEV-223 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; waits for DEV-223; paused by the owner until DEV-244 is Done |
 | DEV-234 | Export and import a template folder | 16 | P16_SLICE1_PLAN; PROJ-08 | DEV-230, DEV-231 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Not started; paused by the owner until DEV-244 is Done |
@@ -454,4 +454,5 @@ Phase 16B follows the owner's brief of 2026-12-25 on real-world video production
 | 2026-12-25 | DEV-230 built and reviewed; VERIFYING, gate G3 waits for the unit tests on the owner's Mac |
 | 2026-12-25 | §14 added: Phase 16A step 1, DEV-240 to DEV-244, plan approved by the owner; not started; IDs from DEV-240 reserved for Phase 16A. §13: DEV-232 to DEV-235 paused by the owner until DEV-244 is Done; DEV-231 started by the owner |
 | 2026-12-25 | §15 added: Phase 16B, DEV-250 to DEV-253, plan approved by the owner; DEV-250 started. §14: the ID range of Phase 16A ends at DEV-249 |
+| 2026-12-25 | §13: DEV-231 built and reviewed; VERIFYING, gate G3 waits for the runs on the owner's Mac |
 | 2026-12-25 | §15: DEV-254 added (three Voiceover fixes), approved with the Phase 16C plan; waits until DEV-231 is committed. DEV-260 to DEV-266 stay provisional in P16C_PLAN and are not listed here |

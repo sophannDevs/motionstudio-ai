@@ -1,11 +1,11 @@
 // SCR-03 Library, Assets tab (M1: images; M4: audio, ASSET-02). Design: 03-library.png. Import by browsing
 // (copy by default, DD-06; link as an option), thumbnails through ms-media:, waveforms and preview playback for
 // audio, a per-file failure summary, missing badges with Relink (PROJ-05), and rename, replace and delete with
-// Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). Video, fonts, effects and
-// templates come later; their categories say so.
+// Undo (ASSET-03). The Motion tab lists the motion presets (ANIM-04, DEV-082). The Templates tab (DEV-231) is the only
+// one that works with no project open. Video, fonts and effects come later; their categories say so.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WorkflowBar } from '../../shell/WorkflowBar';
-import { useGo } from '../../nav';
+import { LIBRARY_TABS, useGo, type LibraryTab } from '../../nav';
 import { useSearchParams } from 'react-router';
 import { Button, EmptyState, Icon } from '../../ui';
 import { cx } from '../../ui/cx';
@@ -15,6 +15,7 @@ import { assetUses, commands, useProjectStore } from '../../state/projectStore';
 import { importImages, relinkAsset, replaceAsset, commandToast } from '../../state/projectActions';
 import { toast } from '../../state/toastStore';
 import { registerSelectionScope } from '../../state/selectionScopes';
+import { useTemplatesStore } from '../../state/templates';
 import { addAssetToScene } from '../editor/editorActions';
 import { addAudioToTimeline } from '../editor/audioActions';
 import { formatSeconds } from '../editor/AssetPanel';
@@ -24,7 +25,9 @@ import { useAudioEngine, Waveform } from '../../audio/Waveform';
 import { TIMEBASE, type Asset } from '../../../shared/schema';
 import { MOTION_PRESETS } from '../../../shared/commands';
 import { MotionLibrary } from './MotionLibrary';
+import { TemplateLibrary } from './TemplateLibrary';
 
+const SEARCH: Record<LibraryTab, string> = { assets: 'Search Asset Library', motion: 'Search Motion Library', templates: 'Search Templates' };
 type Category = 'image' | 'audio';
 const CATEGORY: Record<Category, { label: string; formats: string; icon: 'assets' | 'audio' }> = {
   image: { label: 'Images', formats: 'PNG, JPEG or WebP', icon: 'assets' },
@@ -229,11 +232,12 @@ export function LibraryScreen() {
   const [category, setCategory] = useState<Category>('image');
   const go = useGo();
   const [params, setParams] = useSearchParams();
-  const tab: 'assets' | 'motion' = params.get('tab') === 'motion' ? 'motion' : 'assets';
-  const openTab = (t: 'assets' | 'motion') => {
+  const tab: LibraryTab = LIBRARY_TABS.find((t) => t === params.get('tab')) ?? 'assets';
+  const openTab = (t: LibraryTab) => {
     setQuery('');
-    setParams(t === 'motion' ? { tab: 'motion' } : {}, { replace: true });
+    setParams(t === 'assets' ? {} : { tab: t }, { replace: true });
   };
+  const templates = useTemplatesStore((s) => (s.list?.folder === 'ok' ? s.list.items.length : null));
   const all = useMemo(() => Object.values(doc?.entities.assets ?? {}).sort((a, b) => b.importedAt.localeCompare(a.importedAt) || a.name.localeCompare(b.name)), [doc]);
   const assets = useMemo(() => all.filter((a) => a.kind === category), [all, category]);
   const counts: Record<Category, number> = { image: all.filter((a) => a.kind === 'image').length, audio: all.filter((a) => a.kind === 'audio').length };
@@ -252,19 +256,6 @@ export function LibraryScreen() {
   const cat = CATEGORY[category];
   const noun = category === 'image' ? 'images' : 'audio files';
 
-  if (!doc || !session)
-    return (
-      <>
-        <AppHeader title="Asset Library" />
-        <WorkflowBar step={2} />
-        <div className="flex flex-1 items-center justify-center p-24">
-          <EmptyState icon="assets" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
-            Create or open a project on Home to import and manage its assets.
-          </EmptyState>
-        </div>
-      </>
-    );
-
   const q = query.trim().toLowerCase();
   const shown = q ? assets.filter((a) => a.name.toLowerCase().includes(q)) : assets;
   const current = shown.find((a) => a.id === selected) ?? null;
@@ -278,7 +269,8 @@ export function LibraryScreen() {
 
   return (
     <>
-      <AppHeader title="Library" leading={<ProjectChip />} />
+      {/* Without a project the title is the sidebar item's name. */}
+      <AppHeader title={session ? 'Library' : tab === 'templates' ? 'Templates' : 'Asset Library'} leading={<ProjectChip />} />
       <WorkflowBar step={2} />
       <div className="flex h-44 shrink-0 items-center gap-16 border-b border-line-subtle px-24">
         <div
@@ -287,57 +279,70 @@ export function LibraryScreen() {
           className="flex h-full items-stretch gap-16"
           onKeyDown={(e) => {
             // ←, →, Home and End move between the tabs; selection follows focus (DESIGN_SYSTEM §4, as ui/Tabs).
-            const order = ['assets', 'motion'] as const;
-            const at = order.indexOf(tab);
-            const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: order.length - 1 }[e.key];
+            const at = LIBRARY_TABS.indexOf(tab);
+            const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: LIBRARY_TABS.length - 1 }[e.key];
             if (next === undefined) return;
             e.preventDefault();
-            const id = order[(next + order.length) % order.length]!;
+            const id = LIBRARY_TABS[(next + LIBRARY_TABS.length) % LIBRARY_TABS.length]!;
             openTab(id);
             document.getElementById(`library-tab-${id}`)?.focus();
           }}
         >
           {(
             [
-              ['assets', 'Asset Library', all.length],
+              ['assets', 'Asset Library', doc ? all.length : null],
               ['motion', 'Motion Library', MOTION_PRESETS.length],
+              [null, 'Effects & Transitions', null],
+              // Counted when the tab opens: that reads the library folder.
+              ['templates', 'Templates', templates],
             ] as const
-          ).map(([id, label, count]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`library-tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls="library-panel"
-              tabIndex={tab === id ? 0 : -1}
-              onClick={() => openTab(id)}
-              className={cx('flex items-center border-b-2 text-body', tab === id ? 'border-accent font-semibold text-fg' : 'border-transparent text-fg-2 hover:text-fg')}
-            >
-              {label} <span className="ml-6 rounded-full bg-raised px-6 text-label text-fg-2">{count}</span>
-            </button>
-          ))}
+          ).map(([id, label, count]) =>
+            id === null ? (
+              <span key={label} role="tab" aria-selected="false" aria-disabled="true" title="Not available yet" className="flex items-center border-b-2 border-transparent text-body text-fg-3">
+                {label}
+              </span>
+            ) : (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`library-tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls="library-panel"
+                tabIndex={tab === id ? 0 : -1}
+                onClick={() => openTab(id)}
+                className={cx('flex items-center border-b-2 text-body', tab === id ? 'border-accent font-semibold text-fg' : 'border-transparent text-fg-2 hover:text-fg')}
+              >
+                {label} {count === null ? null : <span className="ml-6 rounded-full bg-raised px-6 text-label text-fg-2">{count}</span>}
+              </button>
+            ),
+          )}
         </div>
-        {['Effects & Transitions', 'Templates'].map((t) => (
-          <span key={t} className="text-body text-fg-3" title="Not available yet" aria-disabled="true">
-            {t}
-          </span>
-        ))}
         <div className="flex-1" />
-        <label className="flex h-30 w-260 items-center gap-8 rounded-md border border-line bg-panel px-10 text-fg-muted">
-          <Icon name="search" />
-          <input
-            type="search"
-            aria-label={tab === 'motion' ? 'Search Motion Library' : 'Search Asset Library'}
-            placeholder={tab === 'motion' ? 'Search Motion Library' : 'Search Asset Library'}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
-          />
-        </label>
+        {session || tab === 'templates' ? (
+          <label className="flex h-30 w-260 items-center gap-8 rounded-md border border-line bg-panel px-10 text-fg-muted">
+            <Icon name="search" />
+            <input
+              type="search"
+              aria-label={SEARCH[tab]}
+              placeholder={SEARCH[tab]}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
+            />
+          </label>
+        ) : null}
       </div>
       <div role="tabpanel" id="library-panel" aria-labelledby={`library-tab-${tab}`} className="flex min-h-0 flex-1 flex-col">
-        {tab === 'motion' ? (
+        {tab === 'templates' ? (
+          <TemplateLibrary query={query} onClearSearch={() => setQuery('')} linked={params.get('template')} />
+        ) : !session ? (
+          <div className="flex flex-1 items-center justify-center p-24">
+            <EmptyState icon="assets" title="No project is open" action={<Button variant="primary" onClick={() => go({ to: 'home' })}>Go to Home</Button>}>
+              Create or open a project on Home to import and manage its assets.
+            </EmptyState>
+          </div>
+        ) : tab === 'motion' ? (
           <MotionLibrary query={query} />
         ) : (
           <div className="flex min-h-0 flex-1">

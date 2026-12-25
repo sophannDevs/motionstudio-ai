@@ -41,7 +41,7 @@ import { WriteQueue, removeStaleTemps, writeFileAtomic } from '../storage/atomic
 import { RecentStore, viewOf } from '../storage/recent';
 import { LinkGrants, isNetworkOrDevicePath } from './linkGrants';
 import { PackageRefusal, imageChecker, openCharacterPackage } from './characterPackage';
-import { pngIsWhole, probeImage, IMAGE_LIMITS } from '../assets/probe';
+import { madePng, probeImage, IMAGE_LIMITS } from '../assets/probe';
 import { AUDIO_LIMITS, audioHeader, type AudioProbe } from '../assets/audioProbe';
 import { probeWav } from '../assets/wav';
 
@@ -1124,18 +1124,9 @@ export class ProjectService {
     // One at a time per project, so waiting images cannot pile up in memory. Checked before the costly decode;
     // nothing below waits until the lock is taken.
     if (this.savingImage.has(projectId)) return fail('E_RATE');
-    const refuse = (message: string) => fail('E_INVALID', { message });
-    const bytes = Buffer.from(png, 'base64');
-    // Buffer skips characters that are not base64, so the text must come back the same.
-    if (bytes.toString('base64') !== png) return refuse('The image data is damaged.');
-    if (bytes.byteLength > MADE_IMAGE_LIMITS.maxBytes) return refuse(`The image is larger than ${MADE_IMAGE_LIMITS.maxBytes / 1024 / 1024} MB.`);
-    const probe = probeImage(bytes);
-    if (!probe.ok) return refuse(probe.reason);
-    const { mime, width, height, hasAlpha } = probe.info;
-    if (mime !== 'image/png') return refuse('Only PNG images can be saved here.');
-    if (Math.max(width, height) > MADE_IMAGE_LIMITS.maxSide) return refuse(`The image is larger than ${MADE_IMAGE_LIMITS.maxSide} px on a side.`);
-    // A cut-off file, or one with something added after its end, is refused.
-    if (!pngIsWhole(bytes) || this.d.decodes(bytes, mime) === false) return refuse('The image data is damaged.');
+    const checked = madePng(png, MADE_IMAGE_LIMITS, this.d.decodes);
+    if (!checked.ok) return fail('E_INVALID', { message: checked.reason });
+    const { bytes, info: { mime, width, height, hasAlpha } } = checked;
     const assetId = id('a');
     this.savingImage.add(projectId);
     try {
@@ -1171,6 +1162,23 @@ export class ProjectService {
     };
     trustAsset(entry, asset);
     return ok({ asset });
+  }
+
+  // ---------- templates (IPC-63, DEV-231) ----------
+
+  /**
+   * Main's own records of these assets, each with its file, or null where the file cannot be read; an unknown asset is
+   * not in the answer. Null when the project is not open in this window. The library copies the files itself.
+   */
+  async assetFiles(windowId: number, projectId: string, assetIds: Iterable<string>): Promise<Map<string, { asset: Asset; file: string | null }> | null> {
+    const entry = this.open.get(projectId);
+    if (!entry || entry.windowId !== windowId) return null;
+    const out = new Map<string, { asset: Asset; file: string | null }>();
+    for (const assetId of assetIds) {
+      const asset = entry.assets.get(assetId);
+      if (asset) out.set(assetId, { asset, file: await this.assetFile(entry, asset) });
+    }
+    return out;
   }
 
   // ---------- character packages (IPC-27, IPC-28; DEV-213) ----------

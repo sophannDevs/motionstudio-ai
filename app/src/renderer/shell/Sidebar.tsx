@@ -1,5 +1,5 @@
-import { NavLink } from 'react-router';
-import { href } from '../nav';
+import { Link, NavLink, useLocation } from 'react-router';
+import { href, parseRoute } from '../nav';
 import { Icon } from '../ui';
 import { cx } from '../ui/cx';
 import { SCREENS } from './screens';
@@ -20,20 +20,23 @@ function Logo() {
 
 export function Sidebar() {
   const setHelpOpen = useUiStore((s) => s.setHelpOpen);
+  const { pathname, search } = useLocation();
+  // Templates is a tab of the Library, so the path alone does not say which of the two items is open.
+  const here = pathname === '/library' && new URLSearchParams(search).get('tab') === 'templates' ? '/templates' : pathname;
   const item = 'flex h-34 items-center gap-10 rounded-lg px-10 text-body text-fg-2 hover:bg-raised hover:text-fg';
   const renderGroup = (group: 'main' | 'system') =>
-    SCREENS.filter((s) => s.group === group).map((s) => (
-      <li key={s.id}>
-        <NavLink
-          to={s.path}
-          className={({ isActive }) => cx(item, isActive && 'bg-raised font-semibold text-fg')}
-        >
-          <Icon name={s.icon} />
-          <span className="flex-1">{s.label}</span>
-          {s.availability.kind !== 'built' ? <span className="sr-only">(not available yet)</span> : null}
-        </NavLink>
-      </li>
-    ));
+    SCREENS.filter((s) => s.group === group).map((s) => {
+      const active = here === s.path || here.startsWith(`${s.path}/`);
+      return (
+        <li key={s.id}>
+          <Link to={href(parseRoute(s.path)!)} aria-current={active ? 'page' : undefined} className={cx(item, active && 'bg-raised font-semibold text-fg')}>
+            <Icon name={s.icon} />
+            <span className="flex-1">{s.label}</span>
+            {s.availability.kind !== 'built' ? <span className="sr-only">(not available yet)</span> : null}
+          </Link>
+        </li>
+      );
+    });
   return (
     <aside className="flex h-full w-228 shrink-0 flex-col border-r border-line-subtle bg-panel">
       <Logo />

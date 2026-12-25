@@ -40,7 +40,7 @@ export function describeCheck(c: FolderCheck): { status: Status; text: string } 
   }
 }
 
-const REFUSED: Record<FolderCheck['state'], string> = {
+export const FOLDER_REFUSED: Record<FolderCheck['state'], string> = {
   ok: '',
   lowSpace: '',
   missing: 'That folder was not saved: it no longer exists.',
@@ -80,7 +80,7 @@ function FolderRow({
     const r = await chooseSettingsFolder(def.key);
     setBusy(false);
     if (r.kind === 'error') setMessage(r.message);
-    else if (r.kind === 'refused') setMessage(REFUSED[r.check.state]);
+    else if (r.kind === 'refused') setMessage(FOLDER_REFUSED[r.check.state]);
     if (r.kind !== 'cancelled') onChanged();
   };
   const clear = async () => {

@@ -1172,6 +1172,13 @@ Name.mstemplate/        a shared copy; in the library folder: templates/<id>/v1/
 
 An image the app made has the origin `generated`; the save turns it into `import` (DEV-231).
 
+**Saving, as built (DEV-231).** `cutForTemplate` and `templateContent` are pure functions; they read the project and never change it.
+- **A scene** starts and ends on whole video frames. Clips are trimmed and moved to the start. A movement that crosses an edge gets a key at the edge. A curve cannot be shortened, so the part of it inside the scene gets a straight key on every frame, which keeps each frame's picture. A property that does not move in the scene becomes a plain value.
+- **Left out:** layers that are hidden or never seen in what is saved, voices, script lines, takes, generated recordings, export presets and the play range. Music and effects are copied only when the user ticks them.
+- **Main completes the template** from its own record of the project's files: new ID, dates, file names and checksums. It copies each file, checks that it is still the one the project knows, and writes `template.json` last, without indentation. If any step fails, the new folder is removed.
+
+**In the library (DEV-231),** `<library folder>/templates/<id>/v1/` is read again each time the gallery opens. The folder's name and version must be the template's own. A folder that was copied or renamed is shown as damaged, so that Delete never takes the wrong one. A folder with no `v1`, `v2` and so on is not a template and is passed over, and so is a link. A `v1` that is a link, or holds one, is damaged.
+
 **One checker for every use.** `parseTemplate` checks the text of `template.json`, and `openTemplate` the folder. Saving, listing, importing and starting a project all go through them, each time, because anyone or any sync tool may change files in the folder. Only an image's or a sound's own content waits until that file is read. A sound's length is not checked here, because that takes ffprobe; the tasks that copy the sound do it (DEV-232, DEV-234).
 
 **Filling in.** `projectFromTemplate` is a pure function: the same template, words, ID and time give the same project. It copies everything, gives the project its own ID and name, and sets the dates. An answer goes into every layer it names. Each layer keeps its own look; its font changes only when it has no letters for the words. An empty text, one over 5,000 characters, or one the template does not ask for is refused.
@@ -1183,7 +1190,7 @@ An image the app made has the origin `generated`; the save turns it into `import
 - **When `schemaVersion` 2 comes,** its migration also runs on a template's content.
 - **Each released version keeps a frozen example that must always open.** Version 1 is `app/test/fixtures/template-v1.json`; it is never edited after its first commit.
 
-Code: `app/src/shared/schema/template.ts` (format and checks), `app/src/shared/commands/template.ts` (filling in), `app/src/main/project/templateFolder.ts` (folder reader). `package.ts` and `packageFolder.ts`, beside them, hold what templates share with character packages ([CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §8.1).
+Code: `app/src/shared/schema/template.ts` (format and checks), `app/src/shared/commands/template.ts` (filling in), `app/src/shared/commands/templateContent.ts` (what is saved), `app/src/main/project/templateFolder.ts` (folder reader), `app/src/main/project/templateLibrary.ts` (list, save and delete). `package.ts` and `packageFolder.ts`, beside them, hold what templates share with character packages ([CHARACTER_ENGINE.md](../04-engines/CHARACTER_ENGINE.md) §8.1).
 
 ---
 
@@ -1207,3 +1214,4 @@ Code: `app/src/shared/schema/template.ts` (format and checks), `app/src/shared/c
 | 2026-12-22 | DEV-196: §15 corrected: filling a collection that version 1 keeps empty raises `schemaVersion` (§11); DEV-141 recorded as the one change made without a bump |
 | 2026-12-25 | §16 added: the template folder, its checks and limits (DEV-230). The project schema is unchanged |
 | 2026-12-25 | §16: one answer may fill several texts that have the same words (owner, DEV-230) |
+| 2026-12-25 | §16: saving and the library folder as built (DEV-231). The format is unchanged |

@@ -2,7 +2,7 @@
 // names a tab or an item opens exactly there, and a path from outside (a reload, a task's fix link) is checked
 // against the same list before it is used. Paths are hash-router paths: no origin, no file path. This module
 // imports nothing from the UI, so main-side tests can use it.
-export const LIBRARY_TABS = ['assets', 'motion'] as const;
+export const LIBRARY_TABS = ['assets', 'motion', 'templates'] as const;
 export type LibraryTab = (typeof LIBRARY_TABS)[number];
 
 /** Character Studio's tabs (SCR-04, DD-20); CharacterStudio's tab bar lists the same IDs. */
@@ -14,13 +14,14 @@ export const MODEL_TAB_IDS = ['models', 'processing', 'tasks'] as const;
 export type ModelTabId = (typeof MODEL_TAB_IDS)[number];
 
 /** Screens that are listed but not built: they open the "not available" page (REQ-04 AC1). */
-export type UnbuiltScreenId = 'ai-studio' | 'templates' | 'voice';
-const UNBUILT: readonly UnbuiltScreenId[] = ['ai-studio', 'templates', 'voice'];
+export type UnbuiltScreenId = 'ai-studio' | 'voice';
+const UNBUILT: readonly UnbuiltScreenId[] = ['ai-studio', 'voice'];
 
 export type Route =
   | { to: 'home'; open?: true; create?: true }
   | { to: 'projects' }
-  | { to: 'library'; tab?: LibraryTab; asset?: string }
+  /** `template` is a template's reference, not a path (IPC-62). */
+  | { to: 'library'; tab?: LibraryTab; asset?: string; template?: string }
   | { to: 'characters'; id?: string; tab?: CharacterTabId }
   | { to: 'editor'; export?: true }
   | { to: 'preview' }
@@ -48,7 +49,7 @@ export function href(r: Route): string {
     case 'projects':
       return '/projects';
     case 'library':
-      return '/library' + query([['tab', r.tab === 'motion' ? 'motion' : undefined], ['asset', r.asset]]);
+      return '/library' + query([['tab', r.tab === 'assets' ? undefined : r.tab], ['asset', r.asset], ['template', r.template]]);
     case 'characters':
       if (!r.id) return '/characters';
       return `/characters/${enc(r.id)}` + (r.tab ? `/${r.tab}` : '');
@@ -112,10 +113,13 @@ export function parseRoute(path: string): Route | null {
   if (b === undefined && a === 'library') {
     const tab = params.get('tab');
     const asset = params.get('asset');
+    const template = params.get('template');
     if (tab !== null && !(LIBRARY_TABS as readonly string[]).includes(tab)) return null;
-    if (asset !== null && !ID.test(asset)) return null;
-    return { to: 'library', ...(tab === 'motion' ? { tab: 'motion' as const } : {}), ...(asset ? { asset } : {}) };
+    if ((asset !== null && !ID.test(asset)) || (template !== null && !ID.test(template))) return null;
+    return { to: 'library', ...(tab === null || tab === 'assets' ? {} : { tab: tab as LibraryTab }), ...(asset ? { asset } : {}), ...(template ? { template } : {}) };
   }
+  // The sidebar's Templates item opens the Library on its Templates tab (SCR-03; DEV-231).
+  if (b === undefined && a === 'templates') return { to: 'library', tab: 'templates' };
   if (a === 'characters') {
     if (b === undefined) return { to: 'characters' };
     if (!ID.test(b)) return null;

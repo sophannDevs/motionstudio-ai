@@ -81,6 +81,12 @@ export interface MsApi {
     readonly exportPackage: Call<typeof CH.charactersExportPackage>;
     readonly importPackage: Call<typeof CH.charactersImportPackage>;
   };
+  readonly templates: {
+    readonly list: Call<typeof CH.templatesList>;
+    readonly save: Call<typeof CH.templatesSave>;
+    readonly delete: Call<typeof CH.templatesDelete>;
+    readonly undoDelete: Call<typeof CH.templatesUndoDelete>;
+  };
   readonly tasks: {
     readonly list: Call<typeof CH.tasksList>;
     readonly cancel: Call<typeof CH.tasksCancel>;

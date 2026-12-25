@@ -16,14 +16,13 @@ export interface ScreenDef {
   availability: Availability;
 }
 
-const planned = (note: string): Availability => ({ kind: 'planned', note });
-
 export const SCREENS: readonly ScreenDef[] = [
   { id: 'home', path: '/home', label: 'Home', icon: 'home', group: 'main', screen: 'SCR-01', availability: { kind: 'built' } },
   { id: 'projects', path: '/projects', label: 'My Projects', icon: 'projects', group: 'main', screen: 'SCR-01', availability: { kind: 'built' } },
   // DD-32: a reduced, rule-based AI Studio (DEV-202). The AI Director stays deferred.
   { id: 'ai-studio', path: '/ai-studio', label: 'AI Studio', icon: 'aiStudio', group: 'main', screen: 'SCR-05', availability: { kind: 'built' } },
-  { id: 'templates', path: '/templates', label: 'Templates', icon: 'templates', group: 'main', screen: 'SCR-03', availability: planned('Start from a template.') },
+  // DEV-231: a tab of the Library; /templates leads to it.
+  { id: 'templates', path: '/templates', label: 'Templates', icon: 'templates', group: 'main', screen: 'SCR-03', availability: { kind: 'built' } },
   { id: 'library', path: '/library', label: 'Asset Library', icon: 'assets', group: 'main', screen: 'SCR-03', availability: { kind: 'built' } },
   { id: 'characters', path: '/characters', label: 'Character Library', icon: 'characters', group: 'main', screen: 'SCR-04', availability: { kind: 'built' } },
   // DEV-141: Khmer voiceover built ahead of MS-10 by owner decision (2026-12-12); quality gate TE-05 still open.

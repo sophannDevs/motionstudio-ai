@@ -42,6 +42,7 @@ function setup() {
     appDataDir: unused,
     voice: new VoiceService(service, null, 'not installed in tests', log),
     sendTo: () => undefined,
+    templates: {} as never,
     quit: () => undefined,
     showInFolder: (p) => void shown.push(p),
     fileExists: async (p) => p === '/Users/me/Movies/film.mp4',

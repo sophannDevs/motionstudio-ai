@@ -6,6 +6,7 @@ import { routes } from '../../src/renderer/router';
 import { ErrorBoundary } from '../../src/renderer/ErrorBoundary';
 import { createUiStore, useUiStore } from '../../src/renderer/state/uiStore';
 import { App } from '../../src/renderer/App';
+import { href, parseRoute } from '../../src/renderer/nav/routes';
 import { SCREENS } from '../../src/renderer/shell/screens';
 import { appError, ok } from '../../src/shared/schema';
 import { INFO, fakeApi } from './fakeApi';
@@ -52,7 +53,7 @@ describe('navigation', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const links = Array.from(nav.querySelectorAll('a'));
     expect(links.length).toBe(10);
-    const built = new Set(SCREENS.filter((s) => s.availability.kind === 'built').map((s) => s.path));
+    const built = new Set(SCREENS.filter((s) => s.availability.kind === 'built').map((s) => href(parseRoute(s.path)!)));
     for (const a of links.slice(1)) {
       await act(async () => {
         fireEvent.click(a);

@@ -20,6 +20,7 @@ import { JsonListStore } from './storage/history';
 import { hasExportEncoders, videoEncoderFor } from './export/ffmpegArgs';
 import { randomUUID } from 'node:crypto';
 import { ProjectService } from './project/service';
+import { TemplateLibrary } from './project/templateLibrary';
 import { SettingsStore } from './storage/settings';
 import { VoiceService } from './voice/service';
 import { VoxcpmSidecar, resolveVoxcpmConfig } from './supervisor/voxcpm';
@@ -46,6 +47,7 @@ let editor: BrowserWindow | null = null;
 let crashReloads = 0;
 const pendingConfirm = new Set<string>();
 let service: ProjectService | undefined;
+let templates: TemplateLibrary | undefined;
 let settings: SettingsStore | undefined;
 /** The settings flush on quit: idle, running, or done for the quit now going on (security review F1). */
 let settingsQuit: 'idle' | 'flushing' | 'flushed' = 'idle';
@@ -179,13 +181,15 @@ async function start() {
     logger.info('tools', 'ffmpeg version', { version });
   }
   logger.info('tools', 'export encoders', { available: encoderOk, video: videoEncoder ?? 'none' });
+  const trash = (p: string) => shell.trashItem(p);
+  // nativeImage decodes PNG and JPEG on every platform; WebP is checked by its header only.
+  const decodes = (bytes: Uint8Array, mime: string) => (mime === 'image/webp' ? null : !nativeImage.createFromBuffer(Buffer.from(bytes)).isEmpty());
   const projects = new ProjectService({
     appDataDir: app.getPath('userData'),
     appVersion: config.appVersion,
     now: () => new Date(),
-    trash: (p) => shell.trashItem(p),
-    // nativeImage decodes PNG and JPEG on every platform; WebP is checked by its header only.
-    decodes: (bytes, mime) => (mime === 'image/webp' ? null : !nativeImage.createFromBuffer(Buffer.from(bytes)).isEmpty()),
+    trash,
+    decodes,
     log: logger,
     ...(ffprobe
       ? {
@@ -210,7 +214,10 @@ async function start() {
   });
   await store.load();
   settings = store;
-  protocol.handle(MEDIA_SCHEME, createMediaHandler(projects, devUrl ? new URL(devUrl).origin : APP_ORIGIN));
+  const library = new TemplateLibrary({ folder: () => store.folderPath('libraryFolder'), appVersion: config.appVersion, now: () => new Date(), trash, decodes, projects, log: logger });
+  templates = library;
+  const media = { mediaPath: projects.mediaPath.bind(projects), templatePicture: library.picture.bind(library) };
+  protocol.handle(MEDIA_SCHEME, createMediaHandler(media, devUrl ? new URL(devUrl).origin : APP_ORIGIN));
   const voxcpm = resolveVoxcpmConfig({ appPath: app.getAppPath(), isPackaged: app.isPackaged, platform: process.platform, env: process.env });
   if (!voxcpm.ok) logger.info('voice', 'voice engine unavailable', { reason: voxcpm.reason });
   voice = new VoiceService(projects, voxcpm.ok ? new VoxcpmSidecar(voxcpm.config, logger) : null, voxcpm.ok ? '' : voxcpm.reason, logger);
@@ -300,6 +307,7 @@ async function start() {
     exports,
     showInFolder: (p) => shell.showItemInFolder(p),
     settings: store,
+    templates: library,
     appDataDir: app.getPath('userData'),
     sampleDir: join(app.getAppPath(), 'samples', 'cast'),
     appVersion: config.appVersion,
@@ -361,6 +369,8 @@ async function start() {
       if (!proceed) {
         g.askedAt = 0;
         quitRequested = false;
+        // The app goes on, so the next quit again finishes a template being saved and the deletes that wait for Undo.
+        deletesFlushed = false;
         return;
       }
       g.allow = true;
@@ -377,13 +387,14 @@ async function start() {
     log: logger,
     authorizeD2: makeAuthorizeD2(grants, projects),
     confirmD3: async (channel: ChannelName, input, sender) => {
-      if (channel === CH.projectDelete) {
-        const entry = projects.recent.get((input as { recentId: string }).recentId);
-        if (!entry) return false;
+      if (channel === CH.projectDelete || channel === CH.templatesDelete) {
         const key = `${sender.windowId}:${channel}`;
         if (pendingConfirm.has(key)) return false;
         pendingConfirm.add(key);
         try {
+          const recent = channel === CH.projectDelete ? projects.recent.get((input as { recentId: string }).recentId) : undefined;
+          const entry = recent ? { name: recent.name, folder: basename(recent.path) } : channel === CH.templatesDelete ? await library.about((input as { ref: string }).ref) : null;
+          if (!entry) return false;
           const parent = winOf(sender.windowId);
           const opts = {
             type: 'warning' as const,
@@ -392,7 +403,7 @@ async function start() {
             cancelId: 1,
             // The folder name comes from disk; the project name inside it can be set by the renderer.
             message: `Move “${entry.name}” to the ${process.platform === 'win32' ? 'Recycle Bin' : 'Trash'}?`,
-            detail: `Folder: ${basename(entry.path)}\nYou can undo this for 10 seconds.`,
+            detail: `Folder: ${entry.folder}\nYou can undo this for 10 seconds.`,
           };
           const r = parent ? await dialog.showMessageBox(parent, opts) : await dialog.showMessageBox(opts);
           return r.response === 0;
@@ -542,7 +553,7 @@ app.on('before-quit', (ev) => {
   if (service && !deletesFlushed) {
     ev.preventDefault();
     deletesFlushed = true;
-    void service.flushDeletes().finally(() => app.quit());
+    void Promise.allSettled([service.flushDeletes(), templates?.settle()]).finally(() => app.quit());
     return;
   }
   // A project whose window just closed is still being closed (lock released, recovery snapshot dropped or

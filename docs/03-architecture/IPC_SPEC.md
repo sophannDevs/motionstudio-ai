@@ -284,9 +284,9 @@ The payload limit is `SETTINGS_IPC_MAX_BYTES`, 16 KB (`app/src/shared/schema/set
 - IPC-80 and IPC-85 are not sent: the renderer derives the save state, and availability is computed at open and after relink.
 - IPC-86 `app:beforeQuit`: main waits for the answer as long as the page responds, and closes without saving only when the page stops answering.
 
-### 7.10 Templates (planned, Phase 16)
+### 7.10 Templates (Phase 16)
 
-Approved with the Phase 16 slice 1 plan on 2026-12-25 and **not built**. Each task settles its payloads and adds an as-built note.
+Approved with the Phase 16 slice 1 plan on 2026-12-25. IPC-62 to IPC-64 are **built** (DEV-231, note below); IPC-65 and IPC-66 are **not built**. Each task settles its payloads and adds an as-built note.
 
 | ID | Channel | Request | Response | Level | Window | Tier | Feature |
 |---|---|---|---|---|---|---|---|
@@ -299,6 +299,13 @@ Approved with the Phase 16 slice 1 plan on 2026-12-25 and **not built**. Each ta
 - IPC-10 `project:create` gains the template's ID, version and filled-in words (DEV-232). This replaces the `templateId?` planned in §7.2.
 - IPC-52 gains two single-use folder purposes, for export and import. IPC-77 has the library folder since DEV-230 (§7.8).
 - The media scheme (§11) also serves a template's card picture, by template ID and never by path.
+
+**DEV-231 note (2026-12-25), as built:**
+- **A template is named by a reference,** `ref`: the name of its folder in the library, which is its ID. A folder with any other name gets a code made from a hash of the name, so the window never sees the name as an address. Main looks the reference up in the library folder at each call and never joins it to a path.
+- **`templates:list`** answers `{ folder, items, more }`. `folder` is `ok`, `notSet` or `notFound`. An item is a template's details, or `damaged` or `newer` with a reason. At most 500 are listed, and `more` says that there are others. Every template is checked again at each listing.
+- **`templates:save`** takes `{ projectId, draft, thumb? }` and answers `{ ref }`. The draft holds the kind, the name, the texts and the project content; the window makes it. Main takes each file, its checksum and its origin from its own record of the open project, not from the draft; only the name is the one on screen, because a rename reaches main with the next save. It refuses a recording the app generated, a missing file, or a file that changed. Recordings the user imported as voices are left out by the window, which alone knows the tracks. It then checks the finished template as every later use does. One save at a time; `E_RATE` for the next. The payload may be the project size cap (§10), the base64 text of 4 MiB and 64 KiB.
+- **`templates:delete`** takes `{ ref }`. The system asks first, with the names read from the disk. The template leaves the list at once and goes to the system Trash after ten seconds, or on quit.
+- **`templates:undoDelete`** is one more channel under IPC-64, D1. It takes `{ ref }` and stops a delete that is still waiting.
 
 ### 7.11 Bringing in pictures, and the character library (planned, Phase 16A)
 
@@ -386,6 +393,7 @@ The preload unwraps nothing: renderer code gets the `Result` and must handle bot
 | Payload size, ordinary channels | 1 MB serialized | TE-08 |
 | Payload size, `project:save`, `project.recovery:snapshot`, `export:start` | The project file size cap | TE-10 ([PROJECT_SCHEMA.md](PROJECT_SCHEMA.md) §9) |
 | Payload size, `assets:saveImage` | The base64 text of 16 MiB plus 4 KiB; one save at a time per project | DEV-210 **[A]** (§7.3) |
+| Payload size, `templates:save` | The project file size cap, the base64 text of 4 MiB and 64 KiB; one save at a time | DEV-231 **[A]** (§7.10) |
 | Payload size, `characters:exportPackage` | 1 MiB plus 64 KiB; one export or import at a time per project | DEV-213 **[A]** (§7.3) |
 | `log:write` | 2 KB per message; 50 messages per second per window, then dropped with one summary line | TE-08 |
 | D1 rate limit | 20 calls per second per channel | TE-08 |
@@ -401,6 +409,7 @@ The renderers load project images and audio through a read-only custom scheme. T
 - **Registration:** `protocol.registerSchemesAsPrivileged` before the app's `ready` event (it "can only be used before the `ready` event … and can be called only once", E-05). Proposed privileges: `standard`, `secure`, `supportFetchAPI` and `stream`. Electron says protocols that serve streamed media "should set `stream: true`" (E-05). `bypassCSP` is **not** set.
 - **Handler:** `protocol.handle('ms-media', …)`, the current API; the older `register*Protocol` functions are deprecated since Electron 25 (E-05).
 - **URL form:** `ms-media://<session>/asset/<assetId>` and `ms-media://<session>/cache/<assetId>/<kind>` (thumbnails, peaks). The `session` is a random ID per open project, so a URL stops working when the project closes. **URLs name asset IDs, never paths,** so the handler resolves them through the asset table and cannot be steered outside the project folder; linked assets resolve to their recorded path.
+- **Template pictures (DEV-231):** `ms-media://templates/thumb/<ref>` serves the card picture of a template in the library, by reference (§7.10). It works with no project open, because the library is not part of a project.
 - **Rules:** GET only; byte-range requests for audio; the content type comes from the probed asset, not the extension; requests from frames other than the app's windows are refused (`request` carries the initiator's origin, E-05).
 - **The renderer's CSP** allows `img-src` and `media-src` for `ms-media:` and nothing remote (Electron checklist item 7, E-02). The full proposed CSP is in [SECURITY.md](../06-quality/SECURITY.md) §3.
 
@@ -470,4 +479,5 @@ All accessed 2026-12-11. The pages document Electron 45.7.0, the version in [TEC
 | 2026-12-23 | §6, §7.3 and §10: IPC-27 `characters:exportPackage`, IPC-28 `characters:importPackage`, their two single-use folder purposes and limits (DEV-213) |
 | 2026-12-25 | §7.10 added: IPC-62 to IPC-66 for templates, planned and not built (owner approval of the Phase 16 slice 1 plan) |
 | 2026-12-25 | §7.8: IPC-75 and IPC-77 carry the library folder (DEV-230) |
+| 2026-12-25 | §7.10 and §11: IPC-62 to IPC-64 as built, `templates:undoDelete`, and the address of a template's picture (DEV-231) |
 | 2026-12-25 | §7.11 added: IPC-29, IPC-54 and IPC-67 to IPC-69 for bringing in pictures and the character library, planned and not built (owner approval of the Phase 16A step 1 plan) |

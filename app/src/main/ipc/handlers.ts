@@ -20,6 +20,7 @@ import {
 import { resolveLink } from '../links';
 import type { GrantStore } from '../grants';
 import type { ProjectService } from '../project/service';
+import type { TemplateLibrary } from '../project/templateLibrary';
 import type { VoiceService } from '../voice/service';
 import type { Handler, SendHandler, SenderInfo } from './router';
 import type { Logger } from '../log';
@@ -54,6 +55,7 @@ export interface HandlerDeps {
   tasks: TaskService;
   exports: ExportService;
   settings: SettingsStore;
+  templates: Pick<TemplateLibrary, 'list' | 'save' | 'scheduleDelete' | 'undoDelete'>;
   /** IPC-05: shows a file in the system's file manager (Electron's shell.showItemInFolder). */
   showInFolder?: (path: string) => void;
   /** Test hook; a stat of the path by default. */
@@ -286,6 +288,12 @@ export function createHandlers(d: HandlerDeps) {
       return dir ? service.importCharacter(s.windowId, req.projectId, dir) : fail('E_GRANT');
     },
 
+    // The template library (IPC-62 to IPC-64, DEV-231). Main knows the folder; the window names a template by its reference.
+    [CH.templatesList]: async () => ok(await d.templates.list()),
+    [CH.templatesSave]: (input, s) => d.templates.save(s.windowId, input as In<typeof CH.templatesSave>),
+    [CH.templatesDelete]: (input) => d.templates.scheduleDelete((input as In<typeof CH.templatesDelete>).ref),
+    [CH.templatesUndoDelete]: (input) => d.templates.undoDelete((input as In<typeof CH.templatesUndoDelete>).ref),
+
     // Export (§7.5).
     [CH.dialogsSaveFile]: async (input, s) => {
       const req = input as In<typeof CH.dialogsSaveFile>;
@@ -379,6 +387,7 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
       case CH.assetsRelinkFound:
       case CH.assetsImportSample:
       case CH.assetsSaveImage:
+      case CH.templatesSave:
       case CH.voiceGenerate:
         return own(input, s);
       case CH.assetsReplace:
@@ -398,7 +407,8 @@ export function makeAuthorizeD2(grants: GrantStore, service: Pick<ProjectService
       case CH.projectDelete:
       case CH.shellOpenExternal:
       case CH.shellShowInFolder:
-        return true; // a recent entry is a path main already trusts (§6); openExternal uses a fixed table; showInFolder names an export main looks up
+      case CH.templatesDelete:
+        return true; // a recent entry is a path main already trusts (§6); openExternal uses a fixed table; showInFolder names an export main looks up; a template is looked up in the library folder
       default:
         return false;
     }

@@ -45,7 +45,7 @@ describe('desktop launch', () => {
       };
     });
     expect(r).toMatchObject({ require: 'undefined', process: 'undefined', Buffer: 'undefined', ipcRenderer: 'undefined', electron: 'undefined', frozen: true });
-    expect(r.keys).toEqual(['app', 'assets', 'characters', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'storage', 'tasks', 'voice']);
+    expect(r.keys).toEqual(['app', 'assets', 'characters', 'dialogs', 'export', 'log', 'project', 'recent', 'settings', 'shell', 'storage', 'tasks', 'templates', 'voice']);
     expect(r.fns).toEqual({
       app: ['info', 'onBeforeQuit', 'quit'],
       assets: ['import', 'importSample', 'relink', 'relinkFound', 'replace', 'saveImage'], // DEV-210: IPC-26
@@ -59,6 +59,7 @@ describe('desktop launch', () => {
       shell: ['openExternal', 'showInFolder'], // DEV-111: IPC-05 for an export
       storage: ['clearCache', 'usage'], // DEV-063: IPC-75
       tasks: ['cancel', 'clearHistory', 'list', 'onSnapshot', 'retry'], // DEV-111: IPC-35
+      templates: ['delete', 'list', 'save', 'undoDelete'], // DEV-231: IPC-62 to IPC-64
       voice: ['cancel', 'generate', 'onProgress', 'status'], // DEV-141 (DEC-039)
     });
   });

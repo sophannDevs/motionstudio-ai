@@ -81,8 +81,8 @@ export const PLAN_LOOK = {
   squash: 0.06,
   /** A light on the floor shines from this far above it, about the middle of a flame. */
   lightAbove: 0.12,
-  /** A thing above a head goes at most this far over it, and is at least this high and at most this wide. */
-  aboveHead: { over: 0.03, least: 0.12, width: 0.45 },
+  /** A thing above a head stays `gap` above it. Where there is no room it goes at most `over` into it. It is at least this high and at most this wide, also compared with the height of the person: a small person has a small portal. */
+  aboveHead: { gap: 0.02, over: 0.03, least: 0.12, width: 0.45, person: 1.13 },
   /** Characters a caption row; the words stand in the lower part of the soft shade, which begins this many text sizes above them. */
   rowChars: { wide: 60, tall: 24 },
   shadeAbove: 1.6,
@@ -379,7 +379,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const least = half + PLAN_LOOK.edge * W;
     return least > W / 2 ? W / 2 : Math.min(W - least, Math.max(least, x));
   };
-  const appear = (b: Pick<Show, 'picture' | 'level' | 'size' | 'depth' | 'look' | 'moves' | 'spot'> & Partial<Pick<Show, 'enter' | 'leave'>>, from: number, to: number, at: ShowPosition | { x: number; head: number }, own: boolean, people: readonly Standing[] = [], spots = new Map<ShowPosition, number>()) => {
+  const appear = (b: Pick<Show, 'picture' | 'level' | 'size' | 'depth' | 'look' | 'moves' | 'spot'> & Partial<Pick<Show, 'enter' | 'leave'>>, from: number, to: number, at: ShowPosition | { x: number; head: number; tall: number }, own: boolean, people: readonly Standing[] = [], spots = new Map<ShowPosition, number>()) => {
     const p = pictureOf(b.picture, 'thing')!;
     const image = sizeOf(p.assetIds[0]!);
     // One shared box for a series, or it would jump from picture to picture.
@@ -395,7 +395,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const lit = isLight(b.picture);
     const light = !full && lit;
     const room = above && !light ? Math.max(PLAN_LOOK.aboveHead.least * H, at.head + PLAN_LOOK.aboveHead.over * H - PLAN_LOOK.edge * H) : Infinity;
-    const k = clampProp('scaleX', b.size === 'full' ? Math.max(W / image.width, H / image.height) : Math.min((PLAN_LOOK.show[b.size] * H) / seenH, room / seenH, ((above && !light ? PLAN_LOOK.aboveHead.width : PLAN_LOOK.showWidth) * W) / seenW));
+    const k = clampProp('scaleX', b.size === 'full' ? Math.max(W / image.width, H / image.height) : Math.min((PLAN_LOOK.show[b.size] * H) / seenH, room / seenH, (above && !light ? Math.min(PLAN_LOOK.aboveHead.width * W, PLAN_LOOK.aboveHead.person * at.tall) : PLAN_LOOK.showWidth * W) / seenW));
     const height = seenH * k;
     const spot = above || full ? undefined : b.spot;
     const stands = !full && !light && (above || b.level === 'floor' || spot?.y !== undefined);
@@ -412,7 +412,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const y = full
       ? H / 2
       : above
-        ? light ? Math.max(0, at.head - PLAN_LOOK.lightAbove * H) : Math.max(at.head + PLAN_LOOK.aboveHead.over * H, height + PLAN_LOOK.edge * H)
+        ? light ? Math.max(0, at.head - PLAN_LOOK.lightAbove * H) : Math.max(at.head - PLAN_LOOK.aboveHead.gap * H, height + PLAN_LOOK.edge * H)
         : spot?.y !== undefined
           ? spot.y * H - (light ? PLAN_LOOK.lightAbove * H : 0)
         : b.level === 'floor'
@@ -577,7 +577,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
         else {
           const now = there.get(ownerOf(beat.on))!;
           const a = actors.get(now.drawing)!;
-          appear(beat, from, end, { x: now.x, head: a.floor - a.height }, false);
+          appear(beat, from, end, { x: now.x, head: a.floor - a.height, tall: a.height }, false);
         }
       }
       if (!('who' in beat)) continue;

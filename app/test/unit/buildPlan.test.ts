@@ -295,6 +295,20 @@ describe('building from a plan', () => {
     expect(over.bottom).toBeLessThan(head.top + (head.bottom - head.top) * 0.2);
   });
 
+  it('makes a thing above a small person smaller, and keeps it off the head', () => {
+    const over = (size: string) => {
+      const p = planOf([shot([stand('Alex', 'left'), ({ do: 'show', picture: 'crystal', on: 'Alex', size: 'large', level: 'middle', depth: 'behind', enter: 'cut', lasts: 'shot' } as Loose)])]);
+      const b = build({ ...p, people: p.people.map((x) => (x.name === 'Alex' ? { ...x, size } : x)) } as Plan, { visible: new Map([...visible, ['crystal', { x: 0, y: 0.3, width: 1, height: 0.2 }]]) });
+      return { thing: edges(b.named(0, 'crystal')[0]!), person: edges(b.named(0, 'Alex')[0]!) };
+    };
+    const [tall, small] = [over('full'), over('child')];
+    const wide = (e: { left: number; right: number }) => e.right - e.left;
+    expect(wide(small.thing)).toBeLessThan(wide(tall.thing));
+    expect(wide(small.thing) / wide(tall.thing)).toBeCloseTo(PLAN_LOOK.person.child / PLAN_LOOK.person.full, 1);
+    // The picture can be seen from 0.3 to 0.5 of its height.
+    expect(small.thing.top + (small.thing.bottom - small.thing.top) * 0.5).toBeLessThan(small.person.top + (small.person.bottom - small.person.top) * 0.1);
+  });
+
   it('writes a name above a person, for the rest of the shot', () => {
     const b = build(planOf([shot([stand('Alex', 'left'), { do: 'label', text: 'Alex', on: 'Alex', enter: 'pop', start: 'after' }, { do: 'pause', length: 'long', start: 'after' }]), shot([stand('Alex', 'left')])]));
     const words = (f: number) => b.at(f).filter((i) => i.content.kind === 'text');

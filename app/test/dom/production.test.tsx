@@ -221,6 +221,17 @@ describe('building the animation', () => {
     }
   });
 
+  it('says in the review that edited voices are reset, and nothing when none was edited (DEV-254, VOICE-04)', () => {
+    const synced = produce(project(), voiceCommands.syncVoiceover({ fitScenes: true, trackId: 'vo', ids: context().newId }));
+    const warnings = (doc: ProjectDocument) => {
+      const plan = planAnimation(doc, CHOICES, context());
+      return plan.ok ? plan.warnings.filter((w) => w.includes('on the timeline')) : [plan.reason];
+    };
+    expect(warnings(synced)).toEqual([]);
+    const edited = produce(synced, (d) => void (Object.values(d.entities.audioClips)[0]!.gainDb = -6));
+    expect(warnings(edited)).toEqual(['A voice you trimmed or changed on the timeline goes back to full length and normal volume.']);
+  });
+
   it('shrinks a caption that measures wider than the frame', () => {
     const wide = (t: TextContent) => ({ width: measureText(t).width * 3, height: measureText(t).height });
     const ids = context().newId;

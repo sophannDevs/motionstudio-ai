@@ -246,3 +246,4 @@ Approving this plan approves DEV-250 and the preparation for DEV-251. It does no
 | 2026-12-25 | First version: the Phase 16B audit and plan, awaiting approval |
 | 2026-12-25 | Approved by the owner with all eight recommendations. §5, §6 and §10 corrected: project length, sound fades, captions under zoom, and hiding the mouth |
 | 2026-12-25 | DEV-254 (three Voiceover fixes, KI-47 to KI-49) added to Phase 16B by the owner's approval of [P16C_PLAN.md](P16C_PLAN.md) |
+| 2026-12-25 | DEV-254 built and reviewed, not yet approved; it also fixes KI-54, a sync that could leave a project that cannot be saved |

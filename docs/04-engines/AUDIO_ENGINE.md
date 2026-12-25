@@ -112,6 +112,7 @@ What the Web Audio API provides:
 - **Approving** a take sets the line's `approvedTakeId` and creates or updates its voiceover clip at `plannedStart`, as one command (PROJECT_SCHEMA §7.17; REQ-01 AC2; VOICE-04).
 - **Trimmed or edited clips** are not replaced without asking (VOICE-04 criterion 2; RA-05).
 - **Sync** moves the line's clip to the line's scene time (VOICE-03 criterion 3).
+- **What a sync never does** (DEV-254): it does not move or remove the user's own recordings on the Voiceover track, and it does not leave a sound past the project's end. Music and effects are cut there after a question; when that is not possible, the sync does not run and says why.
 - **Lip sync** for the approved take is a separate step ([CHARACTER_ENGINE.md](CHARACTER_ENGINE.md) §5).
 
 ### 7.4 Not in the MVP
@@ -169,3 +170,4 @@ Voice generation is absent in the MVP; dialogue is imported audio on the Voiceov
 | 2026-12-11 | Stage J: DEC-022 now exists in the decision log |
 | 2026-12-12 | Phase 8 note added |
 | 2026-12-13 | M4 plan approval: speed changes pitch in the MVP |
+| 2026-12-25 | What a sync keeps, and the project's end (DEV-254) |

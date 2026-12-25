@@ -6,7 +6,7 @@ import { mouthLines, stageScript, stagingProblem, stagingSummary, stagingWarning
 import { characterContentSize } from '../../shared/evaluator';
 import { TIMEBASE, validateProject, type ProjectDocument } from '../../shared/schema';
 import { editorContext, measureText } from '../features/editor/stageContext';
-import { lineStatus, orderedLines, voiceCommands } from './voiceCommands';
+import { editedVoices, lineStatus, orderedLines, voiceCommands } from './voiceCommands';
 
 export const BUILD_LABEL = 'Build animation from script';
 
@@ -79,5 +79,8 @@ export function planAnimation(doc: ProjectDocument, choices: StageChoices, conte
   const staged = produce(doc, buildAnimation(choices, context));
   const checked = validateProject(staged);
   if (!checked.ok) return { ok: false, reason: `The animation would not make a valid project: ${checked.problems[0]?.message ?? 'unknown problem'}.` };
-  return { ok: true, scenes: stagingSummary(staged, choices, TIMEBASE), warnings: stagingWarnings(doc, choices) };
+  // The build places every voice again, so the review names the edits that go (VOICE-04 criterion 2).
+  const edited = editedVoices(doc);
+  const reset = edited > 0 ? [`${edited === 1 ? 'A voice' : `${edited} voices`} you trimmed or changed on the timeline ${edited === 1 ? 'goes' : 'go'} back to full length and normal volume.`] : [];
+  return { ok: true, scenes: stagingSummary(staged, choices, TIMEBASE), warnings: [...reset, ...stagingWarnings(doc, choices)] };
 }

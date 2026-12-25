@@ -2,11 +2,12 @@
 // background (main runs the engine; the UI stays responsive), regenerate, choose takes, and sync the
 // Voiceover track. Generation of a line whose approved take still matches its text and settings is skipped.
 import { create } from 'zustand';
-import { appError, secondsToTicks, type MsApi, type Result, type Take, type VoiceStatus } from '../../shared/schema';
+import { appError, secondsToTicks, type MsApi, type ProjectDocument, type Result, type Take, type VoiceStatus } from '../../shared/schema';
 import { parseScript } from '../../shared/text/khmer';
+import { ask, type ConfirmRequest } from './confirmStore';
 import { useProjectStore } from './projectStore';
 import { toast } from './toastStore';
-import { DEFAULT_PRESET, VOICE_PRESETS, lineStatus, mainVoice, newId, orderedLines, referenceFor, takesOf, voiceCommands } from './voiceCommands';
+import { DEFAULT_PRESET, VOICE_PRESETS, cutBySync, editedVoices, lineStatus, mainVoice, newId, orderedLines, ownRecordings, referenceFor, syncProblem, takesOf, voiceCommands } from './voiceCommands';
 
 interface VoiceUi {
   status: VoiceStatus | null;
@@ -71,11 +72,39 @@ export function ensureVoice(): string | null {
   return id;
 }
 
-export function importScript(raw: string, opts: { replace: boolean; createScenes: boolean }): number {
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/**
+ * Asks before `count` voices are lost, and again when more were generated while the question was open. True when the
+ * user agrees and the same project is still open.
+ */
+async function agreeToLose(count: () => number, question: (n: number) => ConfirmRequest): Promise<boolean> {
+  const { session } = store();
+  for (let asked = count(); ; asked = count()) {
+    if ((await ask(question(asked))) !== 'yes' || store().session !== session) return false;
+    if (count() <= asked) return true;
+  }
+}
+const yesNo = (yes: string): ConfirmRequest['buttons'] => [
+  { label: 'Cancel', value: 'cancel', variant: 'ghost' },
+  { label: yes, value: 'yes', variant: 'primary' },
+];
+
+/** The script's lines as new lines; asks first when lines with voices are replaced. Resolves to how many were imported. */
+export async function importScript(raw: string, opts: { replace: boolean; createScenes: boolean }): Promise<number> {
   const lines = parseScript(raw);
   if (lines.length === 0) {
     toast({ tone: 'warning', title: 'No script lines found', detail: 'Paste one line per row, or label lines like "SCRIPT LINE 1: …".' });
     return 0;
+  }
+  const voices = () => Object.keys(store().doc?.entities.takes ?? {}).length;
+  if (opts.replace && voices() > 0) {
+    const agreed = await agreeToLose(voices, (n) => ({
+      title: 'Replace the current lines?',
+      body: `The current lines and their ${plural(n, 'generated voice')} are removed from this screen. The sound files stay in the Asset Library, and voices on the timeline stay there until the next sync. To keep the lines, cancel and untick “Replace current lines”. You can undo this.`,
+      buttons: yesNo('Replace lines'),
+    }));
+    if (!agreed) return 0;
   }
   const voiceId = ensureVoice();
   if (!voiceId) return 0;
@@ -185,16 +214,71 @@ async function generateOne(lineId: string): Promise<boolean> {
   return true;
 }
 
-export function syncVoiceover(fitScenes: boolean): void {
-  const doc = store().doc;
-  if (!doc) return;
-  const ready = orderedLines(doc).filter((l) => l.approvedTakeId).length;
-  if (ready === 0) {
-    toast({ tone: 'warning', title: 'No takes to place', detail: 'Generate the lines first.' });
+/** Removes a line; asks first when it has voices. */
+export async function removeLine(lineId: string): Promise<void> {
+  const line = store().doc?.entities.lines[lineId];
+  if (!line) return;
+  const n = line.index + 1;
+  const voices = () => {
+    const doc = store().doc;
+    return doc ? takesOf(doc, lineId).length : 0;
+  };
+  if (voices() > 0) {
+    const agreed = await agreeToLose(voices, (count) => ({
+      title: `Remove line ${n}?`,
+      body: `Its ${plural(count, 'generated voice')} ${count === 1 ? 'is' : 'are'} removed too, also from the timeline. You can undo this, but once the project is saved and closed, the sound ${count === 1 ? 'file is' : 'files are'} gone.`,
+      buttons: yesNo('Remove line'),
+    }));
+    if (!agreed) return;
+  }
+  store().apply(`Remove line ${n}`, voiceCommands.removeLine(lineId));
+}
+
+/** What a sync would take away, as a question, or null when nothing. */
+function syncQuestion(doc: ProjectDocument, fitScenes: boolean): ConfirmRequest | null {
+  const edited = editedVoices(doc);
+  const { names, end } = cutBySync(doc, fitScenes);
+  if (edited === 0 && names.length === 0) return null;
+  const shown = names.slice(0, 3).map((n) => `“${n}”`).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
+  return {
+    title: `${[edited > 0 && `Reset ${plural(edited, 'edited voice')}`, names.length > 0 && `${edited > 0 ? 'cut' : 'Cut'} ${plural(names.length, 'sound')} to the new length`].filter(Boolean).join(' and ')}?`,
+    body: [
+      edited > 0 && `You trimmed ${edited === 1 ? 'a voice' : `${edited} voices`} on the timeline, or changed the volume or fades. Syncing replaces the voices on the timeline with the current ones, at full length and normal volume.`,
+      names.length > 0 && `The project becomes ${end} long, so the end of ${shown} is cut off.`,
+      'You can undo this.',
+    ].filter(Boolean).join(' '),
+    buttons: yesNo('Sync anyway'),
+  };
+}
+
+/** Places the chosen takes; asks first when edited voices would be reset or other sounds cut. */
+export async function syncVoiceover(fitScenes: boolean): Promise<void> {
+  const { session } = store();
+  // Asked again when the project changed while the question was open, so what is done is what was agreed.
+  for (let agreed: string | null = null; ; ) {
+    const doc = store().doc;
+    if (!doc || store().session !== session) return;
+    const ready = orderedLines(doc).filter((l) => l.approvedTakeId).length;
+    if (ready === 0) {
+      toast({ tone: 'warning', title: 'No takes to place', detail: 'Generate the lines first.' });
+      return;
+    }
+    const problem = syncProblem(doc, fitScenes);
+    if (problem !== null) {
+      toast({ tone: 'warning', title: 'Nothing was synced', detail: problem });
+      return;
+    }
+    const question = syncQuestion(doc, fitScenes);
+    if (question && question.body !== agreed) {
+      if ((await ask(question)) !== 'yes') return;
+      agreed = question.body;
+      continue;
+    }
+    const kept = ownRecordings(doc);
+    store().apply(fitScenes ? 'Sync voiceover and fit scenes' : 'Sync voiceover', voiceCommands.syncVoiceover({ fitScenes, trackId: newId('tr'), ids: () => newId('ac') }));
+    toast({ tone: 'success', title: `Placed ${plural(ready, 'take')} on the Voiceover track`, ...(kept > 0 ? { detail: `${plural(kept, 'recording')} of your own stayed in place.` } : {}) });
     return;
   }
-  store().apply(fitScenes ? 'Sync voiceover and fit scenes' : 'Sync voiceover', voiceCommands.syncVoiceover({ fitScenes, trackId: newId('tr'), ids: () => newId('ac') }));
-  toast({ tone: 'success', title: `Placed ${ready} take${ready === 1 ? '' : 's'} on the Voiceover track` });
 }
 
 /** A take that looks rushed or cut, for review: more than 25 characters per second in any chunk [A]. */

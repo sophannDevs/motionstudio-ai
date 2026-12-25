@@ -10,13 +10,15 @@ import { ProjectChip } from '../../shell/ProjectChip';
 import { useProjectStore } from '../../state/projectStore';
 import { khmerWarnings, lineLanguage } from '../../../shared/text/khmer';
 import { TIMEBASE, type DialogueLine, type ProjectDocument, type Take, type VoiceParams } from '../../../shared/schema';
-import { VOICE_PRESETS, lineStatus, mainVoice, narrationSeconds, orderedLines, takesOf, voiceCommands } from '../../state/voiceCommands';
+import { toast } from '../../state/toastStore';
+import { VOICE_PRESETS, lineStatus, mainVoice, narrationSeconds, orderedLines, ownRecordings, syncProblem, takesOf, voiceCommands } from '../../state/voiceCommands';
 import {
   ensureVoice,
   generate,
   importScript,
   pendingLineIds,
   refreshVoiceStatus,
+  removeLine,
   stopGeneration,
   subscribeVoiceProgress,
   suspectTake,
@@ -97,7 +99,7 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
         >
           {approved ? 'Regenerate' : 'Generate'}
         </Button>
-        <Button size="sm" variant="ghost" icon="trash" aria-label={`Remove line ${line.index + 1}`} onClick={() => apply(`Remove line ${line.index + 1}`, voiceCommands.removeLine(line.id))}>
+        <Button size="sm" variant="ghost" icon="trash" aria-label={`Remove line ${line.index + 1}`} onClick={() => void removeLine(line.id)}>
           Remove
         </Button>
       </div>
@@ -148,6 +150,52 @@ function LineRow({ doc, line, session, player }: { doc: ProjectDocument; line: D
   );
 }
 
+/**
+ * A number setting that shows what is typed. The project gets it at once, so Save never misses it: the nearest number
+ * inside the limits, or the number from before the edit while the field is empty. Leaving the field, or Enter, shows
+ * that number, with a message when it is not the one typed.
+ */
+function NumberSetting({ label, name, value, min, max, step = 1, whole = true, onCommit }: { label: string; name: string; value: number; min: number; max: number; step?: number; whole?: boolean; onCommit: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  const before = useRef(value);
+  /** The value this field put in the project last; any other value came from outside, for example Undo. */
+  const own = useRef(value);
+  useEffect(() => {
+    if (value === own.current) return;
+    own.current = value;
+    setText(String(value));
+  }, [value]);
+  const meant = (t: string) => (t.trim() === '' || !Number.isFinite(Number(t)) ? before.current : Math.max(min, Math.min(max, whole ? Math.round(Number(t)) : Number(t))));
+  const type = (t: string) => {
+    setText(t);
+    const next = meant(t);
+    own.current = next;
+    if (next !== value) onCommit(next);
+  };
+  const leave = () => {
+    const next = meant(text);
+    setText(String(next));
+    if (text.trim() !== '' && next !== Number(text)) toast({ tone: 'warning', title: `${name} changed to ${next}`, detail: `Use a ${whole ? 'whole ' : ''}number from ${min} to ${max}.` });
+  };
+  return (
+    <label className="flex flex-col gap-4 text-label text-fg-2">
+      {label}
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={text}
+        onFocus={() => (before.current = value)}
+        onChange={(e) => type(e.target.value)}
+        onBlur={leave}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        className="h-28 rounded-md border border-line bg-raised px-6 text-fg"
+      />
+    </label>
+  );
+}
+
 function VoiceSettings({ doc }: { doc: ProjectDocument }) {
   const apply = useProjectStore((s) => s.apply);
   const [picked, setPicked] = useState<string | null>(null);
@@ -155,7 +203,9 @@ function VoiceSettings({ doc }: { doc: ProjectDocument }) {
   const voice = voices.find((v) => v.id === picked) ?? voices[0];
   if (!voice) return null;
   const several = voices.length > 1;
-  const set = (p: Partial<VoiceParams>) => apply('Change voice settings', voiceCommands.setVoiceParams(voice.id, { ...voice.params, ...p }));
+  const set = (p: Partial<VoiceParams>, opts?: { mergeKey: string }) => apply('Change voice settings', voiceCommands.setVoiceParams(voice.id, { ...voice.params, ...p }), opts);
+  // Quick keystrokes in one field are one undo step, like the other keyboard edits (INTERACTION_SPEC).
+  const setNumber = (p: Partial<VoiceParams>) => set(p, { mergeKey: `voice:${voice.id}:${Object.keys(p).join()}` });
   const preset = Object.entries(VOICE_PRESETS).find(([, v]) => v.params.style === voice.params.style)?.[0] ?? '';
   return (
     <section aria-label="Voice settings" className="flex flex-col gap-10 rounded-lg border border-line-subtle bg-panel p-12">
@@ -184,22 +234,10 @@ function VoiceSettings({ doc }: { doc: ProjectDocument }) {
         <textarea defaultValue={voice.params.style} key={`${voice.id}:${voice.params.style}`} onBlur={(e) => e.target.value !== voice.params.style && set({ style: e.target.value.slice(0, 300) })} rows={3} className="rounded-md border border-line bg-raised px-8 py-6 text-body text-fg" />
       </label>
       <div className="grid grid-cols-2 gap-8">
-        <label className="flex flex-col gap-4 text-label text-fg-2">
-          Pause between sentences (ms)
-          <input type="number" min={0} max={3000} step={50} value={voice.params.pauseMs} onChange={(e) => set({ pauseMs: Math.max(0, Math.min(3000, Math.round(Number(e.target.value) || 0))) })} className="h-28 rounded-md border border-line bg-raised px-6 text-fg" />
-        </label>
-        <label className="flex flex-col gap-4 text-label text-fg-2">
-          Seed (same seed, same voice)
-          <input type="number" min={0} value={voice.params.seed} onChange={(e) => set({ seed: Math.max(0, Math.min(2_147_483_647, Math.round(Number(e.target.value) || 0))) })} className="h-28 rounded-md border border-line bg-raised px-6 text-fg" />
-        </label>
-        <label className="flex flex-col gap-4 text-label text-fg-2">
-          Guidance (cfg)
-          <input type="number" min={0.5} max={5} step={0.1} value={voice.params.cfgValue} onChange={(e) => set({ cfgValue: Math.max(0.5, Math.min(5, Number(e.target.value) || 2)) })} className="h-28 rounded-md border border-line bg-raised px-6 text-fg" />
-        </label>
-        <label className="flex flex-col gap-4 text-label text-fg-2">
-          Quality steps
-          <input type="number" min={4} max={50} step={1} value={voice.params.inferenceTimesteps} onChange={(e) => set({ inferenceTimesteps: Math.max(4, Math.min(50, Math.round(Number(e.target.value) || 10))) })} className="h-28 rounded-md border border-line bg-raised px-6 text-fg" />
-        </label>
+        <NumberSetting key={`${voice.id}:pause`} label="Pause between sentences (ms)" name="Pause" value={voice.params.pauseMs} min={0} max={3000} step={50} onCommit={(pauseMs) => setNumber({ pauseMs })} />
+        <NumberSetting key={`${voice.id}:seed`} label="Seed (same seed, same voice)" name="Seed" value={voice.params.seed} min={0} max={2_147_483_647} onCommit={(seed) => setNumber({ seed })} />
+        <NumberSetting key={`${voice.id}:cfg`} label="Guidance (cfg)" name="Guidance" value={voice.params.cfgValue} min={0.5} max={5} step={0.1} whole={false} onCommit={(cfgValue) => setNumber({ cfgValue })} />
+        <NumberSetting key={`${voice.id}:steps`} label="Quality steps" name="Quality steps" value={voice.params.inferenceTimesteps} min={4} max={50} onCommit={(inferenceTimesteps) => setNumber({ inferenceTimesteps })} />
       </div>
       <p className="text-label text-fg-3">
         {voice.anchorTakeId
@@ -247,6 +285,8 @@ export function VoiceoverScreen() {
   const unavailable = engine?.state === 'unavailable';
   const pending = pendingLineIds().length;
   const approvedAssets = lines.map((l) => (l.approvedTakeId ? doc.entities.takes[l.approvedTakeId]?.audioAssetId : undefined)).filter((x): x is string => !!x);
+  const recordings = ownRecordings(doc);
+  const blocked = approvedAssets.length ? syncProblem(doc, fit) : null;
   const readFile = async (f: File | undefined) => {
     if (!f) return;
     if (f.size > 2 * 1024 * 1024) return;
@@ -295,7 +335,7 @@ export function VoiceoverScreen() {
                 <input type="checkbox" checked={createScenes} onChange={(e) => setCreateScenes(e.target.checked)} /> One scene per line (add missing scenes)
               </label>
               <div className="flex-1" />
-              <Button size="sm" variant="primary" icon="script" disabledReason={script.trim() ? undefined : 'Paste or open a script first.'} onClick={() => importScript(script, { replace, createScenes }) > 0 && setScript('')}>
+              <Button size="sm" variant="primary" icon="script" disabledReason={script.trim() ? undefined : 'Paste or open a script first.'} onClick={() => void importScript(script, { replace, createScenes }).then((n) => n > 0 && setScript(''))}>
                 Import lines
               </Button>
             </div>
@@ -342,10 +382,21 @@ export function VoiceoverScreen() {
                 <span>The timeline already has content, such as a staged animation. Syncing moves the voice, and may change scene lengths, but captions, mouth movement and layers stay where they are.</span>
               </p>
             ) : null}
+            {recordings > 0 ? (
+              <p className="text-label text-fg-2">
+                {recordings === 1 ? 'Your own recording on the Voiceover track stays' : `Your ${recordings} own recordings on the Voiceover track stay`} where {recordings === 1 ? 'it is' : 'they are'}.
+              </p>
+            ) : null}
+            {blocked ? (
+              <p role="alert" className="flex gap-6 text-label text-warning-text">
+                <Icon name="warning" className="mt-2 shrink-0" />
+                <span>{blocked}</span>
+              </p>
+            ) : null}
             <label className="flex items-center gap-6 text-label text-fg-2">
               <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} /> Fit scene lengths to the narration
             </label>
-            <Button size="sm" variant="primary" icon="workflow" disabledReason={approvedAssets.length ? undefined : 'Generate lines first.'} onClick={() => syncVoiceover(fit)}>
+            <Button size="sm" variant="primary" icon="workflow" disabledReason={approvedAssets.length ? (blocked ?? undefined) : 'Generate lines first.'} onClick={() => void syncVoiceover(fit)}>
               Sync to scenes
             </Button>
             <p className="text-label text-fg-3">The timeline and video export arrive in later milestones (M3, M4); they read this Voiceover track.</p>

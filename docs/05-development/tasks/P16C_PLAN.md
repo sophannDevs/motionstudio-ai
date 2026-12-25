@@ -2,7 +2,7 @@
 
 Written for the project owner, who approves the plan before any work starts. Audit and plan only: no application code, test, config, schema or design file was changed.
 
-- **Status:** APPROVED by the owner, 2026-12-25 ("yes, I approved", to the plan with all five recommendations). Only DEV-254 is approved for building; it has not started and waits until DEV-231 is committed. Commits are asked for separately · **Date:** 2026-12-25 · **Audited at:** `main`, `bafc05a`. Code lines cited here are at that commit, because another session has uncommitted DEV-231 work in the tree.
+- **Status:** APPROVED by the owner, 2026-12-25 ("yes, I approved", to the plan with all five recommendations). Only DEV-254 is approved for building; it is built and reviewed, and its tests must still be run on the owner's Mac ([DEV-254.md](DEV-254.md)). Commits are asked for separately · **Date:** 2026-12-25 · **Audited at:** `main`, `bafc05a`. Code lines cited here are at that commit, because another session has uncommitted DEV-231 work in the tree.
 - **Brief:** "PHASE 16C: professional animation quality, UI/UX and production workflow improvements" (owner, 2026-12-25). This is its Gate A (16C.00).
 - **IDs:** KI-47 to KI-52, DEV-254 and DEV-260 to DEV-266 were unused when proposed. On approval, KI-47 to KI-52 and DEV-254 were added to the registers. DEV-260 to DEV-266 stay provisional and appear only here.
 - **Agents used:** `ui-ux-reviewer` read the character, library, voice and home screens. I checked every finding of its that is used in §6 and §7; the few I did not check are listed apart in §7.
@@ -20,7 +20,7 @@ Written for the project owner, who approves the plan before any work starts. Aud
 | Is a new engine or a new project format needed? | No (§8) |
 | What comes next? | Your Project 01. Then the open work of Phases 15 to 16B, then 16C (§9) |
 
-**Until DEV-254 is built, on the Voiceover screen:**
+**In a build without DEV-254, on the Voiceover screen** (it was built on 2026-12-25):
 - Do not press **Sync to scenes** after you have added your own recording as a voiceover, or trimmed a voice or changed its volume. Undo works only while the project is open.
 - Untick **Replace current lines** before you import more lines, unless you want to lose the old lines and voices.
 - Do not type numbers into the voice settings. Use the small arrows, or paste the number.
@@ -258,3 +258,4 @@ Approving this plan does not approve any commit, or any task after DEV-254.
 | 2026-12-25 | First version: the Phase 16C audit and plan, awaiting approval |
 | 2026-12-25 | Approved by the owner with all five recommendations. §1, §6 and §15 extended: sync also resets edited voices, and Undo works only while the project is open |
 | 2026-12-25 | §9, §12 and §15: the check for edited voices added to DEV-254 by the owner |
+| 2026-12-25 | Status: DEV-254 built and reviewed, not yet approved; KI-54 added to it by the owner |

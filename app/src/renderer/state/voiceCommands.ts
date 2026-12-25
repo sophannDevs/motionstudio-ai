@@ -1,6 +1,7 @@
 // Voiceover commands (DEV-141): Khmer script lines, takes and the Voiceover track as Immer recipes, so every
 // change is one undoable step (TIME-05 part). Pure functions over the document; no IPC here.
 import type { Draft } from 'immer';
+import { setAudioSpans } from '../../shared/commands';
 import { TIMEBASE, secondsToTicks, type Asset, type DialogueLine, type ProjectDocument, type Take, type VoiceParams, type VoiceProfile } from '../../shared/schema';
 import { lineLanguage, type ScriptLine } from '../../shared/text/khmer';
 import { SCRIPT_LIMITS, speakerKey, type DialogueScript } from '../../shared/text/script';
@@ -113,6 +114,104 @@ export function scriptProblem(doc: ProjectDocument, input: CastScript): string |
   const fits = (value: string, max: number) => value.length > 0 && value.length <= max;
   if (input.scenes.some((s) => !fits(s.title, SCRIPT_LIMITS.titleChars) || s.lines.some((l) => !fits(l.text, SCRIPT_LIMITS.lineChars)))) return 'A scene title or a line is empty or too long.';
   return null;
+}
+
+type AudioClip = ProjectDocument['entities']['audioClips'][string];
+
+/** The one track the sync fills. */
+const voiceTrack = (doc: ProjectDocument) => Object.values(doc.entities.audioTracks).find((t) => t.kind === 'voiceover');
+
+/** The clips on the Voiceover track, split into the user's own recordings, which a sync keeps, and the voices it places again. */
+function voiceClips(doc: ProjectDocument): { recordings: AudioClip[]; voices: AudioClip[] } {
+  const track = voiceTrack(doc)?.id;
+  const takes = new Set(Object.values(doc.entities.takes).map((t) => t.audioAssetId));
+  // By origin too: "Import lines" with replace leaves voice clips whose takes are gone.
+  const isVoice = (c: AudioClip) => takes.has(c.source.assetId) || doc.entities.assets[c.source.assetId]?.origin.kind === 'generated';
+  const clips = Object.values(doc.entities.audioClips).filter((c) => c.audioTrackId === track);
+  return { recordings: clips.filter((c) => !isVoice(c)), voices: clips.filter(isVoice) };
+}
+
+/** How many of the user's own recordings are on the Voiceover track; a sync leaves them where they are. */
+export const ownRecordings = (doc: ProjectDocument): number => voiceClips(doc).recordings.length;
+
+/** Voices on the Voiceover track that were trimmed, or whose volume or fades were changed: a sync resets them (VOICE-04 criterion 2). */
+export const editedVoices = (doc: ProjectDocument): number =>
+  voiceClips(doc).voices.filter((c) => c.trimIn !== 0 || c.gainDb !== 0 || c.fadeIn !== 0 || c.fadeOut !== 0 || c.duration !== doc.entities.assets[c.source.assetId]?.audio?.duration).length;
+
+/** Where a sync puts each line's chosen take, and how long it makes the scenes. Changes nothing. */
+function voicePlan(doc: ProjectDocument, fitScenes: boolean): { placed: { lineId: string; assetId: string; start: number; duration: number }[]; scenes: Map<string, number> } {
+  const e = doc.entities;
+  const lead = secondsToTicks(SCENE_LEAD_SECONDS);
+  const tail = secondsToTicks(SCENE_TAIL_SECONDS);
+  const lines = orderedLines(doc);
+  const placed: { lineId: string; assetId: string; start: number; duration: number }[] = [];
+  const scenes = new Map<string, number>();
+  let sceneStart = 0;
+  let lastEnd = 0; // clips on one track never overlap (PROJECT_SCHEMA §9)
+  for (const sid of doc.order.scenes) {
+    const scene = e.scenes[sid];
+    if (!scene) continue;
+    let t = Math.max(sceneStart + lead, lastEnd);
+    for (const l of lines.filter((x) => x.sceneId === sid)) {
+      const take = l.approvedTakeId ? e.takes[l.approvedTakeId] : undefined;
+      const asset = take ? e.assets[take.audioAssetId] : undefined;
+      if (!take || !asset?.audio) continue;
+      placed.push({ lineId: l.id, assetId: asset.id, start: t, duration: asset.audio.duration });
+      lastEnd = t + asset.audio.duration;
+      t = lastEnd + secondsToTicks((e.voices[take.voiceId]?.params.pauseMs ?? 250) / 1000);
+    }
+    let duration = scene.duration;
+    if (fitScenes && lastEnd > sceneStart) {
+      // Rounded up to a whole frame, so scene cuts land on frames.
+      const frame = TIMEBASE / doc.settings.fps;
+      duration = Math.ceil((lastEnd - sceneStart + tail) / frame) * frame;
+    }
+    scenes.set(sid, duration);
+    sceneStart += duration;
+  }
+  return { placed, scenes };
+}
+
+/** Sounds, other than the voices placed again, that would end after the project does. Only music and effects on an unlocked track are cut there. */
+function lateSounds(doc: ProjectDocument, end: number): { clip: AudioClip; canCut: boolean }[] {
+  const { recordings, voices } = voiceClips(doc);
+  const own = new Set(recordings.map((c) => c.id));
+  const replaced = new Set(voices.map((c) => c.id));
+  const frame = TIMEBASE / doc.settings.fps;
+  return Object.values(doc.entities.audioClips)
+    .filter((c) => !replaced.has(c.id) && c.start + c.duration > end)
+    .map((clip) => ({ clip, canCut: !own.has(clip.id) && !doc.entities.audioTracks[clip.audioTrackId]?.locked && clip.start + frame <= end }));
+}
+const totalOf = (scenes: ReadonlyMap<string, number>): number => [...scenes.values()].reduce((sum, d) => sum + d, 0);
+const soundName = (doc: ProjectDocument, c: AudioClip): string => doc.entities.assets[c.source.assetId]?.name ?? c.id;
+const inSeconds = (ticks: number): string => `${(ticks / TIMEBASE).toFixed(1)} s`;
+
+/**
+ * Why the sync cannot run, or null. The user's recordings keep their times, so no voice can take their place, and no
+ * sound may end after the project: such a project cannot be saved (KI-54).
+ */
+export function syncProblem(doc: ProjectDocument, fitScenes: boolean): string | null {
+  const { placed, scenes } = voicePlan(doc, fitScenes);
+  const end = totalOf(scenes);
+  for (const r of voiceClips(doc).recordings) {
+    const hit = placed.find((p) => p.start < r.start + r.duration && r.start < p.start + p.duration);
+    if (hit) return `Your recording “${soundName(doc, r)}” is where the voice of line ${doc.entities.lines[hit.lineId]!.index + 1} goes. Move the recording on the timeline, then sync again.`;
+  }
+  const last = placed.at(-1);
+  if (last && last.start + last.duration > end)
+    return `The voices need ${inSeconds(last.start + last.duration)}, but the project is ${inSeconds(end)} long. Turn on “Fit scene lengths to the narration”.`;
+  const late = lateSounds(doc, end).find((s) => !s.canCut);
+  if (!late) return null;
+  const track = doc.entities.audioTracks[late.clip.audioTrackId];
+  if (fitScenes && track?.locked)
+    return `The project would end at ${inSeconds(end)}, before “${soundName(doc, late.clip)}” on the locked track “${track.name}” does. Unlock the track, or turn off “Fit scene lengths to the narration”.`;
+  return `The project would end at ${inSeconds(end)}, before “${soundName(doc, late.clip)}” does. ${fitScenes ? 'Turn off “Fit scene lengths to the narration”, or move' : 'Move'} that sound.`;
+}
+
+/** The music and effects a sync cuts at the project's new end, by name, and that end in seconds. */
+export function cutBySync(doc: ProjectDocument, fitScenes: boolean): { names: string[]; end: string } {
+  const end = totalOf(voicePlan(doc, fitScenes).scenes);
+  return { names: lateSounds(doc, end).map((s) => soundName(doc, s.clip)), end: inSeconds(end) };
 }
 
 export const voiceCommands = {
@@ -250,49 +349,33 @@ export const voiceCommands = {
   /**
    * Builds the Voiceover track from the approved takes, in script order inside each scene (REQ-01 AC2 shape).
    * With `fitScenes`, each scene with narration is made long enough for its lines plus lead and tail silence,
-   * so the voiceover and the scenes stay in step in preview and export. Earlier voiceover clips are replaced.
+   * so the voiceover and the scenes stay in step in preview and export. Earlier voice clips are replaced; the
+   * user's own recordings on the track stay at their times. Music and effects that would end after the project are
+   * cut there (cutBySync names them). Refused by syncProblem.
    */
   syncVoiceover: (opts: { fitScenes: boolean; trackId: string; ids: () => string }) => (d: Draft<ProjectDocument>) => {
+    const doc = d as ProjectDocument;
+    if (syncProblem(doc, opts.fitScenes) !== null) return;
     const e = d.entities;
-    let track = Object.values(e.audioTracks).find((t) => t.kind === 'voiceover');
-    if (!track) {
-      track = { id: opts.trackId, name: 'Voiceover', kind: 'voiceover', muted: false, solo: false, locked: false, gainDb: 0, pan: 0 };
-      e.audioTracks[track.id] = track;
-      d.order.audioTracks.unshift(track.id);
+    const { placed, scenes } = voicePlan(doc, opts.fitScenes);
+    const old = voiceClips(doc).voices.map((c) => c.id);
+    const end = totalOf(scenes);
+    const cut = lateSounds(doc, end).map(({ clip }) => ({ id: clip.id, start: clip.start, trimIn: clip.trimIn, duration: end - clip.start }));
+    let trackId = voiceTrack(doc)?.id;
+    if (trackId === undefined) {
+      trackId = opts.trackId;
+      e.audioTracks[trackId] = { id: trackId, name: 'Voiceover', kind: 'voiceover', muted: false, solo: false, locked: false, gainDb: 0, pan: 0 };
+      d.order.audioTracks.unshift(trackId);
     }
-    const trackId = track.id;
-    for (const [k, c] of Object.entries(e.audioClips)) if (c.audioTrackId === trackId) delete e.audioClips[k];
-    const lead = secondsToTicks(SCENE_LEAD_SECONDS);
-    const tail = secondsToTicks(SCENE_TAIL_SECONDS);
-    const lines = Object.values(e.lines).sort((a, b) => a.index - b.index);
-    let sceneStart = 0;
-    let lastEnd = 0; // clips on one track never overlap (PROJECT_SCHEMA §9)
-    for (const sid of d.order.scenes) {
-      const scene = e.scenes[sid];
-      if (!scene) continue;
-      let t = Math.max(sceneStart + lead, lastEnd);
-      for (const l of lines.filter((x) => x.sceneId === sid)) {
-        const take = l.approvedTakeId ? e.takes[l.approvedTakeId] : undefined;
-        const asset = take ? e.assets[take.audioAssetId] : undefined;
-        if (!take || !asset?.audio) continue;
-        const voice = e.voices[take.voiceId];
-        const gap = secondsToTicks((voice?.params.pauseMs ?? 250) / 1000);
-        const id = opts.ids();
-        e.audioClips[id] = { id, audioTrackId: trackId, start: t, duration: asset.audio.duration, source: { kind: 'asset', assetId: asset.id }, trimIn: 0, gainDb: 0, fadeIn: 0, fadeOut: 0 };
-        l.plannedStart = t;
-        lastEnd = t + asset.audio.duration;
-        t = lastEnd + gap;
-      }
-      if (opts.fitScenes && lastEnd > sceneStart) {
-        const needed = lastEnd - sceneStart + tail;
-        // Rounded up to a whole frame, so scene cuts land on frames.
-        const frame = TIMEBASE / d.settings.fps;
-        scene.duration = Math.ceil(needed / frame) * frame;
-      }
-      sceneStart += scene.duration;
+    for (const id of old) delete e.audioClips[id];
+    for (const p of placed) {
+      const id = opts.ids();
+      e.audioClips[id] = { id, audioTrackId: trackId, start: p.start, duration: p.duration, source: { kind: 'asset', assetId: p.assetId }, trimIn: 0, gainDb: 0, fadeIn: 0, fadeOut: 0 };
+      e.lines[p.lineId]!.plannedStart = p.start;
     }
-    const total = d.order.scenes.reduce((s, id) => s + (e.scenes[id]?.duration ?? 0), 0);
-    if (d.range && d.range.out > total) delete d.range;
+    for (const [id, duration] of scenes) e.scenes[id]!.duration = duration;
+    setAudioSpans(cut)(d);
+    if (d.range && d.range.out > end) delete d.range;
   },
 };
 

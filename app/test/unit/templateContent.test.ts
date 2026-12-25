@@ -376,6 +376,26 @@ describe('what is left out', () => {
     expect(cutOf(full(), scene('three')).left).toEqual({ recordings: 1, lines: 0, hiddenLayers: 2 });
   });
 
+  it('says when a mouth will move in silence, and only then', () => {
+    const mouth = 'swap.alex_mouths';
+    const talk = track([0.5, 'alex_AI', 'hold'], [0.8, 'alex_rest', 'hold'], [4.5, 'alex_AI', 'hold'], [4.8, 'alex_rest', 'hold']);
+    const doc = full(); // a voice is heard in every scene
+    addCharacter(doc, { [mouth]: talk });
+    expect(validateProject(doc)).toMatchObject({ ok: true });
+    const { doc: cut, silentMouths } = cutOf(doc, scene('one'));
+    expect(silentMouths).toBe(true);
+    expect(cut.entities.layers['alex-layer']!.anim[mouth]!.keys).toHaveLength(2);
+    expect(cutOf(doc, { kind: 'project' }).silentMouths).toBe(true);
+    // In the last scene the mouth stays shut.
+    expect(cutOf(doc, scene('three')).silentMouths).toBe(false);
+    // Another set that changes, such as a face, is no mouth; and nothing is lost where no voice is heard.
+    doc.entities.characters.alex!.rig!.swapSets['alex_mouths']!.slot = 'expression';
+    expect(cutOf(doc, scene('one')).silentMouths).toBe(false);
+    const quiet = story();
+    addCharacter(quiet, { [mouth]: talk });
+    expect(cutOf(quiet, scene('one')).silentMouths).toBe(false);
+  });
+
   it('copies a sound only when it is chosen, and lists what can be chosen', () => {
     const cut = cutOf(full(), scene('two'));
     expect(templateSounds(cut.doc).map((a) => a.id)).toEqual(['theme', 'pop']);

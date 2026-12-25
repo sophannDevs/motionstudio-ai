@@ -18,7 +18,9 @@ import {
 } from '../schema';
 import { NUM_BOUND, clampFor, interpolate, sceneStarts, walkLayers, type Keyframe, type LayerProp } from '../evaluator';
 import { frameFrom, frameToTick, projectDuration } from '../time';
-import { CAPTIONS_GROUP } from './production';
+import { swapPath } from './characters';
+import { mouthLayers } from './gestures';
+import { CAPTIONS_GROUP, mouthSets } from './production';
 import { textLayerName } from './text';
 
 export type TemplateScope = { kind: 'project' } | { kind: 'scene'; sceneId: string };
@@ -31,6 +33,8 @@ export interface TemplateCut {
   edgeMoves: number;
   /** What a template never holds, counted for the user. */
   left: { recordings: number; lines: number; hiddenLayers: number };
+  /** A mouth moves here and a voice is heard, so the mouth will move in silence: the movement is part of the picture. */
+  silentMouths: boolean;
 }
 export type CutOutcome = { ok: true; cut: TemplateCut } | { ok: false; reason: 'empty' | 'tooLarge' };
 
@@ -220,8 +224,13 @@ export function cutForTemplate(source: ProjectDocument, scope: TemplateScope, ne
     },
     order: { ...source.order, scenes: [...scenes], visualRoot: tree.visualRoot },
   };
-  return { ok: true, cut: { kind: scope.kind, doc: withUsedTracks(doc), edgeMoves: moves.size, left: { recordings: recordings.size, lines: lines.length, hiddenLayers } } };
+  const silentMouths = heard.some(isVoice) && mouthsMove(doc);
+  return { ok: true, cut: { kind: scope.kind, doc: withUsedTracks(doc), edgeMoves: moves.size, left: { recordings: recordings.size, lines: lines.length, hiddenLayers }, silentMouths } };
 }
+
+/** Whether a character's mouth changes its shape, however that movement was made. */
+const mouthsMove = (doc: ProjectDocument): boolean =>
+  mouthLayers(doc).some((l) => mouthSets(doc.entities.characters[l.characterId!]!).some((set) => new Set(l.anim[swapPath(set.setId)]?.keys.map((k) => k.value)).size > 1));
 
 /** Only the audio tracks that have a clip. */
 function withUsedTracks(doc: ProjectDocument): ProjectDocument {

@@ -74,7 +74,7 @@ Layout, controls and wording stay as the design specifies. The design's per-scre
 - **The tabs always show,** also with no project open. Then the Asset and Motion tabs hold "No project is open".
 - **States added:** a category with nothing in it, a list that could not be read, and a library with more than 500 templates, of which 500 are shown.
 - **Arrow keys** move between the categories and between the cards, and choose the one they reach. Each list is one Tab stop.
-- **In the save window:** texts with the same words share one row (the owner, 2026-12-25). The first 50 texts are shown, then "Show all". Missing sounds are listed but cannot be ticked. A scene where nothing is left to show cannot be saved.
+- **In the save window:** texts with the same words share one row (the owner, 2026-12-25). The first 50 texts are shown, then "Show all". Missing sounds are listed but cannot be ticked. A scene where nothing is left to show cannot be saved. Where a voice is heard and a mouth moves, the window says that the mouth will move in silence (the owner, 2026-12-25).
 
 ### SCR-04 Characters (Must, reduced)
 

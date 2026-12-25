@@ -87,6 +87,7 @@ Opens from the Library button, and from **Save as template…** in the project m
 |---|---|
 | No library folder | The dialog asks for the folder first, then continues |
 | Movement cut at an edge | "2 movements run past this scene. They are kept exactly, with a key on every frame near the edge." |
+| A mouth moves and a voice is heard | "Mouths keep moving, but in silence, because voices are not copied." (the owner, 2026-12-25) |
 | Images missing | Save is off: "2 images are missing. Relink them first.", with their names |
 | Nothing to show in the scene | Save is off: "This scene is empty." |
 | Too large | Save is off, with the limit |
@@ -194,3 +195,4 @@ The Asset and Motion tabs, the Timeline, AI Studio and its captions, Character S
 | 2026-12-25 | Created: the Phase 16 slice 1 screen proposal, awaiting the owner's approval |
 | 2026-12-25 | Approved by the owner; recorded as DD-35 |
 | 2026-12-25 | §2: texts with the same words share one row, chosen by the owner while DEV-231 was built |
+| 2026-12-25 | §2: a line about mouths that move in silence, asked for by the owner (DEV-231) |

@@ -291,6 +291,12 @@ export function SaveTemplateDialog({ onClose }: { onClose: () => void }) {
                 );
               })}
               {notCopied ? <p>Not copied: {notCopied}</p> : null}
+              {cut.silentMouths ? (
+                <p className="flex items-start gap-6">
+                  <Icon name="info" className="mt-2 shrink-0" />
+                  <span>Mouths keep moving, but in silence, because voices are not copied.</span>
+                </p>
+              ) : null}
               {cut.edgeMoves > 0 ? (
                 <p className="flex items-start gap-6">
                   <Icon name="info" className="mt-2 shrink-0" />

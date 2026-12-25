@@ -94,6 +94,21 @@
       "cmd": "node node_modules/vitest/vitest.mjs run --project dom --shard=2/3 and --shard=3/3 (from app/)",
       "exit_code": 0,
       "summary": "Test Files 13 passed and 13 passed; Tests 177 passed and 208 passed"
+    },
+    {
+      "cmd": "after the line about silent mouths was added, on 655fb73: vitest run --project unit test/unit/templateContent.test.ts test/unit/templateLibrary.test.ts (from app/)",
+      "exit_code": 0,
+      "summary": "Tests 64 passed (64)"
+    },
+    {
+      "cmd": "the same: vitest run --project dom test/dom/templates.test.tsx (from app/)",
+      "exit_code": 0,
+      "summary": "Tests 35 passed (35)"
+    },
+    {
+      "cmd": "the same: the four type checks and check-imports.mjs (from app/)",
+      "exit_code": 0,
+      "summary": "no errors; import-rule: 248 files checked, 0 problems"
     }
   ],
   "gates": {
@@ -136,7 +151,10 @@
         12,
         13,
         14,
-        15
+        15,
+        16,
+        17,
+        18
       ],
       "findings": [
         "The unit tests exit 1 on this PC because of the same 8 tests that failed before DEV-230 and DEV-231. No test added or changed by DEV-231 fails. The unit tests must be run on the owner's Mac before this gate can pass.",
@@ -152,7 +170,7 @@
       "method": "one review by an agent, reading only; interpretation, not observed evidence",
       "review": {
         "by": "system-architect",
-        "summary": "No blocker, seven should-fix items (old file name after a rename, a desktop picture check that would fail, a list shared across library folders, the tab not following the save window, a cancelled quit, an imported voice offered as an effect, file names in the log) and three notes. The seven and two notes were fixed afterwards; the fixes were not reviewed again. No new decision needed; DEC-058 stays PROPOSED."
+        "summary": "No blocker, seven should-fix items (old file name after a rename, a desktop picture check that would fail, a list shared across library folders, the tab not following the save window, a cancelled quit, an imported voice offered as an effect, file names in the log) and three notes. The seven and two notes were fixed afterwards; the fixes were not reviewed again. No new decision needed; DEC-058 stays PROPOSED. The line about silent mouths was added after the review."
       }
     },
     "G7": {
@@ -166,6 +184,7 @@
     "Criterion PROJ-07 2 is shown on what the evaluator hands to the renderer, on every frame, not on drawn pixels.",
     "The card picture drawn by the app, the tab and the save window were not seen in the running app, nor compared with a screenshot.",
     "The system Trash is a stand-in in the tests. The change to quitting (app/src/main/index.ts) has no automated test.",
-    "Listing times in the record were measured once each on this PC with a throwaway test, not kept in the repository."
+    "Listing times in the record were measured once each on this PC with a throwaway test, not kept in the repository.",
+    "After the line about silent mouths was added, only the template tests, the type checks and the import check were run again, not the whole suites or the build. Only the save window uses the changed code. The runs were made while uncommitted DEV-254 changes of another session (Voiceover) were in the same folder."
   ]
 }

@@ -29,6 +29,7 @@ import {
   type TemplateItem,
   type TemplateList,
 } from '../../src/shared/schema';
+import { cutoutCharacter } from '../support/rig';
 import { fakeApi } from './fakeApi';
 
 const NOW = '2026-12-25T10:00:00.000Z';
@@ -466,6 +467,22 @@ describe('Save as a template (PROJ-07)', () => {
     const { entities, order } = sent().draft.content;
     expect(Object.values(entities.assets).map((a) => a.name).sort()).toEqual(['desk.png', 'house.png', 'lamp.png', 'sky.png', 'theme.mp3', 'tree.png']);
     expect(order.audioTracks).toEqual(['track-theme']);
+  });
+
+  it('says that a mouth will move in silence, only where a voice is heard', async () => {
+    const doc = story();
+    const parts = { torso: 'p1', head: 'p2', arm: 'p3', hand: 'p4', mouthRest: 'p5', mouthOpen: 'p6' };
+    for (const id of Object.values(parts)) addAsset(doc, id);
+    doc.entities.characters.alex = cutoutCharacter('alex', 'Alex', parts);
+    const keys = [[0.5, 'alex_AI'], [1, 'alex_rest'], [5, 'alex_AI'], [6, 'alex_rest']] as const;
+    addLayer(doc, { id: 'alex-layer', kind: 'character', characterId: 'alex', anim: { 'swap.alex_mouths': { keys: keys.map(([t, value], i) => ({ id: `m${i}`, t: s(t), value, ease: 'hold' as const })) } } }, 0, 8);
+    addSound(doc, 'my-voice', 'voiceover');
+    doc.entities.audioClips['sound-my-voice']!.duration = s(3); // so not in the second scene
+    await show(doc);
+    const line = 'Mouths keep moving, but in silence, because voices are not copied.';
+    expect(dialog().textContent).toContain(line);
+    fireEvent.change(within(dialog()).getByRole('combobox', { name: 'Scene to save' }), { target: { value: 'two' } });
+    expect(dialog().textContent).not.toContain(line);
   });
 
   it('says that a movement across the edge of the scene is kept exactly', async () => {

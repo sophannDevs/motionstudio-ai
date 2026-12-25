@@ -2,7 +2,7 @@
 
 Written for the project owner, who approves the plan before any work starts. Audit and plan only: no application code, test, config, schema or design file was changed.
 
-- **Status:** APPROVED by the owner, 2026-12-25 ("yes, I approved", to the plan with all five recommendations). Only DEV-254 is approved for building; it is built and reviewed, and its tests must still be run on the owner's Mac ([DEV-254.md](DEV-254.md)). Commits are asked for separately · **Date:** 2026-12-25 · **Audited at:** `main`, `bafc05a`. Code lines cited here are at that commit, because another session has uncommitted DEV-231 work in the tree.
+- **Status:** APPROVED by the owner, 2026-12-25 ("yes, I approved", to the plan with all five recommendations). Of its tasks, DEV-254 and, since later the same day, DEV-262 are approved (§15). DEV-254 is built and reviewed, and its tests must still be run on the owner's Mac ([DEV-254.md](DEV-254.md)). Commits are asked for separately · **Date:** 2026-12-25 · **Audited at:** `main`, `bafc05a`. Code lines cited here are at that commit, because another session has uncommitted DEV-231 work in the tree.
 - **Brief:** "PHASE 16C: professional animation quality, UI/UX and production workflow improvements" (owner, 2026-12-25). This is its Gate A (16C.00).
 - **IDs:** KI-47 to KI-52, DEV-254 and DEV-260 to DEV-266 were unused when proposed. On approval, KI-47 to KI-52 and DEV-254 were added to the registers. DEV-260 to DEV-266 stay provisional and appear only here.
 - **Agents used:** `ui-ux-reviewer` read the character, library, voice and home screens. I checked every finding of its that is used in §6 and §7; the few I did not check are listed apart in §7.
@@ -155,7 +155,7 @@ Gates G and H    DEV-266  both projects made again, then the report
 | **DEV-254** (in 16B) | Sync keeps your own recordings, and asks before it resets a voice that you edited. Replacing or removing lines that have voices says first what is lost. Typed numbers stay as typed. (KI-47 to KI-49) | S | **Asked for now** |
 | DEV-260 | Baseline and final list, after Projects 01 and 02 | S | Provisional |
 | DEV-261 | Scenes: add, rename, delete and set the length | M | Provisional, likely |
-| DEV-262 | Walk, breathe and lower the arm, written as ordinary keys. Walk takes two or more pictures, and a distance per step so that the feet can match | M | Provisional |
+| DEV-262 | Walk, breathe and lower the arm, written as ordinary keys. Walk takes two or more pictures, and a distance per step so that the feet can match | M | **Approved on 2026-12-25, now size L:** blinking added; starts after Project 01 and 16A step 1 ([P16C_ACTING_MOVES_PLAN.md](P16C_ACTING_MOVES_PLAN.md)) |
 | DEV-263 | Timeline: folding groups, adjustable height, jumping between scenes | S | Provisional |
 | DEV-264 | Sound: fade handles, and a warning when the mix is too loud | M | Provisional |
 | DEV-265 | Small fixes (KI-50 to KI-52), and square export from your 16B list | S | Provisional |
@@ -241,6 +241,8 @@ Approving this plan does not approve any commit, or any task after DEV-254.
 
 **Added the same day:** DEV-254 also asks before a sync resets a voice that you trimmed or changed ("yes, add the check, update CLAUDE.md and commit the 16C documents").
 
+**Changed the same day, for DEV-262 only** ("Approve as recommended", to [P16C_ACTING_MOVES_PLAN.md](P16C_ACTING_MOVES_PLAN.md)): it starts after Project 01 and 16A step 1, and before Project 02. That changes decisions 1 and 4 and the order in §9 for this task. Blinking moves to it from 16A step 2. Walking with legs (DEV-267) is decided after Project 01. DEV-260, DEV-261 and DEV-263 to DEV-266 stay provisional.
+
 ## 16. Not verified
 
 - Anything in the running app: every defect in §6 needs one look on your Mac.
@@ -259,3 +261,4 @@ Approving this plan does not approve any commit, or any task after DEV-254.
 | 2026-12-25 | Approved by the owner with all five recommendations. §1, §6 and §15 extended: sync also resets edited voices, and Undo works only while the project is open |
 | 2026-12-25 | §9, §12 and §15: the check for edited voices added to DEV-254 by the owner |
 | 2026-12-25 | Status: DEV-254 built and reviewed, not yet approved; KI-54 added to it by the owner |
+| 2026-12-25 | §9 and §15: DEV-262 approved by the owner with its own plan and screen proposal, to start after Project 01 and 16A step 1; DEV-267 proposed there, not approved |

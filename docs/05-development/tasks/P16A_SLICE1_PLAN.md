@@ -198,7 +198,7 @@ No project schema, evaluator, renderer (stage), export or dependency change is p
 - **Tags, folders, favourites and a licence per picture:** they need project format version 2, which needs a migration first. The source and rights note of a library character already exists.
 - **Archive:** save the character to the library, then delete it from the project.
 - **New version of a library character,** and a voice reference inside it.
-- **Size and position matching, separate eyes and brows, blinking, views:** step 2, unless step 0 shows they are needed first.
+- **Size and position matching, separate eyes and brows, blinking, views:** step 2, unless step 0 shows they are needed first. *Blinking moved to DEV-262 of Phase 16C (owner, 2026-12-25; [P16C_ACTING_MOVES_PLAN.md](P16C_ACTING_MOVES_PLAN.md)).*
 
 ## Risks
 
@@ -248,3 +248,4 @@ Commits are asked for separately. Code starts only after step 0, DEV-230 and DEV
 | 2026-12-25 | Created: the Phase 16A step 1 plan, awaiting the owner's approval |
 | 2026-12-25 | Approved by the owner with all recommendations; the records and entries wait until DEV-230 is committed |
 | 2026-12-25 | DEV-230 committed (`0d72851`), not yet approved; records DEV-240 to DEV-244, FEATURES §16, TASKS §14, IPC_SPEC §7.11, DEC-059, DEC-060 and DD-36 added; the pause of DEV-232 to DEV-235 recorded in their files; DEV-231 started by the owner, so step 1 code also waits until it is committed |
+| 2026-12-25 | "Not in this step": blinking moved to DEV-262 (owner, acting moves plan approval) |

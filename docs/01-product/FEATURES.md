@@ -399,6 +399,22 @@ Added on 2026-12-25, with the owner's approval of the Phase 16A step 1 plan ([P1
 | ASSET-07 | 1. The original file is byte-identical afterwards. 2. On test pictures with a known shape, no pixel of the shape is cleared and no edge-joined background is left, at the default settings. 3. Pictures it cannot clear are refused with a reason. 4. One undo restores every use of the originals. 5. The cut-out tool never deletes a cleared picture. 6. Preview and MP4 show the cleared picture the same at sampled points |
 | CHAR-14 | 1. A character added from the library shows the same picture at rest as the one saved. 2. Editing it in a project leaves every library file byte-identical. 3. A project opens and exports with the library folder moved away. 4. Every hostile case refused for CHAR-13 is refused here too, and leaves no file. 5. Nothing in the library is overwritten. 6. Delete can be undone, then goes to the Trash |
 
+## 17. Phase 16C additions (after the MVP)
+
+Added on 2026-12-25, with the owner's approval of the acting moves plan ([P16C_ACTING_MOVES_PLAN.md](../05-development/tasks/P16C_ACTING_MOVES_PLAN.md)). They are **not counted** in §9; their tier is "Should (Phase 16C)". Values marked [A] in the plan are assumptions. No AI model is involved. Walking with legs (CHAR-17) is only proposed in that plan.
+
+| ID | Feature | Description | Tier | Depends on | Requirement | Screen | Task |
+|---|---|---|---|---|---|---|---|
+| CHAR-15 | Blink, breathe, and an arm that lowers again | Moves written as ordinary keys, between and beside the user's own | Should (Phase 16C) | CHAR-03, CHAR-12 | REQ-07 | SCR-08 | DEV-262 |
+| CHAR-16 | Walk with pictures | Two or more pictures change over each step while the character moves; the feet slide a little | Should (Phase 16C) | CHAR-03, CHAR-12 | REQ-07 | SCR-08 | DEV-262 |
+
+| ID | Acceptance criteria |
+|---|---|
+| CHAR-15 | 1. Blink changes the picture only during a blink. Every key for another picture, and every closed stretch longer than 0.4 s, is kept. 2. Two characters given Blink at the same moment have first blinks at least 5 frames apart, and their lists of times differ. 3. While breathing, the lowest point of the character moves no more than 0.5 px at 1080p, up-down and sideways, when nothing else moves it. 4. Point with "Lower again" ends within 0.1° of the pose it started from. No part goes past its rotation limit, also in the overshoot. 5. Wave, Talk, and Point with "Level" and "Stay up" give the same keys as before |
+| CHAR-16 | 1. The pictures change in the chosen order, and afterwards the picture that was set before the walk ends returns; walk pictures and blinks do not count. 2. The walk ends within 1 px of the asked distance on the canvas, also in a scaled group |
+
+For both: ordinary keys, one undo step, and the same settings give the same keys apart from IDs. The project passes today's format check unchanged. Preview and MP4 show the same picture at sampled frames. The owner judges the movement natural on a real character, recorded apart from the test results.
+
 ## Change history
 
 | Date | Change |
@@ -423,3 +439,4 @@ Added on 2026-12-25, with the owner's approval of the Phase 16A step 1 plan ([P1
 | 2026-12-24 | §14: LIP-03 and VOICE-09 added as Phase 15 additions (owner approval of the Phase 15 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-25 | §15: PROJ-07, PROJ-08 and ANIM-13 added as Phase 16 additions, and criteria for PROJ-06 (owner approval of the Phase 16 slice 1 plan); the MVP counts in §9 are unchanged |
 | 2026-12-25 | §16: ASSET-05 to ASSET-07 and CHAR-14 added as Phase 16A additions (owner approval of the Phase 16A step 1 plan); the MVP counts in §9 are unchanged |
+| 2026-12-25 | §17: CHAR-15 and CHAR-16 added as Phase 16C additions (owner approval of the acting moves plan); the MVP counts in §9 are unchanged |

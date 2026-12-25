@@ -115,6 +115,14 @@ The owner approved the UI proposal [P16A_IMPORT_UI_PROPOSAL.md](../../docs/05-de
 |---|---|---|---|
 | DD-36 | **Bringing in pictures, and a character library (Phase 16A).** The Library gets the approved drop area without SVG, video and fonts, a Folder button, tick boxes, and filters by how a picture is used instead of by file type; recently used, favourites, tags and folders stay out. New: a Sort into a character dialog, Edit for an expression's label, and a Clear plain backgrounds dialog for many pictures, which uses a fixed colour rule and never says "AI". "Library: Global library" on a character's Overview becomes Save to library and From library, which make copies. The differences from the prototype are listed in the proposal §7; the prototype and its screenshots are unchanged | Library (SCR-03), Character Studio (SCR-04), the editor's asset panel (SCR-08), Settings › Storage (SCR-13) | ASSET-05 to ASSET-07, CHAR-14 |
 
+## Decisions of 2026-12-25 (Phase 16C, acting moves)
+
+The owner approved the UI proposal [P16C_ACTING_MOVES_UI_PROPOSAL.md](../../docs/05-development/tasks/P16C_ACTING_MOVES_UI_PROPOSAL.md) on 2026-12-25 with the recommended answer to each question.
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-37 | **Acting moves (Phase 16C).** The editor's Gestures section, added with DD-33, gets Blink, Breathe and Walk beside Wave, Point and Talk. Point gets an arm height, and lowers the arm again by default; "Stay up" remains. Blink shows each picture's file name, the slider columns get wider, and the line under the button names what is replaced. Walk uses pictures; its choices for legs are described in the proposal but wait for the owner's decision on DEV-267. The differences are listed in the proposal §10; the prototype and its screenshots are unchanged | The editor's right panel (SCR-08) | CHAR-15, CHAR-16 |
+
 ---
 
 ## Change history
@@ -143,3 +151,4 @@ The owner approved the UI proposal [P16A_IMPORT_UI_PROPOSAL.md](../../docs/05-de
 | 2026-12-24 | DD-34: one DEV-221 addition to the proposal added (the Output panel's language; owner, DEV-221 approval) |
 | 2026-12-25 | DD-35 added: templates and the caption style (owner, Phase 16 UI proposal approval) |
 | 2026-12-25 | DD-36 added: bringing in pictures, and a character library (owner, Phase 16A UI proposal approval) |
+| 2026-12-25 | DD-37 added: acting moves in the Gestures section (owner, Phase 16C UI proposal approval) |

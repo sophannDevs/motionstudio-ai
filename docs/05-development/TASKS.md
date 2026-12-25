@@ -266,6 +266,14 @@ Phase 16B follows the owner's brief of 2026-12-25 on real-world video production
 | DEV-253 | Quality scores, gap report, 16C and 16D lists, and the readiness report | 16B | P16B_PLAN, Gates G and H | DEV-251, DEV-252 | The record's criteria are met with evidence; the owner approves | M | Not started |
 | DEV-254 | Voiceover screen: keep recordings, ask before voices are lost or reset, typed numbers stay; a sync never leaves a project that cannot be saved | 16B | P16C_PLAN §9 and §12; KI-47 to KI-49, KI-54; VOICE-04 | — | The record's criteria are met with evidence and no project schema change; the owner approves | S | In progress since 2026-12-25; built and reviewed; the tests must still be run on the owner's Mac |
 
+## 16. Phase 16C: better animation and easier editing
+
+Phase 16C follows the owner's brief of 2026-12-25; see [P16C_PLAN.md](tasks/P16C_PLAN.md). Its improvements wait for the results of Projects 01 and 02, except DEV-262, which the owner approved with its own plan ([P16C_ACTING_MOVES_PLAN.md](tasks/P16C_ACTING_MOVES_PLAN.md)) to start after Project 01 and Phase 16A step 1, and before Project 02. DEV-260, DEV-261, DEV-263 to DEV-266 (P16C_PLAN §9) and DEV-267 (walk with legs, in the acting moves plan) are proposals and are not listed here. IDs DEV-260 to DEV-269 are reserved for Phase 16C.
+
+| ID | Task | Phase or MS | Covers | Depends on | Done when | Size | Status |
+|---|---|---|---|---|---|---|---|
+| DEV-262 | Acting moves: blink, breathe, point and lower, walk with pictures | 16C | P16C_ACTING_MOVES_PLAN; CHAR-15, CHAR-16 | DEV-244, DEV-251, DEV-254 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; plan approved by the owner; waits for DEV-251, DEV-244 and DEV-254 |
+
 ---
 
 ## Change history
@@ -457,3 +465,4 @@ Phase 16B follows the owner's brief of 2026-12-25 on real-world video production
 | 2026-12-25 | §13: DEV-231 built and reviewed; VERIFYING, gate G3 waits for the runs on the owner's Mac |
 | 2026-12-25 | §15: DEV-254 added (three Voiceover fixes), approved with the Phase 16C plan; waits until DEV-231 is committed. DEV-260 to DEV-266 stay provisional in P16C_PLAN and are not listed here |
 | 2026-12-25 | §15: DEV-254 started after DEV-231 was committed, KI-54 added to it by the owner, built and reviewed; VERIFYING, gate G3 waits for the runs on the owner's Mac |
+| 2026-12-25 | §16 added: Phase 16C, with DEV-262 only, plan approved by the owner; not started. IDs DEV-260 to DEV-269 reserved for Phase 16C |

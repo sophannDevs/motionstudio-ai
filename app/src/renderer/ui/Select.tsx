@@ -69,7 +69,7 @@ function SelectInner<T extends SelectValue>({ value, options, onChange, disabled
       ))}
     </select>
   );
-  return disabledReason ? <Tooltip text={disabledReason}>{el}</Tooltip> : el;
+  return disabledReason ? <Tooltip text={disabledReason} alsoDescribedBy={rest['aria-describedby']}>{el}</Tooltip> : el;
 }
 
 export const Select = forwardRef(SelectInner) as <T extends SelectValue>(props: SelectProps<T> & { ref?: React.Ref<HTMLSelectElement> }) => ReturnType<typeof SelectInner>;

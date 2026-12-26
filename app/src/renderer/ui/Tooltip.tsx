@@ -1,12 +1,13 @@
 // A hover and focus tooltip; Esc hides it. The trigger is described by the tooltip text.
 import { cloneElement, useId, useState, type ReactElement } from 'react';
 
-export function Tooltip({ text, children, side = 'bottom' }: { text: string; children: ReactElement<Record<string, unknown>>; side?: 'bottom' | 'right' }) {
+/** `alsoDescribedBy`: the id of a description of the control that is read before the tooltip's text. */
+export function Tooltip({ text, children, side = 'bottom', alsoDescribedBy }: { text: string; children: ReactElement<Record<string, unknown>>; side?: 'bottom' | 'right'; alsoDescribedBy?: string | undefined }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const show = () => setOpen(true);
   const hide = () => setOpen(false);
-  const trigger = cloneElement(children, { 'aria-describedby': id });
+  const trigger = cloneElement(children, { 'aria-describedby': alsoDescribedBy ? `${alsoDescribedBy} ${id}` : id });
   return (
     <span
       className="relative inline-flex"

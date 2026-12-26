@@ -2193,6 +2193,8 @@ The status stays PROPOSED.
 
 **Note (2026-12-25; status stays PROPOSED).** The owner asked for a revision of the plan with effects: light, movement, growing, a flash, a shake, and pictures that a place always has. The principle does not change: a closed list of words, without times or keys. The words would join version 1, because no version was built. Two findings: the builder writes its own keys, because the app's motion presets replace keys at both ends of their range; and picture loops need a limit, because the largest plan would exceed the 10 MB limit of a project. The revision waits for the owner's approval ([BUILD_FROM_PLAN_PLAN.md](../05-development/tasks/BUILD_FROM_PLAN_PLAN.md), parts marked "new").
 
+**Note (2026-12-26; status stays PROPOSED).** Since [DEV-288](../05-development/tasks/DEV-288.md) code builds a plan in one of two styles, Soft film or Paper puppet. The result depends on the plan, the project and the style. The style is a choice on the screen and is not saved in the project, and the plan format did not change. Their values are in one table, `app/src/shared/plan/style.ts`.
+
 ---
 
 ## DEC-062 · Prompts are read by fixed rules, without a language model
@@ -2288,3 +2290,4 @@ The status stays PROPOSED.
 | 2026-12-25 | DEC-061 added (a story plan is a closed list of shots and actions, and code builds it), PROPOSED; note on DEC-033, its original text unchanged |
 | 2026-12-25 | DEC-061: dated note (effects proposed for the plan, own keys, a limit on loops); status unchanged |
 | 2026-12-25 | DEC-062 added (prompts are read by fixed rules, without a language model), PROPOSED |
+| 2026-12-26 | Dated note on DEC-061: two styles (DEV-288) |

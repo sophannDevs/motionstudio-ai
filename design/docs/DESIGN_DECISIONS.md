@@ -131,6 +131,7 @@ The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/0
 |---|---|---|---|
 | DD-38 | **Plans in AI Studio.** The text box of step 1 also takes a story plan. The four steps stay. Step 2 adds places, sounds, shown pictures, what each person can do, voice-only narrators and what is missing; step 4 lists the shots in plain words and offers blinking, breathing and head movement. The Voiceover screen asks before Sync changes voices or scene lengths under a finished animation. The pill "Rule-based · no AI model" stays. The differences are listed in the proposal §8; the prototype and its screenshots are unchanged | AI Studio (SCR-05), Voiceover (SCR-07) | STORY-06 to STORY-08 |
 | DD-39 | **Animation prompt in AI Studio.** Step 1 offers a choice: Animation prompt or Script. A prompt gets a list of the pictures, a text box, **Generate Animation**, and a list of what the app understood, in which each step can be corrected. It takes the place of the box for a pasted plan (DD-38). The approach is approved; the full screen proposal comes at the start of DEV-286, for the owner's approval | AI Studio (SCR-05) | STORY-09 to STORY-11 |
+| DD-40 | **A style for prompt animations.** The Animation prompt screen has a list, **Style**: Soft film (the first choice, as before) or Paper puppet (still camera, quick cuts, small stepped breath, poses that change at once, words above the speaker). In Paper puppet, **Narrator's words** is a switch that is off at first. Changing the style changes nothing until Generate Animation is pressed. The differences are listed in the proposal §6; the prototype and its screenshots are unchanged | AI Studio (SCR-05) | STORY-12 |
 
 ---
 
@@ -164,3 +165,4 @@ The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/0
 | 2026-12-25 | DD-38 added: plans in AI Studio (owner, approval of the plan to build from a plan) |
 | 2026-12-25 | DD-39 added: an animation prompt in AI Studio (owner, approval of the prompt-to-animation plan) |
 | 2026-12-25 | DD-39: the screen is built (DEV-286) and waits for the owner's approval; a step is corrected by its words, by leaving it out, or by choosing who is meant |
+| 2026-12-26 | DD-40 added: a style for prompt animations (owner, approval of the Paper puppet plan) |

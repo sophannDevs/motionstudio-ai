@@ -296,6 +296,7 @@ The app builds an animation from a checked text plan, with no AI model; see [BUI
 | DEV-285 | Weather, a camera that follows, and using objects | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-10 | DEV-281 | The record's criteria are met with evidence and no project schema change; the owner approves | L | Not started; plan approved by the owner |
 | DEV-286 | The Animation prompt screen, and a question before Sync | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-11 | DEV-281, DEV-284 | The record's criteria are met with evidence and no project schema change; the owner approves | M | Built 2026-12-25; VERIFYING; not approved |
 | DEV-287 | Proof: the door example and two other stories, on the owner's Mac | Prompt to animation | PROMPT_TO_ANIMATION_PLAN; STORY-11 | DEV-262, DEV-285, DEV-286 | The record's criteria are met with evidence and no project schema change; the owner approves | S | Not started; plan approved by the owner |
+| DEV-288 | A Paper puppet style for prompt animations | Prompt to animation | PAPER_PUPPET_PLAN; STORY-12 | DEV-280, DEV-281, DEV-284, DEV-286, all waived | The record's criteria are met with evidence and no project schema change; the owner approves | M | COMPLETED: approved by the owner, 2026-12-26 |
 
 ---
 
@@ -499,3 +500,7 @@ The app builds an animation from a checked text plan, with no AI model; see [BUI
 | 2026-12-25 | §18: DEV-284 to DEV-287 added (prompt to animation without a language model, owner approval); DEV-282 and DEV-283 replaced; revision 2 approved; DEV-280 and DEV-284 started |
 | 2026-12-25 | §18: DEV-280 built and reviewed, ready for approval; DEV-284 built, VERIFYING. The waiting tests of DEV-223 to DEV-270 run on the owner's Mac; results in their records |
 | 2026-12-25 | §18: DEV-281 and DEV-286 built (the owner lifted the wait for the reader's test), VERIFYING |
+| 2026-12-26 | §18: DEV-288 added (Paper puppet style, owner approval of the plan); steps 1 to 5 built |
+| 2026-12-26 | §18: DEV-288: step 6 (screen) built |
+| 2026-12-26 | §18: DEV-288: trial and review done |
+| 2026-12-26 | §18: DEV-288 approved by the owner |

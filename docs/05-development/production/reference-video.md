@@ -8,6 +8,7 @@ Written for the project owner, who decides what is built. Investigation only: no
 - **Earlier work on the same video:** [P16_M0_PLAN.md](../tasks/P16_M0_PLAN.md) §2 to §9 (parked). The other reference, with jointed characters, is in [reference-video-2.md](reference-video-2.md).
 - **App version:** `5afaca3`, with another session's uncommitted work in the tree. Code lines are cited at `5afaca3`.
 - **Labels:** V1 to V6 are used only on this page. They are not registered IDs.
+- **Newer than §6 to §10, §12 and §13:** those parts describe the app before prompt animations were built (DEV-281, DEV-284, DEV-286). [§15](#15-check-against-todays-app-2026-12-26) has the state of 2026-12-26 and the proposed order.
 
 ## The style decision
 
@@ -423,6 +424,75 @@ Project 01 and the open checks on your Mac, then DEV-240 to DEV-242. Project 01 
 - Six camera shots, and short actions between frames 5 seconds apart.
 - Speed and memory with many shots.
 
+## 15. Check against today's app, 2026-12-26
+
+The owner sent the brief "Analyze and Recreate the Complete Video Production Style" again. [P16_M0_PLAN.md](../tasks/P16_M0_PLAN.md) and this page already answer it, so this section adds only what is new. **No code was changed.** App version: `eabef61`.
+
+### New observations
+
+Seen on 2026-12-26 in 60 frames over the whole video (19.5 s apart), and in two passages stepped at 0.1 and 0.2 s. The earlier description of the style still holds.
+
+| Time | Observed |
+|---|---|
+| 9:14.8–9:15.0 | A very short cross-fade of about 0.2 s into an impact shot |
+| 9:15.0–9:16.9 | The impact shot: one flying drawing of two people, a turning ring behind them, speed lines, a bright light, and a card that turns and leaves the picture. The card is the main movement |
+| 17:40.0 | **The same impact shot is used again,** eight minutes later |
+| 17:43.0–17:43.6 | **A puff hides a disappearance.** A flat purple shape covers a person, opens with holes and breaks into pieces. When it is gone, the person is gone |
+| 17:43.8–17:44.4 | The next shot starts with the people already there, and the same puff around them. The two puffs join two places without a transition |
+| 17:43.8–17:44.8 | A question mark over a head, there for about a second, then faded out |
+
+**Sound:** measured by script from 17:00 to 17:51. The longest moment more than 20 dB below the middle level lasted 0.3 s, so the sound is almost continuous here too. **Nobody listened:** the kind of music, the effects and the acting of the voices are still unknown.
+
+### What the app can do now
+
+Read from the code. Not tried in the running app on this date.
+
+| Technique | Before | Now |
+|---|---|---|
+| Many shots without keys by hand (V4) | Missing | **Built,** not approved: a prompt becomes a plan, and the plan becomes layers and keys (DEV-281, DEV-284, DEV-286) |
+| Picture loops, pops, names, breathing, flash, shake | By hand or missing | **Built** through the prompt. A loop still has no button in the editor (V3) |
+| Glow | No screen | **Built:** "Shine" in the editor (`app/src/renderer/features/editor/Inspector.tsx:200`) |
+| Music and a sound for an event | By hand | **Built** through the prompt. Music does not get quieter under speech |
+| Voices at one level | By hand | **Built** for prompt animations and "Sync to scenes" |
+
+### Where a prompt animation still differs from the reference
+
+| # | Subject | Reference | App today | Evidence |
+|---|---|---|---|---|
+| 1 | **Silence at each cut** | Almost none | About 1.05 s between two spoken lines in different shots: 0.25 s after the line, 0.5 s at the end, 0.3 s at the start | `app/src/shared/plan/schedule.ts` (`afterLine`, `tail`, `lead`) |
+| 2 | **A sentence over several pictures** | Usual | Not possible: a line belongs to one shot, and the shot ends after it | `app/src/shared/plan/format.ts` (`say`), `schedule.ts` |
+| 3 | Camera | Mostly locked | A gentle zoom in every shot, unless the prompt says still | `app/src/shared/plan/resolve.ts:204` |
+| 4 | Breathing | About 0.95 s, in steps, 2.5 to 4 px at 1080p, people out of step | 1.6 s, smooth, about 8.6 px for a full person (computed: 1.2 % of 0.66 × 1080), everybody together | `app/src/shared/commands/buildPlan.ts` (`breathe`) |
+| 5 | Pose change | At once | At once, with a small squash | `buildPlan.ts` (`squash`) |
+| 6 | Pop | To 130 %, 94 %, 100 % in 0.5 s, while fading in | 20 %, 115 %, 100 % in 0.3 s | `buildPlan.ts` (case `pop`) |
+| 7 | Words | Dialogue above the speaker; narration mostly without captions; outline, one coloured word, crossed-out names | All lines at the bottom on a soft shade, or none; names in one colour, no outline | `buildPlan.ts` |
+| 8 | Poses of different sizes | Feet stay on the floor | Only a warning (V1) | `buildPlan.ts` (`posed`) |
+| 9 | Looking both ways | Usual | Only a warning; no mirroring (V6) | `buildPlan.ts:615` |
+| 10 | Disappearing in a puff | 17:43 | "Vanish" makes a person leave at the side | `app/src/shared/plan/words.ts:71` |
+| 11 | Length | 19:33, about 15 cuts a minute | 40 shots, which is under 3 minutes at that pace; 60 lines, 4 speakers | `format.ts` (`PLAN_LIMITS`) |
+
+Rows 3, 5 and 7 are **not mistakes.** The owner asked for these rules on 2026-12-25, to come closer to another edit ([DEV-281.md](../tasks/DEV-281.md)). So the reference style must be a choice beside them, not a replacement.
+
+### Proposed order
+
+Proposals, except where a task is named. None needs a new dependency, an AI model or a paid service. Sizes are relative, not time. Whether the project format stays unchanged must be confirmed in each task plan.
+
+| Step | What | Rows | Size | State |
+|---|---|---|---|---|
+| 1 | **"Paper puppet" look** on the Animation prompt screen: still camera, stepped breath, no squash, the pop of the reference, short gaps, spoken words above the speaker, no captions for a narrator | 1, 3 to 6, part of 7 | M | Approved by the owner, 2026-12-26; in progress: [PAPER_PUPPET_PLAN.md](../tasks/PAPER_PUPPET_PLAN.md) |
+| 2 | **V1, feet on the floor** | 8 | S | Not approved |
+| 3 | **Voice over cuts:** one line may run across several shots | 2 | M to L | Not approved |
+| 4 | **V5, labels:** outline, one coloured word, crossed out | 7 | S, then M | Not approved |
+| 5 | **Puff and impact shot:** a person vanishes or appears under a picture series | 10 | S to M | Not approved |
+| 6 | **V6, flip** | 9 | S | Not approved |
+| 7 | Quieter music under speech (R8) | — | M | Not approved |
+| 8 | Longer videos: higher limits, measured first | 11 | M | Not approved |
+| — | Blinking and walk pictures (DEV-262); weather and a camera that follows (DEV-285) | — | L each | Plans approved. The reference hardly needs them |
+
+**Step 1 is accepted when** the same prompt, made with each look, gives two animations; the present look is unchanged; two lines in neighbouring shots are at most 0.35 s apart in the new look; and Preview and MP4 show the same picture.
+
+**Not known yet:** whether step 1 looks right. That needs a short film with original pictures, such as [paper-puppet-pack.md](paper-puppet-pack.md) §8.
+
 ---
 
 ## Change history
@@ -434,3 +504,6 @@ Project 01 and the open checks on your Mac, then DEV-240 to DEV-242. Project 01 
 | 2026-12-25 | The owner chose this style; its effects recorded. V4 matches the widened Build-from-a-plan proposal |
 | 2026-12-25 | V4 approved by the owner (Build from a plan); V1 to V3, V5 and V6 are not |
 | 2026-12-25 | Glow corrected: no screen sets blending. Effects measured and the fantasy scene planned in [fantasy-video-assessment.md](fantasy-video-assessment.md) |
+| 2026-12-26 | §15 added on the owner's repeated brief: new observations (puff, impact shot), the app after DEV-281, DEV-284 and DEV-286, and a proposed order. Older sections are kept and point to it |
+| 2026-12-26 | §15: step 1 links to its plan, which awaits approval |
+| 2026-12-26 | §15: step 1 approved by the owner and in progress (DEV-288) |

@@ -2,14 +2,14 @@
 // a box for the prompt, and a list of what the app understood, with a reason for everything it cannot show. No AI
 // model reads the prompt. The work itself is in state/promptStudio.ts.
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import type { PictureRole, ReportLine } from '../../../shared/plan';
+import { PLAN_STYLES, type PictureRole, type PlanStyle, type ReportLine } from '../../../shared/plan';
 import type { ProjectDocument } from '../../../shared/schema';
 import { useGo } from '../../nav/history';
 import { importImages, useImportStore } from '../../state/importFiles';
 import { useProjectStore } from '../../state/projectStore';
 import { generateAnimation, readForProject, setPrompt, undoGenerated, usePromptStudio, type Read } from '../../state/promptStudio';
 import { stopGeneration, subscribeVoiceProgress, useVoiceUi } from '../../state/voiceActions';
-import { Button, Icon, Select } from '../../ui';
+import { Button, Icon, Select, Tooltip } from '../../ui';
 import { Panel, SampleCastOffer } from './steps';
 
 const EXAMPLE = 'Wide shot. Mia walks in from the left and stops at the centre-left.\nMia says "Hello!"\n\nScene 2: Close-up of Mia. She is happy.\nThe camera slowly zooms in.';
@@ -32,7 +32,7 @@ export function PromptStudio() {
 
   // Typing stays quick in a long prompt: the list follows a moment later.
   const prompt = useDeferredValue(ui.prompt);
-  const read = useMemo(() => readForProject(doc, { prompt, said: ui.said, called: ui.called, leftOut: ui.leftOut }), [doc, prompt, ui.said, ui.called, ui.leftOut]);
+  const read = useMemo(() => readForProject(doc, { prompt, said: ui.said, called: ui.called, leftOut: ui.leftOut, choices: ui.choices }), [doc, prompt, ui.said, ui.called, ui.leftOut, ui.choices]);
   const empty = ui.prompt.trim() === '';
   const anyway = !read.clear && stopped === ui.prompt;
 
@@ -90,6 +90,7 @@ export function PromptStudio() {
                   rows={12}
                   className="w-full resize-y rounded-md border border-line bg-raised px-10 py-8 text-body leading-relaxed text-fg outline-none focus:border-accent"
                 />
+                <StyleChoice />
                 <Options doc={doc} />
               </Panel>
               {empty ? null : <Understood read={read} heading={list} busy={ui.job !== null} onChange={change} />}
@@ -248,6 +249,41 @@ function Pictures({ doc, read, busy }: { doc: ProjectDocument; read: Read; busy:
   );
 }
 
+const STYLES: Readonly<Record<PlanStyle, { label: string; does: string }>> = {
+  soft: { label: 'Soft film', does: 'Gentle zooms, soft movements, all words at the bottom.' },
+  paper: { label: 'Paper puppet', does: 'Still camera, quick cuts, words above the person who speaks.' },
+};
+const STYLE_OPTIONS = (Object.keys(STYLES) as PlanStyle[]).map((value) => ({ value, label: STYLES[value].label }));
+
+/** What moves and cuts how (DD-40). Nothing on the timeline changes until Generate Animation is pressed. */
+function StyleChoice() {
+  const { choices, job, made } = usePromptStudio();
+  // As long as that animation is on the timeline, also after changes by hand.
+  const there = useProjectStore((s) => made !== null && s.past.some((e) => e.id === made.last));
+  const was = there && job === null ? made?.style : undefined;
+  return (
+    <div className="flex flex-col gap-4">
+      <label className="flex items-center gap-8 text-body">
+        Style
+        <Select
+          aria-label="Style"
+          aria-describedby="ai-style-does"
+          value={choices.style}
+          options={STYLE_OPTIONS}
+          onChange={(style) => usePromptStudio.setState((s) => ({ choices: { ...s.choices, style } }))}
+          {...(job ? { disabledReason: 'Wait until the animation is made.' } : {})}
+        />
+      </label>
+      <p id="ai-style-does" className="text-label text-fg-3">
+        {STYLES[choices.style].does}
+      </p>
+      <p role="status" className="text-label text-fg-2">
+        {was !== undefined && was !== choices.style ? `The animation on the timeline was made with ${STYLES[was].label}. Press Generate Animation to use ${STYLES[choices.style].label}.` : null}
+      </p>
+    </div>
+  );
+}
+
 function Options({ doc }: { doc: ProjectDocument }) {
   const { choices, job } = usePromptStudio();
   const set = (c: Partial<typeof choices>) => usePromptStudio.setState((s) => ({ choices: { ...s.choices, ...c } }));
@@ -257,6 +293,17 @@ function Options({ doc }: { doc: ProjectDocument }) {
     </label>
   );
   const { width, height, fps } = doc.settings;
+  const narratorBox = (
+    <input
+      type="checkbox"
+      aria-label="Narrator’s words"
+      checked={choices.captions && choices.narratorWords}
+      disabled={job !== null}
+      aria-disabled={!choices.captions || undefined}
+      onChange={(e) => choices.captions && set({ narratorWords: e.target.checked })}
+      className={choices.captions ? '' : 'cursor-not-allowed opacity-[var(--disabled-opacity)]'}
+    />
+  );
   return (
     <div className="flex flex-wrap items-center gap-18">
       {check('Captions', 'captions')}
@@ -268,8 +315,14 @@ function Options({ doc }: { doc: ProjectDocument }) {
           { value: 'dark', label: 'Dark' },
         ]}
         onChange={(captionColor) => set({ captionColor })}
-        {...(choices.captions ? {} : { disabledReason: 'Captions are off.' })}
+        {...(job ? { disabledReason: 'Wait until the animation is made.' } : choices.captions ? {} : { disabledReason: 'Captions are off.' })}
       />
+      {PLAN_STYLES[choices.style].words === 'above' ? (
+        <label className="flex items-center gap-6 text-body">
+          {choices.captions ? narratorBox : <Tooltip text="Captions are off.">{narratorBox}</Tooltip>}
+          <span className={choices.captions ? '' : 'text-fg-3'}>Narrator’s words</span>
+        </label>
+      ) : null}
       {check('Mouth movement', 'mouths')}
       {check('Gentle breathing', 'breathe')}
       <span className="text-label text-fg-3">

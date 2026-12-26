@@ -40,6 +40,11 @@ describe('AI Studio (DEV-202)', () => {
     await page.getByRole('textbox', { name: 'Animation prompt' }).fill('The king waves. A drum appears.');
     await page.getByRole('region', { name: 'What the app understood' }).waitFor();
     await audit('ai-studio prompt with a list');
+    await page.getByRole('combobox', { name: 'Style' }).selectOption('paper');
+    await audit('ai-studio prompt in Paper puppet');
+    await page.getByRole('checkbox', { name: 'Captions' }).uncheck();
+    await audit('ai-studio prompt in Paper puppet without captions');
+    await page.getByRole('checkbox', { name: 'Captions' }).check();
     await page.getByRole('radio', { name: 'Script' }).check();
     await page.getByRole('button', { name: 'Add sample cast' }).click();
     await page.getByText('Added the sample cast').waitFor();

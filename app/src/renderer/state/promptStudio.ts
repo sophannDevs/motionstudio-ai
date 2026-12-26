@@ -4,7 +4,7 @@
 import { produce, type Draft } from 'immer';
 import { create } from 'zustand';
 import { buildPlan, clearTimeline, layOutPlan, plainPictures, PLAN_CHOICES, PLAN_LOOK, PLAN_MARK, type Box, type PlanChoices, type PlanInput } from '../../shared/commands';
-import { findNamed, planKey, projectOffer, promptToPlan, type PictureRole, type Plan, type PromptPlan } from '../../shared/plan';
+import { findNamed, planKey, projectOffer, promptToPlan, type PictureRole, type Plan, type PlanStyle, type PromptPlan } from '../../shared/plan';
 import { PLAIN_ENGINE, validateProject, type Asset, type ProjectDocument } from '../../shared/schema';
 import { fontForScript } from '../../shared/text';
 import { audioEngine } from '../audio/engine';
@@ -33,8 +33,8 @@ interface PromptStudio {
   choices: PlanChoices;
   job: PromptJob | null;
   problem: string | null;
-  /** What the last press made: its history entries, and what to tell the user. */
-  made: { first: number; last: number; warnings: string[] } | null;
+  /** What the last press made: its history entries, what to tell the user, and, when it is finished, its style. */
+  made: { first: number; last: number; warnings: string[]; style?: PlanStyle } | null;
 }
 const EMPTY: PromptStudio = { prompt: '', mode: null, said: {}, called: {}, leftOut: [], choices: PLAN_CHOICES, job: null, problem: null, made: null };
 export const usePromptStudio = create<PromptStudio>()(() => EMPTY);
@@ -68,13 +68,13 @@ const addNarrator = (id: string) => (d: Draft<ProjectDocument>) => {
 
 export type Read = PromptPlan & { offer: ReturnType<typeof projectOffer>; clear: boolean };
 /** What the app understands of the prompt, with the user's corrections. The project is not changed. */
-export function readForProject(doc: ProjectDocument, s: Pick<PromptStudio, 'prompt' | 'said' | 'called' | 'leftOut'>): Read {
+export function readForProject(doc: ProjectDocument, s: Pick<PromptStudio, 'prompt' | 'said' | 'called' | 'leftOut'> & { choices?: Pick<PlanChoices, 'style'> }): Read {
   const base = narratorNeeded(doc, s.prompt) ? produce(doc, addNarrator(NARRATOR_ID)) : doc;
   const offer = projectOffer(base, s.said);
   // Without a prototype: a person may be called "constructor".
   const aliases: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
   for (const [word, person] of Object.entries(s.called)) if (offer.people.some((p) => p.name === person)) (aliases[person] ??= []).push(word);
-  const r = promptToPlan(s.prompt, offer, aliases, new Set(s.leftOut));
+  const r = promptToPlan(s.prompt, offer, aliases, new Set(s.leftOut), s.choices?.style);
   // A word the user settled stays in the list, so that it can be changed again.
   const settled = Object.entries(s.called).flatMap(([said, person]) => (!r.names.some((n) => n.said === said) && aliases[person] && new RegExp(`\\b${said}\\b`, 'i').test(s.prompt) ? [{ said, person, sure: true }] : []));
   return { ...r, names: [...settled, ...r.names], offer, clear: r.plan !== null && r.report.every((l) => l.result === 'understood' || l.leftOut === true) && r.names.every((n) => n.sure) };
@@ -99,9 +99,9 @@ const saveLines = (plan: Plan, narrator: string | null) => (d: Draft<ProjectDocu
   if (first) first.description = PLAN_MARK;
 };
 
-type Plain = 'black' | 'white' | 'shade-black' | 'shade-white';
+type Plain = 'black' | 'white' | 'shade-black' | 'shade-white' | 'patch-black' | 'patch-white';
 const isPlain = (a: Asset, name: string) => a.kind === 'image' && a.origin.kind === 'generated' && a.origin.engine === PLAIN_ENGINE && a.name.toLowerCase().startsWith(name);
-/** A plain picture in one colour, or a soft shade of it that begins clear at the top: the project's own if it has one, or a new file. */
+/** A plain picture in one colour, a soft shade of it that begins clear at the top, or a soft patch that is clear at its edge: the project's own if it has one, or a new file. */
 async function plainPicture(doc: ProjectDocument, color: Plain): Promise<Asset | string> {
   const gone = missingNow();
   const has = Object.values(doc.entities.assets).find((a) => isPlain(a, color) && !gone.has(a.id));
@@ -119,28 +119,40 @@ export const plainImages = {
     const g = c.getContext('2d');
     if (!g) throw new Error('A plain picture could not be made.');
     const shade = /^shade-(black|white)$/.exec(color)?.[1];
-    if (shade === undefined) g.fillStyle = color;
+    const patch = /^patch-(black|white)$/.exec(color)?.[1];
+    if (patch !== undefined) {
+      // A rectangle with round corners and soft sides, clear before every edge: an oval would leave the first and last letters bare.
+      const pixels = g.createImageData(width, height);
+      const tone = patch === 'black' ? 0 : 255;
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const out = (((2 * x + 1) / width - 1) ** 4 + ((2 * y + 1) / height - 1) ** 4) ** 0.25;
+          const soft = Math.min(1, Math.max(0, (1 - out) / 0.25));
+          pixels.data.set([tone, tone, tone, Math.round(255 * 0.68 * soft * soft * (3 - 2 * soft))], (y * width + x) * 4);
+        }
+      g.putImageData(pixels, 0, 0);
+    } else if (shade === undefined) g.fillStyle = color;
     else {
       const rgb = shade === 'black' ? '0,0,0' : '255,255,255';
       const soft = g.createLinearGradient(0, 0, 0, height);
       for (const [at, alpha] of [[0, 0], [0.25, 0.28], [0.5, 0.68], [0.7, 0.84], [1, 0.9]] as const) soft.addColorStop(at, `rgba(${rgb},${alpha})`);
       g.fillStyle = soft;
     }
-    g.fillRect(0, 0, width, height);
+    if (patch === undefined) g.fillRect(0, 0, width, height);
     const url = c.toDataURL('image/png');
     return url.slice(url.indexOf(',') + 1);
   },
 };
 
 /** Where every picture of the plan has something to see: sizes come from the drawing, not from its empty margin. */
-async function visibleBoxes(doc: ProjectDocument, session: string, plan: Plan, said: Record<string, PictureRole>): Promise<Map<string, Box>> {
+async function visibleBoxes(doc: ProjectDocument, session: string, plan: Plan, said: Record<string, PictureRole>, poses: boolean): Promise<Map<string, Box>> {
   const offer = projectOffer(doc, said);
   const ids = new Set<string>();
   for (const p of plan.people) {
     const c = Object.values(doc.entities.characters).find((x) => planKey(x.name) === planKey(p.name));
     if (c?.imageAssetId !== undefined) ids.add(c.imageAssetId);
     for (const part of Object.values(c?.rig?.parts ?? {})) if (part.assetId !== undefined) ids.add(part.assetId);
-    for (const set of Object.values(c?.rig?.swapSets ?? {})) for (const v of set.variants) if (v.id === set.defaultVariantId) ids.add(v.assetId);
+    for (const set of Object.values(c?.rig?.swapSets ?? {})) for (const v of set.variants) if (v.id === set.defaultVariantId || (poses && set.slot === 'pose')) ids.add(v.assetId);
   }
   for (const s of plan.shots)
     for (const b of s.beats) {
@@ -253,7 +265,12 @@ export async function generateAnimation(): Promise<boolean> {
       if (typeof got === 'string') return stop(`The soft shade behind the captions could not be saved. ${got}`);
       made.shade = got;
     }
-    const visible = await visibleBoxes(cleared, session, plan, said);
+    if (need.patch) {
+      const got = await plainPicture(before, choices.captionColor === 'white' ? 'patch-black' : 'patch-white');
+      if (typeof got === 'string') return stop(`The soft patch behind the words could not be saved. ${got}`);
+      made.patch = got;
+    }
+    const visible = await visibleBoxes(cleared, session, plan, said, need.patch);
     await Promise.all(plan.shots.flatMap((s) => s.beats.flatMap((b) => (b.do === 'say' ? [b.line] : b.do === 'label' ? [b.text] : []))).map((value) => loadFonts({ fontFamily: fontForScript(value) ?? 'Inter', fontSize: 48, value })));
     if (moved()) return stop(CHANGED);
 
@@ -362,7 +379,7 @@ export async function generateAnimation(): Promise<boolean> {
     const plain = Object.values(doc!.entities.assets).filter((a) => a.origin.kind === 'generated' && a.origin.engine === PLAIN_ENGINE);
     const unknown = plain.filter((a) => store().availability[a.id] === undefined);
     if (unknown.length > 0) store().setAvailability(Object.fromEntries(unknown.map((a) => [a.id, 'ok' as const])));
-    usePromptStudio.setState({ job: null, problem: null, made: { first: from, last, warnings } });
+    usePromptStudio.setState({ job: null, problem: null, made: { first: from, last, warnings, style: choices.style } });
     return true;
   }
 }

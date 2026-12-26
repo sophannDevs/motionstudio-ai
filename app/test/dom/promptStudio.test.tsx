@@ -245,4 +245,103 @@ describe('the animation prompt (DEV-286)', () => {
     type('A photo appears.');
     expect(within(list()).getByText(/“photo” appears/)).toBeTruthy();
   });
+
+  describe('the style (DEV-288, DD-40)', () => {
+    const style = () => screen.getByRole('combobox', { name: 'Style' }) as HTMLSelectElement;
+    const choose = (value: string) => fireEvent.change(style(), { target: { value } });
+    const narrator = () => screen.queryByRole('checkbox', { name: 'Narrator’s words' }) as HTMLInputElement | null;
+    const sizes = () => Object.values(doc().entities.layers).find((l) => l.name === 'Scene')!.anim;
+
+    it('begins with Soft film, says what each style does, and offers the narrator’s words only in Paper puppet', () => {
+      open();
+      expect([...style().options].map((o) => o.text)).toEqual(['Soft film', 'Paper puppet']);
+      expect(style().value).toBe('soft');
+      expect(document.getElementById(style().getAttribute('aria-describedby')!)!.textContent).toBe('Gentle zooms, soft movements, all words at the bottom.');
+      expect(narrator()).toBeNull();
+      choose('paper');
+      expect(document.getElementById(style().getAttribute('aria-describedby')!)!.textContent).toBe('Still camera, quick cuts, words above the person who speaks.');
+      expect(narrator()!.checked).toBe(false);
+      fireEvent.click(narrator()!);
+      expect(narrator()!.checked).toBe(true);
+      // Without captions it is off, says why, and does not change.
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Captions' }));
+      expect(narrator()!.checked).toBe(false);
+      expect(document.getElementById(narrator()!.getAttribute('aria-describedby')!)!.textContent).toBe('Captions are off.');
+      fireEvent.click(narrator()!);
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Captions' }));
+      expect(narrator()!.checked).toBe(true);
+    });
+
+    it('makes the chosen style, says when the timeline has the other one, and one undo takes it away', async () => {
+      const router = open();
+      type(CLEAR);
+      const before = JSON.stringify(doc());
+      fireEvent.click(button('Generate Animation'));
+      await waitFor(() => expect(router.state.location.pathname).toBe('/preview'));
+      expect(Object.keys(sizes())).not.toEqual([]);
+      await act(async () => void (await router.navigate('/ai-studio')));
+      const soft = JSON.stringify(doc());
+      const notice = 'The animation on the timeline was made with Soft film. Press Generate Animation to use Paper puppet.';
+      expect(screen.queryByText(notice)).toBeNull();
+      // The place of the message is there before the message, or a screen reader may stay silent.
+      const place = [...document.querySelectorAll('p[role=status]')].find((p) => p.textContent === '' && !p.className.includes('hidden'))!;
+      choose('paper');
+      expect(place.textContent).toBe(notice);
+      expect(screen.getByText(notice)).toBeTruthy();
+      expect(JSON.stringify(doc())).toBe(soft);
+      expect(screen.getByRole('textbox', { name: 'Animation prompt' })).toHaveProperty('value', CLEAR);
+      choose('soft');
+      expect(screen.queryByText(notice)).toBeNull();
+      choose('paper');
+      fireEvent.click(button('Generate Animation'));
+      await waitFor(() => expect(router.state.location.pathname).toBe('/preview'));
+      // The camera does not move by itself.
+      expect(sizes()).toEqual({});
+      expect(validateProject(doc()).ok).toBe(true);
+      await act(async () => void (await router.navigate('/ai-studio')));
+      expect(screen.queryByText(/was made with/)).toBeNull();
+      act(() => undo());
+      expect(JSON.stringify(doc())).toBe(soft);
+      act(() => undo());
+      expect(JSON.stringify(doc())).toBe(before);
+      expect(screen.queryByText(/was made with/)).toBeNull();
+    });
+
+    it('cannot be changed while the animation is made, and keeps both soft pictures for the next time', async () => {
+      let finish: (v: unknown) => void = () => undefined;
+      vi.mocked(api.voice.generate).mockImplementation(() => new Promise((r) => (finish = r as never)) as never);
+      open();
+      choose('paper');
+      type('Mia says "Hello!"');
+      fireEvent.click(button('Generate Animation'));
+      await waitFor(() => expect(vi.mocked(api.voice.generate)).toHaveBeenCalled());
+      choose('soft');
+      expect(style().value).toBe('paper');
+      expect(narrator()!.disabled).toBe(true);
+      // The description of the style is still read, and then the reason.
+      expect(style().getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)!.textContent)).toEqual(['Still camera, quick cuts, words above the person who speaks.', 'Wait until the animation is made.']);
+      const colour = screen.getByRole('combobox', { name: 'Caption colour' }) as HTMLSelectElement;
+      const was = colour.value;
+      fireEvent.change(colour, { target: { value: [...colour.options].find((o) => o.value !== was)!.value } });
+      expect(colour.value).toBe(was);
+      await act(async () => finish(ok({ asset: take('a-gen1'), chunks: [], device: 'cpu', modelVersion: 'test' })));
+      await waitFor(() => expect(history().at(-1)).toBe('Generate animation'));
+      const plain = () => Object.values(doc().entities.assets).filter((a) => a.origin.kind === 'generated' && a.origin.engine === 'plain-picture').map((a) => a.name).sort();
+      expect(plain()).toEqual(['patch-black.png', 'shade-black.png']);
+      const saved = vi.mocked(api.assets.saveImage).mock.calls.length;
+      const { generateAnimation } = await import('../../src/renderer/state/promptStudio');
+      await act(async () => void (await generateAnimation()));
+      expect(vi.mocked(api.assets.saveImage)).toHaveBeenCalledTimes(saved);
+    });
+
+    it('begins with Soft film again in another project', () => {
+      open();
+      choose('paper');
+      const other = project();
+      other.entities.scenes = { z: { id: 'z', title: 'Other', duration: TIMEBASE } };
+      other.order.scenes = ['z'];
+      act(() => load(other, 'zzzzzzzzzzzzzzzz'));
+      expect(usePromptStudio.getState().choices.style).toBe('soft');
+    });
+  });
 });

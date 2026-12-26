@@ -5,6 +5,7 @@ import { checkPlan } from './check';
 import { checkAgainst, findNamed, type NamedPicture, type PersonOffer, type ProjectOffer } from './offer';
 import { isOff, PLAN_LIMITS, planKey, type Action, type Beat, type PictureMove, type Plan, type PlanShot, type Position, type ShowPosition } from './format';
 import { POSITION_X } from './schedule';
+import { PLAN_STYLES, type PlanStyle } from './style';
 import { readPrompt, type Ask, type ReaderNames, type ReadScene, type Reading, type Request } from './reader';
 import type { PersonStep } from './words';
 
@@ -130,8 +131,8 @@ interface Building {
   posed: Map<string, string>;
 }
 
-/** Reads a prompt and makes the plan for this project. The same prompt and project always give the same plan. */
-export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Readonly<Record<string, readonly string[]>> = {}, leaveOut: ReadonlySet<number> = new Set()): PromptPlan {
+/** Reads a prompt and makes the plan for this project. The same prompt, project, corrections and style always give the same plan. */
+export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Readonly<Record<string, readonly string[]>> = {}, leaveOut: ReadonlySet<number> = new Set(), style: PlanStyle = 'soft'): PromptPlan {
   const reading = readPrompt(prompt, readerNames(offer, aliases));
   // The parts are numbered before anything is taken out, so a number always means the same words.
   const partOf = new Map<ReadScene['items'][number], number>();
@@ -200,8 +201,8 @@ export function promptToPlan(prompt: string, offer: ProjectOffer, aliases: Reado
     }
     const close = () => {
       if (!now.asked && now.shot.beats.length === 0 && now.shot.move === 'none' && now.shot.framing === 'wide' && now.people.size === 0) return;
-      // A little movement in every shot, unless the prompt says something else or the picture shakes.
-      if (now.shot.move === 'none' && !now.still && !now.shot.beats.some((b) => b.do === 'shake')) now.shot.move = 'gentleZoomIn';
+      // In Soft film a little movement in every shot, unless the prompt says something else or the picture shakes.
+      if (PLAN_STYLES[style].zoomByItself && now.shot.move === 'none' && !now.still && !now.shot.beats.some((b) => b.do === 'shake')) now.shot.move = 'gentleZoomIn';
       shots.push(now.shot);
       beatLines.push(now.lines);
       before = now;

@@ -6,10 +6,10 @@
 // as layers and keys. `buildPlan` writes that into the project as one recipe, so it is one undo step.
 import type { Draft } from 'immer';
 import { mouthChanges, voiceLevels, type SoundPeaks } from '../audio';
-import { apply, characterContent, clampProp, type Ease, type EvalContext, type TextContent } from '../evaluator';
+import { apply, characterContent, clampProp, easeFraction, type Ease, type EvalContext, type TextContent } from '../evaluator';
 import {
-  checkAgainst, entrySide, findNamed, isLight, isOff, planKey, positionX, problemText, PLAN_TIMES, projectOffer, schedule, shownFrames,
-  type Beat, type PersonOffer, type PictureMove, type PictureRole, type Plan, type PlanPerson, type Position, type ShowPosition, type TimedShot,
+  checkAgainst, entrySide, findNamed, isLight, isOff, planKey, positionX, problemText, PLAN_STYLES, PLAN_TIMES, projectOffer, schedule, shownFrames,
+  type Beat, type PersonOffer, type PictureMove, type PictureRole, type Plan, type PlanPerson, type PlanStyle, type Position, type ShowPosition, type TimedShot,
 } from '../plan';
 import type { Asset, DialogueLine, Layer, ProjectDocument } from '../schema';
 import { frameToTick, tickToFrame } from '../time';
@@ -73,12 +73,9 @@ export const PLAN_LOOK = {
   shakeScale: 1.02,
   fadeSeconds: 0.4,
   leaveSeconds: 0.3,
-  /** Of the person's own height: breathing, a step, and the small squash when the drawing changes. */
-  breathe: 0.012,
-  breatheSeconds: 0.8,
+  /** Of the person's own height: a step. */
   step: 0.02,
   stepSeconds: 0.27,
-  squash: 0.06,
   /** A light on the floor shines from this far above it, about the middle of a flame. */
   lightAbove: 0.12,
   /** A thing above a head stays `gap` above it. Where there is no room it goes at most `over` into it. It is at least this high and at most this wide, also compared with the height of the person: a small person has a small portal. */
@@ -87,6 +84,12 @@ export const PLAN_LOOK = {
   rowChars: { wide: 60, tall: 24 },
   shadeAbove: 1.6,
   captionFade: 0.13,
+  /** Words above a speaker: characters a row, this far above the head, and the smallest letters, of the size of a caption [A]. */
+  wordsRow: 24,
+  wordsGap: 0.015,
+  wordsLeast: 0.6,
+  /** The soft patch behind them, compared with the box of the words. */
+  patch: { width: 1.35, height: 1.6 },
   /** A name in the picture: the height of its letters. */
   label: 0.08,
   musicDb: -16,
@@ -101,12 +104,16 @@ export const PLAN_LOOK = {
 const SWING: Readonly<Record<Exclude<PictureMove, 'turn'>, number>> = { float: 2, sway: 2.4, pulse: 1.6, flicker: 0.4 };
 
 export interface PlanChoices {
+  /** What moves and cuts how (PLAN_STYLES). */
+  style: PlanStyle;
   captions: boolean;
+  /** The narrator's words, in a style whose words stand above people. */
+  narratorWords: boolean;
   captionColor: keyof typeof CAPTION_COLORS;
   mouths: boolean;
   breathe: boolean;
 }
-export const PLAN_CHOICES: PlanChoices = { captions: true, captionColor: 'white', mouths: true, breathe: true };
+export const PLAN_CHOICES: PlanChoices = { style: 'soft', captions: true, narratorWords: false, captionColor: 'white', mouths: true, breathe: true };
 
 export interface PlanInput extends PlanChoices {
   plan: Plan;
@@ -115,15 +122,18 @@ export interface PlanInput extends PlanChoices {
   visible: ReadonlyMap<string, Box>;
   sounds: ReadonlyMap<string, SoundPeaks>;
   /** Plain pictures the app made, for fades and flashes. */
-  made: { black?: Asset; white?: Asset; shade?: Asset };
+  made: { black?: Asset; white?: Asset; shade?: Asset; patch?: Asset };
   measure: (text: TextContent) => { width: number; height: number };
   context: EvalContext;
 }
 
-/** The plain pictures a plan needs: for fades, for flashes, and for the soft shade behind the captions. */
-export function plainPictures(plan: Plan, choices: Pick<PlanChoices, 'captions'>): { black: boolean; white: boolean; shade: boolean } {
+/**
+ * The plain pictures a plan needs: for fades, for flashes, and for the soft shade behind the captions. Words above
+ * people have a soft patch, and the shade too: which words must go to the bottom is known only when the voices are.
+ */
+export function plainPictures(plan: Plan, choices: Pick<PlanChoices, 'captions' | 'style'>): { black: boolean; white: boolean; shade: boolean; patch: boolean } {
   const does = (what: Beat['do']) => plan.shots.some((s) => s.beats.some((b) => b.do === what));
-  return { black: plan.shots.some((s) => s.transition === 'fade'), white: does('flash'), shade: choices.captions && does('say') };
+  return { black: plan.shots.some((s) => s.transition === 'fade'), white: does('flash'), shade: choices.captions && does('say'), patch: choices.captions && does('say') && PLAN_STYLES[choices.style].words === 'above' };
 }
 
 // ---------- keys ----------
@@ -147,6 +157,21 @@ class Track {
   }
   has(frame: number): boolean {
     return this.keys.has(frame);
+  }
+  /** The value at a frame, as the film shows it. */
+  number(frame: number): number | undefined {
+    const all = this.list();
+    const next = all.findIndex((k) => k.frame > frame);
+    const a = all[next < 0 ? all.length - 1 : Math.max(0, next - 1)];
+    if (!a || typeof a.value !== 'number') return undefined;
+    const b = next > 0 ? all[next]! : undefined;
+    if (!b || typeof b.value !== 'number' || a.ease === 'hold') return a.value;
+    return a.value + (b.value - a.value) * easeFraction(a.ease, (frame - a.frame) / (b.frame - a.frame));
+  }
+  /** The held name at a frame, such as a drawing. */
+  name(frame: number): string | undefined {
+    const v = this.list().findLast((k) => k.frame <= frame)?.value;
+    return typeof v === 'string' ? v : undefined;
   }
   list(): Key[] {
     const all = [...this.keys.values()].sort((a, b) => a.frame - b.frame);
@@ -239,21 +264,49 @@ const captionTop = (text: TextContent, H: number, measure: PlanInput['measure'])
  * The line people and things stand on, in pixels: above the captions of the wide shots, also at the end of a zoom.
  * It is the same in every shot, so that nobody jumps. Nearer shots do not show the feet.
  */
-function floorOf(plan: Plan, input: PlanInput, settings: ProjectDocument['settings']): number {
+function floorOf(plan: Plan, input: PlanInput, settings: ProjectDocument['settings'], atBottom: (line: number) => boolean): number {
   const H = settings.height;
   let floor = PLAN_LOOK.floor * H;
   if (!input.captions) return floor;
   const middle = PLAN_LOOK.lookAt.y * H;
+  let line = -1;
   for (const shot of plan.shots) {
-    if (shot.framing !== 'wide') continue;
     const zoom = shot.move === 'zoomIn' || shot.move === 'zoomOut' ? PLAN_LOOK.zoom : shot.move === 'gentleZoomIn' || shot.move === 'gentleZoomOut' ? PLAN_LOOK.gentleZoom : shot.move === 'none' ? 1 : PLAN_LOOK.pan;
     for (const b of shot.beats) {
       if (b.do !== 'say') continue;
+      line++;
+      if (shot.framing !== 'wide' || !atBottom(line)) continue;
       const top = captionTop(captionText(b.line, CAPTION_COLORS[input.captionColor], settings, input.measure, PLAN_LOOK.rowChars), H, input.measure) - STAGE_RULES.clearance * H;
       floor = Math.min(floor, middle + (top - middle) / zoom);
     }
   }
   return Math.max(PLAN_LOOK.highestFloor * H, floor);
+}
+
+/** For each line of the plan, whether its speaker is in the picture then. */
+function speakersSeen(plan: Plan): boolean[] {
+  const owner = (who: string) => planKey(plan.people.find((p) => planKey(p.name) === planKey(who))?.drawingOf ?? who);
+  const there = new Set<string>();
+  return plan.shots.flatMap((shot, i) => {
+    if (i > 0 && planKey(plan.shots[i - 1]!.place) !== planKey(shot.place)) there.clear();
+    return shot.beats.flatMap((b) => {
+      const to = b.do === 'stand' ? b.at : b.do === 'slideTo' || b.do === 'walkTo' ? b.to : undefined;
+      if (to !== undefined && 'who' in b) {
+        if (isOff(to)) there.delete(owner(b.who));
+        else there.add(owner(b.who));
+      }
+      return b.do === 'say' ? [there.has(owner(b.who))] : [];
+    });
+  });
+}
+
+/** For each line of the plan, whether a thing is above the speaker's head in that shot. Light is no thing: words can stand on it. */
+function headsTaken(plan: Plan): boolean[] {
+  const owner = (who: string) => planKey(plan.people.find((p) => planKey(p.name) === planKey(who))?.drawingOf ?? who);
+  return plan.shots.flatMap((shot) => {
+    const taken = new Set(shot.beats.flatMap((b) => (b.do === 'show' && b.on !== undefined && b.look !== 'shine' && !isLight(b.picture) ? [owner(b.on)] : [])));
+    return shot.beats.flatMap((b) => (b.do === 'say' ? [taken.has(owner(b.who))] : []));
+  });
 }
 
 /** A line without a recording is shown about this long. */
@@ -264,8 +317,21 @@ const readingSeconds = (text: string) => Math.max(1.2, 0.6 + [...text].length / 
  * already; nothing is changed here. A line without a recording gets only its caption.
  */
 export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
-  const no = (reason: string): PlanBuild => ({ ok: false, reason });
+  // Words that find no room above a head go to the bottom, and then the floor must make room for them. People stand
+  // higher after that, so another line can lose its room; a few rounds settle it, because the floor has a highest place.
+  const low = new Set<number>();
+  for (let round = 1; ; round++) {
+    const { build, fallen } = layOut(doc, input, low);
+    if (fallen.length === 0 || round === 4) return build;
+    for (const n of fallen) low.add(n);
+  }
+}
+
+function layOut(doc: ProjectDocument, input: PlanInput, low: ReadonlySet<number>): { build: PlanBuild; fallen: readonly number[] } {
+  const fallen: number[] = [];
+  const no = (reason: string) => ({ build: { ok: false, reason } as PlanBuild, fallen });
   const { plan } = input;
+  const look = PLAN_STYLES[input.style];
   const { width: W, height: H, fps } = doc.settings;
   const offer = projectOffer(doc, input.said);
   const problem = checkAgainst(plan, offer)[0];
@@ -283,7 +349,26 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
   };
   const sizeOf = (assetId: string) => doc.entities.assets[assetId]!.image!;
 
-  const floor = floorOf(plan, input, doc.settings);
+  // ---- lines ----
+  const spoken = plan.shots.flatMap((s, shot) => s.beats.flatMap((b) => (b.do === 'say' ? [{ shot, text: b.line, who: b.who }] : [])));
+  const lines = linesInOrder(doc);
+  if (doc.order.scenes.length !== plan.shots.length || lines.length !== spoken.length || lines.some((l, i) => l.text !== spoken[i]!.text || l.sceneId !== doc.order.scenes[spoken[i]!.shot]))
+    return no('The lines of the project are not the lines of this plan. Generate the animation again.');
+  const voices = lines.map((l) => {
+    const take = l.approvedTakeId !== undefined ? doc.entities.takes[l.approvedTakeId] : undefined;
+    const asset = take && take.textSnapshot === l.text ? doc.entities.assets[take.audioAssetId] : undefined;
+    return asset?.audio ? { assetId: asset.id, duration: asset.audio.duration } : null;
+  });
+  /** Which words are shown. Without a voice they are all there is, so they are shown in every style. */
+  const narrated = spoken.map((l) => plan.people.find((p) => planKey(p.name) === planKey(l.who))?.size === 'voice');
+  const above = look.words === 'above';
+  const hasWords = spoken.map((_, n) => input.captions && (!above || !narrated[n] || input.narratorWords || voices[n] === null));
+  // The words of a speaker stand above the head, unless nobody is there or a thing, such as a portal, has that place.
+  const seen = speakersSeen(plan);
+  const freeHead = headsTaken(plan).map((taken, n) => seen[n]! && !taken && !low.has(n));
+  const aboveHead = (n: number) => above && hasWords[n]! && freeHead[n]!;
+
+  const floor = floorOf(plan, input, doc.settings, (n) => hasWords[n]! && (!above || !freeHead[n]));
 
   // ---- people ----
   interface Actor {
@@ -324,16 +409,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
   };
   const halfOf = (who: string) => (actors.get(planKey(who))?.width ?? 0) / W / 2;
 
-  // ---- lines ----
-  const spoken = plan.shots.flatMap((s, shot) => s.beats.flatMap((b) => (b.do === 'say' ? [{ shot, text: b.line, who: b.who }] : [])));
-  const lines = linesInOrder(doc);
-  if (doc.order.scenes.length !== plan.shots.length || lines.length !== spoken.length || lines.some((l, i) => l.text !== spoken[i]!.text || l.sceneId !== doc.order.scenes[spoken[i]!.shot]))
-    return no('The lines of the project are not the lines of this plan. Generate the animation again.');
-  const voices = lines.map((l) => {
-    const take = l.approvedTakeId !== undefined ? doc.entities.takes[l.approvedTakeId] : undefined;
-    const asset = take && take.textSnapshot === l.text ? doc.entities.assets[take.audioAssetId] : undefined;
-    return asset?.audio ? { assetId: asset.id, duration: asset.audio.duration } : null;
-  });
+  // ---- how long and when ----
   const lineFrames = (n: number) => {
     const v = voices[n];
     if (!v) return f(readingSeconds(lines[n]!.text));
@@ -343,7 +419,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
   const silent = voices.filter((v) => v === null).length;
   if (silent > 0) warn(`${silent === 1 ? 'One line has' : `${silent} lines have`} no voice: only the words are shown.`);
 
-  const shots = schedule(plan, { fps, lineFrames, halfWidth: halfOf, pictures: (name) => pictureOf(name, 'thing')?.assetIds.length ?? 1 });
+  const shots = schedule(plan, { fps, style: input.style, aboveHead, lineFrames, halfWidth: halfOf, pictures: (name) => pictureOf(name, 'thing')?.assetIds.length ?? 1 });
   const total = shots[shots.length - 1]!.end;
   const lineStarts: number[] = [];
   for (const s of shots) for (const b of s.beats) if (b.line !== undefined) lineStarts[b.line] = frameToTick(b.from, fps);
@@ -450,9 +526,16 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const by = (seconds: number) => Math.min(last, from + f(seconds));
     switch (b.enter) {
       case 'pop': {
-        const [up, back] = [by(0.17), by(0.3)];
-        both((s) => s.go(from, k * 0.2, up, k * 1.15, 'out').go(up, k * 1.15, back, k));
-        sizeFree = back;
+        let size = look.pop.from;
+        look.pop.sizes.forEach((next, n) => {
+          const [was, end] = [size, by(next.at)];
+          both((s) => s.go(sizeFree, k * was, end, k * next.size, n === 0 ? 'out' : 'inOut'));
+          [size, sizeFree] = [next.size, end];
+        });
+        if (look.pop.fade > 0) {
+          seenFree = by(look.pop.fade);
+          seen.go(from, 0, seenFree, 1);
+        }
         break;
       }
       case 'fade':
@@ -509,6 +592,8 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
   const gestures: PlanLayout['gestures'] = [];
   const effects: { name: string; from: number }[] = [];
   const labels: Made[] = [];
+  /** Who says each line, when they are in the picture. */
+  const speakers: (Actor | undefined)[] = [];
   const mouthKeys: { actor: Actor; voice: { assetId: string; duration: number }; from: number }[] = [];
 
   const shut = (key: string, to: number) => {
@@ -567,9 +652,16 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
         const half = size.width / W / 2;
         const x = now ? now.x : beat.at === 'centre' || beat.at === undefined ? W / 2 : positionX(beat.at, half) * W;
         const y = a ? Math.max(a.floor - a.height - PLAN_LOOK.edge * H, size.height + PLAN_LOOK.edge * H) : PLAN_LOOK.middle * H;
+        // Words come to the same place above the head, so the name makes room for them.
+        const speech = beat.on !== undefined ? time.beats.find((b) => b.beat.do === 'say' && aboveHead(b.line!) && ownerOf(b.beat.who) === ownerOf(beat.on!) && b.to > from)?.from : undefined;
+        const until = Math.min(time.end, speech ?? time.end);
+        if (speech !== undefined && until - from < f(PLAN_TIMES.enter.pop)) {
+          warn(`The name “${beat.text}” is not shown, because the words of ${beat.on} come at the same moment. Write the name before the words.`);
+          continue;
+        }
         const tracks: Tracks = new Map();
-        moveShown(tracks, { enter: beat.enter }, { from, to: time.end, x, y, k: 1, height: size.height });
-        labels.push({ name: beat.text, kind: 'text', tracks, clips: [{ from, to: time.end }], base: { x, y, anchorX: 0.5, anchorY: 1 }, extra: { text } });
+        moveShown(tracks, { enter: beat.enter }, { from, to: until, x, y, k: 1, height: size.height });
+        labels.push({ name: beat.text, kind: 'text', tracks, clips: [{ from, to: until }], base: { x, y, anchorX: 0.5, anchorY: 1 }, extra: { text } });
       } else if (beat.do === 'show') {
         const count = pictureOf(beat.picture, 'thing')!.assetIds.length;
         const end = beat.lasts === 'shot' ? time.end : Math.min(time.end, from + shownFrames(beat, count, fps));
@@ -586,6 +678,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
         const now = there.get(owner);
         const voice = voices[line!];
         const speaker = now && !isOff(now.at) ? actors.get(now.drawing) : undefined;
+        speakers[line!] = speaker;
         if (speaker && voice && input.mouths) mouthKeys.push({ actor: speaker, voice, from });
         continue;
       }
@@ -727,16 +820,28 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     const changes = mouthChanges(sound, { start: frameToTick(m.from, fps), duration: m.voice.duration, trimIn: 0 }, fps);
     for (const set of mouthSets(m.actor.character)) for (const c of changes) track(m.actor.tracks, swapPath(set.setId)).set(c.frame, c.open ? set.openId : set.restId);
   }
+  const owners = [...new Set([...actors.values()].map((a) => ownerOf(a.person.name)))];
   for (const a of actors.values()) {
     const sx = track(a.tracks, 'scaleX');
     const sy = track(a.tracks, 'scaleY');
-    const half = f(PLAN_LOOK.breatheSeconds);
+    const { steps } = look.breath;
+    if (steps) {
+      // Everybody has their own moment, and keeps it for the whole film; a close-up drawing shares it.
+      const own = owners.indexOf(ownerOf(a.person.name)) * (1 + 1 / owners.length);
+      const size = (q: number) => a.k * (1 + look.breath.height * (input.breathe ? steps[Math.floor((q / fps / look.breath.seconds) * steps.length + own) % steps.length]! : 0));
+      for (const c of a.clips) {
+        sx.set(c.from, a.k);
+        for (let q = c.from; q < c.to; q++) if (q === c.from || size(q) !== size(q - 1)) sy.set(q, size(q));
+      }
+      continue;
+    }
+    const half = f(look.breath.seconds / 2);
     const near = (q: number) => a.pops.some((p) => q >= p - 2 && q <= p + f(0.4));
     // One rhythm for the whole film, so a cut to the same people does not jump.
     const breath = (q: number) => {
       const u = (q % half) / half;
       const up = Math.floor(q / half) % 2 === 0 ? u : 1 - u;
-      return a.k * (1 + PLAN_LOOK.breathe * (0.5 - Math.cos(Math.PI * up) / 2));
+      return a.k * (1 + look.breath.height * (0.5 - Math.cos(Math.PI * up) / 2));
     };
     for (const c of a.clips) {
       sx.set(c.from, a.k);
@@ -749,11 +854,80 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     for (const p of [...new Set(a.pops)].sort((x, y) => x - y)) {
       if (!a.clips.some((c) => p >= c.from && p < c.to)) continue;
       const [one, two] = [p + f(0.1), p + f(0.24)];
-      sx.set(p, a.k * (1 + PLAN_LOOK.squash), 'out').set(one, a.k * (1 - PLAN_LOOK.squash / 2), 'inOut').set(two, a.k);
+      sx.set(p, a.k * (1 + look.squash), 'out').set(one, a.k * (1 - look.squash / 2), 'inOut').set(two, a.k);
       if (p > 0) sy.set(p - 1, input.breathe ? breath(p - 1) : a.k);
-      sy.set(p, a.k * (1 - PLAN_LOOK.squash), 'out').set(one, a.k * (1 + PLAN_LOOK.squash / 2), 'inOut').set(two, a.k, input.breathe ? 'inOut' : 'hold');
+      sy.set(p, a.k * (1 - look.squash), 'out').set(one, a.k * (1 + look.squash / 2), 'inOut').set(two, a.k, input.breathe ? 'inOut' : 'hold');
     }
   }
+
+  // ---- where the words stand above somebody ----
+  /** How far the top of a drawing is above the feet of the normal one, and how wide it can be seen, before the layer's scale. */
+  const poseBoxes = new Map<string, { top: number; left: number; right: number }>();
+  const poseBox = (a: Actor, variant: string | undefined) => {
+    const key = `${a.character.id} ${variant ?? ''}`;
+    const has = poseBoxes.get(key);
+    if (has) return has;
+    const set = poseSet(a);
+    let { shape } = a;
+    if (set && variant !== undefined && variant !== set.defaultVariantId) {
+      // The same character with this drawing as the normal one.
+      const rig = a.character.rig!;
+      const posing = { ...a.character, rig: { ...rig, swapSets: { ...rig.swapSets, [set.id]: { ...set, defaultVariantId: variant } } } };
+      shape = personShape({ ...doc, entities: { ...doc.entities, characters: { ...doc.entities.characters, [a.character.id]: posing } } }, posing, input.visible, input.context);
+    }
+    // The app centres a picture of another size on the normal one.
+    const rest = a.shape;
+    const middle = rest.box.x + rest.box.width / 2 - 0.5;
+    const out = {
+      top: (rest.box.y + rest.box.height - 0.5) * rest.height - (shape.box.y - 0.5) * shape.height,
+      left: (shape.box.x - 0.5) * shape.width - middle * rest.width,
+      right: (shape.box.x + shape.box.width - 0.5) * shape.width - middle * rest.width,
+    };
+    poseBoxes.set(key, out);
+    return out;
+  };
+  interface Words { text: TextContent; x: number; y: number; width: number; height: number }
+  /** Above the head while the line is spoken: as it is, with wider rows, then with smaller letters. Null: at the bottom. */
+  const wordsAbove = (n: number, from: number, to: number): Words | null => {
+    const a = speakers[n];
+    const i = shots.findIndex((s) => from >= s.start && from < s.end);
+    if (!above || !a || i < 0 || !freeHead[n]) return null;
+    const v = views[i]!;
+    const shaken = shakes.some((s) => s.shot === shots[i]);
+    const set = poseSet(a);
+    let [head, left, right] = [Infinity, Infinity, -Infinity];
+    const last = Math.max(from, to - 1);
+    for (let q = from; ; q = Math.min(last, q + 2)) {
+      const u = v.to <= v.from ? 0 : easeFraction('inOut', Math.min(1, Math.max(0, (q - v.from) / (v.to - v.from))));
+      const [s, vx, vy] = [0, 1, 2].map((m) => v.a[m]! + (v.b[m]! - v.a[m]!) * u) as [number, number, number];
+      const box = poseBox(a, set && (a.tracks.get(swapPath(set.id))?.name(q) ?? set.defaultVariantId));
+      const x = a.tracks.get('x')?.number(q) ?? W / 2;
+      // Breathing is part of the height.
+      const y = (a.tracks.get('y')?.number(q) ?? a.floor) - box.top * a.k * (1 + look.breath.height);
+      head = Math.min(head, vy + s * y);
+      left = Math.min(left, vx + s * (x + box.left * a.k));
+      right = Math.max(right, vx + s * (x + box.right * a.k));
+      if (q >= last) break;
+    }
+    // A shake moves the whole picture a little, and makes it a little larger.
+    if (shaken) head = H / 2 + (head - H / 2) * PLAN_LOOK.shakeScale;
+    const middle = (left + right) / 2;
+    if (middle < 0 || middle > W || head > H) return null;
+    const edge = PLAN_LOOK.edge * H;
+    const room = head - PLAN_LOOK.wordsGap * H - edge;
+    const color = CAPTION_COLORS[input.captionColor];
+    const widest = W >= H ? PLAN_LOOK.rowChars.wide : PLAN_LOOK.rowChars.tall;
+    const tries = [PLAN_LOOK.wordsRow, Math.round((PLAN_LOOK.wordsRow + widest) / 2), widest].filter((c, k, all) => all.indexOf(c) === k).map((c) => captionText(lines[n]!.text, color, doc.settings, input.measure, { wide: c, tall: c }));
+    for (const size of [1, 0.8, PLAN_LOOK.wordsLeast])
+      for (const t of tries) {
+        const text = { ...t, fontSize: Math.floor(t.fontSize * size) };
+        const box = input.measure(text);
+        if (box.height > room || box.width > W - 2 * edge) continue;
+        const half = box.width / 2;
+        return { text, x: Math.min(W - edge - half, Math.max(edge + half, middle)), y: head - PLAN_LOOK.wordsGap * H, ...box };
+      }
+    return null;
+  };
 
   // ---- layers, front to back ----
   const lanes = new Map<string, { list: Appearance[]; first: number }[]>();
@@ -824,29 +998,50 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     return { name, kind: 'object', base: { x: W / 2, y: H / 2, scaleX: clampProp('scaleX', (W / asset.image!.width) * 1.01), scaleY: clampProp('scaleY', (H / asset.image!.height) * 1.01) }, tracks: new Map(), clips: [], extra: { assetId: asset.id } };
   };
   const need = plainPictures(plan, input);
-  const { black, white, shade } = input.made;
-  if ((need.black && !black?.image) || (need.white && !white?.image) || (need.shade && !shade?.image)) return no('The plain picture for fades, flashes and captions could not be saved.');
+  const { black, white, shade, patch } = input.made;
+  if ((need.black && !black?.image) || (need.white && !white?.image) || (need.shade && !shade?.image) || (need.patch && !patch?.image)) return no('The plain picture for fades, flashes and captions could not be saved.');
 
-  if (input.captions && lines.length > 0) {
+  // Kept in the project also when no words need them now, or every press would save new files.
+  if (need.patch) for (const asset of [shade!, patch!]) if (!made.includes(asset)) made.push(asset);
+  if (hasWords.some(Boolean)) {
     // White outlines and bright places would swallow the words, so a soft shade of the other colour lies behind them.
     const soft = plain(shade!, 'Caption shade');
     soft.base = { ...soft.base, y: H, anchorY: 1 };
     const gone = f(PLAN_LOOK.captionFade);
-    const texts = lines.map((l, n): Made => {
+    const patches = above ? plain(patch!, 'Words patch') : undefined;
+    const texts = lines.flatMap((l, n): Made[] => {
+      if (!hasWords[n]) return [];
       const from = tickToFrame(lineStarts[n]!, fps);
       const to = from + lineFrames(n);
+      const name = l.text.length > 40 ? `${[...l.text].slice(0, 39).join('')}…` : l.text;
+      const fade = (list: readonly Made[], rest: Made) => {
+        if (to - from > 2 * gone + 1) for (const x of list) track(x.tracks, 'opacity').go(from, 0, from + gone, 1).go(to - 1 - gone, 1, to - 1, 0);
+        else track(rest.tracks, 'opacity').set(from, 1);
+      };
+      const up = wordsAbove(n, from, to);
+      if (up && patches) {
+        const { image } = patch!;
+        track(patches.tracks, 'x').set(from, up.x);
+        track(patches.tracks, 'y').set(from, up.y - up.height / 2);
+        track(patches.tracks, 'scaleX').set(from, clampProp('scaleX', (up.width * PLAN_LOOK.patch.width) / image!.width));
+        track(patches.tracks, 'scaleY').set(from, clampProp('scaleY', (up.height * PLAN_LOOK.patch.height) / image!.height));
+        patches.clips.push({ from, to });
+        const own: Made = { name, kind: 'text', tracks: new Map(), clips: [{ from, to }], base: { x: up.x, y: up.y, anchorY: 1 }, extra: { text: up.text } };
+        fade([patches, own], patches);
+        return [own];
+      }
+      if (aboveHead(n) && plan.shots[spoken[n]!.shot]!.framing === 'wide') fallen.push(n);
       const text = captionText(l.text, CAPTION_COLORS[input.captionColor], doc.settings, input.measure, PLAN_LOOK.rowChars);
       track(soft.tracks, 'scaleY').set(from, clampProp('scaleY', (H - captionTop(text, H, input.measure) + PLAN_LOOK.shadeAbove * text.fontSize) / shade!.image!.height));
       soft.clips.push({ from, to });
       const own: Made = {
-        name: l.text.length > 40 ? `${[...l.text].slice(0, 39).join('')}…` : l.text, kind: 'text', tracks: new Map(), clips: [{ from, to }],
+        name, kind: 'text', tracks: new Map(), clips: [{ from, to }],
         base: { x: W / 2, y: H * STAGE_RULES.captionBottom, anchorY: 1 }, extra: { text },
       };
-      if (to - from > 2 * gone + 1) for (const x of [soft, own]) track(x.tracks, 'opacity').go(from, 0, from + gone, 1).go(to - 1 - gone, 1, to - 1, 0);
-      else track(soft.tracks, 'opacity').set(from, 1);
-      return own;
+      fade([soft, own], soft);
+      return [own];
     });
-    root.push({ name: CAPTIONS_GROUP, kind: 'group', base: { x: 0, y: 0 }, tracks: new Map(), clips: [], children: [...texts, soft] });
+    root.push({ name: CAPTIONS_GROUP, kind: 'group', base: { x: 0, y: 0 }, tracks: new Map(), clips: [], children: [...texts, ...[soft, ...(patches ? [patches] : [])].filter((x) => x.clips.length > 0)] });
   }
   if (plan.shots.some((s) => s.transition === 'fade')) {
     const fade = plain(black!, 'Fade');
@@ -929,7 +1124,7 @@ export function layOutPlan(doc: ProjectDocument, input: PlanInput): PlanBuild {
     audio.push({ kind: 'music', name: AUDIO_TRACK_NAMES.music, clips });
   }
 
-  return { ok: true, layout: { root, audio, shots, lineStarts, gestures, warnings, assets, made } };
+  return { build: { ok: true, layout: { root, audio, shots, lineStarts, gestures, warnings, assets, made } }, fallen };
 }
 
 /** Spans that touch become one, so a person who stays has one clip. */

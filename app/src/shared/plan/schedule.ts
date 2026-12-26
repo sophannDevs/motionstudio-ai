@@ -3,20 +3,18 @@
 // BUILD_FROM_PLAN_PLAN; every number is a starting value [A]. Pure: the same plan and lengths give the same times.
 import { moments } from './check';
 import { planKey, type Beat, type Plan, type Position } from './format';
+import { PLAN_STYLES, type PlanStyle } from './style';
 
 export const PLAN_TIMES = {
   /** Seconds until an "after" action starts. */
   pose: 0.4,
-  afterLine: 0.25,
   effect: 0.5,
   pause: { short: 0.6, long: 1.2 },
   enter: { cut: 0, drop: 0.2, fade: 0.3, pop: 0.5, grow: 0.8, brighten: 0.3 },
   wave: 2.6,
   point: 0.9,
   blink: 0.35,
-  /** Silence before the first word of a shot and after its last action. */
-  lead: 0.3,
-  tail: 0.5,
+  /** The shortest shot. The silences around words are in PLAN_STYLES. */
   shot: 1.5,
   /** A shown picture that moves or brightens stays this long, or nobody would see it. */
   effectShot: 3,
@@ -55,37 +53,60 @@ export interface ScheduleInput {
   pictures: (name: string) => number;
   /** Half the width of a person's drawing, as a fraction of the picture's width. */
   halfWidth: (person: string) => number;
+  style: PlanStyle;
+  /** Whether the words of the n-th line come above the speaker's head, where a name of that person can be. */
+  aboveHead: (line: number) => boolean;
 }
 
 export function schedule(plan: Plan, input: ScheduleInput): TimedShot[] {
   const { fps } = input;
+  const own = PLAN_STYLES[input.style];
+  const calm = PLAN_STYLES.soft;
   const f = (seconds: number) => Math.round(seconds * fps);
   const drawings = new Map(plan.people.map((p) => [planKey(p.name), planKey(p.drawingOf ?? p.name)]));
   const owner = (who: string) => drawings.get(planKey(who)) ?? planKey(who);
   let line = 0;
   let start = 0;
   let at = new Map<string, Position>();
+  const moving = new Set<string>();
 
   return plan.shots.map((shot, i) => {
     const before = plan.shots[i - 1];
     if (!before || planKey(before.place) !== planKey(shot.place)) at = new Map();
     const beats: TimedBeat[] = [];
     let now = start;
-    let least = f(PLAN_TIMES.shot);
+    let least = own.shortSpeech && shot.beats.some((b) => b.do === 'say') ? 0 : f(PLAN_TIMES.shot);
+    // Words must not begin or end in the dark of a fade, nor right at the edge of the film.
+    const after = plan.shots[i + 1];
+    const lead = f((!before || shot.transition === 'fade' ? calm : own).lead);
+    const tail = f((!after || after.transition === 'fade' ? calm : own).tail);
+    const afterLine = f((shot.transition === 'fade' || after?.transition === 'fade' ? calm : own).afterLine);
     for (const group of moments(shot.beats)) {
       // "After" waits for everything that started before it. Only a voice waits for the silence at the start of a shot.
-      const from = now;
+      // A name can be read before the words of the same person come to its place. What starts with those words waits too.
+      let from = now;
+      group.flatMap(({ beat }) => (beat.do === 'say' ? [beat.who] : [])).forEach((who, n) => {
+        if (!input.aboveHead(line + n)) return;
+        for (const b of beats) if (b.beat.do === 'label' && b.beat.on !== undefined && owner(b.beat.on) === owner(who)) from = Math.max(from, b.from + f(own.name));
+      });
       for (const { beat } of group) {
-        const first = beat.do === 'say' ? Math.max(from, start + f(PLAN_TIMES.lead)) : from;
+        const first = beat.do === 'say' ? Math.max(from, start + lead) : from;
         const timed: TimedBeat = { beat, from: first, to: first + length(beat) };
         if (beat.do === 'say') timed.line = line - 1;
         beats.push(timed);
-        if (beat.do === 'show' && (beat.moves || beat.enter === 'brighten')) least = Math.max(least, first - start + f(PLAN_TIMES.effectShot));
+        // Also at the end of a shot.
+        if (beat.do === 'label') least = Math.max(least, first - start + f(own.name));
+        if (beat.do === 'show' && (beat.moves || beat.enter === 'brighten')) {
+          // A torch that already burned in an earlier shot is nothing new to look at, so it does not hold a quick cut. A new movement of it is.
+          const known = own.shortSpeech && beat.enter === 'cut' && (beat.moves ?? []).every((m) => moving.has(`${planKey(beat.picture)} ${m}`));
+          if (!known) least = Math.max(least, first - start + f(PLAN_TIMES.effectShot));
+          for (const m of beat.moves ?? []) moving.add(`${planKey(beat.picture)} ${m}`);
+        }
         if (beat.do === 'show' && beat.lasts !== 'shot') least = Math.max(least, first - start + shownFrames(beat, input.pictures(beat.picture), fps));
       }
       now = Math.max(now, ...beats.map((b) => b.to));
     }
-    const end = start + Math.max(least, now - start + f(PLAN_TIMES.tail));
+    const end = start + Math.max(least, now - start + tail);
     const out = { start, end, beats };
     start = end;
     return out;
@@ -113,7 +134,7 @@ export function schedule(plan: Plan, input: ScheduleInput): TimedShot[] {
         case 'blink':
           return f(PLAN_TIMES.blink * (beat.times ?? 1));
         case 'say':
-          return input.lineFrames(line++) + f(PLAN_TIMES.afterLine);
+          return input.lineFrames(line++) + afterLine;
         case 'show':
           return beat.lasts === 'once' ? shownFrames(beat, input.pictures(beat.picture), fps) : f(PLAN_TIMES.enter[beat.enter]);
         case 'label':

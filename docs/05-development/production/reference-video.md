@@ -479,7 +479,7 @@ Proposals, except where a task is named. None needs a new dependency, an AI mode
 
 | Step | What | Rows | Size | State |
 |---|---|---|---|---|
-| 1 | **"Paper puppet" look** on the Animation prompt screen: still camera, stepped breath, no squash, the pop of the reference, short gaps, spoken words above the speaker, no captions for a narrator | 1, 3 to 6, part of 7 | M | Approved by the owner, 2026-12-26; in progress: [PAPER_PUPPET_PLAN.md](../tasks/PAPER_PUPPET_PLAN.md) |
+| 1 | **"Paper puppet" look** on the Animation prompt screen: still camera, stepped breath, no squash, the pop of the reference, short gaps, spoken words above the speaker, no captions for a narrator | 1, 3 to 6, part of 7 | M | Built and approved by the owner, 2026-12-26: [PAPER_PUPPET_PLAN.md](../tasks/PAPER_PUPPET_PLAN.md) |
 | 2 | **V1, feet on the floor** | 8 | S | Not approved |
 | 3 | **Voice over cuts:** one line may run across several shots | 2 | M to L | Not approved |
 | 4 | **V5, labels:** outline, one coloured word, crossed out | 7 | S, then M | Not approved |
@@ -507,3 +507,4 @@ Proposals, except where a task is named. None needs a new dependency, an AI mode
 | 2026-12-26 | §15 added on the owner's repeated brief: new observations (puff, impact shot), the app after DEV-281, DEV-284 and DEV-286, and a proposed order. Older sections are kept and point to it |
 | 2026-12-26 | §15: step 1 links to its plan, which awaits approval |
 | 2026-12-26 | §15: step 1 approved by the owner and in progress (DEV-288) |
+| 2026-12-26 | §15: step 1 built and approved by the owner (DEV-288) |

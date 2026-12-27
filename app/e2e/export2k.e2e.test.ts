@@ -1,4 +1,4 @@
-// The 2K preset end to end in the built app (DD-41): a 2560×1440 project defaults to YouTube 2K, and the MP4 is
+// The 2K preset end to end in the built app (DD-41): a 2560×1440 project exports with the default YouTube 2K, and the MP4 is
 // 2560×1440 with the picture out to its bottom-right corner. Needs the development FFmpeg; skipped without it.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

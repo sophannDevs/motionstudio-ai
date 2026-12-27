@@ -99,6 +99,9 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await stubSave(out);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    await expect(dialog.getByRole('radio', { name: /YouTube 2K/ }).getAttribute('aria-checked')).resolves.toBe('true');
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('inout');
     // A preset of another aspect is disabled with the reason (DD-19).
     await expect(dialog.getByRole('radio', { name: /YouTube Shorts/ }).getAttribute('aria-disabled')).resolves.toBe('true');
@@ -181,6 +184,8 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await stubSave(outLong);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('project');
     await dialog.getByLabel('File name').fill('Long film');
     await dialog.getByText('Ready to export.').waitFor();
@@ -206,6 +211,8 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('inout');
     await dialog.getByLabel('File name').fill('Retried film');
     await dialog.getByText('Ready to export.').waitFor();
@@ -235,6 +242,8 @@ describe.skipIf(!FFMPEG || !FFPROBE)('MP4 export in the desktop app', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('project');
     await dialog.getByLabel('File name').fill('Restarted film');
     await dialog.getByText('Ready to export.').waitFor();

@@ -138,6 +138,7 @@ The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/0
 | ID | Decision | What changes in the design | Answers |
 |---|---|---|---|
 | DD-41 | **A 2K export preset.** Export has a seventh preset, **YouTube 2K 16:9** (2560×1440 at 30 fps), after YouTube 16:9. A project of exactly a preset's size starts with that preset selected. The other presets stay 1080p; the prototype and its screenshots are unchanged (owner: "Add 2K export") | Export (SCR-11): one more preset | EXPORT-02 |
+| DD-42 | **2K is the export default.** For every 16:9 project, also a 1080p one, Export starts with **YouTube 2K 16:9**. This replaces the start choice of DD-41; other shapes are unchanged. A project smaller than 2560×1440 is scaled up and gains no detail (owner: "Please use the 2K export in default") | Export (SCR-11) and the Preview export check | EXPORT-02 |
 
 ---
 
@@ -173,3 +174,4 @@ The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/0
 | 2026-12-25 | DD-39: the screen is built (DEV-286) and waits for the owner's approval; a step is corrected by its words, by leaving it out, or by choosing who is meant |
 | 2026-12-26 | DD-40 added: a style for prompt animations (owner, approval of the Paper puppet plan) |
 | 2026-12-27 | DD-41 added: a 2K (2560×1440) export preset (owner request) |
+| 2026-12-27 | DD-42 added: 2K is the export default for 16:9 projects (owner request) |

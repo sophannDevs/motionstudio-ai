@@ -122,6 +122,8 @@ describe('a typed prompt becomes a video (DEV-286, DEV-281)', () => {
     await goTo('#/editor');
     await button('Export').click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('project');
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();
@@ -228,6 +230,8 @@ describe('a typed prompt becomes a video (DEV-286, DEV-281)', () => {
     await goTo('#/editor');
     await button('Export').click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('project');
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();

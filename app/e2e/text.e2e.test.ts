@@ -245,6 +245,8 @@ describe('Khmer and Korean text on the stage (DEV-082: ANIM-05 AC1, SYS-06 AC2)'
     }, out);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();
     const end = Date.now() + 120_000;
@@ -333,6 +335,8 @@ describe('Khmer and Korean text on the stage (DEV-082: ANIM-05 AC1, SYS-06 AC2)'
     }, out2);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();
     await page.getByRole('button', { name: /^Tasks/ }).click();

@@ -911,6 +911,8 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     const openExport = async () => {
       await page.getByRole('button', { name: 'Export', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Export video' });
+      // These checks read 1080p sizes; Export starts with YouTube 2K (DD-42).
+      await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
       await dialog.getByText('Ready to export.').waitFor();
       return dialog;
     };
@@ -1016,6 +1018,8 @@ describe.skipIf(!runs)('the MVP scenario (MVP_SCOPE §4)', () => {
     await stubSave(L!.app, outFile);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByText('Ready to export.').waitFor();
     expect(await dialog.getByLabel('Range').inputValue()).toBe('project');
     const t0 = performance.now();

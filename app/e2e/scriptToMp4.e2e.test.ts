@@ -169,6 +169,8 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
     await stubSave(app, mp4);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('project');
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();
@@ -352,6 +354,8 @@ describe.skipIf(!runs)('Khmer script to MP4 with fixture audio (DEV-203)', () =>
     await stubSave(L!.app, second);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByLabel('Range').selectOption('project');
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();

@@ -11,12 +11,11 @@ import { useProjectStore } from '../../state/projectStore';
 
 export type Problem = { kind: 'blocker' | 'warning'; code: string; message: string; fix?: { label: string; route: string } | undefined };
 
-/** The preset of the project's own size, else the first of its shape; standard quality, named after the project. */
+/** YouTube 2K for a 16:9 project, else the first preset of the project's shape; standard quality, named after the project. */
 export function defaultConfig(doc: ProjectDocument): ExportConfig {
-  // Size before shape, so a 2560×1440 project does not default to 1080p (DD-41).
-  const fit =
-    BUILTIN_PRESETS.find((p) => p.width === doc.settings.width && p.height === doc.settings.height) ??
-    BUILTIN_PRESETS.find((p) => presetFits(p, doc.settings));
+  // 2K is the owner's default, also for a smaller project (DD-42).
+  const fits = BUILTIN_PRESETS.filter((p) => presetFits(p, doc.settings));
+  const fit = fits.find((p) => p.id === 'youtube2k') ?? fits[0];
   return { presetId: (fit?.id ?? 'youtube') as ExportConfig['presetId'], quality: 'standard', fileName: doc.project.name };
 }
 

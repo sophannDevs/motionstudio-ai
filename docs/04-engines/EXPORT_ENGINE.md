@@ -15,7 +15,7 @@ Everything here is **PROPOSED**. The module is ARC-17; the sequence is diagram 9
 
 ## 1. Presets
 
-**In the MVP:** MP4 with H.264 video and AAC audio, with the design's platform presets, all 1080p at 30 fps (IS:458): YouTube 16:9, YouTube Shorts 9:16, TikTok 9:16, Facebook 16:9, Instagram Reels 9:16, Instagram Feed 4:5, plus Custom. Since 2026-12-27 (DD-41) there is also **YouTube 2K 16:9**, 2560×1440 at 30 fps; a project of exactly a preset's size starts with that preset. Frames are drawn at the project's size and scaled to the preset, so a 1080p project gains no detail from the 2K preset. MOV, WebM, GIF, PNG sequences, WAV, MP3, H.265, alpha and chapters are disabled with a reason (EXPORT-06, Could; [SCREEN_SPECIFICATIONS.md](../02-design/SCREEN_SPECIFICATIONS.md) SCR-11).
+**In the MVP:** MP4 with H.264 video and AAC audio, with the design's platform presets, all 1080p at 30 fps (IS:458): YouTube 16:9, YouTube Shorts 9:16, TikTok 9:16, Facebook 16:9, Instagram Reels 9:16, Instagram Feed 4:5, plus Custom. Since 2026-12-27 (DD-41) there is also **YouTube 2K 16:9**, 2560×1440 at 30 fps, and every 16:9 project starts with it (DD-42). Frames are drawn at the project's size and scaled to the preset, so a 1080p project gains no detail from the 2K preset. MOV, WebM, GIF, PNG sequences, WAV, MP3, H.265, alpha and chapters are disabled with a reason (EXPORT-06, Could; [SCREEN_SPECIFICATIONS.md](../02-design/SCREEN_SPECIFICATIONS.md) SCR-11).
 
 **Where presets live** (this settles IPC_SPEC Q-05 and DATABASE_SCHEMA Q-04):
 
@@ -140,3 +140,4 @@ Export hardening from Phase 7 is DEC-035: copied frames over the port (PF-14), b
 | 2026-12-16 | §8: the codec tolerance for parity, PROPOSED (DEV-161, ANIM-07 AC1) |
 | 2026-12-25 | §3: an export fails when the graphics restart (DEV-270, KI-57) |
 | 2026-12-27 | §1: the 2K (2560×1440) preset (DD-41) |
+| 2026-12-27 | §1: 2K is the default for 16:9 projects (DD-42) |

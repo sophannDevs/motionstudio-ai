@@ -152,6 +152,8 @@ describe.skipIf(!FFMPEG)('cut-out part animation (DEV-032)', () => {
     }, out);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export video' });
+    // These checks read 1080p pixels; Export starts with YouTube 2K (DD-42).
+    await dialog.getByRole('radio', { name: /^YouTube 16:9/ }).click();
     await dialog.getByText('Ready to export.').waitFor();
     await dialog.getByRole('button', { name: 'Export now' }).click();
     await dialog.waitFor({ state: 'hidden' });

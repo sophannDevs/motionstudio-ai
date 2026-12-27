@@ -119,7 +119,7 @@ describe('Preview (TIME-06)', () => {
     await within(aside).findByText('Part of the range shows nothing.');
     expect(within(aside).getByText('1 item to check')).toBeTruthy();
     expect(within(aside).getByText('You can still export; these are warnings, not blockers.')).toBeTruthy();
-    expect(api.export.preflight).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'p1', range: { kind: 'project' }, config: { presetId: 'youtube', quality: 'standard', fileName: 'Demo' } }));
+    expect(api.export.preflight).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'p1', range: { kind: 'project' }, config: { presetId: 'youtube2k', quality: 'standard', fileName: 'Demo' } }));
     fireEvent.click(within(aside).getByRole('button', { name: 'Continue to export' }));
     expect(await screen.findByRole('dialog', { name: 'Export video' })).toBeTruthy();
   });
@@ -137,15 +137,15 @@ describe('Preview (TIME-06)', () => {
   });
 });
 
-describe('the default export preset (DD-41)', () => {
-  it('is the one of the project size, else the first of its shape', () => {
+describe('the default export preset (DD-42)', () => {
+  it('is 2K for a 16:9 project of any size, else the first of its shape', () => {
     const pick = (width: number, height: number) => {
       const doc = newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Demo', settings: { ...NEW_PROJECT_DEFAULTS.settings, width, height }, now: NOW, appVersion: '0.1.0' });
       return defaultConfig(doc).presetId;
     };
     expect(pick(2560, 1440)).toBe('youtube2k');
-    expect(pick(1920, 1080)).toBe('youtube');
-    expect(pick(1280, 720)).toBe('youtube');
+    expect(pick(1920, 1080)).toBe('youtube2k');
+    expect(pick(1280, 720)).toBe('youtube2k');
     expect(pick(1080, 1920)).toBe('shorts');
   });
 });

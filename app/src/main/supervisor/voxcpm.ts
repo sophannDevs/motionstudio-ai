@@ -12,6 +12,8 @@ export interface VoxcpmConfig {
   /** Hugging Face cache folder holding the pinned model; undefined uses the user's default cache. */
   hfHome?: string;
   device?: string;
+  /** float32 or bfloat16; unset or anything else leaves the sidecar's default, bfloat16. */
+  dtype?: string;
 }
 
 export interface SynthesizeParams {
@@ -29,11 +31,23 @@ export interface SynthesizeResult {
   samples: number;
   durationSec: number;
   chunks: { chars: number; durationSec: number }[];
+  /** Numbers and the precision only, never text. */
+  metrics?: {
+    dtype: string;
+    genSec: number;
+    rtf: number;
+    retries: number;
+    refCacheHits: number;
+    kvLength: number;
+    mpsAllocatedMb?: number;
+    mpsDriverMb?: number;
+  };
 }
 export interface LoadResult {
   device: string;
   sampleRate: number;
   modelVersion: string;
+  dtype?: string;
 }
 
 export class SidecarError extends Error {
@@ -70,6 +84,7 @@ export function resolveVoxcpmConfig(opts: { appPath: string; isPackaged: boolean
       script,
       ...(env['MS_VOXCPM_HF_HOME'] ? { hfHome: env['MS_VOXCPM_HF_HOME'] } : {}),
       ...(env['MS_VOXCPM_DEVICE'] ? { device: env['MS_VOXCPM_DEVICE'] } : {}),
+      ...(env['MS_VOXCPM_DTYPE'] ? { dtype: env['MS_VOXCPM_DTYPE'] } : {}),
     },
   };
 }
@@ -105,6 +120,7 @@ export class VoxcpmSidecar {
     for (const k of ENV_KEEP) if (process.env[k]) env[k] = process.env[k];
     if (this.config.hfHome) env['HF_HOME'] = this.config.hfHome;
     if (this.config.device) env['MS_VOXCPM_DEVICE'] = this.config.device;
+    if (this.config.dtype) env['MS_VOXCPM_DTYPE'] = this.config.dtype;
     // -I: isolated mode, so nothing from the working directory or user site is imported.
     const child = this.spawnFn(this.config.python, ['-I', this.config.script], { env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     this.child = child;
@@ -192,7 +208,7 @@ export class VoxcpmSidecar {
         .then((r) => {
           this.loaded = r;
           this.lastError = null;
-          this.log.info('voice', 'model loaded', { device: r.device, modelVersion: r.modelVersion });
+          this.log.info('voice', 'model loaded', { device: r.device, modelVersion: r.modelVersion, ...(r.dtype ? { dtype: r.dtype } : {}) });
           return r;
         })
         .catch((e: unknown) => {

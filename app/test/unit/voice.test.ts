@@ -305,6 +305,10 @@ describe('resolveVoxcpmConfig (V-6)', () => {
       expect(resolveVoxcpmConfig({ appPath: dir, isPackaged: true, platform: 'darwin', env }).ok).toBe(false);
       const dev = resolveVoxcpmConfig({ appPath: dir, isPackaged: false, platform: 'darwin', env });
       expect(dev.ok && dev.config.python).toBe(py);
+      // The precision setting reaches the sidecar only through this config: the child's environment is minimal.
+      expect(dev.ok && dev.config.dtype).toBeUndefined();
+      const bf16 = resolveVoxcpmConfig({ appPath: dir, isPackaged: false, platform: 'darwin', env: { ...env, MS_VOXCPM_DTYPE: 'bfloat16' } });
+      expect(bf16.ok && bf16.config.dtype).toBe('bfloat16');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

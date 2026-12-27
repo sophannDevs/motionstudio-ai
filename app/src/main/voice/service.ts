@@ -72,7 +72,7 @@ export class VoiceService {
       const asset = await this.projects.adoptGenerated(windowId, input.projectId, prep.value, `Voice ${input.lineId}.wav`, 'voxcpm2');
       if (!asset.ok) return asset;
       // Counts and timings only: line text never goes to the log (IPC_SPEC §7.7).
-      this.log.info('voice', 'line generated', { chunks: chunks.length, seconds: r.durationSec, wallSeconds: Math.round((Date.now() - started) / 100) / 10, device: loaded.device });
+      this.log.info('voice', 'line generated', { chunks: chunks.length, seconds: r.durationSec, wallSeconds: Math.round((Date.now() - started) / 100) / 10, device: loaded.device, ...r.metrics });
       return ok({ asset: asset.value, chunks: r.chunks.map((c) => ({ chars: c.chars, seconds: c.durationSec })), device: loaded.device, modelVersion: loaded.modelVersion });
     } catch (e) {
       await rm(prep.value.tmpPath, { force: true }).catch(() => undefined);

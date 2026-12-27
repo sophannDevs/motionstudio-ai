@@ -5,6 +5,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { z } from 'zod';
 
 export interface VoxcpmConfig {
   python: string;
@@ -26,29 +27,31 @@ export interface SynthesizeParams {
   style?: string;
   referenceWav?: string;
 }
-export interface SynthesizeResult {
-  sampleRate: number;
-  samples: number;
-  durationSec: number;
-  chunks: { chars: number; durationSec: number }[];
-  /** Numbers and the precision only, never text. */
-  metrics?: {
-    dtype: string;
-    genSec: number;
-    rtf: number;
-    retries: number;
-    refCacheHits: number;
-    kvLength: number;
-    mpsAllocatedMb?: number;
-    mpsDriverMb?: number;
-  };
-}
-export interface LoadResult {
-  device: string;
-  sampleRate: number;
-  modelVersion: string;
-  dtype?: string;
-}
+// What the sidecar sends is checked before use. Unknown fields are dropped.
+const amount = z.number().nonnegative();
+const LoadResultSchema = z.object({
+  device: z.string(),
+  sampleRate: z.number().positive(),
+  modelVersion: z.string(),
+  dtype: z.string().optional(),
+});
+const SynthesizeResultSchema = z.object({
+  sampleRate: z.number().positive(),
+  samples: amount,
+  durationSec: amount,
+  chunks: z.array(z.object({ chars: amount, durationSec: amount })),
+  /** Numbers and the precision only, never text. Diagnostics: a bad set is dropped, not a failed line. */
+  metrics: z
+    .object({ dtype: z.string(), genSec: amount, rtf: amount, retries: amount, refCacheHits: amount, kvLength: amount, mpsAllocatedMb: amount.optional(), mpsDriverMb: amount.optional() })
+    .optional()
+    .catch(undefined),
+});
+const ProgressSchema = z.object({ requestId: z.number(), chunk: amount, of: amount });
+const ErrorSchema = z.object({ code: z.number(), message: z.string() });
+export type LoadResult = z.infer<typeof LoadResultSchema>;
+export type SynthesizeResult = z.infer<typeof SynthesizeResultSchema>;
+
+const UNREADABLE = 'The voice engine sent a reply the app could not read.';
 
 export class SidecarError extends Error {
   constructor(
@@ -100,11 +103,16 @@ export class VoxcpmSidecar {
   private busy = false;
   private progressCb: ((requestId: number, chunk: number, of: number) => void) | null = null;
   private lastError: string | null = null;
+  /** Set while a stopped process has not exited yet; the next one waits, so two models are never in memory. */
+  private retiring: Promise<void> | null = null;
+  private stops = 0;
 
   constructor(
     private readonly config: VoxcpmConfig,
     private readonly log: Log,
     private readonly spawnFn: typeof spawn = spawn,
+    /** Tests shorten these. */
+    private readonly timeouts: { loadMs: number; lineMs: number } = { loadMs: LOAD_TIMEOUT_MS, lineMs: LINE_TIMEOUT_MS },
   ) {}
 
   status(): { state: 'stopped' | 'loading' | 'ready' | 'busy'; device?: string; modelVersion?: string; reason?: string } {
@@ -125,32 +133,46 @@ export class VoxcpmSidecar {
     const child = this.spawnFn(this.config.python, ['-I', this.config.script], { env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     this.child = child;
     child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (d: string) => this.onData(d));
+    // Events of a process that was stopped or replaced are ignored: they must not touch its successor.
+    child.stdout.on('data', (d: string) => {
+      if (this.child === child) this.onData(d);
+    });
     child.stderr.setEncoding('utf8');
     let errTail = '';
     child.stderr.on('data', (d: string) => {
       errTail = (errTail + d).slice(-4000);
     });
-    child.on('error', (e) => this.onExit(`could not start (${(e as NodeJS.ErrnoException).code ?? 'error'})`, ''));
-    child.on('exit', (code, signal) => this.onExit(`exited (${signal ?? code})`, errTail));
+    child.on('error', (e) => this.onExit(child, `could not start (${(e as NodeJS.ErrnoException).code ?? 'error'})`, ''));
+    child.on('exit', (code, signal) => this.onExit(child, `exited (${signal ?? code})`, errTail));
+    // A write to a process that just died fails here; its exit event reports the failure to the caller.
+    child.stdin.on('error', () => this.log.warn('voice', 'could not write to the sidecar'));
     this.log.info('voice', 'sidecar started', { pid: child.pid });
     return child;
   }
 
-  private onExit(why: string, errTail: string) {
-    if (!this.child) return;
+  /** Forgets the process and everything that belonged to it. */
+  private detach() {
     this.child = null;
     this.loaded = null;
     this.loading = null;
     this.buf = '';
+  }
+
+  private rejectPending(message: string) {
+    for (const [, p] of this.pending) {
+      clearTimeout(p.timer);
+      p.reject(new SidecarError('crashed', message));
+    }
+    this.pending.clear();
+  }
+
+  private onExit(child: ChildProcessWithoutNullStreams, why: string, errTail: string) {
+    if (this.child !== child) return;
+    this.detach();
     // Only the exception names reach the log: stderr may echo text, and project text never goes to logs.
     const names = [...new Set(errTail.match(/\b[A-Z][A-Za-z]+(?:Error|Exception)\b/g) ?? [])].slice(0, 5);
     this.log.warn('voice', 'sidecar stopped', { why, errors: names.join(', ') });
-    for (const [, p] of this.pending) {
-      clearTimeout(p.timer);
-      p.reject(new SidecarError('crashed', 'The voice engine stopped unexpectedly.'));
-    }
-    this.pending.clear();
+    this.rejectPending('The voice engine stopped unexpectedly.');
   }
 
   private onData(d: string) {
@@ -160,15 +182,21 @@ export class VoxcpmSidecar {
       const line = this.buf.slice(0, nl).trim();
       this.buf = this.buf.slice(nl + 1);
       if (!line) continue;
-      let msg: { id?: number; method?: string; params?: Record<string, number>; result?: unknown; error?: { code: number; message: string } };
+      let parsed: unknown;
       try {
-        msg = JSON.parse(line) as typeof msg;
+        parsed = JSON.parse(line);
       } catch {
         this.log.warn('voice', 'sidecar sent a line that is not JSON');
         continue;
       }
-      if (msg.method === 'progress' && msg.params) {
-        this.progressCb?.(Number(msg.params['requestId']), Number(msg.params['chunk']), Number(msg.params['of']));
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        this.log.warn('voice', 'sidecar sent a line that is not a message');
+        continue;
+      }
+      const msg = parsed as { id?: unknown; method?: unknown; params?: unknown; result?: unknown; error?: unknown };
+      if (msg.method === 'progress') {
+        const progress = ProgressSchema.safeParse(msg.params);
+        if (progress.success) this.progressCb?.(progress.data.requestId, progress.data.chunk, progress.data.of);
         continue;
       }
       if (typeof msg.id !== 'number') continue;
@@ -176,34 +204,50 @@ export class VoxcpmSidecar {
       if (!p) continue;
       this.pending.delete(msg.id);
       clearTimeout(p.timer);
-      if (msg.error) {
-        const c = msg.error.code;
-        const kind = c === -32800 ? 'cancelled' : c === -32001 ? 'memory' : 'failed';
-        p.reject(new SidecarError(kind, msg.error.message));
+      if (msg.error !== undefined) {
+        const error = ErrorSchema.safeParse(msg.error);
+        if (!error.success) p.reject(new SidecarError('failed', UNREADABLE));
+        else {
+          const c = error.data.code;
+          const kind = c === -32800 ? 'cancelled' : c === -32001 ? 'memory' : 'failed';
+          p.reject(new SidecarError(kind, error.data.message));
+        }
       } else p.resolve(msg.result);
     }
   }
 
-  private request<T>(method: string, params: unknown, timeoutMs: number): Promise<{ id: number; result: Promise<T> }> {
+  private async request<T>(method: string, params: unknown, timeoutMs: number, schema: z.ZodType<T>): Promise<{ id: number; result: Promise<T> }> {
+    if (this.retiring) {
+      const stops = this.stops;
+      await this.retiring;
+      if (stops !== this.stops) throw new SidecarError('crashed', 'The voice engine was stopped.');
+    }
     const child = this.start();
     const id = this.nextId++;
-    const result = new Promise<T>((resolve, reject) => {
+    const reply = new Promise<unknown>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new SidecarError('timeout', 'The voice engine took too long.'));
-        this.stop();
+        this.retire();
       }, timeoutMs);
-      this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
+      this.pending.set(id, { resolve, reject, timer });
+    });
+    const result = reply.then((value) => {
+      const checked = schema.safeParse(value);
+      if (checked.success) return checked.data;
+      // The method only: a reply may hold text, which never goes to the log.
+      this.log.warn('voice', 'sidecar reply has the wrong shape', { method });
+      throw new SidecarError('failed', UNREADABLE);
     });
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
-    return Promise.resolve({ id, result });
+    return { id, result };
   }
 
   /** Loads the model once; later calls reuse it. */
   load(): Promise<LoadResult> {
     if (this.loaded) return Promise.resolve(this.loaded);
     if (!this.loading) {
-      this.loading = this.request<LoadResult>('load', {}, LOAD_TIMEOUT_MS)
+      const loading: Promise<LoadResult> = this.request('load', {}, this.timeouts.loadMs, LoadResultSchema)
         .then((r) => r.result)
         .then((r) => {
           this.loaded = r;
@@ -212,10 +256,11 @@ export class VoxcpmSidecar {
           return r;
         })
         .catch((e: unknown) => {
-          this.loading = null;
+          if (this.loading === loading) this.loading = null;
           this.lastError = 'The voice model could not be loaded. Check the voice setup guide.';
           throw e;
         });
+      this.loading = loading;
     }
     return this.loading;
   }
@@ -226,7 +271,7 @@ export class VoxcpmSidecar {
       this.busy = true;
       try {
         await this.load();
-        const { id, result } = await this.request<SynthesizeResult>('synthesize', params, LINE_TIMEOUT_MS);
+        const { id, result } = await this.request('synthesize', params, this.timeouts.lineMs, SynthesizeResultSchema);
         this.progressCb = (rid, chunk, of) => {
           if (rid === id) onProgress(chunk, of);
         };
@@ -247,8 +292,23 @@ export class VoxcpmSidecar {
   }
 
   stop(): void {
+    this.stops++;
+    this.retire();
+  }
+
+  /** Stops the current process. Queued lines that are still wanted get a new one once this one has exited. */
+  private retire(): void {
     const c = this.child;
     if (!c) return;
+    this.detach();
+    this.rejectPending('The voice engine was stopped.');
+    const gone = new Promise<void>((resolve) => {
+      c.once('exit', () => resolve());
+      c.once('error', () => resolve());
+    }).then(() => {
+      if (this.retiring === gone) this.retiring = null;
+    });
+    this.retiring = gone;
     try {
       c.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 0, method: 'shutdown' })}\n`);
       c.stdin.end();
@@ -256,7 +316,7 @@ export class VoxcpmSidecar {
       // already closed
     }
     setTimeout(() => {
-      if (c.exitCode === null && c.signalCode === null) c.kill();
+      if (c.exitCode === null && c.signalCode === null) c.kill('SIGKILL');
     }, 3000).unref();
   }
 }

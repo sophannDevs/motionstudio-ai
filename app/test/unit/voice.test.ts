@@ -240,14 +240,24 @@ const rl = require('node:readline').createInterface({ input: process.stdin });
 const fs = require('node:fs');
 const send = (o) => process.stdout.write(JSON.stringify(o) + '\\n');
 let cancelled = false;
+let slowExit = false;
 send({ jsonrpc: '2.0', method: 'ready', params: {} });
 rl.on('line', (l) => {
   const m = JSON.parse(l);
   if (m.method === 'cancel') { cancelled = true; return; }
-  if (m.method === 'shutdown') { send({ jsonrpc: '2.0', id: m.id, result: {} }); process.exit(0); }
-  if (m.method === 'load') return send({ jsonrpc: '2.0', id: m.id, result: { device: 'cpu', sampleRate: 48000, modelVersion: 'fake' } });
+  if (m.method === 'shutdown') { if (slowExit) return setTimeout(() => process.exit(0), 200); send({ jsonrpc: '2.0', id: m.id, result: {} }); process.exit(0); }
+  if (m.method === 'load') {
+    // A marker file makes the first load hang; it is removed so the next one answers.
+    if (fs.existsSync(__filename + '.hangload')) return fs.rmSync(__filename + '.hangload');
+    if (fs.existsSync(__filename + '.badload')) { fs.rmSync(__filename + '.badload'); return send({ jsonrpc: '2.0', id: m.id, result: { device: 5 } }); }
+    return send({ jsonrpc: '2.0', id: m.id, result: { device: 'cpu', sampleRate: 48000, modelVersion: 'fake' } });
+  }
   if (m.method === 'synthesize') {
     if (m.params.chunks[0] === 'crash') process.exit(3);
+    if (m.params.chunks[0] === 'hang') { slowExit = true; return; }
+    if (m.params.chunks[0] === 'bad-result') { fs.writeFileSync(m.params.outPath, 'x'); return send({ jsonrpc: '2.0', id: m.id, result: { sampleRate: 48000, samples: 1, durationSec: '1', secret: 'line text' } }); }
+    if (m.params.chunks[0] === 'junk') { process.stdout.write('null\\n7\\n[]\\n'); send({ jsonrpc: '2.0', method: 'progress', params: { requestId: m.id, chunk: 'x', of: 1 } }); }
+    if (m.params.chunks[0] === 'bad-error') return send({ jsonrpc: '2.0', id: m.id, error: null });
     let i = 0;
     const tick = () => {
       if (cancelled) { cancelled = false; return send({ jsonrpc: '2.0', id: m.id, error: { code: -32800, message: 'cancelled' } }); }
@@ -260,15 +270,92 @@ rl.on('line', (l) => {
 });`;
 
 describe('VoxcpmSidecar (fake process)', () => {
-  async function sidecar() {
+  async function sidecar(timeouts?: { loadMs: number; lineMs: number }) {
     const script = join(root, 'fake.js');
     await writeFile(script, FAKE_SIDECAR);
     // Run the fake with Node: Electron's own binary would need ELECTRON_RUN_AS_NODE, which the minimal env drops.
     const { spawn } = await import('node:child_process');
-    const spawnNode = ((_cmd: string, _args: string[], opts: object) => spawn(process.execPath, [script], opts)) as unknown as typeof spawn;
-    return new VoxcpmSidecar({ python: process.execPath, script }, { info: vi.fn(), warn: vi.fn() }, spawnNode);
+    const children: ReturnType<typeof spawn>[] = [];
+    /** For every start after the first: had the process before it already exited? */
+    const previousGone: boolean[] = [];
+    const spawnNode = ((_cmd: string, _args: string[], opts: object) => {
+      const last = children.at(-1);
+      if (last) previousGone.push(last.exitCode !== null || last.signalCode !== null);
+      const child = spawn(process.execPath, [script], opts);
+      children.push(child);
+      return child;
+    }) as unknown as typeof spawn;
+    const warn = vi.fn();
+    const sc = new VoxcpmSidecar({ python: process.execPath, script }, { info: vi.fn(), warn }, spawnNode, timeouts);
+    return Object.assign(sc, { children, previousGone, script, warn });
   }
   const base = { seed: 1, cfgValue: 2, inferenceTimesteps: 10, pauseMs: 100 };
+
+  it('runs a queued line in a new process after a line times out, once the old one has exited', async () => {
+    const sc = await sidecar({ loadMs: 4000, lineMs: 500 });
+    const first = sc.synthesize({ ...base, chunks: ['hang'], outPath: join(root, 'f.wav') }, () => undefined);
+    const second = sc.synthesize({ ...base, chunks: ['ក'], outPath: join(root, 'g.wav') }, () => undefined);
+    await expect(first).rejects.toMatchObject({ kind: 'timeout' });
+    expect((await second).durationSec).toBe(1);
+    expect(sc.previousGone).toEqual([true]);
+    expect(sc.status()).toMatchObject({ state: 'ready' });
+    sc.stop();
+  });
+
+  it('loads again in a new process after a load times out', async () => {
+    const sc = await sidecar({ loadMs: 1000, lineMs: 4000 });
+    await writeFile(`${sc.script}.hangload`, '');
+    await expect(sc.load()).rejects.toMatchObject({ kind: 'timeout' });
+    expect((await sc.load()).device).toBe('cpu');
+    expect(sc.previousGone).toEqual([true]);
+    sc.stop();
+  });
+
+  it('does not start a process for a line still waiting when the engine is stopped', async () => {
+    const sc = await sidecar({ loadMs: 4000, lineMs: 500 });
+    const first = sc.synthesize({ ...base, chunks: ['hang'], outPath: join(root, 'h.wav') }, () => undefined);
+    const second = sc.synthesize({ ...base, chunks: ['ក'], outPath: join(root, 'i.wav') }, () => undefined);
+    const secondEnds = expect(second).rejects.toMatchObject({ kind: 'crashed' });
+    await expect(first).rejects.toMatchObject({ kind: 'timeout' });
+    sc.stop();
+    await secondEnds;
+    expect(sc.children).toHaveLength(1);
+  });
+
+  it('refuses a result of the wrong shape, logs none of it, and still runs the next line', async () => {
+    const sc = await sidecar();
+    for (const bad of ['bad-result', 'bad-error']) {
+      await expect(sc.synthesize({ ...base, chunks: [bad], outPath: join(root, 'j.wav') }, () => undefined)).rejects.toMatchObject({ kind: 'failed', message: 'The voice engine sent a reply the app could not read.' });
+    }
+    expect(JSON.stringify(sc.warn.mock.calls)).not.toContain('line text');
+    expect((await sc.synthesize({ ...base, chunks: ['ក'], outPath: join(root, 'k.wav') }, () => undefined)).durationSec).toBe(1);
+    sc.stop();
+  });
+
+  it('refuses a load reply of the wrong shape, and can load again', async () => {
+    const sc = await sidecar();
+    await writeFile(`${sc.script}.badload`, '');
+    await expect(sc.load()).rejects.toMatchObject({ kind: 'failed' });
+    expect((await sc.load()).device).toBe('cpu');
+    sc.stop();
+  });
+
+  it('skips lines that are not messages, and progress that is not numbers', async () => {
+    const sc = await sidecar();
+    const seen: number[] = [];
+    expect((await sc.synthesize({ ...base, chunks: ['junk'], outPath: join(root, 'l.wav') }, (c) => seen.push(c))).durationSec).toBe(1);
+    expect(seen).toEqual([0]);
+    sc.stop();
+  });
+
+  it('adds no asset and leaves no file when the result has the wrong shape', async () => {
+    const { s, p, dir } = await openProject();
+    const sc = await sidecar();
+    const r = await new VoiceService(s, sc, '', log).generate(W, { projectId: p.projectId, lineId: 'l', text: 'bad-result', params: PARAMS }, () => undefined);
+    expect(!r.ok && r.error.code).toBe('E_UNAVAILABLE');
+    expect(await readdir(join(dir, 'assets', 'audio'))).toEqual([]);
+    sc.stop();
+  });
 
   it('loads once, reports progress per line and runs lines in order', async () => {
     const sc = await sidecar();

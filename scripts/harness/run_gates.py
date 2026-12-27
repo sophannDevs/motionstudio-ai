@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Run the deterministic quality gates for one task record and report each result.
 
-Computed here: G1 (task record), G5 (sensitive files, design baseline), G6 (docs, IDs, index).
-Not computed here: G2 (needs a reviewer), G3/G4 (need application code), G7 (check_completion.py).
-Those are NOT_RUN unless the record's type makes them NOT_APPLICABLE or a reviewer already
-recorded them in the evidence file. A check that did not run is never reported as PASS.
+Computed here: G1 (task record), G3 (code tasks: type checks, import rules, unit and DOM tests,
+build, as listed by app/scripts/check-all.mjs), G5 (sensitive files, design baseline), G6 (docs,
+IDs, index).
+Not computed here: G2 (needs a reviewer), G4 (needs a test for each criterion), G7
+(check_completion.py). Those are NOT_RUN unless the record's type makes them NOT_APPLICABLE or a
+reviewer already recorded them in the evidence file. A check that did not run is never reported as PASS.
+A computed result is never replaced by a saved one.
 
 Usage:  python3 scripts/harness/run_gates.py [--root DIR] [--write] RECORD
         --write saves docs/05-development/evidence/<ID>.json (existing review entries are kept).
@@ -15,6 +18,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from datetime import date
@@ -64,6 +68,34 @@ def verdict(cmds, idx):
     if any(x is None for x in codes):
         return "BLOCKED"
     return "PASS" if all(x == 0 for x in codes) else "FAIL"
+
+
+def code_checks(r):
+    """G3: run each app code check and record its exit code. Without the tools it is BLOCKED."""
+    app = r.root / "app"
+    node = shutil.which("node")
+
+    def blocked(why):
+        r.commands.append({"cmd": "check-all.mjs --list-code", "exit_code": None, "summary": why})
+        return {"status": "BLOCKED", "method": why, "commands": [len(r.commands) - 1]}
+
+    if not node:
+        return blocked("node is not installed")
+    if not (app / "scripts/check-all.mjs").exists():
+        return blocked("app/scripts/check-all.mjs is missing")
+    if not (app / "node_modules").is_dir():
+        return blocked("app packages are not installed")
+    try:
+        listed = subprocess.run([node, "scripts/check-all.mjs", "--list-code"], cwd=str(app),
+                                capture_output=True, text=True, timeout=60)
+        checks = json.loads(listed.stdout) if listed.returncode == 0 else []
+        ran = [r.run(name, [node] + args, cwd=app) for name, args in checks]
+    except (OSError, subprocess.TimeoutExpired, ValueError, TypeError):
+        ran = []
+    if not ran:
+        return blocked("the code checks could not be listed")
+    return {"status": verdict(r.commands, ran), "commands": ran,
+            "method": "type checks, import rules, unit and DOM tests, build; no format or general lint check exists"}
 
 
 def git_ref(root):
@@ -133,6 +165,8 @@ def run(root, record):
     else:
         for g in ("G3", "G4"):
             gates[g] = {"status": "NOT_RUN", "reason": "not computed by run_gates.py"}
+        if meta.get("type") == "code":
+            gates["G3"] = code_checks(r)
     gates["G2"] = {"status": "NOT_RUN", "reason": "architecture compliance needs a reviewer"}
     gates["G7"] = {"status": "NOT_RUN", "reason": "computed by check_completion.py"}
     ev = {
@@ -155,8 +189,25 @@ def merge_reviews(ev, path):
         old = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return ev
+    old_commands = old.get("commands") or []
     for g, e in (old.get("gates") or {}).items():
+        if g == "G3" and ev["gates"].get(g, {}).get("commands"):
+            # Computed in this run: it wins. An earlier review is kept only as history.
+            review = e.get("review") or e.get("previous_review")
+            if review:
+                ev["gates"][g]["previous_review"] = review
+            continue
         if e.get("review") or (g in ("G2", "G3", "G4") and e.get("status") not in (None, "NOT_RUN")):
+            if e.get("commands"):
+                # Kept entries cite commands by position, so their commands come along.
+                kept = []
+                for i in e["commands"]:
+                    if isinstance(i, int) and 0 <= i < len(old_commands):
+                        ev["commands"].append(old_commands[i])
+                        kept.append(len(ev["commands"]) - 1)
+                    else:
+                        kept.append(-1)  # was not in the old evidence: stays invalid
+                e = dict(e, commands=kept)
             ev["gates"][g] = e
     for k in ("findings", "limitations", "files_changed", "agent_interpretation", "unverified"):
         if k in old:

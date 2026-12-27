@@ -11,7 +11,7 @@ A task is never complete because files were written. It is complete when every m
 
 ## Steps
 1. **Move the record to VERIFYING.**
-2. **Run the gates:** `python3 scripts/harness/run_gates.py --write docs/05-development/tasks/<ID>.md`. It runs G1, G5 and G6, and sets G3/G4 only where they cannot apply. It never marks G2 PASS.
+2. **Run the gates:** `python3 scripts/harness/run_gates.py --write docs/05-development/tasks/<ID>.md`. It runs G1, G5 and G6, runs G3 for `code` tasks (type checks, import rules, unit and DOM tests, build), and otherwise sets G3/G4 only where they cannot apply. It never marks G2 or G4 PASS.
 3. **Independent review (G2, G5 when relevant).** Ask one fitting advisory agent (`system-architect` for architecture compliance, `security-reviewer` for security, `qa-engineer` to re-run checks). Skip review only for risk: low documentation tasks. Record each review in the evidence file under the gate as `"review": {"by": ..., "summary": ...}`. An agent's opinion is interpretation, not observed evidence; label it so.
 4. **On a failed gate:** investigate the cause, fix, and re-run only the affected gate. At most 2 attempts per cause. Then set BLOCKED and write `templates/reports/BLOCKER_REPORT.md`.
 5. **Check readiness:** `python3 scripts/harness/check_completion.py --target READY_FOR_APPROVAL <record>`. Exit 1 means it is not ready; report the reasons as they are.

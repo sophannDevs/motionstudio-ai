@@ -354,6 +354,72 @@ class RunGates(Base):
         self.assertNotIn(str(self.f.root), json.dumps(ev))
 
 
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class RunGatesG3(Base):
+    """G3 runs the code checks that app/scripts/check-all.mjs lists."""
+
+    def app(self, exit_code=0, packages=True):
+        checks = [["a check", ["-e", "process.exit(%d)" % exit_code]]]
+        self.f.write("app/scripts/check-all.mjs", "console.log(%s)\n" % json.dumps(json.dumps(checks)))
+        if packages:
+            self.f.write("app/node_modules/.keep", "")
+
+    def gates(self, type_="code"):
+        record = self.f.record()
+        record.write_text(record.read_text().replace("type: doc", "type: " + type_))
+        cli("run_gates.py", "--root", self.f.root, "--write", record)
+        return json.loads(self.evidence_path().read_text())
+
+    def evidence_path(self):
+        return self.f.root / "docs/05-development/evidence/DEV-001.json"
+
+    def old_evidence(self, **gates):
+        self.f.write("docs/05-development/evidence/DEV-001.json", json.dumps({
+            "task": "DEV-001", "commands": [{"cmd": "old test run", "exit_code": 0, "summary": "ok"}],
+            "gates": gates}))
+
+    def command_names(self, ev, gate):
+        return [ev["commands"][i]["cmd"] for i in ev["gates"][gate]["commands"]]
+
+    def test_every_command_exits_0_is_pass(self):
+        self.app()
+        ev = self.gates()
+        self.assertEqual(ev["gates"]["G3"]["status"], "PASS")
+        self.assertEqual(self.command_names(ev, "G3"), ["a check"])
+
+    def test_a_failing_command_is_fail(self):
+        self.app(exit_code=1)
+        self.assertEqual(self.gates()["gates"]["G3"]["status"], "FAIL")
+
+    def test_missing_packages_are_blocked(self):
+        self.app(packages=False)
+        self.assertEqual(self.gates()["gates"]["G3"]["status"], "BLOCKED")
+
+    def test_missing_list_is_blocked(self):
+        self.assertEqual(self.gates()["gates"]["G3"]["status"], "BLOCKED")
+
+    def test_poc_stays_not_run(self):
+        self.app()
+        self.assertEqual(self.gates("poc")["gates"]["G3"]["status"], "NOT_RUN")
+
+    def test_old_pass_never_replaces_a_new_fail(self):
+        self.app(exit_code=1)
+        review = {"by": "qa-engineer", "summary": "passed last week"}
+        self.old_evidence(G3={"status": "PASS", "commands": [0], "review": review})
+        g3 = self.gates()["gates"]["G3"]
+        self.assertEqual(g3["status"], "FAIL")
+        self.assertNotIn("review", g3)
+        self.assertEqual(g3["previous_review"], review)
+
+    def test_kept_entry_still_points_at_its_own_commands(self):
+        self.app()
+        self.old_evidence(G4={"status": "PASS", "commands": [0]})
+        ev = self.gates()
+        self.assertEqual(self.command_names(ev, "G4"), ["old test run"])
+        # and again, from the evidence just written
+        self.assertEqual(self.command_names(self.gates(), "G4"), ["old test run"])
+
+
 class Handoff(unittest.TestCase):
     """Uses a throw-away git repository."""
 

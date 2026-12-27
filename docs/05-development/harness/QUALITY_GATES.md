@@ -53,7 +53,10 @@ A deferred gate becomes active only when the thing it checks exists, with the ow
 
 ## 4. Running the gates
 
-`python3 scripts/harness/run_gates.py --write docs/05-development/tasks/<ID>.md` computes G1, G5 and G6, marks G3 and G4 NOT_APPLICABLE only for `doc` and `research` tasks, and leaves G2 and G7 NOT_RUN. A reviewer's entry for G2 (or any gate) is written into the evidence file and is kept on re-run. `check_completion.py` then decides G7.
+`python3 scripts/harness/run_gates.py --write docs/05-development/tasks/<ID>.md` computes G1, G5 and G6, computes G3 for `code` tasks, marks G3 and G4 NOT_APPLICABLE only for `doc` and `research` tasks, and leaves G2 and G7 NOT_RUN.
+
+- **G3** runs the code checks that `app/scripts/check-all.mjs --list-code` names: the four type checks, import rules, unit and DOM tests, and the production build. It is BLOCKED without Node or the installed packages. The project has no format or general lint check, and desktop tests are not included.
+- A reviewer's entry for G2 (or any other gate) is written into the evidence file and is kept on re-run, with the commands it cites. A G3 result computed in the run replaces a saved one; an earlier review stays as `previous_review`. `check_completion.py` then decides G7.
 
 ---
 
@@ -62,3 +65,4 @@ A deferred gate becomes active only when the thing it checks exists, with the ow
 | Date | Change |
 |---|---|
 | 2026-12-12 | Created in Phase 6 |
+| 2026-12-27 | §4: `run_gates.py` computes G3 for `code` tasks and no longer keeps a saved G3 result over a computed one (owner approved) |

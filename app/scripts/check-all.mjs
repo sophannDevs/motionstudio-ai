@@ -8,11 +8,21 @@ const repo = fileURLToPath(new URL('../..', import.meta.url));
 const node = process.execPath;
 const python = process.platform === 'win32' ? 'python' : 'python3';
 
-const tsc = (name) => [`type check: ${name}`, app, node, ['node_modules/typescript/bin/tsc', '-p', `tsconfig.${name}.json`, '--noEmit']];
-const checks = [
+const tsc = (name) => [`type check: ${name}`, ['node_modules/typescript/bin/tsc', '-p', `tsconfig.${name}.json`, '--noEmit']];
+// The app code checks, each run with Node from app/.
+const code = [
   ...['shared', 'node', 'web', 'e2e'].map(tsc),
-  ['import rules', app, node, ['scripts/check-imports.mjs']],
-  ['unit and DOM tests', app, node, ['node_modules/vitest/vitest.mjs', 'run', '--project', 'unit', '--project', 'dom']],
+  ['import rules', ['scripts/check-imports.mjs']],
+  ['unit and DOM tests', ['node_modules/vitest/vitest.mjs', 'run', '--project', 'unit', '--project', 'dom']],
+];
+// Gate G3 (scripts/harness/run_gates.py) asks for this list, so there is only one. It also builds the app.
+if (process.argv.includes('--list-code')) {
+  console.log(JSON.stringify([...code, ['production build', ['node_modules/electron-vite/bin/electron-vite.js', 'build']]]));
+  process.exit(0);
+}
+
+const checks = [
+  ...code.map(([name, args]) => [name, app, node, args]),
   ['docs', repo, python, ['tools/docs/check_docs.py']],
   ['IDs', repo, python, ['scripts/harness/check_ids.py']],
   ['index', repo, python, ['scripts/harness/check_index.py']],

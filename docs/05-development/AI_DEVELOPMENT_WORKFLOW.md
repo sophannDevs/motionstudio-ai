@@ -209,3 +209,4 @@ This builds on DEC-006.
 | 2026-12-12 | Phase 6: four skills added (§6.1); §6.2 and §6.4 updated for the harness (DEC-031) |
 | 2026-12-13 | §9: AI sessions run app checks with `node`, not `pnpm`; command list added to `CLAUDE.md` (owner approved) |
 | 2026-12-27 | §9: project status moved from `CLAUDE.md` to PROJECT_STATUS.md (DEC-064; owner approved) |
+| 2026-12-27 | `task-complete`: the gate script now runs G3 for `code` tasks (QUALITY_GATES §4; owner approved) |

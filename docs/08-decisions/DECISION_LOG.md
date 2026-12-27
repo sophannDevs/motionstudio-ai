@@ -1298,6 +1298,8 @@ The status stays PROPOSED.
 2. The harness tests pass on the Windows machine (KI-18).
 3. The owner approves.
 
+**Note (2026-12-27; status stays PROPOSED).** `run_gates.py` now computes G3 for `code` tasks: the checks that `app/scripts/check-all.mjs --list-code` names, including the production build. A computed G3 result replaces a saved one, and a kept entry carries its commands with it ([QUALITY_GATES.md](../05-development/harness/QUALITY_GATES.md) §4). There is still no format or general lint check.
+
 
 ## DEC-032 · macOS (Apple silicon) as an MVP platform
 
@@ -2349,3 +2351,4 @@ The status stays PROPOSED.
 | 2026-12-27 | DEC-063 added (voice precision is a setting; float32 stays the default), PROPOSED |
 | 2026-12-27 | DEC-063: dated note (the owner made bfloat16 the default); status unchanged |
 | 2026-12-27 | DEC-064 added (project status is kept outside CLAUDE.md), PROPOSED |
+| 2026-12-27 | DEC-031: dated note (`run_gates.py` computes G3); status unchanged |

@@ -188,7 +188,7 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | Type check | `pnpm typecheck` | Four checks: `src/shared` with no host globals, then main and preload, renderer, and e2e |
 | Import rules | `pnpm lint:imports` | `scripts/check-imports.mjs`: the ARCHITECTURE §15 dependency rules |
 | Unit and component tests | `pnpm test` | Vitest: the `unit` (Node) and `dom` (jsdom) projects |
-| All checks | `pnpm check` | Type check, import rules and tests in one command (DEV-040) |
+| All checks | `pnpm check`, or `node scripts/check-all.mjs` | Type check, import rules, unit and DOM tests, and the repository's docs, ID, index, design-baseline and harness checks, with each exit code (DEV-040). Desktop tests are not included |
 | Production build | `pnpm build` | Writes `out/main`, `out/preload` and `out/renderer` |
 | Desktop tests | `pnpm build && pnpm test:e2e` | Playwright launches the built app from `app/` in a throwaway user-data folder. Screenshots go to `test-results/screens/` |
 | Fixture pack | `pnpm fixtures` | Rewrites `e2e/fixtures/pack/` from `scripts/make-fixture-pack.mjs` (DEV-002). Run it after changing the script and commit both; `test/unit/fixturePack.test.ts` fails while they differ |
@@ -219,3 +219,4 @@ The app lives in `app/`. It is a standalone pnpm project (DEC-037) with its own 
 | 2026-12-16 | DEV-151: §10, the third-party notices command |
 | 2026-12-16 | §1, §2, §8: the GitHub CLI 2.106.1 (installed 2026-12-16, signed in to the owner's account); the Phase 4 "not installed" rows updated |
 | 2026-12-19 | §10: Windows 11 run recorded (M8); B-05 still open; pnpm not used by AI sessions (decisions D8, D9) |
+| 2026-12-27 | §10: the all-checks command now also runs the repository checks and reports each exit code (`app/scripts/check-all.mjs`) |

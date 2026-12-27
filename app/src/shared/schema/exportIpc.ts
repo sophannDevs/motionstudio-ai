@@ -6,7 +6,7 @@ import { fixLinkSchema } from './errors';
 import { IdSchema, ProjectDocumentSchema } from './project';
 import { GrantSchema } from './projectIpc';
 
-export const EXPORT_PRESET_IDS = ['youtube', 'shorts', 'tiktok', 'facebook', 'reels', 'feed'] as const;
+export const EXPORT_PRESET_IDS = ['youtube', 'youtube2k', 'shorts', 'tiktok', 'facebook', 'reels', 'feed'] as const;
 export const ExportConfigSchema = z.strictObject({
   presetId: z.enum(EXPORT_PRESET_IDS),
   quality: z.enum(['draft', 'standard', 'high']),

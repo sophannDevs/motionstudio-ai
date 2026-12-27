@@ -133,6 +133,12 @@ The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/0
 | DD-39 | **Animation prompt in AI Studio.** Step 1 offers a choice: Animation prompt or Script. A prompt gets a list of the pictures, a text box, **Generate Animation**, and a list of what the app understood, in which each step can be corrected. It takes the place of the box for a pasted plan (DD-38). The approach is approved; the full screen proposal comes at the start of DEV-286, for the owner's approval | AI Studio (SCR-05) | STORY-09 to STORY-11 |
 | DD-40 | **A style for prompt animations.** The Animation prompt screen has a list, **Style**: Soft film (the first choice, as before) or Paper puppet (still camera, quick cuts, small stepped breath, poses that change at once, words above the speaker). In Paper puppet, **Narrator's words** is a switch that is off at first. Changing the style changes nothing until Generate Animation is pressed. The differences are listed in the proposal §6; the prototype and its screenshots are unchanged | AI Studio (SCR-05) | STORY-12 |
 
+## Decisions of 2026-12-27 (2K export)
+
+| ID | Decision | What changes in the design | Answers |
+|---|---|---|---|
+| DD-41 | **A 2K export preset.** Export has a seventh preset, **YouTube 2K 16:9** (2560×1440 at 30 fps), after YouTube 16:9. A project of exactly a preset's size starts with that preset selected. The other presets stay 1080p; the prototype and its screenshots are unchanged (owner: "Add 2K export") | Export (SCR-11): one more preset | EXPORT-02 |
+
 ---
 
 ## Change history
@@ -166,3 +172,4 @@ The owner approved the UI proposal [BUILD_FROM_PLAN_UI_PROPOSAL.md](../../docs/0
 | 2026-12-25 | DD-39 added: an animation prompt in AI Studio (owner, approval of the prompt-to-animation plan) |
 | 2026-12-25 | DD-39: the screen is built (DEV-286) and waits for the owner's approval; a step is corrected by its words, by leaving it out, or by choosing who is meant |
 | 2026-12-26 | DD-40 added: a style for prompt animations (owner, approval of the Paper puppet plan) |
+| 2026-12-27 | DD-41 added: a 2K (2560×1440) export preset (owner request) |

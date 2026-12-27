@@ -14,7 +14,7 @@ import { addAudioClip, setAudioClipGain, setAudioTrack } from '../../src/shared/
 import { PARITY_PSNR_DB, psnr } from '../support/psnr';
 import { parseRoute } from '../../src/shared/nav/routes';
 import { BUILTIN_PRESETS, frameCount, videoKbps, outputName, preflight, presetFits, resolveRange, usedAssets } from '../../src/shared/export';
-import { NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, type Asset, type ProjectDocument } from '../../src/shared/schema';
+import { EXPORT_PRESET_IDS, NEW_PROJECT_DEFAULTS, TIMEBASE, newProjectDocument, type Asset, type ProjectDocument } from '../../src/shared/schema';
 
 // The development FFmpeg, found as the app finds it (DEC-044), and this platform's encoder.
 const { ffmpeg: FFMPEG, ffprobe: FFPROBE } = await findTools({ packaged: false, resourcesPath: '', platform: process.platform, appPath: join(__dirname, '../..') });
@@ -25,7 +25,7 @@ const doc = (): ProjectDocument => newProjectDocument({ ids: { project: 'p1', sc
 describe('export rules (EXPORT-03, EXPORT-05)', () => {
   it('disables presets of another aspect, and counts frames that start inside the range', () => {
     const d = doc(); // 1920×1080
-    expect(BUILTIN_PRESETS.filter((p) => presetFits(p, d.settings)).map((p) => p.id)).toEqual(['youtube', 'facebook']);
+    expect(BUILTIN_PRESETS.filter((p) => presetFits(p, d.settings)).map((p) => p.id)).toEqual(['youtube', 'youtube2k', 'facebook']);
     expect(frameCount(0, 10 * TIMEBASE, 30)).toBe(300);
     expect(frameCount(0, TIMEBASE / 60, 30)).toBe(1);
   });
@@ -331,4 +331,11 @@ describe.skipIf(!FFMPEG || !FFPROBE || !ENCODER)(`encoding with the development 
       rmSync(dir, { recursive: true, force: true });
     }
   }, 120_000);
+});
+
+describe('the 2K preset (DD-41)', () => {
+  it('is 2560×1440, and every preset ID passes the schema', () => {
+    expect(BUILTIN_PRESETS.find((p) => p.id === 'youtube2k')).toMatchObject({ width: 2560, height: 1440, fps: 30 });
+    expect(BUILTIN_PRESETS.map((p) => p.id)).toEqual([...EXPORT_PRESET_IDS]);
+  });
 });

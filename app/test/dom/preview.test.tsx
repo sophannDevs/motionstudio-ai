@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { defaultConfig } from '../../src/renderer/features/export/ExportCheck';
 import { PreviewScreen } from '../../src/renderer/features/preview/PreviewScreen';
 import { EditorScreen } from '../../src/renderer/features/editor/EditorScreen';
 import { useEditorStore } from '../../src/renderer/features/editor/editorStore';
@@ -133,5 +134,18 @@ describe('Preview (TIME-06)', () => {
     );
     // The header's link; the Workflow bar has a Preview step too (DEV-056).
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Preview' }).getAttribute('href')).toBe('/preview');
+  });
+});
+
+describe('the default export preset (DD-41)', () => {
+  it('is the one of the project size, else the first of its shape', () => {
+    const pick = (width: number, height: number) => {
+      const doc = newProjectDocument({ ids: { project: 'p1', scene: 's1', camera: 'c1' }, name: 'Demo', settings: { ...NEW_PROJECT_DEFAULTS.settings, width, height }, now: NOW, appVersion: '0.1.0' });
+      return defaultConfig(doc).presetId;
+    };
+    expect(pick(2560, 1440)).toBe('youtube2k');
+    expect(pick(1920, 1080)).toBe('youtube');
+    expect(pick(1280, 720)).toBe('youtube');
+    expect(pick(1080, 1920)).toBe('shorts');
   });
 });

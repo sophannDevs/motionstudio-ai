@@ -16,9 +16,10 @@ export interface BuiltinPreset {
   fps: number;
 }
 
-/** MP4, H.264 and AAC, all 1080p at 30 fps (EXPORT_ENGINE §1, IS:458). */
+/** MP4, H.264 and AAC at 30 fps (EXPORT_ENGINE §1, IS:458): 1080p, and one 2K (1440p) preset (DD-41). */
 export const BUILTIN_PRESETS: readonly BuiltinPreset[] = [
   { id: 'youtube', name: 'YouTube 16:9', width: 1920, height: 1080, fps: 30 },
+  { id: 'youtube2k', name: 'YouTube 2K 16:9', width: 2560, height: 1440, fps: 30 },
   { id: 'shorts', name: 'YouTube Shorts 9:16', width: 1080, height: 1920, fps: 30 },
   { id: 'tiktok', name: 'TikTok 9:16', width: 1080, height: 1920, fps: 30 },
   { id: 'facebook', name: 'Facebook 16:9', width: 1920, height: 1080, fps: 30 },

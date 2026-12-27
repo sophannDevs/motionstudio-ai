@@ -1,0 +1,217 @@
+{
+ "label": "new-bf16",
+ "date": "2026-12-27",
+ "machine": "arm64",
+ "macos": "27.0.1",
+ "env": {
+  "MS_VOXCPM_DTYPE": "bfloat16"
+ },
+ "settings": {
+  "seed": 42,
+  "cfgValue": 2.2,
+  "inferenceTimesteps": 12,
+  "pauseMs": 300
+ },
+ "swapBeforeMb": 5241.94,
+ "loadSec": 33.3,
+ "device": "mps:0",
+ "dtype": "bfloat16",
+ "afterLoad": {
+  "footprintMb": 7628,
+  "peakFootprintMb": 11264,
+  "rssMb": 203,
+  "cpuSec": 25.6
+ },
+ "referenceSha256": "a006e13939ee682a1cf5d3109b46e4e155b807dba31632005fecd38c184d540d",
+ "warmUp": {
+  "chars": 48,
+  "wallSec": 13.45,
+  "audioSec": 2.857,
+  "rtf": 4.71,
+  "sha256": "1ab2433df64bb917a5e803b0162169030013dda69ab23a5515ec6545d257e29a",
+  "metrics": {
+   "dtype": "bfloat16",
+   "genSec": 13.44,
+   "rtf": 4.7,
+   "retries": 0,
+   "refCacheHits": 0,
+   "kvLength": 1024,
+   "mpsAllocatedMb": 5339,
+   "mpsDriverMb": 5951
+  }
+ },
+ "lines": [
+  {
+   "chars": 53,
+   "wallSec": 9.21,
+   "audioSec": 4.48,
+   "rtf": 2.06,
+   "sha256": "79af81bc6fa52a06dd3a7d102d274621c4f1f54f6e59433a4b716a363286d1eb",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 9.21,
+    "rtf": 2.06,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5282,
+    "mpsDriverMb": 5988
+   }
+  },
+  {
+   "chars": 29,
+   "wallSec": 3.96,
+   "audioSec": 1.823,
+   "rtf": 2.17,
+   "sha256": "6e90ff4b8bc343894cdd9af1cec4aac01c8776d8197b4ce3b42f71bbd5abfe86",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 3.96,
+    "rtf": 2.17,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5278,
+    "mpsDriverMb": 5989
+   }
+  },
+  {
+   "chars": 23,
+   "wallSec": 6.21,
+   "audioSec": 2.492,
+   "rtf": 2.49,
+   "sha256": "6bc970ff4be03bae5b1bb8005cac85e2cc1233b1b0d317393edd79a50af61053",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 6.21,
+    "rtf": 2.49,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5280,
+    "mpsDriverMb": 5991
+   }
+  },
+  {
+   "chars": 44,
+   "wallSec": 5.83,
+   "audioSec": 2.515,
+   "rtf": 2.32,
+   "sha256": "1964cddfcb41657f7f09a24f7b44af982a0983ba9f4626cd6d495030e4e657e8",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 5.83,
+    "rtf": 2.32,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5278,
+    "mpsDriverMb": 6000
+   }
+  },
+  {
+   "chars": 42,
+   "wallSec": 7.59,
+   "audioSec": 2.691,
+   "rtf": 2.82,
+   "sha256": "001d81c856ec457187b1c788749f64f0e2298cabadeb226ce7cd6fc7cdc2f95c",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 7.59,
+    "rtf": 2.82,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 2048,
+    "mpsAllocatedMb": 5314,
+    "mpsDriverMb": 5997
+   }
+  },
+  {
+   "chars": 44,
+   "wallSec": 6.87,
+   "audioSec": 3.15,
+   "rtf": 2.18,
+   "sha256": "6482d5eaf611bbed7cf168898532ae2aa5809c1a4b5336928330c61a982221a8",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 6.87,
+    "rtf": 2.18,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5271,
+    "mpsDriverMb": 5998
+   }
+  },
+  {
+   "chars": 49,
+   "wallSec": 8.31,
+   "audioSec": 3.221,
+   "rtf": 2.58,
+   "sha256": "d75d186d293defcc49a7c15d8fc28a35794f6a01963299cf122a139a29ffa254",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 8.31,
+    "rtf": 2.58,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 2048,
+    "mpsAllocatedMb": 5311,
+    "mpsDriverMb": 6004
+   }
+  },
+  {
+   "chars": 44,
+   "wallSec": 4.71,
+   "audioSec": 2.659,
+   "rtf": 1.77,
+   "sha256": "59cf2b4efdb51e90bf8a90123f16a70633ce33067d88934aabe4915ec2e4e63c",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 4.7,
+    "rtf": 1.77,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5268,
+    "mpsDriverMb": 6004
+   }
+  },
+  {
+   "chars": 120,
+   "wallSec": 22.46,
+   "audioSec": 8.535,
+   "rtf": 2.63,
+   "sha256": "39f79bef23dcc5f241998c8e22e3005b15d5e8e0fc3ba8986bed7b1b2068ef97",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 22.46,
+    "rtf": 2.63,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 4096,
+    "mpsAllocatedMb": 5394,
+    "mpsDriverMb": 7034
+   }
+  }
+ ],
+ "afterLines": {
+  "footprintMb": 8795,
+  "peakFootprintMb": 11264,
+  "rssMb": 148,
+  "cpuSec": 52.1
+ },
+ "afterIdle": {
+  "seconds": 40,
+  "footprintMb": 6996,
+  "peakFootprintMb": 11264
+ },
+ "swapAfterMb": 5126.5,
+ "total": {
+  "lines": 9,
+  "audioSec": 31.57,
+  "wallSec": 75.15,
+  "rtf": 2.38
+ },
+ "badcaseRetries": 0
+}

@@ -1,0 +1,76 @@
+{
+ "label": "new-float32",
+ "date": "2026-12-27",
+ "machine": "arm64",
+ "macos": "27.0.1",
+ "env": {
+  "MS_VOXCPM_DTYPE": "float32"
+ },
+ "settings": {
+  "seed": 42,
+  "cfgValue": 2.2,
+  "inferenceTimesteps": 12,
+  "pauseMs": 300
+ },
+ "swapBeforeMb": 4740.06,
+ "loadSec": 117.4,
+ "device": "mps:0",
+ "dtype": "float32",
+ "afterLoad": {
+  "footprintMb": 11264,
+  "peakFootprintMb": 13312,
+  "rssMb": 138,
+  "cpuSec": 27.2
+ },
+ "referenceSha256": "a006e13939ee682a1cf5d3109b46e4e155b807dba31632005fecd38c184d540d",
+ "warmUp": {
+  "chars": 48,
+  "wallSec": 277.0,
+  "audioSec": 2.895,
+  "rtf": 95.68,
+  "sha256": "9029356be50f798295a5db3f47155bf8b692d3d86c0ecc1547c3021976e9b436",
+  "metrics": {
+   "dtype": "float32",
+   "genSec": 276.96,
+   "rtf": 95.67,
+   "retries": 0,
+   "refCacheHits": 0,
+   "kvLength": 8192,
+   "mpsAllocatedMb": 10276,
+   "mpsDriverMb": 11070
+  }
+ },
+ "lines": [
+  {
+   "chars": 53,
+   "wallSec": 20.01,
+   "audioSec": 3.894,
+   "rtf": 5.14,
+   "sha256": "7d2e4321fbcedbe8ded4b843c0478844d8f947b3c64fa3f52dabb026da164099",
+   "metrics": {
+    "dtype": "float32",
+    "genSec": 20.0,
+    "rtf": 5.13,
+    "retries": 0,
+    "refCacheHits": 1,
+    "kvLength": 8192,
+    "mpsAllocatedMb": 10238,
+    "mpsDriverMb": 11091
+   }
+  }
+ ],
+ "afterLines": {
+  "footprintMb": 12288,
+  "peakFootprintMb": 13312,
+  "rssMb": 61,
+  "cpuSec": 73.4
+ },
+ "swapAfterMb": 5900.88,
+ "total": {
+  "lines": 1,
+  "audioSec": 3.89,
+  "wallSec": 20.01,
+  "rtf": 5.14
+ },
+ "badcaseRetries": 0
+}

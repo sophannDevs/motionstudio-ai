@@ -1,0 +1,213 @@
+{
+ "label": "new-bf16-no-refcache",
+ "date": "2026-12-27",
+ "machine": "arm64",
+ "macos": "27.0.1",
+ "env": {
+  "MS_VOXCPM_DTYPE": "bfloat16",
+  "MS_VOXCPM_REF_CACHE": "0"
+ },
+ "settings": {
+  "seed": 42,
+  "cfgValue": 2.2,
+  "inferenceTimesteps": 12,
+  "pauseMs": 300
+ },
+ "swapBeforeMb": 4717.44,
+ "loadSec": 135.5,
+ "device": "mps:0",
+ "dtype": "bfloat16",
+ "afterLoad": {
+  "footprintMb": 7108,
+  "peakFootprintMb": 10240,
+  "rssMb": 136,
+  "cpuSec": 37.5
+ },
+ "referenceSha256": "a006e13939ee682a1cf5d3109b46e4e155b807dba31632005fecd38c184d540d",
+ "warmUp": {
+  "chars": 48,
+  "wallSec": 76.56,
+  "audioSec": 2.857,
+  "rtf": 26.8,
+  "sha256": "1ab2433df64bb917a5e803b0162169030013dda69ab23a5515ec6545d257e29a",
+  "metrics": {
+   "dtype": "bfloat16",
+   "genSec": 76.5,
+   "rtf": 26.77,
+   "retries": 0,
+   "refCacheHits": 0,
+   "kvLength": 1024,
+   "mpsAllocatedMb": 5339,
+   "mpsDriverMb": 5951
+  }
+ },
+ "lines": [
+  {
+   "chars": 53,
+   "wallSec": 15.55,
+   "audioSec": 4.48,
+   "rtf": 3.47,
+   "sha256": "79af81bc6fa52a06dd3a7d102d274621c4f1f54f6e59433a4b716a363286d1eb",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 15.53,
+    "rtf": 3.47,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5241,
+    "mpsDriverMb": 7012
+   }
+  },
+  {
+   "chars": 29,
+   "wallSec": 7.16,
+   "audioSec": 1.823,
+   "rtf": 3.93,
+   "sha256": "6e90ff4b8bc343894cdd9af1cec4aac01c8776d8197b4ce3b42f71bbd5abfe86",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 7.15,
+    "rtf": 3.92,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5227,
+    "mpsDriverMb": 7013
+   }
+  },
+  {
+   "chars": 23,
+   "wallSec": 6.14,
+   "audioSec": 2.492,
+   "rtf": 2.46,
+   "sha256": "6bc970ff4be03bae5b1bb8005cac85e2cc1233b1b0d317393edd79a50af61053",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 6.13,
+    "rtf": 2.46,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5220,
+    "mpsDriverMb": 7015
+   }
+  },
+  {
+   "chars": 44,
+   "wallSec": 5.7,
+   "audioSec": 2.515,
+   "rtf": 2.27,
+   "sha256": "1964cddfcb41657f7f09a24f7b44af982a0983ba9f4626cd6d495030e4e657e8",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 5.7,
+    "rtf": 2.27,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5227,
+    "mpsDriverMb": 7024
+   }
+  },
+  {
+   "chars": 42,
+   "wallSec": 192.75,
+   "audioSec": 2.691,
+   "rtf": 71.63,
+   "sha256": "001d81c856ec457187b1c788749f64f0e2298cabadeb226ce7cd6fc7cdc2f95c",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 192.75,
+    "rtf": 71.64,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 2048,
+    "mpsAllocatedMb": 5264,
+    "mpsDriverMb": 7021
+   }
+  },
+  {
+   "chars": 44,
+   "wallSec": 8.89,
+   "audioSec": 3.15,
+   "rtf": 2.82,
+   "sha256": "6482d5eaf611bbed7cf168898532ae2aa5809c1a4b5336928330c61a982221a8",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 8.88,
+    "rtf": 2.82,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5191,
+    "mpsDriverMb": 6002
+   }
+  },
+  {
+   "chars": 49,
+   "wallSec": 9.21,
+   "audioSec": 3.221,
+   "rtf": 2.86,
+   "sha256": "d75d186d293defcc49a7c15d8fc28a35794f6a01963299cf122a139a29ffa254",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 9.2,
+    "rtf": 2.86,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 2048,
+    "mpsAllocatedMb": 5227,
+    "mpsDriverMb": 7030
+   }
+  },
+  {
+   "chars": 44,
+   "wallSec": 4.72,
+   "audioSec": 2.659,
+   "rtf": 1.78,
+   "sha256": "59cf2b4efdb51e90bf8a90123f16a70633ce33067d88934aabe4915ec2e4e63c",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 4.72,
+    "rtf": 1.78,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 1024,
+    "mpsAllocatedMb": 5188,
+    "mpsDriverMb": 6044
+   }
+  },
+  {
+   "chars": 120,
+   "wallSec": 18.02,
+   "audioSec": 8.535,
+   "rtf": 2.11,
+   "sha256": "39f79bef23dcc5f241998c8e22e3005b15d5e8e0fc3ba8986bed7b1b2068ef97",
+   "metrics": {
+    "dtype": "bfloat16",
+    "genSec": 18.02,
+    "rtf": 2.11,
+    "retries": 0,
+    "refCacheHits": 0,
+    "kvLength": 4096,
+    "mpsAllocatedMb": 5310,
+    "mpsDriverMb": 7044
+   }
+  }
+ ],
+ "afterLines": {
+  "footprintMb": 8041,
+  "peakFootprintMb": 10240,
+  "rssMb": 417,
+  "cpuSec": 100.8
+ },
+ "swapAfterMb": 4786.38,
+ "total": {
+  "lines": 9,
+  "audioSec": 31.57,
+  "wallSec": 268.14,
+  "rtf": 8.49
+ },
+ "badcaseRetries": 0
+}

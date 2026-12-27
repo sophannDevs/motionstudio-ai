@@ -65,6 +65,36 @@ Environment variables, read by main at start-up:
 | `MS_VOXCPM_HF_HOME` | the user's default Hugging Face cache | Cache folder that holds the pinned snapshot |
 | `MS_VOXCPM_DEVICE` | `auto` | `cpu`, `mps` or `cuda`; use `cpu` when the GPU runs out of memory |
 | `MS_VOXCPM_MODEL_DIR` | unset | A folder with the model files, used instead of the cache |
+| `MS_VOXCPM_DTYPE` | `bfloat16` | `bfloat16` or `float32`; matters only on an Apple GPU. See §4.1 |
+
+### 4.1 Speed and memory
+
+`bfloat16` is the model's stored precision, and the app uses it by default (the owner's choice, 2026-12-27). On its own the library would use `float32` on an Apple GPU, which doubles the memory for the weights. To go back, set `MS_VOXCPM_DTYPE=float32` when you start the app. If the model does not load in `bfloat16`, the sidecar loads it in `float32`.
+
+The two precisions give different audio, and the library warns of glitches in `bfloat16` on Apple GPUs, so listen to the takes. A take already chosen is not marked **Changed** when the precision changes; to give a chapter one sound, regenerate all its lines. Takes made before 2026-12-27 are `float32`.
+
+In both precisions the sidecar encodes a voice reference once per file instead of once per chunk, and gives unused GPU memory back after 30 seconds without work. In `bfloat16` on an Apple GPU it also sizes the decode cache to the line. The log records precision, generation time, real-time factor (RTF, generation time divided by audio time), retries and GPU memory, never line text. The switches `MS_VOXCPM_REF_CACHE`, `MS_VOXCPM_KV_TRIM` and `MS_VOXCPM_IDLE_RELEASE_SEC` are for benchmarking: the app does not pass them to the sidecar.
+
+**Measured** (TESTED, 2026-12-27, Apple M3 Pro, 18 GiB; one run each with [`bench_sidecar.py`](../../experiments/voice/bench_sidecar.py), 12 steps, guidance 2.2, one voice reference):
+
+| | Old sidecar, `float32` | New sidecar, `bfloat16` |
+|---|---|---|
+| First 8 test lines: audio / time | 22.78 s / 766.4 s | 23.03 s / 52.69 s |
+| RTF over those lines | 33.64 | 2.29 |
+| Model load | not recorded | 33.3 s |
+| Peak memory (physical footprint) | not recorded | 11,264 MB (6,996 MB after 40 s idle) |
+
+In the app, one chapter in `bfloat16` the same day (23 takes, 94.2 s of audio) had a median RTF of 1.81 and no retries; the first line took 32.1 s and the slowest after it 13.5 s (from the app log).
+
+The Mac was swapping during the `float32` run, so the difference overstates what to expect on a free machine. Over 256 earlier app lines in `float32`, the median line had RTF 3.32 (from the app log, not a controlled run). **Each change on its own** (same 9 lines, `bfloat16`):
+
+| Run | RTF | Audio compared with both changes on |
+|---|---|---|
+| Both changes on | 2.38 | |
+| Reference encoded for every chunk | 2.61 without one stalled line (8.49 with it) | All 9 files identical |
+| Full 8192-position decode cache | 2.52 | 8 of 9 files differ |
+
+Both gains are small and each was measured once, so they are within the noise of this Mac. In `float32`, the new sidecar's first test line was byte-identical to the old sidecar's (one line compared). Not measured: listening quality, and any device other than the Apple GPU. Data: the `speed-*.json` files in [`experiments/voice/results`](../../experiments/voice/results/speed-new-bf16.json). The wrappers have model-free checks: [`test_sidecar_wrappers.py`](../../experiments/voice/test_sidecar_wrappers.py).
 
 Before it loads, the sidecar checks the SHA-256 of all eight model files against the table pinned in `voxcpm_sidecar.py` and refuses a folder that differs, including one set by `MS_VOXCPM_MODEL_DIR` (V-4). A packaged build has no default Python, so voice shows **unavailable** until sidecar packaging exists (DEC-039 validation 3).
 
@@ -84,7 +114,8 @@ Before it loads, the sidecar checks the SHA-256 of all eight model files against
 |---|---|---|
 | "The VoxCPM2 Python environment is not installed" | No interpreter at the default path, or `MS_VOXCPM_PYTHON` is wrong | Do §3 step 1, or set `MS_VOXCPM_PYTHON` |
 | "The voice model could not be loaded" and the log shows `LocalEntryNotFoundError` | A file of the pinned snapshot is missing or a cache link is broken | Run §3 step 3. Point `MS_VOXCPM_HF_HOME` at a complete cache, or repeat step 2 (with the owner's approval) |
-| "ran out of memory" | GPU or RAM too small | Close other apps; set `MS_VOXCPM_DEVICE=cpu` |
+| "ran out of memory" | GPU or RAM too small | Close other apps; check that `MS_VOXCPM_DTYPE` is not `float32` (§4.1), or set `MS_VOXCPM_DEVICE=cpu` |
+| Lines take minutes each | The Mac is swapping | Close other apps; check that `MS_VOXCPM_DTYPE` is not `float32` (§4.1) |
 | "took too long and was restarted" | A line ran past 20 minutes (or the load past 10) | Split the line; use the GPU |
 | "stopped unexpectedly" | The Python process crashed | Try again; the next line restarts it. The log lists the exception names only |
 | A take sounds cut or rushed | The model ended a chunk early (TE-05 finding 5) | Regenerate, or split the sentence with ។ |
@@ -146,3 +177,5 @@ The owner approved DEV-141 with conditions ([TASKS.md](TASKS.md)): C1 the consen
 | 2026-12-19 | DEV-141 security review: consent rule enforced in main (§1), approval conditions (§8) |
 | 2026-12-19 | §9: condition C1 recorded as met (PR #47) |
 | 2026-12-19 | V-4 (model checksums verified before load) and V-6 (no interpreter override in packaged builds) built; C5 still open |
+| 2026-12-27 | §4.1 added: `MS_VOXCPM_DTYPE`, reference and cache changes, speed test (DEC-063); two rows in §6 |
+| 2026-12-27 | `bfloat16` made the default precision by the owner (§4, §4.1, §6; DEC-063 note) |

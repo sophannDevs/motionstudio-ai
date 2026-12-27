@@ -1,0 +1,61 @@
+{
+ "label": "old-float32-partial",
+ "date": "2026-12-27",
+ "note": "Original sidecar in float32. Stopped by hand after 8 of 9 lines because the Mac was swapping; taken from the console output, so it has no memory or hash data.",
+ "lines": [
+  {
+   "line": 0,
+   "audioSec": 3.89,
+   "wallSec": 128.77,
+   "rtf": 33.07
+  },
+  {
+   "line": 1,
+   "audioSec": 1.82,
+   "wallSec": 30.29,
+   "rtf": 16.64
+  },
+  {
+   "line": 2,
+   "audioSec": 2.49,
+   "wallSec": 32.82,
+   "rtf": 13.18
+  },
+  {
+   "line": 3,
+   "audioSec": 2.52,
+   "wallSec": 15.05,
+   "rtf": 5.96
+  },
+  {
+   "line": 4,
+   "audioSec": 2.9,
+   "wallSec": 70.72,
+   "rtf": 24.43
+  },
+  {
+   "line": 5,
+   "audioSec": 3.28,
+   "wallSec": 113.82,
+   "rtf": 34.72
+  },
+  {
+   "line": 6,
+   "audioSec": 3.22,
+   "wallSec": 94.42,
+   "rtf": 29.36
+  },
+  {
+   "line": 7,
+   "audioSec": 2.66,
+   "wallSec": 280.51,
+   "rtf": 105.42
+  }
+ ],
+ "total": {
+  "lines": 8,
+  "audioSec": 22.78,
+  "wallSec": 766.4,
+  "rtf": 33.64
+ }
+}

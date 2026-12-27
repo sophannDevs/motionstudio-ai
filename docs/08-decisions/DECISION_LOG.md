@@ -79,6 +79,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-060](#dec-060--a-library-character-is-a-character-package) | A library character is a character package | PROPOSED | Not yet reviewed (approach approved with the Phase 16A step 1 plan, owner, 2026-12-25) | DEV-243 (CHAR-14) |
 | [DEC-061](#dec-061--a-story-plan-is-a-closed-list-of-shots-and-actions-and-code-builds-it) | A story plan is a closed list of shots and actions, and code builds it | PROPOSED | `system-architect`, by reading, two rounds (approach approved with the plan, owner, 2026-12-25) | DEV-280 to DEV-283 (STORY-06 to STORY-08) |
 | [DEC-062](#dec-062--prompts-are-read-by-fixed-rules-without-a-language-model) | Prompts are read by fixed rules, without a language model | PROPOSED | Not yet reviewed (approach approved with the plan, owner, 2026-12-25) | DEV-284 (STORY-09) |
+| [DEC-063](#dec-063--voice-precision-is-a-setting-and-float32-stays-the-default) | Voice precision is a setting, and float32 stays the default | PROPOSED | bfloat16 made the default by the owner (note of 2026-12-27) | Owner listens; DEV-141 |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2223,6 +2224,35 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-063 · Voice precision is a setting, and float32 stays the default
+
+**Status:** PROPOSED · **Date:** 2026-12-27 · **Related:** DEC-039; DEV-141; [VOICE_SETUP.md](../05-development/VOICE_SETUP.md) §4.1.
+
+**Context.** On the owner's Mac (18 GiB of shared memory) the voice model in float32 swapped, and a line of a few seconds could take minutes. The weights are stored in bfloat16. The voxcpm library uses float32 on an Apple GPU because it reports glitches in lower precision there.
+
+**Proposal.**
+1. `MS_VOXCPM_DTYPE` selects `float32` (default) or `bfloat16`; main passes it to the sidecar. A failed bfloat16 load falls back to float32.
+2. The sidecar encodes a voice reference once per file content, and releases unused GPU memory when idle.
+3. It sizes the model's decode cache to the line only in bfloat16 on an Apple GPU, the one case measured. It changes the audio and gained little (VOICE_SETUP §4.1).
+4. Both wrap private methods of voxcpm 2.0.3 (`_inference`, `build_prompt_cache`), so a new version of the library needs a check of the wrappers.
+
+**Alternatives considered.**
+- bfloat16 as the default: faster, but it changes the voice and nobody has judged it by ear in a recorded test.
+- Fewer diffusion steps: changes the audio; not measured.
+- An MLX port: a second implementation with its own download and quality check.
+- A newer torch: needs an install; not measured here.
+
+**Consequences.**
+- On 2026-12-27 the owner approved bfloat16 for one chapter of their own.
+- One speed test, with the Mac swapping during the float32 run; figures in VOICE_SETUP §4.1.
+- Reusing the encoded reference gave identical files in bfloat16; one float32 line was identical between the old and new sidecar.
+
+**Validation required before acceptance.** The owner compares float32 and bfloat16 takes by ear; the owner decides whether to keep the smaller cache; the owner approves.
+
+**Note (2026-12-27; status stays PROPOSED).** The owner made bfloat16 the default, in place of float32 in the title and in point 1 above. `MS_VOXCPM_DTYPE=float32` goes back. So the smaller cache of point 3 is now on by default on an Apple GPU. No side-by-side listening result is recorded.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2291,3 +2321,5 @@ The status stays PROPOSED.
 | 2026-12-25 | DEC-061: dated note (effects proposed for the plan, own keys, a limit on loops); status unchanged |
 | 2026-12-25 | DEC-062 added (prompts are read by fixed rules, without a language model), PROPOSED |
 | 2026-12-26 | Dated note on DEC-061: two styles (DEV-288) |
+| 2026-12-27 | DEC-063 added (voice precision is a setting; float32 stays the default), PROPOSED |
+| 2026-12-27 | DEC-063: dated note (the owner made bfloat16 the default); status unchanged |

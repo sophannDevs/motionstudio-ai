@@ -23,6 +23,7 @@ Entry point to the engineering documentation for MotionStudio AI. It lists every
 | [05-development/MCP_CONFIGURATION.md](05-development/MCP_CONFIGURATION.md) | Configured, deferred and rejected MCP connectors, with verified facts | 4 · AI environment | For owner review |
 | [05-development/CONTEXT_MANAGEMENT.md](05-development/CONTEXT_MANAGEMENT.md) | Authoritative sources and context retrieval rules | 4 · AI environment | For owner review |
 | [05-development/DEVELOPMENT_ENVIRONMENT.md](05-development/DEVELOPMENT_ENVIRONMENT.md) | Tools, versions, Claude Code capabilities, configuration, limitations | 4 · AI environment | For owner review |
+| [05-development/PROJECT_STATUS.md](05-development/PROJECT_STATUS.md) | The full history of phases, approvals and open conditions; CLAUDE.md keeps the summary | All phases | Kept up to date with every approval |
 | [05-development/harness/HARNESS_ARCHITECTURE.md](05-development/harness/HARNESS_ARCHITECTURE.md) | Development harness: components, what is enforced and what is advisory, verified capabilities | 6 · Harness | For owner review |
 | [05-development/harness/TASK_LIFECYCLE.md](05-development/harness/TASK_LIFECYCLE.md) | Eleven task statuses, transitions, completion rules | 6 · Harness | For owner review |
 | [05-development/harness/AGENT_ROUTING.md](05-development/harness/AGENT_ROUTING.md) | Which agent for which task, reviewers, disagreements | 6 · Harness | For owner review |
@@ -343,3 +344,4 @@ Other numbers are kept free for later phases. A folder is created when it gets i
 | 2026-12-25 | Prompt to animation: the plan approved by the owner; DEV-284 to DEV-287, STORY-09 to STORY-11, DEC-062 and DD-39 registered; decision log now DEC-001 to DEC-062 |
 | 2026-12-26 | Paper puppet style for prompt animations: PAPER_PUPPET_PLAN and PAPER_PUPPET_UI_PROPOSAL added, awaiting approval |
 | 2026-12-26 | Paper puppet style: the plan and screen proposal approved by the owner; DEV-288, STORY-12 and DD-40 registered; DEV-288 approved the same day |
+| 2026-12-27 | PROJECT_STATUS added (the status history moved from CLAUDE.md); DEC-064 registered; decision log now DEC-001 to DEC-064 |

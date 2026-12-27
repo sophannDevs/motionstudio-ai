@@ -80,6 +80,7 @@ Engineering decisions for the MotionStudio AI production build. Each entry recor
 | [DEC-061](#dec-061--a-story-plan-is-a-closed-list-of-shots-and-actions-and-code-builds-it) | A story plan is a closed list of shots and actions, and code builds it | PROPOSED | `system-architect`, by reading, two rounds (approach approved with the plan, owner, 2026-12-25) | DEV-280 to DEV-283 (STORY-06 to STORY-08) |
 | [DEC-062](#dec-062--prompts-are-read-by-fixed-rules-without-a-language-model) | Prompts are read by fixed rules, without a language model | PROPOSED | Not yet reviewed (approach approved with the plan, owner, 2026-12-25) | DEV-284 (STORY-09) |
 | [DEC-063](#dec-063--voice-precision-is-a-setting-and-float32-stays-the-default) | Voice precision is a setting, and float32 stays the default | PROPOSED | bfloat16 made the default by the owner (note of 2026-12-27) | Owner listens; DEV-141 |
+| [DEC-064](#dec-064--project-status-is-kept-outside-claudemd) | Project status is kept outside CLAUDE.md | PROPOSED | Plan approved by the owner (2026-12-27) | Use; owner approval |
 
 "Agreed in principle" records the owner's response to the first implementation proposal. The entries stay PROPOSED until validated.
 
@@ -2253,6 +2254,30 @@ The status stays PROPOSED.
 
 ---
 
+## DEC-064 · Project status is kept outside CLAUDE.md
+
+**Status:** PROPOSED · **Date:** 2026-12-27 · **Related:** DEC-010; [PROJECT_STATUS.md](../05-development/PROJECT_STATUS.md); `CLAUDE.md`.
+
+**Context.** `CLAUDE.md` is loaded by every session. Its "Current stage" section was 11,419 of about 17,700 characters, mostly approval history that few tasks need.
+
+**Proposal.**
+1. The full history lives in `docs/05-development/PROJECT_STATUS.md`, moved there unchanged.
+2. `CLAUDE.md` keeps the standing decisions, the open waits and what is not approved.
+3. Every approval, closure or new condition is recorded in the status document; `CLAUDE.md` changes only when an open item or a standing decision changes.
+
+**Alternatives considered.**
+- Keeping the history in `CLAUDE.md`: one place, but every session pays for it.
+- Relying on TASKS.md and the task records alone: not compared item by item, so a condition could be lost.
+
+**Consequences.**
+- `CLAUDE.md` is 8,733 characters (`wc -c`, 2026-12-27).
+- Status is in two places, and the summary can fall behind.
+- A session that needs the history must open a second file.
+
+**Validation required before acceptance.** Some weeks of use with no condition missed; the owner approves.
+
+---
+
 ## Change history
 
 | Date | Change |
@@ -2323,3 +2348,4 @@ The status stays PROPOSED.
 | 2026-12-26 | Dated note on DEC-061: two styles (DEV-288) |
 | 2026-12-27 | DEC-063 added (voice precision is a setting; float32 stays the default), PROPOSED |
 | 2026-12-27 | DEC-063: dated note (the owner made bfloat16 the default); status unchanged |
+| 2026-12-27 | DEC-064 added (project status is kept outside CLAUDE.md), PROPOSED |

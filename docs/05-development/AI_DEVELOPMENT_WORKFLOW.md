@@ -186,6 +186,7 @@ This builds on DEC-006.
   - Check the recorded research before researching again.
   - Extend the assessment documents instead of rescanning the prototype.
   - Pass summaries between agents.
+- **Keep project status out of `CLAUDE.md`.** The history of phases and approvals is in [PROJECT_STATUS.md](PROJECT_STATUS.md); `CLAUDE.md` holds only what is open and the standing decisions (DEC-064).
 - **Keep the context small.** Short `CLAUDE.md`, path-scoped rules, targeted reads, `/compact` and `/clear`, blocked unrelated MCP servers (CONTEXT_MANAGEMENT §7).
 - **Use MCP sparingly.** Context7 is free up to 1,000 calls a month, so ask narrow, specific questions and do not repeat lookups already recorded.
 - **Headless runs** (`claude -p`) get a `--max-budget-usd` limit and `--strict-mcp-config`.
@@ -207,3 +208,4 @@ This builds on DEC-006.
 | 2026-12-11 | `team-review` briefs now set a 400-word report limit |
 | 2026-12-12 | Phase 6: four skills added (§6.1); §6.2 and §6.4 updated for the harness (DEC-031) |
 | 2026-12-13 | §9: AI sessions run app checks with `node`, not `pnpm`; command list added to `CLAUDE.md` (owner approved) |
+| 2026-12-27 | §9: project status moved from `CLAUDE.md` to PROJECT_STATUS.md (DEC-064; owner approved) |
